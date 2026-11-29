@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unsolved (unsolved.science) — Pipeline d'ingestion multi-domaines à grande échelle.
+Unsolved (unsolvedscience.org) — Pipeline d'ingestion multi-domaines à grande échelle.
 Ingère 1 500+ vrais problèmes scientifiques ouverts couvrant les 6 domaines et 34 champs
 de SciNet v1.11.0, enrichis chacun d'une Cascade d'Impact (EN / FR / ES) :
   - Niveau 1 : ce que résoudre le problème débloque directement
@@ -32,7 +32,7 @@ SUBFIELDS_FILE = ROOT / "web" / "data" / "subfields.json"
 OUT_PROBLEMS = ROOT / "web" / "data" / "problems.json"
 OUT_REPORT = ROOT / "web" / "data" / "ingestion_report.json"
 
-USER_AGENT = "UnsolvedScienceBot/0.2 (https://unsolved-science.pages.dev; open science index)"
+USER_AGENT = "UnsolvedScienceBot/0.2 (https://unsolvedscience.org; open science index)"
 
 WIKI_PAGES = [
     ("List_of_unsolved_problems_in_physics", "Physical Sciences", "Physics & Astronomy", "PHYS"),

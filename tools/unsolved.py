@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CLI Agent 1-commande pour Unsolved (unsolved.science) — inspiré de oma.sh, étendu à toute la science.
+CLI Agent 1-commande pour Unsolved (unsolvedscience.org) — inspiré de oma.sh, étendu à toute la science.
 
 Commandes :
   python tools/unsolved.py list [--domain "Physical Sciences"] [--tier tier1_formal] [--limit 10]

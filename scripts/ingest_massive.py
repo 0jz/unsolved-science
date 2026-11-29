@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unsolved (unsolved.science) — Moteur d'ingestion massif & sharded (sans plafond artificiel).
+Unsolved (unsolvedscience.org) — Moteur d'ingestion massif & sharded (sans plafond artificiel).
 Collecte des dizaines de milliers de VRAIS problèmes scientifiques ouverts (zéro invention) :
 1. Problèmes phares curatés (seed/curated_problems.json) avec vérificateurs actifs et spec auditée
 2. Toutes les listes Wikipedia "List of unsolved problems in ..." (sans limite par page)
@@ -34,7 +34,7 @@ SHARDS_DIR = ROOT / "web" / "data" / "shards"
 MANIFEST_FILE = ROOT / "web" / "data" / "catalog_manifest.json"
 REPORT_FILE = ROOT / "web" / "data" / "ingestion_report.json"
 
-USER_AGENT = "UnsolvedScienceBot/0.3 (https://unsolved-science.pages.dev; open science index)"
+USER_AGENT = "UnsolvedScienceBot/0.3 (https://unsolvedscience.org; open science index)"
 
 DOMAIN_SLUGS = {
     "Physical Sciences": "physical-sciences",

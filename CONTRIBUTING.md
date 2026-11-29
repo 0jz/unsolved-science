@@ -1,4 +1,4 @@
-# Contributing to Unsolved (`unsolved.science`)
+# Contributing to Unsolved (`unsolvedscience.org`)
 
 Every contribution—verified solutions, verifiable milestones, anti-loophole spec audits, and documented dead ends—is permanently recorded in public Git history and credited on the live Leaderboard.
 
