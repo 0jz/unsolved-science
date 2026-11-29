@@ -1,17 +1,24 @@
-name: Verify Open Problems, Solutions & Graveyard (Zero-Cost CI)
+name: Verify submissions & catalog
 
 on:
   pull_request:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   validate-and-verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - name: Checkout repository
+      - name: Checkout repository (full history for PR diffs)
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -21,14 +28,25 @@ jobs:
       - name: Validate sharded problem catalog against SciNet v1.11.0
         run: python scripts/validate_problems.py
 
-      - name: Rebuild & verify Leaderboard / Graveyard / Ed25519 Certificates
-        run: python scripts/build_community.py
+      - name: Verify contributor submissions changed in this PR (schema + catalog + real verifier run)
+        if: github.event_name == 'pull_request'
+        run: python scripts/verify_submissions.py --base "origin/${{ github.base_ref }}"
 
-      - name: Run Tier 1 Verifier — CS-0001 (Exact Matrix Multiplication Tensor Rank)
+      - name: Verify every submission in the repository
+        if: github.event_name != 'pull_request'
+        run: python scripts/verify_submissions.py
+
+      - name: Reference baseline - Tier 1 CS-0001 (exact tensor rank, Strassen 2x2)
         run: python tools/unsolved.py verify CS-0001 verifiers/cs-0001-matmul-rank/example_strassen_2x2.json
 
-      - name: Run Tier 1 Verifier — PHYS-0001 (Exact CSS qLDPC GF(2) Check)
+      - name: Reference baseline - Tier 1 PHYS-0001 (exact GF(2) CSS check + exact distance, Steane)
         run: python tools/unsolved.py verify PHYS-0001 verifiers/phys-0001-qldpc/example_steane_7_1_3.json
 
-      - name: Run Tier 2 Verifier — HLTH-0001 (Reproducible Nowcasting WIS Benchmark)
+      - name: Reference baseline - Tier 2 HLTH-0001 (nowcasting WIS, public dev set)
         run: python tools/unsolved.py verify HLTH-0001 verifiers/hlth-0001-nowcasting/example_baseline_submission.json
+
+      - name: End-to-end pipeline self-test (temporary submissions, auto-cleaned)
+        run: python tests/e2e_submission_pipeline.py
+
+      - name: Rebuild leaderboard & graveyard from submissions (dry run, unsigned SHA-256 certificates)
+        run: python scripts/build_community.py --strict

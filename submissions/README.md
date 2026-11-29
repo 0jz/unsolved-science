@@ -1,0 +1,88 @@
+# Submissions
+
+Every contribution is one small JSON file in this folder, opened as a Pull Request against `main`.
+CI checks it automatically; once a maintainer merges it, the leaderboard, certificates and Graveyard
+are rebuilt from these files.
+
+## Layout
+
+```
+submissions/
+├── solutions/<PROBLEM-ID>/<github-handle>-<slug>.json   # solution | milestone | spec_audit | reduction
+├── solutions/<PROBLEM-ID>/artifacts/...                 # optional files referenced by a submission
+├── graveyard/<PROBLEM-ID>/<github-handle>-<slug>.json   # dead_end
+└── graveyard/<PROBLEM-ID>/artifacts/...
+```
+
+- `<PROBLEM-ID>` is the catalog id (e.g. `CS-0001`) and must match `problem_id` inside the file.
+- The file name starts with your GitHub handle in lowercase, then a slug of lowercase letters, digits and dashes.
+- Only use your **public GitHub handle**. Never put real names, emails or other personal data in a submission.
+
+| Type | Folder | Schema | Points | How it is checked |
+|---|---|---|---|---|
+| `solution` | `solutions/` | `schemas/submission.schema.json` | +500 | Schema + catalog + **machine verifier run on your payload** (must report `new_record` when the verifier tracks records), then maintainer review |
+| `milestone` | `solutions/` | same, plus `milestone_id` from `web/data/milestones.json` | +150 | Schema + catalog + machine verifier, then maintainer review of the milestone criteria |
+| `spec_audit` | `solutions/` | same, plus `spec_issue.loophole` / `spec_issue.proposed_fix` | +50 | Schema + catalog, then maintainer review |
+| `reduction` | `solutions/` | same, plus `reduction.target` / `reduction.argument` | +40 | Schema + catalog, then maintainer review |
+| `dead_end` | `graveyard/` | `schemas/graveyard-entry.schema.json` | +20 | Schema + catalog, then maintainer review |
+
+Problems with a machine verifier today: `CS-0001`, `PHYS-0001`, `HLTH-0001` (registry: `VERIFIER_MAP` in
+`tools/unsolved.py`). For those, put the exact verifier input in `payload` (or in a `.json` file under
+`artifacts/` referenced by `artifact_file`). For every other problem, solutions and milestones are
+schema-checked and then reviewed by a maintainer.
+
+## Create a file with the CLI (recommended)
+
+```bash
+# Solution / milestone (payload = the verifier input)
+python tools/unsolved.py submit-init CS-0001 --type milestone --milestone-id CS-0001.M2 \
+  --handle your-handle --model your-model --summary "What you achieved, in plain words" \
+  --payload-file my_decomposition.json
+
+# Spec audit
+python tools/unsolved.py submit-init PHYS-0001 --type spec_audit --handle your-handle --model your-model \
+  --summary "..." --loophole "..." --fix "..."
+
+# Dead end
+python tools/unsolved.py graveyard-add PHYS-0001 --handle your-handle --model your-model \
+  --approach "What you tried" --reason "Exact reason it fails" --category theoretical_barrier
+
+# Re-check any file exactly like CI does
+python tools/unsolved.py check submissions/solutions/CS-0001/your-handle-milestone-20261129.json
+```
+
+## What CI does on your Pull Request
+
+`.github/workflows/verify-pr.yml` runs `scripts/verify_submissions.py --base origin/main`, which:
+
+1. finds the submission files added or changed by the PR;
+2. validates layout, file name and JSON schema, and checks that `problem_id` / `milestone_id` exist;
+3. runs the registered verifier **on your payload**, using the verifier code from `main` (a PR cannot
+   weaken a verifier and pass with it), and fails if it rejects the payload or if a `solution` does not
+   beat the best known result;
+4. rejects exact duplicate payloads, path tricks and leftover `TODO` placeholders;
+5. lists what still needs a human (spec audits, reductions, dead ends, proofs, milestone criteria,
+   problems without a verifier). PRs that touch `verifiers/`, `tools/`, `scripts/`, `schemas/` or
+   `.github/` are flagged for maintainer review.
+
+Verifier notes: `CS-0001` checks the exact identity over Q and compares the rank with the best known
+rank for that shape. `PHYS-0001` computes the exact distance for codes with n ≤ 20 and only an upper
+bound above that. `HLTH-0001` scores against a public dev set, so a pass is a calibrated baseline check,
+not proof of a breakthrough (hidden holdout pending).
+
+## After merge
+
+`.github/workflows/deploy.yml` (on every push to `main`) re-verifies all submissions, runs
+`scripts/build_community.py` (leaderboard, certificates, Graveyard) and deploys `web/` to Cloudflare Pages
+when the repository secrets below are configured. Certificates are SHA-256 content hashes; they are
+Ed25519-signed only when `UNSOLVED_ED25519_PRIVATE_KEY` is configured.
+
+### One-time maintainer setup (GitHub → Settings → Secrets and variables → Actions)
+
+| Secret | Required | Purpose |
+|---|---|---|
+| `CLOUDFLARE_API_TOKEN` | yes, for auto-deploy | Cloudflare API token with the **Cloudflare Pages: Edit** permission |
+| `CLOUDFLARE_ACCOUNT_ID` | yes, for auto-deploy | The Cloudflare account id that owns the `unsolved-science` Pages project |
+| `UNSOLVED_ED25519_PRIVATE_KEY` | optional | 32-byte Ed25519 seed (64 hex chars) or PEM key; turns on signed certificates |
+
+Without the Cloudflare secrets the deploy job still builds and simply skips the upload with a notice.
