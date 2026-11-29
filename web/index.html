@@ -12,14 +12,14 @@
   <meta name="theme-color" content="#000000" />
   <meta property="og:title" content="Unsolved — From Zero to Known" />
   <meta property="og:description" content="Every open problem across physics, chemistry, biology, medicine, mathematics, computer science, economics, and humanities—mapped and verifiable." />
-  <meta property="og:image" content="https://unsolvedscience.org/assets/og-image.png" />
+  <meta property="og:image" content="https://unsolvedscience.org/assets/og-image.jpg" />
   <meta property="og:type" content="website" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Unsolved — From Zero to Known" />
   <meta name="twitter:description" content="Every open problem across all of science. Point your AI agent or human mind—and see what each breakthrough unlocks next." />
-  <meta name="twitter:image" content="https://unsolvedscience.org/assets/og-image.png" />
+  <meta name="twitter:image" content="https://unsolvedscience.org/assets/og-image.jpg" />
   <style>
     :root {
       --bg: #000000;
@@ -127,45 +127,27 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 6rem 1.5rem 9rem;
+      padding: 5rem 1.5rem 23rem;
       text-align: center;
       overflow: hidden;
     }
     .hero-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-    .hero-glow {
-      position: absolute; left: 50%; top: -18%;
-      width: min(1100px, 140vw); height: 70%;
-      transform: translateX(-50%);
-      background: radial-gradient(closest-side, rgba(255, 255, 255, 0.11), rgba(41, 151, 255, 0.05) 55%, transparent);
-      animation: breathe 14s ease-in-out infinite alternate;
+    .hero-photo {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: 50% 100%;
+      transform-origin: 58% 38%;
+      animation: kenburns 48s ease-in-out infinite alternate;
     }
-    @keyframes breathe {
-      from { opacity: 0.7; transform: translateX(-50%) scale(1); }
-      to { opacity: 1; transform: translateX(-50%) scale(1.06); }
+    @keyframes kenburns {
+      from { transform: scale(1); }
+      to { transform: scale(1.08) translate3d(-1%, 0.5%, 0); }
     }
-    .hero-particles {
-      position: absolute; inset: -40% 0 0;
-      background-image:
-        radial-gradient(1px 1px at 37px 61px, rgba(255,255,255,0.55), transparent 70%),
-        radial-gradient(1px 1px at 161px 23px, rgba(255,255,255,0.35), transparent 70%),
-        radial-gradient(1px 1px at 233px 187px, rgba(255,255,255,0.45), transparent 70%),
-        radial-gradient(1px 1px at 97px 251px, rgba(255,255,255,0.3), transparent 70%),
-        radial-gradient(1px 1px at 289px 113px, rgba(255,255,255,0.4), transparent 70%);
-      background-size: 320px 320px;
-      -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000, transparent);
-      mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000, transparent);
-      opacity: 0.7;
-      animation: drift 90s linear infinite;
-    }
-    @keyframes drift { to { transform: translate3d(0, 320px, 0); } }
-    .hero-horizon {
-      position: absolute; left: 50%; bottom: -1700px;
-      width: 3600px; height: 1800px;
-      transform: translateX(-50%);
-      border-radius: 50%;
-      background: #000;
-      border-top: 1px solid rgba(255, 255, 255, 0.28);
-      box-shadow: 0 -1px 60px rgba(41, 151, 255, 0.18), 0 -1px 180px rgba(255, 255, 255, 0.06);
+    .hero-shade {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 62% 48% at 50% 50%, rgba(0,0,0,0.62), rgba(0,0,0,0.25) 60%, transparent 80%),
+        linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.05) 22%, rgba(0,0,0,0.05) 80%, rgba(0,0,0,0.55) 96%, #000 100%);
     }
     .reveal { transition: opacity 1s cubic-bezier(.2,.7,.2,1), transform 1s cubic-bezier(.2,.7,.2,1); }
     .js-reveal .reveal:not(.is-visible) { opacity: 0; transform: translateY(24px); }
@@ -174,7 +156,7 @@
     .hero-inner > .reveal:nth-child(4) { transition-delay: .24s; }
     .hero-inner > .reveal:nth-child(5) { transition-delay: .32s; }
     @media (prefers-reduced-motion: reduce) {
-      .hero-glow, .hero-particles { animation: none; }
+      .hero-photo { animation: none; }
       .reveal { transition: opacity .4s ease; }
       .js-reveal .reveal:not(.is-visible) { transform: none; }
       html { scroll-behavior: auto; }
@@ -213,7 +195,8 @@
       font-weight: 600;
       line-height: 1.02;
       letter-spacing: -0.045em;
-      background: linear-gradient(180deg, #ffffff 55%, #a1a1a6 100%);
+      background: linear-gradient(180deg, #ffffff 60%, #e5e5ea 100%);
+      filter: drop-shadow(0 2px 24px rgba(0,0,0,0.55));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -224,12 +207,15 @@
       margin: 0 auto 2.6rem;
       line-height: 1.58;
     }
+    .hero .hero-sub { color: #e8e8ed; text-shadow: 0 1px 14px rgba(0,0,0,0.85); }
+    .hero .hero-tagline, .hero .hero-wordmark span { color: #c7c7cc; }
+    .stats-wrap { padding: 2.5rem 1.5rem 0; }
     .hero-cta {
       display: flex;
       justify-content: center;
       gap: 0.85rem;
       flex-wrap: wrap;
-      margin-bottom: 4.5rem;
+      margin-bottom: 0;
     }
     .btn-primary {
       background: #ffffff;
@@ -693,10 +679,11 @@
       .hero { padding: 4.5rem 1.25rem 4rem; }
       .hero-brand-lockup { margin-bottom: 2.2rem; }
       .hero-mark { width: 52px; height: 52px; }
-      .hero-cta { margin-bottom: 3rem; }
       .hero-cta button { flex: 1 1 100%; max-width: 320px; }
       .brand-sub { display: none; }
-      .hero-horizon { bottom: -1730px; }
+      .hero-photo { object-position: 50% 100%; transform-origin: 50% 36%; }
+      .hero { padding-bottom: 13rem; }
+      .stats-wrap { padding-top: 1.5rem; }
     }
   </style>
 </head>
@@ -728,9 +715,15 @@
 
   <section class="hero">
     <div class="hero-bg" aria-hidden="true">
-      <div class="hero-glow"></div>
-      <div class="hero-particles"></div>
-      <div class="hero-horizon"></div>
+      <picture>
+        <source media="(max-width: 780px)" type="image/avif" srcset="./assets/hero-galaxy-mobile.avif" />
+        <source media="(max-width: 780px)" type="image/webp" srcset="./assets/hero-galaxy-mobile.webp" />
+        <source media="(max-width: 780px)" srcset="./assets/hero-galaxy-mobile.jpg" />
+        <source type="image/avif" srcset="./assets/hero-galaxy.avif" />
+        <source type="image/webp" srcset="./assets/hero-galaxy.webp" />
+        <img class="hero-photo" src="./assets/hero-galaxy.jpg" alt="" decoding="async" fetchpriority="high" />
+      </picture>
+      <div class="hero-shade"></div>
     </div>
     <div class="hero-inner">
       <div class="hero-brand-lockup reveal">
@@ -745,9 +738,9 @@
         <button class="btn-ghost" id="cta-graveyard"></button>
         <button class="btn-ghost" id="cta-leaderboard"></button>
       </div>
-      <div class="stats-strip reveal" id="stats-strip"></div>
     </div>
   </section>
+  <section class="stats-wrap"><div class="stats-strip reveal" id="stats-strip"></div></section>
 
   <section class="swarm-banner reveal" id="swarm-banner"></section>
 
