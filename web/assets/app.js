@@ -594,7 +594,7 @@ function renderLeaderboard() {
               <td data-label="${esc(tr.lb_col_rank)}"><span class="rank-num r${idx + 1}">${idx + 1}</span></td>
               <td data-label="${esc(tr.lb_col_handle)}">
                 <div class="lb-handle">@${esc(c.handle)}</div>
-                <div class="lb-sub">${esc(c.display_name)} · <span class="lb-badge">${esc(c.badge)}</span></div>
+                <div class="lb-sub">${esc(c.display_name)} · <span class="lb-badge">${esc(c.badge)}</span>${c.reference ? " · reference" : ""}</div>
               </td>
               <td data-label="${esc(tr.lb_col_points)}" class="num"><strong class="lb-points">${c.points.toLocaleString()}</strong></td>
               <td data-label="${esc(tr.lb_col_checks)}">${c.solved_count} solved · ${c.baseline_checks} baseline · ${c.spec_audits} audits</td>
@@ -703,7 +703,7 @@ function renderProfileModal(c) {
         <div class="ms-row">
           <div>
             <strong>${esc(v.problem_id)}</strong> — ${esc(v.title)}
-            <div style="font-size:0.74rem;color:var(--text-tertiary);font-family:var(--mono);">SHA-256: ${esc(v.certificate.payload_sha256.slice(0, 24))}...</div>
+            <div style="font-size:0.74rem;color:var(--text-tertiary);font-family:var(--mono);">SHA-256: ${esc(v.certificate.payload_sha256.slice(0, 24))}... · ${v.certificate.signature ? "Ed25519 signed" : "unsigned hash"}${v.machine_verified ? " · machine-verified" : ""}</div>
           </div>
           <button class="btn-ghost" style="padding:0.42rem 0.9rem;font-size:0.76rem;" onclick='downloadCert(${JSON.stringify(v.certificate)})'>${tr.prof_cert_btn}</button>
         </div>
@@ -905,7 +905,7 @@ const UI_EXTRA = {
     pipe_steps: [["Pick & brief", "Choose a problem and pull its agent-ready brief, known dead ends and milestones from the CLI."],
                  ["Spec audit", "The problem statement is audited for loopholes before any claim can be scored against it."],
                  ["Run the verifier", "Formal proofs, simulations or lab protocols check the result, never vibes."],
-                 ["Certificate & credit", "A signed certificate and Git attribution land on your profile and the leaderboard."]],
+                 ["Certificate & credit", "A content-addressed certificate (Ed25519-signed once the signing key is enabled) and Git attribution land on your profile and the leaderboard."]],
     pipe_tier1_formal: "Proof checkers and exact computation. Fully machine-verifiable.",
     pipe_tier2_simulation: "Benchmarks and simulations with reproducible numeric targets.",
     pipe_tier3_hybrid_lab: "In-silico screening plus a lab or peer-review protocol.",
@@ -934,7 +934,7 @@ const UI_EXTRA = {
     pipe_steps: [["Choisir & briefer", "Choisis un problème et récupère son brief, ses impasses connues et ses jalons depuis la CLI."],
                  ["Audit de l'énoncé", "L'énoncé est audité contre les failles avant que la moindre solution puisse être notée."],
                  ["Lancer le vérificateur", "Preuves formelles, simulations ou protocoles de labo vérifient le résultat, jamais l'intuition."],
-                 ["Certificat & crédit", "Un certificat signé et l'attribution Git arrivent sur ton profil et au classement."]],
+                 ["Certificat & crédit", "Un certificat à empreinte SHA-256 (signé Ed25519 dès que la clé est activée) et l'attribution Git arrivent sur ton profil et au classement."]],
     pipe_tier1_formal: "Vérificateurs de preuves et calcul exact. Entièrement vérifiable par machine.",
     pipe_tier2_simulation: "Benchmarks et simulations avec des cibles numériques reproductibles.",
     pipe_tier3_hybrid_lab: "Criblage in silico plus un protocole de labo ou de relecture par les pairs.",

@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+"""Shared, dependency-free helpers for contributor submissions.
+
+Used by tools/unsolved.py (submit-init, graveyard-add, check),
+scripts/verify_submissions.py (CI) and scripts/build_community.py (leaderboard).
+
+Layout (see submissions/README.md):
+  submissions/solutions/<PROBLEM-ID>/<handle>-<slug>.json   solution | milestone | spec_audit | reduction
+  submissions/graveyard/<PROBLEM-ID>/<handle>-<slug>.json   dead_end
+  .../<PROBLEM-ID>/artifacts/...                             optional referenced files
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass, field
+from typing import Any, Callable
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+WEB_DATA = ROOT / "web" / "data"
+SUBMISSIONS = ROOT / "submissions"
+SOLUTIONS_DIR = SUBMISSIONS / "solutions"
+GRAVEYARD_DIR = SUBMISSIONS / "graveyard"
+SCHEMAS = ROOT / "schemas"
+
+POINTS = {"solution": 500, "milestone": 150, "spec_audit": 50, "reduction": 40, "dead_end": 20}
+MACHINE_CHECKED_TYPES = {"solution", "milestone"}
+RESERVED_HANDLES = {"unsolved-ci-reference", "reference-audit", "anonymous", "unknown"}
+SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,60}$")
+MAX_FILE_BYTES = 5 * 1024 * 1024
+VERIFIER_TIMEOUT_S = 300
+
+
+# --------------------------------------------------------------------------- schema
+def _type_ok(value: Any, t: str) -> bool:
+    return {
+        "object": isinstance(value, dict),
+        "array": isinstance(value, list),
+        "string": isinstance(value, str),
+        "integer": isinstance(value, int) and not isinstance(value, bool),
+        "number": isinstance(value, (int, float)) and not isinstance(value, bool),
+        "boolean": isinstance(value, bool),
+        "null": value is None,
+    }.get(t, False)
+
+
+def validate_schema(value: Any, schema: dict[str, Any], path: str = "$") -> list[str]:
+    """Minimal JSON Schema validator (the subset used in schemas/*.json)."""
+    errs: list[str] = []
+    if "type" in schema:
+        types = schema["type"] if isinstance(schema["type"], list) else [schema["type"]]
+        if not any(_type_ok(value, t) for t in types):
+            return [f"{path}: expected {'/'.join(types)}"]
+    if "const" in schema and value != schema["const"]:
+        errs.append(f"{path}: must equal {schema['const']!r}")
+    if "enum" in schema and value not in schema["enum"]:
+        errs.append(f"{path}: must be one of {schema['enum']}")
+    if isinstance(value, str):
+        if "minLength" in schema and len(value) < schema["minLength"]:
+            errs.append(f"{path}: shorter than {schema['minLength']} characters")
+        if "maxLength" in schema and len(value) > schema["maxLength"]:
+            errs.append(f"{path}: longer than {schema['maxLength']} characters")
+        if "pattern" in schema and not re.search(schema["pattern"], value):
+            errs.append(f"{path}: does not match {schema['pattern']}")
+    if isinstance(value, list):
+        if "minItems" in schema and len(value) < schema["minItems"]:
+            errs.append(f"{path}: needs at least {schema['minItems']} item(s)")
+        if "maxItems" in schema and len(value) > schema["maxItems"]:
+            errs.append(f"{path}: at most {schema['maxItems']} item(s)")
+        if "items" in schema:
+            for i, item in enumerate(value):
+                errs += validate_schema(item, schema["items"], f"{path}[{i}]")
+    if isinstance(value, dict):
+        for req in schema.get("required", []):
+            if req not in value:
+                errs.append(f"{path}: missing required field '{req}'")
+        props = schema.get("properties", {})
+        for k, v in value.items():
+            if k in props:
+                errs += validate_schema(v, props[k], f"{path}.{k}")
+            elif schema.get("additionalProperties") is False:
+                errs.append(f"{path}: unknown field '{k}'")
+    for sub in schema.get("allOf", []):
+        errs += validate_schema(value, sub, path)
+    if "anyOf" in schema and not any(not validate_schema(value, s, path) for s in schema["anyOf"]):
+        alts = [", ".join(s.get("required", [])) or "?" for s in schema["anyOf"]]
+        errs.append(f"{path}: needs one of: {' | '.join(alts)}")
+    if "if" in schema:
+        if not validate_schema(value, schema["if"], path):
+            errs += validate_schema(value, schema.get("then", {}), path)
+        elif "else" in schema:
+            errs += validate_schema(value, schema["else"], path)
+    return errs
+
+
+def load_schema(name: str) -> dict[str, Any]:
+    return json.loads((SCHEMAS / name).read_text(encoding="utf-8"))
+
+
+# --------------------------------------------------------------------------- catalog
+_CATALOG: dict[str, dict[str, Any]] | None = None
+
+
+def catalog() -> dict[str, dict[str, Any]]:
+    """All problems by id (flagship shard + every domain shard)."""
+    global _CATALOG
+    if _CATALOG is None:
+        manifest = json.loads((WEB_DATA / "catalog_manifest.json").read_text(encoding="utf-8"))
+        paths = [manifest.get("flagship_path")] + [s["path"] for s in manifest["shards"]]
+        out: dict[str, dict[str, Any]] = {}
+        for rel in filter(None, paths):
+            p = ROOT / "web" / rel.lstrip("./")
+            if p.exists():
+                for item in json.loads(p.read_text(encoding="utf-8")):
+                    out.setdefault(item["id"], item)
+        _CATALOG = out
+    return _CATALOG
+
+
+def milestones() -> dict[str, dict[str, Any]]:
+    path = WEB_DATA / "milestones.json"
+    return {m["id"]: m for m in json.loads(path.read_text(encoding="utf-8"))} if path.exists() else {}
+
+
+# --------------------------------------------------------------------------- helpers
+def canonical_json(obj: Any) -> bytes:
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def sha256_hex(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def slugify(text: str, max_len: int = 48) -> str:
+    s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return (s[:max_len].rstrip("-") or "entry")
+
+
+def submission_path(kind: str, problem_id: str, handle: str, slug: str) -> pathlib.Path:
+    base = GRAVEYARD_DIR if kind == "dead_end" else SOLUTIONS_DIR
+    return base / problem_id / f"{handle.lower()}-{slug}.json"
+
+
+def is_submission_file(path: pathlib.Path) -> bool:
+    """True for submissions/{solutions,graveyard}/<ID>/<file>.json (artifacts/ excluded)."""
+    try:
+        rel = path.resolve().relative_to(SUBMISSIONS.resolve())
+    except ValueError:
+        return False
+    parts = rel.parts
+    return len(parts) == 3 and parts[0] in ("solutions", "graveyard") and parts[2].endswith(".json")
+
+
+def all_submission_files() -> list[pathlib.Path]:
+    files: list[pathlib.Path] = []
+    for base in (SOLUTIONS_DIR, GRAVEYARD_DIR):
+        if base.exists():
+            files += [p for p in base.glob("*/*.json") if p.is_file()]
+    return sorted(files)
+
+
+def rel(path: pathlib.Path) -> str:
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(path)
+
+
+# --------------------------------------------------------------------------- result
+@dataclass
+class Result:
+    path: str
+    ok: bool = True
+    data: dict[str, Any] = field(default_factory=dict)
+    errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    human_review: list[str] = field(default_factory=list)
+    verifier_report: dict[str, Any] | None = None
+    verifier_script: str | None = None
+    verifier_sha256: str | None = None
+    submission_sha256: str | None = None
+    payload_sha256: str | None = None
+
+    def fail(self, msg: str) -> None:
+        self.ok = False
+        self.errors.append(msg)
+
+    @property
+    def contribution_type(self) -> str:
+        return self.data.get("contribution_type", "?")
+
+    @property
+    def machine_verified(self) -> bool:
+        return self.ok and self.verifier_report is not None
+
+
+VerifierResolver = Callable[[str], pathlib.Path | None]
+
+
+def _resolve_inside(base: pathlib.Path, relpath: str) -> pathlib.Path | None:
+    target = (base / relpath).resolve()
+    try:
+        target.relative_to((base / "artifacts").resolve())
+    except ValueError:
+        return None
+    return target
+
+
+def run_verifier(script: pathlib.Path, payload: Any) -> tuple[int, dict[str, Any] | None, str]:
+    with tempfile.TemporaryDirectory() as td:
+        inp = pathlib.Path(td) / "submission_payload.json"
+        inp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        try:
+            proc = subprocess.run(
+                [sys.executable, str(script), str(inp)],
+                capture_output=True, text=True, timeout=VERIFIER_TIMEOUT_S, check=False,
+            )
+        except subprocess.TimeoutExpired:
+            return 124, None, f"verifier timed out after {VERIFIER_TIMEOUT_S}s"
+    report = None
+    try:
+        report = json.loads(proc.stdout)
+    except (json.JSONDecodeError, ValueError):
+        pass
+    return proc.returncode, report, (proc.stderr or proc.stdout)[-800:]
+
+
+def _walk_strings(obj: Any, prefix: str = "") -> list[tuple[str, str]]:
+    if isinstance(obj, str):
+        return [(prefix or "$", obj)]
+    if isinstance(obj, dict) and prefix != "payload":
+        return [kv for k, v in obj.items() for kv in _walk_strings(v, f"{prefix}.{k}" if prefix else k)]
+    if isinstance(obj, list) and not prefix.startswith("payload"):
+        return [kv for i, v in enumerate(obj) for kv in _walk_strings(v, f"{prefix}[{i}]")]
+    return []
+
+
+def check_submission(
+    path: pathlib.Path,
+    verifier_for: VerifierResolver,
+    run_verifiers: bool = True,
+) -> Result:
+    """Validate one submission file end to end (layout, schema, catalog, verifier)."""
+    res = Result(path=rel(path))
+    if not is_submission_file(path):
+        res.fail("wrong location: expected submissions/{solutions,graveyard}/<PROBLEM-ID>/<handle>-<slug>.json")
+        return res
+    if path.stat().st_size > MAX_FILE_BYTES:
+        res.fail(f"file larger than {MAX_FILE_BYTES // (1024 * 1024)} MB")
+        return res
+    raw = path.read_bytes()
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        res.fail(f"invalid JSON: {exc}")
+        return res
+    if not isinstance(data, dict):
+        res.fail("top-level JSON must be an object")
+        return res
+    res.data = data
+    res.submission_sha256 = sha256_hex(canonical_json(data))
+
+    todo = [k for k, v in _walk_strings(data) if v.strip().upper().startswith("TODO")]
+    if todo:
+        res.fail(f"fill in the TODO placeholder(s): {', '.join(todo)}")
+    area = path.parent.parent.name  # solutions | graveyard
+    schema_name = "graveyard-entry.schema.json" if area == "graveyard" else "submission.schema.json"
+    for e in validate_schema(data, load_schema(schema_name)):
+        res.fail(f"schema ({schema_name}): {e}")
+    if not res.ok:
+        return res
+
+    pid, handle = data["problem_id"], data["github_handle"]
+    if handle.lower() in RESERVED_HANDLES:
+        res.fail(f"github_handle '{handle}' is reserved; use your own public GitHub handle")
+    if path.parent.name != pid:
+        res.fail(f"folder '{path.parent.name}' must match problem_id '{pid}'")
+    prefix = handle.lower() + "-"
+    if not path.stem.startswith(prefix) or not SLUG_RE.match(path.stem[len(prefix):]):
+        res.fail(f"file name must be '{handle.lower()}-<slug>.json' (slug: lowercase letters, digits, dashes)")
+    if pid not in catalog():
+        res.fail(f"problem_id '{pid}' does not exist in the catalog")
+    ctype = data["contribution_type"]
+    if ctype == "milestone":
+        ms = milestones().get(data["milestone_id"])
+        if not ms:
+            res.fail(f"milestone_id '{data['milestone_id']}' not found in web/data/milestones.json")
+        elif ms["parent_problem_id"] != pid:
+            res.fail(f"milestone {ms['id']} belongs to {ms['parent_problem_id']}, not {pid}")
+
+    payload = data.get("payload")
+    for key in ("artifact_file", "proof_file"):
+        if key in data:
+            target = _resolve_inside(path.parent, data[key])
+            if target is None:
+                res.fail(f"{key} must stay inside {pid}/artifacts/")
+            elif not target.is_file():
+                res.fail(f"{key} not found: {rel(target)}")
+            elif target.stat().st_size > MAX_FILE_BYTES:
+                res.fail(f"{key} larger than 5 MB")
+            elif key == "artifact_file" and payload is None and target.suffix == ".json":
+                try:
+                    payload = json.loads(target.read_text(encoding="utf-8"))
+                except json.JSONDecodeError as exc:
+                    res.fail(f"artifact_file is not valid JSON: {exc}")
+            if key == "proof_file":
+                res.human_review.append("proof_file is not machine-checked yet: a maintainer must run/inspect it")
+    if payload is not None:
+        res.payload_sha256 = sha256_hex(canonical_json(payload))
+    if not res.ok:
+        return res
+
+    if ctype in MACHINE_CHECKED_TYPES:
+        script = verifier_for(pid)
+        if script is None:
+            res.human_review.append(f"no machine verifier registered for {pid}: maintainer review required")
+        elif payload is None:
+            res.fail(f"{pid} has a machine verifier: include the verifier input as 'payload' or a .json 'artifact_file'")
+        elif run_verifiers:
+            res.verifier_script = rel(script) if script.is_relative_to(ROOT) else script.name
+            res.verifier_sha256 = sha256_hex(script.read_bytes())
+            code, report, tail = run_verifier(script, payload)
+            res.verifier_report = report
+            if code != 0:
+                res.fail(f"verifier rejected the payload (exit {code}): {json.dumps(report, ensure_ascii=False)[:600] if report else tail}")
+            elif report is None:
+                res.fail("verifier did not print a JSON report")
+            elif ctype == "milestone":
+                res.human_review.append(f"verifier passed; maintainer confirms the result meets {data.get('milestone_id')} criteria")
+                if report.get("suspected_overfit") or report.get("claimed_distance_unverified"):
+                    res.human_review.append("verifier raised a flag (see report)")
+            elif ctype == "solution":
+                status = report.get("record_status")
+                if status is not None and status != "new_record":
+                    res.fail(f"solution claims must beat the best known result (verifier says record_status='{status}'); "
+                             "submit it as a milestone or keep improving")
+                elif status is None:
+                    res.human_review.append("verifier checks validity only: maintainer must confirm it solves the open problem")
+                for flag in ("suspected_overfit", "claimed_distance_unverified"):
+                    if report.get(flag):
+                        res.human_review.append(f"verifier flag: {flag}")
+    else:
+        res.human_review.append(f"{ctype} contributions are reviewed by a maintainer (schema + catalog checked automatically)")
+    return res

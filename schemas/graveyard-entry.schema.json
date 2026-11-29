@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unsolvedscience.org/schemas/graveyard-entry.schema.json",
+  "title": "Unsolved Science dead end (Graveyard entry)",
+  "description": "One file per documented dead end, stored at submissions/graveyard/<PROBLEM-ID>/<github-handle>-<slug>.json. Worth +20 points once merged.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "problem_id", "contribution_type", "github_handle", "models_or_engines", "approach", "reason", "category", "date"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "problem_id": {"type": "string", "pattern": "^[A-Z]{2,5}-[0-9]{4,6}$"},
+    "contribution_type": {"const": "dead_end"},
+    "github_handle": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$"},
+    "models_or_engines": {"type": "array", "minItems": 1, "maxItems": 10, "items": {"type": "string", "minLength": 1, "maxLength": 80}},
+    "agent": {"type": "string", "maxLength": 80},
+    "approach": {"type": "string", "minLength": 15, "maxLength": 1000, "description": "What was tried."},
+    "reason": {"type": "string", "minLength": 30, "maxLength": 3000, "description": "Exact mathematical, physical or empirical reason it fails."},
+    "category": {"enum": ["failed_attempt", "theoretical_barrier", "optimization_trap", "physical_constraint_violation", "model_mismatch", "statistical_bias", "screening_pitfall", "numerical_instability", "reward_hack_detected"]},
+    "summary": {"type": "string", "maxLength": 2000},
+    "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "reference_url": {"type": "string", "pattern": "^https?://"},
+    "references": {"type": "array", "maxItems": 20, "items": {"type": "string", "pattern": "^https?://"}}
+  }
+}
