@@ -5,15 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Unsolved — From Zero to Known</title>
   <meta name="description" content="Every open problem across all of science—mapped, anti-loophole audited, verifiable, with a Dead-End Graveyard, collaborative Milestones, and Solver Leaderboards." />
-  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png" />
+  <link rel="alternate icon" href="./favicon.ico" />
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#000000" />
   <meta property="og:title" content="Unsolved — From Zero to Known" />
   <meta property="og:description" content="Every open problem across physics, chemistry, biology, medicine, mathematics, computer science, economics, and humanities—mapped and verifiable." />
-  <meta property="og:image" content="https://unsolvedscience.org/assets/logo-banner.jpg" />
+  <meta property="og:image" content="https://unsolvedscience.org/assets/og-image.png" />
   <meta property="og:type" content="website" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Unsolved — From Zero to Known" />
   <meta name="twitter:description" content="Every open problem across all of science. Point your AI agent or human mind—and see what each breakthrough unlocks next." />
-  <meta name="twitter:image" content="https://unsolvedscience.org/assets/logo-banner.jpg" />
+  <meta name="twitter:image" content="https://unsolvedscience.org/assets/og-image.png" />
   <style>
     :root {
       --bg: #000000;
@@ -31,7 +37,7 @@
       --violet: #bf5af2;
       --radius: 18px;
       --max-w: 1240px;
-      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, "Noto Sans SC", "Noto Sans Arabic", "Noto Sans Devanagari", sans-serif;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Helvetica Neue", "Segoe UI", Roboto, "Noto Sans SC", "Noto Sans Arabic", "Noto Sans Devanagari", sans-serif;
       --mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
@@ -56,10 +62,10 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: saturate(180%) blur(22px);
-      -webkit-backdrop-filter: saturate(180%) blur(22px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
     .nav-inner {
       max-width: var(--max-w);
@@ -74,19 +80,17 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.55rem;
-      font-weight: 700;
-      font-size: 0.96rem;
-      letter-spacing: 0.14em;
+      gap: 0.7rem;
+      font-weight: 500;
+      font-size: 0.82rem;
+      letter-spacing: 0.32em;
       text-transform: uppercase;
       color: #fff;
       cursor: pointer;
     }
-    .brand-logo {
-      height: 28px;
-      width: auto;
-      display: block;
-    }
+    .brand-logo { width: 24px; height: 24px; display: block; flex: none; color: #fff; }
+    .brand-word { display: inline-flex; gap: 0.6em; }
+    .brand-sub { color: var(--text-tertiary); font-weight: 400; }
     .nav-links { display: flex; gap: 1.45rem; align-items: center; flex-wrap: wrap; }
     .nav-link {
       background: none;
@@ -118,70 +122,106 @@
     /* Hero */
     .hero {
       position: relative;
-      padding: 4.2rem 1.5rem 3.5rem;
+      isolation: isolate;
+      min-height: calc(100svh - 60px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6rem 1.5rem 9rem;
       text-align: center;
       overflow: hidden;
     }
-    .hero::before {
-      content: "";
-      position: absolute;
-      top: -160px;
-      left: 50%;
+    .hero-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+    .hero-glow {
+      position: absolute; left: 50%; top: -18%;
+      width: min(1100px, 140vw); height: 70%;
       transform: translateX(-50%);
-      width: 980px;
-      height: 560px;
-      background: radial-gradient(ellipse at center, rgba(160, 195, 235, 0.16) 0%, rgba(41, 151, 255, 0.10) 35%, transparent 72%);
-      pointer-events: none;
+      background: radial-gradient(closest-side, rgba(255, 255, 255, 0.11), rgba(41, 151, 255, 0.05) 55%, transparent);
+      animation: breathe 14s ease-in-out infinite alternate;
+    }
+    @keyframes breathe {
+      from { opacity: 0.7; transform: translateX(-50%) scale(1); }
+      to { opacity: 1; transform: translateX(-50%) scale(1.06); }
+    }
+    .hero-particles {
+      position: absolute; inset: -40% 0 0;
+      background-image:
+        radial-gradient(1px 1px at 37px 61px, rgba(255,255,255,0.55), transparent 70%),
+        radial-gradient(1px 1px at 161px 23px, rgba(255,255,255,0.35), transparent 70%),
+        radial-gradient(1px 1px at 233px 187px, rgba(255,255,255,0.45), transparent 70%),
+        radial-gradient(1px 1px at 97px 251px, rgba(255,255,255,0.3), transparent 70%),
+        radial-gradient(1px 1px at 289px 113px, rgba(255,255,255,0.4), transparent 70%);
+      background-size: 320px 320px;
+      -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000, transparent);
+      mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000, transparent);
+      opacity: 0.7;
+      animation: drift 90s linear infinite;
+    }
+    @keyframes drift { to { transform: translate3d(0, 320px, 0); } }
+    .hero-horizon {
+      position: absolute; left: 50%; bottom: -1700px;
+      width: 3600px; height: 1800px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: #000;
+      border-top: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 -1px 60px rgba(41, 151, 255, 0.18), 0 -1px 180px rgba(255, 255, 255, 0.06);
+    }
+    .reveal { transition: opacity 1s cubic-bezier(.2,.7,.2,1), transform 1s cubic-bezier(.2,.7,.2,1); }
+    .js-reveal .reveal:not(.is-visible) { opacity: 0; transform: translateY(24px); }
+    .hero-inner > .reveal:nth-child(2) { transition-delay: .08s; }
+    .hero-inner > .reveal:nth-child(3) { transition-delay: .16s; }
+    .hero-inner > .reveal:nth-child(4) { transition-delay: .24s; }
+    .hero-inner > .reveal:nth-child(5) { transition-delay: .32s; }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-glow, .hero-particles { animation: none; }
+      .reveal { transition: opacity .4s ease; }
+      .js-reveal .reveal:not(.is-visible) { transform: none; }
+      html { scroll-behavior: auto; }
     }
     .hero-inner { position: relative; max-width: 920px; margin: 0 auto; }
     .hero-brand-lockup {
       display: flex;
       flex-direction: column;
       align-items: center;
-      margin-bottom: 1.75rem;
+      margin-bottom: 3rem;
     }
-    .hero-mark {
-      width: 170px;
-      height: auto;
-      display: block;
-      margin-bottom: 0.9rem;
-      filter: drop-shadow(0 16px 36px rgba(147, 197, 253, 0.18));
-    }
+    .hero-mark { width: 64px; height: 64px; display: block; margin-bottom: 1.4rem; color: #fff; }
     .hero-wordmark {
-      font-size: 1.38rem;
-      font-weight: 700;
-      letter-spacing: 0.34em;
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.42em;
       text-transform: uppercase;
-      padding-inline-start: 0.34em;
-      background: linear-gradient(180deg, #ffffff 10%, #aeb7c4 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      padding-inline-start: 0.42em;
+      color: #fff;
       line-height: 1.1;
     }
+    .hero-wordmark span { color: var(--text-tertiary); font-weight: 400; }
     .hero-tagline {
-      margin-top: 0.42rem;
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.28em;
+      margin-top: 0.7rem;
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.3em;
       text-transform: uppercase;
       padding-inline-start: 0.28em;
       color: #8e95a3;
     }
     .hero h1 {
-      margin: 0 0 1.1rem;
-      font-size: clamp(2.25rem, 5.5vw, 4.2rem);
-      font-weight: 700;
-      line-height: 1.06;
-      letter-spacing: -0.04em;
-      background: linear-gradient(180deg, #ffffff 35%, #9ca3af 100%);
+      margin: 0 auto 1.4rem;
+      max-width: 15ch;
+      font-size: clamp(2.6rem, 7vw, 5.6rem);
+      font-weight: 600;
+      line-height: 1.02;
+      letter-spacing: -0.045em;
+      background: linear-gradient(180deg, #ffffff 55%, #a1a1a6 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     .hero-sub {
       font-size: clamp(1rem, 1.75vw, 1.2rem);
       color: var(--text-secondary);
-      max-width: 700px;
-      margin: 0 auto 2rem;
+      max-width: 640px;
+      margin: 0 auto 2.6rem;
       line-height: 1.58;
     }
     .hero-cta {
@@ -189,7 +229,7 @@
       justify-content: center;
       gap: 0.85rem;
       flex-wrap: wrap;
-      margin-bottom: 3rem;
+      margin-bottom: 4.5rem;
     }
     .btn-primary {
       background: #ffffff;
@@ -650,6 +690,13 @@
       .nav-links { display: none; }
       .grid { grid-template-columns: 1fr; }
       .modal { padding: 1.35rem; }
+      .hero { padding: 4.5rem 1.25rem 4rem; }
+      .hero-brand-lockup { margin-bottom: 2.2rem; }
+      .hero-mark { width: 52px; height: 52px; }
+      .hero-cta { margin-bottom: 3rem; }
+      .hero-cta button { flex: 1 1 100%; max-width: 320px; }
+      .brand-sub { display: none; }
+      .hero-horizon { bottom: -1730px; }
     }
   </style>
 </head>
@@ -657,8 +704,8 @@
   <nav class="nav">
     <div class="nav-inner">
       <div class="brand" onclick="switchView('problems'); window.scrollTo({top:0,behavior:'smooth'})">
-        <img src="./assets/logo-3d-mark.png" alt="Unsolved 0 to 1" class="brand-logo" />
-        <span>UNSOLVED</span>
+        <svg class="brand-logo" viewBox="0 0 64 64" fill="none" role="img" aria-label="Unsolved Science"><path d="M49.73 26.82 A21 21 0 1 1 35.44 13.72" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle class="mark-dot" cx="51" cy="13" r="3.4" fill="currentColor"/></svg>
+        <span class="brand-word">UNSOLVED<span class="brand-sub">SCIENCE</span></span>
       </div>
       <div class="nav-links">
         <button class="nav-link active" data-view="problems" id="nav-problems"></button>
@@ -680,27 +727,32 @@
   </nav>
 
   <section class="hero">
+    <div class="hero-bg" aria-hidden="true">
+      <div class="hero-glow"></div>
+      <div class="hero-particles"></div>
+      <div class="hero-horizon"></div>
+    </div>
     <div class="hero-inner">
-      <div class="hero-brand-lockup">
-        <img src="./assets/logo-3d-mark.png" alt="Unsolved 0 to 1" class="hero-mark" />
-        <div class="hero-wordmark">UNSOLVED</div>
+      <div class="hero-brand-lockup reveal">
+        <svg class="hero-mark" viewBox="0 0 64 64" fill="none" role="img" aria-label="Unsolved Science"><path d="M49.73 26.82 A21 21 0 1 1 35.44 13.72" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle class="mark-dot" cx="51" cy="13" r="3.4" fill="currentColor"/></svg>
+        <div class="hero-wordmark">UNSOLVED <span>SCIENCE</span></div>
         <div class="hero-tagline">FROM ZERO TO KNOWN</div>
       </div>
-      <h1 id="hero-title"></h1>
-      <p class="hero-sub" id="hero-sub"></p>
-      <div class="hero-cta">
+      <h1 id="hero-title" class="reveal"></h1>
+      <p class="hero-sub reveal" id="hero-sub"></p>
+      <div class="hero-cta reveal">
         <button class="btn-primary" id="cta-explore"></button>
         <button class="btn-ghost" id="cta-graveyard"></button>
         <button class="btn-ghost" id="cta-leaderboard"></button>
       </div>
-      <div class="stats-strip" id="stats-strip"></div>
+      <div class="stats-strip reveal" id="stats-strip"></div>
     </div>
   </section>
 
-  <section class="swarm-banner" id="swarm-banner"></section>
+  <section class="swarm-banner reveal" id="swarm-banner"></section>
 
   <main class="container" id="workspace">
-    <div id="view-controls">
+    <div id="view-controls" class="reveal">
       <div class="top-bar-row">
         <div class="domain-bar" id="domain-bar"></div>
         <div class="lens-switch" id="lens-switch" role="group" aria-label="Reading mode">
@@ -737,6 +789,17 @@
 
   <footer id="footer-text"></footer>
 
+  <script>
+    (function () {
+      var root = document.documentElement;
+      if (!("IntersectionObserver" in window)) return;
+      root.classList.add("js-reveal");
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); } });
+      }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+      document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+    })();
+  </script>
   <script>
     const I18N = {
       en: {
