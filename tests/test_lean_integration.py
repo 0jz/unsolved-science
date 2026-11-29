@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Lean 4 integration tests: library data, problem matching (Python == JS), static proof gate,
+submission pipeline. No network and no Lean toolchain needed (compile runs in lean-verify.yml).
+
+  python tests/test_lean_integration.py
+"""
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import lean_check  # noqa: E402
+import lean_libraries as leanlib  # noqa: E402
+import submission_lib as sl  # noqa: E402
+from unsolved import load_all_problems  # noqa: E402
+
+PIL_REPOS = ["lean-geometry-pde", "lean-quantum-mechanics", "lean-kerr-wave-decay", "lean-kerr-metric", "lean-kerr-stability",
+             "lean-mass-gap", "lean-classical-mechanics", "lean-thermodynamics-statmech", "lean-fluid-dynamics", "lean-cosmology",
+             "lean-condensed-matter", "lean-standard-model", "lean-electromagnetism"]
+
+
+def ids(problem_id: str) -> list[str]:
+    prob = next(p for p in load_all_problems() if p["id"] == problem_id)
+    return [lib["id"] for lib in leanlib.matches(prob)]
+
+
+class LibraryData(unittest.TestCase):
+    def test_data_is_built_from_script(self) -> None:
+        before = (ROOT / "web/data/lean-libraries.json").read_bytes()
+        subprocess.run([sys.executable, "scripts/build_lean_libraries.py"], cwd=ROOT, check=True, capture_output=True)
+        self.assertEqual(before, (ROOT / "web/data/lean-libraries.json").read_bytes(), "run scripts/build_lean_libraries.py")
+
+    def test_libraries_well_formed(self) -> None:
+        doc = leanlib.load()
+        seen = set()
+        for lib in doc["libraries"]:
+            self.assertNotIn(lib["id"], seen)
+            seen.add(lib["id"])
+            self.assertRegex(lib["repo"], r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+            for k in ("name", "license", "group", "credit", "maturity", "scope", "status", "quickstart", "match"):
+                self.assertTrue(lib.get(k), f"{lib['id']}.{k}")
+        for core in ("mathlib4", "physlib", "cslib", "physics-in-lean"):
+            self.assertIn(core, seen)
+
+    def test_physics_in_lean_complete_and_credited(self) -> None:
+        doc = leanlib.load()
+        for name in PIL_REPOS:
+            lib = leanlib.by_id(name)
+            self.assertIsNotNone(lib, name)
+            self.assertEqual(lib["repo"], f"https://github.com/richardsondx/{name}")
+            self.assertEqual(lib["license"], "MIT")
+            self.assertIn("Richardson Dackam", lib["credit"])
+        self.assertIn("Richardson Dackam", doc["credits"])
+
+
+class Matching(unittest.TestCase):
+    def test_flagship_mappings(self) -> None:
+        self.assertIn("lean-quantum-mechanics", ids("PHYS-0002"))
+        self.assertIn("physlib", ids("PHYS-0002"))
+        self.assertIn("lean-mass-gap", ids("PHYS-10002"))
+        self.assertIn("lean-fluid-dynamics", ids("PHYS-10002"))
+        for lib in ("lean-kerr-wave-decay", "lean-kerr-stability", "lean-kerr-metric"):
+            self.assertIn(lib, ids("PHYS-0006"))
+        self.assertIn("QECLean", ids("PHYS-0001"))
+        self.assertIn("lean-cosmology", ids("PHYS-0003"))
+        self.assertIn("lean-standard-model", ids("PHYS-0004"))
+        self.assertIn("cslib-frontier", ids("CS-10001"))
+        self.assertIn("mathlib4", ids("CS-0001"))
+        self.assertIn("fqchem", ids("CHEM-0001"))
+
+    def test_honest_when_no_lean(self) -> None:
+        prob = next(p for p in load_all_problems() if p["id"] == "BIO-0001")
+        self.assertEqual(leanlib.matches(prob), [])
+        self.assertIsNotNone(leanlib.domain_note(prob))
+
+    def test_python_and_js_agree(self) -> None:
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        js = (ROOT / "web/assets/app.js").read_text(encoding="utf-8")
+        start = js.index("const PIL_URL")
+        end = js.index("const LEAN_MATURITY")
+        sample = [p for p in load_all_problems()][::37]
+        harness = ("const state = {leanLibs: " + (ROOT / "web/data/lean-libraries.json").read_text(encoding="utf-8") + "};\n"
+                   + js[start:end] + "\nconst P = " + json.dumps(sample) + ";\n"
+                   "process.stdout.write(JSON.stringify(P.map(p => leanMatches(p).map(l => l.id))));")
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as fh:
+            fh.write(harness)
+        try:
+            out = subprocess.run([node, fh.name], capture_output=True, text=True, check=True).stdout
+        finally:
+            os.unlink(fh.name)
+        js_ids = json.loads(out)
+        py_ids = [[lib["id"] for lib in leanlib.matches(p)] for p in sample]
+        self.assertEqual(js_ids, py_ids)
+
+
+class StaticGate(unittest.TestCase):
+    def scan(self, path: pathlib.Path) -> lean_check.LeanResult:
+        return lean_check.check_file(path, static_only=True)
+
+    def test_examples_pass_static(self) -> None:
+        for f in (ROOT / "formal/examples").glob("*.lean"):
+            self.assertTrue(self.scan(f).ok, f)
+
+    def test_bad_files_rejected_statically(self) -> None:
+        for name in ("Sorry", "Admit", "CustomAxiom", "NativeDecide", "ExitEarly", "FakeAuditLine"):
+            r = self.scan(ROOT / f"formal/selftest/should_fail/{name}.lean")
+            self.assertFalse(r.ok, name)
+
+    def test_comments_and_strings_ignored(self) -> None:
+        code = lean_check.strip_comments_and_strings('-- sorry\n/- admit /- nested sorry -/ -/\ndef s := "sorry"\ntheorem h\' : True := trivial\n')
+        self.assertNotIn("sorry", code)
+        self.assertNotIn("admit", code)
+        self.assertIn("theorem h'", code)
+
+    def test_imports_whitelisted(self) -> None:
+        tmp = ROOT / "formal" / "selftest" / "_tmp_import.lean"
+        try:
+            tmp.write_text("import Mathlib.Tactic\nimport EvilPkg.Backdoor\ntheorem t : True := trivial\n", encoding="utf-8")
+            r = self.scan(tmp)
+            self.assertFalse(r.ok)
+            self.assertTrue(any("EvilPkg" in e for e in r.errors))
+        finally:
+            tmp.unlink(missing_ok=True)
+
+
+class SubmissionPipeline(unittest.TestCase):
+    def _submit(self, proof: str) -> sl.Result:
+        d = ROOT / "submissions/solutions/PHYS-0002"
+        if d.exists():
+            self.skipTest("real PHYS-0002 submissions exist; not touching them")
+        art = d / "artifacts" / "lean-ci-test-proof"
+        art.mkdir(parents=True, exist_ok=True)
+        (art / "Proof.lean").write_text(proof, encoding="utf-8")
+        f = d / "lean-ci-test-proof.json"
+        f.write_text(json.dumps({"schema_version": "1.0", "problem_id": "PHYS-0002", "contribution_type": "solution", "github_handle": "lean-ci-test", "models_or_engines": ["test"],
+                                 "summary": "Temporary Lean pipeline test, safe to delete.", "date": "2026-11-29",
+                                 "proof_file": "artifacts/lean-ci-test-proof/Proof.lean"}), encoding="utf-8")
+        try:
+            os.environ["UNSOLVED_LEAN_STATIC_ONLY"] = "1"
+            return sl.check_submission(f, lambda pid: None, run_verifiers=False)
+        finally:
+            os.environ.pop("UNSOLVED_LEAN_STATIC_ONLY", None)
+            shutil.rmtree(d)
+
+    def test_sorry_proof_rejected(self) -> None:
+        res = self._submit("theorem t : 1 = 2 := by sorry\n")
+        self.assertTrue(any("Lean proof rejected" in e and "sorry" in e for e in res.errors), res.errors)
+
+    def test_clean_proof_flows_to_review(self) -> None:
+        res = self._submit("theorem t : 1 + 1 = 2 := rfl\n")
+        self.assertFalse(any("Lean proof rejected" in e for e in res.errors), res.errors)
+        self.assertTrue(any("faithfully formalizes PHYS-0002" in h for h in res.human_review), res.human_review)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

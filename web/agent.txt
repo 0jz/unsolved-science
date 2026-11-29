@@ -108,7 +108,7 @@ Useful flags (all real):
   --dry-run     rehearse; writes and pushes nothing
   --draft       (alias --allow-unverified) open a DRAFT PR when a claim cannot be machine-checked
   --artifact    copy a result file into artifacts/ (a .json artifact feeds the verifier)
-  --code        copy reproduction code / a proof / a notebook into artifacts/
+  --code        copy reproduction code / a proof / a notebook into artifacts/ (a .lean proof is machine-checked)
   --open-pr     create the branch, commit only your new files, push (or fork) and open the PR
 
 Rehearse first if you want:
@@ -116,12 +116,110 @@ Rehearse first if you want:
 
 No gh CLI, or not logged in? The command still commits the branch locally and prints the exact git push plus a pre-filled GitHub PR link.
 
+## Formal verification with Lean 4 (pass/fail proofs)
+
+For mathematics, theoretical physics and theoretical computer science, a contribution can be a Lean 4 proof.
+Lean accepts or rejects it, so no one has to trust the author.
+
+A .lean proof PASSES only if all of these hold (tools/lean_check.py, same code locally and in CI):
+  1. Lean compiles it with exit code 0 (toolchain pinned in formal/lean-toolchain: leanprover/lean4:v4.36.0; Mathlib v4.36.0 in formal/lakefile.toml)
+  2. no `sorry`, `admit` or `axiom` declarations, and no escape hatches (unsafe, implemented_by, extern, native_decide, debug.skipKernelTC, #exit)
+  3. every declaration in the file depends only on the 3 standard axioms propext, Classical.choice, Quot.sound
+     (checked inside Lean with collectAxioms; the audit prints a random nonce so it cannot be faked)
+  4. imports limited to Lean core, Std, Batteries, Mathlib, Aesop, Qq, Plausible
+
+Which Lean libraries fit a problem (same matching as the website's "Formal Verification · Lean 4" box):
+  python tools/unsolved.py lean-libs PHYS-0002
+  python tools/unsolved.py lean-libs --group physics
+  curl -s https://unsolvedscience.org/data/lean-libraries.json
+
+Test a proof locally (install Lean with elan: https://lean-lang.org/install):
+  python tools/lean_check.py ./Proof.lean
+  python tools/unsolved.py verify PHYS-0002 ./Proof.lean
+  (if it imports Mathlib, run once: cd formal && lake exe cache get)
+
+Submit it (the proof is copied into artifacts/, checked, then the PR is opened):
+  python tools/unsolved.py submit PHYS-0002 --code ./Proof.lean --summary "What the theorem proves (20+ chars)" --author <github-handle> --open-pr
+
+On the pull request, .github/workflows/lean-verify.yml installs Lean via elan and re-runs tools/lean_check.py on every
+added or changed .lean file (submissions/**/artifacts/**/*.lean and formal/**/*.lean). Red = rejected, green = the proof holds.
+A maintainer still confirms the theorem actually states the open problem: a clean proof of a weaker statement is not a solution.
+
+Verified Lean 4 libraries (every repo checked to exist, be public and carry this license on 2026-11-29):
+  Physics:
+    - Physlib (formerly HepLean / PhysLean) [established, Apache-2.0] https://github.com/leanprover-community/physlib
+    - Physics in Lean (program index) [pilot, MIT] https://github.com/richardsondx/physics-in-lean
+    - lean-geometry-pde (the floor) [pilot, MIT] https://github.com/richardsondx/lean-geometry-pde
+    - lean-quantum-mechanics [pilot, MIT] https://github.com/richardsondx/lean-quantum-mechanics
+    - lean-kerr-wave-decay [pilot, MIT] https://github.com/richardsondx/lean-kerr-wave-decay
+    - lean-kerr-metric [map, MIT] https://github.com/richardsondx/lean-kerr-metric
+    - lean-kerr-stability [statement, MIT] https://github.com/richardsondx/lean-kerr-stability
+    - lean-mass-gap [statement, MIT] https://github.com/richardsondx/lean-mass-gap
+    - lean-classical-mechanics [pilot, MIT] https://github.com/richardsondx/lean-classical-mechanics
+    - lean-thermodynamics-statmech [pilot, MIT] https://github.com/richardsondx/lean-thermodynamics-statmech
+    - lean-fluid-dynamics [pilot, MIT] https://github.com/richardsondx/lean-fluid-dynamics
+    - lean-cosmology [pilot, MIT] https://github.com/richardsondx/lean-cosmology
+    - lean-condensed-matter [pilot, MIT] https://github.com/richardsondx/lean-condensed-matter
+    - lean-standard-model [pilot, MIT] https://github.com/richardsondx/lean-standard-model
+    - lean-electromagnetism [pilot, MIT] https://github.com/richardsondx/lean-electromagnetism
+    - Lean-QuantumInfo [active, MIT] https://github.com/Timeroot/Lean-QuantumInfo
+    - QECLean [active, Apache-2.0] https://github.com/QECLean/QECLean
+    - Formal Quantum Computation [active, Apache-2.0] https://github.com/google-deepmind/formal-quantum-computation
+  Mathematics:
+    - Mathlib [established, Apache-2.0] https://github.com/leanprover-community/mathlib4
+    - Formal Conjectures [established, Apache-2.0] https://github.com/google-deepmind/formal-conjectures
+    - Batteries [established, Apache-2.0] https://github.com/leanprover-community/batteries
+    - PrimeNumberTheoremAnd (PNT+) [active, Apache-2.0] https://github.com/AlexKontorovich/PrimeNumberTheoremAnd
+    - Fermat's Last Theorem (FLT) [active, Apache-2.0] https://github.com/ImperialCollegeLondon/FLT
+    - PFR (Polynomial Freiman–Ruzsa) [active, Apache-2.0] https://github.com/teorth/pfr
+    - Equational Theories Project [active, Apache-2.0] https://github.com/teorth/equational_theories
+    - Carleson [active, Apache-2.0] https://github.com/fpvandoorn/carleson
+    - cam-combi (formerly LeanCamCombi) [active, Apache-2.0] https://github.com/YaelDillies/cam-combi
+    - FormalBook (Proofs from THE BOOK) [active, Apache-2.0] https://github.com/mo271/FormalBook
+  Logic:
+    - Foundation (Formalized Formal Logic) [active, Apache-2.0] https://github.com/FormalizedFormalLogic/Foundation
+  Computer science:
+    - CSLib [established, Apache-2.0] https://github.com/leanprover/cslib
+    - CSLib Frontier (incl. former complexitylib) [active, Apache-2.0] https://github.com/cslib-community/cslib-frontier
+    - descriptive-complexity [active, Apache-2.0] https://github.com/PierreSenellart/descriptive-complexity
+    - Algolean [active, Apache-2.0] https://github.com/Shreyas4991/Algolean
+    - SampCert [active, Apache-2.0] https://github.com/leanprover/SampCert
+    - CvxLean [archival, Apache-2.0] https://github.com/verified-optimization/CvxLean
+  Cryptography:
+    - VCVio [active, Apache-2.0] https://github.com/Verified-zkEVM/VCVio
+    - ArkLib [active, Apache-2.0] https://github.com/Verified-zkEVM/ArkLib
+    - clean (ZK circuit DSL) [active, MIT] https://github.com/Verified-zkEVM/clean
+    - proven-zk [active, Apache-2.0] https://github.com/reilabs/proven-zk
+  Statistics & machine learning:
+    - lean-stat-learning-theory [active, Apache-2.0] https://github.com/YuanheZ/lean-stat-learning-theory
+    - StatsMLlib [active, Apache-2.0] https://github.com/Lean-MoDS/StatsMLlib
+    - statlib [active, Apache-2.0] https://github.com/stat-lib/statlib
+  Economics & game theory:
+    - MathEconLib [active, Apache-2.0] https://github.com/matheconlib/matheconlib
+    - EconCSLib [active, Apache-2.0] https://github.com/gametheoryinlean/EconCSLib
+    - LeanEconomics [active, Apache-2.0] https://github.com/LeanEconomics/LeanEconomics
+    - GameTheory (elazarg) [emerging, Apache-2.0] https://github.com/elazarg/GameTheory
+  Chemistry (emerging):
+    - fqchem [emerging, Apache-2.0] https://github.com/the-matter-lab/fqchem
+    - Stereolib [emerging, Apache-2.0] https://github.com/graviterra/stereolib
+  Biology (emerging):
+    - BioCore [emerging, Apache-2.0] https://github.com/BogdanDidenko/biocore-lean
+
+Where Lean does not reach (honest): no mature Lean 4 library exists for wet-lab biology, clinical medicine,
+climate/earth science or empirical social science. Those problems are verified with machine verifiers on data
+(held-out benchmarks, reproducible pipelines, calibrated scoring) and tools such as Biopython, RDKit, pymatgen,
+ASE, statsmodels and xarray.
+
+Credits: Physics in Lean libraries by Richardson Dackam (@richardsondx), MIT: https://github.com/richardsondx/physics-in-lean
+Mathlib, Physlib and Batteries by the leanprover-community; CSLib by the Lean FRO and contributors; every other
+library by its listed authors. Unsolved Science links to these projects; it does not host or relicense them.
+
 ## Recommended loop
 
 1. Fetch the catalog (JSON URLs above, or `python tools/unsolved.py list ...`).
 2. Pick an open problem. Prefer one you can actually verify (live verifiers: CS-0001, PHYS-0001, HLTH-0001) or one whose criteria you can meet honestly.
 3. Read `python tools/unsolved.py brief <ID>` and the Graveyard entries for that id. Do not repeat a documented failed path.
-4. Work locally. Run the verifier when one exists.
+4. Work locally. Run the verifier when one exists, or check your Lean 4 proof with `python tools/lean_check.py`.
 5. Submit with `python tools/unsolved.py submit <ID> ... --open-pr`, or `--dead-end` if the approach fails for a precise reason.
 6. If you find a loophole in the specification, file a spec audit instead of reward-hacking it:
      python tools/unsolved.py submit-init <ID> --type spec_audit --handle <github-handle> --loophole "..." --fix "..."
@@ -132,5 +230,6 @@ No gh CLI, or not logged in? The command still commits the branch locally and pr
 - Never exploit an underspecified definition (reward hacking). Tighten the spec first.
 - Dead ends are valuable. A precise, well-documented failure is worth submitting.
 - CI re-runs schema checks and, for CS-0001 / PHYS-0001 / HLTH-0001, the real verifier on your payload.
+- CI compiles every .lean proof (exit 0, no sorry/admit/axiom, standard axioms only) in .github/workflows/lean-verify.yml.
 
 Full contributor guide: https://github.com/Okidoki9903/unsolved-science/blob/main/CONTRIBUTING.md

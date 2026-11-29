@@ -36,6 +36,13 @@ jobs:
         if: github.event_name != 'pull_request'
         run: python scripts/verify_submissions.py
 
+      - name: Lean 4 proofs changed in this PR - static gate (no sorry/admit/axiom; full compile runs in lean-verify.yml)
+        if: github.event_name == 'pull_request'
+        run: python tools/lean_check.py --static-only --changed "origin/${{ github.base_ref }}"
+
+      - name: Lean 4 integration tests (library data, Python/JS matching parity, proof gate)
+        run: python tests/test_lean_integration.py
+
       - name: Reference baseline - Tier 1 CS-0001 (exact tensor rank, Strassen 2x2)
         run: python tools/unsolved.py verify CS-0001 verifiers/cs-0001-matmul-rank/example_strassen_2x2.json
 

@@ -802,7 +802,9 @@ function renderHow() {
 <span class="cli-prompt">$</span> python tools/unsolved.py submit &lt;ID&gt; --dead-end --method "..." --why-failed "..." --author &lt;handle&gt; --open-pr</pre>
       <p class="agent-note">${esc(u.flow_note)}</p>
     </div>
+    ${renderLeanHow()}
   `;
+  if (location.hash === "#lean") { const el = document.getElementById("lean"); if (el) el.scrollIntoView(); }
 }
 
 function copyText(btn, text) {
@@ -907,6 +909,15 @@ function buildAgentBrief(p, deadEnds, ms) {
   L.push("");
   if (deadEnds.length) { L.push("KNOWN DEAD ENDS — DO NOT REPEAT:"); deadEnds.forEach(d => L.push(`- [${d.id}] ${d.approach} -> ${d.reason}`)); }
   else L.push("KNOWN DEAD ENDS: none logged yet (run the brief command for the latest list).");
+  const leanLibs = leanMatches(p);
+  if (leanLibs.length) {
+    L.push("");
+    L.push("FORMAL VERIFICATION · LEAN 4 (verified libraries to build on):");
+    leanLibs.forEach(l => L.push(`- ${l.name} (${l.license}, ${l.maturity}): ${l.repo}`));
+    L.push("A Lean proof passes only if it compiles (exit 0) with no sorry/admit/axiom and uses only propext, Classical.choice, Quot.sound.");
+    L.push(`Check locally: python tools/lean_check.py ./Proof.lean · Submit: python tools/unsolved.py submit ${id} --code ./Proof.lean --summary "..." --author "<github-handle>" --open-pr`);
+    L.push("CI (.github/workflows/lean-verify.yml) re-checks the proof on the PR. A maintainer confirms the theorem states the actual problem.");
+  }
   L.push("");
   L.push("STEPS:");
   L.push(`1. Setup: git clone ${REPO_URL}.git && cd unsolved-science && python tools/unsolved.py brief ${id}`);
@@ -938,6 +949,126 @@ function githubSubmitUrl(p) {
   };
   const filename = `submissions/solutions/${p.id}/your-github-handle-my-attempt.json`;
   return `${REPO_URL}/new/main?filename=${encodeURIComponent(filename)}&value=${encodeURIComponent(JSON.stringify(starter, null, 2) + "\n")}`;
+}
+
+
+// ---------- Lean 4 formal verification (data: /data/lean-libraries.json; same scoring as tools/lean_libraries.py) ----------
+const PIL_URL = "https://github.com/richardsondx/physics-in-lean";
+function leanNorm(s) { return String(s || "").toLowerCase().replace(/[\u2010-\u2015\u2212]/g, "-"); }
+function leanHasKw(text, kw) {
+  const k = leanNorm(kw);
+  let i = text.indexOf(k);
+  while (i !== -1) {
+    if (i === 0 || !/[a-z0-9]/.test(text[i - 1])) return true;
+    i = text.indexOf(k, i + 1);
+  }
+  return false;
+}
+function leanScore(lib, p, w, text) {
+  const m = lib.match || {};
+  let s = 0;
+  if ((m.problem_ids || []).includes(p.id)) s += w.problem_ids;
+  const hits = (m.keywords || []).filter(k => leanHasKw(text, k)).length;
+  s += w.keywords * Math.min(hits, w.keywords_max);
+  if ((m.subfields || []).includes(p.subfield)) s += w.subfields;
+  if ((m.fields || []).includes(p.field)) s += w.fields;
+  return s;
+}
+function leanMatches(p) {
+  const doc = state.leanLibs;
+  if (!doc || !p) return [];
+  const w = doc.scoring;
+  const text = leanNorm(`${p.title || ""} ${p.statement || ""}`);
+  const scored = [];
+  doc.libraries.forEach((lib, i) => {
+    const sc = leanScore(lib, p, w, text);
+    if (sc <= 0 || (lib.maturity === "archival" && sc < w.min_score_archival)) return;
+    scored.push([sc, i, lib]);
+  });
+  const specific = scored.filter(x => x[0] > w.fields);
+  const pool = (specific.length ? specific : scored).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  const out = pool.map(x => x[2]).slice(0, w.max_shown);
+  if (specific.length) {
+    ((doc.base_layers || {})[p.field] || []).forEach(id => {
+      if (!out.some(l => l.id === id)) { const lib = doc.libraries.find(l => l.id === id); if (lib) out.push(lib); }
+    });
+  }
+  return out;
+}
+function leanDomainNote(p) {
+  const doc = state.leanLibs;
+  return doc ? (doc.domain_notes || []).find(n => n.fields.includes(p.field)) || null : null;
+}
+const LEAN_MATURITY = { established: "Established", active: "Active", pilot: "Pilot", statement: "Statement", map: "Gap map", emerging: "Emerging", archival: "Archival" };
+function renderLeanBox(p) {
+  const libs = leanMatches(p);
+  const note = leanDomainNote(p);
+  if (!libs.length && !note) return "";
+  const pil = libs.some(l => l.program === "physics-in-lean");
+  const lines = [
+    `python tools/unsolved.py lean-libs ${p.id}`,
+    `python tools/lean_check.py ./Proof.lean`,
+    `python tools/unsolved.py submit ${p.id} --code ./Proof.lean --summary "..." --author <handle> --open-pr`
+  ];
+  return `
+    <section class="lean-box" aria-label="Formal verification with Lean 4">
+      <div class="lean-head">
+        <span class="lean-logo" aria-hidden="true">∀</span>
+        <div>
+          <div class="lean-lbl">Formal Verification · Lean 4</div>
+          <div class="lean-sub">${libs.length ? "Verified Lean 4 libraries an agent can build on for this problem. CI re-checks every <code>.lean</code> proof on the PR: exit 0, no <code>sorry</code>, only the 3 standard axioms." : esc(note.note)}</div>
+        </div>
+      </div>
+      ${libs.length ? `<ul class="lean-list">
+        ${libs.map(l => `
+          <li class="lean-item">
+            <div class="lean-item-top">
+              <a class="lean-name" href="${esc(l.repo)}" target="_blank" rel="noopener">${esc(l.name)}</a>
+              <span class="lean-chip lean-${esc(l.maturity)}">${esc(LEAN_MATURITY[l.maturity] || l.maturity)}</span>
+              <span class="lean-chip">${esc(l.license)}</span>
+            </div>
+            <p class="lean-scope">${esc(l.scope)}</p>
+            <div class="lean-meta">${esc(l.status)} · <span class="lean-credit">${esc(l.credit)}</span></div>
+          </li>`).join("")}
+      </ul>` : ""}
+      ${libs.length && note ? `<p class="lean-note">${esc(note.note)}</p>` : ""}
+      ${note ? `<p class="lean-tools"><strong>Empirical / computational verification:</strong> ${note.tools.map(esc).join(" · ")}</p>` : ""}
+      ${libs.length ? `<div class="lean-quick">
+        <div class="lean-quick-head"><span>Quickstart</span>
+          <button class="agent-copy" onclick='copyText(this, ${JSON.stringify(lines.join("\n"))})'>${esc(ui().copy)}</button></div>
+        <pre class="agent-cmd">${lines.map(l => `<span class="cli-prompt">$</span> ${esc(l)}`).join("\n")}</pre>
+      </div>
+      <p class="lean-credits">${pil ? `Physics libraries by <a href="${PIL_URL}" target="_blank" rel="noopener">Richardson Dackam's Physics in Lean</a> (MIT). ` : ""}Mathlib, Physlib and CSLib by the Lean community. Unsolved Science links to these projects and does not host them. <a href="/how-it-works/#lean">How Lean verification works</a></p>` : `<p class="lean-credits"><a href="/how-it-works/#lean">Where Lean applies, and where data-based verifiers take over</a></p>`}
+    </section>`;
+}
+function renderLeanHow() {
+  const doc = state.leanLibs;
+  if (!doc) return "";
+  const GROUPS = [["physics", "Physics"], ["mathematics", "Mathematics"], ["logic", "Logic"], ["computer-science", "Computer science"], ["cryptography", "Cryptography"], ["statistics", "Statistics & ML"], ["economics", "Economics & game theory"], ["chemistry", "Chemistry (emerging)"], ["biology", "Biology (emerging)"]];
+  const ci = doc.ci;
+  return `
+    <div class="flow-box lean-how" id="lean">
+      <div class="section-kicker">Formal verification · Lean 4</div>
+      <h2 class="flow-title">Proofs that pass or fail on their own</h2>
+      <p class="lean-how-p">For math, theoretical physics and theoretical CS, a claim can be a Lean 4 proof. Lean either accepts it or rejects it, so nobody has to trust the author. Agents check their proof locally, then CI checks it again on the pull request.</p>
+      <ol class="flow-steps">
+        <li><span class="flow-num">1</span><strong>Pick a library</strong><p>Each problem page lists the matching Lean 4 libraries below. Build your statement and proof on top of them.</p></li>
+        <li><span class="flow-num">2</span><strong>Check locally</strong><p><code>python tools/lean_check.py Proof.lean</code> compiles it with the pinned toolchain (${esc(ci.toolchain.replace("leanprover/lean4:", "Lean "))}, Mathlib ${esc(ci.mathlib)}).</p></li>
+        <li><span class="flow-num">3</span><strong>Submit</strong><p><code>unsolved.py submit &lt;ID&gt; --code Proof.lean --open-pr</code> puts the proof in <code>artifacts/</code> and opens the PR.</p></li>
+        <li><span class="flow-num">4</span><strong>CI decides</strong><p><code>${esc(ci.workflow)}</code> re-runs the checker on GitHub. Red means rejected, green means the proof holds.</p></li>
+      </ol>
+      <ul class="lean-rules">${ci.rules.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+      <p class="lean-how-p">A green proof shows the theorem is true. A maintainer still checks that the theorem actually states the open problem, because a clean proof of a weaker statement does not solve it.</p>
+      <div class="lean-eco">
+        ${GROUPS.map(([g, label]) => {
+          const libs = doc.libraries.filter(l => l.group === g);
+          if (!libs.length) return "";
+          return `<div class="lean-eco-col"><h3>${esc(label)}</h3><ul>${libs.map(l => `<li><a href="${esc(l.repo)}" target="_blank" rel="noopener">${esc(l.name)}</a> <span class="lean-chip lean-${esc(l.maturity)}">${esc(LEAN_MATURITY[l.maturity] || l.maturity)}</span></li>`).join("")}</ul></div>`;
+        }).join("")}
+      </div>
+      <p class="lean-how-p"><strong>Where Lean does not reach.</strong> No mature Lean 4 library exists for wet-lab biology, clinical medicine, climate or empirical social science. Those problems use machine verifiers on data instead: held-out benchmarks, reproducible pipelines and calibrated scoring.</p>
+      <p class="lean-credits">Credits: ${esc(doc.credits)} Every repository was checked on ${esc(doc.verified_on)}. Full list: <a href="/data/lean-libraries.json">/data/lean-libraries.json</a>. Special thanks to <a href="${PIL_URL}" target="_blank" rel="noopener">Physics in Lean</a> by Richardson Dackam.</p>
+    </div>`;
 }
 
 function renderProblemModal(p) {
@@ -1025,6 +1156,8 @@ function renderProblemModal(p) {
         <div class="detail-panel-val">${esc(bountyTxt)}</div>
       </div>
     </div>
+
+    ${renderLeanBox(p)}
 
     <div class="prompt-wrap agent-box">
       <div class="detail-panel-lbl">${tr.prompt_panel}</div>
@@ -1243,15 +1376,16 @@ function getJSON(path, fallback) {
 const SOURCES = {
   stats: ["data/stats.json"], manifest: ["data/catalog_manifest.json"], narratives: ["data/field_narratives.json", {}], impactContext: ["data/impact_context.json", {}],
   flagship: ["data/shards/flagship.json", []], subfields: ["data/subfields.json", []], graveyard: ["data/graveyard.json", []],
-  milestones: ["data/milestones.json", []], leaderboard: ["data/leaderboard.json", null], swarm: ["data/swarm_mission.json", null]
+  milestones: ["data/milestones.json", []], leaderboard: ["data/leaderboard.json", null], swarm: ["data/swarm_mission.json", null],
+  leanLibs: ["data/lean-libraries.json", null]
 };
 const NEEDS = {
-  home: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones", "swarm"],
-  problems: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones"],
-  map: ["stats", "manifest", "narratives", "impactContext", "flagship", "subfields", "graveyard", "milestones"],
+  home: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones", "swarm", "leanLibs"],
+  problems: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones", "leanLibs"],
+  map: ["stats", "manifest", "narratives", "impactContext", "flagship", "subfields", "graveyard", "milestones", "leanLibs"],
   graveyard: ["graveyard"],
   leaderboard: ["leaderboard"],
-  how: ["stats", "manifest"],
+  how: ["stats", "manifest", "leanLibs"],
   notfound: []
 };
 async function loadData(keys) {

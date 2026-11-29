@@ -241,6 +241,29 @@ def _walk_strings(obj: Any, prefix: str = "") -> list[tuple[str, str]]:
     return []
 
 
+def _check_lean_proof(target: pathlib.Path, res: "Result", pid: str) -> None:
+    """Lean 4 proof gate: static scan always; full compile + axiom audit when Lean is installed.
+    The authoritative compile runs in .github/workflows/lean-verify.yml on the PR."""
+    here = str(pathlib.Path(__file__).resolve().parent)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import lean_check  # tools/lean_check.py
+
+    static_only = os.environ.get("UNSOLVED_LEAN_STATIC_ONLY") == "1"
+    lr = lean_check.check_file(target, static_only=static_only, soft_missing_mathlib=True)
+    for e in lr.errors:
+        res.fail(f"Lean proof rejected: {e}")
+    if not lr.ok:
+        return
+    if lr.compiled:
+        res.warnings.append(f"Lean proof compiled with exit 0, no sorry, standard axioms only ({lr.declarations} declarations)")
+    else:
+        res.warnings.append("Lean proof passed the static scan (no sorry/admit/axiom); full compile + axiom audit "
+                            "runs in the lean-verify CI job")
+    res.human_review.append(f"Lean proof: maintainer confirms the theorem statement faithfully formalizes {pid} "
+                            "(a clean proof of a weaker statement is not a solution)")
+
+
 def check_submission(
     path: pathlib.Path,
     verifier_for: VerifierResolver,
@@ -309,8 +332,11 @@ def check_submission(
                     payload = json.loads(target.read_text(encoding="utf-8"))
                 except json.JSONDecodeError as exc:
                     res.fail(f"artifact_file is not valid JSON: {exc}")
-            if key == "proof_file":
-                res.human_review.append("proof_file is not machine-checked yet: a maintainer must run/inspect it")
+            if key == "proof_file" and target is not None and target.is_file():
+                if target.suffix == ".lean":
+                    _check_lean_proof(target, res, pid)
+                else:
+                    res.human_review.append("proof_file is not machine-checked (only .lean proofs are): a maintainer must run/inspect it")
     if payload is not None:
         res.payload_sha256 = sha256_hex(canonical_json(payload))
     if not res.ok:

@@ -74,6 +74,14 @@ rank for that shape. `PHYS-0001` computes the exact distance for codes with n â‰
 bound above that. `HLTH-0001` scores against a public dev set, so a pass is a calibrated baseline check,
 not proof of a breakthrough (hidden holdout pending).
 
+## Lean 4 proofs
+
+A `proof_file` ending in `.lean` is machine-checked. `scripts/verify_submissions.py` runs the static gate
+(no `sorry` / `admit` / `axiom` / escape hatches, allowed imports only) and, when Lean is installed, the full compile.
+`.github/workflows/lean-verify.yml` always runs the full check on the PR: Lean exit 0 and only `propext`,
+`Classical.choice`, `Quot.sound` as axioms (checked inside Lean). A maintainer then confirms the theorem states the
+problem. Details: `formal/README.md`.
+
 ## After merge
 
 `.github/workflows/deploy.yml` (on every push to `main`) re-verifies all submissions, runs

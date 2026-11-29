@@ -83,6 +83,25 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) for full Pull Request instructions, sco
 
 ---
 
+## Lean 4 Formal Verification (pass/fail on every PR)
+
+Math, theoretical physics and theoretical CS claims can be submitted as Lean 4 proofs. `tools/lean_check.py`
+(locally) and `.github/workflows/lean-verify.yml` (on the PR) accept a `.lean` file only if Lean compiles it with
+exit 0, it has no `sorry` / `admit` / `axiom`, and every declaration uses only `propext`, `Classical.choice` and
+`Quot.sound`. Toolchain and Mathlib are pinned in [`formal/`](formal/README.md).
+
+```bash
+python tools/unsolved.py lean-libs PHYS-0002            # verified Lean 4 libraries for this problem
+python tools/lean_check.py ./Proof.lean                 # local pass/fail
+python tools/unsolved.py submit PHYS-0002 --code ./Proof.lean --summary "..." --author <handle> --open-pr
+```
+
+Verified libraries by domain live in [`web/data/lean-libraries.json`](web/data/lean-libraries.json): Mathlib,
+Formal Conjectures, Physlib, the 13 [Physics in Lean](https://github.com/richardsondx/physics-in-lean) libraries by
+Richardson Dackam (MIT), CSLib, cryptography (VCVio, ArkLib), statistics, economics and emerging chemistry/biology
+libraries. Where no mature Lean library exists (wet-lab biology, clinical medicine, climate, empirical social
+science), problems are verified with data-based machine verifiers instead.
+
 ## Local Preview
 
 ```bash

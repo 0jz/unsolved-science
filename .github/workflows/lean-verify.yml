@@ -1,0 +1,85 @@
+name: Lean 4 formal verification
+
+# Pass/fail machine check of every Lean proof: submissions/**/artifacts/**/*.lean and formal/**.lean.
+# A file passes only if Lean compiles it (exit 0), it contains no sorry / admit / axiom / escape
+# hatches, and every declaration depends only on propext, Classical.choice and Quot.sound
+# (checked inside Lean by tools/lean_check.py with a nonce-signed audit).
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "**/*.lean"
+      - "formal/**"
+      - "tools/lean_check.py"
+      - ".github/workflows/lean-verify.yml"
+  push:
+    branches: [main]
+    paths:
+      - "**/*.lean"
+      - "formal/**"
+      - "tools/lean_check.py"
+      - ".github/workflows/lean-verify.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lean-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository (full history for PR diffs)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Lean 4 via elan (toolchain pinned in formal/lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Show toolchain
+        working-directory: formal
+        run: lean --version && lake --version
+
+      - name: Plan (which .lean files, does any import Mathlib?)
+        id: plan
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python tools/lean_check.py --changed "origin/${{ github.base_ref }}" --plan "$GITHUB_OUTPUT"
+          else
+            python tools/lean_check.py --all --plan "$GITHUB_OUTPUT"
+          fi
+
+      - name: Cache Mathlib build (formal/.lake)
+        if: steps.plan.outputs.mathlib == 'true'
+        uses: actions/cache@v4
+        with:
+          path: formal/.lake
+          key: lake-${{ runner.os }}-${{ hashFiles('formal/lean-toolchain', 'formal/lake-manifest.json') }}
+
+      - name: Fetch prebuilt Mathlib (only when a checked file imports Mathlib)
+        if: steps.plan.outputs.mathlib == 'true'
+        working-directory: formal
+        run: lake exe cache get
+
+      - name: Self-test - known-bad files must be rejected (sorry, admit, axiom, native_decide, #exit, type error)
+        run: python tools/lean_check.py --require-compile --expect-fail formal/selftest/should_fail/*.lean
+
+      - name: Self-test - in-Lean axiom audit alone catches hidden sorryAx and custom axioms
+        run: python tools/lean_check.py --require-compile --expect-fail --audit-only formal/selftest/audit_must_fail/*.lean
+
+      - name: Verify Lean proofs changed in this PR (exit 0, no sorry, standard axioms only)
+        if: github.event_name == 'pull_request'
+        run: python tools/lean_check.py --require-compile --changed "origin/${{ github.base_ref }}"
+
+      - name: Verify every Lean proof in the repository
+        if: github.event_name != 'pull_request'
+        run: python tools/lean_check.py --require-compile --all

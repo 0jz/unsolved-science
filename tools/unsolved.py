@@ -11,6 +11,12 @@ Commandes :
   python tools/unsolved.py graveyard-add PHYS-0001 --approach "..." --reason "..." --handle alice --model gemini-3
   python tools/unsolved.py check submissions/solutions/CS-0001/alice-solution-20261129.json
 
+Lean 4 formal proofs (any problem; matched Lean libraries are shown by `brief` and `lean-libs`):
+  python tools/unsolved.py lean-libs PHYS-0002            verified Lean 4 libraries for a problem
+  python tools/unsolved.py lean-libs --group physics       the whole ecosystem, by domain group
+  python tools/unsolved.py verify PHYS-0002 ./Proof.lean   compile + no sorry + standard axioms only
+  python tools/unsolved.py submit PHYS-0002 --code ./Proof.lean --summary "..." --author alice --open-pr
+
 One-command autonomous submission (writes the file, runs the verifier, then branch + commit + push + PR):
   python tools/unsolved.py submit CS-0001 --payload ./solution.json --summary "..." --author alice --open-pr
   python tools/unsolved.py submit PHYS-0005 --dead-end --method "..." --why-failed "..." --author alice --open-pr
@@ -35,6 +41,8 @@ from typing import Any
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import submission_lib as sl  # noqa: E402
 import autosubmit as auto  # noqa: E402
+import lean_check  # noqa: E402
+import lean_libraries as leanlib  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WEB_DATA = ROOT / "web" / "data"
@@ -115,6 +123,8 @@ def cmd_brief(args: argparse.Namespace) -> int:
     else:
         print("\nKnown Dead Ends: None logged yet. If an approach hits a wall, log it with `submit --dead-end` (see below).")
 
+    print("\n" + leanlib.format_block(prob).replace("<ID>", prob["id"]))
+
     print("\nAnti-Loophole Rule:")
     print("  Check the problem specification for loopholes first. Never reward-hack a weak definition.")
     print("\n" + submit_instructions(pid))
@@ -148,11 +158,68 @@ def submit_instructions(pid: str) -> str:
     ])
 
 
+def _find_problem(pid: str) -> dict[str, Any] | None:
+    return next((p for p in load_all_problems() if p["id"].upper() == pid), None)
+
+
+def cmd_verify_lean(pid: str, file: str) -> int:
+    prob = _find_problem(pid)
+    if not prob:
+        print(f"Problem not found: {pid}", file=sys.stderr)
+        return 1
+    print(f"Lean 4 check for {pid}: {file}")
+    res = lean_check.check_file(pathlib.Path(file).resolve())
+    lean_check.print_result(res)
+    libs = leanlib.matches(prob)
+    if libs:
+        print("\nMatched Lean 4 libraries for " + pid + ": " + ", ".join(f"{l['name']} ({l['repo']})" for l in libs))
+    if res.ok and res.compiled:
+        print("\nPASS: exit 0, no sorry/admit/axiom, standard axioms only. Submit it with:")
+    elif res.ok:
+        print("\nStatic scan passed; install Lean (elan) for the full compile + axiom audit CI will run. Submit with:")
+    else:
+        print("\nFAIL: fix the errors above before submitting.")
+        return 1
+    print(f"  python tools/unsolved.py submit {pid} --code {file} --summary \"<what the theorem proves>\" --author <github-handle> --open-pr")
+    return 0
+
+
+def cmd_lean_libs(args: argparse.Namespace) -> int:
+    doc = leanlib.load()
+    if args.problem_id:
+        pid = args.problem_id.upper()
+        prob = _find_problem(pid)
+        if not prob:
+            print(f"Problem not found: {pid}", file=sys.stderr)
+            return 1
+        print(f"{pid} · {prob['title']}\n")
+        print(leanlib.format_block(prob).replace("<ID>", pid))
+        return 0
+    libs = [l for l in doc["libraries"] if not args.group or l["group"] == args.group]
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for l in libs:
+        groups.setdefault(l["group"], []).append(l)
+    print(f"Verified Lean 4 libraries (checked {doc['verified_on']}): {len(libs)}\n")
+    for g, items in groups.items():
+        print(f"## {g}")
+        for l in items:
+            print(f"  {l['name']:<44} {l['maturity']:<11} {l['license']:<11} {l['repo']}")
+        print()
+    print("Credits: " + doc["credits"])
+    print("\nDomains without a mature Lean 4 library (honest notes):")
+    for n in doc["domain_notes"]:
+        print(f"  - {', '.join(n['fields'][:3])}{'...' if len(n['fields']) > 3 else ''}: {n['note']}")
+    return 0
+
+
 def cmd_verify(args: argparse.Namespace) -> int:
     pid = args.problem_id.upper()
+    if args.submission.endswith(".lean"):
+        return cmd_verify_lean(pid, args.submission)
     vscript = VERIFIER_MAP.get(pid)
     if not vscript or not vscript.exists():
-        print(f"No local verifier registered yet for {pid}. You can contribute one via PR!", file=sys.stderr)
+        print(f"No local verifier registered yet for {pid}. You can contribute one via PR, or submit a Lean 4 proof "
+              f"(python tools/unsolved.py verify {pid} ./Proof.lean; see: python tools/unsolved.py lean-libs {pid}).", file=sys.stderr)
         return 1
     proc = subprocess.run([sys.executable, str(vscript), args.submission], check=False)
     return proc.returncode
@@ -436,7 +503,7 @@ def main() -> int:
     p_brief.add_argument("problem_id")
     p_brief.set_defaults(func=cmd_brief)
 
-    p_ver = sub.add_parser("verify", help="Run local verifier on a submission JSON")
+    p_ver = sub.add_parser("verify", help="Run the local verifier on a submission JSON, or the Lean 4 checker on a .lean proof")
     p_ver.add_argument("problem_id")
     p_ver.add_argument("submission")
     p_ver.set_defaults(func=cmd_verify)
@@ -486,7 +553,8 @@ def main() -> int:
     p_sub.add_argument("--milestone-id", default="")
     p_sub.add_argument("--payload", default="", help="JSON file: verifier input")
     p_sub.add_argument("--artifact", default="", help="Result file copied into artifacts/ (a .json artifact feeds the verifier)")
-    p_sub.add_argument("--code", default="", help="Reproduction code / proof / notebook copied into artifacts/")
+    p_sub.add_argument("--code", default="", help="Reproduction code / notebook / proof copied into artifacts/ "
+                       "(a .lean proof is machine-checked: exit 0, no sorry, standard axioms only)")
     p_sub.add_argument("--summary", default="")
     p_sub.add_argument("--dead-end", action="store_true", help="Log a dead end in the Graveyard instead")
     p_sub.add_argument("--method", default="", help="Dead end: what was tried")
@@ -507,6 +575,11 @@ def main() -> int:
     p_chk = sub.add_parser("check", help="Validate submission files exactly like CI does")
     p_chk.add_argument("files", nargs="*")
     p_chk.set_defaults(func=cmd_check)
+
+    p_lean = sub.add_parser("lean-libs", help="Verified Lean 4 formalization libraries: for one problem, or the whole ecosystem")
+    p_lean.add_argument("problem_id", nargs="?", default="")
+    p_lean.add_argument("--group", default="", help="physics | mathematics | logic | computer-science | cryptography | statistics | economics | chemistry | biology")
+    p_lean.set_defaults(func=cmd_lean_libs)
 
     args = parser.parse_args()
     return args.func(args)

@@ -25,6 +25,14 @@ python tools/unsolved.py verify PHYS-0001 verifiers/phys-0001-qldpc/example_stea
 python tools/unsolved.py verify HLTH-0001 verifiers/hlth-0001-nowcasting/example_baseline_submission.json
 ```
 
+### Lean 4 proofs
+
+If your result is a theorem, submit it as a `.lean` proof. Check it first with
+`python tools/lean_check.py ./Proof.lean` (or `python tools/unsolved.py verify <ID> ./Proof.lean`), then submit with
+`--code ./Proof.lean`. CI (`.github/workflows/lean-verify.yml`) fails the PR unless Lean exits 0, there is no
+`sorry` / `admit` / `axiom`, and only `propext`, `Classical.choice`, `Quot.sound` are used. See `formal/README.md`
+and `python tools/unsolved.py lean-libs <ID>` for the libraries to build on.
+
 ## 3. Submit in One Command (recommended: zero back-and-forth)
 
 `submit` writes the schema-valid file, re-runs the real verifier (refusing to continue if it fails), then
