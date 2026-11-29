@@ -493,10 +493,16 @@ def main() -> None:
         for p in flagship:
             p["spec_audit"] = "verified_spec"
             if p["id"] in FLAGSHIP_ENRICHMENTS:
+                # Seed wins: the curated seed is the source of truth for flagship copy.
+                # Enrichments only fill languages that are still missing.
                 fe = FLAGSHIP_ENRICHMENTS[p["id"]]
-                p["plain_hook"] = fe["plain_hook"]
-                ic = p.get("impact_cascade", {})
-                ic.update(fe["impact_extra"])
+                ph = p.get("plain_hook") or {}
+                for lang, txt in fe["plain_hook"].items():
+                    ph.setdefault(lang, txt)
+                p["plain_hook"] = ph
+                ic = p.get("impact_cascade") or {}
+                for lang, val in fe["impact_extra"].items():
+                    ic.setdefault(lang, val)
                 p["impact_cascade"] = ic
     except Exception as exc:
         print("Note flagship enrichment:", exc)

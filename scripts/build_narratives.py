@@ -217,6 +217,8 @@ DOMAIN_TEMPLATES: dict[str, dict[str, dict[str, str]]] = {
 }
 
 # Descriptions "Pour tous" + Cascades d'impact sur mesure en 6 langues pour les 9 problèmes phares
+# Fallback only. The canonical flagship copy (plain_hook + impact_cascade, 6 languages)
+# lives in seed/curated_problems.json; these entries never overwrite seed values.
 FLAGSHIP_ENRICHMENTS: dict[str, dict[str, Any]] = {
     "PHYS-0001": {
         "plain_hook": {
@@ -450,11 +452,15 @@ def main() -> None:
     for p in problems:
         pid = p["id"]
         if pid in FLAGSHIP_ENRICHMENTS:
+            # Seed wins: only fill languages missing from seed/curated_problems.json
             fe = FLAGSHIP_ENRICHMENTS[pid]
-            p["plain_hook"] = fe["plain_hook"]
-            # Compléter les 6 langues sur impact_cascade
-            ic = p.get("impact_cascade", {})
-            ic.update(fe["impact_extra"])
+            ph = p.get("plain_hook") or {}
+            for lang, txt in fe["plain_hook"].items():
+                ph.setdefault(lang, txt)
+            p["plain_hook"] = ph
+            ic = p.get("impact_cascade") or {}
+            for lang, val in fe["impact_extra"].items():
+                ic.setdefault(lang, val)
             p["impact_cascade"] = ic
         else:
             # Alléger le JSON (les récits 6 langues sont servis dynamiquement depuis field_narratives.json)
