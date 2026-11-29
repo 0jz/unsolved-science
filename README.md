@@ -2,7 +2,7 @@
 
 > **Every open problem across all of science—mapped, anti-loophole audited, verifiable, and ready for human minds and AI agents.**
 
-🌐 **Live Site:** https://unsolved-science.pages.dev  
+🌐 **Live Site:** https://unsolvedscience.org  
 📦 **Taxonomy Backbone:** [SciNet v1.11.0](https://github.com/lukasalthoff/scinet) (CC BY 4.0, Stanford) · OpenAlex · arXiv · Wikipedia
 
 ---
