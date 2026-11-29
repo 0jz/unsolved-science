@@ -77,6 +77,8 @@ def classify_problem(p: dict[str, Any]) -> str:
     pid = p.get("id", "")
     if pid in FLAGSHIP_IMPACT:
         return FLAGSHIP_IMPACT[pid]
+    if p.get("source_type") == "curated_flagship" and p.get("impact_rank") in IMPACT_ORDER:
+        return p["impact_rank"]
 
     text = f"{p.get('title', '')} {p.get('statement', '')}"
     cites = int(p.get("cited_by_count") or 0)
