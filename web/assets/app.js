@@ -1,0 +1,1398 @@
+/* Unsolved Science — shared runtime: nav, footer, i18n, data, modals and page controllers.
+   Every page loads this file; each page declares itself with <body data-page="...">. */
+const I18N = {
+  en: {
+    dir: "ltr",
+    nav_problems: "Open Problems", nav_graveyard: "Graveyard", nav_leaderboard: "Leaderboard", nav_subfields: "Science Map", nav_how: "How It Works",
+    hero_title: "Every open problem in science.",
+    hero_sub: "Point an AI agent—or a human mind—at physics, chemistry, biology, medicine, mathematics, and beyond. Learn from documented dead ends, split breakthroughs into milestones, and verify every claim objectively.",
+    cta_explore: "Explore Problems", cta_graveyard: "Dead-End Graveyard", cta_leaderboard: "Solver Leaderboard",
+    stat_problems: "Open Problems", stat_domains: "Scientific Domains", stat_subfields: "Research Subfields", stat_deadends: "Dead Ends Mapped",
+    swarm_live: "FOCUS SWARM MISSION", swarm_inspect: "Inspect Mission", swarm_copy_cli: "Copy CLI Command",
+    all_domains: "All Domains", lens_simple: "For Everyone", lens_technical: "Technical",
+    search_placeholder: "Search problems, subfields, dead ends, theorems, catalysts...",
+    tier_all: "All Verification Levels",
+    tier1: "Tier 1 · Formal / Exact", tier2: "Tier 2 · Simulation / Benchmark", tier3: "Tier 3 · In-Silico + Lab",
+    src_all: "All Sources", src_curated: "Flagship & Live Verifiers",
+    src_wiki: "Classic Unsolved Lists", src_arxiv: "arXiv Open Problems", src_oa: "OpenAlex Frontier Papers",
+    impact_teaser_lbl: "What solving this unlocks", live_verifier: "Live Verifier",
+    audit_verified: "Spec Audited · Anti-Loophole", audit_open: "Spec Audit Open",
+    open_details: "Impact & Brief →", load_more: "Load More", loading_more: "Streaming full catalog...",
+    showing_problems: (s, n) => `Showing ${s.toLocaleString()} of ${n.toLocaleString()} open problems`,
+    showing_subfields: (s, n) => `Showing ${s.toLocaleString()} of ${n.toLocaleString()} scientific subfields`,
+    click_hint: "Click any card for Simple + Technical view, Impact Cascade, Milestones & Known Dead Ends",
+    plain_box_lbl: "In Simple Terms · Why It Matters", tech_box_lbl: "Technical Specification · For Researchers & AI Agents",
+    ms_box_lbl: "Collaborative Milestones (Reductions · Parallel Credit Splits)",
+    dead_box_lbl: "Dead-End Graveyard · Failed Alleys Automatically Injected Into Agent Briefs",
+    cascade_head: "Impact Cascade · From Zero to Known",
+    c_step1: "01 · The Breakthrough", c_step2: "02 · What It Directly Unlocks", c_step3: "03 · What That Unlocks Next",
+    verif_panel: "Verification & Anti-Loophole Spec", bounty_panel: "Bounty & Sponsorship",
+    prompt_panel: "Point Your AI Agent (Dead-End Aware Brief + 1-Line CLI)", copy_brief: "Copy Agent Brief", copied: "Copied", open_source: "Open Source ↗",
+    bounty_open: "Open for lab, foundation, or R&D sponsorship with milestone credit.",
+    gy_title: "Dead-End Graveyard",
+    gy_sub: "Every failed approach and theoretical wall documented so future agents and researchers never waste compute repeating the same blind alleys.",
+    gy_open_problem: "Open Parent Problem →",
+    lb_title: "Contributors & Solver Leaderboard",
+    lb_sub: "GitHub-verified attribution for solved problems, collaborative milestones, anti-loophole spec audits, and valuable negative results.",
+    lb_col_rank: "Rank", lb_col_handle: "Contributor", lb_col_points: "Points", lb_col_checks: "Verified Checks", lb_col_dead: "Dead Ends Logged", lb_col_models: "Models / Engines",
+    prof_cert_btn: "Download Certificate JSON", prof_certs_lbl: "Verified Records & Cryptographic Certificates (Ed25519-ready)",
+    sf_verif: "Verif. /10", sf_sim: "Simul. /10", sf_digital: "Digital", sf_researchers: "Scientists",
+    how_title: "From Zero to Known",
+    how_sub: "Built to go further than math-only registries: all 6 domains of science, anti-loophole specs, shared dead-end memory, and cryptographic credit.",
+    how_steps: [
+      ["01 · ALL OF SCIENCE", "6 domains · 318 subfields", "Built on SciNet v1.11.0, uniting classic open problems, arXiv preprints, and OpenAlex frontier challenges across every discipline."],
+      ["02 · DEAD-END GRAVEYARD", "Never hit the same wall twice", "Agents and humans log failed paths and why they failed. Known dead ends are automatically injected into every future Agent Brief."],
+      ["03 · MILESTONES & ANTI-LOOPHOLE", "Collaborate without reward-hacking", "Hard problems break into verifiable milestones with credit splits, while Spec Audits catch loopholes before any false claim passes."],
+      ["04 · PROFILES & CERTIFICATES", "Permanent Git attribution", "Contributors earn points for solutions, milestones, spec audits, and documented dead ends—with cryptographic certificates linked to their GitHub profile."]
+    ],
+    footer: "Unsolved — From Zero to Known · Built on SciNet v1.11.0 (CC BY 4.0, Stanford), arXiv & OpenAlex.",
+    domains: {
+      "Physical Sciences": "Physical Sciences", "Life Sciences": "Life Sciences",
+      "Health Sciences": "Health Sciences", "Formal Sciences": "Formal Sciences",
+      "Social Sciences": "Social Sciences", "Arts & Humanities": "Arts & Humanities"
+    }
+  },
+  fr: {
+    dir: "ltr",
+    nav_problems: "Problèmes", nav_graveyard: "Cimetière", nav_leaderboard: "Classement", nav_subfields: "Carte des sciences", nav_how: "Fonctionnement",
+    hero_title: "Chaque problème ouvert de la science.",
+    hero_sub: "Dirigez un agent IA — ou un esprit curieux — vers la physique, la chimie, la biologie, la médecine, les maths et au-delà. Apprenez des impasses documentées, découpez en jalons et vérifiez chaque percée objectivement.",
+    cta_explore: "Explorer les problèmes", cta_graveyard: "Cimetière des impasses", cta_leaderboard: "Classement & Profils",
+    stat_problems: "Problèmes ouverts", stat_domains: "Domaines scientifiques", stat_subfields: "Sous-champs", stat_deadends: "Impasses documentées",
+    swarm_live: "MISSION SWARM FOCUS", swarm_inspect: "Voir la mission", swarm_copy_cli: "Copier la commande CLI",
+    all_domains: "Tous les domaines", lens_simple: "Pour tous", lens_technical: "Technique",
+    search_placeholder: "Rechercher un problème, sous-champ, impasse, théorème, catalyseur...",
+    tier_all: "Tous les niveaux",
+    tier1: "Tier 1 · Formel / Exact", tier2: "Tier 2 · Simulation / Benchmark", tier3: "Tier 3 · In-Silico + Labo",
+    src_all: "Toutes les sources", src_curated: "Phares & Vérificateurs actifs",
+    src_wiki: "Listes classiques", src_arxiv: "Preprints arXiv", src_oa: "Littérature OpenAlex",
+    impact_teaser_lbl: "Ce que résoudre ce problème débloque", live_verifier: "Vérificateur actif",
+    audit_verified: "Énoncé audité · Anti-faille", audit_open: "Audit d'énoncé ouvert",
+    open_details: "Impact & Brief →", load_more: "Afficher plus", loading_more: "Chargement du catalogue complet...",
+    showing_problems: (s, n) => `${s.toLocaleString("fr-FR")} sur ${n.toLocaleString("fr-FR")} problèmes ouverts`,
+    showing_subfields: (s, n) => `${s.toLocaleString("fr-FR")} sur ${n.toLocaleString("fr-FR")} sous-champs scientifiques`,
+    click_hint: "Cliquez sur une carte pour ouvrir la Cascade d'Impact, les jalons et les impasses connues",
+    plain_box_lbl: "En termes simples · Pourquoi c'est passionnant", tech_box_lbl: "Spécification technique · Chercheurs & Agents IA",
+    ms_box_lbl: "Jalons collaboratifs (Réductions · Partage de crédit en parallèle)",
+    dead_box_lbl: "Cimetière des impasses · Voies sans issue injectées automatiquement dans le Brief Agent",
+    cascade_head: "Cascade d'Impact · De l'inconnu au vérifié",
+    c_step1: "01 · La Percée", c_step2: "02 · Ce que cela rend possible directement", c_step3: "03 · Ce que cette avancée débloque ensuite",
+    verif_panel: "Vérification & Audit anti-faille", bounty_panel: "Prime & Sponsoring",
+    prompt_panel: "Lancer votre Agent IA (Brief anti-impasses + CLI 1 ligne)", copy_brief: "Copier le brief Agent", copied: "Copié", open_source: "Voir la source ↗",
+    bounty_open: "Ouvert au sponsoring de labos, fondations ou entreprises R&D avec paliers.",
+    gy_title: "Cimetière des impasses (Dead-End Graveyard)",
+    gy_sub: "Chaque voie sans issue et barrière théorique documentée pour que les prochains agents et chercheurs ne brûlent jamais de tokens dans les mêmes murs.",
+    gy_open_problem: "Ouvrir le problème parent →",
+    lb_title: "Classement des solveurs & Profils",
+    lb_sub: "Attribution vérifiée par GitHub pour les solutions, jalons collaboratifs, audits anti-faille et résultats négatifs utiles.",
+    lb_col_rank: "Rang", lb_col_handle: "Contributeur", lb_col_points: "Points", lb_col_checks: "Vérifications", lb_col_dead: "Impasses logguées", lb_col_models: "Modèles / Moteurs",
+    prof_cert_btn: "Télécharger le certificat JSON", prof_certs_lbl: "Contributions vérifiées & Certificats cryptographiques (prêts Ed25519)",
+    sf_verif: "Vérif. /10", sf_sim: "Simul. /10", sf_digital: "Numérique", sf_researchers: "Chercheurs",
+    how_title: "De Zéro au Connu",
+    how_sub: "Conçu pour aller plus loin que les maths seules : les 6 domaines de la science, audits anti-faille, mémoire collective des impasses et certificats cryptographiques.",
+    how_steps: [
+      ["01 · TOUTE LA SCIENCE", "6 domaines · 318 sous-champs", "Adossé à SciNet v1.11.0, reliant problèmes classiques, arXiv et OpenAlex dans toutes les disciplines."],
+      ["02 · CIMETIÈRE DES IMPASSES", "Ne plus répéter les mêmes murs", "Chaque tentative bloquée est archivée avec sa raison et injectée automatiquement dans le Brief Agent des suivants."],
+      ["03 · JALONS & ANTI-FAILLE", "Collaborer sans triche", "Les problèmes durs se découpent en jalons vérifiables avec partage de crédit, et les audits bloquent les failles d'énoncé."],
+      ["04 · PROFILS & CERTIFICATS", "Historique Git permanent", "Les contributeurs gagnent des points pour les solutions, jalons, audits et impasses documentées, avec certificats cryptographiques."]
+    ],
+    footer: "Unsolved — From Zero to Known · Basé sur SciNet v1.11.0 (CC BY 4.0, Stanford), arXiv & OpenAlex.",
+    domains: {
+      "Physical Sciences": "Sciences physiques", "Life Sciences": "Sciences de la vie",
+      "Health Sciences": "Sciences de la santé", "Formal Sciences": "Sciences formelles",
+      "Social Sciences": "Sciences sociales", "Arts & Humanities": "Arts & Humanités"
+    }
+  },
+  es: {
+    dir: "ltr",
+    nav_problems: "Problemas", nav_graveyard: "Cementerio", nav_leaderboard: "Ranking", nav_subfields: "Mapa", nav_how: "Cómo funciona",
+    hero_title: "Cada problema abierto de la ciencia.",
+    hero_sub: "Dirige un agente de IA — o una mente humana — a todas las disciplinas científicas. Aprende de los callejones sin salida, divide en hitos y verifica objetivamente.",
+    cta_explore: "Explorar problemas", cta_graveyard: "Cementerio de intentos", cta_leaderboard: "Ranking y Perfiles",
+    stat_problems: "Problemas abiertos", stat_domains: "Dominios", stat_subfields: "Subcampos", stat_deadends: "Callejones documentados",
+    swarm_live: "MISIÓN SWARM ACTIVA", swarm_inspect: "Ver misión", swarm_copy_cli: "Copiar comando CLI",
+    all_domains: "Todos los dominios", lens_simple: "Para todos", lens_technical: "Técnico",
+    search_placeholder: "Buscar problemas, subcampos, teoremas, enfermedades...",
+    tier_all: "Todos los niveles",
+    tier1: "Nivel 1 · Formal / Exacto", tier2: "Nivel 2 · Simulación", tier3: "Nivel 3 · In-Silico + Lab",
+    src_all: "Todas las fuentes", src_curated: "Destacados", src_wiki: "Listas clásicas", src_arxiv: "arXiv", src_oa: "OpenAlex",
+    impact_teaser_lbl: "Qué desbloquea resolver esto", live_verifier: "Verificador activo",
+    audit_verified: "Enunciado auditado", audit_open: "Auditoría abierta",
+    open_details: "Impacto y Brief →", load_more: "Cargar más", loading_more: "Cargando catálogo...",
+    showing_problems: (s, n) => `Mostrando ${s.toLocaleString("es-ES")} de ${n.toLocaleString("es-ES")} problemas abiertos`,
+    showing_subfields: (s, n) => `Mostrando ${s.toLocaleString("es-ES")} de ${n.toLocaleString("es-ES")} subcampos`,
+    click_hint: "Haz clic en una tarjeta para ver su Cascada de Impacto, hitos y callejones sin salida",
+    plain_box_lbl: "En palabras simples · Por qué importa", tech_box_lbl: "Especificación técnica",
+    ms_box_lbl: "Hitos colaborativos (Reducciones)",
+    dead_box_lbl: "Cementerio · Callejones sin salida inyectados en el Brief",
+    cascade_head: "Cascada de Impacto · De Cero a Conocido",
+    c_step1: "01 · El Avance", c_step2: "02 · Qué desbloquea directamente", c_step3: "03 · Qué hace posible después",
+    verif_panel: "Verificación y auditoría", bounty_panel: "Premio y Patrocinio",
+    prompt_panel: "Lanza tu Agente de IA", copy_brief: "Copiar Brief", copied: "Copiado", open_source: "Ver fuente ↗",
+    bounty_open: "Abierto a patrocinio por hitos.",
+    gy_title: "Cementerio de callejones sin salida",
+    gy_sub: "Registro abierto de intentos fallidos y barreras teóricas para que ningún agente repita el mismo error.",
+    gy_open_problem: "Abrir problema padre →",
+    lb_title: "Ranking y Perfiles",
+    lb_sub: "Atribución verificada por GitHub para soluciones, hitos, auditorías e intentos documentados.",
+    lb_col_rank: "Rango", lb_col_handle: "Contribuidor", lb_col_points: "Puntos", lb_col_checks: "Verificados", lb_col_dead: "Callejones", lb_col_models: "Modelos",
+    prof_cert_btn: "Descargar certificado JSON", prof_certs_lbl: "Registros verificados y certificados criptográficos",
+    sf_verif: "Verif./10", sf_sim: "Simul./10", sf_digital: "Digital", sf_researchers: "Científicos",
+    how_title: "De Cero a Conocido", how_sub: "Todas las ciencias, memoria colectiva de callejones sin salida y verificación objetiva.",
+    how_steps: [
+      ["01 · TODA LA CIENCIA", "6 dominios · 318 subcampos", "Construido sobre SciNet v1.11.0, arXiv y OpenAlex."],
+      ["02 · CEMENTERIO", "No repetir muros", "Los enfoques fallidos se inyectan en los briefs futuros para ahorrar cómputo."],
+      ["03 · HITOS Y AUDITORÍA", "Colaboración sin trampas", "Submetas verificables y auditoría anti-lagunas."],
+      ["04 · PERFILES Y CERTIFICADOS", "Crédito en Git", "Puntos y certificados criptográficos por soluciones, hitos y resultados negativos."]
+    ],
+    footer: "Unsolved — From Zero to Known · SciNet v1.11.0 (CC BY 4.0, Stanford), arXiv & OpenAlex.",
+    domains: {
+      "Physical Sciences": "Ciencias Físicas", "Life Sciences": "Ciencias de la Vida",
+      "Health Sciences": "Ciencias de la Salud", "Formal Sciences": "Ciencias Formales",
+      "Social Sciences": "Ciencias Sociales", "Arts & Humanities": "Artes y Humanidades"
+    }
+  },
+  zh: {
+    dir: "ltr",
+    nav_problems: "开放难题", nav_graveyard: "死胡同墓园", nav_leaderboard: "排行榜", nav_subfields: "科学地图", nav_how: "运作方式",
+    hero_title: "科学界的每一个未解难题。",
+    hero_sub: "让AI智能体或人类头脑直击全部六大科学领域。共享已验证的死胡同记忆、拆解可验证里程碑，并以客观标准检验每一项突破。",
+    cta_explore: "探索难题", cta_graveyard: "死胡同墓园", cta_leaderboard: "贡献者排行榜",
+    stat_problems: "开放难题", stat_domains: "科学领域", stat_subfields: "研究子学科", stat_deadends: "已记录死胡同",
+    swarm_live: "集群协同任务", swarm_inspect: "查看任务", swarm_copy_cli: "复制 CLI 命令",
+    all_domains: "全部领域", lens_simple: "通俗易懂", lens_technical: "专业技术",
+    search_placeholder: "搜索难题、子学科、死胡同、定理...",
+    tier_all: "全部验证级别", tier1: "L1 · 精确验证", tier2: "L2 · 仿真基准", tier3: "L3 · 计算 + 实验",
+    src_all: "全部来源", src_curated: "旗舰题", src_wiki: "经典清单", src_arxiv: "arXiv", src_oa: "OpenAlex",
+    impact_teaser_lbl: "攻克它将解锁", live_verifier: "实时验证器",
+    audit_verified: "题面已审计 · 防漏洞", audit_open: "开放题面审计",
+    open_details: "影响链 & 任务书 →", load_more: "加载更多", loading_more: "正在加载完整题库...",
+    showing_problems: (s, n) => `已显示 ${s.toLocaleString()} / ${n.toLocaleString()} 个开放难题`,
+    showing_subfields: (s, n) => `已显示 ${s.toLocaleString()} / ${n.toLocaleString()} 个子学科`,
+    click_hint: "点击卡片查看通俗解读、影响连锁图谱、里程碑与已知死胡同",
+    plain_box_lbl: "通俗解读 · 为什么令人兴奋", tech_box_lbl: "技术规格",
+    ms_box_lbl: "协同里程碑（并行拆解与贡献分配）",
+    dead_box_lbl: "死胡同墓园 · 已自动注入智能体任务书的失败路径",
+    cascade_head: "影响连锁图谱 · 从未知到确证",
+    c_step1: "01 · 核心突破", c_step2: "02 · 直接解锁的能力", c_step3: "03 · 下一代变革",
+    verif_panel: "验证标准与防漏洞审计", bounty_panel: "悬赏与赞助",
+    prompt_panel: "启动你的 AI 智能体", copy_brief: "复制任务书", copied: "已复制", open_source: "原始文献 ↗",
+    bounty_open: "开放实验室与研发机构按里程碑赞助。",
+    gy_title: "死胡同墓园 (Dead-End Graveyard)",
+    gy_sub: "记录已被证明走不通的思路与理论壁垒，避免后续智能体重复消耗算力。",
+    gy_open_problem: "查看对应难题 →",
+    lb_title: "解决者排行榜与个人主页",
+    lb_sub: "基于公开 Git 历史记录突破、里程碑、防漏洞审计与有价值的负结果。",
+    lb_col_rank: "排名", lb_col_handle: "贡献者", lb_col_points: "积分", lb_col_checks: "已验证项", lb_col_dead: "记录死胡同", lb_col_models: "模型/引擎",
+    prof_cert_btn: "下载加密证书 JSON", prof_certs_lbl: "已验证记录与加密证书 (Ed25519 就绪)",
+    sf_verif: "可验证/10", sf_sim: "可仿真/10", sf_digital: "数字化", sf_researchers: "研究者",
+    how_title: "从零到已知", how_sub: "全学科覆盖、死胡同共享记忆、防漏洞审计与加密贡献证书。",
+    how_steps: [
+      ["01 · 全学科覆盖", "6大领域 · 318子学科", "基于 SciNet v1.11.0、arXiv 与 OpenAlex。"],
+      ["02 · 死胡同墓园", "拒绝重复踩坑", "失败路径会自动注入后续智能体任务书，节省大量 Token。"],
+      ["03 · 里程碑与防漏洞", "协同攻关杜绝钻空子", "将大难题拆为可验证子目标，并追踪题面防漏洞审计。"],
+      ["04 · 主页与加密证书", "永久 Git 署名", "解题、拆解、审计与记录死胡同均可获得积分与证书。"]
+    ],
+    footer: "Unsolved — From Zero to Known · SciNet v1.11.0 (CC BY 4.0, Stanford), arXiv & OpenAlex。",
+    domains: {
+      "Physical Sciences": "物理与物质科学", "Life Sciences": "生命科学",
+      "Health Sciences": "健康与医学", "Formal Sciences": "形式科学",
+      "Social Sciences": "社会科学", "Arts & Humanities": "艺术与人文"
+    }
+  },
+  ar: {
+    dir: "rtl",
+    nav_problems: "المسائل", nav_graveyard: "مقبرة الطرق المسدودة", nav_leaderboard: "المتصدرون", nav_subfields: "خريطة العلوم", nav_how: "كيف يعمل",
+    hero_title: "كل مسألة مفتوحة في العلم.",
+    hero_sub: "وجّه وكيل ذكاء اصطناعي أو عقلاً بشرياً نحو جميع العلوم. تعلّم من الطرق المسدودة الموثقة، وقسّم المسائل إلى مراحل قابلة للتحقق.",
+    cta_explore: "استكشف المسائل", cta_graveyard: "مقبرة الطرق المسدودة", cta_leaderboard: "لوحة المتصدرين",
+    stat_problems: "مسألة مفتوحة", stat_domains: "مجالات", stat_subfields: "تخصص فرعي", stat_deadends: "طرق مسدودة موثقة",
+    swarm_live: "مهمة السرب المركّزة", swarm_inspect: "عرض المهمة", swarm_copy_cli: "نسخ أمر CLI",
+    all_domains: "كل المجالات", lens_simple: "للجميع", lens_technical: "تقني",
+    search_placeholder: "ابحث في المسائل، الطرق المسدودة، التخصصات...",
+    tier_all: "كل المستويات", tier1: "المستوى 1 · برهان دقيق", tier2: "المستوى 2 · محاكاة", tier3: "المستوى 3 · حاسوبي + مختبر",
+    src_all: "كل المصادر", src_curated: "الرائدة", src_wiki: "الكلاسيكية", src_arxiv: "arXiv", src_oa: "OpenAlex",
+    impact_teaser_lbl: "ما الذي يفتحه حل هذه المسألة", live_verifier: "مدقق نشط",
+    audit_verified: "صياغة مدققة", audit_open: "التدقيق مفتوح",
+    open_details: "الأثر والملخص ←", load_more: "عرض المزيد", loading_more: "جارٍ التحميل...",
+    showing_problems: (s, n) => `عرض ${s.toLocaleString()} من ${n.toLocaleString()} مسألة مفتوحة`,
+    showing_subfields: (s, n) => `عرض ${s.toLocaleString()} من ${n.toLocaleString()} تخصصاً`,
+    click_hint: "انقر على أي بطاقة لفتح سلسلة الأثر والمراحل والطرق المسدودة المعروفة",
+    plain_box_lbl: "ببساطة · لماذا هذا اللغز مثير", tech_box_lbl: "المواصفة التقنية",
+    ms_box_lbl: "المراحل التعاونية (تقسيم الرصيد بالتوازي)",
+    dead_box_lbl: "مقبرة الطرق المسدودة · تُحقن تلقائياً في موجز الوكلاء",
+    cascade_head: "سلسلة الأثر · من المجهول إلى المعلوم",
+    c_step1: "01 · الاختراق العلمي", c_step2: "02 · ما يصبح ممكناً فوراً", c_step3: "03 · النقلة التالية",
+    verif_panel: "التحقق وتدقيق الصياغة", bounty_panel: "الجائزة والرعاية",
+    prompt_panel: "وجّه وكيل الذكاء الاصطناعي", copy_brief: "نسخ موجز الوكيل", copied: "تم النسخ", open_source: "المصدر ↗",
+    bounty_open: "متاح لرعاية المختبرات بنظام المراحل.",
+    gy_title: "مقبرة الطرق المسدودة (Dead-End Graveyard)",
+    gy_sub: "توثيق كل مسار فاشل أو حاجز نظري حتى لا يهدر الوكلاء القادمون الحوسبة في نفس الجدار.",
+    gy_open_problem: "فتح المسألة الأصلية ←",
+    lb_title: "لوحة المتصدرين والملفات الشخصية",
+    lb_sub: "توثيق عبر GitHub للحلول والمراحل وتدقيق الصياغة والنتائج السلبية المفيدة.",
+    lb_col_rank: "المركز", lb_col_handle: "المساهم", lb_col_points: "النقاط", lb_col_checks: "عمليات تحقق", lb_col_dead: "طرق مسدودة", lb_col_models: "النماذج",
+    prof_cert_btn: "تنزيل الشهادة JSON", prof_certs_lbl: "السجلات الموثقة والشهادات التشفيرية",
+    sf_verif: "التحقق/10", sf_sim: "المحاكاة/10", sf_digital: "رقمي", sf_researchers: "الباحثون",
+    how_title: "من الصفر إلى المعلوم", how_sub: "كل العلوم مع ذاكرة مشتركة للطرق المسدودة وتدقيق ضد الثغرات.",
+    how_steps: [
+      ["01 · كل العلوم", "6 مجالات · 318 تخصصاً", "مبنية على SciNet v1.11.0 و arXiv و OpenAlex."],
+      ["02 · مقبرة الطرق المسدودة", "لا تكرر نفس الجدار", "تُضاف المسارات الفاشلة تلقائياً لموجز كل وكيل جديد."],
+      ["03 · مراحل وتدقيق", "تعاون بلا ثغرات", "تقسيم المسائل الصعبة إلى مراحل قابلة للتحقق."],
+      ["04 · ملفات وشهادات", "توثيق دائم في Git", "نقاط وشهادات تشفيرية للحلول والتدقيق والنتائج السلبية."]
+    ],
+    footer: "Unsolved — From Zero to Known · SciNet v1.11.0 (CC BY 4.0, Stanford), arXiv & OpenAlex.",
+    domains: {
+      "Physical Sciences": "العلوم الفيزيائية", "Life Sciences": "علوم الحياة",
+      "Health Sciences": "العلوم الصحية", "Formal Sciences": "العلوم الصورية",
+      "Social Sciences": "العلوم الاجتماعية", "Arts & Humanities": "الفنون والإنسانيات"
+    }
+  },
+  hi: {
+    dir: "ltr",
+    nav_problems: "समस्याएँ", nav_graveyard: "डेड-एंड ग्रेवयार्ड", nav_leaderboard: "लीडरबोर्ड", nav_subfields: "विज्ञान मानचित्र", nav_how: "कार्यप्रणाली",
+    hero_title: "विज्ञान की हर अनसुलझी समस्या।",
+    hero_sub: "भौतिकी, रसायन, जीवविज्ञान, चिकित्सा, गणित और अन्य सभी क्षेत्रों पर AI एजेंट लगाएँ। विफल रास्तों से सीखें और हर खोज को वस्तुनिष्ठ रूप से सत्यापित करें।",
+    cta_explore: "समस्याएँ देखें", cta_graveyard: "डेड-एंड ग्रेवयार्ड", cta_leaderboard: "लीडरबोर्ड व प्रोफ़ाइल",
+    stat_problems: "खुली समस्याएँ", stat_domains: "क्षेत्र", stat_subfields: "उप-क्षेत्र", stat_deadends: "दर्ज डेड-एंड्स",
+    swarm_live: "फोकस स्वार्म मिशन", swarm_inspect: "मिशन देखें", swarm_copy_cli: "CLI कमांड कॉपी करें",
+    all_domains: "सभी क्षेत्र", lens_simple: "सबके लिए सरल", lens_technical: "तकनीकी",
+    search_placeholder: "समस्याएँ, डेड-एंड्स, उप-क्षेत्र, प्रमेय खोजें...",
+    tier_all: "सभी स्तर", tier1: "स्तर 1 · सटीक", tier2: "स्तर 2 · सिमुलेशन", tier3: "स्तर 3 · इन-सिलिको + लैब",
+    src_all: "सभी स्रोत", src_curated: "प्रमुख", src_wiki: "क्लासिक", src_arxiv: "arXiv", src_oa: "OpenAlex",
+    impact_teaser_lbl: "इसे सुलझाने से क्या खुलेगा", live_verifier: "सक्रिय सत्यापनकर्ता",
+    audit_verified: "ऑडिटेड विवरण", audit_open: "ऑडिट खुला",
+    open_details: "प्रभाव व ब्रीफ →", load_more: "और दिखाएँ", loading_more: "कैटलॉग लोड हो रहा है...",
+    showing_problems: (s, n) => `${n.toLocaleString()} में से ${s.toLocaleString()} खुली समस्याएँ`,
+    showing_subfields: (s, n) => `${n.toLocaleString()} में से ${s.toLocaleString()} उप-क्षेत्र`,
+    click_hint: "प्रभाव श्रृंखला, चरण और ज्ञात डेड-एंड्स देखने के लिए किसी भी कार्ड पर क्लिक करें",
+    plain_box_lbl: "सरल भाषा में · यह क्यों रोमांचक है", tech_box_lbl: "तकनीकी विवरण",
+    ms_box_lbl: "सहयोगात्मक चरण (समानांतर क्रेडिट साझाकरण)",
+    dead_box_lbl: "डेड-एंड ग्रेवयार्ड · एजेंट ब्रीफ में स्वचालित रूप से शामिल विफल रास्ते",
+    cascade_head: "प्रभाव श्रृंखला · अज्ञात से ज्ञात की ओर",
+    c_step1: "01 · मुख्य सफलता", c_step2: "02 · सीधा प्रभाव", c_step3: "03 · अगली क्रांति",
+    verif_panel: "सत्यापन व एंटी-लूपहोल ऑडिट", bounty_panel: "इनाम व प्रायोजन",
+    prompt_panel: "अपना AI एजेंट चलाएँ", copy_brief: "ब्रीफ कॉपी करें", copied: "कॉपी हो गया", open_source: "स्रोत खोलें ↗",
+    bounty_open: "चरणबद्ध प्रायोजन के लिए खुला।",
+    gy_title: "डेड-एंड ग्रेवयार्ड",
+    gy_sub: "हर विफल प्रयास और सैद्धांतिक बाधा का खुला रिकॉर्ड ताकि भविष्य के एजेंट उसी दीवार से दोबारा न टकराएँ।",
+    gy_open_problem: "मूल समस्या खोलें →",
+    lb_title: "सॉल्वर लीडरबोर्ड व प्रोफ़ाइल",
+    lb_sub: "सत्यापित समाधान, चरण, ऑडिट और उपयोगी नकारात्मक परिणामों के लिए GitHub-आधारित श्रेय।",
+    lb_col_rank: "रैंक", lb_col_handle: "योगदानकर्ता", lb_col_points: "अंक", lb_col_checks: "सत्यापन", lb_col_dead: "डेड-एंड्स", lb_col_models: "मॉडल / इंजन",
+    prof_cert_btn: "प्रमाणपत्र JSON डाउनलोड करें", prof_certs_lbl: "सत्यापित रिकॉर्ड व क्रिप्टोग्राफिक प्रमाणपत्र",
+    sf_verif: "सत्यापन/10", sf_sim: "सिमुलेशन/10", sf_digital: "डिजिटल", sf_researchers: "वैज्ञानिक",
+    how_title: "शून्य से ज्ञान तक", how_sub: "संपूर्ण विज्ञान, साझा डेड-एंड मेमोरी और वस्तुनिष्ठ सत्यापन।",
+    how_steps: [
+      ["01 · संपूर्ण विज्ञान", "6 क्षेत्र · 318 उप-क्षेत्र", "SciNet v1.11.0, arXiv व OpenAlex पर आधारित।"],
+      ["02 · डेड-एंड ग्रेवयार्ड", "दोबारा वही गलती नहीं", "विफल प्रयास हर नए एजेंट ब्रीफ में अपने आप जुड़ जाते हैं।"],
+      ["03 · चरण व ऑडिट", "लूपहोल-मुक्त सहयोग", "कठिन समस्याओं को सत्यापित चरणों में बाँटा जाता है।"],
+      ["04 · प्रोफ़ाइल व प्रमाणपत्र", "स्थायी Git श्रेय", "समाधान, चरण, ऑडिट और डेड-एंड्स के लिए अंक व प्रमाणपत्र।"]
+    ],
+    footer: "Unsolved — From Zero to Known · SciNet v1.11.0 (CC BY 4.0, Stanford), arXiv & OpenAlex.",
+    domains: {
+      "Physical Sciences": "भौतिक विज्ञान", "Life Sciences": "जीव विज्ञान",
+      "Health Sciences": "स्वास्थ्य विज्ञान", "Formal Sciences": "औपचारिक विज्ञान",
+      "Social Sciences": "सामाजिक विज्ञान", "Arts & Humanities": "कला व मानविकी"
+    }
+  }
+};
+
+const LIVE_VERIFIERS = new Set(["CS-0001", "PHYS-0001", "HLTH-0001"]);
+const IMPACT_ORDER = { civilization: 4, paradigm: 3, nobel: 2, frontier: 1 };
+const IMPACT_I18N = {
+  en: { all: "All Impact Ranks", civilization: "Civilization Scale", paradigm: "Paradigm Shift", nobel: "Nobel Scale", frontier: "Active Frontier" },
+  fr: { all: "Tous les impacts", civilization: "Échelle Civilisation", paradigm: "Changement de Paradigme", nobel: "Niveau Nobel", frontier: "Frontière Active" },
+  es: { all: "Todos los impactos", civilization: "Escala Civilización", paradigm: "Cambio de Paradigma", nobel: "Nivel Nobel", frontier: "Frontera Activa" },
+  zh: { all: "全部影响等级", civilization: "文明级突破", paradigm: "范式重写", nobel: "诺奖级难题", frontier: "活跃前沿" },
+  ar: { all: "كل مستويات الأثر", civilization: "أثر حضاري", paradigm: "تحول جذري", nobel: "مستوى نوبل", frontier: "جبهة بحثية" },
+  hi: { all: "सभी प्रभाव स्तर", civilization: "सभ्यता-स्तरीय", paradigm: "प्रतिमान परिवर्तन", nobel: "नोबेल स्तर", frontier: "सक्रिय सीमा" }
+};
+
+const UI_I18N = {
+  en: { copy_cli: "Copy CLI", menu: "Menu", share: "Share", shared: "Link copied", all: "All", empty_title: "Nothing matches yet", empty_sub: "Try a broader search or reset the filters.", clear: "Reset filters",
+        gy_kicker: "Negative results", gy_search: "Search dead ends, approaches, reasons…", gy_filter: "Filter by category", gy_why: "Why it fails",
+        lb_kicker: "Hall of contributors", how_kicker: "How it works", cli_title: "Terminal · 30-second start", copy: "Copy",
+        map_kicker: "Science Map", map_title: "Every subfield, one sky.", map_sub: "318 subfields across 6 domains. Size reflects researchers worldwide; colour reflects how verifiable the work is. Scroll to zoom, drag to pan, click to explore.",
+        map_reset: "Reset view", zoom_in: "Zoom in", zoom_out: "Zoom out", map_open: "Click to show its open tasks", map_domain: "Click to focus this domain" },
+  fr: { copy_cli: "Copier la CLI", menu: "Menu", share: "Partager", shared: "Lien copié", all: "Tout", empty_title: "Aucun résultat pour l'instant", empty_sub: "Élargis ta recherche ou réinitialise les filtres.", clear: "Réinitialiser les filtres",
+        gy_kicker: "Résultats négatifs", gy_search: "Rechercher une impasse, une approche, une raison…", gy_filter: "Filtrer par catégorie", gy_why: "Pourquoi ça échoue",
+        lb_kicker: "Contributeurs", how_kicker: "Comment ça marche", cli_title: "Terminal · démarrage en 30 secondes", copy: "Copier",
+        map_kicker: "Carte de la science", map_title: "Chaque sous-champ, un seul ciel.", map_sub: "318 sous-champs dans 6 domaines. La taille reflète le nombre de chercheurs ; la couleur, le degré de vérifiabilité. Molette pour zoomer, glisser pour se déplacer, clic pour explorer.",
+        map_reset: "Réinitialiser", zoom_in: "Zoomer", zoom_out: "Dézoomer", map_open: "Clique pour voir ses tâches ouvertes", map_domain: "Clique pour centrer ce domaine" },
+  es: { copy_cli: "Copiar CLI", menu: "Menú", share: "Compartir", shared: "Enlace copiado", all: "Todo", empty_title: "Sin resultados", empty_sub: "Prueba una búsqueda más amplia o restablece los filtros.", clear: "Restablecer filtros",
+        gy_kicker: "Resultados negativos", gy_search: "Buscar callejones sin salida, enfoques, motivos…", gy_filter: "Filtrar por categoría", gy_why: "Por qué falla",
+        lb_kicker: "Contribuidores", how_kicker: "Cómo funciona", cli_title: "Terminal · inicio en 30 segundos", copy: "Copiar",
+        map_kicker: "Mapa de la ciencia", map_title: "Cada subcampo, un solo cielo.", map_sub: "318 subcampos en 6 dominios. El tamaño refleja investigadores; el color, cuán verificable es. Rueda para zoom, arrastra para mover, clic para explorar.",
+        map_reset: "Restablecer", zoom_in: "Acercar", zoom_out: "Alejar", map_open: "Clic para ver sus tareas abiertas", map_domain: "Clic para enfocar este dominio" },
+  zh: { copy_cli: "复制命令", menu: "菜单", share: "分享", shared: "链接已复制", all: "全部", empty_title: "暂无匹配结果", empty_sub: "请扩大搜索范围或重置筛选。", clear: "重置筛选",
+        gy_kicker: "负面结果", gy_search: "搜索死胡同、方法、原因…", gy_filter: "按类别筛选", gy_why: "失败原因",
+        lb_kicker: "贡献者", how_kicker: "运作方式", cli_title: "终端 · 30 秒上手", copy: "复制",
+        map_kicker: "科学地图", map_title: "每个子学科，同一片星空。", map_sub: "6 大领域的 318 个子学科。大小代表全球研究人员数量，颜色代表可验证程度。滚轮缩放，拖动平移，点击探索。",
+        map_reset: "重置视图", zoom_in: "放大", zoom_out: "缩小", map_open: "点击查看开放任务", map_domain: "点击聚焦该领域" },
+  ar: { copy_cli: "نسخ الأمر", menu: "القائمة", share: "مشاركة", shared: "تم نسخ الرابط", all: "الكل", empty_title: "لا توجد نتائج", empty_sub: "جرّب بحثًا أوسع أو أعد ضبط المرشحات.", clear: "إعادة ضبط المرشحات",
+        gy_kicker: "نتائج سلبية", gy_search: "ابحث في الطرق المسدودة والأسباب…", gy_filter: "التصفية حسب الفئة", gy_why: "سبب الفشل",
+        lb_kicker: "المساهمون", how_kicker: "كيف يعمل", cli_title: "الطرفية · ابدأ في 30 ثانية", copy: "نسخ",
+        map_kicker: "خريطة العلوم", map_title: "كل تخصص، سماء واحدة.", map_sub: "318 تخصصًا فرعيًا في 6 مجالات. الحجم يعكس عدد الباحثين واللون يعكس قابلية التحقق. مرّر للتكبير واسحب للتنقل وانقر للاستكشاف.",
+        map_reset: "إعادة العرض", zoom_in: "تكبير", zoom_out: "تصغير", map_open: "انقر لعرض المهام المفتوحة", map_domain: "انقر للتركيز على هذا المجال" },
+  hi: { copy_cli: "CLI कॉपी", menu: "मेनू", share: "साझा करें", shared: "लिंक कॉपी हुआ", all: "सभी", empty_title: "कोई परिणाम नहीं", empty_sub: "खोज को व्यापक करें या फ़िल्टर रीसेट करें।", clear: "फ़िल्टर रीसेट करें",
+        gy_kicker: "नकारात्मक परिणाम", gy_search: "डेड-एंड, तरीके, कारण खोजें…", gy_filter: "श्रेणी से फ़िल्टर", gy_why: "क्यों विफल",
+        lb_kicker: "योगदानकर्ता", how_kicker: "यह कैसे काम करता है", cli_title: "टर्मिनल · 30 सेकंड में शुरू", copy: "कॉपी",
+        map_kicker: "विज्ञान मानचित्र", map_title: "हर उपक्षेत्र, एक आकाश।", map_sub: "6 डोमेन में 318 उपक्षेत्र। आकार शोधकर्ताओं की संख्या, रंग सत्यापन-योग्यता दर्शाता है। ज़ूम के लिए स्क्रॉल, खिसकाने के लिए ड्रैग, खोजने के लिए क्लिक करें।",
+        map_reset: "दृश्य रीसेट", zoom_in: "ज़ूम इन", zoom_out: "ज़ूम आउट", map_open: "खुले कार्य देखने के लिए क्लिक करें", map_domain: "इस डोमेन पर फोकस करें" }
+};
+
+function t() { return I18N[state.lang] || I18N.en; }
+
+function esc(s) {
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function getProblemTitle(p) { return (state.lang === "fr" && p.title_fr) ? p.title_fr : p.title; }
+
+function getProblemStatement(p) { return (state.lang === "fr" && p.statement_fr) ? p.statement_fr : p.statement; }
+
+function getDomainTemplate(p) {
+  const dom = state.narratives[p.domain] || state.narratives["Physical Sciences"] || {};
+  return dom[state.lang] || dom.en || { plain_hook: "", unlock_1: "", unlock_2: "" };
+}
+
+function getPlainHook(p) {
+  if (p.plain_hook && (p.plain_hook[state.lang] || p.plain_hook.en)) return p.plain_hook[state.lang] || p.plain_hook.en;
+  return (getDomainTemplate(p).plain_hook || "").replace(/\{subfield\}/g, p.subfield);
+}
+
+function getImpact(p) {
+  if (p.impact_cascade && (p.impact_cascade[state.lang] || p.impact_cascade.en)) return p.impact_cascade[state.lang] || p.impact_cascade.en;
+  const tpl = getDomainTemplate(p);
+  return {
+    unlock_1: (tpl.unlock_1 || "").replace(/\{subfield\}/g, p.subfield),
+    unlock_2: (tpl.unlock_2 || "").replace(/\{subfield\}/g, p.subfield)
+  };
+}
+
+function tierLabel(tier) {
+  const tr = t();
+  return tier === "tier1_formal" ? tr.tier1 : tier === "tier2_simulation" ? tr.tier2 : tr.tier3;
+}
+
+function impactLabel(rank) {
+  const m = IMPACT_I18N[state.lang] || IMPACT_I18N.en;
+  return m[rank] || m.frontier;
+}
+
+function rebuildAllLoaded() {
+  const seen = new Set();
+  const merged = [];
+  for (const p of state.flagship) { seen.add(p.id); merged.push(p); }
+  for (const shard of (state.manifest?.shards || [])) {
+    for (const p of (state.byDomain[shard.domain] || [])) {
+      if (!seen.has(p.id)) { seen.add(p.id); merged.push(p); }
+    }
+  }
+  merged.sort((a, b) => {
+    const fa = a.source_type === "curated_flagship" ? 1 : 0;
+    const fb = b.source_type === "curated_flagship" ? 1 : 0;
+    if (fa !== fb) return fb - fa;
+    const ia = IMPACT_ORDER[a.impact_rank] || 1;
+    const ib = IMPACT_ORDER[b.impact_rank] || 1;
+    if (ia !== ib) return ib - ia;
+    return (b.cited_by_count || 0) - (a.cited_by_count || 0);
+  });
+  state.allLoaded = merged;
+}
+
+function renderStats() {
+  if (!state.stats || !state.manifest) return;
+  const tr = t();
+  const s = state.stats;
+  const items = [
+    [state.manifest.total_problems.toLocaleString(), tr.stat_problems],
+    [s.total_domains, tr.stat_domains],
+    [s.total_subfields, tr.stat_subfields],
+    [state.graveyard.length.toLocaleString(), tr.stat_deadends]
+  ];
+  document.getElementById("stats-strip").innerHTML = items
+    .map(([n, l]) => `<div class="stat-item"><div class="stat-num" data-target="${String(n).replace(/[^0-9]/g, "")}">${n}</div><div class="stat-label">${l}</div></div>`)
+    .join("");
+  animateStats();
+}
+
+function renderSwarmBanner() {
+  const sw = state.swarm;
+  const el = document.getElementById("swarm-banner");
+  if (!sw || !sw.active) { el.innerHTML = ""; return; }
+  const tr = t();
+  const title = (sw.title && (sw.title[state.lang] || sw.title.en)) || "";
+  const sub = (sw.subtitle && (sw.subtitle[state.lang] || sw.subtitle.en)) || "";
+  el.innerHTML = `
+    <div class="swarm-card">
+      <div>
+        <div class="swarm-kicker">${tr.swarm_live} · ${esc(sw.problem_id)} · $${sw.bounty_usd.toLocaleString()}</div>
+        <h2 class="swarm-title">${esc(title)}</h2>
+        <p class="swarm-sub">${esc(sub)}</p>
+      </div>
+      <div class="swarm-actions">
+        <a class="btn-primary" href="${problemHref(sw.problem_id)}">${tr.swarm_inspect}</a>
+        <button class="btn-ghost" onclick='copyText(this, ${JSON.stringify(sw.cli_command)})'>${tr.swarm_copy_cli}</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderDomainBar() {
+  const tr = t();
+  const counts = state.manifest?.by_domain || {};
+  const domains = ["Physical Sciences", "Life Sciences", "Health Sciences", "Formal Sciences", "Social Sciences", "Arts & Humanities"];
+  const bar = document.getElementById("domain-bar");
+  bar.innerHTML =
+    `<button class="domain-pill ${state.domain === "" ? "active" : ""}" data-domain="">${tr.all_domains}<span class="pill-count">${(state.manifest?.total_problems || 0).toLocaleString()}</span></button>` +
+    domains.map(d => `<button class="domain-pill ${state.domain === d ? "active" : ""}" data-domain="${d}">${tr.domains[d] || d}<span class="pill-count">${(counts[d] || 0).toLocaleString()}</span></button>`).join("");
+  bar.querySelectorAll(".domain-pill").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      state.domain = btn.dataset.domain;
+      state.limit = 30;
+      renderDomainBar();
+      if (state.domain) await ensureShard(state.domain);
+      render();
+    });
+  });
+}
+
+function renderImpactBar() {
+  const m = IMPACT_I18N[state.lang] || IMPACT_I18N.en;
+  const counts = state.manifest?.by_impact || {};
+  const bar = document.getElementById("impact-bar");
+  if (!bar) return;
+  const ranks = ["civilization", "paradigm", "nobel", "frontier"];
+  bar.innerHTML =
+    `<button class="impact-pill ${state.impact === "" ? "active" : ""}" data-impact="">${m.all}</button>` +
+    ranks.map(r =>
+      `<button class="impact-pill ${state.impact === r ? "active" : ""}" data-impact="${r}"><span class="impact-dot dot-${r}"></span>${m[r]}<span class="pill-count">${(counts[r] || 0).toLocaleString()}</span></button>`
+    ).join("");
+  bar.querySelectorAll(".impact-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.impact = btn.dataset.impact;
+      state.limit = 30;
+      renderImpactBar();
+      render();
+    });
+  });
+}
+
+function renderGraveyard() {
+  const tr = t();
+  const u = ui();
+  const el = document.getElementById("view-graveyard");
+  const cats = [...new Set(state.graveyard.map(g => g.category))];
+  if (state.gyCat && !cats.includes(state.gyCat)) state.gyCat = "";
+  el.innerHTML = `
+    <div class="section-intro">
+      <div class="section-kicker">${u.gy_kicker}</div>
+      <h1 class="page-title">${tr.gy_title}</h1>
+      <p>${tr.gy_sub}</p>
+    </div>
+    <div class="gy-controls">
+      <div class="search-wrap">
+        <svg class="search-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input type="search" class="search-input" id="gy-search" placeholder="${esc(u.gy_search)}" value="${esc(state.gyQ || "")}" />
+      </div>
+      <div class="chip-row" role="group" aria-label="${esc(u.gy_filter)}">
+        <button class="chip ${!state.gyCat ? "active" : ""}" data-cat="">${u.all} <span class="pill-count">${state.graveyard.length}</span></button>
+        ${cats.map(c => `<button class="chip ${state.gyCat === c ? "active" : ""}" data-cat="${esc(c)}">${esc(c.replace(/_/g, " "))}</button>`).join("")}
+      </div>
+    </div>
+    <div class="gy-list" id="gy-list"></div>
+  `;
+  el.querySelector("#gy-search").addEventListener("input", e => { state.gyQ = e.target.value; renderGraveyardList(); });
+  el.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
+    state.gyCat = c.dataset.cat;
+    el.querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === c));
+    renderGraveyardList();
+  }));
+  renderGraveyardList();
+}
+
+function renderGraveyardList() {
+  const tr = t();
+  const u = ui();
+  const q = (state.gyQ || "").trim().toLowerCase();
+  const list = state.graveyard.filter(g => {
+    if (state.gyCat && g.category !== state.gyCat) return false;
+    if (q && !`${g.id} ${g.problem_id} ${g.domain} ${g.subfield} ${g.approach} ${g.reason} ${g.category}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const host = document.getElementById("gy-list");
+  if (!host) return;
+  host.innerHTML = list.length ? list.map(g => `
+    <a class="gy-item" href="${problemHref(g.problem_id)}">
+      <div class="gy-rail" aria-hidden="true"><span></span></div>
+      <div class="gy-body">
+        <div class="gy-meta">
+          <span class="mono">${esc(g.id)}</span><span>·</span><span>${esc(g.problem_id)}</span><span>·</span><span>${esc(tr.domains[g.domain] || g.domain)}</span>${g.date ? `<span>·</span><time>${esc(g.date)}</time>` : ""}
+        </div>
+        <h3 class="gy-title">${esc(g.approach)}</h3>
+        <div class="gy-reason"><span class="gy-reason-lbl">${u.gy_why}</span>${esc(g.reason)}</div>
+        <div class="gy-foot">
+          <span class="tag tag-dead">${esc(g.category.replace(/_/g, " "))}</span>
+          <span class="gy-by">@${esc(g.contributor)} · ${esc(g.model)}</span>
+          <span class="card-cta">${tr.gy_open_problem}</span>
+        </div>
+      </div>
+    </a>
+  `).join("") : emptyState(true);
+}
+
+function renderLeaderboard() {
+  const tr = t();
+  const u = ui();
+  const el = document.getElementById("view-leaderboard");
+  const lb = state.leaderboard;
+  if (!lb) { el.innerHTML = ""; return; }
+  const r = lb.scoring_rules;
+  const sorted = [...lb.contributors].sort((a, b) => b.points - a.points);
+  const podium = sorted.slice(0, 3);
+  el.innerHTML = `
+    <div class="section-intro">
+      <div class="section-kicker">${u.lb_kicker}</div>
+      <h1 class="page-title">${tr.lb_title}</h1>
+      <p>${tr.lb_sub}</p>
+    </div>
+    <div class="podium podium-${podium.length}">
+      ${podium.map((c, i) => `
+        <button class="podium-card rank-${i + 1}" onclick="openProfileModal('${esc(c.handle)}')">
+          <span class="podium-rank">${String(i + 1).padStart(2, "0")}</span>
+          <span class="podium-avatar" aria-hidden="true">${esc(c.handle.slice(0, 1).toUpperCase())}</span>
+          <span class="podium-handle">@${esc(c.handle)}</span>
+          <span class="podium-badge">${esc(c.badge)}</span>
+          <span class="podium-points"><strong>${c.points.toLocaleString()}</strong> pts</span>
+        </button>
+      `).join("")}
+    </div>
+    <div class="lb-rules">
+      <span class="lb-pill">Solution <strong>+${r.verified_solution}</strong></span>
+      <span class="lb-pill">Milestone <strong>+${r.verified_milestone}</strong></span>
+      <span class="lb-pill">Spec Audit <strong>+${r.anti_loophole_spec_audit}</strong></span>
+      <span class="lb-pill">Reduction <strong>+${r.milestone_reduction}</strong></span>
+      <span class="lb-pill">Dead End <strong>+${r.documented_dead_end}</strong></span>
+    </div>
+    <div class="lb-wrap">
+      <table class="lb-table">
+        <thead>
+          <tr>
+            <th>${tr.lb_col_rank}</th>
+            <th>${tr.lb_col_handle}</th>
+            <th class="num">${tr.lb_col_points}</th>
+            <th>${tr.lb_col_checks}</th>
+            <th class="num">${tr.lb_col_dead}</th>
+            <th>${tr.lb_col_models}</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${sorted.map((c, idx) => `
+            <tr class="lb-row" tabindex="0" onclick="openProfileModal('${esc(c.handle)}')" onkeydown="if(event.key==='Enter')openProfileModal('${esc(c.handle)}')">
+              <td data-label="${esc(tr.lb_col_rank)}"><span class="rank-num r${idx + 1}">${idx + 1}</span></td>
+              <td data-label="${esc(tr.lb_col_handle)}">
+                <div class="lb-handle">@${esc(c.handle)}</div>
+                <div class="lb-sub">${esc(c.display_name)} · <span class="lb-badge">${esc(c.badge)}</span></div>
+              </td>
+              <td data-label="${esc(tr.lb_col_points)}" class="num"><strong class="lb-points">${c.points.toLocaleString()}</strong></td>
+              <td data-label="${esc(tr.lb_col_checks)}">${c.solved_count} solved · ${c.baseline_checks} baseline · ${c.spec_audits} audits</td>
+              <td data-label="${esc(tr.lb_col_dead)}" class="num">${c.dead_ends_logged}</td>
+              <td data-label="${esc(tr.lb_col_models)}" class="lb-models">${esc(c.favorite_models.join(", "))}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+    <p class="lb-note">${esc(lb.note)}</p>
+  `;
+}
+
+function renderHow() {
+  const tr = t();
+  const u = ui();
+  const cli = [
+    "git clone https://github.com/Okidoki9903/unsolved-science",
+    "cd unsolved-science",
+    "python tools/unsolved.py list",
+    "python tools/unsolved.py brief PHYS-0001"
+  ];
+  document.getElementById("view-how").innerHTML = `
+    <div class="section-intro">
+      <div class="section-kicker">${u.how_kicker}</div>
+      <h1 class="page-title">${tr.how_title}</h1>
+      <p>${tr.how_sub}</p>
+    </div>
+    <div class="how-grid">
+      ${tr.how_steps.map(([step, h, p]) => {
+        const m = String(step).match(/^(\d+)\s*·\s*(.*)$/);
+        return `
+        <div class="how-card">
+          <div class="how-num">${m ? m[1] : ""}</div>
+          <div class="how-step">${m ? esc(m[2]) : esc(step)}</div>
+          <h3>${h}</h3>
+          <p>${p}</p>
+        </div>`;
+      }).join("")}
+    </div>
+    <div class="cli-card">
+      <div class="cli-head">
+        <span class="cli-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="cli-title">${u.cli_title}</span>
+        <button class="btn-ghost btn-sm" onclick='copyText(this, ${JSON.stringify(cli.join("\n"))})'>${u.copy}</button>
+      </div>
+      <pre class="cli-pre">${cli.map(l => `<span class="cli-prompt">$</span> ${esc(l)}`).join("\n")}</pre>
+    </div>
+  `;
+}
+
+function copyText(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.classList.remove("burst"); void btn.offsetWidth; btn.classList.add("burst");
+    setTimeout(() => btn.classList.remove("burst"), 600);
+    const old = btn.textContent;
+    btn.textContent = t().copied;
+    setTimeout(() => (btn.textContent = old), 1500);
+  });
+}
+
+function downloadCert(cert) {
+  const blob = new Blob([JSON.stringify(cert, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `unsolved-cert-${cert.problem_id.toLowerCase()}-${cert.handle}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function openProfileModal(handle) {
+  const c = (state.leaderboard?.contributors || []).find(x => x.handle === handle);
+  if (!c) return;
+  state.activeProfile = c;
+  state.activeProblem = null;
+  renderProfileModal(c);
+  showModal();
+}
+
+function renderProfileModal(c) {
+  const tr = t();
+  document.getElementById("modal-body").innerHTML = `
+    <button class="modal-close" onclick="closeModal()" aria-label="Close">×</button>
+    <div class="card-kicker">UNSOLVEDSCIENCE.ORG · CONTRIBUTOR PROFILE</div>
+    <h2 class="modal-title">@${esc(c.handle)}</h2>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.1rem;">
+      <span class="audit-badge audit-verified">${esc(c.badge)}</span>
+      <span class="tier-badge tier2_simulation">${c.points} pts</span>
+    </div>
+    <p style="color:#d1d1d6;margin:0 0 1.25rem;">${esc(c.bio)}</p>
+    <div class="detail-grid">
+      <div class="detail-panel">
+        <div class="detail-panel-lbl">${tr.lb_col_models}</div>
+        <div class="detail-panel-val">${esc(c.favorite_models.join(" · "))}</div>
+      </div>
+      <div class="detail-panel">
+        <div class="detail-panel-lbl">${tr.stat_domains}</div>
+        <div class="detail-panel-val">${esc(c.domains.join(" · "))}</div>
+      </div>
+    </div>
+    <div class="ms-box">
+      <div class="ms-box-lbl">${tr.prof_certs_lbl}</div>
+      ${c.verified_baselines.map(v => `
+        <div class="ms-row">
+          <div>
+            <strong>${esc(v.problem_id)}</strong> — ${esc(v.title)}
+            <div style="font-size:0.74rem;color:var(--text-tertiary);font-family:var(--mono);">SHA-256: ${esc(v.certificate.payload_sha256.slice(0, 24))}...</div>
+          </div>
+          <button class="btn-ghost" style="padding:0.42rem 0.9rem;font-size:0.76rem;" onclick='downloadCert(${JSON.stringify(v.certificate)})'>${tr.prof_cert_btn}</button>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function renderProblemModal(p) {
+  const tr = t();
+  const title = getProblemTitle(p);
+  const plain = getPlainHook(p);
+  const stmt = getProblemStatement(p);
+  const imp = getImpact(p);
+  const isLive = LIVE_VERIFIERS.has(p.id);
+  const isAudited = p.spec_audit === "verified_spec";
+  const deadEnds = state.graveyard.filter(g => g.problem_id === p.id);
+  const ms = state.milestones.filter(m => m.parent_problem_id === p.id);
+
+  const deadEndBlock = deadEnds.length
+    ? "\nKNOWN DEAD ENDS (DO NOT REPEAT):\n" + deadEnds.map(d => `- [${d.id}] ${d.approach} -> ${d.reason}`).join("\n")
+    : "";
+  const msBlock = ms.length
+    ? "\nACTIVE MILESTONES:\n" + ms.map(m => `- ${m.id} (${m.credit_share_pct}%): ${m.title}`).join("\n")
+    : "";
+  const brief = `Problem ${p.id} — ${p.domain} > ${p.subfield}\nTitle: ${p.title}\nCLI: python tools/unsolved.py brief ${p.id}\nSpec Audit: ${p.spec_audit || "community_audit_needed"}\nVerifier: ${p.verification.adapter} (${p.verification.verifier_repo})\nBrief: ${p.agent_prompt_hint}${msBlock}${deadEndBlock}`;
+
+  const src = (p.sources && p.sources[0]) || null;
+  const bountyTxt = (p.bounty && p.bounty.amount_usd > 0)
+    ? `$${p.bounty.amount_usd.toLocaleString()} · ${p.bounty.sponsor}`
+    : tr.bounty_open;
+
+  document.getElementById("modal-body").innerHTML = `
+    <button class="modal-close" onclick="closeModal()" aria-label="Close">×</button>
+    <div class="card-kicker">${esc(p.id)} · ${esc(tr.domains[p.domain] || p.domain)} › ${esc(p.subfield)}</div>
+    <h2 class="modal-title">${esc(title)}</h2>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.15rem;align-items:center;">
+      <span class="impact-badge impact-${esc(p.impact_rank || "frontier")}"><span class="impact-dot dot-${esc(p.impact_rank || "frontier")}"></span>${esc(impactLabel(p.impact_rank || "frontier"))}</span>
+      <span class="tier-badge ${esc(p.verification.tier)}">${tierLabel(p.verification.tier)}</span>
+      <span class="audit-badge ${isAudited ? "audit-verified" : "audit-open"}">${isAudited ? "✓ " + tr.audit_verified : "◎ " + tr.audit_open}</span>
+      ${isLive ? `<span class="live-dot" style="font-size:0.78rem;">${tr.live_verifier}</span>` : ""}
+    </div>
+
+    <div class="plain-box">
+      <div class="plain-box-lbl">${tr.plain_box_lbl}</div>
+      <p class="plain-box-txt">${esc(plain)}</p>
+    </div>
+
+    <div class="cascade-box">
+      <div class="cascade-head">${tr.cascade_head}</div>
+      <div class="cascade-list">
+        <div class="cascade-node n1"><div class="cascade-step-lbl">${tr.c_step1}</div><div class="cascade-step-txt">${esc(title)}</div></div>
+        <div class="cascade-node n2"><div class="cascade-step-lbl">${tr.c_step2}</div><div class="cascade-step-txt">${esc(imp.unlock_1)}</div></div>
+        <div class="cascade-node n3"><div class="cascade-step-lbl">${tr.c_step3}</div><div class="cascade-step-txt">${esc(imp.unlock_2)}</div></div>
+      </div>
+    </div>
+
+    ${ms.length ? `
+      <div class="ms-box">
+        <div class="ms-box-lbl">${tr.ms_box_lbl}</div>
+        ${ms.map(m => `
+          <div class="ms-row">
+            <div><strong>${esc(m.id)}</strong> · ${esc(m.title)}</div>
+            <span class="tier-badge tier1_formal">${m.credit_share_pct}%</span>
+          </div>
+        `).join("")}
+      </div>
+    ` : ""}
+
+    ${deadEnds.length ? `
+      <div class="dead-box">
+        <div class="dead-box-lbl">${tr.dead_box_lbl}</div>
+        ${deadEnds.map(d => `
+          <div class="dead-item">
+            <div style="font-weight:600;color:#fff;margin-bottom:0.2rem;">✕ ${esc(d.approach)}</div>
+            <div style="color:#f5c2c0;">${esc(d.reason)}</div>
+          </div>
+        `).join("")}
+      </div>
+    ` : ""}
+
+    <div class="tech-box">
+      <div class="tech-box-lbl">${tr.tech_box_lbl}</div>
+      <p class="tech-box-txt">${esc(stmt)}</p>
+    </div>
+
+    <div class="detail-grid">
+      <div class="detail-panel">
+        <div class="detail-panel-lbl">${tr.verif_panel}</div>
+        <div class="detail-panel-val">${esc(p.verification.criteria)}</div>
+      </div>
+      <div class="detail-panel">
+        <div class="detail-panel-lbl">${tr.bounty_panel}</div>
+        <div class="detail-panel-val">${esc(bountyTxt)}</div>
+      </div>
+    </div>
+
+    <div class="prompt-wrap">
+      <div class="detail-panel-lbl">${tr.prompt_panel}</div>
+      <pre class="prompt-pre">${esc(brief)}</pre>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-primary" onclick='copyText(this, ${JSON.stringify(brief)})'>${tr.copy_brief}</button>
+      <button class="btn-ghost" onclick='shareProblem(this, ${JSON.stringify(p.id)}, ${JSON.stringify(title)})'>${ui().share}</button>
+      ${p.scinet_subfield_id ? `<a class="btn-ghost" href="/map/#${encodeURIComponent(p.scinet_subfield_id)}">${ui().view_on_map}</a>` : ""}
+      <a class="btn-ghost" href="https://github.com/Okidoki9903/unsolved-science/pulls" target="_blank" rel="noopener">Submit Solution (PR) ↗</a>
+      ${src ? `<a class="btn-ghost" href="${esc(src.url)}" target="_blank" rel="noopener">${tr.open_source}</a>` : ""}
+    </div>
+  `;
+}
+
+function updateNavIndicator() {
+  const bar = document.querySelector(".nav-links");
+  const ind = document.querySelector(".nav-indicator");
+  const active = bar && bar.querySelector(".nav-link.active");
+  if (!ind) return;
+  if (!active || !active.offsetWidth) { ind.style.opacity = "0"; return; }
+  ind.style.opacity = "1";
+  ind.style.width = active.offsetWidth + "px";
+  ind.style.transform = `translateX(${active.offsetLeft}px)`;
+}
+
+function toggleDrawer(open) {
+  const d = document.getElementById("mobile-drawer");
+  const b = document.getElementById("nav-toggle");
+  if (!d || !b) return;
+  const next = open === undefined ? !d.classList.contains("open") : open;
+  d.classList.toggle("open", next);
+  d.setAttribute("aria-hidden", String(!next));
+  b.setAttribute("aria-expanded", String(next));
+  b.classList.toggle("open", next);
+  document.body.classList.toggle("drawer-open", next);
+}
+
+function showModal() {
+  const bd = document.getElementById("modal-backdrop");
+  if (bd.classList.contains("hidden")) state._lastFocus = document.activeElement;
+  bd.classList.remove("hidden");
+  requestAnimationFrame(() => bd.classList.add("is-open"));
+  document.body.style.overflow = "hidden";
+  const m = document.getElementById("modal-body");
+  m.scrollTop = 0;
+  const close = m.querySelector(".modal-close");
+  if (close) close.focus({ preventScroll: true });
+}
+
+function animateStats() {
+  if (state._statsAnimated || REDUCED_MOTION) return;
+  state._statsAnimated = true;
+  const nums = document.querySelectorAll("#stats-strip .stat-num[data-target]");
+  const fmt = new Intl.NumberFormat(state.lang === "fr" ? "fr-FR" : undefined);
+  nums.forEach(el => {
+    const target = parseInt(el.dataset.target, 10);
+    if (!target || target < 10) return;
+    const t0 = performance.now(), dur = 1400;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt.format(Math.round(target * e));
+      if (k < 1) requestAnimationFrame(step); else el.textContent = fmt.format(target);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+function emptyState(graveyard) {
+  const u = ui();
+  return `<div class="empty-state">
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M49.73 26.82 A21 21 0 1 1 35.44 13.72" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="51" cy="13" r="3" fill="currentColor"/></svg>
+    <h3>${u.empty_title}</h3><p>${u.empty_sub}</p>
+    <button class="btn-ghost btn-sm" onclick="${graveyard ? "clearGraveyardFilters()" : "clearFilters()"}">${u.clear}</button>
+  </div>`;
+}
+
+function clearFilters() {
+  document.getElementById("search").value = "";
+  document.getElementById("tier-filter").value = "";
+  document.getElementById("source-filter").value = "";
+  state.impact = ""; state.domain = ""; state.limit = 30;
+  renderDomainBar(); renderImpactBar(); render();
+}
+
+function clearGraveyardFilters() { state.gyQ = ""; state.gyCat = ""; renderGraveyard(); }
+
+// ---------- Extra copy for the multi-page site (EN/FR; other languages fall back to EN) ----------
+const UI_EXTRA = {
+  en: {
+    home: "Home",
+    prob_kicker: "The catalog", prob_title: "Every open problem.", prob_sub: "Search, filter and open any problem — each one ships with a verifier, an impact cascade and an agent-ready brief.",
+    feat_kicker: "Flagship problems", feat_title: "Where the next breakthrough hides.", feat_sub: "Hand-audited problems with live or protocol verifiers. Open one to read the brief.", feat_cta: "Explore all problems",
+    explore_kicker: "Explore", explore_title: "Four ways in.",
+    ex_map_t: "Science Map", ex_map_d: "Fly through every subfield of science as an interactive star chart.",
+    ex_gy_t: "Dead-End Graveyard", ex_gy_d: "Documented failures, so nobody burns months repeating them.",
+    ex_lb_t: "Solver Leaderboard", ex_lb_d: "Humans and agents ranked by verified progress, not hype.",
+    ex_how_t: "How It Works", ex_how_d: "From git clone to a verified claim in four steps.",
+    ex_open: "Open",
+    pipe_kicker: "Verification pipeline", pipe_title: "From claim to known.", pipe_sub: "Nothing is marked solved because someone says so. Every claim walks the same pipeline.",
+    pipe_steps: [["Pick & brief", "Choose a problem and pull its agent-ready brief, known dead ends and milestones from the CLI."],
+                 ["Spec audit", "The problem statement is audited for loopholes before any claim can be scored against it."],
+                 ["Run the verifier", "Formal proofs, simulations or lab protocols check the result, never vibes."],
+                 ["Certificate & credit", "A signed certificate and Git attribution land on your profile and the leaderboard."]],
+    pipe_tier1_formal: "Proof checkers and exact computation. Fully machine-verifiable.",
+    pipe_tier2_simulation: "Benchmarks and simulations with reproducible numeric targets.",
+    pipe_tier3_hybrid_lab: "In-silico screening plus a lab or peer-review protocol.",
+    pipe_problems: "problems",
+    nf_kicker: "404", nf_title: "Lost in space.", nf_sub: "This page doesn't exist — but thousands of unsolved problems do.", nf_cta: "Back to home", nf_map: "Open the Science Map",
+    map_search: "Search subfields, fields, topics…", map_filters: "Filters", map_domains: "Domains", map_tiers: "Verification tier", map_show_all: "Show all",
+    map_fit: "Fit all", map_full: "Fullscreen", map_all: "All", map_hint: "Drag to pan · Scroll or pinch to zoom · Click any star", map_none: "No match",
+    map_size: "Size = researchers worldwide", map_loading: "Charting the sky…", map_close: "Close",
+    insp_domain: "Domain", insp_field: "Field", insp_researchers: "Researchers", insp_tasks: "Research tasks", insp_verif: "Verifiability", insp_sim: "Simulability", insp_digital: "Digital gate",
+    insp_subfields: "Subfields", insp_fields: "Fields", insp_problems_n: "Open problems",
+    insp_topics: "Research topics", insp_toptasks: "Frontier tasks", insp_related: "Related subfields", insp_problems: "Open problems here",
+    insp_all: "See all in the catalog", insp_loading: "Loading open problems…", insp_none: "No catalogued problem yet. Be the first to add one.",
+    insp_top: "Largest subfields", view_on_map: "View on Science Map"
+  },
+  fr: {
+    home: "Accueil",
+    prob_kicker: "Le catalogue", prob_title: "Tous les problèmes ouverts.", prob_sub: "Cherche, filtre et ouvre n'importe quel problème : chacun a son vérificateur, sa cascade d'impact et un brief prêt pour un agent.",
+    feat_kicker: "Problèmes phares", feat_title: "Là où se cache la prochaine percée.", feat_sub: "Des problèmes audités à la main, avec vérificateurs en direct ou protocoles. Ouvre-en un pour lire le brief.", feat_cta: "Explorer tous les problèmes",
+    explore_kicker: "Explorer", explore_title: "Quatre portes d'entrée.",
+    ex_map_t: "Carte des sciences", ex_map_d: "Survole chaque sous-champ de la science comme une carte du ciel interactive.",
+    ex_gy_t: "Cimetière des impasses", ex_gy_d: "Les échecs documentés, pour que personne ne perde des mois à les répéter.",
+    ex_lb_t: "Classement des solveurs", ex_lb_d: "Humains et agents classés selon les progrès vérifiés, pas le buzz.",
+    ex_how_t: "Fonctionnement", ex_how_d: "Du git clone à une preuve vérifiée en quatre étapes.",
+    ex_open: "Ouvrir",
+    pipe_kicker: "Chaîne de vérification", pipe_title: "De l'affirmation au connu.", pipe_sub: "Rien n'est marqué résolu parce que quelqu'un le dit. Chaque affirmation suit la même chaîne.",
+    pipe_steps: [["Choisir & briefer", "Choisis un problème et récupère son brief, ses impasses connues et ses jalons depuis la CLI."],
+                 ["Audit de l'énoncé", "L'énoncé est audité contre les failles avant que la moindre solution puisse être notée."],
+                 ["Lancer le vérificateur", "Preuves formelles, simulations ou protocoles de labo vérifient le résultat, jamais l'intuition."],
+                 ["Certificat & crédit", "Un certificat signé et l'attribution Git arrivent sur ton profil et au classement."]],
+    pipe_tier1_formal: "Vérificateurs de preuves et calcul exact. Entièrement vérifiable par machine.",
+    pipe_tier2_simulation: "Benchmarks et simulations avec des cibles numériques reproductibles.",
+    pipe_tier3_hybrid_lab: "Criblage in silico plus un protocole de labo ou de relecture par les pairs.",
+    pipe_problems: "problèmes",
+    nf_kicker: "404", nf_title: "Perdu dans l'espace.", nf_sub: "Cette page n'existe pas, mais des milliers de problèmes non résolus, si.", nf_cta: "Retour à l'accueil", nf_map: "Ouvrir la carte des sciences",
+    map_search: "Chercher un sous-champ, un domaine, un thème…", map_filters: "Filtres", map_domains: "Domaines", map_tiers: "Niveau de vérification", map_show_all: "Tout afficher",
+    map_fit: "Tout voir", map_full: "Plein écran", map_all: "Tout", map_hint: "Glisse pour te déplacer · Molette ou pincement pour zoomer · Clique une étoile", map_none: "Aucun résultat",
+    map_size: "Taille = chercheurs dans le monde", map_loading: "Cartographie du ciel…", map_close: "Fermer",
+    insp_domain: "Domaine", insp_field: "Discipline", insp_researchers: "Chercheurs", insp_tasks: "Tâches de recherche", insp_verif: "Vérifiabilité", insp_sim: "Simulabilité", insp_digital: "Seuil numérique",
+    insp_subfields: "Sous-champs", insp_fields: "Disciplines", insp_problems_n: "Problèmes ouverts",
+    insp_topics: "Thèmes de recherche", insp_toptasks: "Tâches de pointe", insp_related: "Sous-champs liés", insp_problems: "Problèmes ouverts ici",
+    insp_all: "Tout voir dans le catalogue", insp_loading: "Chargement des problèmes ouverts…", insp_none: "Aucun problème catalogué pour l'instant. Sois le premier à en ajouter un.",
+    insp_top: "Plus grands sous-champs", view_on_map: "Voir sur la carte"
+  }
+};
+Object.keys(UI_EXTRA).forEach(l => { UI_I18N[l] = Object.assign({}, UI_EXTRA[l], UI_I18N[l] || {}); });
+const _uiCache = {};
+function ui() {
+  if (!_uiCache[state.lang]) _uiCache[state.lang] = Object.assign({}, UI_I18N.en, UI_I18N[state.lang] || {});
+  return _uiCache[state.lang];
+}
+const REDUCED_MOTION = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+// ---------- Routing / page model ----------
+const PAGE = document.body.dataset.page || "home";
+const GH_URL = "https://github.com/Okidoki9903/unsolved-science";
+const ROUTES = { home: "/", problems: "/problems/", map: "/map/", graveyard: "/graveyard/", leaderboard: "/leaderboard/", how: "/how-it-works/" };
+const NAV_ORDER = ["problems", "map", "graveyard", "leaderboard", "how"];
+const NAV_KEYS = { problems: "nav_problems", map: "nav_subfields", graveyard: "nav_graveyard", leaderboard: "nav_leaderboard", how: "nav_how" };
+const $ = id => document.getElementById(id);
+const LOGO = sw => `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M49.73 26.82 A21 21 0 1 1 35.44 13.72" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round"/><circle class="mark-dot" cx="51" cy="13" r="3.4" fill="currentColor"/></svg>`;
+const problemHref = id => `${ROUTES.problems}#${encodeURIComponent(id)}`;
+
+let state = {
+  lang: localStorage.getItem("unsolved_lang") || "en",
+  lens: localStorage.getItem("unsolved_lens") || "simple",
+  page: PAGE,
+  domain: "", impact: "", limit: 30,
+  stats: null, manifest: null, narratives: {}, subfields: [], graveyard: [], milestones: [], leaderboard: null, swarm: null,
+  loadedShards: new Set(), shardPromises: {}, flagship: [], byDomain: {}, allLoaded: [],
+  streaming: false, activeProblem: null, activeProfile: null, ready: false,
+  gyQ: "", gyCat: ""
+};
+if (!I18N[state.lang]) state.lang = "en";
+
+// ---------- Data ----------
+const dataUrl = p => "/" + String(p).replace(/^\.?\//, "");
+function getJSON(path, fallback) {
+  const req = fetch(dataUrl(path)).then(r => { if (!r.ok) throw new Error(`${r.status} ${path}`); return r.json(); });
+  return arguments.length > 1 ? req.catch(() => fallback) : req;
+}
+const SOURCES = {
+  stats: ["data/stats.json"], manifest: ["data/catalog_manifest.json"], narratives: ["data/field_narratives.json", {}],
+  flagship: ["data/shards/flagship.json", []], subfields: ["data/subfields.json", []], graveyard: ["data/graveyard.json", []],
+  milestones: ["data/milestones.json", []], leaderboard: ["data/leaderboard.json", null], swarm: ["data/swarm_mission.json", null]
+};
+const NEEDS = {
+  home: ["stats", "manifest", "narratives", "flagship", "graveyard", "milestones", "swarm"],
+  problems: ["stats", "manifest", "narratives", "flagship", "graveyard", "milestones"],
+  map: ["stats", "manifest", "narratives", "flagship", "subfields", "graveyard", "milestones"],
+  graveyard: ["graveyard"],
+  leaderboard: ["leaderboard"],
+  how: ["stats", "manifest"],
+  notfound: []
+};
+async function loadData(keys) {
+  const vals = await Promise.all(keys.map(k => SOURCES[k].length > 1 ? getJSON(SOURCES[k][0], SOURCES[k][1]) : getJSON(SOURCES[k][0])));
+  keys.forEach((k, i) => { state[k] = vals[i]; });
+  rebuildAllLoaded();
+}
+function ensureShard(domain) {
+  const shard = (state.manifest?.shards || []).find(s => s.domain === domain);
+  if (!shard) return Promise.resolve([]);
+  if (state.shardPromises[domain]) return state.shardPromises[domain];
+  state.loadedShards.add(domain);
+  state.shardPromises[domain] = getJSON(shard.path).then(data => {
+    state.byDomain[domain] = data;
+    rebuildAllLoaded();
+    if (PAGE === "problems") render();
+    return data;
+  });
+  return state.shardPromises[domain];
+}
+async function streamAllShards() {
+  state.streaming = true;
+  for (const shard of (state.manifest?.shards || [])) await ensureShard(shard.domain);
+  state.streaming = false;
+  if (PAGE === "problems") render();
+}
+
+// ---------- Shared chrome ----------
+function renderChrome() {
+  const nav = $("site-nav");
+  if (nav) {
+    nav.className = "nav";
+    nav.innerHTML = `
+      <div class="nav-inner">
+        <a class="brand" href="/" aria-label="Unsolved Science">${LOGO(3.4).replace("<svg", '<svg class="brand-logo"')}<span class="brand-word">UNSOLVED<span class="brand-sub">SCIENCE</span></span></a>
+        <div class="nav-links">
+          ${NAV_ORDER.map(k => `<a class="nav-link${PAGE === k ? " active" : ""}" href="${ROUTES[k]}" data-nav="${k}"${PAGE === k ? ' aria-current="page"' : ""}></a>`).join("")}
+          <a class="nav-link" href="${GH_URL}" target="_blank" rel="noopener">GitHub ↗</a>
+          <span class="nav-indicator" aria-hidden="true"></span>
+        </div>
+        <div class="nav-right">
+          <select class="lang-select" id="lang-select" aria-label="Language">
+            <option value="en">EN · English</option><option value="fr">FR · Français</option><option value="es">ES · Español</option>
+            <option value="zh">ZH · 中文</option><option value="ar">AR · العربية</option><option value="hi">HI · हिन्दी</option>
+          </select>
+          <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="mobile-drawer"><span></span><span></span></button>
+        </div>
+      </div>`;
+    nav.insertAdjacentHTML("afterend", `
+      <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+        <div class="drawer-inner">
+          <a class="drawer-link${PAGE === "home" ? " active" : ""}" href="/" data-ui="home"></a>
+          ${NAV_ORDER.map(k => `<a class="drawer-link${PAGE === k ? " active" : ""}" href="${ROUTES[k]}" data-nav="${k}"></a>`).join("")}
+          <a class="drawer-link" href="${GH_URL}" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </div>`);
+  }
+  const foot = $("site-footer");
+  if (foot) {
+    foot.className = "site-footer";
+    foot.innerHTML = `
+      <div class="footer-inner">
+        <a class="footer-brand" href="/">${LOGO(3.4).replace("<svg", '<svg class="footer-mark"')}<span>UNSOLVED <span class="dim">SCIENCE</span></span></a>
+        <nav class="footer-links" aria-label="Footer">
+          ${NAV_ORDER.map(k => `<a class="footer-link${PAGE === k ? " active" : ""}" href="${ROUTES[k]}" data-nav="${k}"></a>`).join("")}
+          <a class="footer-link" href="${GH_URL}" target="_blank" rel="noopener">GitHub ↗</a>
+        </nav>
+      </div>
+      <p id="footer-text" class="footer-note"></p>`;
+  }
+}
+
+function bindChrome() {
+  const tg = $("nav-toggle");
+  if (tg) tg.addEventListener("click", () => toggleDrawer());
+  document.querySelectorAll(".drawer-link").forEach(el => el.addEventListener("click", () => toggleDrawer(false)));
+  const sel = $("lang-select");
+  if (sel) sel.addEventListener("change", e => {
+    state.lang = e.target.value; localStorage.setItem("unsolved_lang", state.lang); applyLanguage();
+  });
+  window.addEventListener("resize", () => { updateNavIndicator(); if (window.innerWidth > 780) toggleDrawer(false); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateNavIndicator);
+  document.addEventListener("pointermove", e => {
+    const c = e.target.closest && e.target.closest(".card, .gy-item, .how-card, .podium-card, .explore-card, .pipe-step");
+    if (!c) return;
+    const r = c.getBoundingClientRect();
+    c.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    c.style.setProperty("--my", `${e.clientY - r.top}px`);
+  });
+  const nav = document.querySelector(".nav");
+  if (nav) {
+    const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 8);
+    window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  }
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { closeModal(); toggleDrawer(false); } });
+  const bd = $("modal-backdrop");
+  if (bd) {
+    bd.addEventListener("click", e => { if (e.target === bd) closeModal(); });
+    bd.addEventListener("keydown", e => {
+      if (e.key !== "Tab") return;
+      const f = [...document.querySelectorAll("#modal-body button, #modal-body a[href]")].filter(x => x.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+  }
+}
+
+function initReveal() {
+  const els = document.querySelectorAll(".reveal:not(.is-visible)");
+  if (!("IntersectionObserver" in window)) { els.forEach(el => el.classList.add("is-visible")); return; }
+  document.documentElement.classList.add("js-reveal");
+  if (!initReveal.io) initReveal.io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("is-visible"); initReveal.io.unobserve(en.target); } });
+  }, { rootMargin: "0px 0px -6% 0px", threshold: 0.06 });
+  els.forEach(el => initReveal.io.observe(el));
+}
+
+function applyLanguage() {
+  const tr = t(), u = ui();
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = tr.dir || "ltr";
+  const sel = $("lang-select"); if (sel) sel.value = state.lang;
+  document.querySelectorAll("[data-nav]").forEach(el => { el.textContent = tr[NAV_KEYS[el.dataset.nav]]; });
+  document.querySelectorAll("[data-ui]").forEach(el => { const v = u[el.dataset.ui] ?? tr[el.dataset.ui]; if (typeof v === "string") el.textContent = v; });
+  document.querySelectorAll("[data-ui-ph]").forEach(el => { const v = u[el.dataset.uiPh] ?? tr[el.dataset.uiPh]; if (typeof v === "string") el.placeholder = v; });
+  document.querySelectorAll("[data-ui-label]").forEach(el => { const v = u[el.dataset.uiLabel] ?? tr[el.dataset.uiLabel]; if (typeof v === "string") { el.setAttribute("aria-label", v); el.title = v; } });
+  const ft = $("footer-text"); if (ft) ft.textContent = tr.footer;
+  const tg = $("nav-toggle"); if (tg) tg.setAttribute("aria-label", u.menu);
+  const navKey = NAV_KEYS[PAGE];
+  document.title = navKey ? `${tr[navKey]} · Unsolved Science` : (PAGE === "notfound" ? "404 · Unsolved Science" : "Unsolved Science — From Zero to Known");
+  if (state.ready && PAGES[PAGE] && PAGES[PAGE].lang) PAGES[PAGE].lang();
+  if (state.activeProblem) renderProblemModal(state.activeProblem);
+  if (state.activeProfile) renderProfileModal(state.activeProfile);
+  requestAnimationFrame(updateNavIndicator);
+}
+
+// ---------- Modals + deep links ----------
+function openProblemModal(problemId, opts) {
+  const p = state.allLoaded.find(x => x.id === problemId) || state.flagship.find(x => x.id === problemId);
+  if (!p || !$("modal-body")) return false;
+  state.activeProblem = p;
+  state.activeProfile = null;
+  renderProblemModal(p);
+  showModal();
+  if (!(opts && opts.fromHash) && decodeURIComponent(location.hash.slice(1)) !== p.id) {
+    history.pushState({ modal: p.id }, "", `${location.pathname}${location.search}#${encodeURIComponent(p.id)}`);
+    state._pushedHash = true;
+  }
+  return true;
+}
+function closeModal(opts) {
+  const bd = $("modal-backdrop");
+  if (!bd) return;
+  const wasOpen = !bd.classList.contains("hidden");
+  const hadProblem = !!state.activeProblem;
+  state.activeProblem = null;
+  state.activeProfile = null;
+  bd.classList.add("hidden");
+  bd.classList.remove("is-open");
+  document.body.style.overflow = "";
+  if (!wasOpen) return;
+  if (hadProblem && !(opts && opts.fromHistory)) {
+    if (state._pushedHash) { state._pushedHash = false; history.back(); }
+    else if (/^#[A-Z]+-\d+/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+  }
+  if (state._lastFocus && document.contains(state._lastFocus)) state._lastFocus.focus({ preventScroll: true });
+}
+function openFromHash() {
+  const id = decodeURIComponent((location.hash || "").slice(1));
+  if (!id || !/^[A-Z]+-\d+/.test(id)) return false;
+  return openProblemModal(id, { fromHash: true });
+}
+function bindHistory() {
+  window.addEventListener("popstate", () => {
+    const id = decodeURIComponent((location.hash || "").slice(1));
+    if (/^[A-Z]+-\d+/.test(id)) { state._pushedHash = false; openProblemModal(id, { fromHash: true }); }
+    else if (state.activeProblem) { state._pushedHash = false; closeModal({ fromHistory: true }); }
+  });
+}
+function shareProblem(btn, id, title) {
+  const url = `${location.origin}${problemHref(id)}`;
+  const done = () => { const old = btn.textContent; btn.textContent = ui().shared; setTimeout(() => (btn.textContent = old), 1500); };
+  if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) {
+    navigator.share({ title: `${title} · Unsolved Science`, url }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(done).catch(() => {});
+  }
+}
+
+// ---------- Problem cards (home + catalog) ----------
+function problemCard(p) {
+  const tr = t(), u = ui();
+  const imp = getImpact(p);
+  const rank = p.impact_rank || "frontier";
+  const isLive = LIVE_VERIFIERS.has(p.id);
+  const deadCount = state.graveyard.filter(g => g.problem_id === p.id).length;
+  const bodyCopy = state.lens === "simple" ? getPlainHook(p) : getProblemStatement(p);
+  return `
+    <article class="card" tabindex="0" data-id="${esc(p.id)}" onclick="openProblemModal('${esc(p.id)}')" onkeydown="if(event.key==='Enter'&&event.target===this)openProblemModal('${esc(p.id)}')">
+      <div class="card-header">
+        <div>
+          <div class="card-kicker">${esc(p.id)} · ${esc(tr.domains[p.domain] || p.domain)}</div>
+          <h2 class="card-title">${esc(getProblemTitle(p))}</h2>
+        </div>
+        <span class="impact-badge impact-${esc(rank)}"><span class="impact-dot dot-${esc(rank)}"></span>${esc(impactLabel(rank))}</span>
+      </div>
+      <p class="card-desc">${esc(bodyCopy)}</p>
+      <div class="impact-teaser"><span class="impact-teaser-lbl">${tr.impact_teaser_lbl}</span>${esc(imp.unlock_1)}</div>
+      <div class="card-actions">
+        <button class="card-action" onclick='event.stopPropagation(); copyText(this, ${JSON.stringify("python tools/unsolved.py brief " + p.id)})'>${u.copy_cli}</button>
+        <button class="card-action" onclick='event.stopPropagation(); shareProblem(this, ${JSON.stringify(p.id)}, ${JSON.stringify(getProblemTitle(p))})'>${u.share}</button>
+      </div>
+      <div class="card-foot">
+        <span>${isLive ? `<span class="live-dot">${tr.live_verifier}</span>` : `<span class="tier-badge ${esc(p.verification.tier)}" style="padding:0.12rem 0.45rem;font-size:0.64rem;">${tierLabel(p.verification.tier)}</span>`}${deadCount ? ` · <span style="color:var(--crimson)">${deadCount} dead-end</span>` : ""}</span>
+        <span class="card-cta">${tr.open_details}</span>
+      </div>
+    </article>`;
+}
+
+function render() {
+  if (PAGE !== "problems") return;
+  const tr = t();
+  const moreBtn = $("load-more-btn");
+  const q = $("search").value.trim().toLowerCase();
+  const tier = $("tier-filter").value;
+  const src = $("source-filter").value;
+  const pool = state.domain ? (state.byDomain[state.domain] || state.flagship.filter(p => p.domain === state.domain)) : state.allLoaded;
+  const items = pool.filter(p => {
+    if (state.domain && p.domain !== state.domain) return false;
+    if (state.impact && (p.impact_rank || "frontier") !== state.impact) return false;
+    if (tier && p.verification.tier !== tier) return false;
+    if (src && (p.source_type || "curated_flagship") !== src) return false;
+    if (q) {
+      const hay = `${p.id} ${p.title} ${p.title_fr || ""} ${p.statement} ${p.domain} ${p.field} ${p.subfield}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const shown = items.slice(0, state.limit);
+  $("count-note").textContent = (!q && !tier && !src && !state.impact && state.streaming && !state.domain)
+    ? `${tr.showing_problems(shown.length, state.manifest?.total_problems || items.length)} · ${tr.loading_more}`
+    : tr.showing_problems(shown.length, items.length);
+  $("hint-note").textContent = tr.click_hint;
+  moreBtn.classList.toggle("hidden", shown.length >= items.length);
+  $("view-problems").innerHTML = shown.length ? shown.map(problemCard).join("") : emptyState();
+}
+
+// ---------- Pages ----------
+function renderHero() {
+  const tr = t();
+  $("hero-title").textContent = tr.hero_title;
+  $("hero-sub").textContent = tr.hero_sub;
+  $("cta-explore").textContent = tr.cta_explore;
+  $("cta-graveyard").textContent = tr.cta_graveyard;
+  $("cta-leaderboard").textContent = tr.cta_leaderboard;
+}
+function renderFeatured() {
+  const host = $("featured-grid");
+  if (!host) return;
+  const list = [...state.flagship].sort((a, b) => (IMPACT_ORDER[b.impact_rank] || 1) - (IMPACT_ORDER[a.impact_rank] || 1)).slice(0, 6);
+  host.innerHTML = list.map(problemCard).join("");
+  const cta = $("featured-cta");
+  if (cta) cta.innerHTML = `${esc(ui().feat_cta)} <span class="cta-count">${(state.manifest?.total_problems || 0).toLocaleString()}</span> <span aria-hidden="true">→</span>`;
+}
+function renderExplore() {
+  const host = $("explore-grid");
+  if (!host) return;
+  const u = ui();
+  const art = {
+    map: `<svg viewBox="0 0 220 120" aria-hidden="true"><g stroke="rgba(255,255,255,.22)" stroke-width="1"><path d="M28 86 L70 52 L112 70 L150 34 L192 58"/><path d="M70 52 L84 22"/><path d="M112 70 L120 104"/></g>${[[28,86,3,"#64d2ff"],[70,52,4.5,"#fff"],[112,70,3.5,"#2997ff"],[150,34,5,"#ff375f"],[192,58,3,"#bf5af2"],[84,22,2.5,"#30d158"],[120,104,2.5,"#ff9f0a"]].map(([x,y,r,c]) => `<circle cx="${x}" cy="${y}" r="${r * 3.2}" fill="${c}" opacity=".14"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join("")}</svg>`,
+    graveyard: `<svg viewBox="0 0 220 120" aria-hidden="true"><line x1="40" y1="16" x2="40" y2="108" stroke="rgba(255,255,255,.18)"/>${[26,58,90].map((y, i) => `<circle cx="40" cy="${y}" r="4" fill="${i === 0 ? "#ff453a" : "rgba(255,255,255,.5)"}"/><rect x="58" y="${y - 7}" width="${120 - i * 22}" height="5" rx="2.5" fill="rgba(255,255,255,.55)"/><rect x="58" y="${y + 3}" width="${80 - i * 10}" height="4" rx="2" fill="rgba(255,255,255,.18)"/>`).join("")}</svg>`,
+    leaderboard: `<svg viewBox="0 0 220 120" aria-hidden="true">${[[60,62,"rgba(255,255,255,.35)"],[100,36,"#fff"],[140,78,"rgba(255,255,255,.2)"]].map(([x,y,c]) => `<rect x="${x}" y="${y}" width="34" height="${108 - y}" rx="6" fill="${c}" opacity=".9"/>`).join("")}<circle cx="117" cy="22" r="5" fill="#2997ff"/></svg>`,
+    how: `<svg viewBox="0 0 220 120" aria-hidden="true"><rect x="22" y="18" width="176" height="86" rx="12" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.14)"/><circle cx="38" cy="32" r="3" fill="rgba(255,255,255,.3)"/><circle cx="48" cy="32" r="3" fill="rgba(255,255,255,.3)"/><circle cx="58" cy="32" r="3" fill="rgba(255,255,255,.3)"/><text x="36" y="62" fill="#2997ff" font-family="ui-monospace,monospace" font-size="12">$</text><rect x="50" y="54" width="110" height="5" rx="2.5" fill="rgba(255,255,255,.6)"/><text x="36" y="86" fill="#2997ff" font-family="ui-monospace,monospace" font-size="12">$</text><rect x="50" y="78" width="72" height="5" rx="2.5" fill="rgba(255,255,255,.3)"/></svg>`
+  };
+  const stat = {
+    map: `${state.stats?.total_subfields || 318}`,
+    graveyard: `${state.graveyard.length}`,
+    leaderboard: "Top",
+    how: "4"
+  };
+  const cards = [["map", "ex_map_t", "ex_map_d"], ["graveyard", "ex_gy_t", "ex_gy_d"], ["leaderboard", "ex_lb_t", "ex_lb_d"], ["how", "ex_how_t", "ex_how_d"]];
+  host.innerHTML = cards.map(([k, tk, dk]) => `
+    <a class="explore-card explore-${k} reveal" href="${ROUTES[k]}">
+      <div class="explore-art">${art[k]}</div>
+      <div class="explore-body">
+        <div class="explore-stat">${esc(stat[k])}</div>
+        <h3>${esc(u[tk])}</h3>
+        <p>${esc(u[dk])}</p>
+        <span class="explore-go">${esc(u.ex_open)} <span aria-hidden="true">→</span></span>
+      </div>
+    </a>`).join("");
+  initReveal();
+}
+function renderPipeline() {
+  const host = $("view-how");
+  if (!host) return;
+  const u = ui();
+  const tiers = ["tier1_formal", "tier2_simulation", "tier3_hybrid_lab"];
+  host.insertAdjacentHTML("beforeend", `
+    <section class="pipeline reveal" aria-labelledby="pipe-title">
+      <div class="section-kicker">${esc(u.pipe_kicker)}</div>
+      <h2 class="pipe-title" id="pipe-title">${esc(u.pipe_title)}</h2>
+      <p class="pipe-sub">${esc(u.pipe_sub)}</p>
+      <ol class="pipe-steps">
+        ${u.pipe_steps.map(([h, p], i) => `<li class="pipe-step"><span class="pipe-idx">${String(i + 1).padStart(2, "0")}</span><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join("")}
+      </ol>
+      <div class="pipe-tiers">
+        ${tiers.map(k => `<div class="pipe-tier"><span class="tier-badge ${k}">${tierLabel(k)}</span><p>${esc(u["pipe_" + k])}</p><span class="pipe-count"><strong>${(state.manifest?.by_tier?.[k] || 0).toLocaleString()}</strong> ${esc(u.pipe_problems)}</span></div>`).join("")}
+      </div>
+    </section>`);
+  initReveal();
+}
+
+function applyProblemsChrome() {
+  const tr = t();
+  $("lens-simple").textContent = tr.lens_simple;
+  $("lens-technical").textContent = tr.lens_technical;
+  $("search").placeholder = tr.search_placeholder;
+  $("load-more-btn").textContent = tr.load_more;
+  const tierSel = $("tier-filter"), curTier = tierSel.value;
+  tierSel.innerHTML = `<option value="">${tr.tier_all}</option><option value="tier1_formal">${tr.tier1}</option><option value="tier2_simulation">${tr.tier2}</option><option value="tier3_hybrid_lab">${tr.tier3}</option>`;
+  tierSel.value = curTier;
+  const srcSel = $("source-filter"), curSrc = srcSel.value;
+  srcSel.innerHTML = `<option value="">${tr.src_all}</option><option value="curated_flagship">${tr.src_curated}</option><option value="wikipedia_unsolved">${tr.src_wiki}</option><option value="arxiv_preprint">${tr.src_arxiv}</option><option value="openalex_literature">${tr.src_oa}</option>`;
+  srcSel.value = curSrc;
+  renderDomainBar();
+  renderImpactBar();
+}
+function applyLensUI() {
+  document.querySelectorAll(".lens-btn").forEach(b => b.classList.toggle("active", b.dataset.lens === state.lens));
+}
+
+const PAGES = {
+  home: {
+    init() {
+      bindHistory();
+      renderHero();
+      renderStats(); renderSwarmBanner(); renderFeatured(); renderExplore();
+      openFromHash();
+    },
+    lang() { renderHero(); state._statsAnimated = true; renderStats(); renderSwarmBanner(); renderFeatured(); renderExplore(); }
+  },
+  problems: {
+    init() {
+      bindHistory();
+      const params = new URLSearchParams(location.search);
+      const q = params.get("q"), dom = params.get("domain"), tier = params.get("tier");
+      applyProblemsChrome();
+      if (q) $("search").value = q;
+      if (tier) $("tier-filter").value = tier;
+      if (dom && (state.manifest?.by_domain || {})[dom] != null) { state.domain = dom; renderDomainBar(); }
+      document.querySelectorAll(".lens-btn").forEach(btn => btn.addEventListener("click", () => {
+        state.lens = btn.dataset.lens; localStorage.setItem("unsolved_lens", state.lens); applyLensUI(); render();
+      }));
+      ["search", "tier-filter", "source-filter"].forEach(id => {
+        const el = $(id);
+        el.addEventListener("input", () => { state.limit = 30; render(); });
+        if (id !== "search") el.addEventListener("change", () => { state.limit = 30; render(); });
+      });
+      $("load-more-btn").addEventListener("click", () => { state.limit += 30; render(); });
+      applyLensUI();
+      render();
+      const opened = openFromHash();
+      if (state.domain) ensureShard(state.domain);
+      streamAllShards().then(() => { if (!opened && !state.activeProblem) openFromHash(); }).catch(err => console.warn(err));
+    },
+    lang() { applyProblemsChrome(); render(); }
+  },
+  map: {
+    init() { if (window.UnsolvedMap) window.UnsolvedMap.init(); },
+    lang() { if (window.UnsolvedMap) window.UnsolvedMap.relabel(); }
+  },
+  graveyard: { init() { renderGraveyard(); }, lang() { renderGraveyard(); } },
+  leaderboard: { init() { renderLeaderboard(); }, lang() { renderLeaderboard(); } },
+  how: { init() { renderHow(); renderPipeline(); }, lang() { renderHow(); renderPipeline(); } },
+  notfound: { init() {}, lang() {} }
+};
+
+async function boot() {
+  renderChrome();
+  bindChrome();
+  applyLanguage();
+  initReveal();
+  try {
+    await loadData(NEEDS[PAGE] || []);
+  } catch (err) {
+    console.error("Failed to load catalog data", err);
+    const n = $("count-note"); if (n) n.textContent = "Failed to load catalog: " + err.message;
+    return;
+  }
+  state.ready = true;
+  if (PAGES[PAGE]) PAGES[PAGE].init();
+  applyLanguage();
+  initReveal();
+}
+boot();

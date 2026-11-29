@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Science Map · Unsolved Science</title>
+  <meta name="description" content="An interactive star chart of 318 scientific subfields across six domains, with the open problems inside each one." />
+  <link rel="canonical" href="https://unsolvedscience.org/map/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+  <link rel="alternate icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#000000" />
+  <meta property="og:site_name" content="Unsolved Science" />
+  <meta property="og:title" content="Science Map · Unsolved Science" />
+  <meta property="og:description" content="An interactive star chart of 318 scientific subfields across six domains, with the open problems inside each one." />
+  <meta property="og:url" content="https://unsolvedscience.org/map/" />
+  <meta property="og:image" content="https://unsolvedscience.org/assets/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Science Map · Unsolved Science" />
+  <meta name="twitter:description" content="An interactive star chart of 318 scientific subfields across six domains, with the open problems inside each one." />
+  <meta name="twitter:image" content="https://unsolvedscience.org/assets/og-image.jpg" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body data-page="map" class="page-map">
+  <header id="site-nav" class="nav"></header>
+  <main class="map-stage" id="map-stage">
+    <canvas id="sky" role="img" aria-label="Interactive Science Map: every subfield of science as a star chart"></canvas>
+    <div class="map-loading" id="map-loading"><span class="spinner"></span><span data-ui="map_loading"></span></div>
+    <div class="map-hud map-hud-top">
+      <div class="map-heading">
+        <div class="section-kicker" data-ui="map_kicker"></div>
+        <h1 class="map-h1" data-ui="map_title"></h1>
+      </div>
+      <div class="map-toolbar">
+        <div class="map-search" role="combobox" aria-haspopup="listbox" aria-owns="map-results">
+          <svg class="search-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input type="search" id="map-search" autocomplete="off" spellcheck="false" data-ui-ph="map_search" aria-controls="map-results" />
+          <kbd class="map-kbd" aria-hidden="true">/</kbd>
+          <div class="map-results" id="map-results" role="listbox"></div>
+        </div>
+        <div class="map-filter-wrap">
+          <button class="map-filter-btn" id="map-filter-btn" aria-expanded="false" aria-controls="map-filter-pop">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span data-ui="map_filters"></span><span class="map-filter-count hidden" id="map-filter-count"></span>
+          </button>
+          <div class="map-filter-pop" id="map-filter-pop"></div>
+        </div>
+      </div>
+    </div>
+    <div class="map-controls" role="group" aria-label="Map controls">
+      <button id="map-zoom-in" data-ui-label="zoom_in"><svg viewBox="0 0 24 24" fill="none"><path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <button id="map-zoom-out" data-ui-label="zoom_out"><svg viewBox="0 0 24 24" fill="none"><path d="M6 12h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <button id="map-fit" data-ui-label="map_fit"><svg viewBox="0 0 24 24" fill="none"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+      <button id="map-reset" data-ui-label="map_reset"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12a7 7 0 1 0 2.1-5M5 4v4h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="map-full" data-ui-label="map_full"><svg viewBox="0 0 24 24" fill="none"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="map-legend" aria-hidden="true">
+      <span><i class="lg-star t1"></i><span data-ui="tier1"></span></span>
+      <span><i class="lg-star t2"></i><span data-ui="tier2"></span></span>
+      <span><i class="lg-star t3"></i><span data-ui="tier3"></span></span>
+      <span class="lg-size"><i></i><i></i><i></i><span data-ui="map_size"></span></span>
+      <span class="lg-hint" data-ui="map_hint"></span>
+    </div>
+    <nav class="map-jump" id="map-jump" aria-label="Domains"></nav>
+    <div class="map-hover" id="map-hover" role="tooltip"></div>
+    <aside class="map-inspector" id="map-inspector" aria-hidden="true" aria-label="Inspector">
+      <button class="insp-close" id="insp-close" data-ui-label="map_close">×</button>
+      <div class="insp-body" id="insp-body"></div>
+    </aside>
+  </main>
+  <script src="/assets/app.js" defer></script>
+  <script src="/assets/map.js" defer></script>
+</body>
+</html>
