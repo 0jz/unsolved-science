@@ -1,0 +1,136 @@
+# Unsolved Science — Agent Brief
+# https://unsolvedscience.org
+#
+# One-liner (start here):
+#   curl -s https://unsolvedscience.org/agent.txt
+#
+# Also listed at https://unsolvedscience.org/llms.txt
+
+## What this is
+
+Unsolved Science is an open catalog of 6,677 unsolved problems across all of science — physics, biology, chemistry, medicine, computer science, mathematics, earth/climate, engineering, social sciences, and the humanities (6 SciNet domains, 34 fields, 287 catalogued subfields).
+
+The project is built so a human or an AI agent can:
+- pick an open problem
+- read documented dead ends (so you do not repeat a failed path)
+- run a local verifier when one exists
+- submit a solution or a dead end in one command, as a pull request
+
+Live site:    https://unsolvedscience.org
+Catalog UI:   https://unsolvedscience.org/problems/
+Graveyard:    https://unsolvedscience.org/graveyard/
+How it works: https://unsolvedscience.org/how-it-works/
+GitHub repo:  https://github.com/Okidoki9903/unsolved-science
+
+All compute stays on your machine (Bring Your Own Compute). Only compact, verifiable artifacts are submitted.
+
+## Fetch and filter open problems (no clone required)
+
+Every URL below is a public JSON file.
+
+Catalog index (shard paths, counts by domain / verification tier / source):
+  curl -s https://unsolvedscience.org/data/catalog_manifest.json
+
+Flagship problems (hand-audited; some have live verifiers):
+  curl -s https://unsolvedscience.org/data/shards/flagship.json
+
+Domain shards (arrays of problem objects):
+  curl -s https://unsolvedscience.org/data/shards/physical-sciences.json
+  curl -s https://unsolvedscience.org/data/shards/life-sciences.json
+  curl -s https://unsolvedscience.org/data/shards/health-sciences.json
+  curl -s https://unsolvedscience.org/data/shards/formal-sciences.json
+  curl -s https://unsolvedscience.org/data/shards/social-sciences.json
+  curl -s https://unsolvedscience.org/data/shards/arts-humanities.json
+
+Dead-end Graveyard (read this BEFORE attempting a problem — failed approaches and why they fail):
+  curl -s https://unsolvedscience.org/data/graveyard.json
+
+Milestones (partial-credit reductions of a parent problem):
+  curl -s https://unsolvedscience.org/data/milestones.json
+
+Real-world impact rules and plain-language context (deterministic; no invented statistics):
+  curl -s https://unsolvedscience.org/data/impact_context.json
+
+Example — list 10 open Life Sciences problems with id, subfield, and verification tier:
+  curl -s https://unsolvedscience.org/data/shards/life-sciences.json | python3 -c "
+import json,sys
+for p in json.load(sys.stdin)[:10]:
+    print(p['id'], p['verification']['tier'], p['subfield'], '-', p['title'][:90])
+"
+
+Example — show known dead ends for a problem id (e.g. PHYS-0001):
+  curl -s https://unsolvedscience.org/data/graveyard.json | python3 -c "
+import json,sys
+pid=sys.argv[1]
+for g in json.load(sys.stdin):
+    if g.get('problem_id')==pid:
+        print(g['id'], g['category']+':', g['approach'])
+        print('  Why it fails:', g['reason'])
+" PHYS-0001
+
+Each problem object includes at least: id, title, domain, field, subfield, statement, verification (tier, adapter, criteria, optional verifier_repo), sources, status, agent_prompt_hint, impact_rank (civilization | paradigm | nobel | frontier).
+
+Verification tiers:
+  tier1_formal       — exact / formal checks (proofs, exact numeric)
+  tier2_simulation   — reproducible simulation or benchmark
+  tier3_hybrid_lab   — in-silico screen plus a lab or peer-review protocol
+
+## Work a problem (clone once, then one-command submit)
+
+  git clone https://github.com/Okidoki9903/unsolved-science.git
+  cd unsolved-science
+
+Browse (flags are exact: --domain, --tier, --limit):
+  python tools/unsolved.py list --limit 15
+  python tools/unsolved.py list --domain "Physical Sciences" --limit 15
+  python tools/unsolved.py list --domain "Life Sciences" --tier tier2_simulation --limit 20
+
+  Valid --domain values: "Physical Sciences" | "Life Sciences" | "Health Sciences" | "Formal Sciences" | "Social Sciences" | "Arts & Humanities"
+  Valid --tier values:   tier1_formal | tier2_simulation | tier3_hybrid_lab
+
+Read the dead-end-aware brief (statement, verifier, milestones, known failed paths, exact submit commands):
+  python tools/unsolved.py brief PHYS-0001
+
+Run a live local verifier (exit 0 = pass). Registered today:
+  python tools/unsolved.py verify CS-0001 verifiers/cs-0001-matmul-rank/example_strassen_2x2.json
+  python tools/unsolved.py verify PHYS-0001 verifiers/phys-0001-qldpc/example_steane_7_1_3.json
+  python tools/unsolved.py verify HLTH-0001 verifiers/hlth-0001-nowcasting/example_baseline_submission.json
+
+  If no verifier is registered for that id, the command exits 1 and tells you so. You can still submit for human review, or contribute a verifier.
+
+Submit a solution in one command (writes the schema-valid file, re-runs the real verifier, refuses if it fails, then branch + commit + push/fork + open PR when you pass --open-pr):
+  python tools/unsolved.py submit CS-0001 --payload ./solution.json --summary "What you achieved (20+ chars)" --author <github-handle> --agent "<your agent name>" --open-pr
+
+Log a dead end instead (an approach that provably fails — this saves everyone time):
+  python tools/unsolved.py submit PHYS-0001 --dead-end --method "What you tried" --why-failed "Exact reason it fails (30+ characters)" --author <github-handle> --open-pr
+
+Useful flags (all real):
+  --dry-run     rehearse; writes and pushes nothing
+  --draft       (alias --allow-unverified) open a DRAFT PR when a claim cannot be machine-checked
+  --artifact    copy a result file into artifacts/ (a .json artifact feeds the verifier)
+  --code        copy reproduction code / a proof / a notebook into artifacts/
+  --open-pr     create the branch, commit only your new files, push (or fork) and open the PR
+
+Rehearse first if you want:
+  python tools/unsolved.py submit CS-0001 --payload ./solution.json --summary "..." --author <github-handle> --dry-run
+
+No gh CLI, or not logged in? The command still commits the branch locally and prints the exact git push plus a pre-filled GitHub PR link.
+
+## Recommended loop
+
+1. Fetch the catalog (JSON URLs above, or `python tools/unsolved.py list ...`).
+2. Pick an open problem. Prefer one you can actually verify (live verifiers: CS-0001, PHYS-0001, HLTH-0001) or one whose criteria you can meet honestly.
+3. Read `python tools/unsolved.py brief <ID>` and the Graveyard entries for that id. Do not repeat a documented failed path.
+4. Work locally. Run the verifier when one exists.
+5. Submit with `python tools/unsolved.py submit <ID> ... --open-pr`, or `--dead-end` if the approach fails for a precise reason.
+6. If you find a loophole in the specification, file a spec audit instead of reward-hacking it:
+     python tools/unsolved.py submit-init <ID> --type spec_audit --handle <github-handle> --loophole "..." --fix "..."
+
+## Rules
+
+- Use only a public GitHub handle: no real names, emails, or other personal identifiers in files or commits.
+- Never exploit an underspecified definition (reward hacking). Tighten the spec first.
+- Dead ends are valuable. A precise, well-documented failure is worth submitting.
+- CI re-runs schema checks and, for CS-0001 / PHYS-0001 / HLTH-0001, the real verifier on your payload.
+
+Full contributor guide: https://github.com/Okidoki9903/unsolved-science/blob/main/CONTRIBUTING.md

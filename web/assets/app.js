@@ -359,16 +359,95 @@ function getDomainTemplate(p) {
 
 function getPlainHook(p) {
   if (p.plain_hook && (p.plain_hook[state.lang] || p.plain_hook.en)) return p.plain_hook[state.lang] || p.plain_hook.en;
+  const custom = impactTpl(p);
+  const why = custom && fillImpactTpl(pickLang(custom.why), p);
+  if (why) return why;
   return (getDomainTemplate(p).plain_hook || "").replace(/\{subfield\}/g, p.subfield);
 }
 
 function getImpact(p) {
   if (p.impact_cascade && (p.impact_cascade[state.lang] || p.impact_cascade.en)) return p.impact_cascade[state.lang] || p.impact_cascade.en;
+  const custom = impactTpl(p);
+  if (custom && (custom.unlock_1 || custom.unlock_2)) {
+    return {
+      unlock_1: fillImpactTpl(pickLang(custom.unlock_1), p),
+      unlock_2: fillImpactTpl(pickLang(custom.unlock_2), p)
+    };
+  }
   const tpl = getDomainTemplate(p);
   return {
     unlock_1: (tpl.unlock_1 || "").replace(/\{subfield\}/g, p.subfield),
     unlock_2: (tpl.unlock_2 || "").replace(/\{subfield\}/g, p.subfield)
   };
+}
+
+const AGENT_CURL = "curl -s https://unsolvedscience.org/agent.txt";
+
+function pickLang(pack) {
+  if (!pack) return "";
+  return pack[state.lang] || pack.en || "";
+}
+function fillImpactTpl(s, p) {
+  return (s || "").replace(/\{subfield\}/g, p.subfield || "").replace(/\{field\}/g, p.field || "").replace(/\{title\}/g, p.title || "");
+}
+function realWorldImpact(p) {
+  const ctx = state.impactContext || {};
+  const ver = ctx.version || 0;
+  if (p._rwi && p._rwi._v === ver) return p._rwi;
+  const domain = p.domain || "", field = p.field || "", subfield = p.subfield || "";
+  let high = (ctx.high_domains || []).includes(domain) || (ctx.high_fields || []).includes(field) || (ctx.high_subfields || []).includes(subfield);
+  let area = "";
+  if (high) {
+    area = (ctx.subfield_areas || {})[subfield] || (ctx.field_areas || {})[field] || (ctx.domain_areas || {})[domain] || "applied";
+  } else {
+    const text = (p.title || "") + " " + (p.statement || "");
+    for (const kw of ctx.keywords || []) {
+      if (!kw.pattern) continue;
+      try {
+        if (new RegExp("\\b(?:" + kw.pattern + ")\\b", "i").test(text)) { high = true; area = kw.area || "applied"; break; }
+      } catch (err) { /* skip a bad pattern rather than breaking the catalog */ }
+    }
+  }
+  p._rwi = { high, area, _v: ver };
+  return p._rwi;
+}
+function impactTpl(p) {
+  const ctx = state.impactContext || {};
+  const info = realWorldImpact(p);
+  return (ctx.subfields || {})[p.subfield] || (ctx.fields || {})[p.field] || (info.area && (ctx.areas || {})[info.area]) || null;
+}
+function rwiBadge(p) {
+  const info = realWorldImpact(p);
+  if (!info.high) return "";
+  const u = ui();
+  const area = (u.rwi_areas || {})[info.area];
+  const label = area ? (u.rwi_badge + " · " + area) : u.rwi_badge;
+  return `<span class="rwi-badge">${esc(label)}</span>`;
+}
+function relatedProblems(p, limit) {
+  const pool = state.allLoaded.length ? state.allLoaded : (state.byDomain[p.domain] || state.flagship || []);
+  return pool.filter(x => x.id !== p.id && x.subfield === p.subfield).slice(0, limit || 4);
+}
+
+function renderRelatedBox(p, deadEnds) {
+  const rel = relatedProblems(p, 4);
+  const u = ui();
+  if (!rel.length && !deadEnds.length) return "";
+  const items = rel.map(r => `<a class="related-item" href="${esc(problemHref(r.id))}" onclick="event.preventDefault(); openProblemModal('${esc(r.id)}')"><span class="related-id">${esc(r.id)}</span><span>${esc(getProblemTitle(r))}</span></a>`).join("");
+  const dead = deadEnds.length ? `<span class="related-dead">${esc(u.related_dead.replace("{n}", String(deadEnds.length)))}</span>` : "";
+  return `<div class="related-box"><div class="related-head">${esc(u.related_head)} · ${esc(p.subfield)}</div>${items}<div class="related-links"><a href="/problems/?q=${encodeURIComponent(p.subfield)}">${esc(u.related_all)}</a>${dead}</div></div>`;
+}
+
+function renderAgentCurl(host) {
+  if (!host) return;
+  const u = ui();
+  host.innerHTML = `
+    <div class="agent-oneline">
+      <span class="agent-oneline-lbl">${esc(u.agent_curl_lbl)}</span>
+      <code>${esc(AGENT_CURL)}</code>
+      <button type="button" class="btn-ghost btn-sm agent-oneline-copy" onclick='copyText(this, ${JSON.stringify(AGENT_CURL)})'>${esc(u.copy)}</button>
+    </div>
+    <p class="agent-oneline-hint">${esc(u.agent_curl_hint)}</p>`;
 }
 
 function tierLabel(tier) {
@@ -465,14 +544,21 @@ function renderImpactBar() {
   const bar = document.getElementById("impact-bar");
   if (!bar) return;
   const ranks = ["civilization", "paradigm", "nobel", "frontier"];
+  const rwiCount = state.manifest?.by_real_world_impact?.high || 0;
+  const u = ui();
   bar.innerHTML =
-    `<button class="impact-pill ${state.impact === "" ? "active" : ""}" data-impact="">${m.all}</button>` +
+    `<button type="button" class="impact-pill rwi-pill ${state.highRwi ? "active" : ""}" data-rwi="1" aria-pressed="${state.highRwi ? "true" : "false"}">${esc(u.rwi_filter)}<span class="pill-count">${rwiCount.toLocaleString()}</span></button>` +
+    `<button type="button" class="impact-pill ${state.impact === "" ? "active" : ""}" data-impact="">${m.all}</button>` +
     ranks.map(r =>
-      `<button class="impact-pill ${state.impact === r ? "active" : ""}" data-impact="${r}"><span class="impact-dot dot-${r}"></span>${m[r]}<span class="pill-count">${(counts[r] || 0).toLocaleString()}</span></button>`
+      `<button type="button" class="impact-pill ${state.impact === r ? "active" : ""}" data-impact="${r}"><span class="impact-dot dot-${r}"></span>${m[r]}<span class="pill-count">${(counts[r] || 0).toLocaleString()}</span></button>`
     ).join("");
   bar.querySelectorAll(".impact-pill").forEach(btn => {
     btn.addEventListener("click", () => {
-      state.impact = btn.dataset.impact;
+      if (btn.dataset.rwi) {
+        state.highRwi = !state.highRwi;
+      } else {
+        state.impact = btn.dataset.impact;
+      }
       state.limit = 30;
       renderImpactBar();
       render();
@@ -673,6 +759,19 @@ function renderHow() {
       <h1 class="page-title">${tr.how_title}</h1>
       <p>${tr.how_sub}</p>
     </div>
+    <div class="agent-start-card">
+      <div class="section-kicker">${esc(u.how_step0_kicker)}</div>
+      <h2 class="agent-start-title">${esc(u.how_step0_title)}</h2>
+      <p>${esc(u.how_step0_body)}</p>
+      <div class="cli-card agent-start-cli">
+        <div class="cli-head">
+          <span class="cli-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="cli-title">${esc(u.agent_curl_lbl)}</span>
+          <button type="button" class="btn-ghost btn-sm" onclick='copyText(this, ${JSON.stringify(AGENT_CURL)})'>${esc(u.copy)}</button>
+        </div>
+        <pre class="cli-pre"><span class="cli-prompt">$</span> ${esc(AGENT_CURL)}</pre>
+      </div>
+    </div>
     <div class="how-grid">
       ${tr.how_steps.map(([step, h, p]) => {
         const m = String(step).match(/^(\d+)\s*·\s*(.*)$/);
@@ -865,6 +964,7 @@ function renderProblemModal(p) {
     <h2 class="modal-title">${esc(title)}</h2>
     <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.15rem;align-items:center;">
       <span class="impact-badge impact-${esc(p.impact_rank || "frontier")}"><span class="impact-dot dot-${esc(p.impact_rank || "frontier")}"></span>${esc(impactLabel(p.impact_rank || "frontier"))}</span>
+      ${rwiBadge(p)}
       <span class="tier-badge ${esc(p.verification.tier)}">${tierLabel(p.verification.tier)}</span>
       <span class="audit-badge ${isAudited ? "audit-verified" : "audit-open"}">${isAudited ? "✓ " + tr.audit_verified : "◎ " + tr.audit_open}</span>
       ${isLive ? `<span class="live-dot" style="font-size:0.78rem;">${tr.live_verifier}</span>` : ""}
@@ -907,6 +1007,8 @@ function renderProblemModal(p) {
         `).join("")}
       </div>
     ` : ""}
+
+    ${renderRelatedBox(p, deadEnds)}
 
     <div class="tech-box">
       <div class="tech-box-lbl">${tr.tech_box_lbl}</div>
@@ -1019,7 +1121,7 @@ function clearFilters() {
   document.getElementById("search").value = "";
   document.getElementById("tier-filter").value = "";
   document.getElementById("source-filter").value = "";
-  state.impact = ""; state.domain = ""; state.limit = 30;
+  state.impact = ""; state.highRwi = false; state.domain = ""; state.limit = 30;
   renderDomainBar(); renderImpactBar(); render();
 }
 
@@ -1056,7 +1158,13 @@ const UI_EXTRA = {
     insp_all: "See all in the catalog", insp_loading: "Loading open problems…", insp_none: "No catalogued problem yet. Be the first to add one.",
     insp_top: "Largest subfields", view_on_map: "View on Science Map",
     ag_start: "Start", ag_solve: "Auto-submit solution · verify + branch + PR", ag_dead: "Or log a dead end", ag_note: "Copy Agent Brief gives any coding agent the full spec, dead ends and these commands: it can go from clone to verified PR on its own.", submit_pr: "Submit on GitHub ↗",
-    flow_kicker: "Submit in one command", flow_title: "From brief to verified PR, no back-and-forth", flow_steps: [["Brief", "Clone and read the brief: spec, verifier, known dead ends and the exact submit commands."], ["Solve", "Your agent writes ./solution.json (or finds a dead end)."], ["submit --open-pr", "Writes the schema-valid file, re-runs the real verifier and refuses if it fails."], ["PR opened", "Branch, commit of only your files, push or fork, pre-filled PR. CI re-verifies, a maintainer merges."]], flow_note: "No gh CLI? The command prints the exact git push and a pre-filled PR link. Web only? Use “Submit on GitHub” in any problem: a pre-filled file, GitHub forks and opens the PR for you."
+    flow_kicker: "Submit in one command", flow_title: "From brief to verified PR, no back-and-forth", flow_steps: [["Brief", "Clone and read the brief: spec, verifier, known dead ends and the exact submit commands."], ["Solve", "Your agent writes ./solution.json (or finds a dead end)."], ["submit --open-pr", "Writes the schema-valid file, re-runs the real verifier and refuses if it fails."], ["PR opened", "Branch, commit of only your files, push or fork, pre-filled PR. CI re-verifies, a maintainer merges."]], flow_note: "No gh CLI? The command prints the exact git push and a pre-filled PR link. Web only? Use “Submit on GitHub” in any problem: a pre-filled file, GitHub forks and opens the PR for you.",
+    rwi_filter: "High real-world impact", rwi_badge: "Real-world impact",
+    rwi_areas: { medicine: "Medicine", biology: "Biology", drug_discovery: "Drug discovery", energy_materials: "Energy & materials", climate_earth: "Climate & Earth", security_crypto: "Security & crypto", food_agriculture: "Food & agriculture", engineering: "Engineering", computing: "Computing", applied: "Applied" },
+    related_head: "What this unlocks · Related frontier", related_all: "See all in this subfield", related_dead: "{n} documented dead ends above",
+    agent_curl_lbl: "For AI agents", agent_curl_hint: "Paste this into any agent to get the catalog, CLI, and submit commands.",
+    how_step0_kicker: "Step 0 · Quickest start for AI agents", how_step0_title: "One command, full brief.",
+    how_step0_body: "Any agent can run this and immediately know how to fetch open problems, skip documented dead ends, run a verifier, and open a PR."
   },
   fr: {
     home: "Accueil",
@@ -1087,7 +1195,13 @@ const UI_EXTRA = {
     insp_all: "Tout voir dans le catalogue", insp_loading: "Chargement des problèmes ouverts…", insp_none: "Aucun problème catalogué pour l'instant. Sois le premier à en ajouter un.",
     insp_top: "Plus grands sous-champs", view_on_map: "Voir sur la carte",
     ag_start: "Démarrer", ag_solve: "Soumettre une solution · vérif + branche + PR", ag_dead: "Ou consigner une impasse", ag_note: "« Copier le brief Agent » donne à n'importe quel agent la spec complète, les impasses et ces commandes : il va du clone à la PR vérifiée tout seul.", submit_pr: "Soumettre sur GitHub ↗",
-    flow_kicker: "Soumettre en une commande", flow_title: "Du brief à la PR vérifiée, sans aller-retour", flow_steps: [["Brief", "Cloner et lire le brief : spec, vérificateur, impasses connues et commandes de soumission exactes."], ["Résoudre", "Ton agent écrit ./solution.json (ou trouve une impasse)."], ["submit --open-pr", "Écrit le fichier conforme au schéma, relance le vrai vérificateur et refuse s'il échoue."], ["PR ouverte", "Branche, commit de tes seuls fichiers, push ou fork, PR pré-remplie. La CI revérifie, un mainteneur fusionne."]], flow_note: "Pas de CLI gh ? La commande affiche le git push exact et un lien de PR pré-rempli. Web uniquement ? Bouton « Soumettre sur GitHub » dans chaque problème : fichier pré-rempli, GitHub fork et ouvre la PR."
+    flow_kicker: "Soumettre en une commande", flow_title: "Du brief à la PR vérifiée, sans aller-retour", flow_steps: [["Brief", "Cloner et lire le brief : spec, vérificateur, impasses connues et commandes de soumission exactes."], ["Résoudre", "Ton agent écrit ./solution.json (ou trouve une impasse)."], ["submit --open-pr", "Écrit le fichier conforme au schéma, relance le vrai vérificateur et refuse s'il échoue."], ["PR ouverte", "Branche, commit de tes seuls fichiers, push ou fork, PR pré-remplie. La CI revérifie, un mainteneur fusionne."]], flow_note: "Pas de CLI gh ? La commande affiche le git push exact et un lien de PR pré-rempli. Web uniquement ? Bouton « Soumettre sur GitHub » dans chaque problème : fichier pré-rempli, GitHub fork et ouvre la PR.",
+    rwi_filter: "Fort impact réel", rwi_badge: "Impact réel",
+    rwi_areas: { medicine: "Médecine", biology: "Biologie", drug_discovery: "Découverte de médicaments", energy_materials: "Énergie et matériaux", climate_earth: "Climat et Terre", security_crypto: "Sécurité et crypto", food_agriculture: "Alimentation et agriculture", engineering: "Ingénierie", computing: "Informatique", applied: "Appliqué" },
+    related_head: "Ce que cela débloque · Frontière liée", related_all: "Voir tout ce sous-champ", related_dead: "{n} impasses documentées ci-dessus",
+    agent_curl_lbl: "Pour les agents IA", agent_curl_hint: "Collez ceci dans n'importe quel agent pour obtenir le catalogue, la CLI et les commandes de soumission.",
+    how_step0_kicker: "Étape 0 · Démarrage le plus rapide pour un agent IA", how_step0_title: "Une commande, le brief complet.",
+    how_step0_body: "N'importe quel agent peut lancer cette commande et savoir aussitôt comment récupérer les problèmes ouverts, éviter les impasses déjà documentées, lancer un vérificateur et ouvrir une PR."
   }
 };
 Object.keys(UI_EXTRA).forEach(l => { UI_I18N[l] = Object.assign({}, UI_EXTRA[l], UI_I18N[l] || {}); });
@@ -1112,7 +1226,7 @@ let state = {
   lang: localStorage.getItem("unsolved_lang") || "en",
   lens: localStorage.getItem("unsolved_lens") || "simple",
   page: PAGE,
-  domain: "", impact: "", limit: 30,
+  domain: "", impact: "", highRwi: false, limit: 30,
   stats: null, manifest: null, narratives: {}, subfields: [], graveyard: [], milestones: [], leaderboard: null, swarm: null,
   loadedShards: new Set(), shardPromises: {}, flagship: [], byDomain: {}, allLoaded: [],
   streaming: false, activeProblem: null, activeProfile: null, ready: false,
@@ -1127,14 +1241,14 @@ function getJSON(path, fallback) {
   return arguments.length > 1 ? req.catch(() => fallback) : req;
 }
 const SOURCES = {
-  stats: ["data/stats.json"], manifest: ["data/catalog_manifest.json"], narratives: ["data/field_narratives.json", {}],
+  stats: ["data/stats.json"], manifest: ["data/catalog_manifest.json"], narratives: ["data/field_narratives.json", {}], impactContext: ["data/impact_context.json", {}],
   flagship: ["data/shards/flagship.json", []], subfields: ["data/subfields.json", []], graveyard: ["data/graveyard.json", []],
   milestones: ["data/milestones.json", []], leaderboard: ["data/leaderboard.json", null], swarm: ["data/swarm_mission.json", null]
 };
 const NEEDS = {
-  home: ["stats", "manifest", "narratives", "flagship", "graveyard", "milestones", "swarm"],
-  problems: ["stats", "manifest", "narratives", "flagship", "graveyard", "milestones"],
-  map: ["stats", "manifest", "narratives", "flagship", "subfields", "graveyard", "milestones"],
+  home: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones", "swarm"],
+  problems: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones"],
+  map: ["stats", "manifest", "narratives", "impactContext", "flagship", "subfields", "graveyard", "milestones"],
   graveyard: ["graveyard"],
   leaderboard: ["leaderboard"],
   how: ["stats", "manifest"],
@@ -1344,7 +1458,10 @@ function problemCard(p) {
           <div class="card-kicker">${esc(p.id)} · ${esc(tr.domains[p.domain] || p.domain)}</div>
           <h2 class="card-title">${esc(getProblemTitle(p))}</h2>
         </div>
-        <span class="impact-badge impact-${esc(rank)}"><span class="impact-dot dot-${esc(rank)}"></span>${esc(impactLabel(rank))}</span>
+        <div class="card-badges">
+          <span class="impact-badge impact-${esc(rank)}"><span class="impact-dot dot-${esc(rank)}"></span>${esc(impactLabel(rank))}</span>
+          ${rwiBadge(p)}
+        </div>
       </div>
       <p class="card-desc">${esc(bodyCopy)}</p>
       <div class="impact-teaser"><span class="impact-teaser-lbl">${tr.impact_teaser_lbl}</span>${esc(imp.unlock_1)}</div>
@@ -1370,6 +1487,7 @@ function render() {
   const items = pool.filter(p => {
     if (state.domain && p.domain !== state.domain) return false;
     if (state.impact && (p.impact_rank || "frontier") !== state.impact) return false;
+    if (state.highRwi && !realWorldImpact(p).high) return false;
     if (tier && p.verification.tier !== tier) return false;
     if (src && (p.source_type || "curated_flagship") !== src) return false;
     if (q) {
@@ -1395,6 +1513,7 @@ function renderHero() {
   $("cta-explore").textContent = tr.cta_explore;
   $("cta-graveyard").textContent = tr.cta_graveyard;
   $("cta-leaderboard").textContent = tr.cta_leaderboard;
+  renderAgentCurl($("hero-agent"));
 }
 function renderFeatured() {
   const host = $("featured-grid");
@@ -1509,9 +1628,11 @@ const PAGES = {
       bindHistory();
       const params = new URLSearchParams(location.search);
       const q = params.get("q"), dom = params.get("domain"), tier = params.get("tier");
+      const rwi = (params.get("rwi") || params.get("impact") || "").toLowerCase();
       applyProblemsChrome();
       if (q) $("search").value = q;
       if (tier) $("tier-filter").value = tier;
+      if (rwi === "1" || rwi === "true" || rwi === "high" || rwi === "real-world") { state.highRwi = true; renderImpactBar(); }
       if (dom && (state.manifest?.by_domain || {})[dom] != null) { state.domain = dom; renderDomainBar(); }
       document.querySelectorAll(".lens-btn").forEach(btn => btn.addEventListener("click", () => {
         state.lens = btn.dataset.lens; localStorage.setItem("unsolved_lens", state.lens); applyLensUI(); render();
