@@ -322,6 +322,52 @@
     }
     .lens-btn.active { background: var(--accent); color: #fff; }
 
+    /* Impact Rank Bar (Civilization -> Paradigm -> Nobel -> Frontier) */
+    .impact-bar {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .impact-pill {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.38rem 0.78rem;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.16s ease;
+    }
+    .impact-pill:hover { border-color: var(--border-strong); color: #fff; }
+    .impact-pill.active { background: rgba(255, 255, 255, 0.14); color: #fff; border-color: rgba(255, 255, 255, 0.45); }
+    .impact-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .dot-civilization { background: #ff375f; box-shadow: 0 0 8px rgba(255, 55, 95, 0.85); }
+    .dot-paradigm { background: #bf5af2; box-shadow: 0 0 8px rgba(191, 90, 242, 0.85); }
+    .dot-nobel { background: #2997ff; box-shadow: 0 0 8px rgba(41, 151, 255, 0.75); }
+    .dot-frontier { background: #8e8e93; }
+
+    .impact-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.34rem;
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 0.2rem 0.56rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .impact-civilization { background: rgba(255, 55, 95, 0.14); color: #ff6482; border: 1px solid rgba(255, 55, 95, 0.36); }
+    .impact-paradigm { background: rgba(191, 90, 242, 0.14); color: #d78dff; border: 1px solid rgba(191, 90, 242, 0.34); }
+    .impact-nobel { background: rgba(41, 151, 255, 0.14); color: #64b5ff; border: 1px solid rgba(41, 151, 255, 0.32); }
+    .impact-frontier { background: rgba(255, 255, 255, 0.05); color: var(--text-secondary); border: 1px solid var(--border); }
+
     .toolbar { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
     .search-input {
       flex: 1;
@@ -662,6 +708,7 @@
           <button class="lens-btn" data-lens="technical" id="lens-technical"></button>
         </div>
       </div>
+      <div class="impact-bar" id="impact-bar"></div>
       <div class="toolbar">
         <input type="search" class="search-input" id="search" />
         <select class="select-ctrl" id="tier-filter"></select>
@@ -990,12 +1037,22 @@
     };
 
     const LIVE_VERIFIERS = new Set(["CS-0001", "PHYS-0001", "HLTH-0001"]);
+    const IMPACT_ORDER = { civilization: 4, paradigm: 3, nobel: 2, frontier: 1 };
+    const IMPACT_I18N = {
+      en: { all: "All Impact Ranks", civilization: "Civilization Scale", paradigm: "Paradigm Shift", nobel: "Nobel Scale", frontier: "Active Frontier" },
+      fr: { all: "Tous les impacts", civilization: "Échelle Civilisation", paradigm: "Changement de Paradigme", nobel: "Niveau Nobel", frontier: "Frontière Active" },
+      es: { all: "Todos los impactos", civilization: "Escala Civilización", paradigm: "Cambio de Paradigma", nobel: "Nivel Nobel", frontier: "Frontera Activa" },
+      zh: { all: "全部影响等级", civilization: "文明级突破", paradigm: "范式重写", nobel: "诺奖级难题", frontier: "活跃前沿" },
+      ar: { all: "كل مستويات الأثر", civilization: "أثر حضاري", paradigm: "تحول جذري", nobel: "مستوى نوبل", frontier: "جبهة بحثية" },
+      hi: { all: "सभी प्रभाव स्तर", civilization: "सभ्यता-स्तरीय", paradigm: "प्रतिमान परिवर्तन", nobel: "नोबेल स्तर", frontier: "सक्रिय सीमा" }
+    };
 
     let state = {
       lang: localStorage.getItem("unsolved_lang") || "en",
       lens: localStorage.getItem("unsolved_lens") || "simple",
       view: "problems",
       domain: "",
+      impact: "",
       limit: 30,
       stats: null,
       manifest: null,
@@ -1040,6 +1097,10 @@
       const tr = t();
       return tier === "tier1_formal" ? tr.tier1 : tier === "tier2_simulation" ? tr.tier2 : tr.tier3;
     }
+    function impactLabel(rank) {
+      const m = IMPACT_I18N[state.lang] || IMPACT_I18N.en;
+      return m[rank] || m.frontier;
+    }
 
     function rebuildAllLoaded() {
       const seen = new Set();
@@ -1050,6 +1111,15 @@
           if (!seen.has(p.id)) { seen.add(p.id); merged.push(p); }
         }
       }
+      merged.sort((a, b) => {
+        const fa = a.source_type === "curated_flagship" ? 1 : 0;
+        const fb = b.source_type === "curated_flagship" ? 1 : 0;
+        if (fa !== fb) return fb - fa;
+        const ia = IMPACT_ORDER[a.impact_rank] || 1;
+        const ib = IMPACT_ORDER[b.impact_rank] || 1;
+        if (ia !== ib) return ib - ia;
+        return (b.cited_by_count || 0) - (a.cited_by_count || 0);
+      });
       state.allLoaded = merged;
     }
 
@@ -1131,6 +1201,7 @@
       renderStats();
       renderSwarmBanner();
       renderDomainBar();
+      renderImpactBar();
       renderGraveyard();
       renderLeaderboard();
       renderHow();
@@ -1189,6 +1260,27 @@
           state.limit = 30;
           renderDomainBar();
           if (state.domain) await ensureShard(state.domain);
+          render();
+        });
+      });
+    }
+
+    function renderImpactBar() {
+      const m = IMPACT_I18N[state.lang] || IMPACT_I18N.en;
+      const counts = state.manifest?.by_impact || {};
+      const bar = document.getElementById("impact-bar");
+      if (!bar) return;
+      const ranks = ["civilization", "paradigm", "nobel", "frontier"];
+      bar.innerHTML =
+        `<button class="impact-pill ${state.impact === "" ? "active" : ""}" data-impact="">${m.all}</button>` +
+        ranks.map(r =>
+          `<button class="impact-pill ${state.impact === r ? "active" : ""}" data-impact="${r}"><span class="impact-dot dot-${r}"></span>${m[r]}<span class="pill-count">${(counts[r] || 0).toLocaleString()}</span></button>`
+        ).join("");
+      bar.querySelectorAll(".impact-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.impact = btn.dataset.impact;
+          state.limit = 30;
+          renderImpactBar();
           render();
         });
       });
@@ -1300,6 +1392,7 @@
       const needsControls = view === "problems" || view === "subfields";
       document.getElementById("view-controls").classList.toggle("hidden", !needsControls);
       document.getElementById("lens-switch").classList.toggle("hidden", view !== "problems");
+      document.getElementById("impact-bar").classList.toggle("hidden", view !== "problems");
       document.getElementById("source-filter").classList.toggle("hidden", view !== "problems");
       ["problems", "graveyard", "leaderboard", "subfields", "how"].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle("hidden", view !== v);
@@ -1450,6 +1543,7 @@
         <div class="card-kicker">${esc(p.id)} · ${esc(tr.domains[p.domain] || p.domain)} › ${esc(p.subfield)}</div>
         <h2 class="modal-title">${esc(title)}</h2>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.15rem;align-items:center;">
+          <span class="impact-badge impact-${esc(p.impact_rank || "frontier")}"><span class="impact-dot dot-${esc(p.impact_rank || "frontier")}"></span>${esc(impactLabel(p.impact_rank || "frontier"))}</span>
           <span class="tier-badge ${esc(p.verification.tier)}">${tierLabel(p.verification.tier)}</span>
           <span class="audit-badge ${isAudited ? "audit-verified" : "audit-open"}">${isAudited ? "✓ " + tr.audit_verified : "◎ " + tr.audit_open}</span>
           ${isLive ? `<span class="live-dot" style="font-size:0.78rem;">${tr.live_verifier}</span>` : ""}
@@ -1537,6 +1631,7 @@
         const pool = state.domain ? (state.byDomain[state.domain] || state.flagship.filter(p => p.domain === state.domain)) : state.allLoaded;
         const items = pool.filter(p => {
           if (state.domain && p.domain !== state.domain) return false;
+          if (state.impact && (p.impact_rank || "frontier") !== state.impact) return false;
           if (tier && p.verification.tier !== tier) return false;
           if (src && (p.source_type || "curated_flagship") !== src) return false;
           if (q) {
@@ -1546,7 +1641,7 @@
           return true;
         });
         const shown = items.slice(0, state.limit);
-        document.getElementById("count-note").textContent = (!q && !tier && !src && state.streaming && !state.domain)
+        document.getElementById("count-note").textContent = (!q && !tier && !src && !state.impact && state.streaming && !state.domain)
           ? `${tr.showing_problems(shown.length, state.manifest?.total_problems || items.length)} · ${tr.loading_more}`
           : tr.showing_problems(shown.length, items.length);
         document.getElementById("hint-note").textContent = tr.click_hint;
@@ -1554,6 +1649,7 @@
 
         document.getElementById("view-problems").innerHTML = shown.map(p => {
           const imp = getImpact(p);
+          const rank = p.impact_rank || "frontier";
           const isLive = LIVE_VERIFIERS.has(p.id);
           const deadCount = state.graveyard.filter(g => g.problem_id === p.id).length;
           const bodyCopy = state.lens === "simple" ? getPlainHook(p) : getProblemStatement(p);
@@ -1564,7 +1660,7 @@
                   <div class="card-kicker">${esc(p.id)} · ${esc(tr.domains[p.domain] || p.domain)}</div>
                   <h2 class="card-title">${esc(getProblemTitle(p))}</h2>
                 </div>
-                <span class="tier-badge ${esc(p.verification.tier)}">${tierLabel(p.verification.tier)}</span>
+                <span class="impact-badge impact-${esc(rank)}"><span class="impact-dot dot-${esc(rank)}"></span>${esc(impactLabel(rank))}</span>
               </div>
               <p class="card-desc">${esc(bodyCopy)}</p>
               <div class="impact-teaser">
@@ -1572,7 +1668,7 @@
                 ${esc(imp.unlock_1)}
               </div>
               <div class="card-foot">
-                <span>${isLive ? `<span class="live-dot">${tr.live_verifier}</span>` : esc(p.subfield)}${deadCount ? ` · <span style="color:var(--crimson)">${deadCount} dead-end</span>` : ""}</span>
+                <span>${isLive ? `<span class="live-dot">${tr.live_verifier}</span>` : `<span class="tier-badge ${esc(p.verification.tier)}" style="padding:0.12rem 0.45rem;font-size:0.64rem;">${tierLabel(p.verification.tier)}</span>`}${deadCount ? ` · <span style="color:var(--crimson)">${deadCount} dead-end</span>` : ""}</span>
                 <span class="card-cta">${tr.open_details}</span>
               </div>
             </article>
