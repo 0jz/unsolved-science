@@ -685,6 +685,434 @@
       .hero { padding-bottom: 13rem; }
       .stats-wrap { padding-top: 1.5rem; }
     }
+
+    /* =====================================================================
+       Design system v2 — Apple × Tesla (sections, map, interactions)
+       ===================================================================== */
+    :root {
+      --bg: #000;
+      --bg-elevated: #0a0a0c;
+      --surface: rgba(255, 255, 255, 0.03);
+      --surface-2: rgba(255, 255, 255, 0.055);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --text-secondary: #a1a1aa;
+      --text-tertiary: #71717a;
+      --radius: 20px;
+      --ease: cubic-bezier(.2, .7, .2, 1);
+      --spring: cubic-bezier(.34, 1.4, .64, 1);
+    }
+    html, body { background: #000; }
+    ::selection { background: rgba(41, 151, 255, 0.35); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .btn-primary, .btn-ghost, .chip, .domain-pill, .impact-pill, .lens-btn, .legend-item, .nav-link, .drawer-link, .footer-link {
+      transition: transform .18s var(--ease), background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease), opacity .2s var(--ease), box-shadow .25s var(--ease);
+    }
+    .btn-primary:active, .btn-ghost:active, .chip:active, .domain-pill:active, .impact-pill:active, .legend-item:active, .podium-card:active { transform: scale(0.97); }
+    .btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; text-decoration: none !important; }
+    .btn-sm { padding: .45rem 1rem !important; font-size: .78rem !important; }
+    .mono { font-family: var(--mono); }
+
+    /* ---- Nav ---- */
+    .nav { transition: background-color .3s var(--ease), border-color .3s var(--ease); border-bottom-color: transparent; }
+    .nav.scrolled { background: rgba(0, 0, 0, 0.72); border-bottom-color: rgba(255, 255, 255, 0.08); }
+    .nav-links { position: relative; gap: 1.6rem; }
+    .nav-link { position: relative; z-index: 1; font-size: .8rem; letter-spacing: .01em; }
+    .nav-link.active { color: #fff; }
+    .nav-indicator {
+      position: absolute; left: 0; bottom: -19px; height: 1.5px; width: 0;
+      background: #fff; border-radius: 2px; opacity: 0;
+      transition: transform .45s var(--ease), width .45s var(--ease), opacity .3s;
+    }
+    .nav-right { display: flex; align-items: center; gap: .6rem; }
+    .nav-toggle { display: none; width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,.05); position: relative; cursor: pointer; }
+    .nav-toggle span { position: absolute; left: 11px; right: 11px; height: 1.5px; background: #fff; border-radius: 2px; transition: transform .35s var(--ease), top .35s var(--ease); }
+    .nav-toggle span:first-child { top: 15px; }
+    .nav-toggle span:last-child { top: 21px; }
+    .nav-toggle.open span:first-child { top: 18px; transform: rotate(45deg); }
+    .nav-toggle.open span:last-child { top: 18px; transform: rotate(-45deg); }
+    .mobile-drawer {
+      position: fixed; inset: 60px 0 0 0; z-index: 39;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px);
+      opacity: 0; visibility: hidden; transition: opacity .35s var(--ease), visibility .35s;
+    }
+    .mobile-drawer.open { opacity: 1; visibility: visible; }
+    .drawer-inner { display: flex; flex-direction: column; padding: 1.5rem 1.75rem; gap: .15rem; }
+    .drawer-link {
+      text-align: start; background: none; border: 0; color: #f5f5f7; font: inherit;
+      font-size: 1.65rem; font-weight: 600; letter-spacing: -.03em; padding: .6rem 0; cursor: pointer; text-decoration: none !important;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      transform: translateY(8px); opacity: 0; transition: transform .45s var(--ease), opacity .45s var(--ease), color .2s;
+    }
+    .mobile-drawer.open .drawer-link { transform: none; opacity: 1; }
+    .mobile-drawer.open .drawer-link:nth-child(2) { transition-delay: .03s; }
+    .mobile-drawer.open .drawer-link:nth-child(3) { transition-delay: .06s; }
+    .mobile-drawer.open .drawer-link:nth-child(4) { transition-delay: .09s; }
+    .mobile-drawer.open .drawer-link:nth-child(5) { transition-delay: .12s; }
+    .mobile-drawer.open .drawer-link:nth-child(6) { transition-delay: .15s; }
+    .drawer-link.active { color: var(--accent); }
+    body.drawer-open { overflow: hidden; }
+
+    /* ---- Stats & Swarm ---- */
+    .stats-strip {
+      background: rgba(255, 255, 255, 0.025) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 24px !important;
+      padding: 1.8rem 1rem !important;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    }
+    .stat-item { position: relative; }
+    .stat-item + .stat-item::before { content: ""; position: absolute; inset-inline-start: -0.5rem; top: 15%; bottom: 15%; width: 1px; background: var(--border); }
+    .stat-num { font-variant-numeric: tabular-nums; font-weight: 600; font-size: clamp(1.8rem, 3.6vw, 2.8rem); letter-spacing: -.045em; }
+    .stat-label { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-tertiary); margin-top: .35rem; }
+    .swarm-banner { margin-top: 1.25rem; }
+    .swarm-card {
+      position: relative; overflow: hidden;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      border-radius: 24px; padding: 1.6rem 1.8rem;
+    }
+    .swarm-card::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(600px 160px at 0% 0%, rgba(41, 151, 255, 0.10), transparent 70%);
+    }
+    .swarm-card::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); }
+    .swarm-kicker { color: #d4d4d8; letter-spacing: .16em; font-weight: 600; font-size: .68rem; }
+    .swarm-kicker::before { background: #30d158; box-shadow: 0 0 0 3px rgba(48, 209, 88, .18); animation: livepulse 2.4s ease-in-out infinite; }
+    @keyframes livepulse { 50% { box-shadow: 0 0 0 6px rgba(48, 209, 88, 0); } }
+    .swarm-title { font-size: 1.3rem; font-weight: 600; letter-spacing: -.03em; }
+    .swarm-sub { color: var(--text-secondary); }
+
+    /* ---- Workspace & filters ---- */
+    .container { padding-top: 3.5rem; }
+    #view-controls { margin-bottom: .25rem; }
+    .domain-pill { background: transparent; border-color: var(--border); color: var(--text-secondary); padding: .5rem 1rem; }
+    .domain-pill:hover { background: var(--surface-2); color: #fff; }
+    .domain-pill.active { background: #fff; color: #000; border-color: #fff; }
+    .domain-pill.active .pill-count { color: #52525b; opacity: 1; }
+    .pill-count { font-variant-numeric: tabular-nums; }
+    .lens-switch { background: rgba(255,255,255,.05); border-color: var(--border); }
+    .lens-btn.active { background: #fff; color: #000; box-shadow: 0 1px 8px rgba(0,0,0,.4); }
+    .impact-pill { border-radius: 999px; background: transparent; }
+    .impact-pill.active { background: var(--surface-2); border-color: var(--border-strong); }
+    .dot-civilization { background: #ff453a; box-shadow: none; }
+    .dot-paradigm { background: #bf5af2; box-shadow: none; }
+    .dot-nobel { background: #2997ff; box-shadow: none; }
+    .toolbar-sticky {
+      position: sticky; top: 60px; z-index: 30;
+      margin: 0 -1.5rem 1rem; padding: .7rem 1.5rem;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .toolbar { margin: 0; }
+    .search-wrap { position: relative; flex: 1; min-width: 240px; display: flex; }
+    .search-ico { position: absolute; inset-inline-start: 14px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--text-tertiary); pointer-events: none; }
+    .search-input {
+      width: 100%; border-radius: 999px; padding: .72rem 1.1rem; padding-inline-start: 2.6rem;
+      background: rgba(255,255,255,.05); border: 1px solid var(--border); transition: border-color .2s, background-color .2s, box-shadow .2s;
+    }
+    .search-input:focus { border-color: rgba(41,151,255,.6); background: rgba(255,255,255,.07); box-shadow: 0 0 0 4px rgba(41,151,255,.15); }
+    .select-ctrl { border-radius: 999px; background: rgba(255,255,255,.05); padding: .72rem 1rem; }
+    .result-meta { color: var(--text-tertiary); font-size: .78rem; }
+
+    /* ---- Cards ---- */
+    .grid { gap: 1rem; }
+    .card, .gy-item, .how-card, .podium-card {
+      --mx: 50%; --my: 0%;
+      position: relative; isolation: isolate;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: transform .35s var(--ease), border-color .3s var(--ease), background-color .3s var(--ease), box-shadow .35s var(--ease);
+    }
+    .card::before, .gy-item::before, .how-card::before, .podium-card::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none;
+      background: radial-gradient(420px circle at var(--mx) var(--my), rgba(255,255,255,.07), transparent 45%);
+      opacity: 0; transition: opacity .35s var(--ease);
+    }
+    .card:hover, .gy-item:hover, .podium-card:hover {
+      transform: translateY(-3px);
+      background: rgba(255,255,255,.04);
+      border-color: rgba(255,255,255,.18);
+      box-shadow: 0 20px 50px -20px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.02);
+    }
+    .card:hover::before, .gy-item:hover::before, .how-card:hover::before, .podium-card:hover::before { opacity: 1; }
+    .card { padding: 1.5rem; gap: .85rem; }
+    .card-kicker { font-size: .66rem; letter-spacing: .12em; color: var(--text-tertiary); font-weight: 500; }
+    .card-title { font-size: 1.08rem; font-weight: 600; letter-spacing: -.022em; }
+    .card-desc { color: #a1a1aa; font-size: .87rem; line-height: 1.55; }
+    .impact-teaser { background: rgba(255,255,255,.025); border-inline-start: 1.5px solid rgba(41,151,255,.6); color: #d4d4d8; }
+    .impact-teaser-lbl { color: #8ab9ff; letter-spacing: .12em; font-weight: 500; }
+    .card-foot { border-top: 1px solid rgba(255,255,255,.06); padding-top: .85rem; color: var(--text-tertiary); }
+    .card-cta { color: #fff; opacity: .55; transition: opacity .25s, transform .25s var(--ease); }
+    .card:hover .card-cta, .gy-item:hover .card-cta { opacity: 1; transform: translateX(2px); }
+    .impact-badge, .tier-badge, .audit-badge, .dead-badge { font-weight: 500; letter-spacing: .02em; }
+    .impact-civilization { background: rgba(255, 69, 58, .08); color: #ff7a70; border-color: rgba(255, 69, 58, .25); }
+    .impact-paradigm { background: rgba(191, 90, 242, .08); color: #d29cf5; border-color: rgba(191, 90, 242, .25); }
+    .impact-nobel { background: rgba(41, 151, 255, .08); color: #7cb8ff; border-color: rgba(41, 151, 255, .25); }
+    .tier1_formal { background: rgba(255,255,255,.06); color: #f4f4f5; border-color: rgba(255,255,255,.22); }
+    .tier2_simulation { background: rgba(41,151,255,.08); color: #7cb8ff; border-color: rgba(41,151,255,.25); }
+    .tier3_hybrid_lab { background: rgba(161,161,170,.08); color: #a1a1aa; border-color: rgba(161,161,170,.22); }
+    .sf-card.flash { border-color: rgba(41,151,255,.7); box-shadow: 0 0 0 4px rgba(41,151,255,.18); }
+    .load-more-wrap .btn-ghost { min-width: 200px; }
+
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 4.5rem 1rem; color: var(--text-secondary); border: 1px dashed var(--border); border-radius: var(--radius); }
+    .empty-state svg { width: 44px; height: 44px; color: #52525b; margin-bottom: 1rem; }
+    .empty-state h3 { margin: 0 0 .35rem; color: #fff; font-weight: 600; letter-spacing: -.02em; }
+    .empty-state p { margin: 0 0 1.25rem; font-size: .9rem; }
+
+    /* view transition */
+    .view-enter { animation: viewIn .55s var(--ease) both; }
+    @keyframes viewIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+    /* ---- Section intros ---- */
+    .section-intro { max-width: 760px; margin: 1rem 0 2.5rem; text-align: start; }
+    .section-kicker { font-size: .7rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); margin-bottom: .8rem; }
+    .section-intro h2 { font-size: clamp(2rem, 4.6vw, 3.4rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.04; margin: 0 0 1rem; }
+    .section-intro p { font-size: clamp(1rem, 1.5vw, 1.15rem); color: var(--text-secondary); line-height: 1.6; margin: 0; }
+
+    /* ---- Science Map ---- */
+    .science-map { margin-bottom: 2.5rem; }
+    .map-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    .map-title { margin: 0 0 .6rem; font-size: clamp(2rem, 4.6vw, 3.4rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.04; }
+    .map-sub { margin: 0; max-width: 640px; color: var(--text-secondary); font-size: 1rem; line-height: 1.6; }
+    .map-legend { display: flex; gap: .4rem; flex-wrap: wrap; }
+    .legend-item { display: inline-flex; align-items: center; gap: .45rem; background: rgba(255,255,255,.04); border: 1px solid var(--border); color: #d4d4d8; border-radius: 999px; padding: .42rem .85rem; font: inherit; font-size: .74rem; cursor: pointer; }
+    .legend-item:hover { border-color: var(--border-strong); color: #fff; }
+    .legend-item.off { opacity: .4; }
+    .sw, .tier-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+    .sw.t1, .tier-dot.t1 { background: #fff; box-shadow: 0 0 8px rgba(255,255,255,.7); }
+    .sw.t2, .tier-dot.t2 { background: #2997ff; box-shadow: 0 0 8px rgba(41,151,255,.7); }
+    .sw.t3, .tier-dot.t3 { background: #8e8e93; }
+    .map-stage {
+      position: relative; overflow: hidden; border-radius: 28px;
+      border: 1px solid var(--border);
+      background:
+        radial-gradient(1px 1px at 37px 61px, rgba(255,255,255,.35), transparent 70%),
+        radial-gradient(1px 1px at 161px 23px, rgba(255,255,255,.25), transparent 70%),
+        radial-gradient(1px 1px at 233px 187px, rgba(255,255,255,.3), transparent 70%),
+        radial-gradient(1px 1px at 97px 251px, rgba(255,255,255,.2), transparent 70%),
+        radial-gradient(ellipse 80% 70% at 50% 45%, #07090f 0%, #000 75%);
+      background-size: 290px 290px, 290px 290px, 290px 290px, 290px 290px, 100% 100%;
+      height: min(68vh, 640px); min-height: 380px;
+      touch-action: none; cursor: grab; user-select: none;
+    }
+    .map-stage.dragging { cursor: grabbing; }
+    .map-svg { width: 100%; height: 100%; display: block; }
+    .map-links line { stroke: rgba(255,255,255,.06); stroke-width: 1; }
+    .map-dot { transition: opacity .35s var(--ease), r .25s var(--ease); cursor: pointer; }
+    .map-dot.t1 { fill: #fff; }
+    .map-dot.t2 { fill: #2997ff; }
+    .map-dot.t3 { fill: #8e8e93; opacity: .75; }
+    .map-dot:hover { stroke: #fff; stroke-width: 1.5; filter: drop-shadow(0 0 6px rgba(255,255,255,.9)); }
+    .map-dot.dim { opacity: .08; }
+    .map-dot.hit { stroke: rgba(41,151,255,.9); stroke-width: 2; }
+    .map-hub { cursor: pointer; transition: opacity .35s var(--ease); outline: none; }
+    .map-hub.dim { opacity: .35; }
+    .hub-hit { fill: transparent; }
+    .hub-core { fill: #fff; }
+    .hub-ring { fill: none; stroke: rgba(255,255,255,.35); stroke-width: 1; transition: stroke .3s, r .3s; }
+    .map-hub:hover .hub-ring, .map-hub:focus-visible .hub-ring, .map-hub.active .hub-ring { stroke: #fff; r: 17px; }
+    .map-hub.active .hub-core { fill: var(--accent); }
+    .hub-label { fill: #f4f4f5; font-size: 11px; font-weight: 600; letter-spacing: .18em; text-anchor: middle; paint-order: stroke; stroke: #000; stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+    .hub-count { fill: #71717a; font-size: 10px; text-anchor: middle; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: #000; stroke-width: 3px; pointer-events: none; }
+    .map-focus-ring { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: 0; pointer-events: none; }
+    .map-focus-ring.pulse { animation: ringpulse 1.6s var(--ease) 2; }
+    @keyframes ringpulse { 0% { opacity: 1; stroke-width: 3; } 100% { opacity: 0; stroke-width: .5; } }
+    .map-tip {
+      position: absolute; left: 0; top: 0; width: 250px; pointer-events: none;
+      background: rgba(18,18,22,.82); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: .75rem .9rem;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 20px 40px -10px rgba(0,0,0,.8);
+      opacity: 0; transition: opacity .18s var(--ease);
+    }
+    .map-tip.show { opacity: 1; }
+    .tip-kicker { font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: .2rem; }
+    .tip-title { font-weight: 600; font-size: .9rem; letter-spacing: -.01em; color: #fff; margin-bottom: .35rem; }
+    .tip-row { display: flex; align-items: center; gap: .4rem; font-size: .74rem; color: #d4d4d8; }
+    .tip-hint { margin-top: .45rem; font-size: .68rem; color: var(--accent); }
+    .map-zoom { position: absolute; inset-inline-end: 14px; bottom: 14px; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: rgba(18,18,22,.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .map-zoom button { width: 38px; height: 36px; background: none; border: 0; color: #fff; font-size: 1.05rem; cursor: pointer; }
+    .map-zoom button + button { border-top: 1px solid var(--border); }
+    .map-zoom button:hover { background: rgba(255,255,255,.08); }
+
+    /* ---- Graveyard ---- */
+    .gy-controls { display: flex; flex-direction: column; gap: .9rem; margin-bottom: 2rem; }
+    .gy-controls .search-wrap { max-width: 520px; }
+    .chip-row { display: flex; gap: .4rem; flex-wrap: wrap; }
+    .chip { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 999px; padding: .42rem .9rem; font: inherit; font-size: .76rem; text-transform: capitalize; cursor: pointer; }
+    .chip:hover { color: #fff; border-color: var(--border-strong); }
+    .chip.active { background: #fff; color: #000; border-color: #fff; }
+    .chip.active .pill-count { color: #52525b; }
+    .gy-list { position: relative; display: flex; flex-direction: column; gap: 1rem; }
+    .gy-item { display: grid; grid-template-columns: 28px 1fr; gap: 1rem; padding: 1.5rem 1.6rem; cursor: pointer; }
+    .gy-rail { position: relative; display: flex; justify-content: center; }
+    .gy-rail::before { content: ""; position: absolute; top: 18px; bottom: -2.6rem; width: 1px; background: linear-gradient(var(--border), transparent); }
+    .gy-item:last-child .gy-rail::before { display: none; }
+    .gy-rail span { width: 12px; height: 12px; margin-top: 4px; border-radius: 50%; border: 1.5px solid #71717a; background: #000; box-shadow: 0 0 0 4px #000; }
+    .gy-item:hover .gy-rail span { border-color: #ff6961; }
+    .gy-meta { display: flex; flex-wrap: wrap; gap: .4rem; font-size: .7rem; letter-spacing: .06em; color: var(--text-tertiary); text-transform: uppercase; margin-bottom: .5rem; }
+    .gy-title { margin: 0 0 .75rem; font-size: 1.12rem; font-weight: 600; letter-spacing: -.022em; line-height: 1.35; color: #fff; }
+    .gy-reason { font-size: .9rem; line-height: 1.6; color: #a1a1aa; padding: .85rem 1rem; border-radius: 12px; background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.05); }
+    .gy-reason-lbl { display: block; font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; color: #ff8a80; margin-bottom: .3rem; font-weight: 600; }
+    .gy-foot { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin-top: 1rem; font-size: .78rem; color: var(--text-tertiary); }
+    .gy-by { flex: 1; }
+    .tag { font-size: .68rem; padding: .22rem .65rem; border-radius: 999px; text-transform: capitalize; letter-spacing: .02em; }
+    .tag-dead { color: #ff8a80; background: rgba(255,69,58,.07); border: 1px solid rgba(255,69,58,.22); }
+
+    /* ---- Leaderboard ---- */
+    .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.75rem; align-items: end; }
+    .podium-2 { grid-template-columns: repeat(2, minmax(0, 360px)); }
+    .podium-1 { grid-template-columns: minmax(0, 420px); }
+    .podium-card { display: flex; flex-direction: column; align-items: center; gap: .45rem; padding: 2rem 1.25rem 1.6rem; font: inherit; color: #fff; cursor: pointer; text-align: center; }
+    .podium-card.rank-1 { padding-top: 2.6rem; border-color: rgba(255,255,255,.22); background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); }
+    .podium-card.rank-1::after { content: ""; position: absolute; left: 20%; right: 20%; top: 0; height: 1px; background: linear-gradient(90deg, transparent, #fff, transparent); }
+    .podium-rank { font-size: .7rem; letter-spacing: .2em; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+    .podium-avatar { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 1.3rem; margin: .4rem 0; color: #000; }
+    .rank-1 .podium-avatar { background: linear-gradient(145deg, #fff, #c7c7cc); box-shadow: 0 0 30px rgba(255,255,255,.25); }
+    .rank-2 .podium-avatar { background: linear-gradient(145deg, #d4d4d8, #8e8e93); }
+    .rank-3 .podium-avatar { background: linear-gradient(145deg, #c9a27e, #7a5a40); }
+    .podium-handle { font-weight: 600; letter-spacing: -.01em; }
+    .podium-badge { font-size: .72rem; color: var(--text-secondary); }
+    .podium-points { margin-top: .4rem; font-size: .8rem; color: var(--text-tertiary); }
+    .podium-points strong { font-size: 1.9rem; font-weight: 600; letter-spacing: -.04em; color: #fff; font-variant-numeric: tabular-nums; margin-inline-end: .2rem; }
+    .lb-rules { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1.25rem; }
+    .lb-pill { background: transparent; border: 1px solid var(--border); border-radius: 999px; font-size: .74rem; color: var(--text-secondary); padding: .38rem .85rem; }
+    .lb-pill strong { color: #fff; font-weight: 600; }
+    .lb-wrap { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+    .lb-table { width: 100%; border-collapse: collapse; }
+    .lb-table th { font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-tertiary); font-weight: 500; background: rgba(255,255,255,.02); }
+    .lb-table th, .lb-table td { padding: 1rem 1.15rem; border-bottom: 1px solid rgba(255,255,255,.06); text-align: start; font-size: .86rem; }
+    .lb-table tr:last-child td { border-bottom: 0; }
+    .lb-table .num { text-align: end; font-variant-numeric: tabular-nums; }
+    .lb-row { cursor: pointer; transition: background-color .2s; }
+    .lb-row:hover { background: rgba(255,255,255,.035); }
+    .rank-num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: .78rem; font-weight: 600; border: 1px solid var(--border); color: #d4d4d8; font-variant-numeric: tabular-nums; }
+    .rank-num.r1 { background: #fff; color: #000; border-color: #fff; }
+    .rank-num.r2 { background: #a1a1aa; color: #000; border-color: #a1a1aa; }
+    .rank-num.r3 { background: #9a7656; color: #000; border-color: #9a7656; }
+    .lb-handle { font-weight: 600; color: #fff; }
+    .lb-sub { font-size: .76rem; color: var(--text-secondary); margin-top: .15rem; }
+    .lb-badge { color: #7cb8ff; }
+    .lb-points { color: #fff; font-size: 1rem; }
+    .lb-models { font-size: .8rem; color: var(--text-secondary); }
+    .lb-note { margin-top: 1rem; font-size: .78rem; color: var(--text-tertiary); }
+
+    /* ---- How it works ---- */
+    .how-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+    .how-card { padding: 2rem 1.6rem; }
+    .how-num { font-size: 3.2rem; font-weight: 200; letter-spacing: -.05em; line-height: 1; color: #fff; margin-bottom: 1.4rem; font-variant-numeric: tabular-nums; }
+    .how-step { font-size: .66rem; letter-spacing: .18em; color: var(--accent); font-weight: 600; margin-bottom: .6rem; text-transform: uppercase; }
+    .how-card h3 { font-size: 1.2rem; font-weight: 600; letter-spacing: -.025em; margin: 0 0 .6rem; }
+    .how-card p { color: var(--text-secondary); line-height: 1.6; font-size: .9rem; }
+    .cli-card { margin-top: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: #050506; }
+    .cli-head { display: flex; align-items: center; gap: .8rem; padding: .7rem 1rem; border-bottom: 1px solid var(--border); background: rgba(255,255,255,.025); }
+    .cli-dots { display: inline-flex; gap: 6px; }
+    .cli-dots i { width: 10px; height: 10px; border-radius: 50%; background: #3f3f46; display: block; }
+    .cli-title { flex: 1; font-size: .74rem; color: var(--text-tertiary); letter-spacing: .04em; }
+    .cli-pre { margin: 0; padding: 1.25rem 1.4rem; font-family: var(--mono); font-size: .84rem; line-height: 1.9; color: #e4e4e7; overflow-x: auto; direction: ltr; text-align: left; }
+    .cli-prompt { color: var(--accent); user-select: none; }
+
+    /* ---- Modal ---- */
+    .modal-backdrop {
+      background: rgba(0, 0, 0, 0.6) !important;
+      backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+      opacity: 0; transition: opacity .3s var(--ease);
+    }
+    .modal-backdrop.is-open { opacity: 1; }
+    .modal {
+      background: #0a0a0c !important; border: 1px solid rgba(255,255,255,.1) !important; border-radius: 28px !important;
+      box-shadow: 0 40px 120px -20px rgba(0,0,0,.9);
+      transform: translateY(18px) scale(.97); opacity: 0;
+      transition: transform .45s var(--spring), opacity .3s var(--ease);
+    }
+    .modal-backdrop.is-open .modal { transform: none; opacity: 1; }
+    .modal-close { border-radius: 999px !important; background: rgba(255,255,255,.07) !important; border: 1px solid var(--border) !important; transition: background-color .2s, transform .2s var(--ease); }
+    .modal-close:hover { background: rgba(255,255,255,.14) !important; transform: rotate(90deg); }
+    .modal-title { font-size: clamp(1.6rem, 3vw, 2.2rem) !important; font-weight: 600 !important; letter-spacing: -.04em !important; line-height: 1.12 !important; }
+    .plain-box, .tech-box, .cascade-box, .ms-box, .dead-box, .detail-panel, .prompt-wrap { border-radius: 16px !important; border-color: rgba(255,255,255,.08) !important; }
+    .plain-box { background: rgba(41,151,255,.05) !important; }
+    .modal-actions { position: sticky; bottom: -1px; z-index: 2; margin: 0 -2rem; padding: 1rem 2rem .4rem; background: rgba(10,10,12,.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid rgba(255,255,255,.07); }
+    .card-header { flex-direction: column-reverse; align-items: flex-start; gap: .7rem; }
+    .card-header > div { width: 100%; }
+    .card-foot { flex-wrap: wrap; gap: .5rem; }
+    @media (max-width: 780px) { .modal-actions { margin: 0 -1.35rem; padding: .9rem 1.35rem .4rem; } }
+
+    /* ---- Footer ---- */
+    .site-footer { border-top: 1px solid var(--border); padding: 3rem 1.5rem 2.5rem; color: var(--text-tertiary); font-size: .8rem; }
+    .footer-inner { max-width: var(--max-w); margin: 0 auto 1.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+    .footer-brand { display: flex; align-items: center; gap: .7rem; color: #fff; font-size: .78rem; font-weight: 500; letter-spacing: .3em; }
+    .footer-brand .dim { color: var(--text-tertiary); font-weight: 400; }
+    .footer-mark { width: 22px; height: 22px; color: #fff; }
+    .footer-links { display: flex; gap: 1.4rem; flex-wrap: wrap; }
+    .footer-link { background: none; border: 0; padding: 0; font: inherit; font-size: .8rem; color: var(--text-secondary); cursor: pointer; text-decoration: none !important; }
+    .footer-link:hover, .footer-link.active { color: #fff; }
+    .footer-note { max-width: var(--max-w); margin: 0 auto; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,.06); text-align: start; }
+
+    @media (max-width: 780px) {
+      .nav-toggle { display: inline-block; }
+      .nav .lang-select { padding: .3rem .6rem; font-size: .72rem; }
+      .stats-strip { grid-template-columns: repeat(2, 1fr) !important; row-gap: 1.4rem !important; }
+      .stat-item:nth-child(3)::before { display: none; }
+      .toolbar-sticky { margin: 0 -1.5rem .75rem; padding: .6rem 1rem; }
+      .toolbar .select-ctrl { flex: 1 1 40%; }
+      .search-wrap { min-width: 100%; }
+      .map-stage { height: 440px; border-radius: 22px; }
+      .map-head { align-items: flex-start; }
+      .gy-item { grid-template-columns: 18px 1fr; padding: 1.2rem 1.1rem; gap: .7rem; }
+      .podium, .podium-2, .podium-1 { grid-template-columns: 1fr; }
+      .podium-card.rank-1 { order: -1; }
+      .lb-wrap { border: 0; background: none; overflow: visible; }
+      .lb-table thead { display: none; }
+      .lb-table, .lb-table tbody, .lb-table tr, .lb-table td { display: block; width: 100%; }
+      .lb-table tr { border: 1px solid var(--border); border-radius: 18px; padding: .6rem 1rem; margin-bottom: .75rem; background: var(--surface); }
+      .lb-table td { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; text-align: end !important; }
+      .lb-table td::before { content: attr(data-label); color: var(--text-tertiary); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; text-align: start; flex: none; }
+      .lb-table td > div { text-align: end; }
+      .modal { border-radius: 24px 24px 0 0 !important; }
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+    }
+
+    /* Hero lockup legibility (over the galaxy) */
+    .hero-brand-lockup { position: relative; isolation: isolate; padding: 1.4rem 2.6rem 1.2rem; }
+    .hero-brand-lockup::before {
+      content: ""; position: absolute; inset: -30% -25%; z-index: -1; pointer-events: none;
+      background: radial-gradient(closest-side, rgba(0,0,0,.78), rgba(0,0,0,.45) 55%, transparent);
+    }
+    .hero .hero-wordmark { font-size: 1.12rem; font-weight: 600; letter-spacing: .4em; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 18px rgba(0,0,0,.85); }
+    .hero .hero-wordmark span { color: #fff !important; opacity: 1 !important; font-weight: 400; }
+    .hero .hero-tagline { font-size: .8rem; font-weight: 600; letter-spacing: .3em; color: #f2f2f7 !important; margin-top: .85rem; text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 0 14px rgba(0,0,0,.9); }
+    .hero .hero-mark { filter: drop-shadow(0 0 14px rgba(0,0,0,.85)); }
+    @media (max-width: 780px) {
+      .hero .hero-wordmark { font-size: 1rem; letter-spacing: .3em; }
+      .hero .hero-tagline { font-size: .74rem; letter-spacing: .24em; }
+      .hero-brand-lockup { padding: 1rem 1.2rem; }
+    }
+
+    /* Gallery-inspired micro-interactions: spring press, action pills, copy burst */
+    .btn-primary:active, .btn-ghost:active, .chip:active, .domain-pill:active, .impact-pill:active, .legend-item:active, .card-action:active { transform: scale(.94); transition-duration: .08s; }
+    .btn-primary, .btn-ghost, .chip, .domain-pill, .impact-pill, .legend-item, .card-action { transition-timing-function: var(--spring); }
+    .card-actions { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: -.15rem; }
+    .card-action {
+      position: relative; background: rgba(255,255,255,.04); border: 1px solid var(--border); color: #d4d4d8;
+      border-radius: 999px; padding: .32rem .75rem; font: inherit; font-size: .72rem; cursor: pointer;
+      transition: transform .3s var(--spring), background-color .2s, border-color .2s, color .2s;
+    }
+    .card-action:hover { background: rgba(255,255,255,.09); border-color: var(--border-strong); color: #fff; }
+    .card-action .mono { color: var(--text-tertiary); margin-inline-start: .25rem; }
+    .burst { position: relative; }
+    .burst::after {
+      content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none;
+      border: 1.5px solid rgba(41,151,255,.9); animation: burst .55s var(--ease) forwards;
+    }
+    @keyframes burst { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.35); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+      .card:hover, .gy-item:hover, .podium-card:hover { transform: none; }
+    }
   </style>
 </head>
 <body>
@@ -701,7 +1129,9 @@
         <button class="nav-link" data-view="subfields" id="nav-subfields"></button>
         <button class="nav-link" data-view="how" id="nav-how"></button>
         <a class="nav-link" href="https://github.com/Okidoki9903/unsolved-science" target="_blank" rel="noopener">GitHub ↗</a>
+        <span class="nav-indicator" aria-hidden="true"></span>
       </div>
+      <div class="nav-right">
       <select class="lang-select" id="lang-select" aria-label="Language">
         <option value="en">EN · English</option>
         <option value="fr">FR · Français</option>
@@ -710,8 +1140,20 @@
         <option value="ar">AR · العربية</option>
         <option value="hi">HI · हिन्दी</option>
       </select>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="mobile-drawer"><span></span><span></span></button>
+      </div>
     </div>
   </nav>
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+    <div class="drawer-inner">
+      <button class="drawer-link" data-view="problems"></button>
+      <button class="drawer-link" data-view="graveyard"></button>
+      <button class="drawer-link" data-view="leaderboard"></button>
+      <button class="drawer-link" data-view="subfields"></button>
+      <button class="drawer-link" data-view="how"></button>
+      <a class="drawer-link" href="https://github.com/Okidoki9903/unsolved-science" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
 
   <section class="hero">
     <div class="hero-bg" aria-hidden="true">
@@ -754,16 +1196,22 @@
         </div>
       </div>
       <div class="impact-bar" id="impact-bar"></div>
+    </div>
+    <div class="toolbar-sticky" id="toolbar-sticky">
       <div class="toolbar">
-        <input type="search" class="search-input" id="search" />
+        <div class="search-wrap">
+          <svg class="search-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input type="search" class="search-input" id="search" />
+        </div>
         <select class="select-ctrl" id="tier-filter"></select>
         <select class="select-ctrl" id="source-filter"></select>
       </div>
-      <div class="result-meta">
-        <span id="count-note">Loading catalog...</span>
-        <span id="hint-note"></span>
-      </div>
     </div>
+    <div class="result-meta" id="result-meta">
+      <span id="count-note">Loading catalog...</span>
+      <span id="hint-note"></span>
+    </div>
+    <section id="science-map" class="science-map hidden"></section>
 
     <section id="view-problems" class="grid"></section>
     <section id="view-graveyard" class="hidden"></section>
@@ -780,7 +1228,20 @@
     <div class="modal" role="dialog" aria-modal="true" id="modal-body"></div>
   </div>
 
-  <footer id="footer-text"></footer>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand"><svg class="footer-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M49.73 26.82 A21 21 0 1 1 35.44 13.72" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="51" cy="13" r="3.4" fill="currentColor"/></svg><span>UNSOLVED <span class="dim">SCIENCE</span></span></div>
+      <nav class="footer-links" aria-label="Footer">
+        <button class="footer-link" data-view="problems"></button>
+        <button class="footer-link" data-view="graveyard"></button>
+        <button class="footer-link" data-view="leaderboard"></button>
+        <button class="footer-link" data-view="subfields"></button>
+        <button class="footer-link" data-view="how"></button>
+        <a class="footer-link" href="https://github.com/Okidoki9903/unsolved-science" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+    <p id="footer-text" class="footer-note"></p>
+  </footer>
 
   <script>
     (function () {
@@ -1217,7 +1678,16 @@
       applyLanguage();
       applyLensUI();
       render();
-      streamAllShards();
+      const fromHash = openFromHash();
+      Promise.resolve(streamAllShards()).then(() => { if (!fromHash) openFromHash(); }).catch(() => {});
+    }
+    function openFromHash() {
+      const id = decodeURIComponent((location.hash || "").slice(1));
+      if (!id || !/^[A-Z]+-\d+/.test(id)) return false;
+      const p = state.allLoaded.find(x => x.id === id) || state.flagship.find(x => x.id === id);
+      if (!p) return false;
+      openProblemModal(id);
+      return true;
     }
 
     function applyLensUI() {
@@ -1254,6 +1724,7 @@
       srcSel.innerHTML = `<option value="">${tr.src_all}</option><option value="curated_flagship">${tr.src_curated}</option><option value="wikipedia_unsolved">${tr.src_wiki}</option><option value="arxiv_preprint">${tr.src_arxiv}</option><option value="openalex_literature">${tr.src_oa}</option>`;
       srcSel.value = curSrc;
 
+      syncNavCopies();
       renderStats();
       renderSwarmBanner();
       renderDomainBar();
@@ -1276,8 +1747,9 @@
         [state.graveyard.length.toLocaleString(), tr.stat_deadends]
       ];
       document.getElementById("stats-strip").innerHTML = items
-        .map(([n, l]) => `<div class="stat-item"><div class="stat-num">${n}</div><div class="stat-label">${l}</div></div>`)
+        .map(([n, l]) => `<div class="stat-item"><div class="stat-num" data-target="${String(n).replace(/[^0-9]/g, "")}">${n}</div><div class="stat-label">${l}</div></div>`)
         .join("");
+      animateStats();
     }
 
     function renderSwarmBanner() {
@@ -1344,99 +1816,167 @@
 
     function renderGraveyard() {
       const tr = t();
+      const u = ui();
       const el = document.getElementById("view-graveyard");
+      const cats = [...new Set(state.graveyard.map(g => g.category))];
+      if (state.gyCat && !cats.includes(state.gyCat)) state.gyCat = "";
       el.innerHTML = `
         <div class="section-intro">
+          <div class="section-kicker">${u.gy_kicker}</div>
           <h2>${tr.gy_title}</h2>
           <p>${tr.gy_sub}</p>
         </div>
-        <div class="grid">
-          ${state.graveyard.map(g => `
-            <article class="card" onclick="openProblemModal('${esc(g.problem_id)}')">
-              <div class="card-header">
-                <div>
-                  <div class="card-kicker">${esc(g.id)} · ${esc(g.problem_id)} · ${esc(tr.domains[g.domain] || g.domain)}</div>
-                  <h3 class="card-title">${esc(g.approach)}</h3>
-                </div>
-                <span class="dead-badge">${esc(g.category.replace(/_/g, " "))}</span>
-              </div>
-              <p class="card-desc" style="-webkit-line-clamp:5;color:#f5c2c0;">${esc(g.reason)}</p>
-              <div class="card-foot">
-                <span>@${esc(g.contributor)} · ${esc(g.model)}</span>
-                <span class="card-cta">${tr.gy_open_problem}</span>
-              </div>
-            </article>
-          `).join("")}
+        <div class="gy-controls">
+          <div class="search-wrap">
+            <svg class="search-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input type="search" class="search-input" id="gy-search" placeholder="${esc(u.gy_search)}" value="${esc(state.gyQ || "")}" />
+          </div>
+          <div class="chip-row" role="group" aria-label="${esc(u.gy_filter)}">
+            <button class="chip ${!state.gyCat ? "active" : ""}" data-cat="">${u.all} <span class="pill-count">${state.graveyard.length}</span></button>
+            ${cats.map(c => `<button class="chip ${state.gyCat === c ? "active" : ""}" data-cat="${esc(c)}">${esc(c.replace(/_/g, " "))}</button>`).join("")}
+          </div>
         </div>
+        <div class="gy-list" id="gy-list"></div>
       `;
+      el.querySelector("#gy-search").addEventListener("input", e => { state.gyQ = e.target.value; renderGraveyardList(); });
+      el.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
+        state.gyCat = c.dataset.cat;
+        el.querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === c));
+        renderGraveyardList();
+      }));
+      renderGraveyardList();
+    }
+
+    function renderGraveyardList() {
+      const tr = t();
+      const u = ui();
+      const q = (state.gyQ || "").trim().toLowerCase();
+      const list = state.graveyard.filter(g => {
+        if (state.gyCat && g.category !== state.gyCat) return false;
+        if (q && !`${g.id} ${g.problem_id} ${g.domain} ${g.subfield} ${g.approach} ${g.reason} ${g.category}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const host = document.getElementById("gy-list");
+      if (!host) return;
+      host.innerHTML = list.length ? list.map(g => `
+        <article class="gy-item" tabindex="0" role="button" onclick="openProblemModal('${esc(g.problem_id)}')" onkeydown="if(event.key==='Enter')openProblemModal('${esc(g.problem_id)}')">
+          <div class="gy-rail" aria-hidden="true"><span></span></div>
+          <div class="gy-body">
+            <div class="gy-meta">
+              <span class="mono">${esc(g.id)}</span><span>·</span><span>${esc(g.problem_id)}</span><span>·</span><span>${esc(tr.domains[g.domain] || g.domain)}</span>${g.date ? `<span>·</span><time>${esc(g.date)}</time>` : ""}
+            </div>
+            <h3 class="gy-title">${esc(g.approach)}</h3>
+            <div class="gy-reason"><span class="gy-reason-lbl">${u.gy_why}</span>${esc(g.reason)}</div>
+            <div class="gy-foot">
+              <span class="tag tag-dead">${esc(g.category.replace(/_/g, " "))}</span>
+              <span class="gy-by">@${esc(g.contributor)} · ${esc(g.model)}</span>
+              <span class="card-cta">${tr.gy_open_problem}</span>
+            </div>
+          </div>
+        </article>
+      `).join("") : emptyState(true);
     }
 
     function renderLeaderboard() {
       const tr = t();
+      const u = ui();
       const el = document.getElementById("view-leaderboard");
       const lb = state.leaderboard;
       if (!lb) { el.innerHTML = ""; return; }
       const r = lb.scoring_rules;
+      const sorted = [...lb.contributors].sort((a, b) => b.points - a.points);
+      const podium = sorted.slice(0, 3);
       el.innerHTML = `
         <div class="section-intro">
+          <div class="section-kicker">${u.lb_kicker}</div>
           <h2>${tr.lb_title}</h2>
           <p>${tr.lb_sub}</p>
-          <div class="lb-rules">
-            <span class="lb-pill">Solution <strong>+${r.verified_solution}</strong></span>
-            <span class="lb-pill">Milestone <strong>+${r.verified_milestone}</strong></span>
-            <span class="lb-pill">Spec Audit <strong>+${r.anti_loophole_spec_audit}</strong></span>
-            <span class="lb-pill">Reduction <strong>+${r.milestone_reduction}</strong></span>
-            <span class="lb-pill">Dead End <strong>+${r.documented_dead_end}</strong></span>
-          </div>
-          <p style="font-size:0.8rem;color:var(--text-tertiary);">${esc(lb.note)}</p>
         </div>
-        <div style="overflow-x:auto;">
+        <div class="podium podium-${podium.length}">
+          ${podium.map((c, i) => `
+            <button class="podium-card rank-${i + 1}" onclick="openProfileModal('${esc(c.handle)}')">
+              <span class="podium-rank">${String(i + 1).padStart(2, "0")}</span>
+              <span class="podium-avatar" aria-hidden="true">${esc(c.handle.slice(0, 1).toUpperCase())}</span>
+              <span class="podium-handle">@${esc(c.handle)}</span>
+              <span class="podium-badge">${esc(c.badge)}</span>
+              <span class="podium-points"><strong>${c.points.toLocaleString()}</strong> pts</span>
+            </button>
+          `).join("")}
+        </div>
+        <div class="lb-rules">
+          <span class="lb-pill">Solution <strong>+${r.verified_solution}</strong></span>
+          <span class="lb-pill">Milestone <strong>+${r.verified_milestone}</strong></span>
+          <span class="lb-pill">Spec Audit <strong>+${r.anti_loophole_spec_audit}</strong></span>
+          <span class="lb-pill">Reduction <strong>+${r.milestone_reduction}</strong></span>
+          <span class="lb-pill">Dead End <strong>+${r.documented_dead_end}</strong></span>
+        </div>
+        <div class="lb-wrap">
           <table class="lb-table">
             <thead>
               <tr>
                 <th>${tr.lb_col_rank}</th>
                 <th>${tr.lb_col_handle}</th>
-                <th>${tr.lb_col_points}</th>
+                <th class="num">${tr.lb_col_points}</th>
                 <th>${tr.lb_col_checks}</th>
-                <th>${tr.lb_col_dead}</th>
+                <th class="num">${tr.lb_col_dead}</th>
                 <th>${tr.lb_col_models}</th>
               </tr>
             </thead>
             <tbody>
-              ${lb.contributors.map((c, idx) => `
-                <tr class="lb-row" onclick="openProfileModal('${esc(c.handle)}')">
-                  <td><strong>#${idx + 1}</strong></td>
-                  <td>
-                    <div style="font-weight:600;color:#fff;">@${esc(c.handle)}</div>
-                    <div style="font-size:0.76rem;color:var(--text-secondary);">${esc(c.display_name)} · <span style="color:var(--accent)">${esc(c.badge)}</span></div>
+              ${sorted.map((c, idx) => `
+                <tr class="lb-row" tabindex="0" onclick="openProfileModal('${esc(c.handle)}')" onkeydown="if(event.key==='Enter')openProfileModal('${esc(c.handle)}')">
+                  <td data-label="${esc(tr.lb_col_rank)}"><span class="rank-num r${idx + 1}">${idx + 1}</span></td>
+                  <td data-label="${esc(tr.lb_col_handle)}">
+                    <div class="lb-handle">@${esc(c.handle)}</div>
+                    <div class="lb-sub">${esc(c.display_name)} · <span class="lb-badge">${esc(c.badge)}</span></div>
                   </td>
-                  <td><strong style="color:var(--emerald);">${c.points}</strong></td>
-                  <td>${c.solved_count} solved · ${c.baseline_checks} baseline · ${c.spec_audits} audits</td>
-                  <td>${c.dead_ends_logged}</td>
-                  <td style="font-size:0.8rem;color:var(--text-secondary);">${esc(c.favorite_models.join(", "))}</td>
+                  <td data-label="${esc(tr.lb_col_points)}" class="num"><strong class="lb-points">${c.points.toLocaleString()}</strong></td>
+                  <td data-label="${esc(tr.lb_col_checks)}">${c.solved_count} solved · ${c.baseline_checks} baseline · ${c.spec_audits} audits</td>
+                  <td data-label="${esc(tr.lb_col_dead)}" class="num">${c.dead_ends_logged}</td>
+                  <td data-label="${esc(tr.lb_col_models)}" class="lb-models">${esc(c.favorite_models.join(", "))}</td>
                 </tr>
               `).join("")}
             </tbody>
           </table>
         </div>
+        <p class="lb-note">${esc(lb.note)}</p>
       `;
     }
 
     function renderHow() {
       const tr = t();
+      const u = ui();
+      const cli = [
+        "git clone https://github.com/Okidoki9903/unsolved-science",
+        "cd unsolved-science",
+        "python tools/unsolved.py list",
+        "python tools/unsolved.py brief PHYS-0001"
+      ];
       document.getElementById("view-how").innerHTML = `
         <div class="section-intro">
+          <div class="section-kicker">${u.how_kicker}</div>
           <h2>${tr.how_title}</h2>
           <p>${tr.how_sub}</p>
         </div>
         <div class="how-grid">
-          ${tr.how_steps.map(([step, h, p]) => `
+          ${tr.how_steps.map(([step, h, p]) => {
+            const m = String(step).match(/^(\d+)\s*·\s*(.*)$/);
+            return `
             <div class="how-card">
-              <div class="how-step">${step}</div>
+              <div class="how-num">${m ? m[1] : ""}</div>
+              <div class="how-step">${m ? esc(m[2]) : esc(step)}</div>
               <h3>${h}</h3>
               <p>${p}</p>
-            </div>
-          `).join("")}
+            </div>`;
+          }).join("")}
+        </div>
+        <div class="cli-card">
+          <div class="cli-head">
+            <span class="cli-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="cli-title">${u.cli_title}</span>
+            <button class="btn-ghost btn-sm" onclick='copyText(this, ${JSON.stringify(cli.join("\n"))})'>${u.copy}</button>
+          </div>
+          <pre class="cli-pre">${cli.map(l => `<span class="cli-prompt">$</span> ${esc(l)}`).join("\n")}</pre>
         </div>
       `;
     }
@@ -1453,7 +1993,15 @@
       ["problems", "graveyard", "leaderboard", "subfields", "how"].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle("hidden", view !== v);
       });
+      document.getElementById("toolbar-sticky").classList.toggle("hidden", !needsControls);
+      document.getElementById("result-meta").classList.toggle("hidden", !needsControls);
+      document.getElementById("science-map").classList.toggle("hidden", view !== "subfields");
+      document.querySelectorAll(".drawer-link[data-view], .footer-link[data-view]").forEach(l => l.classList.toggle("active", l.dataset.view === view));
+      if (view === "subfields") buildMap();
       render();
+      updateNavIndicator();
+      const host = document.getElementById(`view-${view}`);
+      host.classList.remove("view-enter"); void host.offsetWidth; host.classList.add("view-enter");
     }
 
     function bindEvents() {
@@ -1483,14 +2031,17 @@
       ["search", "tier-filter", "source-filter"].forEach(id => {
         const el = document.getElementById(id);
         el.addEventListener("input", () => { state.limit = 30; render(); });
-        el.addEventListener("change", () => { state.limit = 30; render(); });
+        if (id !== "search") el.addEventListener("change", () => { state.limit = 30; render(); });
       });
       document.getElementById("load-more-btn").addEventListener("click", () => { state.limit += 30; render(); });
-      document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape") { closeModal(); toggleDrawer(false); } });
+      bindUiEnhancements();
     }
 
     function copyText(btn, text) {
       navigator.clipboard.writeText(text).then(() => {
+        btn.classList.remove("burst"); void btn.offsetWidth; btn.classList.add("burst");
+        setTimeout(() => btn.classList.remove("burst"), 600);
         const old = btn.textContent;
         btn.textContent = t().copied;
         setTimeout(() => (btn.textContent = old), 1500);
@@ -1513,8 +2064,7 @@
       state.activeProblem = p;
       state.activeProfile = null;
       renderProblemModal(p);
-      document.getElementById("modal-backdrop").classList.remove("hidden");
-      document.body.style.overflow = "hidden";
+      showModal();
     }
 
     function openProfileModal(handle) {
@@ -1523,15 +2073,18 @@
       state.activeProfile = c;
       state.activeProblem = null;
       renderProfileModal(c);
-      document.getElementById("modal-backdrop").classList.remove("hidden");
-      document.body.style.overflow = "hidden";
+      showModal();
     }
 
     function closeModal() {
+      const bd = document.getElementById("modal-backdrop");
+      const wasOpen = !bd.classList.contains("hidden");
       state.activeProblem = null;
       state.activeProfile = null;
-      document.getElementById("modal-backdrop").classList.add("hidden");
+      bd.classList.add("hidden");
+      bd.classList.remove("is-open");
       document.body.style.overflow = "";
+      if (wasOpen && state._lastFocus && document.contains(state._lastFocus)) state._lastFocus.focus({ preventScroll: true });
     }
 
     function renderProfileModal(c) {
@@ -1666,6 +2219,7 @@
 
         <div class="modal-actions">
           <button class="btn-primary" onclick='copyText(this, ${JSON.stringify(brief)})'>${tr.copy_brief}</button>
+          <button class="btn-ghost" onclick='shareProblem(this, ${JSON.stringify(p.id)}, ${JSON.stringify(title)})'>${ui().share}</button>
           <a class="btn-ghost" href="https://github.com/Okidoki9903/unsolved-science/pulls" target="_blank" rel="noopener">Submit Solution (PR) ↗</a>
           ${src ? `<a class="btn-ghost" href="${esc(src.url)}" target="_blank" rel="noopener">${tr.open_source}</a>` : ""}
         </div>
@@ -1724,6 +2278,10 @@
                 <span class="impact-teaser-lbl">${tr.impact_teaser_lbl}</span>
                 ${esc(imp.unlock_1)}
               </div>
+              <div class="card-actions">
+                <button class="card-action" onclick='event.stopPropagation(); copyText(this, ${JSON.stringify("python tools/unsolved.py brief " + p.id)})'>${ui().copy_cli}</button>
+                <button class="card-action" onclick='event.stopPropagation(); shareProblem(this, ${JSON.stringify(p.id)}, ${JSON.stringify(getProblemTitle(p))})'>${ui().share}</button>
+              </div>
               <div class="card-foot">
                 <span>${isLive ? `<span class="live-dot">${tr.live_verifier}</span>` : `<span class="tier-badge ${esc(p.verification.tier)}" style="padding:0.12rem 0.45rem;font-size:0.64rem;">${tierLabel(p.verification.tier)}</span>`}${deadCount ? ` · <span style="color:var(--crimson)">${deadCount} dead-end</span>` : ""}</span>
                 <span class="card-cta">${tr.open_details}</span>
@@ -1731,6 +2289,7 @@
             </article>
           `;
         }).join("");
+        if (!shown.length) document.getElementById("view-problems").innerHTML = emptyState();
       } else if (state.view === "subfields") {
         const items = state.subfields.filter(s => {
           if (state.domain && s.domain !== state.domain) return false;
@@ -1739,12 +2298,13 @@
           return true;
         });
         const shown = items.slice(0, state.limit);
+        updateMap(items);
         document.getElementById("count-note").textContent = tr.showing_subfields(shown.length, items.length);
         document.getElementById("hint-note").textContent = "";
         moreBtn.classList.toggle("hidden", shown.length >= items.length);
 
         document.getElementById("view-subfields").innerHTML = shown.map(s => `
-          <article class="card" style="cursor:default">
+          <article class="card sf-card" style="cursor:default" data-sf="${esc(s.id)}">
             <div class="card-header">
               <div>
                 <div class="card-kicker">${esc(tr.domains[s.domain] || s.domain)} › ${esc(s.field)}</div>
@@ -1761,8 +2321,392 @@
             <p class="card-desc">${esc((s.top_tasks[0] && s.top_tasks[0].task) || "")}</p>
           </article>
         `).join("");
+        if (!shown.length) document.getElementById("view-subfields").innerHTML = emptyState();
       }
     }
+
+    // ---------- UI layer (design system helpers) ----------
+    const UI_I18N = {
+      en: { copy_cli: "Copy CLI", menu: "Menu", share: "Share", shared: "Link copied", all: "All", empty_title: "Nothing matches yet", empty_sub: "Try a broader search or reset the filters.", clear: "Reset filters",
+            gy_kicker: "Negative results", gy_search: "Search dead ends, approaches, reasons…", gy_filter: "Filter by category", gy_why: "Why it fails",
+            lb_kicker: "Hall of contributors", how_kicker: "How it works", cli_title: "Terminal · 30-second start", copy: "Copy",
+            map_kicker: "Science Map", map_title: "Every subfield, one sky.", map_sub: "318 subfields across 6 domains. Size reflects researchers worldwide; colour reflects how verifiable the work is. Scroll to zoom, drag to pan, click to explore.",
+            map_reset: "Reset view", zoom_in: "Zoom in", zoom_out: "Zoom out", map_open: "Click to show its open tasks", map_domain: "Click to focus this domain" },
+      fr: { copy_cli: "Copier la CLI", menu: "Menu", share: "Partager", shared: "Lien copié", all: "Tout", empty_title: "Aucun résultat pour l'instant", empty_sub: "Élargis ta recherche ou réinitialise les filtres.", clear: "Réinitialiser les filtres",
+            gy_kicker: "Résultats négatifs", gy_search: "Rechercher une impasse, une approche, une raison…", gy_filter: "Filtrer par catégorie", gy_why: "Pourquoi ça échoue",
+            lb_kicker: "Contributeurs", how_kicker: "Comment ça marche", cli_title: "Terminal · démarrage en 30 secondes", copy: "Copier",
+            map_kicker: "Carte de la science", map_title: "Chaque sous-champ, un seul ciel.", map_sub: "318 sous-champs dans 6 domaines. La taille reflète le nombre de chercheurs ; la couleur, le degré de vérifiabilité. Molette pour zoomer, glisser pour se déplacer, clic pour explorer.",
+            map_reset: "Réinitialiser", zoom_in: "Zoomer", zoom_out: "Dézoomer", map_open: "Clique pour voir ses tâches ouvertes", map_domain: "Clique pour centrer ce domaine" },
+      es: { copy_cli: "Copiar CLI", menu: "Menú", share: "Compartir", shared: "Enlace copiado", all: "Todo", empty_title: "Sin resultados", empty_sub: "Prueba una búsqueda más amplia o restablece los filtros.", clear: "Restablecer filtros",
+            gy_kicker: "Resultados negativos", gy_search: "Buscar callejones sin salida, enfoques, motivos…", gy_filter: "Filtrar por categoría", gy_why: "Por qué falla",
+            lb_kicker: "Contribuidores", how_kicker: "Cómo funciona", cli_title: "Terminal · inicio en 30 segundos", copy: "Copiar",
+            map_kicker: "Mapa de la ciencia", map_title: "Cada subcampo, un solo cielo.", map_sub: "318 subcampos en 6 dominios. El tamaño refleja investigadores; el color, cuán verificable es. Rueda para zoom, arrastra para mover, clic para explorar.",
+            map_reset: "Restablecer", zoom_in: "Acercar", zoom_out: "Alejar", map_open: "Clic para ver sus tareas abiertas", map_domain: "Clic para enfocar este dominio" },
+      zh: { copy_cli: "复制命令", menu: "菜单", share: "分享", shared: "链接已复制", all: "全部", empty_title: "暂无匹配结果", empty_sub: "请扩大搜索范围或重置筛选。", clear: "重置筛选",
+            gy_kicker: "负面结果", gy_search: "搜索死胡同、方法、原因…", gy_filter: "按类别筛选", gy_why: "失败原因",
+            lb_kicker: "贡献者", how_kicker: "运作方式", cli_title: "终端 · 30 秒上手", copy: "复制",
+            map_kicker: "科学地图", map_title: "每个子学科，同一片星空。", map_sub: "6 大领域的 318 个子学科。大小代表全球研究人员数量，颜色代表可验证程度。滚轮缩放，拖动平移，点击探索。",
+            map_reset: "重置视图", zoom_in: "放大", zoom_out: "缩小", map_open: "点击查看开放任务", map_domain: "点击聚焦该领域" },
+      ar: { copy_cli: "نسخ الأمر", menu: "القائمة", share: "مشاركة", shared: "تم نسخ الرابط", all: "الكل", empty_title: "لا توجد نتائج", empty_sub: "جرّب بحثًا أوسع أو أعد ضبط المرشحات.", clear: "إعادة ضبط المرشحات",
+            gy_kicker: "نتائج سلبية", gy_search: "ابحث في الطرق المسدودة والأسباب…", gy_filter: "التصفية حسب الفئة", gy_why: "سبب الفشل",
+            lb_kicker: "المساهمون", how_kicker: "كيف يعمل", cli_title: "الطرفية · ابدأ في 30 ثانية", copy: "نسخ",
+            map_kicker: "خريطة العلوم", map_title: "كل تخصص، سماء واحدة.", map_sub: "318 تخصصًا فرعيًا في 6 مجالات. الحجم يعكس عدد الباحثين واللون يعكس قابلية التحقق. مرّر للتكبير واسحب للتنقل وانقر للاستكشاف.",
+            map_reset: "إعادة العرض", zoom_in: "تكبير", zoom_out: "تصغير", map_open: "انقر لعرض المهام المفتوحة", map_domain: "انقر للتركيز على هذا المجال" },
+      hi: { copy_cli: "CLI कॉपी", menu: "मेनू", share: "साझा करें", shared: "लिंक कॉपी हुआ", all: "सभी", empty_title: "कोई परिणाम नहीं", empty_sub: "खोज को व्यापक करें या फ़िल्टर रीसेट करें।", clear: "फ़िल्टर रीसेट करें",
+            gy_kicker: "नकारात्मक परिणाम", gy_search: "डेड-एंड, तरीके, कारण खोजें…", gy_filter: "श्रेणी से फ़िल्टर", gy_why: "क्यों विफल",
+            lb_kicker: "योगदानकर्ता", how_kicker: "यह कैसे काम करता है", cli_title: "टर्मिनल · 30 सेकंड में शुरू", copy: "कॉपी",
+            map_kicker: "विज्ञान मानचित्र", map_title: "हर उपक्षेत्र, एक आकाश।", map_sub: "6 डोमेन में 318 उपक्षेत्र। आकार शोधकर्ताओं की संख्या, रंग सत्यापन-योग्यता दर्शाता है। ज़ूम के लिए स्क्रॉल, खिसकाने के लिए ड्रैग, खोजने के लिए क्लिक करें।",
+            map_reset: "दृश्य रीसेट", zoom_in: "ज़ूम इन", zoom_out: "ज़ूम आउट", map_open: "खुले कार्य देखने के लिए क्लिक करें", map_domain: "इस डोमेन पर फोकस करें" }
+    };
+    function ui() { return UI_I18N[state.lang] || UI_I18N.en; }
+    const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function syncNavCopies() {
+      const tr = t();
+      document.querySelectorAll(".drawer-link[data-view], .footer-link[data-view]").forEach(el => {
+        el.textContent = tr[`nav_${el.dataset.view}`];
+      });
+      const tg = document.getElementById("nav-toggle");
+      if (tg) tg.setAttribute("aria-label", ui().menu);
+      if (state.view === "subfields") buildMap(true);
+      requestAnimationFrame(updateNavIndicator);
+    }
+
+    function updateNavIndicator() {
+      const bar = document.querySelector(".nav-links");
+      const ind = document.querySelector(".nav-indicator");
+      const active = bar && bar.querySelector(".nav-link.active");
+      if (!ind) return;
+      if (!active || !active.offsetWidth) { ind.style.opacity = "0"; return; }
+      ind.style.opacity = "1";
+      ind.style.width = active.offsetWidth + "px";
+      ind.style.transform = `translateX(${active.offsetLeft}px)`;
+    }
+
+    function toggleDrawer(open) {
+      const d = document.getElementById("mobile-drawer");
+      const b = document.getElementById("nav-toggle");
+      if (!d || !b) return;
+      const next = open === undefined ? !d.classList.contains("open") : open;
+      d.classList.toggle("open", next);
+      d.setAttribute("aria-hidden", String(!next));
+      b.setAttribute("aria-expanded", String(next));
+      b.classList.toggle("open", next);
+      document.body.classList.toggle("drawer-open", next);
+    }
+
+    function goToView(view) {
+      toggleDrawer(false);
+      switchView(view);
+      document.getElementById("workspace").scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth" });
+    }
+
+    function bindUiEnhancements() {
+      document.getElementById("nav-toggle").addEventListener("click", () => toggleDrawer());
+      document.querySelectorAll(".drawer-link[data-view], .footer-link[data-view]").forEach(el => {
+        el.addEventListener("click", () => goToView(el.dataset.view));
+      });
+      document.querySelectorAll(".drawer-link[href]").forEach(el => el.addEventListener("click", () => toggleDrawer(false)));
+      window.addEventListener("resize", () => { updateNavIndicator(); if (window.innerWidth > 780) toggleDrawer(false); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateNavIndicator);
+      // pointer light on cards
+      document.getElementById("workspace").addEventListener("pointermove", e => {
+        const c = e.target.closest && e.target.closest(".card, .gy-item, .how-card, .podium-card");
+        if (!c) return;
+        const r = c.getBoundingClientRect();
+        c.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        c.style.setProperty("--my", `${e.clientY - r.top}px`);
+      });
+      // nav shadow on scroll
+      const nav = document.querySelector(".nav");
+      const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 8);
+      window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+      // simple focus trap in modal
+      document.getElementById("modal-backdrop").addEventListener("keydown", e => {
+        if (e.key !== "Tab") return;
+        const f = [...document.querySelectorAll("#modal-body button, #modal-body a[href]")].filter(x => x.offsetParent !== null);
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      });
+      updateNavIndicator();
+    }
+
+    function showModal() {
+      const bd = document.getElementById("modal-backdrop");
+      if (bd.classList.contains("hidden")) state._lastFocus = document.activeElement;
+      bd.classList.remove("hidden");
+      requestAnimationFrame(() => bd.classList.add("is-open"));
+      document.body.style.overflow = "hidden";
+      const m = document.getElementById("modal-body");
+      m.scrollTop = 0;
+      const close = m.querySelector(".modal-close");
+      if (close) close.focus({ preventScroll: true });
+    }
+
+    function shareProblem(btn, id, title) {
+      const url = `${location.origin}${location.pathname}#${encodeURIComponent(id)}`;
+      const done = () => { const old = btn.textContent; btn.textContent = ui().shared; setTimeout(() => (btn.textContent = old), 1500); };
+      if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) {
+        navigator.share({ title: `${title} · Unsolved Science`, url }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(done).catch(() => {});
+      }
+    }
+
+    function animateStats() {
+      if (state._statsAnimated || REDUCED_MOTION) return;
+      state._statsAnimated = true;
+      const nums = document.querySelectorAll("#stats-strip .stat-num[data-target]");
+      const fmt = new Intl.NumberFormat(state.lang === "fr" ? "fr-FR" : undefined);
+      nums.forEach(el => {
+        const target = parseInt(el.dataset.target, 10);
+        if (!target || target < 10) return;
+        const t0 = performance.now(), dur = 1400;
+        const step = now => {
+          const k = Math.min(1, (now - t0) / dur);
+          const e = 1 - Math.pow(1 - k, 3);
+          el.textContent = fmt.format(Math.round(target * e));
+          if (k < 1) requestAnimationFrame(step); else el.textContent = fmt.format(target);
+        };
+        requestAnimationFrame(step);
+      });
+    }
+
+    function emptyState(graveyard) {
+      const u = ui();
+      return `<div class="empty-state">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M49.73 26.82 A21 21 0 1 1 35.44 13.72" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="51" cy="13" r="3" fill="currentColor"/></svg>
+        <h3>${u.empty_title}</h3><p>${u.empty_sub}</p>
+        <button class="btn-ghost btn-sm" onclick="${graveyard ? "clearGraveyardFilters()" : "clearFilters()"}">${u.clear}</button>
+      </div>`;
+    }
+    function clearFilters() {
+      document.getElementById("search").value = "";
+      document.getElementById("tier-filter").value = "";
+      document.getElementById("source-filter").value = "";
+      state.impact = ""; state.domain = ""; state.limit = 30;
+      renderDomainBar(); renderImpactBar(); render();
+    }
+    function clearGraveyardFilters() { state.gyQ = ""; state.gyCat = ""; renderGraveyard(); }
+
+    // ---------- Science Map ----------
+    const MAP = { built: false, lang: null, vb: null, home: null, nodes: [], hubs: [], drag: null, anim: 0 };
+    const MAP_DOMAINS = ["Physical Sciences", "Formal Sciences", "Life Sciences", "Health Sciences", "Social Sciences", "Arts & Humanities"];
+
+    function buildMap(force) {
+      const host = document.getElementById("science-map");
+      if (!host || !state.subfields || !state.subfields.length) return;
+      if (MAP.built && !force && MAP.lang === state.lang) return;
+      const tr = t(), u = ui();
+      const W = 1200, H = 760, cx = 600, cy = 380;
+      const maxR = Math.log(263633), minR = Math.log(300);
+      MAP.hubs = MAP_DOMAINS.map((d, i) => {
+        const a = -Math.PI / 2 + i * (2 * Math.PI / MAP_DOMAINS.length);
+        return { d, x: cx + 395 * Math.cos(a), y: cy + 250 * Math.sin(a), n: 0 };
+      });
+      const hubOf = Object.fromEntries(MAP.hubs.map(h => [h.d, h]));
+      const groups = {};
+      state.subfields.forEach(sf => (groups[sf.domain] = groups[sf.domain] || []).push(sf));
+      MAP.nodes = [];
+      const GA = Math.PI * (3 - Math.sqrt(5));
+      Object.entries(groups).forEach(([d, arr]) => {
+        const h = hubOf[d]; if (!h) return;
+        arr.sort((a, b) => b.researchers_world - a.researchers_world);
+        h.n = arr.length;
+        arr.forEach((sf, k) => {
+          const rad = 22 + 11.5 * Math.sqrt(k + 1);
+          const ang = k * GA;
+          const size = 2 + 4.2 * Math.max(0, (Math.log(Math.max(sf.researchers_world, 300)) - minR) / (maxR - minR));
+          MAP.nodes.push({ sf, x: h.x + rad * Math.cos(ang), y: h.y + rad * Math.sin(ang) * 0.82, r: size });
+        });
+      });
+      const tierCls = { tier1_formal: "t1", tier2_simulation: "t2", tier3_hybrid_lab: "t3" };
+      const ring = MAP.hubs.map((h, i) => { const n = MAP.hubs[(i + 1) % MAP.hubs.length]; return `<line x1="${h.x}" y1="${h.y}" x2="${n.x}" y2="${n.y}"/>`; }).join("")
+        + MAP.hubs.map(h => `<line x1="${h.x}" y1="${h.y}" x2="${cx}" y2="${cy}"/>`).join("");
+      host.innerHTML = `
+        <div class="map-head">
+          <div>
+            <div class="section-kicker">${u.map_kicker}</div>
+            <h2 class="map-title">${u.map_title}</h2>
+            <p class="map-sub">${u.map_sub}</p>
+          </div>
+          <div class="map-legend" role="group" aria-label="Legend">
+            <button class="legend-item" data-tier="tier1_formal"><i class="sw t1"></i>${tierLabel("tier1_formal")}</button>
+            <button class="legend-item" data-tier="tier2_simulation"><i class="sw t2"></i>${tierLabel("tier2_simulation")}</button>
+            <button class="legend-item" data-tier="tier3_hybrid_lab"><i class="sw t3"></i>${tierLabel("tier3_hybrid_lab")}</button>
+          </div>
+        </div>
+        <div class="map-stage" id="map-stage">
+          <svg class="map-svg" id="map-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(u.map_kicker)}">
+            <defs>
+              <radialGradient id="hubGlow"><stop offset="0" stop-color="#fff" stop-opacity="0.22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+              <radialGradient id="coreGlow"><stop offset="0" stop-color="#2997ff" stop-opacity="0.16"/><stop offset="1" stop-color="#2997ff" stop-opacity="0"/></radialGradient>
+            </defs>
+            <circle cx="${cx}" cy="${cy}" r="300" fill="url(#coreGlow)"/>
+            <g class="map-links">${ring}</g>
+            <g class="map-halos">${MAP.hubs.map(h => `<circle cx="${h.x}" cy="${h.y}" r="${60 + h.n * 0.9}" fill="url(#hubGlow)"/>`).join("")}</g>
+            <g class="map-dots">${MAP.nodes.map((n, i) => `<circle class="map-dot ${tierCls[n.sf.tier] || "t3"}" data-i="${i}" cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${n.r.toFixed(2)}"/>`).join("")}</g>
+            <g class="map-hubs">${MAP.hubs.map((h, i) => `
+              <g class="map-hub" data-domain="${esc(h.d)}" tabindex="0" role="button" aria-label="${esc(tr.domains[h.d] || h.d)}">
+                <circle class="hub-hit" cx="${h.x}" cy="${h.y}" r="26"/>
+                <circle class="hub-core" cx="${h.x}" cy="${h.y}" r="5"/>
+                <circle class="hub-ring" cx="${h.x}" cy="${h.y}" r="13"/>
+                <text class="hub-label" x="${h.x}" y="${h.y - (22 + 11.5 * Math.sqrt(h.n)) * 0.82 - 16}">${esc((tr.domains[h.d] || h.d).toUpperCase())}<tspan class="hub-count" dx="8">${h.n}</tspan></text>
+              </g>`).join("")}</g>
+            <circle class="map-focus-ring" r="0" cx="0" cy="0"/>
+          </svg>
+          <div class="map-tip" id="map-tip" role="status" aria-live="polite"></div>
+          <div class="map-zoom">
+            <button data-z="in" aria-label="${esc(u.zoom_in)}">+</button>
+            <button data-z="out" aria-label="${esc(u.zoom_out)}">−</button>
+            <button data-z="reset" aria-label="${esc(u.map_reset)}" title="${esc(u.map_reset)}">⤾</button>
+          </div>
+        </div>
+      `;
+      MAP.home = { x: 0, y: 0, w: W, h: H };
+      MAP.vb = { ...MAP.home };
+      MAP.built = true; MAP.lang = state.lang;
+      bindMap();
+      updateMap();
+    }
+
+    function setVB(v) {
+      MAP.vb = v;
+      const svg = document.getElementById("map-svg");
+      if (svg) svg.setAttribute("viewBox", `${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.w.toFixed(1)} ${v.h.toFixed(1)}`);
+    }
+    function animateVB(to) {
+      cancelAnimationFrame(MAP.anim);
+      if (REDUCED_MOTION) return setVB(to);
+      const from = { ...MAP.vb }, t0 = performance.now(), dur = 650;
+      const step = now => {
+        const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        setVB({ x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, w: from.w + (to.w - from.w) * e, h: from.h + (to.h - from.h) * e });
+        if (k < 1) MAP.anim = requestAnimationFrame(step);
+      };
+      MAP.anim = requestAnimationFrame(step);
+    }
+    function zoomAt(f, px, py) {
+      const v = MAP.vb, w = Math.min(MAP.home.w * 1.2, Math.max(140, v.w * f)), k = w / v.w, h = v.h * k;
+      return { x: px - (px - v.x) * k, y: py - (py - v.y) * k, w, h };
+    }
+    function svgPoint(svg, clientX, clientY) {
+      const r = svg.getBoundingClientRect(), v = MAP.vb;
+      const s = Math.max(v.w / r.width, v.h / r.height);
+      const ox = (r.width * s - v.w) / 2, oy = (r.height * s - v.h) / 2;
+      return { x: v.x + (clientX - r.left) * s - ox, y: v.y + (clientY - r.top) * s - oy, s };
+    }
+
+    function bindMap() {
+      const svg = document.getElementById("map-svg");
+      const stage = document.getElementById("map-stage");
+      const tip = document.getElementById("map-tip");
+      const tr = t(), u = ui();
+      svg.addEventListener("wheel", e => {
+        e.preventDefault();
+        const p = svgPoint(svg, e.clientX, e.clientY);
+        cancelAnimationFrame(MAP.anim);
+        setVB(zoomAt(e.deltaY > 0 ? 1.12 : 1 / 1.12, p.x, p.y));
+      }, { passive: false });
+      svg.addEventListener("pointerdown", e => {
+        MAP.drag = { x: e.clientX, y: e.clientY, vb: { ...MAP.vb }, moved: false, id: e.pointerId };
+      });
+      svg.addEventListener("pointermove", e => {
+        const d = MAP.drag;
+        if (d) {
+          const dx = e.clientX - d.x, dy = e.clientY - d.y;
+          if (!d.moved && Math.hypot(dx, dy) > 4) { d.moved = true; svg.setPointerCapture(d.id); stage.classList.add("dragging"); tip.classList.remove("show"); }
+          if (d.moved) {
+            const s = svgPoint(svg, e.clientX, e.clientY).s;
+            setVB({ ...d.vb, x: d.vb.x - dx * s, y: d.vb.y - dy * s });
+            return;
+          }
+        }
+        const dot = e.target.closest(".map-dot");
+        const hub = e.target.closest(".map-hub");
+        if (dot) {
+          const n = MAP.nodes[+dot.dataset.i]; const sf = n.sf;
+          tip.innerHTML = `<div class="tip-kicker">${esc(tr.domains[sf.domain] || sf.domain)} › ${esc(sf.field)}</div><div class="tip-title">${esc(sf.subfield)}</div><div class="tip-row"><span class="tier-dot ${dot.classList[1]}"></span>${tierLabel(sf.tier)} · ${sf.researchers_world.toLocaleString()} ${esc(tr.sf_researchers)}</div><div class="tip-hint">${esc(u.map_open)}</div>`;
+        } else if (hub) {
+          const h = MAP.hubs.find(x => x.d === hub.dataset.domain);
+          tip.innerHTML = `<div class="tip-title">${esc(tr.domains[h.d] || h.d)}</div><div class="tip-row">${h.n} subfields</div><div class="tip-hint">${esc(u.map_domain)}</div>`;
+        } else { tip.classList.remove("show"); return; }
+        const r = stage.getBoundingClientRect();
+        let x = e.clientX - r.left + 16, y = e.clientY - r.top + 16;
+        if (x + 260 > r.width) x = e.clientX - r.left - 260;
+        if (y + 120 > r.height) y = e.clientY - r.top - 120;
+        tip.style.transform = `translate(${x}px, ${y}px)`;
+        tip.classList.add("show");
+      });
+      const end = e => {
+        const d = MAP.drag; MAP.drag = null; stage.classList.remove("dragging");
+        if (!d || d.moved || e.type !== "pointerup") return;
+        const dot = e.target.closest(".map-dot");
+        const hub = e.target.closest(".map-hub");
+        if (dot) focusSubfield(MAP.nodes[+dot.dataset.i]);
+        else if (hub) focusDomain(hub.dataset.domain);
+      };
+      svg.addEventListener("pointerup", end);
+      svg.addEventListener("pointercancel", end);
+      svg.addEventListener("pointerleave", () => tip.classList.remove("show"));
+      svg.querySelectorAll(".map-hub").forEach(g => g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); focusDomain(g.dataset.domain); } }));
+      stage.querySelectorAll(".map-zoom button").forEach(b => b.addEventListener("click", () => {
+        const v = MAP.vb, c = { x: v.x + v.w / 2, y: v.y + v.h / 2 };
+        if (b.dataset.z === "reset") { state.domain = ""; renderDomainBar(); render(); animateVB(MAP.home); }
+        else animateVB(zoomAt(b.dataset.z === "in" ? 0.7 : 1.4, c.x, c.y));
+      }));
+      document.querySelectorAll("#science-map .legend-item").forEach(b => b.addEventListener("click", () => {
+        const sel = document.getElementById("tier-filter");
+        sel.value = sel.value === b.dataset.tier ? "" : b.dataset.tier;
+        sel.dispatchEvent(new Event("change"));
+      }));
+    }
+
+    async function focusDomain(d) {
+      const h = MAP.hubs.find(x => x.d === d);
+      if (!h) return;
+      if (state.domain === d) { state.domain = ""; renderDomainBar(); render(); animateVB(MAP.home); return; }
+      state.domain = d; state.limit = 30;
+      renderDomainBar(); render();
+      const w = 520, hh = w * MAP.home.h / MAP.home.w;
+      animateVB({ x: h.x - w / 2, y: h.y - hh / 2, w, h: hh });
+    }
+    function focusSubfield(n) {
+      const sf = n.sf;
+      state.domain = sf.domain; state.limit = 30;
+      document.getElementById("search").value = sf.subfield;
+      renderDomainBar(); render();
+      const w = 360, hh = w * MAP.home.h / MAP.home.w;
+      animateVB({ x: n.x - w / 2, y: n.y - hh / 2, w, h: hh });
+      const ring = document.querySelector(".map-focus-ring");
+      if (ring) { ring.setAttribute("cx", n.x); ring.setAttribute("cy", n.y); ring.setAttribute("r", n.r + 6); ring.classList.remove("pulse"); void ring.getBBox(); ring.classList.add("pulse"); }
+      const card = document.querySelector(`.sf-card[data-sf="${CSS.escape(sf.id)}"]`);
+      if (card) {
+        setTimeout(() => card.scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth", block: "center" }), 450);
+        card.classList.add("flash"); setTimeout(() => card.classList.remove("flash"), 2200);
+      }
+    }
+
+    function updateMap(items) {
+      if (!MAP.built) return;
+      const tier = document.getElementById("tier-filter").value;
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const ok = items ? new Set(items.map(s => s.id)) : null;
+      document.querySelectorAll("#map-svg .map-dot").forEach(el => {
+        const n = MAP.nodes[+el.dataset.i];
+        const on = ok ? ok.has(n.sf.id) : true;
+        el.classList.toggle("dim", !on);
+        el.classList.toggle("hit", !!(on && q));
+      });
+      document.querySelectorAll("#map-svg .map-hub").forEach(g => {
+        g.classList.toggle("active", g.dataset.domain === state.domain);
+        g.classList.toggle("dim", !!state.domain && g.dataset.domain !== state.domain);
+      });
+      document.querySelectorAll("#science-map .legend-item").forEach(b => b.classList.toggle("off", !!tier && b.dataset.tier !== tier));
+    }
+
 
     init().catch(err => {
       document.getElementById("count-note").textContent = "Failed to load catalog: " + err;
