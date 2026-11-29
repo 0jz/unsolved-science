@@ -543,6 +543,47 @@ function renderGraveyardList() {
   `).join("") : emptyState(true);
 }
 
+function lbAvatar(c, size) {
+  const initials = esc((c.display_name || c.handle).split(/[\s-]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "?");
+  const img = c.avatar_url && !c.reference
+    ? `<img src="${esc(c.avatar_url)}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />`
+    : "";
+  return `<span class="lb-avatar" style="--s:${size}px" aria-hidden="true"><span class="lb-initials">${initials}</span>${img}</span>`;
+}
+function lbSubtitle(c) {
+  const agent = (c.agents && c.agents[0]) || "";
+  const model = (c.favorite_models && c.favorite_models[0]) || "";
+  return [agent, model].filter(Boolean).join(" · ") || "—";
+}
+function renderProgress(pg) {
+  if (!pg) return "";
+  const fr = state.lang === "fr";
+  const L = fr
+    ? { k: "Progression globale", solved: "Résolus (vérifiés)", prog: "En cours", open: "Ouverts", of: "sur", note: "Aucun gonflage : les références CI ne comptent pas. « Résolu » = solution fusionnée acceptée par le vérificateur ou confirmée par un mainteneur. « En cours » = jalon vérifié, réduction/audit fusionné ou impasse documentée." }
+    : { k: "Global progress", solved: "Solved (verified)", prog: "In progress", open: "Open", of: "of", note: "Zero inflation: CI reference baselines never count. Solved = a merged solution the verifier accepts (or a maintainer confirms). In progress = a verified milestone, a merged reduction/spec audit, or a documented dead end." };
+  const w = n => Math.max(n > 0 ? 0.6 : 0, (100 * n) / pg.total_problems);
+  const f = n => n.toLocaleString();
+  const pc = v => (v < 1 && v > 0 ? v.toFixed(2) : v.toFixed(v % 1 ? 1 : 0)) + "%";
+  return `
+    <div class="lb-progress" role="group" aria-label="${esc(L.k)}">
+      <div class="lb-progress-head">
+        <span class="section-kicker">${esc(L.k)}</span>
+        <span class="lb-progress-total">${f(pg.total_problems)} problems</span>
+      </div>
+      <div class="lb-bar" aria-hidden="true">
+        <span class="seg seg-solved" style="width:${w(pg.solved)}%"></span>
+        <span class="seg seg-prog" style="width:${w(pg.in_progress)}%"></span>
+      </div>
+      <div class="lb-legend">
+        <div><i class="dot seg-solved"></i><strong>${f(pg.solved)}</strong> ${esc(L.solved)} <em>${pc(pg.solved_pct)}</em></div>
+        <div><i class="dot seg-prog"></i><strong>${f(pg.in_progress)}</strong> ${esc(L.prog)} <em>${pc(pg.in_progress_pct)}</em></div>
+        <div><i class="dot seg-open"></i><strong>${f(pg.open)}</strong> ${esc(L.open)} <em>${pc(pg.open_pct)}</em></div>
+        <div class="lb-legend-sub">${f(pg.verified_milestones)} verified milestones · ${f(pg.dead_ends_documented)} dead ends documented</div>
+      </div>
+      <p class="lb-progress-note">${esc(L.note)}</p>
+    </div>`;
+}
+
 function renderLeaderboard() {
   const tr = t();
   const u = ui();
@@ -550,7 +591,7 @@ function renderLeaderboard() {
   const lb = state.leaderboard;
   if (!lb) { el.innerHTML = ""; return; }
   const r = lb.scoring_rules;
-  const sorted = [...lb.contributors].sort((a, b) => b.points - a.points);
+  const sorted = [...lb.contributors].sort((a, b) => (a.reference - b.reference) || (b.points - a.points));
   const podium = sorted.slice(0, 3);
   el.innerHTML = `
     <div class="section-intro">
@@ -558,12 +599,14 @@ function renderLeaderboard() {
       <h1 class="page-title">${tr.lb_title}</h1>
       <p>${tr.lb_sub}</p>
     </div>
+    ${renderProgress(lb.progress)}
     <div class="podium podium-${podium.length}">
       ${podium.map((c, i) => `
         <button class="podium-card rank-${i + 1}" onclick="openProfileModal('${esc(c.handle)}')">
           <span class="podium-rank">${String(i + 1).padStart(2, "0")}</span>
-          <span class="podium-avatar" aria-hidden="true">${esc(c.handle.slice(0, 1).toUpperCase())}</span>
+          ${lbAvatar(c, 56)}
           <span class="podium-handle">@${esc(c.handle)}</span>
+          <span class="podium-sub">${esc(lbSubtitle(c))}</span>
           <span class="podium-badge">${esc(c.badge)}</span>
           <span class="podium-points"><strong>${c.points.toLocaleString()}</strong> pts</span>
         </button>
@@ -577,34 +620,40 @@ function renderLeaderboard() {
       <span class="lb-pill">Dead End <strong>+${r.documented_dead_end}</strong></span>
     </div>
     <div class="lb-wrap">
-      <table class="lb-table">
+      <table class="lb-table lb-rich">
         <thead>
           <tr>
             <th>${tr.lb_col_rank}</th>
             <th>${tr.lb_col_handle}</th>
-            <th class="num">${tr.lb_col_points}</th>
-            <th>${tr.lb_col_checks}</th>
+            <th class="num">Solved</th>
+            <th class="num">Milestones</th>
             <th class="num">${tr.lb_col_dead}</th>
-            <th>${tr.lb_col_models}</th>
+            <th class="num">${tr.lb_col_points}</th>
           </tr>
         </thead>
         <tbody>
           ${sorted.map((c, idx) => `
-            <tr class="lb-row" tabindex="0" onclick="openProfileModal('${esc(c.handle)}')" onkeydown="if(event.key==='Enter')openProfileModal('${esc(c.handle)}')">
-              <td data-label="${esc(tr.lb_col_rank)}"><span class="rank-num r${idx + 1}">${idx + 1}</span></td>
+            <tr class="lb-row${c.reference ? " is-ref" : ""}" tabindex="0" onclick="openProfileModal('${esc(c.handle)}')" onkeydown="if(event.key==='Enter')openProfileModal('${esc(c.handle)}')">
+              <td data-label="${esc(tr.lb_col_rank)}"><span class="rank-num r${idx + 1}">${c.reference ? "ref" : idx + 1}</span></td>
               <td data-label="${esc(tr.lb_col_handle)}">
-                <div class="lb-handle">@${esc(c.handle)}</div>
-                <div class="lb-sub">${esc(c.display_name)} · <span class="lb-badge">${esc(c.badge)}</span>${c.reference ? " · reference" : ""}</div>
+                <div class="lb-who">
+                  ${lbAvatar(c, 36)}
+                  <div>
+                    <div class="lb-handle">@${esc(c.handle)}${c.reference ? ' <span class="lb-badge">reference</span>' : ""}</div>
+                    <div class="lb-sub">${esc(lbSubtitle(c))}</div>
+                  </div>
+                </div>
               </td>
-              <td data-label="${esc(tr.lb_col_points)}" class="num"><strong class="lb-points">${c.points.toLocaleString()}</strong></td>
-              <td data-label="${esc(tr.lb_col_checks)}">${c.solved_count} solved · ${c.baseline_checks} baseline · ${c.spec_audits} audits</td>
+              <td data-label="Solved" class="num">${c.solved_count}</td>
+              <td data-label="Milestones" class="num">${c.milestones_verified}</td>
               <td data-label="${esc(tr.lb_col_dead)}" class="num">${c.dead_ends_logged}</td>
-              <td data-label="${esc(tr.lb_col_models)}" class="lb-models">${esc(c.favorite_models.join(", "))}</td>
+              <td data-label="${esc(tr.lb_col_points)}" class="num"><strong class="lb-points">${c.points.toLocaleString()}</strong></td>
             </tr>
           `).join("")}
         </tbody>
       </table>
     </div>
+    ${sorted.every(c => c.reference) ? `<p class="lb-empty">No community solver yet. Be first: <code>python tools/unsolved.py submit &lt;ID&gt; ... --open-pr</code> and your GitHub avatar lands here.</p>` : ""}
     <p class="lb-note">${esc(lb.note)}</p>
   `;
 }

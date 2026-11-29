@@ -199,8 +199,12 @@ def contributor_entries(valid: list[sl.Result], signer: Signer) -> list[dict[str
         points = sum(sl.POINTS[r.contribution_type] for r in rs)
         badge = next(label for t, label in BADGES if types.get(t))
         problems = sorted({r.data["problem_id"] for r in rs})
+        agents = Counter(r.data["agent"] for r in rs if r.data.get("agent"))
         out.append({
             "handle": handle, "display_name": handle, "reference": False, "badge": badge,
+            "avatar_url": f"https://github.com/{handle}.png?size=80",
+            "agents": [a for a, _ in sorted(agents.items(), key=lambda kv: (-kv[1], kv[0]))][:3],
+            "last_active": rs[-1].data["date"],
             "bio": f"{len(rs)} merged contribution(s) across {len(problems)} problem(s): {', '.join(problems[:6])}.",
             "favorite_models": [m for m, _ in sorted(models.items(), key=lambda kv: (-kv[1], kv[0]))][:6],
             "domains": sorted({sl.catalog()[p]["domain"] for p in problems}),
@@ -234,6 +238,40 @@ def graveyard_entries(valid: list[sl.Result]) -> list[dict[str, Any]]:
     return sorted(out, key=lambda e: e["id"])
 
 
+def progress_summary(valid: list[sl.Result], graveyard: list[dict[str, Any]]) -> dict[str, Any]:
+    """Honest global progress: no reference baselines, no catalogue padding.
+
+    solved       distinct problems with a merged, verified `solution` (verifier record or maintainer-confirmed)
+    in_progress  distinct unsolved problems with a verified milestone, a merged reduction / spec audit,
+                 or at least one documented dead end (curated or contributed)
+    open         everything else in the catalogue
+    """
+    total = len(sl.catalog())
+    solved = {r.data["problem_id"] for r in valid if r.contribution_type == "solution"}
+    milestone_p = {r.data["problem_id"] for r in valid if r.contribution_type == "milestone"} - solved
+    other_p = {r.data["problem_id"] for r in valid if r.contribution_type in ("reduction", "spec_audit")}
+    dead_p = {g["problem_id"] for g in graveyard if g.get("problem_id") in sl.catalog()}
+    in_progress = (milestone_p | other_p | dead_p) - solved
+    open_n = total - len(solved) - len(in_progress)
+    pct = lambda n: round(100 * n / total, 2) if total else 0.0  # noqa: E731
+    return {
+        "total_problems": total,
+        "solved": len(solved), "solved_pct": pct(len(solved)),
+        "in_progress": len(in_progress), "in_progress_pct": pct(len(in_progress)),
+        "open": open_n, "open_pct": pct(open_n),
+        "verified_solutions": sum(1 for r in valid if r.contribution_type == "solution"),
+        "verified_milestones": sum(1 for r in valid if r.contribution_type == "milestone"),
+        "problems_with_milestones": len(milestone_p),
+        "problems_with_dead_ends": len(dead_p - solved),
+        "dead_ends_documented": len(graveyard),
+        "definitions": {
+            "solved": "A merged solution that the problem's verifier accepts as a new record, or that a maintainer confirmed solves the stated problem. Reference baselines never count.",
+            "in_progress": "Unsolved problems with a verified milestone, a merged reduction or spec audit, or at least one documented dead end.",
+            "open": "No verified progress yet.",
+        },
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Build leaderboard.json and graveyard.json from submissions/")
     ap.add_argument("--strict", action="store_true", help="exit 1 if any submission file is invalid")
@@ -260,6 +298,7 @@ def main() -> int:
     people = contributor_entries(valid, signer)
     contributors = sorted(people, key=lambda c: (-c["points"], c["handle"].lower())) + refs
     dates = [r.data["date"] for r in valid] + [SEED_DATE]
+    progress = progress_summary(valid, merged)
     payload = {
         "updated_at": max(dates),
         "scoring_rules": {
@@ -282,6 +321,7 @@ def main() -> int:
             "Entries marked as reference are baselines, not competitors. "
             + ("Certificates are Ed25519-signed." if signer.enabled else "Certificates are SHA-256 content hashes (not signed yet).")
         ),
+        "progress": progress,
         "contributors": contributors,
     }
     lb_changed = write_if_changed(LEADERBOARD_PATH, payload)
