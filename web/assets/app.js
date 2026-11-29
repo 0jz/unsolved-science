@@ -1332,6 +1332,27 @@ function applyLensUI() {
   document.querySelectorAll(".lens-btn").forEach(b => b.classList.toggle("active", b.dataset.lens === state.lens));
 }
 
+/* Full-page cosmic backdrop: rises in as the hero scrolls away, gentle parallax. */
+function initCosmos() {
+  const el = document.getElementById("cosmos");
+  const hero = document.querySelector(".hero");
+  if (!el || !hero) return;
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const h = hero.offsetHeight || window.innerHeight;
+    const y = window.scrollY || 0;
+    const p = Math.min(1, Math.max(0, (y - h * 0.45) / (h * 0.6)));
+    el.style.setProperty("--cosmos-reveal", p.toFixed(3));
+    if (!REDUCED_MOTION) el.style.setProperty("--cosmos-shift", (-Math.min(y, h * 4) * 0.03).toFixed(1) + "px");
+  };
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll, { passive: true });
+  update();
+  el.classList.add("is-ready");
+}
+
 const PAGES = {
   home: {
     init() {
@@ -1339,6 +1360,7 @@ const PAGES = {
       renderHero();
       renderStats(); renderSwarmBanner(); renderFeatured(); renderExplore();
       openFromHash();
+      initCosmos();
     },
     lang() { renderHero(); state._statsAnimated = true; renderStats(); renderSwarmBanner(); renderFeatured(); renderExplore(); }
   },
