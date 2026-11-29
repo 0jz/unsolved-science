@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unsolved.science/schemas/problem.schema.json",
+  "title": "Unsolved — Open Scientific Problem",
+  "description": "Schéma unifié d'un problème scientifique ouvert rattaché à la taxonomie SciNet v1.11.0 (tous domaines).",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "domain",
+    "field",
+    "subfield",
+    "scinet_subfield_id",
+    "status",
+    "verification",
+    "statement",
+    "sources"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,5}-[0-9]{4,}$",
+      "description": "Identifiant unique du problème (ex: PHYS-0001, BIO-0001, CHEM-0001)."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 5
+    },
+    "domain": {
+      "type": "string",
+      "enum": [
+        "Arts & Humanities",
+        "Formal Sciences",
+        "Health Sciences",
+        "Life Sciences",
+        "Physical Sciences",
+        "Social Sciences"
+      ]
+    },
+    "field": {
+      "type": "string"
+    },
+    "subfield": {
+      "type": "string"
+    },
+    "scinet_subfield_id": {
+      "type": "string",
+      "description": "Clé stable `<field_slug>__<subfield_slug>` issue de SciNet."
+    },
+    "scinet_task_ids": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^SNT[0-9]{5}$" },
+      "description": "Identifiants de tâches SciNet associées."
+    },
+    "openalex_topic_ids": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^T[0-9]+$" }
+    },
+    "status": {
+      "type": "string",
+      "enum": ["open", "partial_progress", "verified_in_silico", "solved", "archived"]
+    },
+    "statement": {
+      "type": "string",
+      "description": "Énoncé clair, autonome et testable du problème ouvert."
+    },
+    "verification": {
+      "type": "object",
+      "required": ["tier", "adapter", "criteria"],
+      "properties": {
+        "tier": {
+          "type": "string",
+          "enum": ["tier1_formal", "tier2_simulation", "tier3_hybrid_lab"]
+        },
+        "adapter": {
+          "type": "string",
+          "enum": [
+            "lean4",
+            "coq_isabelle",
+            "exact_numeric_verifier",
+            "docker_benchmark",
+            "python_simulator",
+            "protocol_peer_review"
+          ]
+        },
+        "verifier_repo": {
+          "type": "string",
+          "description": "URL du dépôt ou chemin relatif vers le script/conteneur vérificateur reproductible."
+        },
+        "metric": {
+          "type": "string",
+          "description": "Métrique objective à battre ou condition binaire de réussite."
+        },
+        "criteria": {
+          "type": "string",
+          "description": "Condition explicite pour qu'une PR soit acceptée automatiquement ou promue."
+        },
+        "compute_runs_on": {
+          "type": "string",
+          "enum": ["contributor_local", "ci_lightweight_check"],
+          "default": "contributor_local"
+        }
+      }
+    },
+    "bounty": {
+      "type": "object",
+      "properties": {
+        "amount_usd": { "type": "number", "minimum": 0 },
+        "sponsor": { "type": "string" },
+        "partial_credit_enabled": { "type": "boolean", "default": true },
+        "split_rule": { "type": "string" }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["label", "url"],
+        "properties": {
+          "label": { "type": "string" },
+          "url": { "type": "string", "format": "uri" }
+        }
+      }
+    },
+    "agent_prompt_hint": {
+      "type": "string",
+      "description": "Instruction courte pour lancer un agent IA local (BYOC) sur ce problème."
+    }
+  }
+}

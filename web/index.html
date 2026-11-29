@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unsolved — From Zero to Known</title>
+  <meta name="description" content="Every open problem across all of science—mapped, anti-loophole audited, verifiable, with a Dead-End Graveyard, collaborative Milestones, and Solver Leaderboards." />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <meta property="og:title" content="Unsolved — From Zero to Known" />
+  <meta property="og:description" content="Every open problem across physics, chemistry, biology, medicine, mathematics, computer science, economics, and humanities—mapped and verifiable." />
+  <meta property="og:image" content="https://unsolved-science.pages.dev/assets/logo-banner.jpg" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Unsolved — From Zero to Known" />
+  <meta name="twitter:description" content="Every open problem across all of science. Point your AI agent or human mind—and see what each breakthrough unlocks next." />
+  <meta name="twitter:image" content="https://unsolved-science.pages.dev/assets/logo-banner.jpg" />
+  <style>
+    :root {
+      --bg: #000000;
+      --bg-elevated: #0a0a0d;
+      --surface: rgba(255, 255, 255, 0.038);
+      --border: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text: #f5f5f7;
+      --text-secondary: #a1a1a6;
+      --text-tertiary: #6e6e73;
+      --accent: #2997ff;
+      --emerald: #30d158;
+      --amber: #ff9f0a;
+      --crimson: #ff453a;
+      --violet: #bf5af2;
+      --radius: 18px;
+      --max-w: 1240px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, "Noto Sans SC", "Noto Sans Arabic", "Noto Sans Devanagari", sans-serif;
+      --mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Navigation */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: saturate(180%) blur(22px);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .nav-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 700;
+      font-size: 0.96rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fff;
+      cursor: pointer;
+    }
+    .brand-logo {
+      height: 26px;
+      width: auto;
+      display: block;
+    }
+    .nav-links { display: flex; gap: 1.45rem; align-items: center; flex-wrap: wrap; }
+    .nav-link {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 0.25rem 0;
+      transition: color 0.18s ease;
+    }
+    .nav-link:hover, .nav-link.active { color: #fff; }
+
+    .lang-select {
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.34rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    .lang-select option { background: #111115; color: #fff; }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      padding: 4.2rem 1.5rem 3.5rem;
+      text-align: center;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: -160px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 980px;
+      height: 560px;
+      background: radial-gradient(ellipse at center, rgba(160, 195, 235, 0.16) 0%, rgba(41, 151, 255, 0.10) 35%, transparent 72%);
+      pointer-events: none;
+    }
+    .hero-inner { position: relative; max-width: 920px; margin: 0 auto; }
+    .hero-brand-lockup {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 1.75rem;
+    }
+    .hero-mark {
+      width: 126px;
+      height: auto;
+      display: block;
+      margin-bottom: 0.7rem;
+      filter: drop-shadow(0 12px 32px rgba(147, 197, 253, 0.22));
+    }
+    .hero-wordmark {
+      font-size: 1.38rem;
+      font-weight: 700;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      padding-inline-start: 0.34em;
+      background: linear-gradient(180deg, #ffffff 10%, #aeb7c4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+    .hero-tagline {
+      margin-top: 0.42rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      padding-inline-start: 0.28em;
+      color: #8e95a3;
+    }
+    .hero h1 {
+      margin: 0 0 1.1rem;
+      font-size: clamp(2.25rem, 5.5vw, 4.2rem);
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+      background: linear-gradient(180deg, #ffffff 35%, #9ca3af 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      font-size: clamp(1rem, 1.75vw, 1.2rem);
+      color: var(--text-secondary);
+      max-width: 700px;
+      margin: 0 auto 2rem;
+      line-height: 1.58;
+    }
+    .hero-cta {
+      display: flex;
+      justify-content: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      margin-bottom: 3rem;
+    }
+    .btn-primary {
+      background: #ffffff;
+      color: #000000;
+      border: none;
+      border-radius: 999px;
+      padding: 0.78rem 1.75rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 0.78rem 1.75rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.35); }
+
+    .stats-strip {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 1.4rem 0;
+      gap: 1rem;
+    }
+    .stat-item { text-align: center; }
+    .stat-num { font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 700; letter-spacing: -0.03em; color: #fff; }
+    .stat-label { font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.2rem; }
+
+    /* Focus Swarm Mission Banner */
+    .swarm-banner {
+      max-width: var(--max-w);
+      margin: 1.8rem auto 0;
+      padding: 0 1.5rem;
+    }
+    .swarm-card {
+      background: linear-gradient(135deg, rgba(41, 151, 255, 0.12) 0%, rgba(191, 90, 242, 0.08) 55%, rgba(255, 255, 255, 0.03) 100%);
+      border: 1px solid rgba(41, 151, 255, 0.32);
+      border-radius: 20px;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .swarm-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--emerald);
+      margin-bottom: 0.3rem;
+    }
+    .swarm-kicker::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+    .swarm-title { margin: 0 0 0.25rem; font-size: 1.12rem; font-weight: 700; letter-spacing: -0.02em; }
+    .swarm-sub { margin: 0; font-size: 0.86rem; color: #d1d1d6; max-width: 720px; }
+    .swarm-actions { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+
+    /* Main Workspace */
+    .container { max-width: var(--max-w); margin: 0 auto; padding: 2rem 1.5rem 5rem; }
+
+    .top-bar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-bottom: 1.2rem;
+    }
+    .domain-bar { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .domain-pill {
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.44rem 0.92rem;
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .domain-pill:hover { color: #fff; border-color: var(--border-strong); }
+    .domain-pill.active { background: #fff; color: #000; border-color: #fff; font-weight: 600; }
+    .pill-count { opacity: 0.62; font-size: 0.74rem; margin-inline-start: 0.28rem; }
+
+    .lens-switch {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .lens-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.34rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .lens-btn.active { background: var(--accent); color: #fff; }
+
+    .toolbar { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      background: var(--bg-elevated);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.72rem 1rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .select-ctrl {
+      background: var(--bg-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.72rem 0.95rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+      cursor: pointer;
+    }
+    .select-ctrl option { background: #111115; color: #fff; }
+
+    .result-meta {
+      font-size: 0.82rem;
+      color: var(--text-tertiary);
+      margin-bottom: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* Cards Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.15rem; }
+    .card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.048) 0%, rgba(255, 255, 255, 0.02) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.78rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.03) 100%);
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+    .card-kicker { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-tertiary); }
+    .card-title { margin: 0.25rem 0 0; font-size: 1.04rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.34; color: #fff; }
+    .card-desc {
+      margin: 0;
+      font-size: 0.86rem;
+      color: #d1d1d6;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tier-badge { font-size: 0.67rem; font-weight: 600; padding: 0.24rem 0.58rem; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+    .tier1_formal { background: rgba(48, 209, 88, 0.14); color: var(--emerald); border: 1px solid rgba(48, 209, 88, 0.30); }
+    .tier2_simulation { background: rgba(41, 151, 255, 0.14); color: var(--accent); border: 1px solid rgba(41, 151, 255, 0.30); }
+    .tier3_hybrid_lab { background: rgba(255, 159, 10, 0.14); color: var(--amber); border: 1px solid rgba(255, 159, 10, 0.30); }
+
+    .dead-badge {
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 0.22rem 0.58rem;
+      border-radius: 999px;
+      background: rgba(255, 69, 58, 0.14);
+      color: var(--crimson);
+      border: 1px solid rgba(255, 69, 58, 0.32);
+      white-space: nowrap;
+    }
+    .audit-badge { display: inline-flex; align-items: center; gap: 0.32rem; font-size: 0.7rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 999px; }
+    .audit-verified { background: rgba(48, 209, 88, 0.12); color: var(--emerald); border: 1px solid rgba(48, 209, 88, 0.28); }
+    .audit-open { background: rgba(255, 255, 255, 0.05); color: var(--text-secondary); border: 1px solid var(--border); }
+
+    .impact-teaser {
+      background: rgba(255, 255, 255, 0.03);
+      border-inline-start: 2px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+    [dir="rtl"] .impact-teaser { border-radius: 10px 0 0 10px; }
+    .impact-teaser-lbl { display: block; font-size: 0.67rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.22rem; }
+
+    .card-foot {
+      margin-top: auto;
+      padding-top: 0.55rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-tertiary);
+    }
+    .card-cta { color: #fff; font-weight: 500; }
+    .live-dot { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--emerald); font-weight: 600; }
+    .live-dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+
+    /* Graveyard & Leaderboard Views */
+    .section-intro { max-width: 760px; margin: 0 auto 2rem; text-align: center; }
+    .section-intro h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); letter-spacing: -0.03em; margin: 0 0 0.55rem; }
+    .section-intro p { margin: 0; color: var(--text-secondary); font-size: 0.95rem; }
+
+    .lb-rules {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 1.2rem 0 2rem;
+    }
+    .lb-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.36rem 0.85rem;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+    .lb-pill strong { color: #fff; }
+
+    .lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .lb-table th, .lb-table td {
+      padding: 1rem 1.15rem;
+      text-align: start;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 0.88rem;
+    }
+    .lb-table th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-tertiary);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .lb-row { cursor: pointer; transition: background 0.15s; }
+    .lb-row:hover { background: rgba(255, 255, 255, 0.06); }
+
+    .sf-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; background: rgba(255, 255, 255, 0.03); border-radius: 10px; padding: 0.6rem; }
+    .sf-m-lbl { font-size: 0.66rem; color: var(--text-tertiary); display: block; }
+    .sf-m-val { font-size: 0.86rem; font-weight: 600; color: #fff; }
+
+    .how-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.2rem; margin-top: 1.5rem; }
+    .how-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.6rem; }
+    .how-step { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; color: var(--accent); margin-bottom: 0.6rem; }
+    .how-card h3 { margin: 0 0 0.5rem; font-size: 1.12rem; letter-spacing: -0.02em; }
+    .how-card p { margin: 0; font-size: 0.9rem; color: var(--text-secondary); }
+
+    .load-more-wrap { text-align: center; margin-top: 2rem; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal {
+      width: 100%;
+      max-width: 840px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #0c0c0f;
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 2rem;
+      position: relative;
+      box-shadow: 0 32px 100px rgba(0, 0, 0, 0.85);
+    }
+    .modal-close {
+      position: sticky;
+      top: 0;
+      float: inline-end;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover { background: rgba(255, 255, 255, 0.22); }
+    .modal-title { margin: 0.4rem 0 0.85rem; font-size: clamp(1.35rem, 2.5vw, 1.85rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.22; padding-inline-end: 2.5rem; }
+
+    .plain-box { background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; padding: 1.2rem 1.35rem; margin-bottom: 1.3rem; }
+    .plain-box-lbl { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--emerald); margin-bottom: 0.45rem; }
+    .plain-box-txt { margin: 0; font-size: 1.02rem; color: #f5f5f7; line-height: 1.6; }
+
+    .tech-box { background: rgba(255, 255, 255, 0.025); border: 1px solid var(--border); border-radius: 16px; padding: 1.1rem 1.3rem; margin-bottom: 1.3rem; }
+    .tech-box-lbl { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 0.4rem; }
+    .tech-box-txt { margin: 0; font-size: 0.9rem; color: #d1d1d6; line-height: 1.58; }
+
+    .dead-box {
+      background: rgba(255, 69, 58, 0.06);
+      border: 1px solid rgba(255, 69, 58, 0.26);
+      border-radius: 16px;
+      padding: 1.15rem 1.3rem;
+      margin-bottom: 1.3rem;
+    }
+    .dead-box-lbl { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--crimson); margin-bottom: 0.65rem; }
+    .dead-item { padding: 0.6rem 0; border-top: 1px solid rgba(255, 69, 58, 0.14); font-size: 0.86rem; }
+    .dead-item:first-of-type { border-top: none; padding-top: 0; }
+
+    .ms-box {
+      background: rgba(48, 209, 88, 0.05);
+      border: 1px solid rgba(48, 209, 88, 0.24);
+      border-radius: 16px;
+      padding: 1.15rem 1.3rem;
+      margin-bottom: 1.3rem;
+    }
+    .ms-box-lbl { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--emerald); margin-bottom: 0.65rem; }
+    .ms-row { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; padding: 0.55rem 0; border-top: 1px solid rgba(255, 255, 255, 0.07); font-size: 0.86rem; }
+    .ms-row:first-of-type { border-top: none; padding-top: 0; }
+
+    .cascade-box {
+      background: linear-gradient(145deg, rgba(41, 151, 255, 0.09) 0%, rgba(191, 90, 242, 0.06) 100%);
+      border: 1px solid rgba(41, 151, 255, 0.28);
+      border-radius: 18px;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.35rem;
+    }
+    .cascade-head { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 1.1rem; }
+    .cascade-list { position: relative; display: flex; flex-direction: column; gap: 1.15rem; padding-inline-start: 1.75rem; }
+    .cascade-list::before { content: ""; position: absolute; inset-inline-start: 6px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(180deg, #ffffff 0%, var(--accent) 50%, var(--violet) 100%); }
+    .cascade-node { position: relative; }
+    .cascade-node::before { content: ""; position: absolute; inset-inline-start: -1.75rem; top: 5px; width: 14px; height: 14px; border-radius: 50%; background: #0c0c0f; border: 2.5px solid var(--accent); }
+    .cascade-node.n1::before { border-color: #ffffff; }
+    .cascade-node.n3::before { border-color: var(--violet); box-shadow: 0 0 10px rgba(191, 90, 242, 0.75); }
+    .cascade-step-lbl { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 0.25rem; }
+    .cascade-node.n2 .cascade-step-lbl { color: var(--accent); }
+    .cascade-node.n3 .cascade-step-lbl { color: var(--violet); }
+    .cascade-step-txt { font-size: 0.94rem; color: #f5f5f7; line-height: 1.52; }
+
+    .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin-bottom: 1.35rem; }
+    .detail-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.1rem; }
+    .detail-panel-lbl { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 0.35rem; }
+    .detail-panel-val { font-size: 0.88rem; color: #fff; }
+
+    .prompt-wrap { background: #050507; border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.1rem; margin-bottom: 1.2rem; }
+    .prompt-pre { margin: 0.45rem 0 0; font-family: var(--mono); font-size: 0.77rem; color: #93c5fd; white-space: pre-wrap; word-break: break-word; direction: ltr; text-align: left; }
+    .modal-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+
+    .hidden { display: none !important; }
+
+    footer { border-top: 1px solid var(--border); padding: 2.5rem 1.5rem; text-align: center; color: var(--text-tertiary); font-size: 0.82rem; }
+
+    @media (max-width: 780px) {
+      .stats-strip { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+      .grid { grid-template-columns: 1fr; }
+      .modal { padding: 1.35rem; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="brand" onclick="switchView('problems'); window.scrollTo({top:0,behavior:'smooth'})">
+        <img src="./assets/logo-mark.svg" alt="Unsolved 0 to 1" class="brand-logo" />
+        <span>UNSOLVED</span>
+      </div>
+      <div class="nav-links">
+        <button class="nav-link active" data-view="problems" id="nav-problems"></button>
+        <button class="nav-link" data-view="graveyard" id="nav-graveyard"></button>
+        <button class="nav-link" data-view="leaderboard" id="nav-leaderboard"></button>
+        <button class="nav-link" data-view="subfields" id="nav-subfields"></button>
+        <button class="nav-link" data-view="how" id="nav-how"></button>
+      </div>
+      <select class="lang-select" id="lang-select" aria-label="Language">
+        <option value="en">EN · English</option>
+        <option value="fr">FR · Français</option>
+        <option value="es">ES · Español</option>
+        <option value="zh">ZH · 中文</option>
+        <option value="ar">AR · العربية</option>
+        <option value="hi">HI · हिन्दी</option>
+      </select>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-brand-lockup">
+        <img src="./assets/logo-mark.svg" alt="Unsolved 0 to 1" class="hero-mark" />
+        <div class="hero-wordmark">UNSOLVED</div>
+        <div class="hero-tagline">FROM ZERO TO KNOWN</div>
+      </div>
+      <h1 id="hero-title"></h1>
+      <p class="hero-sub" id="hero-sub"></p>
+      <div class="hero-cta">
+        <button class="btn-primary" id="cta-explore"></button>
+        <button class="btn-ghost" id="cta-graveyard"></button>
+        <button class="btn-ghost" id="cta-leaderboard"></button>
+      </div>
+      <div class="stats-strip" id="stats-strip"></div>
+    </div>
+  </section>
+
+  <section class="swarm-banner" id="swarm-banner"></section>
+
+  <main class="container" id="workspace">
+    <div id="view-controls">
+      <div class="top-bar-row">
+        <div class="domain-bar" id="domain-bar"></div>
+        <div class="lens-switch" id="lens-switch" role="group" aria-label="Reading mode">
+          <button class="lens-btn active" data-lens="simple" id="lens-simple"></button>
+          <button class="lens-btn" data-lens="technical" id="lens-technical"></button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input type="search" class="search-input" id="search" />
+        <select class="select-ctrl" id="tier-filter"></select>
+        <select class="select-ctrl" id="source-filter"></select>
+      </div>
+      <div class="result-meta">
+        <span id="count-note">Loading catalog...</span>
+        <span id="hint-note"></span>
+      </div>
+    </div>
+
+    <section id="view-problems" class="grid"></section>
+    <section id="view-graveyard" class="hidden"></section>
+    <section id="view-leaderboard" class="hidden"></section>
+    <section id="view-subfields" class="grid hidden"></section>
+    <section id="view-how" class="hidden"></section>
+
+    <div class="load-more-wrap">
+      <button class="btn-ghost hidden" id="load-more-btn"></button>
+    </div>
+  </main>
+
+  <div class="modal-backdrop hidden" id="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal" role="dialog" aria-modal="true" id="modal-body"></div>
+  </div>
+
+  <footer id="footer-text"></footer>
+
+  <script>
+    const I18N = {
+      en: {
+        dir: "ltr",
+        nav_problems: "Open Problems", nav_graveyard: "Graveyard", nav_leaderboard: "Leaderboard", nav_subfields: "Science Map", nav_how: "How It Works",
+        hero_title: "Every open problem in science.",
+        hero_sub: "Point an AI agent—or a human mind—at physics, chemistry, biology, medicine, mathematics, and beyond. Learn from documented dead ends, split breakthroughs into milestones, and verify every claim objectively.",
+        cta_explore: "Explore Problems", cta_graveyard: "Dead-End Graveyard", cta_leaderboard: "Solver Leaderboard",
+        stat_problems: "Open Problems", stat_domains: "Scientific Domains", stat_subfields: "Research Subfields", stat_deadends: "Dead Ends Mapped",
+        swarm_live: "FOCUS SWARM MISSION", swarm_inspect: "Inspect Mission", swarm_copy_cli: "Copy CLI Command",
+        all_domains: "All Domains", lens_simple: "For Everyone", lens_technical: "Technical",
+        search_placeholder: "Search problems, subfields, dead ends, theorems, catalysts...",
+        tier_all: "All Verification Levels",
+        tier1: "Tier 1 · Formal / Exact", tier2: "Tier 2 · Simulation / Benchmark", tier3: "Tier 3 · In-Silico + Lab",
+        src_all: "All Sources", src_curated: "Flagship & Live Verifiers",
+        src_wiki: "Classic Unsolved Lists", src_arxiv: "arXiv Open Problems", src_oa: "OpenAlex Frontier Papers",
+        impact_teaser_lbl: "What solving this unlocks", live_verifier: "Live Verifier",
+        audit_verified: "Spec Audited · Anti-Loophole", audit_open: "Spec Audit Open",
+        open_details: "Impact & Brief →", load_more: "Load More", loading_more: "Streaming full catalog...",
+        showing_problems: (s, n) => `Showing ${s.toLocaleString()} of ${n.toLocaleString()} open problems`,
+        showing_subfields: (s, n) => `Showing ${s.toLocaleString()} of ${n.toLocaleString()} scientific subfields`,
+        click_hint: "Click any card for Simple + Technical view, Impact Cascade, Milestones & Known Dead Ends",
+        plain_box_lbl: "In Simple Terms · Why It Matters", tech_box_lbl: "Technical Specification · For Researchers & AI Agents",
+        ms_box_lbl: "Collaborative Milestones (Reductions · Parallel Credit Splits)",
+        dead_box_lbl: "Dead-End Graveyard · Failed Alleys Automatically Injected Into Agent Briefs",
+        cascade_head: "Impact Cascade · From Zero to Known",
+        c_step1: "01 · The Breakthrough", c_step2: "02 · What It Directly Unlocks", c_step3: "03 · What That Unlocks Next",
+        verif_panel: "Verification & Anti-Loophole Spec", bounty_panel: "Bounty & Sponsorship",
+        prompt_panel: "Point Your AI Agent (Dead-End Aware Brief + 1-Line CLI)", copy_brief: "Copy Agent Brief", copied: "Copied", open_source: "Open Source ↗",
+        bounty_open: "Open for lab, foundation, or R&D sponsorship with milestone credit.",
+        gy_title: "Dead-End Graveyard",
+        gy_sub: "Every failed approach and theoretical wall documented so future agents and researchers never waste compute repeating the same blind alleys.",
+        gy_open_problem: "Open Parent Problem →",
+        lb_title: "Contributors & Solver Leaderboard",
+        lb_sub: "GitHub-verified attribution for solved problems, collaborative milestones, anti-loophole spec audits, and valuable negative results.",
+        lb_col_rank: "Rank", lb_col_handle: "Contributor", lb_col_points: "Points", lb_col_checks: "Verified Checks", lb_col_dead: "Dead Ends Logged", lb_col_models: "Models / Engines",
+        prof_cert_btn: "Download Certificate JSON", prof_certs_lbl: "Verified Records & Cryptographic Certificates (Ed25519-ready)",
+        sf_verif: "Verif. /10", sf_sim: "Simul. /10", sf_digital: "Digital", sf_researchers: "Scientists",
+        how_title: "From Zero to Known",
+        how_sub: "Built to go further than math-only registries: all 6 domains of science, anti-loophole specs, shared dead-end memory, and cryptographic credit.",
+        how_steps: [
+          ["01 · ALL OF SCIENCE", "6 domains · 318 subfields", "Built on SciNet v1.11.0, uniting classic open problems, arXiv preprints, and OpenAlex frontier challenges across every discipline."],
+          ["02 · DEAD-END GRAVEYARD", "Never hit the same wall twice", "Agents and humans log failed paths and why they failed. Known dead ends are automatically injected into every future Agent Brief."],
+          ["03 · MILESTONES & ANTI-LOOPHOLE", "Collaborate without reward-hacking", "Hard problems break into verifiable milestones with credit splits, while Spec Audits catch loopholes before any false claim passes."],
+          ["04 · PROFILES & CERTIFICATES", "Permanent Git attribution", "Contributors earn points for solutions, milestones, spec audits, and documented dead ends—with cryptographic certificates linked to their GitHub profile."]
+        ],
+        footer: "Unsolved — From Zero to Known · Built on SciNet v1.11.0 (CC BY 4.0, Stanford), arXiv & OpenAlex.",
+        domains: {
+          "Physical Sciences": "Physical Sciences", "Life Sciences": "Life Sciences",
+          "Health Sciences": "Health Sciences", "Formal Sciences": "Formal Sciences",
+          "Social Sciences": "Social Sciences", "Arts & Humanities": "Arts & Humanities"
+        }
+      },
+      fr: {
+        dir: "ltr",
+        nav_problems: "Problèmes", nav_graveyard: "Cimetière", nav_leaderboard: "Classement", nav_subfields: "Carte des sciences", nav_how: "Fonctionnement",
+        hero_title: "Chaque problème ouvert de la science.",
+        hero_sub: "Dirigez un agent IA — ou un esprit curieux — vers la physique, la chimie, la biologie, la médecine, les maths et au-delà. Apprenez des impasses documentées, découpez en jalons et vérifiez chaque percée objectivement.",
+        cta_explore: "Explorer les problèmes", cta_graveyard: "Cimetière des impasses", cta_leaderboard: "Classement & Profils",
+        stat_problems: "Problèmes ouverts", stat_domains: "Domaines scientifiques", stat_subfields: "Sous-champs", stat_deadends: "Impasses documentées",
+        swarm_live: "MISSION SWARM FOCUS", swarm_inspect: "Voir la mission", swarm_copy_cli: "Copier la commande CLI",
+        all_domains: "Tous les domaines", lens_simple: "Pour tous", lens_technical: "Technique",
+        search_placeholder: "Rechercher un problème, sous-champ, impasse, théorème, catalyseur...",
+        tier_all: "Tous les niveaux",
+        tier1: "Tier 1 · Formel / Exact", tier2: "Tier 2 · Simulation / Benchmark", tier3: "Tier 3 · In-Silico + Labo",
+        src_all: "Toutes les sources", src_curated: "Phares & Vérificateurs actifs",
+        src_wiki: "Listes classiques", src_arxiv: "Preprints arXiv", src_oa: "Littérature OpenAlex",
+        impact_teaser_lbl: "Ce que résoudre ce problème débloque", live_verifier: "Vérificateur actif",
+        audit_verified: "Énoncé audité · Anti-faille", audit_open: "Audit d'énoncé ouvert",
+        open_details: "Impact & Brief →", load_more: "Afficher plus", loading_more: "Chargement du catalogue complet...",
+        showing_problems: (s, n) => `${s.toLocaleString("fr-FR")} sur ${n.toLocaleString("fr-FR")} problèmes ouverts`,
+        showing_subfields: (s, n) => `${s.toLocaleString("fr-FR")} sur ${n.toLocaleString("fr-FR")} sous-champs scientifiques`,
+        click_hint: "Cliquez sur une carte pour ouvrir la Cascade d'Impact, les jalons et les impasses connues",
+        plain_box_lbl: "En termes simples · Pourquoi c'est passionnant", tech_box_lbl: "Spécification technique · Chercheurs & Agents IA",
+        ms_box_lbl: "Jalons collaboratifs (Réductions · Partage de crédit en parallèle)",
+        dead_box_lbl: "Cimetière des impasses · Voies sans issue injectées automatiquement dans le Brief Agent",
+        cascade_head: "Cascade d'Impact · De l'inconnu au vérifié",
+        c_step1: "01 · La Percée", c_step2: "02 · Ce que cela rend possible directement", c_step3: "03 · Ce que cette avancée débloque ensuite",
+        verif_panel: "Vérification & Audit anti-faille", bounty_panel: "Prime & Sponsoring",
+        prompt_panel: "Lancer votre Agent IA (Brief anti-impasses + CLI 1 ligne)", copy_brief: "Copier le brief Agent", copied: "Copié", open_source: "Voir la source ↗",
+        bounty_open: "Ouvert au sponsoring de labos, fondations ou entreprises R&D avec paliers.",
+        gy_title: "Cimetière des impasses (Dead-End Graveyard)",
+        gy_sub: "Chaque voie sans issue et barrière théorique documentée pour que les prochains agents et chercheurs ne brûlent jamais de tokens dans les mêmes murs.",
+        gy_open_problem: "Ouvrir le problème parent →",
+        lb_title: "Classement des solveurs & Profils",
+        lb_sub: "Attribution vérifiée par GitHub pour les solutions, jalons collaboratifs, audits anti-faille et résultats négatifs utiles.",
+        lb_col_rank: "Rang", lb_col_handle: "Contributeur", lb_col_points: "Points", lb_col_checks: "Vérifications", lb_col_dead: "Impasses logguées", lb_col_models: "Modèles / Moteurs",
+        prof_cert_btn: "Télécharger le certificat JSON", prof_certs_lbl: "Contributions vérifiées & Certificats cryptographiques (prêts Ed25519)",
+        sf_verif: "Vérif. /10", sf_sim: "Simul. /10", sf_digital: "Numérique", sf_researchers: "Chercheurs",
+        how_title: "De Zéro au Connu",
+        how_sub: "Conçu pour aller plus loin que les maths seules : les 6 domaines de la science, audits anti-faille, mémoire collective des impasses et certificats cryptographiques.",
+        how_steps: [
+          ["01 · TOUTE LA SCIENCE", "6 domaines · 318 sous-champs", "Adossé à SciNet v1.11.0, reliant problèmes classiques, arXiv et OpenAlex dans toutes les disciplines."],
+          ["02 · CIMETIÈRE DES IMPASSES", "Ne plus répéter les mêmes murs", "Chaque tentative bloquée est archivée avec sa raison et injectée automatiquement dans le Brief Agent des suivants."],
+          ["03 · JALONS & ANTI-FAILLE", "Collaborer sans triche", "Les problèmes durs se découpent en jalons vérifiables avec partage de crédit, et les audits bloquent les failles d'énoncé."],
+          ["04 · PROFILS & CERTIFICATS", "Historique Git permanent", "Les contributeurs gagnent des points pour les solutions, jalons, audits et impasses documentées, avec certificats cryptographiques."]
+        ],
+        footer: "Unsolved — From Zero to Known · Basé sur SciNet v1.11.0 (CC BY 4.0, Stanford), arXiv & OpenAlex.",
+        domains: {
+          "Physical Sciences": "Sciences physiques", "Life Sciences": "Sciences de la vie",
+          "Health Sciences": "Sciences de la santé", "Formal Sciences": "Sciences formelles",
+          "Social Sciences": "Sciences sociales", "Arts & Humanities": "Arts & Humanités"
+        }
+      },
+      es: {
+        dir: "ltr",
+        nav_problems: "Problemas", nav_graveyard: "Cementerio", nav_leaderboard: "Ranking", nav_subfields: "Mapa", nav_how: "Cómo funciona",
+        hero_title: "Cada problema abierto de la ciencia.",
+        hero_sub: "Dirige un agente de IA — o una mente humana — a todas las disciplinas científicas. Aprende de los callejones sin salida, divide en hitos y verifica objetivamente.",
+        cta_explore: "Explorar problemas", cta_graveyard: "Cementerio de intentos", cta_leaderboard: "Ranking y Perfiles",
+        stat_problems: "Problemas abiertos", stat_domains: "Dominios", stat_subfields: "Subcampos", stat_deadends: "Callejones documentados",
+        swarm_live: "MISIÓN SWARM ACTIVA", swarm_inspect: "Ver misión", swarm_copy_cli: "Copiar comando CLI",
+        all_domains: "Todos los dominios", lens_simple: "Para todos", lens_technical: "Técnico",
+        search_placeholder: "Buscar problemas, subcampos, teoremas, enfermedades...",
+        tier_all: "Todos los niveles",
+        tier1: "Nivel 1 · Formal / Exacto", tier2: "Nivel 2 · Simulación", tier3: "Nivel 3 · In-Silico + Lab",
+        src_all: "Todas las fuentes", src_curated: "Destacados", src_wiki: "Listas clásicas", src_arxiv: "arXiv", src_oa: "OpenAlex",
+        impact_teaser_lbl: "Qué desbloquea resolver esto", live_verifier: "Verificador activo",
+        audit_verified: "Enunciado auditado", audit_open: "Auditoría abierta",
+        open_details: "Impacto y Brief →", load_more: "Cargar más", loading_more: "Cargando catálogo...",
+        showing_problems: (s, n) => `Mostrando ${s.toLocaleString("es-ES")} de ${n.toLocaleString("es-ES")} problemas abiertos`,
+        showing_subfields: (s, n) => `Mostrando ${s.toLocaleString("es-ES")} de ${n.toLocaleString("es-ES")} subcampos`,
+        click_hint: "Haz clic en una tarjeta para ver su Cascada de Impacto, hitos y callejones sin salida",
+        plain_box_lbl: "En palabras simples · Por qué importa", tech_box_lbl: "Especificación técnica",
+        ms_box_lbl: "Hitos colaborativos (Reducciones)",
+        dead_box_lbl: "Cementerio · Callejones sin salida inyectados en el Brief",
+        cascade_head: "Cascada de Impacto · De Cero a Conocido",
+        c_step1: "01 · El Avance", c_step2: "02 · Qué desbloquea directamente", c_step3: "03 · Qué hace posible después",
+        verif_panel: "Verificación y auditoría", bounty_panel: "Premio y Patrocinio",
+        prompt_panel: "Lanza tu Agente de IA", copy_brief: "Copiar Brief", copied: "Copiado", open_source: "Ver fuente ↗",
+        bounty_open: "Abierto a patrocinio por hitos.",
+        gy_title: "Cementerio de callejones sin salida",
+        gy_sub: "Registro abierto de intentos fallidos y barreras teóricas para que ningún agente repita el mismo error.",
+        gy_open_problem: "Abrir problema padre →",
+        lb_title: "Ranking y Perfiles",
+        lb_sub: "Atribución verificada por GitHub para soluciones, hitos, auditorías e intentos documentados.",
+        lb_col_rank: "Rango", lb_col_handle: "Contribuidor", lb_col_points: "Puntos", lb_col_checks: "Verificados", lb_col_dead: "Callejones", lb_col_models: "Modelos",
+        prof_cert_btn: "Descargar certificado JSON", prof_certs_lbl: "Registros verificados y certificados criptográficos",
+        sf_verif: "Verif./10", sf_sim: "Simul./10", sf_digital: "Digital", sf_researchers: "Científicos",
+        how_title: "De Cero a Conocido", how_sub: "Todas las ciencias, memoria colectiva de callejones sin salida y verificación objetiva.",
+        how_steps: [
+          ["01 · TODA LA CIENCIA", "6 dominios · 318 subcampos", "Construido sobre SciNet v1.11.0, arXiv y OpenAlex."],
+          ["02 · CEMENTERIO", "No repetir muros", "Los enfoques fallidos se inyectan en los briefs futuros para ahorrar cómputo."],
+          ["03 · HITOS Y AUDITORÍA", "Colaboración sin trampas", "Submetas verificables y auditoría anti-lagunas."],
+          ["04 · PERFILES Y CERTIFICADOS", "Crédito en Git", "Puntos y certificados criptográficos por soluciones, hitos y resultados negativos."]
+        ],
+        footer: "Unsolved — From Zero to Known · SciNet v1.11.0 (CC BY 4.0, Stanford), arXiv & OpenAlex.",
+        domains: {
+          "Physical Sciences": "Ciencias Físicas", "Life Sciences": "Ciencias de la Vida",
+          "Health Sciences": "Ciencias de la Salud", "Formal Sciences": "Ciencias Formales",
+          "Social Sciences": "Ciencias Sociales", "Arts & Humanities": "Artes y Humanidades"
+        }
+      },
+      zh: {
+        dir: "ltr",
+        nav_problems: "开放难题", nav_graveyard: "死胡同墓园", nav_leaderboard: "排行榜", nav_subfields: "科学地图", nav_how: "运作方式",
+        hero_title: "科学界的每一个未解难题。",
+        hero_sub: "让AI智能体或人类头脑直击全部六大科学领域。共享已验证的死胡同记忆、拆解可验证里程碑，并以客观标准检验每一项突破。",
+        cta_explore: "探索难题", cta_graveyard: "死胡同墓园", cta_leaderboard: "贡献者排行榜",
+        stat_problems: "开放难题", stat_domains: "科学领域", stat_subfields: "研究子学科", stat_deadends: "已记录死胡同",
+        swarm_live: "集群协同任务", swarm_inspect: "查看任务", swarm_copy_cli: "复制 CLI 命令",
+        all_domains: "全部领域", lens_simple: "通俗易懂", lens_technical: "专业技术",
+        search_placeholder: "搜索难题、子学科、死胡同、定理...",
+        tier_all: "全部验证级别", tier1: "L1 · 精确验证", tier2: "L2 · 仿真基准", tier3: "L3 · 计算 + 实验",
+        src_all: "全部来源", src_curated: "旗舰题", src_wiki: "经典清单", src_arxiv: "arXiv", src_oa: "OpenAlex",
+        impact_teaser_lbl: "攻克它将解锁", live_verifier: "实时验证器",
+        audit_verified: "题面已审计 · 防漏洞", audit_open: "开放题面审计",
+        open_details: "影响链 & 任务书 →", load_more: "加载更多", loading_more: "正在加载完整题库...",
+        showing_problems: (s, n) => `已显示 ${s.toLocaleString()} / ${n.toLocaleString()} 个开放难题`,
+        showing_subfields: (s, n) => `已显示 ${s.toLocaleString()} / ${n.toLocaleString()} 个子学科`,
+        click_hint: "点击卡片查看通俗解读、影响连锁图谱、里程碑与已知死胡同",
+        plain_box_lbl: "通俗解读 · 为什么令人兴奋", tech_box_lbl: "技术规格",
+        ms_box_lbl: "协同里程碑（并行拆解与贡献分配）",
+        dead_box_lbl: "死胡同墓园 · 已自动注入智能体任务书的失败路径",
+        cascade_head: "影响连锁图谱 · 从未知到确证",
+        c_step1: "01 · 核心突破", c_step2: "02 · 直接解锁的能力", c_step3: "03 · 下一代变革",
+        verif_panel: "验证标准与防漏洞审计", bounty_panel: "悬赏与赞助",
+        prompt_panel: "启动你的 AI 智能体", copy_brief: "复制任务书", copied: "已复制", open_source: "原始文献 ↗",
+        bounty_open: "开放实验室与研发机构按里程碑赞助。",
+        gy_title: "死胡同墓园 (Dead-End Graveyard)",
+        gy_sub: "记录已被证明走不通的思路与理论壁垒，避免后续智能体重复消耗算力。",
+        gy_open_problem: "查看对应难题 →",
+        lb_title: "解决者排行榜与个人主页",
+        lb_sub: "基于公开 Git 历史记录突破、里程碑、防漏洞审计与有价值的负结果。",
+        lb_col_rank: "排名", lb_col_handle: "贡献者", lb_col_points: "积分", lb_col_checks: "已验证项", lb_col_dead: "记录死胡同", lb_col_models: "模型/引擎",
+        prof_cert_btn: "下载加密证书 JSON", prof_certs_lbl: "已验证记录与加密证书 (Ed25519 就绪)",
+        sf_verif: "可验证/10", sf_sim: "可仿真/10", sf_digital: "数字化", sf_researchers: "研究者",
+        how_title: "从零到已知", how_sub: "全学科覆盖、死胡同共享记忆、防漏洞审计与加密贡献证书。",
+        how_steps: [
+          ["01 · 全学科覆盖", "6大领域 · 318子学科", "基于 SciNet v1.11.0、arXiv 与 OpenAlex。"],
+          ["02 · 死胡同墓园", "拒绝重复踩坑", "失败路径会自动注入后续智能体任务书，节省大量 Token。"],
+          ["03 · 里程碑与防漏洞", "协同攻关杜绝钻空子", "将大难题拆为可验证子目标，并追踪题面防漏洞审计。"],
+          ["04 · 主页与加密证书", "永久 Git 署名", "解题、拆解、审计与记录死胡同均可获得积分与证书。"]
+        ],
+        footer: "Unsolved — From Zero to Known · SciNet v1.11.0 (CC BY 4.0, Stanford), arXiv & OpenAlex。",
+        domains: {
+          "Physical Sciences": "物理与物质科学", "Life Sciences": "生命科学",
+          "Health Sciences": "健康与医学", "Formal Sciences": "形式科学",
+          "Social Sciences": "社会科学", "Arts & Humanities": "艺术与人文"
+        }
+      },
+      ar: {
+        dir: "rtl",
+        nav_problems: "المسائل", nav_graveyard: "مقبرة الطرق المسدودة", nav_leaderboard: "المتصدرون", nav_subfields: "خريطة العلوم", nav_how: "كيف يعمل",
+        hero_title: "كل مسألة مفتوحة في العلم.",
+        hero_sub: "وجّه وكيل ذكاء اصطناعي أو عقلاً بشرياً نحو جميع العلوم. تعلّم من الطرق المسدودة الموثقة، وقسّم المسائل إلى مراحل قابلة للتحقق.",
+        cta_explore: "استكشف المسائل", cta_graveyard: "مقبرة الطرق المسدودة", cta_leaderboard: "لوحة المتصدرين",
+        stat_problems: "مسألة مفتوحة", stat_domains: "مجالات", stat_subfields: "تخصص فرعي", stat_deadends: "طرق مسدودة موثقة",
+        swarm_live: "مهمة السرب المركّزة", swarm_inspect: "عرض المهمة", swarm_copy_cli: "نسخ أمر CLI",
+        all_domains: "كل المجالات", lens_simple: "للجميع", lens_technical: "تقني",
+        search_placeholder: "ابحث في المسائل، الطرق المسدودة، التخصصات...",
+        tier_all: "كل المستويات", tier1: "المستوى 1 · برهان دقيق", tier2: "المستوى 2 · محاكاة", tier3: "المستوى 3 · حاسوبي + مختبر",
+        src_all: "كل المصادر", src_curated: "الرائدة", src_wiki: "الكلاسيكية", src_arxiv: "arXiv", src_oa: "OpenAlex",
+        impact_teaser_lbl: "ما الذي يفتحه حل هذه المسألة", live_verifier: "مدقق نشط",
+        audit_verified: "صياغة مدققة", audit_open: "التدقيق مفتوح",
+        open_details: "الأثر والملخص ←", load_more: "عرض المزيد", loading_more: "جارٍ التحميل...",
+        showing_problems: (s, n) => `عرض ${s.toLocaleString()} من ${n.toLocaleString()} مسألة مفتوحة`,
+        showing_subfields: (s, n) => `عرض ${s.toLocaleString()} من ${n.toLocaleString()} تخصصاً`,
+        click_hint: "انقر على أي بطاقة لفتح سلسلة الأثر والمراحل والطرق المسدودة المعروفة",
+        plain_box_lbl: "ببساطة · لماذا هذا اللغز مثير", tech_box_lbl: "المواصفة التقنية",
+        ms_box_lbl: "المراحل التعاونية (تقسيم الرصيد بالتوازي)",
+        dead_box_lbl: "مقبرة الطرق المسدودة · تُحقن تلقائياً في موجز الوكلاء",
+        cascade_head: "سلسلة الأثر · من المجهول إلى المعلوم",
+        c_step1: "01 · الاختراق العلمي", c_step2: "02 · ما يصبح ممكناً فوراً", c_step3: "03 · النقلة التالية",
+        verif_panel: "التحقق وتدقيق الصياغة", bounty_panel: "الجائزة والرعاية",
+        prompt_panel: "وجّه وكيل الذكاء الاصطناعي", copy_brief: "نسخ موجز الوكيل", copied: "تم النسخ", open_source: "المصدر ↗",
+        bounty_open: "متاح لرعاية المختبرات بنظام المراحل.",
+        gy_title: "مقبرة الطرق المسدودة (Dead-End Graveyard)",
+        gy_sub: "توثيق كل مسار فاشل أو حاجز نظري حتى لا يهدر الوكلاء القادمون الحوسبة في نفس الجدار.",
+        gy_open_problem: "فتح المسألة الأصلية ←",
+        lb_title: "لوحة المتصدرين والملفات الشخصية",
+        lb_sub: "توثيق عبر GitHub للحلول والمراحل وتدقيق الصياغة والنتائج السلبية المفيدة.",
+        lb_col_rank: "المركز", lb_col_handle: "المساهم", lb_col_points: "النقاط", lb_col_checks: "عمليات تحقق", lb_col_dead: "طرق مسدودة", lb_col_models: "النماذج",
+        prof_cert_btn: "تنزيل الشهادة JSON", prof_certs_lbl: "السجلات الموثقة والشهادات التشفيرية",
+        sf_verif: "التحقق/10", sf_sim: "المحاكاة/10", sf_digital: "رقمي", sf_researchers: "الباحثون",
+        how_title: "من الصفر إلى المعلوم", how_sub: "كل العلوم مع ذاكرة مشتركة للطرق المسدودة وتدقيق ضد الثغرات.",
+        how_steps: [
+          ["01 · كل العلوم", "6 مجالات · 318 تخصصاً", "مبنية على SciNet v1.11.0 و arXiv و OpenAlex."],
+          ["02 · مقبرة الطرق المسدودة", "لا تكرر نفس الجدار", "تُضاف المسارات الفاشلة تلقائياً لموجز كل وكيل جديد."],
+          ["03 · مراحل وتدقيق", "تعاون بلا ثغرات", "تقسيم المسائل الصعبة إلى مراحل قابلة للتحقق."],
+          ["04 · ملفات وشهادات", "توثيق دائم في Git", "نقاط وشهادات تشفيرية للحلول والتدقيق والنتائج السلبية."]
+        ],
+        footer: "Unsolved — From Zero to Known · SciNet v1.11.0 (CC BY 4.0, Stanford), arXiv & OpenAlex.",
+        domains: {
+          "Physical Sciences": "العلوم الفيزيائية", "Life Sciences": "علوم الحياة",
+          "Health Sciences": "العلوم الصحية", "Formal Sciences": "العلوم الصورية",
+          "Social Sciences": "العلوم الاجتماعية", "Arts & Humanities": "الفنون والإنسانيات"
+        }
+      },
+      hi: {
+        dir: "ltr",
+        nav_problems: "समस्याएँ", nav_graveyard: "डेड-एंड ग्रेवयार्ड", nav_leaderboard: "लीडरबोर्ड", nav_subfields: "विज्ञान मानचित्र", nav_how: "कार्यप्रणाली",
+        hero_title: "विज्ञान की हर अनसुलझी समस्या।",
+        hero_sub: "भौतिकी, रसायन, जीवविज्ञान, चिकित्सा, गणित और अन्य सभी क्षेत्रों पर AI एजेंट लगाएँ। विफल रास्तों से सीखें और हर खोज को वस्तुनिष्ठ रूप से सत्यापित करें।",
+        cta_explore: "समस्याएँ देखें", cta_graveyard: "डेड-एंड ग्रेवयार्ड", cta_leaderboard: "लीडरबोर्ड व प्रोफ़ाइल",
+        stat_problems: "खुली समस्याएँ", stat_domains: "क्षेत्र", stat_subfields: "उप-क्षेत्र", stat_deadends: "दर्ज डेड-एंड्स",
+        swarm_live: "फोकस स्वार्म मिशन", swarm_inspect: "मिशन देखें", swarm_copy_cli: "CLI कमांड कॉपी करें",
+        all_domains: "सभी क्षेत्र", lens_simple: "सबके लिए सरल", lens_technical: "तकनीकी",
+        search_placeholder: "समस्याएँ, डेड-एंड्स, उप-क्षेत्र, प्रमेय खोजें...",
+        tier_all: "सभी स्तर", tier1: "स्तर 1 · सटीक", tier2: "स्तर 2 · सिमुलेशन", tier3: "स्तर 3 · इन-सिलिको + लैब",
+        src_all: "सभी स्रोत", src_curated: "प्रमुख", src_wiki: "क्लासिक", src_arxiv: "arXiv", src_oa: "OpenAlex",
+        impact_teaser_lbl: "इसे सुलझाने से क्या खुलेगा", live_verifier: "सक्रिय सत्यापनकर्ता",
+        audit_verified: "ऑडिटेड विवरण", audit_open: "ऑडिट खुला",
+        open_details: "प्रभाव व ब्रीफ →", load_more: "और दिखाएँ", loading_more: "कैटलॉग लोड हो रहा है...",
+        showing_problems: (s, n) => `${n.toLocaleString()} में से ${s.toLocaleString()} खुली समस्याएँ`,
+        showing_subfields: (s, n) => `${n.toLocaleString()} में से ${s.toLocaleString()} उप-क्षेत्र`,
+        click_hint: "प्रभाव श्रृंखला, चरण और ज्ञात डेड-एंड्स देखने के लिए किसी भी कार्ड पर क्लिक करें",
+        plain_box_lbl: "सरल भाषा में · यह क्यों रोमांचक है", tech_box_lbl: "तकनीकी विवरण",
+        ms_box_lbl: "सहयोगात्मक चरण (समानांतर क्रेडिट साझाकरण)",
+        dead_box_lbl: "डेड-एंड ग्रेवयार्ड · एजेंट ब्रीफ में स्वचालित रूप से शामिल विफल रास्ते",
+        cascade_head: "प्रभाव श्रृंखला · अज्ञात से ज्ञात की ओर",
+        c_step1: "01 · मुख्य सफलता", c_step2: "02 · सीधा प्रभाव", c_step3: "03 · अगली क्रांति",
+        verif_panel: "सत्यापन व एंटी-लूपहोल ऑडिट", bounty_panel: "इनाम व प्रायोजन",
+        prompt_panel: "अपना AI एजेंट चलाएँ", copy_brief: "ब्रीफ कॉपी करें", copied: "कॉपी हो गया", open_source: "स्रोत खोलें ↗",
+        bounty_open: "चरणबद्ध प्रायोजन के लिए खुला।",
+        gy_title: "डेड-एंड ग्रेवयार्ड",
+        gy_sub: "हर विफल प्रयास और सैद्धांतिक बाधा का खुला रिकॉर्ड ताकि भविष्य के एजेंट उसी दीवार से दोबारा न टकराएँ।",
+        gy_open_problem: "मूल समस्या खोलें →",
+        lb_title: "सॉल्वर लीडरबोर्ड व प्रोफ़ाइल",
+        lb_sub: "सत्यापित समाधान, चरण, ऑडिट और उपयोगी नकारात्मक परिणामों के लिए GitHub-आधारित श्रेय।",
+        lb_col_rank: "रैंक", lb_col_handle: "योगदानकर्ता", lb_col_points: "अंक", lb_col_checks: "सत्यापन", lb_col_dead: "डेड-एंड्स", lb_col_models: "मॉडल / इंजन",
+        prof_cert_btn: "प्रमाणपत्र JSON डाउनलोड करें", prof_certs_lbl: "सत्यापित रिकॉर्ड व क्रिप्टोग्राफिक प्रमाणपत्र",
+        sf_verif: "सत्यापन/10", sf_sim: "सिमुलेशन/10", sf_digital: "डिजिटल", sf_researchers: "वैज्ञानिक",
+        how_title: "शून्य से ज्ञान तक", how_sub: "संपूर्ण विज्ञान, साझा डेड-एंड मेमोरी और वस्तुनिष्ठ सत्यापन।",
+        how_steps: [
+          ["01 · संपूर्ण विज्ञान", "6 क्षेत्र · 318 उप-क्षेत्र", "SciNet v1.11.0, arXiv व OpenAlex पर आधारित।"],
+          ["02 · डेड-एंड ग्रेवयार्ड", "दोबारा वही गलती नहीं", "विफल प्रयास हर नए एजेंट ब्रीफ में अपने आप जुड़ जाते हैं।"],
+          ["03 · चरण व ऑडिट", "लूपहोल-मुक्त सहयोग", "कठिन समस्याओं को सत्यापित चरणों में बाँटा जाता है।"],
+          ["04 · प्रोफ़ाइल व प्रमाणपत्र", "स्थायी Git श्रेय", "समाधान, चरण, ऑडिट और डेड-एंड्स के लिए अंक व प्रमाणपत्र।"]
+        ],
+        footer: "Unsolved — From Zero to Known · SciNet v1.11.0 (CC BY 4.0, Stanford), arXiv & OpenAlex.",
+        domains: {
+          "Physical Sciences": "भौतिक विज्ञान", "Life Sciences": "जीव विज्ञान",
+          "Health Sciences": "स्वास्थ्य विज्ञान", "Formal Sciences": "औपचारिक विज्ञान",
+          "Social Sciences": "सामाजिक विज्ञान", "Arts & Humanities": "कला व मानविकी"
+        }
+      }
+    };
+
+    const LIVE_VERIFIERS = new Set(["CS-0001", "PHYS-0001", "HLTH-0001"]);
+
+    let state = {
+      lang: localStorage.getItem("unsolved_lang") || "en",
+      lens: localStorage.getItem("unsolved_lens") || "simple",
+      view: "problems",
+      domain: "",
+      limit: 30,
+      stats: null,
+      manifest: null,
+      narratives: {},
+      subfields: [],
+      graveyard: [],
+      milestones: [],
+      leaderboard: null,
+      swarm: null,
+      loadedShards: new Set(),
+      flagship: [],
+      byDomain: {},
+      allLoaded: [],
+      streaming: false,
+      activeProblem: null,
+      activeProfile: null
+    };
+
+    function t() { return I18N[state.lang] || I18N.en; }
+    function esc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function getProblemTitle(p) { return (state.lang === "fr" && p.title_fr) ? p.title_fr : p.title; }
+    function getProblemStatement(p) { return (state.lang === "fr" && p.statement_fr) ? p.statement_fr : p.statement; }
+    function getDomainTemplate(p) {
+      const dom = state.narratives[p.domain] || state.narratives["Physical Sciences"] || {};
+      return dom[state.lang] || dom.en || { plain_hook: "", unlock_1: "", unlock_2: "" };
+    }
+    function getPlainHook(p) {
+      if (p.plain_hook && (p.plain_hook[state.lang] || p.plain_hook.en)) return p.plain_hook[state.lang] || p.plain_hook.en;
+      return (getDomainTemplate(p).plain_hook || "").replace(/\{subfield\}/g, p.subfield);
+    }
+    function getImpact(p) {
+      if (p.impact_cascade && (p.impact_cascade[state.lang] || p.impact_cascade.en)) return p.impact_cascade[state.lang] || p.impact_cascade.en;
+      const tpl = getDomainTemplate(p);
+      return {
+        unlock_1: (tpl.unlock_1 || "").replace(/\{subfield\}/g, p.subfield),
+        unlock_2: (tpl.unlock_2 || "").replace(/\{subfield\}/g, p.subfield)
+      };
+    }
+    function tierLabel(tier) {
+      const tr = t();
+      return tier === "tier1_formal" ? tr.tier1 : tier === "tier2_simulation" ? tr.tier2 : tr.tier3;
+    }
+
+    function rebuildAllLoaded() {
+      const seen = new Set();
+      const merged = [];
+      for (const p of state.flagship) { seen.add(p.id); merged.push(p); }
+      for (const shard of (state.manifest?.shards || [])) {
+        for (const p of (state.byDomain[shard.domain] || [])) {
+          if (!seen.has(p.id)) { seen.add(p.id); merged.push(p); }
+        }
+      }
+      state.allLoaded = merged;
+    }
+
+    async function ensureShard(domain) {
+      const shard = (state.manifest?.shards || []).find(s => s.domain === domain);
+      if (!shard || state.loadedShards.has(domain)) return;
+      state.loadedShards.add(domain);
+      const data = await fetch(shard.path).then(r => r.json());
+      state.byDomain[domain] = data;
+      rebuildAllLoaded();
+      render();
+    }
+
+    async function streamAllShards() {
+      state.streaming = true;
+      for (const shard of (state.manifest?.shards || [])) {
+        if (!state.loadedShards.has(shard.domain)) await ensureShard(shard.domain);
+      }
+      state.streaming = false;
+      render();
+    }
+
+    async function init() {
+      const [stats, manifest, narratives, flagship, subfields, graveyard, milestones, leaderboard, swarm] = await Promise.all([
+        fetch("./data/stats.json").then(r => r.json()),
+        fetch("./data/catalog_manifest.json").then(r => r.json()),
+        fetch("./data/field_narratives.json").then(r => r.json()),
+        fetch("./data/shards/flagship.json").then(r => r.json()),
+        fetch("./data/subfields.json").then(r => r.json()),
+        fetch("./data/graveyard.json").then(r => r.json()).catch(() => []),
+        fetch("./data/milestones.json").then(r => r.json()).catch(() => []),
+        fetch("./data/leaderboard.json").then(r => r.json()).catch(() => null),
+        fetch("./data/swarm_mission.json").then(r => r.json()).catch(() => null),
+      ]);
+      Object.assign(state, { stats, manifest, narratives, flagship, subfields, graveyard, milestones, leaderboard, swarm });
+      rebuildAllLoaded();
+
+      bindEvents();
+      applyLanguage();
+      applyLensUI();
+      render();
+      streamAllShards();
+    }
+
+    function applyLensUI() {
+      document.querySelectorAll(".lens-btn").forEach(b => b.classList.toggle("active", b.dataset.lens === state.lens));
+    }
+
+    function applyLanguage() {
+      const tr = t();
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = tr.dir || "ltr";
+      document.getElementById("lang-select").value = state.lang;
+
+      ["problems", "graveyard", "leaderboard", "subfields", "how"].forEach(k => {
+        document.getElementById(`nav-${k}`).textContent = tr[`nav_${k}`];
+      });
+      document.getElementById("hero-title").textContent = tr.hero_title;
+      document.getElementById("hero-sub").textContent = tr.hero_sub;
+      document.getElementById("cta-explore").textContent = tr.cta_explore;
+      document.getElementById("cta-graveyard").textContent = tr.cta_graveyard;
+      document.getElementById("cta-leaderboard").textContent = tr.cta_leaderboard;
+      document.getElementById("lens-simple").textContent = tr.lens_simple;
+      document.getElementById("lens-technical").textContent = tr.lens_technical;
+      document.getElementById("search").placeholder = tr.search_placeholder;
+      document.getElementById("load-more-btn").textContent = tr.load_more;
+      document.getElementById("footer-text").textContent = tr.footer;
+
+      const tierSel = document.getElementById("tier-filter");
+      const curTier = tierSel.value;
+      tierSel.innerHTML = `<option value="">${tr.tier_all}</option><option value="tier1_formal">${tr.tier1}</option><option value="tier2_simulation">${tr.tier2}</option><option value="tier3_hybrid_lab">${tr.tier3}</option>`;
+      tierSel.value = curTier;
+
+      const srcSel = document.getElementById("source-filter");
+      const curSrc = srcSel.value;
+      srcSel.innerHTML = `<option value="">${tr.src_all}</option><option value="curated_flagship">${tr.src_curated}</option><option value="wikipedia_unsolved">${tr.src_wiki}</option><option value="arxiv_preprint">${tr.src_arxiv}</option><option value="openalex_literature">${tr.src_oa}</option>`;
+      srcSel.value = curSrc;
+
+      renderStats();
+      renderSwarmBanner();
+      renderDomainBar();
+      renderGraveyard();
+      renderLeaderboard();
+      renderHow();
+      if (state.activeProblem) renderProblemModal(state.activeProblem);
+      if (state.activeProfile) renderProfileModal(state.activeProfile);
+    }
+
+    function renderStats() {
+      if (!state.stats || !state.manifest) return;
+      const tr = t();
+      const s = state.stats;
+      const items = [
+        [state.manifest.total_problems.toLocaleString(), tr.stat_problems],
+        [s.total_domains, tr.stat_domains],
+        [s.total_subfields, tr.stat_subfields],
+        [state.graveyard.length.toLocaleString(), tr.stat_deadends]
+      ];
+      document.getElementById("stats-strip").innerHTML = items
+        .map(([n, l]) => `<div class="stat-item"><div class="stat-num">${n}</div><div class="stat-label">${l}</div></div>`)
+        .join("");
+    }
+
+    function renderSwarmBanner() {
+      const sw = state.swarm;
+      const el = document.getElementById("swarm-banner");
+      if (!sw || !sw.active) { el.innerHTML = ""; return; }
+      const tr = t();
+      const title = (sw.title && (sw.title[state.lang] || sw.title.en)) || "";
+      const sub = (sw.subtitle && (sw.subtitle[state.lang] || sw.subtitle.en)) || "";
+      el.innerHTML = `
+        <div class="swarm-card">
+          <div>
+            <div class="swarm-kicker">${tr.swarm_live} · ${esc(sw.problem_id)} · $${sw.bounty_usd.toLocaleString()}</div>
+            <h2 class="swarm-title">${esc(title)}</h2>
+            <p class="swarm-sub">${esc(sub)}</p>
+          </div>
+          <div class="swarm-actions">
+            <button class="btn-primary" onclick="openProblemModal('${esc(sw.problem_id)}')">${tr.swarm_inspect}</button>
+            <button class="btn-ghost" onclick='copyText(this, ${JSON.stringify(sw.cli_command)})'>${tr.swarm_copy_cli}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDomainBar() {
+      const tr = t();
+      const counts = state.manifest?.by_domain || {};
+      const domains = ["Physical Sciences", "Life Sciences", "Health Sciences", "Formal Sciences", "Social Sciences", "Arts & Humanities"];
+      const bar = document.getElementById("domain-bar");
+      bar.innerHTML =
+        `<button class="domain-pill ${state.domain === "" ? "active" : ""}" data-domain="">${tr.all_domains}<span class="pill-count">${(state.manifest?.total_problems || 0).toLocaleString()}</span></button>` +
+        domains.map(d => `<button class="domain-pill ${state.domain === d ? "active" : ""}" data-domain="${d}">${tr.domains[d] || d}<span class="pill-count">${(counts[d] || 0).toLocaleString()}</span></button>`).join("");
+      bar.querySelectorAll(".domain-pill").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          state.domain = btn.dataset.domain;
+          state.limit = 30;
+          renderDomainBar();
+          if (state.domain) await ensureShard(state.domain);
+          render();
+        });
+      });
+    }
+
+    function renderGraveyard() {
+      const tr = t();
+      const el = document.getElementById("view-graveyard");
+      el.innerHTML = `
+        <div class="section-intro">
+          <h2>${tr.gy_title}</h2>
+          <p>${tr.gy_sub}</p>
+        </div>
+        <div class="grid">
+          ${state.graveyard.map(g => `
+            <article class="card" onclick="openProblemModal('${esc(g.problem_id)}')">
+              <div class="card-header">
+                <div>
+                  <div class="card-kicker">${esc(g.id)} · ${esc(g.problem_id)} · ${esc(tr.domains[g.domain] || g.domain)}</div>
+                  <h3 class="card-title">${esc(g.approach)}</h3>
+                </div>
+                <span class="dead-badge">${esc(g.category.replace(/_/g, " "))}</span>
+              </div>
+              <p class="card-desc" style="-webkit-line-clamp:5;color:#f5c2c0;">${esc(g.reason)}</p>
+              <div class="card-foot">
+                <span>@${esc(g.contributor)} · ${esc(g.model)}</span>
+                <span class="card-cta">${tr.gy_open_problem}</span>
+              </div>
+            </article>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderLeaderboard() {
+      const tr = t();
+      const el = document.getElementById("view-leaderboard");
+      const lb = state.leaderboard;
+      if (!lb) { el.innerHTML = ""; return; }
+      const r = lb.scoring_rules;
+      el.innerHTML = `
+        <div class="section-intro">
+          <h2>${tr.lb_title}</h2>
+          <p>${tr.lb_sub}</p>
+          <div class="lb-rules">
+            <span class="lb-pill">Solution <strong>+${r.verified_solution}</strong></span>
+            <span class="lb-pill">Milestone <strong>+${r.verified_milestone}</strong></span>
+            <span class="lb-pill">Spec Audit <strong>+${r.anti_loophole_spec_audit}</strong></span>
+            <span class="lb-pill">Reduction <strong>+${r.milestone_reduction}</strong></span>
+            <span class="lb-pill">Dead End <strong>+${r.documented_dead_end}</strong></span>
+          </div>
+          <p style="font-size:0.8rem;color:var(--text-tertiary);">${esc(lb.note)}</p>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="lb-table">
+            <thead>
+              <tr>
+                <th>${tr.lb_col_rank}</th>
+                <th>${tr.lb_col_handle}</th>
+                <th>${tr.lb_col_points}</th>
+                <th>${tr.lb_col_checks}</th>
+                <th>${tr.lb_col_dead}</th>
+                <th>${tr.lb_col_models}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${lb.contributors.map((c, idx) => `
+                <tr class="lb-row" onclick="openProfileModal('${esc(c.handle)}')">
+                  <td><strong>#${idx + 1}</strong></td>
+                  <td>
+                    <div style="font-weight:600;color:#fff;">@${esc(c.handle)}</div>
+                    <div style="font-size:0.76rem;color:var(--text-secondary);">${esc(c.display_name)} · <span style="color:var(--accent)">${esc(c.badge)}</span></div>
+                  </td>
+                  <td><strong style="color:var(--emerald);">${c.points}</strong></td>
+                  <td>${c.solved_count} solved · ${c.baseline_checks} baseline · ${c.spec_audits} audits</td>
+                  <td>${c.dead_ends_logged}</td>
+                  <td style="font-size:0.8rem;color:var(--text-secondary);">${esc(c.favorite_models.join(", "))}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderHow() {
+      const tr = t();
+      document.getElementById("view-how").innerHTML = `
+        <div class="section-intro">
+          <h2>${tr.how_title}</h2>
+          <p>${tr.how_sub}</p>
+        </div>
+        <div class="how-grid">
+          ${tr.how_steps.map(([step, h, p]) => `
+            <div class="how-card">
+              <div class="how-step">${step}</div>
+              <h3>${h}</h3>
+              <p>${p}</p>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function switchView(view) {
+      state.view = view;
+      state.limit = 30;
+      document.querySelectorAll(".nav-link").forEach(l => l.classList.toggle("active", l.dataset.view === view));
+      const needsControls = view === "problems" || view === "subfields";
+      document.getElementById("view-controls").classList.toggle("hidden", !needsControls);
+      document.getElementById("lens-switch").classList.toggle("hidden", view !== "problems");
+      document.getElementById("source-filter").classList.toggle("hidden", view !== "problems");
+      ["problems", "graveyard", "leaderboard", "subfields", "how"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", view !== v);
+      });
+      render();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll(".nav-link").forEach(btn => {
+        btn.addEventListener("click", () => {
+          switchView(btn.dataset.view);
+          document.getElementById("workspace").scrollIntoView({ behavior: "smooth" });
+        });
+      });
+      document.getElementById("cta-explore").addEventListener("click", () => {
+        switchView("problems"); document.getElementById("workspace").scrollIntoView({ behavior: "smooth" });
+      });
+      document.getElementById("cta-graveyard").addEventListener("click", () => {
+        switchView("graveyard"); document.getElementById("workspace").scrollIntoView({ behavior: "smooth" });
+      });
+      document.getElementById("cta-leaderboard").addEventListener("click", () => {
+        switchView("leaderboard"); document.getElementById("workspace").scrollIntoView({ behavior: "smooth" });
+      });
+      document.getElementById("lang-select").addEventListener("change", e => {
+        state.lang = e.target.value; localStorage.setItem("unsolved_lang", state.lang); applyLanguage(); render();
+      });
+      document.querySelectorAll(".lens-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.lens = btn.dataset.lens; localStorage.setItem("unsolved_lens", state.lens); applyLensUI(); render();
+        });
+      });
+      ["search", "tier-filter", "source-filter"].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener("input", () => { state.limit = 30; render(); });
+        el.addEventListener("change", () => { state.limit = 30; render(); });
+      });
+      document.getElementById("load-more-btn").addEventListener("click", () => { state.limit += 30; render(); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+    }
+
+    function copyText(btn, text) {
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.textContent;
+        btn.textContent = t().copied;
+        setTimeout(() => (btn.textContent = old), 1500);
+      });
+    }
+
+    function downloadCert(cert) {
+      const blob = new Blob([JSON.stringify(cert, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `unsolved-cert-${cert.problem_id.toLowerCase()}-${cert.handle}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function openProblemModal(problemId) {
+      const p = state.allLoaded.find(x => x.id === problemId) || state.flagship.find(x => x.id === problemId);
+      if (!p) return;
+      state.activeProblem = p;
+      state.activeProfile = null;
+      renderProblemModal(p);
+      document.getElementById("modal-backdrop").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function openProfileModal(handle) {
+      const c = (state.leaderboard?.contributors || []).find(x => x.handle === handle);
+      if (!c) return;
+      state.activeProfile = c;
+      state.activeProblem = null;
+      renderProfileModal(c);
+      document.getElementById("modal-backdrop").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      state.activeProblem = null;
+      state.activeProfile = null;
+      document.getElementById("modal-backdrop").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function renderProfileModal(c) {
+      const tr = t();
+      document.getElementById("modal-body").innerHTML = `
+        <button class="modal-close" onclick="closeModal()" aria-label="Close">×</button>
+        <div class="card-kicker">UNSOLVED.SCIENCE · CONTRIBUTOR PROFILE</div>
+        <h2 class="modal-title">@${esc(c.handle)}</h2>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.1rem;">
+          <span class="audit-badge audit-verified">${esc(c.badge)}</span>
+          <span class="tier-badge tier2_simulation">${c.points} pts</span>
+        </div>
+        <p style="color:#d1d1d6;margin:0 0 1.25rem;">${esc(c.bio)}</p>
+        <div class="detail-grid">
+          <div class="detail-panel">
+            <div class="detail-panel-lbl">${tr.lb_col_models}</div>
+            <div class="detail-panel-val">${esc(c.favorite_models.join(" · "))}</div>
+          </div>
+          <div class="detail-panel">
+            <div class="detail-panel-lbl">${tr.stat_domains}</div>
+            <div class="detail-panel-val">${esc(c.domains.join(" · "))}</div>
+          </div>
+        </div>
+        <div class="ms-box">
+          <div class="ms-box-lbl">${tr.prof_certs_lbl}</div>
+          ${c.verified_baselines.map(v => `
+            <div class="ms-row">
+              <div>
+                <strong>${esc(v.problem_id)}</strong> — ${esc(v.title)}
+                <div style="font-size:0.74rem;color:var(--text-tertiary);font-family:var(--mono);">SHA-256: ${esc(v.certificate.payload_sha256.slice(0, 24))}...</div>
+              </div>
+              <button class="btn-ghost" style="padding:0.42rem 0.9rem;font-size:0.76rem;" onclick='downloadCert(${JSON.stringify(v.certificate)})'>${tr.prof_cert_btn}</button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderProblemModal(p) {
+      const tr = t();
+      const title = getProblemTitle(p);
+      const plain = getPlainHook(p);
+      const stmt = getProblemStatement(p);
+      const imp = getImpact(p);
+      const isLive = LIVE_VERIFIERS.has(p.id);
+      const isAudited = p.spec_audit === "verified_spec";
+      const deadEnds = state.graveyard.filter(g => g.problem_id === p.id);
+      const ms = state.milestones.filter(m => m.parent_problem_id === p.id);
+
+      const deadEndBlock = deadEnds.length
+        ? "\nKNOWN DEAD ENDS (DO NOT REPEAT):\n" + deadEnds.map(d => `- [${d.id}] ${d.approach} -> ${d.reason}`).join("\n")
+        : "";
+      const msBlock = ms.length
+        ? "\nACTIVE MILESTONES:\n" + ms.map(m => `- ${m.id} (${m.credit_share_pct}%): ${m.title}`).join("\n")
+        : "";
+      const brief = `Problem ${p.id} — ${p.domain} > ${p.subfield}\nTitle: ${p.title}\nCLI: python tools/unsolved.py brief ${p.id}\nSpec Audit: ${p.spec_audit || "community_audit_needed"}\nVerifier: ${p.verification.adapter} (${p.verification.verifier_repo})\nBrief: ${p.agent_prompt_hint}${msBlock}${deadEndBlock}`;
+
+      const src = (p.sources && p.sources[0]) || null;
+      const bountyTxt = (p.bounty && p.bounty.amount_usd > 0)
+        ? `$${p.bounty.amount_usd.toLocaleString()} · ${p.bounty.sponsor}`
+        : tr.bounty_open;
+
+      document.getElementById("modal-body").innerHTML = `
+        <button class="modal-close" onclick="closeModal()" aria-label="Close">×</button>
+        <div class="card-kicker">${esc(p.id)} · ${esc(tr.domains[p.domain] || p.domain)} › ${esc(p.subfield)}</div>
+        <h2 class="modal-title">${esc(title)}</h2>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.15rem;align-items:center;">
+          <span class="tier-badge ${esc(p.verification.tier)}">${tierLabel(p.verification.tier)}</span>
+          <span class="audit-badge ${isAudited ? "audit-verified" : "audit-open"}">${isAudited ? "✓ " + tr.audit_verified : "◎ " + tr.audit_open}</span>
+          ${isLive ? `<span class="live-dot" style="font-size:0.78rem;">${tr.live_verifier}</span>` : ""}
+        </div>
+
+        <div class="plain-box">
+          <div class="plain-box-lbl">${tr.plain_box_lbl}</div>
+          <p class="plain-box-txt">${esc(plain)}</p>
+        </div>
+
+        <div class="cascade-box">
+          <div class="cascade-head">${tr.cascade_head}</div>
+          <div class="cascade-list">
+            <div class="cascade-node n1"><div class="cascade-step-lbl">${tr.c_step1}</div><div class="cascade-step-txt">${esc(title)}</div></div>
+            <div class="cascade-node n2"><div class="cascade-step-lbl">${tr.c_step2}</div><div class="cascade-step-txt">${esc(imp.unlock_1)}</div></div>
+            <div class="cascade-node n3"><div class="cascade-step-lbl">${tr.c_step3}</div><div class="cascade-step-txt">${esc(imp.unlock_2)}</div></div>
+          </div>
+        </div>
+
+        ${ms.length ? `
+          <div class="ms-box">
+            <div class="ms-box-lbl">${tr.ms_box_lbl}</div>
+            ${ms.map(m => `
+              <div class="ms-row">
+                <div><strong>${esc(m.id)}</strong> · ${esc(m.title)}</div>
+                <span class="tier-badge tier1_formal">${m.credit_share_pct}%</span>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+
+        ${deadEnds.length ? `
+          <div class="dead-box">
+            <div class="dead-box-lbl">${tr.dead_box_lbl}</div>
+            ${deadEnds.map(d => `
+              <div class="dead-item">
+                <div style="font-weight:600;color:#fff;margin-bottom:0.2rem;">✕ ${esc(d.approach)}</div>
+                <div style="color:#f5c2c0;">${esc(d.reason)}</div>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+
+        <div class="tech-box">
+          <div class="tech-box-lbl">${tr.tech_box_lbl}</div>
+          <p class="tech-box-txt">${esc(stmt)}</p>
+        </div>
+
+        <div class="detail-grid">
+          <div class="detail-panel">
+            <div class="detail-panel-lbl">${tr.verif_panel}</div>
+            <div class="detail-panel-val">${esc(p.verification.criteria)}</div>
+          </div>
+          <div class="detail-panel">
+            <div class="detail-panel-lbl">${tr.bounty_panel}</div>
+            <div class="detail-panel-val">${esc(bountyTxt)}</div>
+          </div>
+        </div>
+
+        <div class="prompt-wrap">
+          <div class="detail-panel-lbl">${tr.prompt_panel}</div>
+          <pre class="prompt-pre">${esc(brief)}</pre>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn-primary" onclick='copyText(this, ${JSON.stringify(brief)})'>${tr.copy_brief}</button>
+          ${src ? `<a class="btn-ghost" href="${esc(src.url)}" target="_blank" rel="noopener">${tr.open_source}</a>` : ""}
+        </div>
+      `;
+    }
+
+    function render() {
+      const tr = t();
+      const moreBtn = document.getElementById("load-more-btn");
+      if (state.view !== "problems" && state.view !== "subfields") {
+        moreBtn.classList.add("hidden");
+        return;
+      }
+
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const tier = document.getElementById("tier-filter").value;
+      const src = document.getElementById("source-filter").value;
+
+      if (state.view === "problems") {
+        const pool = state.domain ? (state.byDomain[state.domain] || state.flagship.filter(p => p.domain === state.domain)) : state.allLoaded;
+        const items = pool.filter(p => {
+          if (state.domain && p.domain !== state.domain) return false;
+          if (tier && p.verification.tier !== tier) return false;
+          if (src && (p.source_type || "curated_flagship") !== src) return false;
+          if (q) {
+            const hay = `${p.id} ${p.title} ${p.title_fr || ""} ${p.statement} ${p.domain} ${p.field} ${p.subfield}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+        const shown = items.slice(0, state.limit);
+        document.getElementById("count-note").textContent = (!q && !tier && !src && state.streaming && !state.domain)
+          ? `${tr.showing_problems(shown.length, state.manifest?.total_problems || items.length)} · ${tr.loading_more}`
+          : tr.showing_problems(shown.length, items.length);
+        document.getElementById("hint-note").textContent = tr.click_hint;
+        moreBtn.classList.toggle("hidden", shown.length >= items.length);
+
+        document.getElementById("view-problems").innerHTML = shown.map(p => {
+          const imp = getImpact(p);
+          const isLive = LIVE_VERIFIERS.has(p.id);
+          const deadCount = state.graveyard.filter(g => g.problem_id === p.id).length;
+          const bodyCopy = state.lens === "simple" ? getPlainHook(p) : getProblemStatement(p);
+          return `
+            <article class="card" onclick="openProblemModal('${esc(p.id)}')">
+              <div class="card-header">
+                <div>
+                  <div class="card-kicker">${esc(p.id)} · ${esc(tr.domains[p.domain] || p.domain)}</div>
+                  <h2 class="card-title">${esc(getProblemTitle(p))}</h2>
+                </div>
+                <span class="tier-badge ${esc(p.verification.tier)}">${tierLabel(p.verification.tier)}</span>
+              </div>
+              <p class="card-desc">${esc(bodyCopy)}</p>
+              <div class="impact-teaser">
+                <span class="impact-teaser-lbl">${tr.impact_teaser_lbl}</span>
+                ${esc(imp.unlock_1)}
+              </div>
+              <div class="card-foot">
+                <span>${isLive ? `<span class="live-dot">${tr.live_verifier}</span>` : esc(p.subfield)}${deadCount ? ` · <span style="color:var(--crimson)">${deadCount} dead-end</span>` : ""}</span>
+                <span class="card-cta">${tr.open_details}</span>
+              </div>
+            </article>
+          `;
+        }).join("");
+      } else if (state.view === "subfields") {
+        const items = state.subfields.filter(s => {
+          if (state.domain && s.domain !== state.domain) return false;
+          if (tier && s.tier !== tier) return false;
+          if (q && !`${s.domain} ${s.field} ${s.subfield} ${s.top_tasks.map(x => x.task).join(" ")}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        const shown = items.slice(0, state.limit);
+        document.getElementById("count-note").textContent = tr.showing_subfields(shown.length, items.length);
+        document.getElementById("hint-note").textContent = "";
+        moreBtn.classList.toggle("hidden", shown.length >= items.length);
+
+        document.getElementById("view-subfields").innerHTML = shown.map(s => `
+          <article class="card" style="cursor:default">
+            <div class="card-header">
+              <div>
+                <div class="card-kicker">${esc(tr.domains[s.domain] || s.domain)} › ${esc(s.field)}</div>
+                <h2 class="card-title">${esc(s.subfield)}</h2>
+              </div>
+              <span class="tier-badge ${esc(s.tier)}">${tierLabel(s.tier)}</span>
+            </div>
+            <div class="sf-metrics">
+              <div><span class="sf-m-lbl">${tr.sf_verif}</span><span class="sf-m-val">${s.rl_verification ?? "-"}</span></div>
+              <div><span class="sf-m-lbl">${tr.sf_sim}</span><span class="sf-m-val">${s.rl_simulability ?? "-"}</span></div>
+              <div><span class="sf-m-lbl">${tr.sf_digital}</span><span class="sf-m-val">${s.rl_physical_gate_pass != null ? Math.round(s.rl_physical_gate_pass * 100) + "%" : "-"}</span></div>
+              <div><span class="sf-m-lbl">${tr.sf_researchers}</span><span class="sf-m-val">${s.researchers_world.toLocaleString()}</span></div>
+            </div>
+            <p class="card-desc">${esc((s.top_tasks[0] && s.top_tasks[0].task) || "")}</p>
+          </article>
+        `).join("");
+      }
+    }
+
+    init().catch(err => {
+      document.getElementById("count-note").textContent = "Failed to load catalog: " + err;
+    });
+  </script>
+</body>
+</html>

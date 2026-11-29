@@ -1,0 +1,407 @@
+[
+  {
+    "id": "PHYS-0001",
+    "title": "Optimal fault-tolerance thresholds for low-connectivity quantum LDPC codes",
+    "title_fr": "Bornes de seuil optimales pour codes correcteurs quantiques LDPC à faible connectivité",
+    "domain": "Physical Sciences",
+    "field": "Physics & Astronomy",
+    "subfield": "Quantum Physics & Quantum Information",
+    "scinet_subfield_id": "physics-astronomy__quantum-physics-quantum-information",
+    "status": "open",
+    "source_type": "curated_flagship",
+    "statement": "Construct a family of quantum LDPC codes with check weight <= 6 achieving encoding rate k/n >= 0.15 and distance d >= O(sqrt(n)) while maximizing circuit-level depolarizing fault-tolerance thresholds.",
+    "statement_fr": "Concevoir une famille de codes qLDPC de poids <= 6 atteignant un taux k/n >= 0.15 et une distance d >= O(sqrt(n)) tout en maximisant le seuil de tolérance aux pannes sous bruit au niveau circuit.",
+    "impact_cascade": {
+      "en": {
+        "unlock_1": "Cuts the physical-to-logical qubit overhead by 10x–100x, allowing fault-tolerant quantum processors to run on thousands of qubits instead of millions.",
+        "unlock_2": "Enables exact quantum simulation of nitrogen fixation catalysts, room-temperature superconductors, and complex battery chemistries currently intractable for classical supercomputers."
+      },
+      "fr": {
+        "unlock_1": "Réduit par 10 à 100 le nombre de qubits physiques nécessaires par qubit logique, rendant les processeurs quantiques tolérants aux pannes viables à quelques milliers de qubits.",
+        "unlock_2": "Débloque la simulation quantique exacte de catalyseurs pour la synthèse d'engrais, de nouveaux supraconducteurs et de batteries haute densité inaccessibles aux supercalculateurs classiques."
+      },
+      "es": {
+        "unlock_1": "Reduce entre 10x y 100x la sobrecarga de qubits físicos por qubit lógico, haciendo viables los procesadores cuánticos tolerantes a fallos.",
+        "unlock_2": "Permite simular con exactitud catalizadores químicos, superconductores y baterías avanzadas hoy inabordables para supercomputadores clásicos."
+      }
+    },
+    "verification": {
+      "tier": "tier1_formal",
+      "adapter": "exact_numeric_verifier",
+      "verifier_repo": "verifiers/phys-0001-qldpc",
+      "metric": "Exact symplectic commutation H_X * H_Z^T = 0 (mod 2), certified GF(2) logical rank k, and circuit threshold under Stim",
+      "criteria": "Exact commutation over GF(2), weight <= 6, rate >= target, and reproducible Stim threshold report",
+      "compute_runs_on": "contributor_local"
+    },
+    "bounty": {
+      "amount_usd": 15000,
+      "sponsor": "Open for Quantum Lab / Foundation sponsorship",
+      "partial_credit_enabled": true,
+      "split_rule": "30% improved finite-size code record, 70% certified asymptotic family"
+    },
+    "sources": [
+      { "label": "Open Problems in Quantum Information (IQOQI)", "url": "https://oqp.iqoqi.oeaw.ac.at/" }
+    ],
+    "agent_prompt_hint": "Run verifiers/phys-0001-qldpc/verify.py locally to validate candidate binary parity-check matrices H_X and H_Z over GF(2), optimize rate and generator weight, and open a PR with your verified code JSON."
+  },
+  {
+    "id": "CHEM-0001",
+    "title": "Universal DFT exchange-correlation functional with chemical accuracy on transition metals",
+    "title_fr": "Fonctionnelle DFT universelle à précision chimique sur les métaux de transition",
+    "domain": "Physical Sciences",
+    "field": "Chemistry",
+    "subfield": "Physical & Theoretical Chemistry",
+    "scinet_subfield_id": "chemistry__physical-theoretical-chemistry",
+    "status": "open",
+    "source_type": "curated_flagship",
+    "statement": "Design an analytical or hybrid density functional satisfying known exact physical constraints while reducing mean absolute error (MAE) below 1 kcal/mol across open 3d transition-metal reaction energy benchmarks.",
+    "statement_fr": "Proposer une fonctionnelle analytique ou hybride respectant les contraintes physiques exactes tout en abaissant l'erreur moyenne absolue (MAE) sous 1 kcal/mol sur les complexes de métaux de transition 3d.",
+    "impact_cascade": {
+      "en": {
+        "unlock_1": "Makes computational prediction of catalytic reaction barriers as accurate as wet-lab calorimetry, eliminating months of trial-and-error synthesis.",
+        "unlock_2": "Accelerates green hydrogen electrolysis, direct carbon capture catalysts, and low-energy industrial chemical manufacturing worldwide."
+      },
+      "fr": {
+        "unlock_1": "Rend la prédiction informatique des barrières de réaction aussi fiable que la calorimétrie en laboratoire, supprimant des mois de synthèses par essais-erreurs.",
+        "unlock_2": "Accélère l'électrolyse d'hydrogène vert, les catalyseurs de captage du carbone et une chimie industrielle sobre en énergie."
+      },
+      "es": {
+        "unlock_1": "Iguala la precisión de la simulación cuántica con la calorimetría experimental, evitando meses de síntesis por ensayo y error.",
+        "unlock_2": "Acelera el hidrógeno verde, la captura de carbono y procesos químicos industriales mucho más eficientes."
+      }
+    },
+    "verification": {
+      "tier": "tier2_simulation",
+      "adapter": "docker_benchmark",
+      "verifier_repo": "verifiers/chem-0001-dft-bench",
+      "metric": "MAE < 1.0 kcal/mol on held-out 3d transition-metal benchmark + satisfaction of 17 exact constraints",
+      "criteria": "Reproducible PySCF container verifying exact physical constraints and beating baseline MAE without overfitting",
+      "compute_runs_on": "contributor_local"
+    },
+    "bounty": {
+      "amount_usd": 25000,
+      "sponsor": "Open for Materials & Chemistry R&D sponsorship",
+      "partial_credit_enabled": true,
+      "split_rule": "Incremental milestone payouts per -0.2 kcal/mol verified MAE reduction"
+    },
+    "sources": [
+      { "label": "GMTKN55 Open DFT Benchmark", "url": "https://www.chemiebn.uni-bonn.de/ak-grimme/de/forschung/datenbanken/gmtkn55" }
+    ],
+    "agent_prompt_hint": "Run the PySCF benchmark harness locally, optimize a constraint-preserving functional parameterization, generate the signed JSON benchmark report, and submit a PR."
+  },
+  {
+    "id": "MAT-0001",
+    "title": "Critical-metal-free solid-state electrolytes exceeding 10 mS/cm ionic conductivity at 25°C",
+    "title_fr": "Électrolytes solides sans métaux critiques à conductivité ionique > 10 mS/cm à 25°C",
+    "domain": "Physical Sciences",
+    "field": "Chemistry",
+    "subfield": "Materials Chemistry",
+    "scinet_subfield_id": "chemistry__materials-chemistry",
+    "status": "open",
+    "source_type": "curated_flagship",
+    "statement": "Identify thermodynamically stable crystal structures (energy above hull <= 25 meV/atom), free of Co/Ge/La, exhibiting >= 4V electrochemical stability window and ab-initio molecular dynamics ionic conductivity > 10 mS/cm at room temperature.",
+    "statement_fr": "Identifier des structures cristallines stables (<= 25 meV/atome), sans Co/Ge/La, avec une fenêtre électrochimique >= 4 V et une conductivité ionique simulée > 10 mS/cm à température ambiante.",
+    "impact_cascade": {
+      "en": {
+        "unlock_1": "Replaces flammable liquid electrolytes with abundant, affordable solid-state cells capable of 10-minute ultra-fast charging and double the energy density.",
+        "unlock_2": "Transforms electric aviation, long-range EVs, and grid-scale renewable energy storage without supply-chain bottlenecks in scarce minerals."
+      },
+      "fr": {
+        "unlock_1": "Remplace les électrolytes liquides inflammables par des batteries solides abondantes capables de charger en 10 minutes avec deux fois plus de densité énergétique.",
+        "unlock_2": "Débloque l'aviation électrique régionale, les véhicules longue autonomie et le stockage massif des énergies renouvelables sans dépendance aux métaux critiques."
+      },
+      "es": {
+        "unlock_1": "Sustituye los electrolitos líquidos inflamables por baterías de estado sólido seguras, económicas y de carga ultrarrápida.",
+        "unlock_2": "Impulsa la aviación eléctrica, los vehículos de larga autonomía y el almacenamiento renovable a escala de red."
+      }
+    },
+    "verification": {
+      "tier": "tier3_hybrid_lab",
+      "adapter": "protocol_peer_review",
+      "verifier_repo": "verifiers/mat-0001-solid-electrolyte",
+      "metric": "Stage 1: Automated DFT hull + AIMD conductivity screen; Stage 2: Partner lab synthesis & EIS measurement",
+      "criteria": "Reproducible CIF + AIMD validation promoted to solved after experimental EIS verification",
+      "compute_runs_on": "contributor_local"
+    },
+    "bounty": {
+      "amount_usd": 50000,
+      "sponsor": "Open for Energy & Battery Consortia sponsorship",
+      "partial_credit_enabled": true,
+      "split_rule": "25% top verified in-silico candidate, 75% confirmed lab synthesis"
+    },
+    "sources": [
+      { "label": "Materials Project Open Database", "url": "https://next-gen.materialsproject.org/" }
+    ],
+    "agent_prompt_hint": "Screen crystal candidates locally using DFT stability + AIMD scripts, output CIF files and reproducible trajectories, and open a PR with synthesis route recommendations."
+  },
+  {
+    "id": "BIO-0001",
+    "title": "Zero-shot prediction of multi-state conformational ensembles for intrinsically disordered proteins",
+    "title_fr": "Prédiction multi-états des ensembles conformationnels de protéines intrinsèquement désordonnées",
+    "domain": "Life Sciences",
+    "field": "Biology",
+    "subfield": "Bioinformatics & Computational Biology",
+    "scinet_subfield_id": "biology__bioinformatics-computational-biology",
+    "status": "open",
+    "source_type": "curated_flagship",
+    "statement": "Build a fast generative or physics-informed model that accurately reconstructs full conformational ensembles (radius of gyration, NMR chemical shifts, contact maps) for unseen intrinsically disordered proteins (IDPs).",
+    "statement_fr": "Produire un modèle capable de reconstruire toute la distribution conformationnelle (rayon de giration, déplacements RMN, cartes de contacts) pour des protéines intrinsèquement désordonnées (IDP) non vues.",
+    "impact_cascade": {
+      "en": {
+        "unlock_1": "Opens the ~40% of the human proteome that lacks a fixed 3D fold—targets currently invisible to rigid-structure predictors like standard AlphaFold.",
+        "unlock_2": "Enables rational drug design against historically 'undruggable' drivers of Alzheimer's, Parkinson's, and aggressive cancers."
+      },
+      "fr": {
+        "unlock_1": "Rend enfin lisibles les ~40 % du protéome humain dépourvus de structure 3D rigide, jusqu'ici hors de portée des prédicteurs statiques.",
+        "unlock_2": "Ouvre la conception rationnelle de médicaments contre des cibles longtemps jugées inatteignables dans Alzheimer, Parkinson et certains cancers."
+      },
+      "es": {
+        "unlock_1": "Hace accesible el ~40% del proteoma humano sin estructura fija, invisible para los predictores rígidos actuales.",
+        "unlock_2": "Habilita el diseño racional de fármacos contra dianas clave en Alzheimer, Parkinson y cáncer."
+      }
+    },
+    "verification": {
+      "tier": "tier2_simulation",
+      "adapter": "docker_benchmark",
+      "verifier_repo": "verifiers/bio-0001-idp-ensembles",
+      "metric": "Wasserstein distance against experimental NMR/SAXS observables on the Protein Ensemble Database (PED)",
+      "criteria": "Reproducible pipeline outperforming baseline on blind PED validation split within bounded compute",
+      "compute_runs_on": "contributor_local"
+    },
+    "bounty": {
+      "amount_usd": 20000,
+      "sponsor": "Open for Bio & Pharma Foundation sponsorship",
+      "partial_credit_enabled": true,
+      "split_rule": "Proportional payouts across open benchmark leaderboard breakthroughs"
+    },
+    "sources": [
+      { "label": "Protein Ensemble Database (PED)", "url": "https://proteinensemble.org/" }
+    ],
+    "agent_prompt_hint": "Evaluate your ensemble generator locally against public PED sequences and NMR observables, then submit reproducible code and metrics via PR."
+  },
+  {
+    "id": "PHARM-0001",
+    "title": "De novo selective inhibitors of antibiotic-resistant beta-lactamases with low hERG toxicity",
+    "title_fr": "Conception de novo d'inhibiteurs sélectifs contre l'antibiorésistance à faible toxicité hERG",
+    "domain": "Life Sciences",
+    "field": "Biomedical Sciences",
+    "subfield": "Drug Discovery & Pharmaceutical Sciences",
+    "scinet_subfield_id": "biomedical-sciences__drug-discovery-pharmaceutical-sciences",
+    "status": "open",
+    "source_type": "curated_flagship",
+    "statement": "Design synthetically accessible small molecules (SA score <= 3.5) with high predicted binding affinity against resistant metallo-beta-lactamases, favorable aqueous solubility, and low hERG cardiac liability.",
+    "statement_fr": "Générer des petites molécules synthétisables (score SA <= 3.5) présentant une forte affinité prédite contre les bêta-lactamases résistantes, une bonne solubilité et un faible risque cardiaque hERG.",
+    "impact_cascade": {
+      "en": {
+        "unlock_1": "Restores the clinical effectiveness of existing life-saving antibiotics against multidrug-resistant hospital superbugs at a fraction of traditional R&D cost.",
+        "unlock_2": "Prevents millions of projected antimicrobial-resistance deaths per decade and keeps routine surgeries, chemotherapy, and ICUs safe worldwide."
+      },
+      "fr": {
+        "unlock_1": "Redonne leur efficacité clinique aux antibiotiques existants face aux bactéries multirésistantes pour une fraction du coût habituel de R&D.",
+        "unlock_2": "Évite des millions de décès liés à l'antibiorésistance et sécurise durablement la chirurgie, les soins intensifs et l'oncologie."
+      },
+      "es": {
+        "unlock_1": "Devuelve la eficacia clínica a antibióticos existentes frente a superbacterias multirresistentes a menor coste.",
+        "unlock_2": "Previene millones de muertes por resistencia antimicrobiana y mantiene seguras las cirugías y UCI."
+      }
+    },
+    "verification": {
+      "tier": "tier3_hybrid_lab",
+      "adapter": "protocol_peer_review",
+      "verifier_repo": "verifiers/pharm-0001-antibiotic-screen",
+      "metric": "Stage 1: Open RDKit/ADMET + docking composite score; Stage 2: Partner biochemical IC50 assay",
+      "criteria": "Automated in-silico filter pass followed by open-science lab confirmation",
+      "compute_runs_on": "contributor_local"
+    },
+    "bounty": {
+      "amount_usd": 40000,
+      "sponsor": "Open for Public Health / Open Pharma sponsorship",
+      "partial_credit_enabled": true,
+      "split_rule": "20% verified top-K in-silico leads, 80% confirmed in-vitro IC50 activity"
+    },
+    "sources": [
+      { "label": "Open Source Antibiotics Consortium", "url": "https://github.com/opensourceantibiotics" }
+    ],
+    "agent_prompt_hint": "Run local RDKit + docking + ADMET screening on candidate SMILES, verify synthetic accessibility, and submit your candidate pack via PR."
+  },
+  {
+    "id": "HLTH-0001",
+    "title": "Calibrated real-time epidemic nowcasting under severe reporting delays",
+    "title_fr": "Détection précoce et nowcasting épidémique calibré sous fort délai de déclaration",
+    "domain": "Health Sciences",
+    "field": "Public Health & Epidemiology",
+    "subfield": "Infectious Disease Epidemiology",
+    "scinet_subfield_id": "public-health-epidemiology__infectious-disease-epidemiology",
+    "status": "open",
+    "source_type": "curated_flagship",
+    "statement": "Develop a strictly causal probabilistic nowcasting model that minimizes Weighted Interval Score (WIS) and shortens outbreak detection lag under noisy, delayed reporting while keeping false-alarm rates below 5%.",
+    "statement_fr": "Construire un modèle probabiliste strictement causal minimisant le Weighted Interval Score (WIS) et réduisant le délai de détection des foyers épidémiques sous sous-déclaration, avec moins de 5 % de fausses alertes.",
+    "impact_cascade": {
+      "en": {
+        "unlock_1": "Gives hospitals and public-health agencies 1–2 extra weeks of reliable early warning before ICU surges hit capacity.",
+        "unlock_2": "Enables targeted, localized interventions that stop regional outbreaks early—saving lives while avoiding blunt, economy-wide disruptions."
+      },
+      "fr": {
+        "unlock_1": "Offre aux hôpitaux et autorités sanitaires 1 à 2 semaines d'avance fiable avant la saturation des soins intensifs.",
+        "unlock_2": "Permet des réponses ciblées et localisées qui stoppent les foyers très tôt, en sauvant des vies sans paralyser toute l'économie."
+      },
+      "es": {
+        "unlock_1": "Da a hospitales y autoridades sanitarias 1–2 semanas de alerta temprana fiable antes de saturar las UCI.",
+        "unlock_2": "Permite intervenciones tempranas y localizadas que contienen brotes sin paralizar la economía."
+      }
+    },
+    "verification": {
+      "tier": "tier2_simulation",
+      "adapter": "python_simulator",
+      "verifier_repo": "verifiers/hlth-0001-nowcasting",
+      "metric": "Weighted Interval Score (WIS <= 25.0) + 90% empirical interval coverage >= 80% without temporal leakage",
+      "criteria": "Passes verifiers/hlth-0001-nowcasting/verify.py with strict monotonic quantiles and causal backtest",
+      "compute_runs_on": "contributor_local"
+    },
+    "bounty": {
+      "amount_usd": 10000,
+      "sponsor": "Open for Public Health Foundation sponsorship",
+      "partial_credit_enabled": true,
+      "split_rule": "Awarded per verified WIS benchmark improvement on retrospective multi-country series"
+    },
+    "sources": [
+      { "label": "CDC FluSight & Epiforecasts Benchmarks", "url": "https://epiforecasts.io/" }
+    ],
+    "agent_prompt_hint": "Run verifiers/hlth-0001-nowcasting/verify.py locally on your probabilistic quantile forecasts (q05, q25, median, q75, q95), minimize WIS with >=80% coverage, and open a PR."
+  },
+  {
+    "id": "CS-0001",
+    "title": "Constructive tensor-rank breakthroughs for fast small-matrix multiplication (4x4, 5x5, 6x6)",
+    "title_fr": "Amélioration constructive du rang tensoriel pour la multiplication matricielle rapide (4×4, 5×5, 6×6)",
+    "domain": "Formal Sciences",
+    "field": "Computer Science",
+    "subfield": "Algorithms & Theory of Computation",
+    "scinet_subfield_id": "computer-science__algorithms-theory-of-computation",
+    "status": "open",
+    "source_type": "curated_flagship",
+    "statement": "Discover an exact tensor decomposition over an arbitrary commutative ring that beats the best-known scalar multiplication count for multiplying two n x n matrices (e.g. improving known bounds for 5x5 or 6x6).",
+    "statement_fr": "Trouver une décomposition tensorielle exacte sur un anneau commutatif arbitraire réduisant le nombre minimal connu de multiplications scalaires pour multiplier deux matrices n × n (ex. battre les records 5×5 ou 6×6).",
+    "impact_cascade": {
+      "en": {
+        "unlock_1": "Directly accelerates the core mathematical primitive underlying AI training, 3D graphics, cryptography, and large-scale scientific simulation.",
+        "unlock_2": "Permanently lowers global compute and electricity demand across data centers worldwide—every 1% speedup compounds across trillions of operations per second."
+      },
+      "fr": {
+        "unlock_1": "Accélère directement l'opération mathématique fondamentale de l'entraînement IA, du rendu 3D, de la cryptographie et des simulations scientifiques.",
+        "unlock_2": "Réduit durablement la consommation mondiale de calcul et d'électricité des datacenters — chaque gain se multiplie sur des milliards de milliards d'opérations."
+      },
+      "es": {
+        "unlock_1": "Acelera directamente la operación matemática central del entrenamiento de IA, gráficos 3D y simulaciones científicas.",
+        "unlock_2": "Reduce de forma permanente el consumo global de cómputo y electricidad en centros de datos."
+      }
+    },
+    "verification": {
+      "tier": "tier1_formal",
+      "adapter": "exact_numeric_verifier",
+      "verifier_repo": "verifiers/cs-0001-matmul-rank",
+      "metric": "Exact rational tensor identity verified with zero floating-point error + rank strictly below current record",
+      "criteria": "Passes verifiers/cs-0001-matmul-rank/verify.py in <2 seconds with exact Fraction arithmetic",
+      "compute_runs_on": "contributor_local"
+    },
+    "bounty": {
+      "amount_usd": 15000,
+      "sponsor": "Open for AI & Semiconductor Lab sponsorship",
+      "partial_credit_enabled": false,
+      "split_rule": "Full bounty to first exact record verified (or split for modular-arithmetic improvements)"
+    },
+    "sources": [
+      { "label": "Fast Matrix Multiplication Rank Tables", "url": "https://fmm.univ-lille.fr/" }
+    ],
+    "agent_prompt_hint": "Search for an exact tensor decomposition (U, V, W) and validate it with zero floating-point error via python verifiers/cs-0001-matmul-rank/verify.py <your_tensor.json> before opening a PR."
+  },
+  {
+    "id": "ECON-0001",
+    "title": "Robust heterogeneous causal effect estimators under partially observed network interference",
+    "title_fr": "Estimateurs robustes d'effets causaux hétérogènes sous interférence de réseau partiel",
+    "domain": "Social Sciences",
+    "field": "Economics",
+    "subfield": "Econometrics",
+    "scinet_subfield_id": "economics__econometrics",
+    "status": "open",
+    "source_type": "curated_flagship",
+    "statement": "Establish an estimator with valid asymptotic 95% confidence intervals when treated and control units interact over a partially unobserved social or economic network, validated on standardized Monte Carlo benchmarks.",
+    "statement_fr": "Établir un estimateur doté d'intervalles de confiance asymptotiques valides à 95 % lorsque les unités interagissent via un graphe social ou économique partiellement manquant.",
+    "impact_cascade": {
+      "en": {
+        "unlock_1": "Allows economists and policy makers to measure true spillover effects of vaccines, subsidies, microfinance, and digital platforms without needing complete social-graph surveillance.",
+        "unlock_2": "Redirects billions in public policy, healthcare, and development budgets toward interventions proven to actually work in interconnected communities."
+      },
+      "fr": {
+        "unlock_1": "Permet de mesurer les vrais effets de contagion des politiques publiques, vaccins, subventions ou plateformes sans disposer de tout le graphe social.",
+        "unlock_2": "Réoriente des milliards de budgets publics et de développement vers les interventions qui produisent réellement un impact dans des sociétés interconnectées."
+      },
+      "es": {
+        "unlock_1": "Permite medir efectos reales de contagio en políticas públicas, vacunas y subsidios sin observar toda la red social.",
+        "unlock_2": "Dirige miles de millones en inversión pública hacia intervenciones con impacto causal demostrado."
+      }
+    },
+    "verification": {
+      "tier": "tier1_formal",
+      "adapter": "python_simulator",
+      "verifier_repo": "verifiers/econ-0001-network-causal",
+      "metric": "Formal consistency proof + empirical 95% CI coverage in [0.94, 0.96] across 10,000 deterministic Monte Carlo draws",
+      "criteria": "Reproducible Monte Carlo suite pass + structured asymptotic derivation",
+      "compute_runs_on": "contributor_local"
+    },
+    "bounty": {
+      "amount_usd": 8000,
+      "sponsor": "Open for Economic Research Institute sponsorship",
+      "partial_credit_enabled": true,
+      "split_rule": "50% estimator + benchmark pass, 50% formal asymptotic proof"
+    },
+    "sources": [
+      { "label": "SciNet Economics > Econometrics Taxonomy", "url": "https://github.com/lukasalthoff/scinet" }
+    ],
+    "agent_prompt_hint": "Implement and stress-test your estimator across partially observed network topologies locally, verify 95% CI coverage, and submit code + derivation via PR."
+  },
+  {
+    "id": "HUM-0001",
+    "title": "Unsupervised phonological alignment for undeciphered ancient writing systems",
+    "title_fr": "Alignement phonologique non supervisé pour écritures anciennes non déchiffrées",
+    "domain": "Arts & Humanities",
+    "field": "Languages & Linguistics",
+    "subfield": "Computational Linguistics",
+    "scinet_subfield_id": "languages-linguistics__computational-linguistics",
+    "status": "open",
+    "source_type": "curated_flagship",
+    "statement": "Build an unsupervised decipherment model benchmarked first on held-out masked known scripts (Linear B, Ugaritic) to measure objective cognate/phoneme alignment accuracy before evaluating hypotheses on Linear A and the Indus script.",
+    "statement_fr": "Développer un modèle non supervisé évalué d'abord sur des écritures connues masquées (Linéaire B, ougaritique) afin de mesurer objectivement la précision avant toute application au Linéaire A ou à l'écriture de l'Indus.",
+    "impact_cascade": {
+      "en": {
+        "unlock_1": "Creates an objective, falsifiable computational engine for reconstructing lost languages from sparse inscriptions.",
+        "unlock_2": "Could unlock thousands of unread tablets from Minoan Crete and the Indus Valley—rewriting our understanding of early human civilization, trade, and law."
+      },
+      "fr": {
+        "unlock_1": "Crée un moteur computationnel objectif et falsifiable pour reconstruire des langues disparues à partir de corpus très courts.",
+        "unlock_2": "Pourrait ouvrir l'accès à des milliers de tablettes minoennes et de la vallée de l'Indus, renouvelant notre compréhension des premières civilisations humaines."
+      },
+      "es": {
+        "unlock_1": "Crea un motor computacional objetivo y verificable para reconstruir lenguas perdidas a partir de inscripciones breves.",
+        "unlock_2": "Podría descifrar miles de tablillas de Creta minoica y el Valle del Indo, reescribiendo la historia temprana de la humanidad."
+      }
+    },
+    "verification": {
+      "tier": "tier3_hybrid_lab",
+      "adapter": "docker_benchmark",
+      "verifier_repo": "verifiers/hum-0001-decipherment-bench",
+      "metric": "Top-1 / Top-5 alignment accuracy on masked known scripts + open epigraphic peer review",
+      "criteria": "Stage 1: Reproducible benchmark improvement on masked scripts; Stage 2: Epigraphic review on open corpora",
+      "compute_runs_on": "contributor_local"
+    },
+    "bounty": {
+      "amount_usd": 10000,
+      "sponsor": "Open for Digital Humanities Foundation sponsorship",
+      "partial_credit_enabled": true,
+      "split_rule": "Milestone awards for reproducible Top-1 accuracy gains on masked historical scripts"
+    },
+    "sources": [
+      { "label": "ACL Computational Decipherment Literature", "url": "https://aclanthology.org/" }
+    ],
+    "agent_prompt_hint": "Benchmark your unsupervised alignment model locally on masked Linear B / Ugaritic corpora and submit reproducible evaluation logs via PR."
+  }
+]

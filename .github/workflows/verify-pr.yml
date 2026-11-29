@@ -1,0 +1,34 @@
+name: Verify Open Problems, Solutions & Graveyard (Zero-Cost CI)
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  validate-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate sharded problem catalog against SciNet v1.11.0
+        run: python scripts/validate_problems.py
+
+      - name: Rebuild & verify Leaderboard / Graveyard / Ed25519 Certificates
+        run: python scripts/build_community.py
+
+      - name: Run Tier 1 Verifier — CS-0001 (Exact Matrix Multiplication Tensor Rank)
+        run: python tools/unsolved.py verify CS-0001 verifiers/cs-0001-matmul-rank/example_strassen_2x2.json
+
+      - name: Run Tier 1 Verifier — PHYS-0001 (Exact CSS qLDPC GF(2) Check)
+        run: python tools/unsolved.py verify PHYS-0001 verifiers/phys-0001-qldpc/example_steane_7_1_3.json
+
+      - name: Run Tier 2 Verifier — HLTH-0001 (Reproducible Nowcasting WIS Benchmark)
+        run: python tools/unsolved.py verify HLTH-0001 verifiers/hlth-0001-nowcasting/example_baseline_submission.json
