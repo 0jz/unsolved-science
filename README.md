@@ -102,6 +102,35 @@ Richardson Dackam (MIT), CSLib, cryptography (VCVio, ArkLib), statistics, econom
 libraries. Where no mature Lean library exists (wet-lab biology, clinical medicine, climate, empirical social
 science), problems are verified with data-based machine verifiers instead.
 
+## In-Silico Verification for Chemistry & Biology (RDKit / BioPython, pass/fail on every PR)
+
+Molecules, sequences and structures are machine-checked by `tools/sci_check.py` (locally) and
+[`.github/workflows/chem-bio-verify.yml`](.github/workflows/chem-bio-verify.yml) (on the PR, after an adversarial
+self-test of 10 known-good and 29 known-bad fixtures in [`verifiers/chem-bio/selftest/`](verifiers/chem-bio/selftest)).
+Nothing a contributor submits is executed. Dependencies are pinned in `tools/requirements-chembio.txt`.
+
+| Artifact | Formats | Fails on |
+|---|---|---|
+| Chemistry (RDKit) | `.smi` `.sdf` `.mol`, `.csv` with a `smiles` column, `.json` `{"candidates": [...]}` | parse / sanitize errors (impossible valence, aromaticity, syntax), empty, radicals, disconnected fragments (`--allow-salts`), > 150 heavy atoms, PAINS alerts, SA score > 8 |
+| Sequences (BioPython) | `.fasta` `.fa` `.faa` `.fna` | no records, text before `>`, empty / duplicate IDs, empty sequences, non-IUPAC characters, internal `*`, T+U mixed, gaps (`--allow-gaps`) |
+| Structures (BioPython) | `.pdb` `.cif` | parse errors, no chain / residue / atom, NaN / Inf coordinates, overlapping atoms < 0.5 Å, C-alpha pairs < 2.0 Å, non-adjacent heavy atoms < 1.5 Å |
+| Reproducibility | `repro.json` ([schema](schemas/repro-manifest.schema.json)) | schema errors, missing / escaping files, SHA-256 mismatch, unpinned or VCS/URL requirements, non-https datasets |
+
+Warnings (not failures): Lipinski Rule-of-5 violations, Brenk toxicophores, low QED, SA > 6, macrocycles, close contacts,
+low pLDDT. Reports: MW, cLogP, HBD, HBA, TPSA, QED, SA score, InChIKey, GC %, pI, chain/residue/atom counts, B-factor or pLDDT.
+
+```bash
+pip install -r tools/requirements-chembio.txt
+python tools/sci_check.py candidates.smi design.pdb            # local pass/fail (--json for a full report)
+python tools/unsolved.py verify PHARM-0001 ./candidates.smi
+python tools/unsolved.py submit PHARM-0001 --code ./candidates.smi --summary "..." --author <handle> --open-pr
+```
+
+**Honest scope:** passing means the candidate is well-formed and reproducible on paper (Tier 1/2 computational filter).
+Synthesis, binding and cellular assays, animal studies and clinical validation still require human domain reviewers and
+independent laboratory replication; a green check moves a candidate forward to that review. Problem pages for chemistry,
+drug discovery, biology, genomics and molecular medicine show the pipeline (spec: `web/data/insilico-verification.json`).
+
 ## Local Preview
 
 ```bash

@@ -1,0 +1,230 @@
+{
+  "version": "1.0",
+  "updated": "2026-11-29",
+  "workflow": ".github/workflows/chem-bio-verify.yml",
+  "checker": "tools/sci_check.py",
+  "requirements": "tools/requirements-chembio.txt",
+  "toolchain": {
+    "rdkit": "2025.3.6",
+    "biopython": "1.85",
+    "python": "3.12"
+  },
+  "honesty": "Passing these checks means the candidate is chemically / biologically well-formed and reproducible on paper (a Tier 1/2 computational filter). It does not mean it works: synthesis, binding and cellular assays, animal studies and clinical validation still need human domain reviewers and independent laboratory replication. A green check moves a candidate forward to that review.",
+  "pipelines": [
+    {
+      "id": "chem",
+      "name": "Chemistry / drug discovery",
+      "engine": "RDKit",
+      "engine_url": "https://www.rdkit.org",
+      "formats": [
+        ".smi",
+        ".sdf",
+        ".mol",
+        ".csv (smiles column)",
+        ".json (candidates list)"
+      ],
+      "hard_fail": [
+        "SMILES / molblock does not parse or sanitize (impossible valence, broken aromaticity, syntax)",
+        "Empty molecule, radicals, or several disconnected fragments (salts, mixtures; --allow-salts checks the largest)",
+        "More than 150 heavy atoms (outside small-molecule scope)",
+        "PAINS pan-assay interference alert (FilterCatalog PAINS A/B/C)",
+        "Synthetic accessibility score above 8 (1 = easy, 10 = very hard)"
+      ],
+      "warnings": [
+        "More than one Lipinski Rule-of-5 violation",
+        "Brenk toxicophore / unwanted groups",
+        "QED below 0.2, SA score above 6",
+        "Macrocycles, strained 3/4-membered rings, net charge, duplicates"
+      ],
+      "reported": [
+        "MW",
+        "cLogP",
+        "HBD",
+        "HBA",
+        "TPSA",
+        "rotatable bonds",
+        "QED",
+        "SA score",
+        "Ro5 violations",
+        "InChIKey"
+      ],
+      "example": "candidates.smi",
+      "match": {
+        "fields": [
+          "Chemistry",
+          "Biomedical Sciences",
+          "Biology",
+          "Medicine & Clinical Sciences",
+          "Materials Science",
+          "Neuroscience",
+          "Agricultural Sciences",
+          "Environmental Science",
+          "Nutrition & Dietetics",
+          "Veterinary Medicine",
+          "Public Health & Epidemiology"
+        ],
+        "subfields": [
+          "Organic Chemistry",
+          "Medicinal Chemistry",
+          "Drug Discovery & Pharmaceutical Sciences",
+          "Pharmacology & Toxicology"
+        ],
+        "keywords": [
+          "small molecule",
+          "small-molecule",
+          "drug candidate",
+          "drug-like",
+          "druglike",
+          "drug design",
+          "drug discovery",
+          "drug resistance",
+          "drug-resistant",
+          "medicinal chemistry",
+          "inhibitor",
+          "ligand",
+          "antibiotic",
+          "antiviral",
+          "antifungal",
+          "antimicrobial",
+          "antibacterial",
+          "molecule",
+          "SMILES",
+          "lead compound",
+          "chemical probe",
+          "agonist",
+          "antagonist",
+          "pharmacophore",
+          "toxicophore",
+          "metabolite",
+          "efflux pump",
+          "beta-lactamase",
+          "kinase inhibitor",
+          "organic",
+          "stereocenter",
+          "chirality",
+          "organic crystal",
+          "drug delivery"
+        ]
+      }
+    },
+    {
+      "id": "bio",
+      "name": "Biology / proteins / genomics",
+      "engine": "BioPython",
+      "engine_url": "https://biopython.org",
+      "formats": [
+        ".fasta / .fa / .faa / .fna",
+        ".pdb",
+        ".cif (mmCIF)"
+      ],
+      "hard_fail": [
+        "FASTA: no records, text before the first header, empty or duplicate IDs, empty sequences",
+        "FASTA: characters outside IUPAC amino-acid / nucleotide alphabets, internal stop '*', T and U mixed, gaps (unless --allow-gaps)",
+        "Structure: parse error, no chain / residue / atom, NaN or infinite coordinates",
+        "Structure: overlapping atoms (< 0.5 Å), C-alpha pairs < 2.0 Å, heavy atoms of non-adjacent residues < 1.5 Å"
+      ],
+      "warnings": [
+        "Very short or mostly ambiguous (X / N) sequences",
+        "Heavy-atom contacts < 2.2 Å between non-adjacent residues (except disulfides and water)",
+        "Predicted model with mean pLDDT below 50"
+      ],
+      "reported": [
+        "sequence type",
+        "length",
+        "molecular weight",
+        "GC %",
+        "pI",
+        "chains / residues / atoms",
+        "B-factor or pLDDT"
+      ],
+      "example": "design.pdb",
+      "match": {
+        "fields": [
+          "Biology",
+          "Biomedical Sciences",
+          "Medicine & Clinical Sciences",
+          "Neuroscience",
+          "Agricultural Sciences",
+          "Chemistry",
+          "Materials Science",
+          "Veterinary Medicine",
+          "Public Health & Epidemiology",
+          "Nutrition & Dietetics",
+          "Environmental Science"
+        ],
+        "subfields": [
+          "Bioinformatics & Computational Biology",
+          "Biochemistry",
+          "Genetics & Genomic Medicine",
+          "Microbiology",
+          "Virology & Medical Microbiology",
+          "Immunology",
+          "Cancer Biology",
+          "Cellular & Molecular Neuroscience",
+          "Evolutionary Biology"
+        ],
+        "keywords": [
+          "protein",
+          "proteome",
+          "proteomics",
+          "enzyme",
+          "antibody",
+          "antibodies",
+          "peptide",
+          "genome",
+          "genomic",
+          "genomics",
+          "gene",
+          "DNA",
+          "RNA",
+          "mRNA",
+          "sequencing",
+          "sequence",
+          "mutation",
+          "CRISPR",
+          "AlphaFold",
+          "amino acid",
+          "protein folding",
+          "transcriptome",
+          "transcriptomic",
+          "microbiome",
+          "nucleotide",
+          "binder",
+          "receptor",
+          "misfolding",
+          "amyloid"
+        ]
+      }
+    },
+    {
+      "id": "repro",
+      "name": "Reproducibility manifest",
+      "engine": "schema + SHA-256",
+      "engine_url": "https://unsolvedscience.org/schemas/repro-manifest.schema.json",
+      "formats": [
+        "repro.json (+ script, pinned requirements.txt, outputs)"
+      ],
+      "hard_fail": [
+        "Schema errors (entrypoint, Python version, integer random_seed, datasets, files, claimed_results)",
+        "A listed file is missing, outside the bundle, or its SHA-256 does not match",
+        "Entrypoint script, requirements or output files not listed with a checksum",
+        "Unpinned requirements (every line name==version), VCS / URL / editable installs, non-https dataset URLs"
+      ],
+      "warnings": [
+        "The code is never executed in CI; a reviewer re-runs it in a sandbox"
+      ],
+      "reported": [
+        "files",
+        "datasets",
+        "claimed results",
+        "seed"
+      ],
+      "example": "repro.json",
+      "match": {
+        "fields": [],
+        "subfields": [],
+        "keywords": []
+      }
+    }
+  ]
+}

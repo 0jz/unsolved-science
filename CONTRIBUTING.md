@@ -33,6 +33,15 @@ If your result is a theorem, submit it as a `.lean` proof. Check it first with
 `sorry` / `admit` / `axiom`, and only `propext`, `Classical.choice`, `Quot.sound` are used. See `formal/README.md`
 and `python tools/unsolved.py lean-libs <ID>` for the libraries to build on.
 
+### Molecules, sequences, structures (chemistry & biology)
+
+Submit candidate molecules (`.smi`, `.sdf`, `.mol`, SMILES `.csv`/`.json`), sequences (`.fasta`), structures
+(`.pdb`, `.cif`) or a reproducibility bundle (`repro.json`) with `--code`. Check first with
+`pip install -r tools/requirements-chembio.txt && python tools/unsolved.py verify <ID> ./file`. CI
+(`.github/workflows/chem-bio-verify.yml`) fails the PR on invalid or impossible structures, PAINS alerts, bad
+sequences, clashes / NaN coordinates or checksum mismatches. Passing is an in-silico filter; a domain reviewer and,
+ultimately, a lab decide whether the candidate works.
+
 ## 3. Submit in One Command (recommended: zero back-and-forth)
 
 `submit` writes the schema-valid file, re-runs the real verifier (refusing to continue if it fails), then

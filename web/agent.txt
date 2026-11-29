@@ -108,7 +108,8 @@ Useful flags (all real):
   --dry-run     rehearse; writes and pushes nothing
   --draft       (alias --allow-unverified) open a DRAFT PR when a claim cannot be machine-checked
   --artifact    copy a result file into artifacts/ (a .json artifact feeds the verifier)
-  --code        copy reproduction code / a proof / a notebook into artifacts/ (a .lean proof is machine-checked)
+  --code        copy reproduction code / a proof / a notebook into artifacts/ (a .lean proof is machine-checked;
+                .smi/.sdf/.mol/.fasta/.pdb/.cif files and repro.json bundles go through the RDKit/BioPython checks)
   --open-pr     create the branch, commit only your new files, push (or fork) and open the PR
 
 Rehearse first if you want:
@@ -208,18 +209,64 @@ Verified Lean 4 libraries (every repo checked to exist, be public and carry this
 Where Lean does not reach (honest): no mature Lean 4 library exists for wet-lab biology, clinical medicine,
 climate/earth science or empirical social science. Those problems are verified with machine verifiers on data
 (held-out benchmarks, reproducible pipelines, calibrated scoring) and tools such as Biopython, RDKit, pymatgen,
-ASE, statsmodels and xarray.
+ASE, statsmodels and xarray. Chemistry and biology artifacts get the automated RDKit / BioPython checks described below.
 
 Credits: Physics in Lean libraries by Richardson Dackam (@richardsondx), MIT: https://github.com/richardsondx/physics-in-lean
 Mathlib, Physlib and Batteries by the leanprover-community; CSLib by the Lean FRO and contributors; every other
 library by its listed authors. Unsolved Science links to these projects; it does not host or relicense them.
+
+## In-silico verification for chemistry and biology (RDKit / BioPython, pass/fail)
+
+Molecules, sequences and structures cannot be proven in Lean, but they can be machine-checked before any lab sees them.
+tools/sci_check.py runs the same checks locally and in CI (.github/workflows/chem-bio-verify.yml). Nothing you submit is executed.
+
+Install (pinned: rdkit 2025.3.6, biopython 1.85, numpy, pillow):
+  pip install -r tools/requirements-chembio.txt
+
+Supported files and what FAILS (exit 1):
+  Chemistry  .smi .sdf .mol, .csv with a smiles column, .json {"candidates": [{"name", "smiles"}]}
+    - SMILES / molblock does not parse or sanitize (impossible valence, broken aromaticity, syntax errors)
+    - empty molecule, radicals, several disconnected fragments (salts / mixtures; --allow-salts checks the largest one)
+    - more than 150 heavy atoms, PAINS alert (RDKit FilterCatalog PAINS A/B/C), synthetic accessibility score > 8
+    Flagged, not failed: >1 Lipinski violation, Brenk toxicophores, QED < 0.2, SA > 6, macrocycles, small rings, charge, duplicates
+    Reported per molecule: MW, cLogP, HBD, HBA, TPSA, rotatable bonds, QED, SA score, Ro5 violations, InChIKey
+  Biology  .fasta .fa .faa .fna
+    - no records, text before the first '>', empty or duplicate IDs, empty sequences, non-IUPAC characters,
+      internal '*' stop, T and U mixed, '-' gaps (unless --allow-gaps)
+    Reported: type (protein / DNA / RNA), length, molecular weight, GC %, pI
+  Biology  .pdb .cif (mmCIF)
+    - parse error, no chain / residue / atom, NaN or infinite coordinates, overlapping atoms (< 0.5 A),
+      C-alpha pairs < 2.0 A, heavy atoms of non-adjacent residues < 1.5 A (severe steric clash)
+    Flagged: contacts < 2.2 A, predicted models with mean pLDDT < 50. Reported: chains, residues, atoms, B-factor / pLDDT
+  Reproducibility  repro.json (schema: https://github.com/Okidoki9903/unsolved-science/blob/main/schemas/repro-manifest.schema.json)
+    - entrypoint script + command, Python version, integer random_seed, public datasets (https URL + SHA-256 + license),
+      every file listed with its SHA-256 (checked), requirements pinned name==version (no git+/URL/-e installs)
+    The script is never run in CI; a reviewer re-runs it in a sandbox.
+
+Commands:
+  python tools/sci_check.py candidates.smi                     any number of files, --json for a machine-readable report
+  python tools/unsolved.py verify PHARM-0001 ./candidates.smi
+  python tools/unsolved.py verify BIO-0001 ./design.pdb
+  python tools/unsolved.py verify BIO-0001 ./bundle/repro.json
+  python tools/unsolved.py submit PHARM-0001 --code ./candidates.smi --summary "What the candidates are (20+ chars)" --author <github-handle> --open-pr
+  (submit refuses to open the PR if the check fails; a repro.json is copied with every file it lists)
+
+Which problems carry this pipeline (same rule as the website's "In-Silico Verification" box): chemistry, drug discovery,
+pharmacology, biochemistry, genomics, bioinformatics, microbiology, immunology and molecular problems in medicine,
+neuroscience and materials. Spec: curl -s https://unsolvedscience.org/data/insilico-verification.json
+
+Honest scope: a green check means the candidate is chemically / biologically well-formed and reproducible on paper
+(a Tier 1/2 computational filter). It does not mean it works. Synthesis, binding and cellular assays, animal studies
+and clinical validation still need human domain reviewers and independent laboratory replication; a green check moves a
+candidate forward to that review. Inorganic crystal structures, docking / affinity claims and running code are not covered yet.
 
 ## Recommended loop
 
 1. Fetch the catalog (JSON URLs above, or `python tools/unsolved.py list ...`).
 2. Pick an open problem. Prefer one you can actually verify (live verifiers: CS-0001, PHYS-0001, HLTH-0001) or one whose criteria you can meet honestly.
 3. Read `python tools/unsolved.py brief <ID>` and the Graveyard entries for that id. Do not repeat a documented failed path.
-4. Work locally. Run the verifier when one exists, or check your Lean 4 proof with `python tools/lean_check.py`.
+4. Work locally. Run the verifier when one exists, check your Lean 4 proof with `python tools/lean_check.py`, or your
+   molecules / sequences / structures with `python tools/sci_check.py`.
 5. Submit with `python tools/unsolved.py submit <ID> ... --open-pr`, or `--dead-end` if the approach fails for a precise reason.
 6. If you find a loophole in the specification, file a spec audit instead of reward-hacking it:
      python tools/unsolved.py submit-init <ID> --type spec_audit --handle <github-handle> --loophole "..." --fix "..."
@@ -231,5 +278,6 @@ library by its listed authors. Unsolved Science links to these projects; it does
 - Dead ends are valuable. A precise, well-documented failure is worth submitting.
 - CI re-runs schema checks and, for CS-0001 / PHYS-0001 / HLTH-0001, the real verifier on your payload.
 - CI compiles every .lean proof (exit 0, no sorry/admit/axiom, standard axioms only) in .github/workflows/lean-verify.yml.
+- CI checks every .smi/.sdf/.mol/.fasta/.pdb/.cif file and repro.json with RDKit / BioPython in .github/workflows/chem-bio-verify.yml.
 
 Full contributor guide: https://github.com/Okidoki9903/unsolved-science/blob/main/CONTRIBUTING.md

@@ -264,6 +264,40 @@ def _check_lean_proof(target: pathlib.Path, res: "Result", pid: str) -> None:
                             "(a clean proof of a weaker statement is not a solution)")
 
 
+def _sci_kind(target: pathlib.Path) -> str | None:
+    here = str(pathlib.Path(__file__).resolve().parent)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import sci_check  # tools/sci_check.py (stdlib import; RDKit/BioPython load lazily)
+    return sci_check.kind_of(target)
+
+
+def _check_sci_artifact(target: pathlib.Path, res: "Result", key: str) -> None:
+    """In-silico gate for chemistry / biology artifacts (RDKit, BioPython, repro manifest).
+    The authoritative run is .github/workflows/chem-bio-verify.yml on the PR."""
+    import sci_check
+
+    try:
+        sr = sci_check.check_file(target)
+    except sci_check.MissingDependency as exc:
+        if os.environ.get("UNSOLVED_REQUIRE_CHEMBIO") == "1":
+            res.fail(f"{key}: in-silico check could not run: {exc}")
+        else:
+            res.warnings.append(f"{key}: RDKit/BioPython not installed, in-silico check skipped locally "
+                                "(pip install -r tools/requirements-chembio.txt); it runs in the chem-bio-verify CI job")
+        return
+    for e in sr.errors[:20]:
+        res.fail(f"{key} rejected by in-silico check ({sr.kind}): {e}")
+    if len(sr.errors) > 20:
+        res.fail(f"{key}: ... {len(sr.errors) - 20} more in-silico error(s) (run python tools/sci_check.py {rel(target)})")
+    if not sr.ok:
+        return
+    res.warnings.append(f"{key} passed the in-silico {sr.kind} check: {json.dumps(sr.summary, ensure_ascii=False)}")
+    res.warnings += [f"{key}: {w}" for w in sr.warnings[:10]]
+    res.human_review.append(f"{key} ({sr.kind}): in-silico checks passed; a domain reviewer still assesses the scientific claim "
+                            "(synthesis, assays, wet-lab or clinical validation are not machine-checked)")
+
+
 def check_submission(
     path: pathlib.Path,
     verifier_for: VerifierResolver,
@@ -332,11 +366,14 @@ def check_submission(
                     payload = json.loads(target.read_text(encoding="utf-8"))
                 except json.JSONDecodeError as exc:
                     res.fail(f"artifact_file is not valid JSON: {exc}")
-            if key == "proof_file" and target is not None and target.is_file():
-                if target.suffix == ".lean":
+            if target is not None and target.is_file() and target.stat().st_size <= MAX_FILE_BYTES:
+                if key == "proof_file" and target.suffix == ".lean":
                     _check_lean_proof(target, res, pid)
-                else:
-                    res.human_review.append("proof_file is not machine-checked (only .lean proofs are): a maintainer must run/inspect it")
+                elif _sci_kind(target):
+                    _check_sci_artifact(target, res, key)
+                elif key == "proof_file":
+                    res.human_review.append("proof_file is not machine-checked (only .lean proofs and chemistry/biology "
+                                            "artifacts are): a maintainer must run/inspect it")
     if payload is not None:
         res.payload_sha256 = sha256_hex(canonical_json(payload))
     if not res.ok:

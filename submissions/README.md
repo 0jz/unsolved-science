@@ -82,6 +82,31 @@ A `proof_file` ending in `.lean` is machine-checked. `scripts/verify_submissions
 `Classical.choice`, `Quot.sound` as axioms (checked inside Lean). A maintainer then confirms the theorem states the
 problem. Details: `formal/README.md`.
 
+## Chemistry & biology artifacts (in-silico checks)
+
+An `artifact_file` or `proof_file` in one of these formats is machine-checked by `tools/sci_check.py`
+(RDKit 2025.3.6 / Biopython 1.85, `pip install -r tools/requirements-chembio.txt`):
+
+- Chemistry: `.smi`, `.sdf`, `.mol`, `.csv` with a `smiles` column, `.json` with a `candidates` list of `{"name", "smiles"}`
+- Biology: `.fasta` / `.fa` / `.faa` / `.fna` sequences, `.pdb` / `.cif` structures
+- Reproducibility: `repro.json` following `schemas/repro-manifest.schema.json` (script, pinned requirements, seed,
+  public datasets with SHA-256, every file listed with its SHA-256). `submit --code bundle/repro.json` copies the
+  manifest and every file it lists. The code is never executed in CI.
+
+```bash
+python tools/sci_check.py my_candidates.smi
+python tools/unsolved.py verify PHARM-0001 ./my_candidates.smi
+python tools/unsolved.py submit PHARM-0001 --code ./my_candidates.smi --summary "..." --author <handle> --open-pr
+```
+
+`scripts/verify_submissions.py` runs the check when RDKit / Biopython are installed (otherwise it notes that the
+check is deferred to CI). `.github/workflows/chem-bio-verify.yml` always runs it on the PR, after its self-tests,
+and fails on invalid structures, PAINS alerts, unparsable sequences, clashing or NaN coordinates, or checksum
+mismatches. If a candidate is a known, justified exception (for example an approved drug that carries a PAINS
+substructure), open it with `--draft` and explain why; a maintainer reviews it by hand. A green check is a
+computational filter only: wet-lab synthesis, assays and clinical validation still need human reviewers and
+laboratory replication.
+
 ## After merge
 
 `.github/workflows/deploy.yml` (on every push to `main`) re-verifies all submissions, runs

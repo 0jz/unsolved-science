@@ -17,6 +17,12 @@ Lean 4 formal proofs (any problem; matched Lean libraries are shown by `brief` a
   python tools/unsolved.py verify PHYS-0002 ./Proof.lean   compile + no sorry + standard axioms only
   python tools/unsolved.py submit PHYS-0002 --code ./Proof.lean --summary "..." --author alice --open-pr
 
+In-silico chemistry / biology checks (RDKit, BioPython; pip install -r tools/requirements-chembio.txt):
+  python tools/unsolved.py verify PHARM-0001 ./candidates.smi    .smi .sdf .mol, .csv/.json with a smiles column
+  python tools/unsolved.py verify BIO-0001 ./design.pdb          .fasta .fa .faa .fna .pdb .cif
+  python tools/unsolved.py verify BIO-0001 ./bundle/repro.json   reproducibility manifest (never executed)
+  python tools/unsolved.py submit PHARM-0001 --code ./candidates.smi --summary "..." --author alice --open-pr
+
 One-command autonomous submission (writes the file, runs the verifier, then branch + commit + push + PR):
   python tools/unsolved.py submit CS-0001 --payload ./solution.json --summary "..." --author alice --open-pr
   python tools/unsolved.py submit PHYS-0005 --dead-end --method "..." --why-failed "..." --author alice --open-pr
@@ -43,6 +49,8 @@ import submission_lib as sl  # noqa: E402
 import autosubmit as auto  # noqa: E402
 import lean_check  # noqa: E402
 import lean_libraries as leanlib  # noqa: E402
+import insilico_scope  # noqa: E402
+import sci_check  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WEB_DATA = ROOT / "web" / "data"
@@ -124,6 +132,9 @@ def cmd_brief(args: argparse.Namespace) -> int:
         print("\nKnown Dead Ends: None logged yet. If an approach hits a wall, log it with `submit --dead-end` (see below).")
 
     print("\n" + leanlib.format_block(prob).replace("<ID>", prob["id"]))
+    silico = insilico_scope.format_block(prob)
+    if silico:
+        print("\n" + silico)
 
     print("\nAnti-Loophole Rule:")
     print("  Check the problem specification for loopholes first. Never reward-hack a weak definition.")
@@ -212,10 +223,38 @@ def cmd_lean_libs(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_verify_sci(pid: str, file: str) -> int:
+    prob = _find_problem(pid)
+    if not prob:
+        print(f"Problem not found: {pid}", file=sys.stderr)
+        return 1
+    path = pathlib.Path(file).resolve()
+    print(f"In-silico check for {pid}: {file}")
+    try:
+        res = sci_check.check_file(path)
+    except sci_check.MissingDependency as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    sci_check.print_result(res)
+    if not insilico_scope.matches(prob):
+        print(f"\nNote: {pid} ({prob['field']} > {prob['subfield']}) is not tagged for chemistry/biology checks; "
+              "the artifact was checked anyway, a maintainer decides if it is relevant.")
+    if not res.ok:
+        print("\nFAIL: fix the errors above before submitting.")
+        return 1
+    print("\nPASS (in-silico Tier 1/2 filter). " + insilico_scope.load()["honesty"])
+    print("Submit it with:")
+    print(f"  python tools/unsolved.py submit {pid} --code {file} --summary \"<what the candidate is and why it matters>\" --author <github-handle> --open-pr")
+    return 0
+
+
 def cmd_verify(args: argparse.Namespace) -> int:
     pid = args.problem_id.upper()
     if args.submission.endswith(".lean"):
         return cmd_verify_lean(pid, args.submission)
+    sub_path = pathlib.Path(args.submission)
+    if sci_check.is_artifact(sub_path.name) or (pid not in VERIFIER_MAP and sci_check.kind_of(sub_path) == "chem"):
+        return cmd_verify_sci(pid, args.submission)
     vscript = VERIFIER_MAP.get(pid)
     if not vscript or not vscript.exists():
         print(f"No local verifier registered yet for {pid}. You can contribute one via PR, or submit a Lean 4 proof "
@@ -377,6 +416,47 @@ def _copy_artifact(src: str, dest_dir: pathlib.Path, created: list[pathlib.Path]
     return dest.relative_to(dest_dir.parent.parent).as_posix()  # artifacts/<stem>/<file>
 
 
+def _copy_repro_bundle(src: str, dest_dir: pathlib.Path, created: list[pathlib.Path]) -> str:
+    """A repro.json is copied together with every file it lists (same relative paths), so CI can
+    re-verify the checksums. Paths escaping the manifest folder are refused."""
+    sp = pathlib.Path(src).resolve()
+    try:
+        manifest = json.loads(sp.read_text(encoding="utf-8"))
+        listed = [f["path"] for f in manifest.get("files", []) if isinstance(f, dict) and isinstance(f.get("path"), str)]
+    except (OSError, json.JSONDecodeError, AttributeError) as exc:
+        raise SystemExit(f"Cannot read reproducibility manifest {src}: {exc}")
+    for relp in listed:
+        f = (sp.parent / relp).resolve()
+        if not f.is_relative_to(sp.parent) or not f.is_file():
+            raise SystemExit(f"{src}: listed file '{relp}' is missing or outside the manifest folder")
+        dest = dest_dir / f.relative_to(sp.parent)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(f, dest)
+        created.append(dest)
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest = dest_dir / sp.name
+    shutil.copyfile(sp, dest)
+    created.append(dest)
+    return dest.relative_to(dest_dir.parent.parent).as_posix()
+
+
+def _cleanup_created(created: list[pathlib.Path], art_dir: pathlib.Path, path: pathlib.Path) -> None:
+    """Dry runs leave nothing behind: remove written files, then any folders that became empty."""
+    for f in reversed(created):
+        f.unlink(missing_ok=True)
+    if art_dir.is_dir():
+        for sub_d in sorted((d for d in art_dir.rglob("*") if d.is_dir()), key=lambda d: -len(d.parts)):
+            try:
+                sub_d.rmdir()
+            except OSError:
+                pass
+    for d in (art_dir, path.parent / "artifacts", path.parent):
+        try:
+            d.rmdir()
+        except OSError:
+            pass
+
+
 def cmd_submit(args: argparse.Namespace) -> int:
     pid = args.problem_id.upper()
     if not _check_problem(pid):
@@ -433,7 +513,10 @@ def cmd_submit(args: argparse.Namespace) -> int:
             if args.artifact:
                 entry["artifact_file"] = _copy_artifact(args.artifact, art_dir, created)
             if args.code:
-                entry["proof_file"] = _copy_artifact(args.code, art_dir, created)
+                if sci_check.is_repro(pathlib.Path(args.code)):
+                    entry["proof_file"] = _copy_repro_bundle(args.code, art_dir, created)
+                else:
+                    entry["proof_file"] = _copy_artifact(args.code, art_dir, created)
             if not any(k in entry for k in ("payload", "artifact_file", "proof_file")) and kind in ("solution", "milestone"):
                 print("A solution needs --payload <json>, --artifact <file> or --code <file>", file=sys.stderr)
                 return 1
@@ -460,8 +543,7 @@ def cmd_submit(args: argparse.Namespace) -> int:
             print("\nVerification FAILED: nothing pushed. Fix the payload and re-run, or pass --draft to open a "
                   "draft PR for manual review (protocol / lab tiers).")
             if args.dry_run:
-                for f in reversed(created):
-                    f.unlink(missing_ok=True)
+                _cleanup_created(created, art_dir, path)
             return 1
         if args.dry_run:
             body = auto.pr_body(entry, [sl.rel(f) for f in created], res, args.notes or "", unverified=not res.ok)
@@ -470,13 +552,7 @@ def cmd_submit(args: argparse.Namespace) -> int:
             print(f"  title:   {auto.pr_title(entry)}")
             print(f"  gh:      {'ready' if auto.gh_ready(auto.gh_path()) else 'missing / not logged in -> prints git push + pre-filled PR URL'}")
             print(f"  PR URL (fallback): {auto.compare_url(branch, 'YOUR_GITHUB_USER', entry, body)}")
-            for f in reversed(created):
-                f.unlink(missing_ok=True)
-            for d in (art_dir, path.parent / "artifacts", path.parent):
-                try:
-                    d.rmdir()
-                except OSError:
-                    pass
+            _cleanup_created(created, art_dir, path)
             return 0
         if not args.open_pr:
             print(f"\nReady. Re-run with --open-pr to branch, commit, push and open the PR automatically "
@@ -503,7 +579,8 @@ def main() -> int:
     p_brief.add_argument("problem_id")
     p_brief.set_defaults(func=cmd_brief)
 
-    p_ver = sub.add_parser("verify", help="Run the local verifier on a submission JSON, or the Lean 4 checker on a .lean proof")
+    p_ver = sub.add_parser("verify", help="Run the local verifier on a submission JSON, the Lean 4 checker on a .lean proof, "
+                           "or the in-silico checker on a chemistry/biology artifact")
     p_ver.add_argument("problem_id")
     p_ver.add_argument("submission")
     p_ver.set_defaults(func=cmd_verify)
@@ -554,7 +631,8 @@ def main() -> int:
     p_sub.add_argument("--payload", default="", help="JSON file: verifier input")
     p_sub.add_argument("--artifact", default="", help="Result file copied into artifacts/ (a .json artifact feeds the verifier)")
     p_sub.add_argument("--code", default="", help="Reproduction code / notebook / proof copied into artifacts/ "
-                       "(a .lean proof is machine-checked: exit 0, no sorry, standard axioms only)")
+                       "(a .lean proof is machine-checked: exit 0, no sorry, standard axioms only; .smi/.sdf/.mol/.fasta/.pdb/.cif/"
+                       "repro.json go through the RDKit/BioPython in-silico checks)")
     p_sub.add_argument("--summary", default="")
     p_sub.add_argument("--dead-end", action="store_true", help="Log a dead end in the Graveyard instead")
     p_sub.add_argument("--method", default="", help="Dead end: what was tried")

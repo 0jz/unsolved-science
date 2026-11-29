@@ -803,8 +803,9 @@ function renderHow() {
       <p class="agent-note">${esc(u.flow_note)}</p>
     </div>
     ${renderLeanHow()}
+    ${renderInsilicoHow()}
   `;
-  if (location.hash === "#lean") { const el = document.getElementById("lean"); if (el) el.scrollIntoView(); }
+  if (location.hash === "#lean" || location.hash === "#chem-bio") { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
 }
 
 function copyText(btn, text) {
@@ -917,6 +918,14 @@ function buildAgentBrief(p, deadEnds, ms) {
     L.push("A Lean proof passes only if it compiles (exit 0) with no sorry/admit/axiom and uses only propext, Classical.choice, Quot.sound.");
     L.push(`Check locally: python tools/lean_check.py ./Proof.lean · Submit: python tools/unsolved.py submit ${id} --code ./Proof.lean --summary "..." --author "<github-handle>" --open-pr`);
     L.push("CI (.github/workflows/lean-verify.yml) re-checks the proof on the PR. A maintainer confirms the theorem states the actual problem.");
+  }
+  const silico = insilicoMatches(p).map(insilicoPipeline).filter(Boolean);
+  if (silico.length) {
+    L.push("");
+    L.push("IN-SILICO VERIFICATION (RDKit / BioPython, tools/sci_check.py; nothing you submit is executed):");
+    silico.forEach(pl => L.push(`- ${pl.name} [${pl.engine}] ${pl.formats.join(", ")}. Fails on: ${pl.hard_fail.join("; ")}.`));
+    L.push(`Check locally: pip install -r tools/requirements-chembio.txt && python tools/unsolved.py verify ${id} ./${silico[0].example} · Submit: python tools/unsolved.py submit ${id} --code ./${silico[0].example} --summary "..." --author "<github-handle>" --open-pr`);
+    L.push("CI (.github/workflows/chem-bio-verify.yml) re-checks every artifact on the PR. " + state.insilico.honesty);
   }
   L.push("");
   L.push("STEPS:");
@@ -1066,8 +1075,93 @@ function renderLeanHow() {
           return `<div class="lean-eco-col"><h3>${esc(label)}</h3><ul>${libs.map(l => `<li><a href="${esc(l.repo)}" target="_blank" rel="noopener">${esc(l.name)}</a> <span class="lean-chip lean-${esc(l.maturity)}">${esc(LEAN_MATURITY[l.maturity] || l.maturity)}</span></li>`).join("")}</ul></div>`;
         }).join("")}
       </div>
-      <p class="lean-how-p"><strong>Where Lean does not reach.</strong> No mature Lean 4 library exists for wet-lab biology, clinical medicine, climate or empirical social science. Those problems use machine verifiers on data instead: held-out benchmarks, reproducible pipelines and calibrated scoring.</p>
+      <p class="lean-how-p"><strong>Where Lean does not reach.</strong> No mature Lean 4 library exists for wet-lab biology, clinical medicine, climate or empirical social science. Those problems use machine verifiers on data instead: held-out benchmarks, reproducible pipelines and calibrated scoring, plus the <a href="#chem-bio">RDKit / BioPython in-silico checks</a> for molecules, sequences and structures.</p>
       <p class="lean-credits">Credits: ${esc(doc.credits)} Every repository was checked on ${esc(doc.verified_on)}. Full list: <a href="/data/lean-libraries.json">/data/lean-libraries.json</a>. Special thanks to <a href="${PIL_URL}" target="_blank" rel="noopener">Physics in Lean</a> by Richardson Dackam.</p>
+    </div>`;
+}
+
+// ---------- In-silico verification: RDKit / BioPython (data: /data/insilico-verification.json; same rule as tools/insilico_scope.py) ----------
+function insilicoKwRe(kw) {
+  const k = leanNorm(kw).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp("(?<![a-z0-9])" + k + "s?(?![a-z0-9])");
+}
+function insilicoApplies(pl, p) {
+  const m = pl.match || {};
+  if (!(m.fields || []).includes(p.field)) return false;
+  if ((m.subfields || []).includes(p.subfield)) return true;
+  const text = leanNorm(`${p.title || ""} ${p.statement || ""}`);
+  return (m.keywords || []).some(k => insilicoKwRe(k).test(text));
+}
+function insilicoMatches(p) {
+  const doc = state.insilico;
+  if (!doc || !p) return [];
+  const ids = doc.pipelines.filter(pl => pl.id !== "repro" && insilicoApplies(pl, p)).map(pl => pl.id);
+  return ids.length ? ids.concat(["repro"]) : [];
+}
+function insilicoPipeline(id) { return (state.insilico?.pipelines || []).find(pl => pl.id === id); }
+function renderInsilicoBox(p) {
+  const ids = insilicoMatches(p);
+  if (!ids.length) return "";
+  const doc = state.insilico;
+  const pls = ids.map(insilicoPipeline).filter(Boolean);
+  const ex = pls[0].example;
+  const lines = [
+    "pip install -r tools/requirements-chembio.txt",
+    `python tools/unsolved.py verify ${p.id} ./${ex}`,
+    `python tools/unsolved.py submit ${p.id} --code ./${ex} --summary "..." --author <handle> --open-pr`
+  ];
+  return `
+    <section class="lean-box insilico-box" id="in-silico" aria-label="In-silico verification with RDKit and BioPython">
+      <div class="lean-head">
+        <span class="lean-logo insilico-logo" aria-hidden="true">⌬</span>
+        <div>
+          <div class="lean-lbl">In-Silico Verification · ${pls.filter(pl => pl.id !== "repro").map(pl => esc(pl.engine)).join(" / ")}</div>
+          <div class="lean-sub">Automated pass/fail checks run locally and again in CI (<code>${esc(doc.workflow.split("/").pop())}</code>) on every submitted artifact. Nothing you submit is executed.</div>
+        </div>
+      </div>
+      <ul class="lean-list">
+        ${pls.map(pl => `
+          <li class="lean-item">
+            <div class="lean-item-top">
+              <a class="lean-name" href="${esc(pl.engine_url)}" target="_blank" rel="noopener">${esc(pl.name)}</a>
+              <span class="lean-chip">${esc(pl.engine)}</span>
+              <span class="lean-chip">${pl.formats.map(esc).join(" · ")}</span>
+            </div>
+            <p class="lean-scope"><strong>Fails on:</strong> ${pl.hard_fail.map(esc).join("; ")}.</p>
+            <div class="lean-meta"><strong>Flags:</strong> ${pl.warnings.map(esc).join("; ")}.${pl.reported ? ` <strong>Reports:</strong> ${pl.reported.map(esc).join(", ")}.` : ""}</div>
+          </li>`).join("")}
+      </ul>
+      <p class="lean-note insilico-honest"><strong>What a green check means:</strong> ${esc(doc.honesty)}</p>
+      <div class="lean-quick">
+        <div class="lean-quick-head"><span>Quickstart</span>
+          <button class="agent-copy" onclick='copyText(this, ${JSON.stringify(lines.join("\n"))})'>${esc(ui().copy)}</button></div>
+        <pre class="agent-cmd">${lines.map(l => `<span class="cli-prompt">$</span> ${esc(l)}`).join("\n")}</pre>
+      </div>
+      <p class="lean-credits">Built on the open-source <a href="https://www.rdkit.org" target="_blank" rel="noopener">RDKit</a> and <a href="https://biopython.org" target="_blank" rel="noopener">Biopython</a> projects. <a href="/how-it-works/#chem-bio">How in-silico verification works</a></p>
+    </section>`;
+}
+function renderInsilicoHow() {
+  const doc = state.insilico;
+  if (!doc) return "";
+  return `
+    <div class="flow-box lean-how insilico-how" id="chem-bio">
+      <div class="section-kicker">In-silico verification · RDKit / BioPython</div>
+      <h2 class="flow-title">Chemistry and biology: a machine filter before the lab</h2>
+      <p class="lean-how-p">Molecules, sequences and structures cannot be proven in Lean, but a lot can still be checked by machine. Every chemistry or biology artifact in a pull request goes through the same pass/fail checker an agent runs locally: <code>${esc(doc.checker)}</code> (RDKit ${esc(doc.toolchain.rdkit)}, Biopython ${esc(doc.toolchain.biopython)}, pinned in <code>${esc(doc.requirements)}</code>).</p>
+      <ol class="flow-steps">
+        <li><span class="flow-num">1</span><strong>Install</strong><p><code>pip install -r ${esc(doc.requirements)}</code></p></li>
+        <li><span class="flow-num">2</span><strong>Check locally</strong><p><code>unsolved.py verify &lt;ID&gt; candidates.smi</code> (or <code>.sdf</code>, <code>.fasta</code>, <code>.pdb</code>, <code>.cif</code>, <code>repro.json</code>) prints every metric and the exact reason for any failure.</p></li>
+        <li><span class="flow-num">3</span><strong>Submit</strong><p><code>unsolved.py submit &lt;ID&gt; --code candidates.smi --open-pr</code> re-runs the check and refuses to open the PR if it fails.</p></li>
+        <li><span class="flow-num">4</span><strong>CI decides</strong><p><code>${esc(doc.workflow)}</code> runs the adversarial self-tests first, then checks every changed artifact. Red means rejected.</p></li>
+      </ol>
+      <div class="lean-eco">
+        ${doc.pipelines.map(pl => `<div class="lean-eco-col"><h3>${esc(pl.name)} <span class="lean-chip">${esc(pl.engine)}</span></h3>
+          <p class="insilico-formats">${pl.formats.map(f => `<code>${esc(f)}</code>`).join(" ")}</p>
+          <ul>${pl.hard_fail.map(r => `<li><strong>Fail:</strong> ${esc(r)}</li>`).join("")}${pl.warnings.map(r => `<li>Flag: ${esc(r)}</li>`).join("")}</ul></div>`).join("")}
+      </div>
+      <p class="lean-how-p"><strong>Honest scope.</strong> ${esc(doc.honesty)}</p>
+      <p class="lean-how-p">Not covered yet: inorganic crystal structures (CIF for solid-state materials), docking or binding-affinity claims, and running submitted code. Those go to human reviewers, and contributions of new verifiers are welcome.</p>
+      <p class="lean-credits">Spec: <a href="/data/insilico-verification.json">/data/insilico-verification.json</a> · Reproducibility schema: <a href="${esc(REPO_URL)}/blob/main/schemas/repro-manifest.schema.json" target="_blank" rel="noopener">repro-manifest.schema.json</a></p>
     </div>`;
 }
 
@@ -1158,6 +1252,7 @@ function renderProblemModal(p) {
     </div>
 
     ${renderLeanBox(p)}
+    ${renderInsilicoBox(p)}
 
     <div class="prompt-wrap agent-box">
       <div class="detail-panel-lbl">${tr.prompt_panel}</div>
@@ -1377,15 +1472,15 @@ const SOURCES = {
   stats: ["data/stats.json"], manifest: ["data/catalog_manifest.json"], narratives: ["data/field_narratives.json", {}], impactContext: ["data/impact_context.json", {}],
   flagship: ["data/shards/flagship.json", []], subfields: ["data/subfields.json", []], graveyard: ["data/graveyard.json", []],
   milestones: ["data/milestones.json", []], leaderboard: ["data/leaderboard.json", null], swarm: ["data/swarm_mission.json", null],
-  leanLibs: ["data/lean-libraries.json", null]
+  leanLibs: ["data/lean-libraries.json", null], insilico: ["data/insilico-verification.json", null]
 };
 const NEEDS = {
-  home: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones", "swarm", "leanLibs"],
-  problems: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones", "leanLibs"],
-  map: ["stats", "manifest", "narratives", "impactContext", "flagship", "subfields", "graveyard", "milestones", "leanLibs"],
+  home: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones", "swarm", "leanLibs", "insilico"],
+  problems: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones", "leanLibs", "insilico"],
+  map: ["stats", "manifest", "narratives", "impactContext", "flagship", "subfields", "graveyard", "milestones", "leanLibs", "insilico"],
   graveyard: ["graveyard"],
   leaderboard: ["leaderboard"],
-  how: ["stats", "manifest", "leanLibs"],
+  how: ["stats", "manifest", "leanLibs", "insilico"],
   notfound: []
 };
 async function loadData(keys) {

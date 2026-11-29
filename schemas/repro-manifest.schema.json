@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unsolvedscience.org/schemas/repro-manifest.schema.json",
+  "title": "Unsolved Science reproducibility manifest (repro.json)",
+  "description": "Describes how to re-run a computational result (script/notebook + pinned environment + fixed seed + public data). tools/sci_check.py validates it statically: schema, pinned requirements, SHA-256 of every listed file, https dataset references. Nothing in the manifest is executed in CI.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "problem_id", "entrypoint", "environment", "random_seed", "datasets", "files", "claimed_results"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "problem_id": {"type": "string", "pattern": "^[A-Z]{2,6}-[0-9]{4,6}$"},
+    "title": {"type": "string", "maxLength": 200},
+    "entrypoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["script", "command"],
+      "properties": {
+        "script": {"type": "string", "minLength": 1, "maxLength": 300},
+        "command": {"type": "string", "minLength": 3, "maxLength": 500},
+        "expected_runtime_minutes": {"type": "number"}
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["python", "requirements"],
+      "properties": {
+        "python": {"type": "string", "pattern": "^3\\.[0-9]{1,2}(\\.[0-9]{1,2})?$"},
+        "requirements": {"type": "string", "minLength": 1, "maxLength": 300},
+        "hardware": {"type": "string", "maxLength": 200},
+        "container_image": {"type": "string", "pattern": "^[a-z0-9./_-]+(:[A-Za-z0-9._-]+)?@sha256:[a-f0-9]{64}$"}
+      }
+    },
+    "random_seed": {"type": "integer"},
+    "deterministic_notes": {"type": "string", "maxLength": 1000},
+    "datasets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "url", "sha256", "license"],
+        "properties": {
+          "name": {"type": "string", "minLength": 2, "maxLength": 200},
+          "url": {"type": "string", "pattern": "^https://[A-Za-z0-9.-]+\\.[A-Za-z]{2,}(/\\S*)?$"},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "version": {"type": "string", "maxLength": 100},
+          "license": {"type": "string", "minLength": 2, "maxLength": 100}
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1, "maxLength": 300},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+        }
+      }
+    },
+    "claimed_results": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["metric", "value"],
+        "properties": {
+          "metric": {"type": "string", "minLength": 2, "maxLength": 200},
+          "value": {"type": "number"},
+          "tolerance": {"type": "number"},
+          "output_file": {"type": "string", "maxLength": 300}
+        }
+      }
+    }
+  }
+}
