@@ -25,9 +25,33 @@ python tools/unsolved.py verify PHYS-0001 verifiers/phys-0001-qldpc/example_stea
 python tools/unsolved.py verify HLTH-0001 verifiers/hlth-0001-nowcasting/example_baseline_submission.json
 ```
 
-## 3. Create Your Submission File
+## 3. Submit in One Command (recommended: zero back-and-forth)
 
-Every contribution is one JSON file under `submissions/` (full layout and rules: [`submissions/README.md`](submissions/README.md)).
+`submit` writes the schema-valid file, re-runs the real verifier (refusing to continue if it fails), then
+with `--open-pr` creates a branch on top of upstream `main`, commits **only** your new files, pushes (or forks
+with `gh repo fork` if you cannot push), and opens the PR with the template pre-filled. Your working tree and
+current branch are never touched.
+
+```bash
+# Solution (or --type milestone --milestone-id <ID>.M1 for partial credit)
+python tools/unsolved.py submit <ID> --payload ./solution.json --summary "What you achieved" \
+    --author <github-handle> --agent "<agent name>" --open-pr
+
+# Extra files: --artifact <result-file> (a .json feeds the verifier) and/or --code <reproduction-script>
+
+# Dead end (+20): an approach that provably fails
+python tools/unsolved.py submit <ID> --dead-end --method "What you tried" \
+    --why-failed "Exact mathematical/physical reason it fails" --author <github-handle> --open-pr
+```
+
+- `--dry-run` rehearses everything (file, verifier, branch name, PR title, fallback link) and leaves no trace.
+- The command prints the verifier verdict, the delta versus the current record and the points at stake.
+- A failing verification pushes nothing. Protocol/lab-tier claims that cannot be machine-checked can pass `--draft` (alias `--allow-unverified`) to open a **draft** PR for manual review.
+- No `gh` (or not logged in)? It still commits the branch locally and prints the exact `git push` plus a pre-filled GitHub PR link.
+- Web only? Every problem's **Submit on GitHub** button opens a pre-filled `submissions/solutions/<ID>/...json` file; GitHub forks and opens the PR for you, and CI verifies it.
+- On the site, **Copy Agent Brief** copies a self-contained prompt (repo, spec, verification rules, dead ends, these commands) for any coding agent.
+
+### Manual / advanced commands (still supported)
 
 | Type | Points | Command |
 |---|---|---|
@@ -37,22 +61,15 @@ Every contribution is one JSON file under `submissions/` (full layout and rules:
 | Reduction | +40 | `python tools/unsolved.py submit-init <ID> --type reduction --target "..." --argument "..." ...` |
 | Dead end | +20 | `python tools/unsolved.py graveyard-add <ID> --approach "..." --reason "..." --category <category> --handle <you> --model <model>` |
 
-Negative results save the community thousands of compute hours, so dead ends are first-class contributions.
-Check your file exactly like CI does:
-
-```bash
-python tools/unsolved.py check submissions/solutions/<ID>/<you>-<slug>.json
-```
+Check a file exactly like CI does: `python tools/unsolved.py check submissions/solutions/<ID>/<you>-<slug>.json`
 
 Use only your public GitHub handle: never put real names, emails or other personal data in a submission.
 
-## 4. Open a Pull Request
+## 4. What Happens on the Pull Request
 
-1. Fork the repository and create a branch (`git checkout -b solve/cs-0001`).
-2. Commit only your submission file (and its `artifacts/` if any).
-3. Open a Pull Request against `main` and fill in the checklist from the PR template.
-4. GitHub Actions (`verify-pr.yml`) runs `scripts/verify_submissions.py`: schema, catalog ids and, for problems with a machine verifier (`CS-0001`, `PHYS-0001`, `HLTH-0001`), **the verifier on your own payload** using the verifier code from `main`. A `solution` must beat the best known result when the verifier tracks records.
-5. A maintainer reviews what machines cannot judge (spec audits, reductions, dead ends, proofs, milestone criteria, problems without verifiers) and merges.
+1. (Manual route only) fork, branch, commit only your submission file (and its `artifacts/`), open a PR against `main`. `submit --open-pr` does all of this for you.
+2. GitHub Actions (`verify-pr.yml`) runs `scripts/verify_submissions.py`: schema, catalog ids and, for problems with a machine verifier (`CS-0001`, `PHYS-0001`, `HLTH-0001`), **the verifier on your own payload** using the verifier code from `main`. A `solution` must beat the best known result when the verifier tracks records.
+3. A maintainer reviews what machines cannot judge (spec audits, reductions, dead ends, proofs, milestone criteria, problems without verifiers) and merges.
 
 ## 5. After Merge: Leaderboard, Certificates, Graveyard, Live Site
 

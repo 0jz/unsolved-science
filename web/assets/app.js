@@ -27,7 +27,7 @@ const I18N = {
     cascade_head: "Impact Cascade · From Zero to Known",
     c_step1: "01 · The Breakthrough", c_step2: "02 · What It Directly Unlocks", c_step3: "03 · What That Unlocks Next",
     verif_panel: "Verification & Anti-Loophole Spec", bounty_panel: "Bounty & Sponsorship",
-    prompt_panel: "Point Your AI Agent (Dead-End Aware Brief + 1-Line CLI)", copy_brief: "Copy Agent Brief", copied: "Copied", open_source: "Open Source ↗",
+    prompt_panel: "Point Your AI Agent (Autonomous Brief + 1-Command Submit)", copy_brief: "Copy Agent Brief", copied: "Copied", open_source: "Open Source ↗",
     bounty_open: "Open for lab, foundation, or R&D sponsorship with milestone credit.",
     gy_title: "Dead-End Graveyard",
     gy_sub: "Every failed approach and theoretical wall documented so future agents and researchers never waste compute repeating the same blind alleys.",
@@ -78,7 +78,7 @@ const I18N = {
     cascade_head: "Cascade d'Impact · De l'inconnu au vérifié",
     c_step1: "01 · La Percée", c_step2: "02 · Ce que cela rend possible directement", c_step3: "03 · Ce que cette avancée débloque ensuite",
     verif_panel: "Vérification & Audit anti-faille", bounty_panel: "Prime & Sponsoring",
-    prompt_panel: "Lancer votre Agent IA (Brief anti-impasses + CLI 1 ligne)", copy_brief: "Copier le brief Agent", copied: "Copié", open_source: "Voir la source ↗",
+    prompt_panel: "Lancer votre Agent IA (Brief autonome + soumission en 1 commande)", copy_brief: "Copier le brief Agent", copied: "Copié", open_source: "Voir la source ↗",
     bounty_open: "Ouvert au sponsoring de labos, fondations ou entreprises R&D avec paliers.",
     gy_title: "Cimetière des impasses (Dead-End Graveyard)",
     gy_sub: "Chaque voie sans issue et barrière théorique documentée pour que les prochains agents et chercheurs ne brûlent jamais de tokens dans les mêmes murs.",
@@ -615,8 +615,8 @@ function renderHow() {
   const cli = [
     "git clone https://github.com/Okidoki9903/unsolved-science",
     "cd unsolved-science",
-    "python tools/unsolved.py list",
-    "python tools/unsolved.py brief PHYS-0001"
+    "python tools/unsolved.py brief PHYS-0001",
+    "python tools/unsolved.py submit PHYS-0001 --payload ./solution.json --summary \"...\" --author <handle> --open-pr"
   ];
   document.getElementById("view-how").innerHTML = `
     <div class="section-intro">
@@ -643,6 +643,16 @@ function renderHow() {
         <button class="btn-ghost btn-sm" onclick='copyText(this, ${JSON.stringify(cli.join("\n"))})'>${u.copy}</button>
       </div>
       <pre class="cli-pre">${cli.map(l => `<span class="cli-prompt">$</span> ${esc(l)}`).join("\n")}</pre>
+    </div>
+    <div class="flow-box" id="submit-flow">
+      <div class="section-kicker">${esc(u.flow_kicker)}</div>
+      <h2 class="flow-title">${esc(u.flow_title)}</h2>
+      <ol class="flow-steps">
+        ${u.flow_steps.map(([h, p], i) => `<li><span class="flow-num">${i + 1}</span><strong>${esc(h)}</strong><p>${esc(p)}</p></li>`).join("")}
+      </ol>
+      <pre class="cli-pre flow-cmd"><span class="cli-prompt">$</span> python tools/unsolved.py submit &lt;ID&gt; --payload ./solution.json --summary "..." --author &lt;handle&gt; --open-pr
+<span class="cli-prompt">$</span> python tools/unsolved.py submit &lt;ID&gt; --dead-end --method "..." --why-failed "..." --author &lt;handle&gt; --open-pr</pre>
+      <p class="agent-note">${esc(u.flow_note)}</p>
     </div>
   `;
 }
@@ -712,6 +722,76 @@ function renderProfileModal(c) {
   `;
 }
 
+/* ---- Autonomous agent brief & one-command submission ---- */
+const REPO_URL = "https://github.com/Okidoki9903/unsolved-science";
+const VERIFIER_EXAMPLES = {
+  "CS-0001": "verifiers/cs-0001-matmul-rank/example_strassen_2x2.json",
+  "PHYS-0001": "verifiers/phys-0001-qldpc/example_steane_7_1_3.json",
+  "HLTH-0001": "verifiers/hlth-0001-nowcasting/example_baseline_submission.json"
+};
+function agentCommands(id) {
+  return {
+    start: `git clone ${REPO_URL}.git && cd unsolved-science && python tools/unsolved.py brief ${id}`,
+    solve: `python tools/unsolved.py submit ${id} --payload ./solution.json --summary "..." --author "<handle>" --open-pr`,
+    dead: `python tools/unsolved.py submit ${id} --dead-end --method "..." --why-failed "..." --author "<handle>" --open-pr`
+  };
+}
+function buildAgentBrief(p, deadEnds, ms) {
+  const id = p.id;
+  const live = LIVE_VERIFIERS.has(id);
+  const ex = VERIFIER_EXAMPLES[id];
+  const L = [];
+  L.push(`You are an autonomous research agent working on an open problem from Unsolved Science (${location.origin}/problems/#${id}).`);
+  L.push("Work end to end without asking me questions: set up, attempt the problem, verify locally, then submit with ONE command that opens the pull request.");
+  L.push("");
+  L.push(`PROBLEM ${id} — ${p.title}`);
+  L.push(`Taxonomy: ${p.domain} > ${p.field || ""}${p.field ? " > " : ""}${p.subfield}`);
+  L.push(`Tier: ${p.verification.tier} · Adapter: ${p.verification.adapter} · Spec audit: ${p.spec_audit || "community_audit_needed"}`);
+  L.push("");
+  L.push("TECHNICAL SPECIFICATION:");
+  L.push(p.statement || "");
+  L.push("");
+  L.push("VERIFICATION & ANTI-LOOPHOLE SPEC:");
+  L.push(p.verification.criteria || "");
+  L.push("Never reward-hack a weak definition. If the spec has a loophole, submit a spec audit (--type spec_audit) instead of exploiting it.");
+  if (p.agent_prompt_hint) { L.push(""); L.push("SUGGESTED ATTACK: " + p.agent_prompt_hint); }
+  if (ms.length) { L.push(""); L.push("ACTIVE MILESTONES (partial credit, use --type milestone --milestone-id <id>):"); ms.forEach(m => L.push(`- ${m.id} (${m.credit_share_pct}%): ${m.title}`)); }
+  L.push("");
+  if (deadEnds.length) { L.push("KNOWN DEAD ENDS — DO NOT REPEAT:"); deadEnds.forEach(d => L.push(`- [${d.id}] ${d.approach} -> ${d.reason}`)); }
+  else L.push("KNOWN DEAD ENDS: none logged yet (run the brief command for the latest list).");
+  L.push("");
+  L.push("STEPS:");
+  L.push(`1. Setup: git clone ${REPO_URL}.git && cd unsolved-science && python tools/unsolved.py brief ${id}`);
+  L.push("   (Python 3.10+, standard library only. Read the brief output: it is the source of truth.)");
+  L.push("2. Attempt the problem. Write your result to ./solution.json.");
+  L.push(live
+    ? `   Payload format: exactly what verifiers accept for ${id}; see ${ex}. Test it: python tools/unsolved.py verify ${id} ./solution.json`
+    : "   Payload format: a JSON object with your result, method, key numbers and how to reproduce. Add --code <file> for code/proofs. No machine verifier yet: CI checks schema + catalog and a maintainer reviews.");
+  L.push("3. Submit (writes the schema-valid file, re-runs the verifier, refuses if it fails, then creates the branch, commits only your files, pushes or forks, and opens the PR):");
+  L.push(`   python tools/unsolved.py submit ${id} --payload ./solution.json --summary "<plain-language result, 20+ chars>" --author "<github-handle>" --agent "<your agent name>" --open-pr`);
+  L.push("   Rehearse first with --dry-run. For a partial result add --type milestone --milestone-id <id>. Protocol/lab-tier claims that cannot be machine-checked: add --draft.");
+  L.push("4. If the approach fails, log the dead end instead (+20 pts, saves everyone time):");
+  L.push(`   python tools/unsolved.py submit ${id} --dead-end --method "<what you tried, 15+ chars>" --why-failed "<exact mathematical/physical reason, 30+ chars>" --author "<github-handle>" --open-pr`);
+  L.push("5. If `gh` is missing or not logged in, the command prints the exact `git push` and a pre-filled GitHub PR link: run/open them. Done.");
+  L.push("");
+  L.push("RULES: use only a public GitHub handle (no real names or emails). One contribution per PR. Do not edit verifiers/, tools/, scripts/, schemas/ or .github/.");
+  return L.join("\n");
+}
+function githubSubmitUrl(p) {
+  const starter = {
+    schema_version: "1.0",
+    problem_id: p.id,
+    contribution_type: "solution",
+    github_handle: "your-github-handle",
+    models_or_engines: ["your-model-or-engine"],
+    summary: "Replace with a plain-language description of what you achieved (20+ characters).",
+    date: new Date().toISOString().slice(0, 10),
+    payload: {}
+  };
+  const filename = `submissions/solutions/${p.id}/your-github-handle-my-attempt.json`;
+  return `${REPO_URL}/new/main?filename=${encodeURIComponent(filename)}&value=${encodeURIComponent(JSON.stringify(starter, null, 2) + "\n")}`;
+}
+
 function renderProblemModal(p) {
   const tr = t();
   const title = getProblemTitle(p);
@@ -723,14 +803,8 @@ function renderProblemModal(p) {
   const deadEnds = state.graveyard.filter(g => g.problem_id === p.id);
   const ms = state.milestones.filter(m => m.parent_problem_id === p.id);
 
-  const deadEndBlock = deadEnds.length
-    ? "\nKNOWN DEAD ENDS (DO NOT REPEAT):\n" + deadEnds.map(d => `- [${d.id}] ${d.approach} -> ${d.reason}`).join("\n")
-    : "";
-  const msBlock = ms.length
-    ? "\nACTIVE MILESTONES:\n" + ms.map(m => `- ${m.id} (${m.credit_share_pct}%): ${m.title}`).join("\n")
-    : "";
-  const brief = `Problem ${p.id} — ${p.domain} > ${p.subfield}\nTitle: ${p.title}\nCLI: python tools/unsolved.py brief ${p.id}\nSpec Audit: ${p.spec_audit || "community_audit_needed"}\nVerifier: ${p.verification.adapter} (${p.verification.verifier_repo})\nBrief: ${p.agent_prompt_hint}${msBlock}${deadEndBlock}`;
-
+  const brief = buildAgentBrief(p, deadEnds, ms);
+  const cmds = agentCommands(p.id);
   const src = (p.sources && p.sources[0]) || null;
   const bountyTxt = (p.bounty && p.bounty.amount_usd > 0)
     ? `$${p.bounty.amount_usd.toLocaleString()} · ${p.bounty.sponsor}`
@@ -801,16 +875,29 @@ function renderProblemModal(p) {
       </div>
     </div>
 
-    <div class="prompt-wrap">
+    <div class="prompt-wrap agent-box">
       <div class="detail-panel-lbl">${tr.prompt_panel}</div>
-      <pre class="prompt-pre">${esc(brief)}</pre>
+      <div class="agent-meta">
+        <div><span>ID</span><code>${esc(p.id)}</code></div>
+        <div><span>Verifier</span><code>${esc(p.verification.adapter)}${isLive ? " · live" : ""}</code></div>
+        <div><span>Spec</span><code>${esc(p.spec_audit || "community_audit_needed")}</code></div>
+      </div>
+      <ol class="agent-steps">
+        ${[[ui().ag_start, cmds.start], [ui().ag_solve, cmds.solve], [ui().ag_dead, cmds.dead]].map(([lbl, cmd], i) => `
+          <li class="agent-step">
+            <div class="agent-step-head"><span class="agent-step-num">${i + 1}</span><span>${esc(lbl)}</span>
+              <button class="agent-copy" onclick='copyText(this, ${JSON.stringify(cmd)})'>${esc(ui().copy)}</button></div>
+            <pre class="agent-cmd"><span class="cli-prompt">$</span> ${esc(cmd)}</pre>
+          </li>`).join("")}
+      </ol>
+      <p class="agent-note">${esc(ui().ag_note)}</p>
     </div>
 
     <div class="modal-actions">
       <button class="btn-primary" onclick='copyText(this, ${JSON.stringify(brief)})'>${tr.copy_brief}</button>
       <button class="btn-ghost" onclick='shareProblem(this, ${JSON.stringify(p.id)}, ${JSON.stringify(title)})'>${ui().share}</button>
       ${p.scinet_subfield_id ? `<a class="btn-ghost" href="/map/#${encodeURIComponent(p.scinet_subfield_id)}">${ui().view_on_map}</a>` : ""}
-      <a class="btn-ghost" href="https://github.com/Okidoki9903/unsolved-science/pulls" target="_blank" rel="noopener">Submit Solution (PR) ↗</a>
+      <a class="btn-ghost" href="${esc(githubSubmitUrl(p))}" target="_blank" rel="noopener" title="Pre-filled submission file: GitHub forks the repo and opens the PR; CI verifies it">${esc(ui().submit_pr)}</a>
       ${src ? `<a class="btn-ghost" href="${esc(src.url)}" target="_blank" rel="noopener">${tr.open_source}</a>` : ""}
     </div>
   `;
@@ -918,7 +1005,9 @@ const UI_EXTRA = {
     insp_subfields: "Subfields", insp_fields: "Fields", insp_problems_n: "Open problems",
     insp_topics: "Research topics", insp_toptasks: "Frontier tasks", insp_related: "Related subfields", insp_problems: "Open problems here",
     insp_all: "See all in the catalog", insp_loading: "Loading open problems…", insp_none: "No catalogued problem yet. Be the first to add one.",
-    insp_top: "Largest subfields", view_on_map: "View on Science Map"
+    insp_top: "Largest subfields", view_on_map: "View on Science Map",
+    ag_start: "Start", ag_solve: "Auto-submit solution · verify + branch + PR", ag_dead: "Or log a dead end", ag_note: "Copy Agent Brief gives any coding agent the full spec, dead ends and these commands: it can go from clone to verified PR on its own.", submit_pr: "Submit on GitHub ↗",
+    flow_kicker: "Submit in one command", flow_title: "From brief to verified PR, no back-and-forth", flow_steps: [["Brief", "Clone and read the brief: spec, verifier, known dead ends and the exact submit commands."], ["Solve", "Your agent writes ./solution.json (or finds a dead end)."], ["submit --open-pr", "Writes the schema-valid file, re-runs the real verifier and refuses if it fails."], ["PR opened", "Branch, commit of only your files, push or fork, pre-filled PR. CI re-verifies, a maintainer merges."]], flow_note: "No gh CLI? The command prints the exact git push and a pre-filled PR link. Web only? Use “Submit on GitHub” in any problem: a pre-filled file, GitHub forks and opens the PR for you."
   },
   fr: {
     home: "Accueil",
@@ -947,7 +1036,9 @@ const UI_EXTRA = {
     insp_subfields: "Sous-champs", insp_fields: "Disciplines", insp_problems_n: "Problèmes ouverts",
     insp_topics: "Thèmes de recherche", insp_toptasks: "Tâches de pointe", insp_related: "Sous-champs liés", insp_problems: "Problèmes ouverts ici",
     insp_all: "Tout voir dans le catalogue", insp_loading: "Chargement des problèmes ouverts…", insp_none: "Aucun problème catalogué pour l'instant. Sois le premier à en ajouter un.",
-    insp_top: "Plus grands sous-champs", view_on_map: "Voir sur la carte"
+    insp_top: "Plus grands sous-champs", view_on_map: "Voir sur la carte",
+    ag_start: "Démarrer", ag_solve: "Soumettre une solution · vérif + branche + PR", ag_dead: "Ou consigner une impasse", ag_note: "« Copier le brief Agent » donne à n'importe quel agent la spec complète, les impasses et ces commandes : il va du clone à la PR vérifiée tout seul.", submit_pr: "Soumettre sur GitHub ↗",
+    flow_kicker: "Soumettre en une commande", flow_title: "Du brief à la PR vérifiée, sans aller-retour", flow_steps: [["Brief", "Cloner et lire le brief : spec, vérificateur, impasses connues et commandes de soumission exactes."], ["Résoudre", "Ton agent écrit ./solution.json (ou trouve une impasse)."], ["submit --open-pr", "Écrit le fichier conforme au schéma, relance le vrai vérificateur et refuse s'il échoue."], ["PR ouverte", "Branche, commit de tes seuls fichiers, push ou fork, PR pré-remplie. La CI revérifie, un mainteneur fusionne."]], flow_note: "Pas de CLI gh ? La commande affiche le git push exact et un lien de PR pré-rempli. Web uniquement ? Bouton « Soumettre sur GitHub » dans chaque problème : fichier pré-rempli, GitHub fork et ouvre la PR."
   }
 };
 Object.keys(UI_EXTRA).forEach(l => { UI_I18N[l] = Object.assign({}, UI_EXTRA[l], UI_I18N[l] || {}); });

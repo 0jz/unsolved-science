@@ -11,6 +11,11 @@ Commandes :
   python tools/unsolved.py graveyard-add PHYS-0001 --approach "..." --reason "..." --handle alice --model gemini-3
   python tools/unsolved.py check submissions/solutions/CS-0001/alice-solution-20261129.json
 
+One-command autonomous submission (writes the file, runs the verifier, then branch + commit + push + PR):
+  python tools/unsolved.py submit CS-0001 --payload ./solution.json --summary "..." --author alice --open-pr
+  python tools/unsolved.py submit PHYS-0005 --dead-end --method "..." --why-failed "..." --author alice --open-pr
+  (add --dry-run to rehearse without writing or pushing anything)
+
 Submissions land in submissions/solutions/<ID>/ or submissions/graveyard/<ID>/ and are
 checked by scripts/verify_submissions.py in CI (see submissions/README.md).
 """
@@ -20,6 +25,8 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
+import re
+import shutil
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -27,6 +34,7 @@ from typing import Any
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import submission_lib as sl  # noqa: E402
+import autosubmit as auto  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WEB_DATA = ROOT / "web" / "data"
@@ -105,12 +113,39 @@ def cmd_brief(args: argparse.Namespace) -> int:
             print(f"  [X] {d['id']} ({d['category']}): {d['approach']}")
             print(f"      Why it fails: {d['reason']}")
     else:
-        print("\nKnown Dead Ends: None logged yet. If an approach hits a wall, log it via `graveyard-add`.")
+        print("\nKnown Dead Ends: None logged yet. If an approach hits a wall, log it with `submit --dead-end` (see below).")
 
     print("\nAnti-Loophole Rule:")
     print("  Check the problem specification for loopholes first. Never reward-hack a weak definition.")
+    print("\n" + submit_instructions(pid))
     print("=" * 72)
     return 0
+
+
+def payload_hint(pid: str) -> str:
+    script = verifier_for(pid)
+    if script:
+        examples = sorted(p for p in script.parent.glob("example*.json"))
+        ex = f" (example: {sl.rel(examples[0])})" if examples else ""
+        return (f"JSON object exactly as accepted by {sl.rel(script)}{ex}. "
+                "Run `python tools/unsolved.py verify " + pid + " <file>` to test it.")
+    return ("No machine verifier yet: a JSON object with your result, method, key numbers and how to reproduce "
+            "(add --code <file> for reproduction code). A maintainer reviews it; CI checks schema + catalog.")
+
+
+def submit_instructions(pid: str) -> str:
+    return "\n".join([
+        "HOW TO SUBMIT (one command, no back-and-forth):",
+        f"  Repo:   {auto.upstream_url().removesuffix('.git')}",
+        f"  Start:  git clone {auto.upstream_url().removesuffix('.git')}.git && cd unsolved-science && python tools/unsolved.py brief {pid}",
+        f"  Payload: {payload_hint(pid)}",
+        "  Solution (writes the file, runs the verifier, refuses if it fails, then branch + commit + push/fork + PR):",
+        f"    python tools/unsolved.py submit {pid} --payload ./solution.json --summary \"<what you achieved>\" --author <github-handle> --agent \"<agent>\" --open-pr",
+        "  Dead end (an approach that provably fails; +20 pts, saves everyone time):",
+        f"    python tools/unsolved.py submit {pid} --dead-end --method \"<what you tried>\" --why-failed \"<exact reason it fails>\" --author <github-handle> --open-pr",
+        "  Rehearse with --dry-run. Without `gh` logged in, it prints the exact git push + a pre-filled PR link.",
+        "  Use only your public GitHub handle: no real names or emails.",
+    ])
 
 
 def cmd_verify(args: argparse.Namespace) -> int:
@@ -247,6 +282,146 @@ def cmd_check(args: argparse.Namespace) -> int:
     return 0 if all(r.ok for r in results) else 1
 
 
+def _record_delta(report: dict[str, Any] | None) -> str:
+    if not report:
+        return ""
+    bits = []
+    if "record_status" in report:
+        bits.append(f"record_status={report['record_status']}")
+    if isinstance(report.get("rank"), int) and isinstance(report.get("best_known_rank_Q"), int):
+        d = report["best_known_rank_Q"] - report["rank"]
+        bits.append(f"rank {report['rank']} vs best known {report['best_known_rank_Q']} (delta {d:+d}, positive = better)")
+    if "mean_wis" in report and "baseline_wis_threshold" in report:
+        bits.append(f"mean WIS {report['mean_wis']} vs baseline {report['baseline_wis_threshold']} "
+                    f"(delta {report['baseline_wis_threshold'] - report['mean_wis']:+.4f}, positive = better)")
+    if "code_parameters" in report:
+        bits.append(f"code {report['code_parameters']} (distance {report.get('distance_status', '?')})")
+    return "; ".join(bits)
+
+
+def _copy_artifact(src: str, dest_dir: pathlib.Path, created: list[pathlib.Path]) -> str:
+    sp = pathlib.Path(src)
+    if not sp.is_file():
+        raise SystemExit(f"File not found: {src}")
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest = dest_dir / re.sub(r"[^A-Za-z0-9._-]+", "-", sp.name)
+    shutil.copyfile(sp, dest)
+    created.append(dest)
+    return dest.relative_to(dest_dir.parent.parent).as_posix()  # artifacts/<stem>/<file>
+
+
+def cmd_submit(args: argparse.Namespace) -> int:
+    pid = args.problem_id.upper()
+    if not _check_problem(pid):
+        return 1
+    handle = args.author.lstrip("@")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}", handle):
+        print("--author must be a public GitHub handle (letters, digits, '-'), no real names or emails.", file=sys.stderr)
+        return 1
+    models = args.model or ([args.agent] if args.agent else ["unknown"])
+    entry: dict[str, Any] = {"schema_version": "1.0", "problem_id": pid}
+    if args.dead_end:
+        if not (args.method and args.why_failed):
+            print("--dead-end needs --method and --why-failed", file=sys.stderr)
+            return 1
+        kind = "dead_end"
+        entry.update({"contribution_type": "dead_end", "github_handle": handle, "models_or_engines": models,
+                      "approach": args.method, "reason": args.why_failed, "category": args.category, "date": _today()})
+        if args.summary:
+            entry["summary"] = args.summary
+        slug = sl.slugify(args.slug or args.method, 40)
+    else:
+        kind = args.type
+        if not args.summary:
+            print("--summary is required (plain-language description, 20+ characters)", file=sys.stderr)
+            return 1
+        entry.update({"contribution_type": kind, "github_handle": handle, "models_or_engines": models,
+                      "summary": args.summary, "date": _today()})
+        if kind == "milestone":
+            ms = [m["id"] for m in sl.milestones().values() if m["parent_problem_id"] == pid]
+            entry["milestone_id"] = args.milestone_id or (ms[0] if len(ms) == 1 else "")
+            if not entry["milestone_id"]:
+                print(f"Pick --milestone-id among: {', '.join(ms) or '(none for this problem)'}", file=sys.stderr)
+                return 1
+        slug = sl.slugify(args.slug or args.summary, 40)
+    if args.agent:
+        entry["agent"] = args.agent
+    if args.reference:
+        entry["references"] = args.reference
+
+    path = sl.submission_path(kind, pid, handle, slug)
+    if path.exists() and not args.force:
+        print(f"{sl.rel(path)} already exists (pass --slug <new-name> or --force)", file=sys.stderr)
+        return 1
+    created: list[pathlib.Path] = []
+    art_dir = path.parent / "artifacts" / path.stem
+    try:
+        if not args.dead_end:
+            if args.payload:
+                try:
+                    entry["payload"] = json.loads(pathlib.Path(args.payload).read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError) as exc:
+                    print(f"--payload must be a readable JSON file: {exc}", file=sys.stderr)
+                    return 1
+            if args.artifact:
+                entry["artifact_file"] = _copy_artifact(args.artifact, art_dir, created)
+            if args.code:
+                entry["proof_file"] = _copy_artifact(args.code, art_dir, created)
+            if not any(k in entry for k in ("payload", "artifact_file", "proof_file")) and kind in ("solution", "milestone"):
+                print("A solution needs --payload <json>, --artifact <file> or --code <file>", file=sys.stderr)
+                return 1
+        elif args.evidence:
+            # evidence stays next to the dead end for reviewers (referenced in the PR body)
+            created_ev = _copy_artifact(args.evidence, path.parent / "artifacts" / path.stem, created)
+            args.notes = (args.notes + "\n" if args.notes else "") + f"Evidence: submissions/graveyard/{pid}/{created_ev}"
+
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(entry, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        created.insert(0, path)
+
+        print(f"Wrote {sl.rel(path)}" + (f" (+{len(created) - 1} artifact file(s))" if len(created) > 1 else ""))
+        print("Running the local verifier (same checks as CI)...")
+        res = sl.check_submission(path, verifier_for, run_verifiers=True)
+        _print_result(res)
+        delta = _record_delta(res.verifier_report)
+        if delta:
+            print(f"   vs current record: {delta}")
+        print(f"   points if merged: +{sl.POINTS.get(kind, 0)}")
+
+        branch = f"{'graveyard' if args.dead_end else 'submit'}/{pid.lower()}-{handle.lower()}-{slug}"[:100]
+        if not res.ok and not args.draft:
+            print("\nVerification FAILED: nothing pushed. Fix the payload and re-run, or pass --draft to open a "
+                  "draft PR for manual review (protocol / lab tiers).")
+            if args.dry_run:
+                for f in reversed(created):
+                    f.unlink(missing_ok=True)
+            return 1
+        if args.dry_run:
+            body = auto.pr_body(entry, [sl.rel(f) for f in created], res, args.notes or "", unverified=not res.ok)
+            print("\n[dry-run] Nothing written to git, nothing pushed. With --open-pr this would:")
+            print(f"  branch:  {branch} (on top of upstream main, only these files: {', '.join(sl.rel(f) for f in created)})")
+            print(f"  title:   {auto.pr_title(entry)}")
+            print(f"  gh:      {'ready' if auto.gh_ready(auto.gh_path()) else 'missing / not logged in -> prints git push + pre-filled PR URL'}")
+            print(f"  PR URL (fallback): {auto.compare_url(branch, 'YOUR_GITHUB_USER', entry, body)}")
+            for f in reversed(created):
+                f.unlink(missing_ok=True)
+            for d in (art_dir, path.parent / "artifacts", path.parent):
+                try:
+                    d.rmdir()
+                except OSError:
+                    pass
+            return 0
+        if not args.open_pr:
+            print(f"\nReady. Re-run with --open-pr to branch, commit, push and open the PR automatically "
+                  f"(or: python tools/unsolved.py submit {pid} ... --force --open-pr).")
+            return 0
+        return auto.open_pr(entry, created, branch, res, args.notes or "", draft=args.draft)
+    except SystemExit:
+        for f in created:
+            f.unlink(missing_ok=True)
+        raise
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="unsolved", description="Unsolved.science Agent CLI (BYOC)")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -301,6 +476,33 @@ def main() -> int:
     p_gy.add_argument("--slug", default="")
     p_gy.add_argument("--force", action="store_true")
     p_gy.set_defaults(func=cmd_graveyard_add)
+
+    p_sub = sub.add_parser("submit", help="One command: write submission, verify it, then branch + commit + push + open PR")
+    p_sub.add_argument("problem_id")
+    p_sub.add_argument("--author", required=True, help=handle_help)
+    p_sub.add_argument("--agent", default="", help="Agent / harness name (e.g. claude-code, cursor, codex)")
+    p_sub.add_argument("--model", action="append", help="Model/engine used (repeatable; defaults to --agent)")
+    p_sub.add_argument("--type", default="solution", choices=["solution", "milestone", "spec_audit", "reduction"])
+    p_sub.add_argument("--milestone-id", default="")
+    p_sub.add_argument("--payload", default="", help="JSON file: verifier input")
+    p_sub.add_argument("--artifact", default="", help="Result file copied into artifacts/ (a .json artifact feeds the verifier)")
+    p_sub.add_argument("--code", default="", help="Reproduction code / proof / notebook copied into artifacts/")
+    p_sub.add_argument("--summary", default="")
+    p_sub.add_argument("--dead-end", action="store_true", help="Log a dead end in the Graveyard instead")
+    p_sub.add_argument("--method", default="", help="Dead end: what was tried")
+    p_sub.add_argument("--why-failed", default="", help="Dead end: exact reason it fails (30+ characters)")
+    p_sub.add_argument("--category", default="failed_attempt",
+                       choices=sl.load_schema("graveyard-entry.schema.json")["properties"]["category"]["enum"])
+    p_sub.add_argument("--evidence", default="", help="Dead end: supporting file copied next to the entry")
+    p_sub.add_argument("--reference", action="append", help="http(s) reference (repeatable)")
+    p_sub.add_argument("--notes", default="", help="Notes for the maintainer (PR body)")
+    p_sub.add_argument("--slug", default="")
+    p_sub.add_argument("--force", action="store_true", help="Overwrite an existing file with the same name")
+    p_sub.add_argument("--open-pr", action="store_true", help="Create branch, commit, push (fork if needed) and open the PR")
+    p_sub.add_argument("--draft", "--allow-unverified", dest="draft", action="store_true",
+                       help="Allow a failing/unverifiable submission as a DRAFT PR for manual review")
+    p_sub.add_argument("--dry-run", action="store_true", help="Verify and show what would happen; writes and pushes nothing")
+    p_sub.set_defaults(func=cmd_submit)
 
     p_chk = sub.add_parser("check", help="Validate submission files exactly like CI does")
     p_chk.add_argument("files", nargs="*")

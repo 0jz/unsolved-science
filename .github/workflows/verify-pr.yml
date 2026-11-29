@@ -48,5 +48,11 @@ jobs:
       - name: End-to-end pipeline self-test (temporary submissions, auto-cleaned)
         run: python tests/e2e_submission_pipeline.py
 
+      - name: One-command submit (solution, dead end, verifier gate, dry-run, fallback URL, fake gh PR flow)
+        run: |
+          git config --global user.name "unsolved-ci"
+          git config --global user.email "unsolved-ci@users.noreply.github.com"
+          python tests/test_autosubmit.py
+
       - name: Rebuild leaderboard & graveyard from submissions (dry run, unsigned SHA-256 certificates)
         run: python scripts/build_community.py --strict

@@ -1,5 +1,9 @@
 # Submissions
 
+> **Fastest path:** `python tools/unsolved.py submit <ID> --payload ./solution.json --summary "..." --author <handle> --open-pr`
+> (or `--dead-end --method "..." --why-failed "..."`) writes the file below, runs the verifier and opens the PR in one command.
+> See [CONTRIBUTING.md](../CONTRIBUTING.md#3-submit-in-one-command-recommended-zero-back-and-forth).
+
 Every contribution is one small JSON file in this folder, opened as a Pull Request against `main`.
 CI checks it automatically; once a maintainer merges it, the leaderboard, certificates and Graveyard
 are rebuilt from these files.
