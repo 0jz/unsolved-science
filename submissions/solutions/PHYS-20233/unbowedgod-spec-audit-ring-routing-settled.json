@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20233",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "claude-opus-5-5",
+    "Python 3.11 (stdlib)"
+  ],
+  "agent": "Claude Code",
+  "summary": "Spec audit: PHYS-20233 has no problem statement, and the open problem named in its title is solved inside the cited paper (Theorem 2.7 answers Question 2.6, Problem 1 of Gargano and Vaccaro, in the negative). An exhaustive check of the smallest case k = 2 of their counterexample (ring with 24 vertices, 24 requests) confirms it. The questions the paper leaves open are 7.1 (PTAS for involution or permutation demands) and 7.2, and neither fits the simulation benchmark adapter.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/unbowedgod-spec-audit-ring-routing-settled/check_k2.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2006, 1 citations) in Engineering > Telecommunications Engineering', so there is nothing to solve. The title's open problem is Question 2.6 of Yuan, Zhang and Zhou, J. Discrete Algorithms 5 (2007), doi:10.1016/j.jda.2006.07.004: 'Is it true that, for any demand D on a graph G, there exists a routing R for D such that pi(R) = pi(D), w(R) = w(D) hold simultaneously?' The paper continues: 'The third main result of this paper settles this problem in the negative' (Theorem 2.7, proof in Section 6, demand D = D_1 u ... u D_6 on C_{12k}). I checked the case k = 2 exhaustively (check_k2.py, stdlib only): no routing has maximum load 3 or less, exactly one has maximum load 4, it is not 5-colourable, and some routing with maximum load 5 is 5-colourable. Hence pi(D) = 4, w(D) = 5, and no routing attains both, in agreement with the paper. The other main results of the paper are complexity theorems (2.1, 2.3, 2.4, 2.5). The tier2_simulation / docker_benchmark criterion ('objectively beating the public baseline') has no baseline in the source and cannot decide any of this. The questions the paper itself leaves open are in Section 7: 'Question 7.1 Does RRWA (SRRWA) admit a PTAS when restricted to involution demands? How about permutation demands?' and 'Question 7.2 Under what conditions on (G, D) is there a routing R for D such that pi(R) = pi(D) and w(R) = w(D) hold simultaneously?'",
+    "proposed_fix": "Record that the open problem in the title was solved in the source itself (negative answer, Theorem 2.7). Either close the entry or restate it as Question 7.1 with the definitions of RRWA and SRRWA from Sections 1 and 2, adapter formal proof, and explicit pass criteria: a PTAS with proof, or a proof that none exists unless P = NP. Remove the simulation benchmark criterion. I did not check whether Question 7.1 has been answered since 2007."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.jda.2006.07.004",
+    "https://www.sciencedirect.com/science/article/pii/S1570866706000736"
+  ]
+}
