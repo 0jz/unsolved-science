@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30040",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30040 (arXiv:2402.03578v3, LLM Multi-Agent Systems: Challenges and Open Problems): exposes qualitative survey tier1_formal/exact_numeric_verifier mismatch, truncated 361-char statement, and missing verifiers/pending/arxc-30040 via compute-matched Self-Consistency@K (91.25% vs 76.48% at K=20) and quadratic O(M^2 R^2) broadcast context blowup (384,000 tokens at M=8, R=5) calculations. Formalizes ARXC-30040-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30040.py",
+  "payload": {
+    "problem_id": "ARXC-30040",
+    "title": "LLM Multi-Agent Systems: Challenges and Open Problems",
+    "arxiv_metadata": {
+      "arxiv_id": "2402.03578v3",
+      "citation_date": "2024/02/05",
+      "author_count": 4,
+      "subjects": "Multiagent Systems (cs.MA); Artificial Intelligence (cs.AI)",
+      "abstract_char_count": 662
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 17
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Artificial Intelligence & Machine Learning",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30040",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 361,
+      "catalog_statement_truncated": true
+    },
+    "mas_loophole_metrics": {
+      "m5_r3_k20_condorcet_acc_pct": 76.48,
+      "k20_self_consistency_acc_pct": 91.25,
+      "m7_r3_k28_condorcet_acc_pct": 80.02,
+      "k28_self_consistency_acc_pct": 94.64,
+      "m8_r5_final_prompt_tokens": 16000,
+      "m8_r5_cumulative_tokens": 384000
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30040-B1",
+      "name": "Compute-Matched LLM Multi-Agent Planning, Debate & Bounded-Memory Benchmark",
+      "scope_decomposition": "Separate qualitative survey applications (Section 5 Blockchain) from computable multi-agent coordination sub-tasks in Planning (Sec 3) and Memory Management (Sec 4).",
+      "co_primary_evaluation": [
+        "1. Token- & call-budget matched baselines (Section 3): evaluate M-agent R-round multi-agent systems against single-agent Self-Consistency@K and Best-of-K using the SAME total LLM calls K = M*(1+R) AND total input/output tokens, requiring statistically significant gain over SC@K (defeating unmatched illusions where K=20 SC achieves 91.25% vs. 76.48% Condorcet@5).",
+        "2. Sub-quadratic memory & layered context retention (Section 4): evaluate multi-round long-horizon tasks (M >= 8 agents, R >= 5 rounds) under a strict per-agent context cap (<= 8,192 tokens) and cumulative token budget, requiring >= 90% fact/constraint recall while eliminating O(M^2 R^2) broadcast blowup (16,000 prompt / 384,000 total tokens).",
+        "3. Sycophancy & conformity resistance: include adversarial minority-truth debate trials where 1 agent holds the correct proof against (M-1) plausible errors, verifying non-collapse."
+      ],
+      "explicit_non_passes": [
+        "Comparing M-agent R-round systems against 1-shot single-agent baselines without matching total LLM calls and tokens.",
+        "Passing raw full-transcript broadcast history across agents without context-window and total-token accounting.",
+        "Submitting Lean 4 / exact_numeric_verifier proofs against non-existent verifiers/pending/arxc-30040."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30040 ('LLM Multi-Agent Systems: Challenges and Open Problems', arXiv:2402.03578v3 by Han et al., 2024) has four concrete specification loopholes verified live: (1) Qualitative survey / tier1_formal mismatch: live HTML inspection shows 17 headings surveying Planning (Sec 3), Agent Memory (Sec 4), and Blockchain Applications (Sec 5) with no formal theorem or executable benchmark, yet the catalog assigns tier1_formal / exact_numeric_verifier with missing verifier_repo='verifiers/pending/arxc-30040'. (2) Truncated statement: catalog cuts off at 361 characters ('...managing complex and...') vs. the 662-char abstract, omitting memory management and distributed/blockchain applications. (3) Compute-unmatched baseline loophole: M=5 agents for R=3 rounds uses K=20 LLM calls; comparing against 1-shot single-agent (65.0%) makes Condorcet@5 (76.48%) look +11.48 pts better even though compute-matched single-agent Self-Consistency@20 scores 91.25% (and 94.64% at K=28 vs. 80.02% for M=7, R=3). (4) Quadratic broadcast context blowup: full-history broadcast across M=8 agents, R=5 rounds (400 tok/msg) hits 16,000 tokens/agent (>8k limit) and 384,000 cumulative input tokens.",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30040-B1 and update ARXC-30040: (1) Restore the full 662-character abstract and reclassify verification from tier1_formal / exact_numeric_verifier to docker_benchmark scoped to Planning (Sec 3) and Memory Management (Sec 4). (2) Implement verifiers/pending/arxc-30040 enforcing equal total LLM call and token budgets against Self-Consistency@K baselines, strict <= 8,192-token per-agent context caps on M >= 8, R >= 5 runs, and minority-truth anti-conformity trials."
+  },
+  "references": [
+    "https://arxiv.org/abs/2402.03578v3",
+    "https://arxiv.org/html/2402.03578v3"
+  ]
+}
