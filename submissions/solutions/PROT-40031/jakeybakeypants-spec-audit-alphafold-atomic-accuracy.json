@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40031",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PROT-40031 ('Protein structure predictions to atomic accuracy with AlphaFold', Nature Methods 2022, doi:10.1038/s41592-021-01362-6, 295 live Crossref citations). Live Crossref, RCSB PDB v2, and local catalog verification expose four severe loopholes: (1) the source paper is a 2022 Nature Methods 'Method of the Year 2021' commentary celebrating AlphaFold2 (Jumper et al. 2021, 47,853 citations, already PROT-40001), duplicating 5 AlphaFold-titled PROT-* entries (PROT-40001, PROT-40019, PROT-40031, PROT-40039, PROT-40055) and identical boilerplate criteria across 60/60 PROT-* problems; (2) globular monomer atomic accuracy was solved in 2021 and superseded by AlphaFold3 (Abramson et al. 2024, 19,151 citations), so pre-2024 PDB/CASP splits suffer severe training-cutoff leakage; (3) the boilerplate criteria omit the actual remaining atomic-accuracy frontiers where post-2024-05-01 PDB holds rich prospective holdouts (44,176 proteins: 388 antibody-antigen complexes, 2,515 protein-RNA complexes, 33,325 protein-ligand complexes); and (4) no named baseline or physical-validity gate (PoseBusters/MolProbity) is specified. Recommends deduplicating/merging PROT-40031 into PROT-40001 or formalizing as post-AF3 hard-regime benchmark PROT-40031-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-prot40031-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40031.py",
+  "payload": {
+    "audit_verdict": "EDITORIAL_DUPLICATE_OF_PROT_40001_AND_SOLVED_MONOMER_SATURATION",
+    "recommended_catalog_action": "Merge/deduplicate PROT-40031 into PROT-40001 (since doi:10.1038/s41592-021-01362-6 is a commentary celebrating AlphaFold2), or formalize as post-AlphaFold3 all-atom hard-regime benchmark PROT-40031-B1.",
+    "key_numbers": {
+      "source_doi": "10.1038/s41592-021-01362-6",
+      "source_year": 2022,
+      "source_crossref_citations": 295,
+      "alphafold2_2021_citations": 47853,
+      "alphafold3_2024_citations": 19151,
+      "rcsb_post_af3_proteins_pdb": 44176,
+      "rcsb_post_af3_antibody_antigen_pdb": 388,
+      "rcsb_post_af3_protein_rna_pdb": 2515,
+      "rcsb_post_af3_protein_ligand_pdb": 33325,
+      "catalog_prot_total": 60,
+      "catalog_identical_boilerplate_criteria": 60,
+      "catalog_alphafold_title_duplicates": 5
+    },
+    "baseline_audit": {
+      "method": "Zero-dependency Python 3.12 script querying live Crossref REST API (Nature Methods 2022 source commentary; Jumper et al. 2021 AlphaFold2; Abramson et al. 2024 AlphaFold3), RCSB PDB v2 Search API (strict post-AF3 >= 2024-05-01 holdout counts across proteins, antibody-antigen, protein-RNA, and protein-ligand complexes), and local shard audit of web/data/shards/life-sciences.json.",
+      "findings": [
+        "Editorial duplication: doi:10.1038/s41592-021-01362-6 is a 2022 Nature Methods commentary celebrating AlphaFold2 (already PROT-40001); 5 separate PROT-* entries duplicate 'AlphaFold' in their titles (PROT-40001, PROT-40019, PROT-40031, PROT-40039, PROT-40055) and all 60/60 share identical boilerplate CASP/PDB criteria.",
+        "Solved monomer saturation: Single-chain globular monomer atomic accuracy was solved by AlphaFold2 (47,853 citations) and extended to all-atom complexes by AlphaFold3 (19,151 citations), rendering pre-2024 CASP monomer benchmarks obsolete.",
+        "Post-AF3 hard-regime holdout availability: RCSB PDB holds 44,176 post-2024-05-01 protein entries including 388 antibody-antigen complexes, 2,515 protein-RNA complexes, and 33,325 protein-ligand complexes suitable for leak-free all-atom evaluation."
+      ]
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "PROT-40031-B1",
+      "primary_recommendation": "Deduplicate/merge PROT-40031 into PROT-40001 as a commentary duplicate.",
+      "hard_regime_tracks_if_retained": [
+        "Track 1 (Post-2024-05-01 antibody-antigen & nanobody interfaces): Blind prediction on <=30% antigen-homology holdouts (sampled from 388 post-AF3 PDB entries) scoring CDR-H3 all-atom RMSD and interface DockQ >= 0.49.",
+        "Track 2 (Post-2024-05-01 protein-ligand holo co-folding): Blind ligand + pocket prediction (sampled from 33,325 post-AF3 PDB entries, Tanimoto <= 0.50 to pre-2024 ligands) requiring pocket-aligned ligand RMSD <= 2.0 A AND 100% PoseBusters physical/stereochemical validity.",
+        "Track 3 (Post-2024-05-01 protein-RNA & multi-state ensembles): Blind interface lDDT on protein-RNA complexes (2,515 post-AF3 entries) plus paired apo/holo conformational switches, benchmarked against AlphaFold3 / Boltz-1 / Chai-1 with paired bootstrap 95% CIs."
+      ]
+    },
+    "explicit_non_passes": [
+      "Pre-2024 CASP14/CASP15 monomer RMSD or GDT_TS benchmarks already saturated by AlphaFold2.",
+      "All-atom ligand or complex predictions that fail PoseBusters stereochemical validity (clashes, chirality inversions, ring distortions) despite low centroid RMSD.",
+      "Benchmarks lacking a named modern baseline (AlphaFold3 / Boltz-1 / Chai-1) and paired bootstrap significance testing.",
+      "Treating a Method of the Year commentary (PROT-40031) as an independent paradigm problem separate from PROT-40001."
+    ],
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/PROT-40031/artifacts/jakeybakeypants-baseline-audit-prot40031.py` from repo root (Python 3.12 stdlib only, live Crossref + RCSB PDB v2 APIs + local catalog scan). Regenerates `jakeybakeypants-baseline-audit-prot40031-results.json` and exits 0.",
+    "limitations": [
+      "Live Crossref and RCSB PDB counts reflect archive state as of 2026-11-30.",
+      "Full benchmark execution requires sequence-identity (<=30%) and ligand-Tanimoto (<=0.50) deduplication on the post-2024-05-01 PDB entries."
+    ]
+  },
+  "spec_issue": {
+    "loophole": "PROT-40031 ('Protein structure predictions to atomic accuracy with AlphaFold', Nature Methods 2022, doi:10.1038/s41592-021-01362-6, 295 live Crossref citations) is a 'Method of the Year 2021' editorial commentary celebrating AlphaFold2 (Jumper et al. 2021, 47,853 citations, already PROT-40001), not an independent unsolved 'paradigm' problem. Local catalog verification confirms 5 AlphaFold-titled duplicates (PROT-40001, PROT-40019, PROT-40031, PROT-40039, PROT-40055) and identical boilerplate CASP/PDB criteria across all 60/60 PROT-* entries with pending verifier 'verifiers/pending/prot-40031'. Evaluating globular monomer RMSD/lDDT on pre-2024 CASP/PDB splits is both solved and heavily leaked against AlphaFold2 and AlphaFold3 (Abramson et al. 2024, 19,151 citations), while naming no concrete baseline, no stereochemical validity gate (PoseBusters/MolProbity), and omitting the true remaining atomic-accuracy frontiers (antibody-antigen CDR-H3 interfaces, novel small-molecule holo co-folding, protein-RNA complexes, and multi-state conformational switches).",
+    "proposed_fix": "Primary recommendation: deduplicate/merge PROT-40031 into PROT-40001 as an editorial commentary duplicate. If retained as an active all-atom structure prediction benchmark (PROT-40031-B1), enforce a strict post-AlphaFold3 temporal cutoff (>= 2024-05-01, where RCSB PDB holds 44,176 protein entries) across three unsolved hard regimes: (1) Antibody-antigen / nanobody interfaces (388 post-AF3 entries, <=30% antigen seq-id) scored by CDR-H3 RMSD and DockQ >= 0.49; (2) Protein-small-molecule holo co-folding (33,325 post-AF3 entries, novel ligands Tanimoto <= 0.50) requiring pocket-aligned ligand RMSD <= 2.0 A AND PoseBusters stereochemical validity; and (3) Protein-RNA complexes (2,515 post-AF3 entries) plus apo/holo conformational switches. Require head-to-head comparison against AlphaFold3 / Boltz-1 / Chai-1 with paired bootstrap 95% confidence intervals, and disqualify pre-2024 monomer CASP splits."
+  },
+  "references": [
+    "https://doi.org/10.1038/s41592-021-01362-6",
+    "https://doi.org/10.1038/s41586-021-03819-2",
+    "https://doi.org/10.1038/s41586-024-07487-w",
+    "https://search.rcsb.org/rcsbsearch/v2/query"
+  ]
+}
