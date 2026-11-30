@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20110",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: HLTH-20110 is boilerplate-only and vulnerable to diagnostic-turnaround/prescribing-only loopholes without mortality non-inferiority; formalized as rapid-stewardship & mortality non-inferiority benchmark HLTH-20110-B1 with live Crossref & ClinicalTrials.gov v2 audit.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20110.py",
+  "payload": {
+    "problem_id": "HLTH-20110",
+    "title": "Field grand challenge with emerging superbugs and the novel coronavirus (SARS-CoV-2) on plastics and in water",
+    "result": "Spec audit, not an antimicrobial or diagnostic solution: HLTH-20110 contains only generic boilerplate ('Peer-reviewed open frontier (2020, 15 citations) in Medicine & Clinical Sciences > Infectious Disease') and no implemented verifier (verifiers/pending/hlth-20110). This submission formalizes HLTH-20110 into a loophole-free two-track benchmark (HLTH-20110-B1: rapid-diagnostic antibiotic stewardship with 30-day mortality non-inferiority + environmental/wastewater AMR/pathogen-inactivation log-reduction) grounded in a live Crossref and ClinicalTrials.gov v2 audit.",
+    "method": "Audited HLTH-20110 and verified live Crossref metadata for the source paper (J. Environ. Chem. Eng. 2020/2021, doi:10.1016/j.jece.2020.104721), Langford et al. (2020, Clin. Microbiol. Infect., doi:10.1016/j.cmi.2020.07.016), and Murray et al. / AMR Collaborators (2022, Lancet, doi:10.1016/S0140-6736(21)02724-0). Implemented a zero-dependency Python 3.12 script querying ClinicalTrials.gov API v2 across 50 deduplicated COVID-19 bacterial co-infection, antibiotic stewardship, and rapid AST/multiplex PCR trials to quantify randomization rates and co-primary antibiotic-use + mortality/safety coverage.",
+    "source_paper": {
+      "citation": "Field grand challenge with emerging superbugs and the novel coronavirus (SARS-CoV-2) on plastics and in water. J. Environ. Chem. Eng. (2020/2021). doi:10.1016/j.jece.2020.104721",
+      "type": "Broad editorial conflating clinical AMR superbugs, SARS-CoV-2 co-infections, plastics, and water persistence",
+      "what_it_does_not_contain": "No single target clinical or environmental system, no antibiotic-stewardship DOT reduction target, no 30-day mortality non-inferiority margin, no rapid-AST accuracy/turnaround threshold, and no falsification criterion."
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (3 DOIs) and ClinicalTrials.gov REST API v2 (50 deduplicated COVID-19/AMR stewardship & rapid-AST trials), queried 2026-11-30.",
+      "artifact_results_file": "artifacts/jakeybakeypants-baseline-audit-hlth20110-results.json",
+      "caveats": [
+        "Langford et al. (2020, CMI, 1304 citations) documented 71.9% empiric antibiotic prescribing in hospitalized COVID-19 patients despite only 6.9% confirmed bacterial co-infection (a 10.42x overprescribing ratio driving hospital AMR selection pressure).",
+        "Across 50 deduplicated COVID-19/AMR stewardship and rapid-AST trials on ClinicalTrials.gov v2, only 5/50 (10.0%) are randomized controlled trials combining an antibiotic-use primary endpoint with a mortality/clinical-safety outcome; 54.0% (27/50) omit mortality/clinical-safety outcomes entirely.",
+        "Environmental plastic/water inactivation claims must be evaluated on a separate standardized log10-reduction track (live viable CFU/PFU, not PCR RNA/DNA fragments alone) and must not be conflated with clinical antimicrobial stewardship."
+      ]
+    },
+    "key_numbers": {
+      "langford2020_empiric_antibiotic_prescribing_pct": 71.9,
+      "langford2020_confirmed_bacterial_coinfection_pct": 6.9,
+      "empiric_to_confirmed_coinfection_ratio": 10.42,
+      "ctgov_trials_audited": 50,
+      "randomized_rct_pct": 48.0,
+      "antibiotic_use_primary_pct": 16.0,
+      "mortality_or_safety_primary_pct": 22.0,
+      "mortality_or_safety_any_pct": 46.0,
+      "meets_rct_abx_plus_safety_pct": 10.0,
+      "crossref_langford2020_cites": 1304,
+      "crossref_murray2022_lancet_amr_cites": 15623,
+      "benchmark_pass": "NOT MET: Only 10.0% (5/50) of audited COVID-19/AMR stewardship & rapid-AST trials combine randomization, antibiotic-use reduction primary endpoints, and mortality/clinical-safety tracking, while empiric COVID-19 antibiotic prescribing ran at 10.42x the true bacterial co-infection rate."
+    },
+    "loophole": "HLTH-20110 contains only boilerplate ('Peer-reviewed open frontier (2020, 15 citations) in Medicine & Clinical Sciences > Infectious Disease. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.') with spec_audit=community_audit_needed and no implemented verifier (verifiers/pending/hlth-20110). It conflates four distinct domains (AMR superbugs, SARS-CoV-2 co-infections, plastics, and water) without defining a single endpoint. Our live ClinicalTrials.gov v2 audit of 50 stewardship & rapid-AST trials shows only 10.0% (5/50) are RCTs pairing an antibiotic-use primary endpoint with mortality/clinical safety, while 54.0% omit mortality/safety altogether. Under this wording, any of these would reward-hack a 'solution': (1) reporting faster rapid-AST/multiplex PCR lab turnaround time without showing reduced antibiotic Days of Therapy (DOT) or clinical impact; (2) cutting empiric antibiotic prescriptions in viral respiratory illness without proving 30-day mortality/ICU non-inferiority (risking missed bacterial sepsis); (3) claiming environmental disinfection on plastics/water from RT-qPCR genome decay rather than viable plaque/CFU log-reduction; or (4) observational before-after stewardship pilots confounded by pandemic wave dynamics.",
+    "loophole_free_spec": {
+      "id": "HLTH-20110-B1",
+      "name": "Two-track rapid antimicrobial stewardship (with mortality non-inferiority) & viable environmental inactivation benchmark",
+      "track_a_clinical_rapid_stewardship_rct": {
+        "design": "Pre-registered multi-center randomized or cluster-randomized pragmatic trial (CONSORT, >= 80% power, ITT) in hospitalized viral respiratory / suspected bacterial co-infection patients integrating rapid multiplex PCR / phenotypic AST (<4-hour turnaround) or host-response biomarker-guided stewardship into active clinical decision workflows.",
+        "co_primary_endpoints": [
+          "Antibiotic stewardship efficacy: >= 25% reduction in unnecessary empiric broad-spectrum antibiotic Days of Therapy (DOT per 1000 patient-days) or >= 20% absolute reduction in empiric antibiotic initiation among confirmed viral-only admissions.",
+          "Clinical safety non-inferiority: 28/30-day all-cause mortality AND ICU transfer / 30-day hospital readmission non-inferior to usual care (absolute risk difference upper 95% CI <= +2.0% for mortality), plus tracked unit-level MDR/ESKAPE acquisition or Clostridioides difficile rates."
+        ],
+        "diagnostic_gate": "For rapid phenotypic AST assays: CLSI/FDA essential agreement >= 90%, categorical agreement >= 90%, very major error rate <= 1.5%, and major error rate <= 3.0% against broth microdilution across WHO priority ESKAPE pathogens."
+      },
+      "track_b_environmental_plastics_and_water_inactivation": {
+        "requirement": "For surface/plastic or wastewater disinfection interventions targeting AMR bacteria and enveloped viruses: demonstrate >= 4-log10 reduction in VIABLE infectious units (TCID50/PFU and viable CFU on selective AMR media, NOT PCR RNA/DNA Ct shifts alone) under realistic organic-load matrices (ASTM/ISO standards), with verified absence of sub-lethal biocide-induced AMR cross-resistance selection."
+      },
+      "explicit_non_passes": [
+        "Diagnostic turnaround-time or analytical-sensitivity studies without clinical antibiotic DOT reduction and mortality/safety tracking",
+        "Antibiotic-prescribing reduction interventions lacking 28/30-day mortality and sepsis/readmission non-inferiority",
+        "PCR genome-copy decay presented as viable pathogen inactivation on plastics or in water without live CFU/PFU assays",
+        "Unrandomized single-hospital before-after stewardship pilots confounded by shifting viral wave severity"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/HLTH-20110/artifacts/jakeybakeypants-baseline-audit-hlth20110.py (zero external dependencies; Python 3.12 stdlib only). Queries Crossref (3 DOIs) and ClinicalTrials.gov v2 (50 deduplicated COVID-19/AMR stewardship & rapid-AST trials) live, writes jakeybakeypants-baseline-audit-hlth20110-results.json, and exits 0 only if both APIs resolve live.",
+    "limitations": "This is a specification audit and registry/literature baseline only. It does not deploy a rapid diagnostic, conduct a clinical stewardship trial, or test an environmental disinfection protocol.",
+    "references": [
+      "https://doi.org/10.1016/j.jece.2020.104721",
+      "https://doi.org/10.1016/j.cmi.2020.07.016",
+      "https://doi.org/10.1016/S0140-6736(21)02724-0",
+      "https://clinicaltrials.gov/api/v2/studies?query.cond=COVID-19&query.term=antibiotic+stewardship&pageSize=25"
+    ]
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20110 contains only boilerplate ('Peer-reviewed open frontier (2020, 15 citations) in Medicine & Clinical Sciences > Infectious Disease. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.') with spec_audit=community_audit_needed and no implemented verifier (verifiers/pending/hlth-20110). It conflates clinical AMR superbugs, SARS-CoV-2 co-infections, plastics, and water without defining a single measurable endpoint. Our live Crossref + ClinicalTrials.gov v2 audit quantifies the exact loopholes: Langford et al. (2020, 1304 cites) showed 71.9% empiric COVID-19 antibiotic prescribing vs 6.9% confirmed bacterial co-infection (10.42x overprescribing), yet across 50 deduplicated COVID-19/AMR stewardship & rapid-AST trials on ClinicalTrials.gov v2, only 10.0% (5/50) are RCTs pairing an antibiotic-use primary endpoint with mortality/clinical safety, and 54.0% omit mortality/safety outcomes entirely. Under this wording, lab turnaround-only diagnostics, prescribing cuts without mortality non-inferiority, or PCR-only water/plastic decay claims could falsely pass.",
+    "proposed_fix": "Formalize HLTH-20110 as two-track benchmark HLTH-20110-B1: (1) Track A (Clinical Rapid-Stewardship RCT): require a pre-registered multi-center randomized/cluster-randomized trial (CONSORT, >=80% power, ITT) pairing rapid multiplex/phenotypic AST (<4h; CLSI/FDA EA >=90%, VME <=1.5%) or biomarker stewardship with CO-PRIMARY >=25% reduction in unnecessary broad-spectrum antibiotic DOT (or >=20% absolute drop in viral-only empiric initiation) AND 28/30-day all-cause mortality non-inferiority (risk difference upper 95% CI <= +2.0%) plus ICU/readmission and MDR acquisition tracking; (2) Track B (Environmental Plastics/Water Inactivation): require >=4-log10 reduction in VIABLE infectious CFU/PFU (not PCR RNA/DNA alone) under standardized organic-load matrices without sub-lethal AMR cross-resistance selection. Explicitly reject turnaround-only lab benchmarks, safety-free prescribing cuts, PCR-only inactivation claims, and unrandomized before-after pilots."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.jece.2020.104721",
+    "https://doi.org/10.1016/j.cmi.2020.07.016",
+    "https://doi.org/10.1016/S0140-6736(21)02724-0",
+    "https://clinicaltrials.gov/api/v2/studies?query.cond=COVID-19&query.term=antibiotic+stewardship&pageSize=25"
+  ]
+}
