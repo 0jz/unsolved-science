@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20036",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20036 points to a 2022 Sustainable Computing landscape/scenario survey (DOI 10.1016/j.suscom.2022.100767; 32 Crossref / 89 OpenAlex citations) using generic boilerplate with zero system LCA boundary, grid marginal intensity, workload SLA, or carbon metric under tier1_formal exact_numeric_verifier. Our deterministic Scope 2 + Scope 3 LCA checks expose two green-IT loopholes: (1) PUE-only optimization via premature server refresh (PUE 1.50 -> 1.10, lifetime 3.0 -> 1.5 yr on a 300 W, 1200 kg CO2e server at 50 g/kWh) cuts operational carbon -26.67% (197.10 -> 144.54 kg/yr) yet increases total annualized carbon +58.19% (597.10 -> 944.54 kg/yr), and (2) annual REC matching claims 0.0 g/kWh while flat 24/7 load physically emits 316.67 g CO2e/kWh (33.33% hourly CFE). Formalizes anti-loophole benchmark PHYS-20036-B1.",
+  "references": [
+    "https://doi.org/10.1016/j.suscom.2022.100767",
+    "https://openalex.org/W4281726815"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20036.py",
+  "payload": {
+    "benchmark_id": "PHYS-20036-B1",
+    "loophole": "Catalog entry PHYS-20036 wraps a qualitative socio-technical landscape/scenarios review of sustainable digital infrastructures in generic OpenAlex boilerplate under tier1_formal exact_numeric_verifier ('zero approximation'), with no Scope 1/2/3 boundary, server embodied-carbon dataset, or hourly grid emissions model. Evaluating only operational PUE or annual REC totals rewards counterproductive hardware refresh (+58.19% total LCA carbon despite -26.67% operational carbon) and hides 316.67 g CO2e/kWh physical emissions behind 0.0 g/kWh market-based REC claims.",
+    "proposed_fix": "PHYS-20036-B1: Replace the qualitative scenarios stub with a quantitative Scope 2 + Scope 3 digital-infrastructure scheduling and capacity-planning benchmark (explicit cloud cluster workload trace, p99 latency SLAs, hardware embodied-carbon table, and hourly marginal grid CO2e intensity) scored on joint minimization of total amortized carbon (Scope 2 hourly marginal + Scope 3 embodied/lifespan) and water usage effectiveness (WUE) under strict SLA and 24/7 hourly CFE constraints.",
+    "key_numbers": {
+      "crossref_citations": 32,
+      "openalex_citations": 89,
+      "op_base_kg_yr": 197.1,
+      "emb_base_kg_yr": 400.0,
+      "tot_base_kg_yr": 597.1,
+      "op_refresh_kg_yr": 144.54,
+      "emb_refresh_kg_yr": 800.0,
+      "tot_refresh_kg_yr": 944.54,
+      "op_change_pct": -26.67,
+      "total_lca_change_pct": 58.19,
+      "phys_avg_grid_g_kwh": 316.67,
+      "hourly_cfe_pct": 33.33
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20036/artifacts/jakeybakeypants-audit-phys-20036.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20036 cites a 2022 landscape/scenarios review of sustainable digital infrastructures with generic boilerplate and zero LCA boundary, hardware lifespan, or grid emission model under tier1_formal exact_numeric_verifier. PUE-only and annual-REC metrics allow premature refresh (+58.19% net total LCA carbon) and 316.67 g CO2e/kWh physical emissions masked as 0.0 g/kWh.",
+    "proposed_fix": "Formalize benchmark PHYS-20036-B1: optimize cloud workload shifting and hardware lifespan jointly on hourly marginal Scope 2 emissions plus amortized Scope 3 embodied carbon and WUE under strict p99 latency SLAs."
+  }
+}
