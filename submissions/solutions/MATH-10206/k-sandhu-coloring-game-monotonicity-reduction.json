@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10206",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Claude Code CLI (sonnet)",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Claude Code CLI",
+  "summary": "Formalized the vertex coloring game (AliceWins G k) and Xuding Zhu's (1999) marking game (AliceWinsMarking G k) on finite simple graphs in Lean 4.36.0 and proved five structural reduction theorems for MATH-10206 (Zhu's vertex coloring game monotonicity conjecture) with zero sorrys and standard axioms only: (1) marking_implies_coloring: winning the k-marking game implies winning the k-coloring game; (2) marking_monotone: unlike the coloring game, the marking game is provably monotone in k (AliceWinsMarking G k1 -> AliceWinsMarking G k2 for all k1 <= k2); (3) aliceWins_one_iff and monotonicity_k1: Alice wins with 1 color iff G is edgeless, and monotonicity holds unconditionally for k = 1; (4) aliceWins_implies_colorable and marking_of_deg_lt: AliceWins G k implies G is properly k-colorable, while max-degree < k implies AliceWinsMarking G k; (5) counterexample_reduction: any counterexample (G, k) with AliceWins G k and not AliceWins G (k + 1) must satisfy k >= 2, G is k-colorable, Alice loses both the k-marking and (k + 1)-marking games (strict separation chi_g(G) < col_g(G)), and G has a vertex of degree at least k + 1.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/k-sandhu-coloring-game-monotonicity-reduction/MATH10206.lean",
+  "reduction": {
+    "target": "MATH-10206 (Zhu 1999 vertex coloring game monotonicity: AliceWins G k -> AliceWins G (k + 1))",
+    "argument": "In Zhu (1999, 'The game coloring number of planar graphs', J. Combin. Theory Ser. B 75(2):245-258), the monotonicity of Alice's winning condition in the vertex coloring game (whether AliceWins G k implies AliceWins G (k + 1)) is posed alongside the marking game and game coloring number col_g(G). In artifacts/k-sandhu-coloring-game-monotonicity-reduction/MATH10206.lean (verified in Lean 4.36.0 + Mathlib v4.36.0 with zero warnings and only standard axioms propext, Classical.choice, Quot.sound), we formalize both finite alternating games (AliceWinsFrom, AliceWins, AliceWinsMarkingFrom, AliceWinsMarking) via well-founded recursion on uncolored/unmarked vertex count and prove: (1) marking_implies_coloring: AliceWinsMarking G k -> AliceWins G k via greedy color selection whenever markedDeg G M v < k; (2) marking_monotone: k1 <= k2 -> AliceWinsMarking G k1 -> AliceWinsMarking G k2; (3) aliceWins_implies_colorable: AliceWins G k -> IsColorable G k; (4) marking_of_deg_lt: (forall v, deg(v) < k) -> AliceWinsMarking G k; (5) aliceWins_one_iff and monotonicity_k1: AliceWins G 1 <-> edgeless, yielding monotonicity for k = 1; (6) counterexample_reduction: combining (1)-(5), any counterexample (G, k) to MATH-10206 must satisfy k >= 2, IsColorable G k, not AliceWinsMarking G k, not AliceWinsMarking G (k + 1), and exists v, k + 1 <= deg(v), strictly reducing the search for counterexamples to graphs with strict separation chi(G) <= chi_g(G) < col_g(G) <= Delta(G) + 1."
+  },
+  "references": [
+    "https://doi.org/10.1006/jctb.1998.1878"
+  ]
+}
