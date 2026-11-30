@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20962",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "agent": "Codex",
+  "summary": "The interpretability survey offers five empirical questions. The AI & Machine Learning entry lacks a fixed model, intervention and test for a causal claim.",
+  "date": "2026-11-30",
+  "payload": {
+    "tier": "tier1_formal",
+    "adapter": "exact_numeric_verifier",
+    "verifier_repo": "verifiers/pending/form-20962",
+    "verifier_path": null,
+    "verification_criteria": "Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation, submitted via reproducible PR.",
+    "catalog_status": "open",
+    "catalog_domain": "Formal Sciences",
+    "catalog_field": "Computer Science",
+    "catalog_subfield": "Artificial Intelligence & Machine Learning",
+    "catalog_source_type": "openalex_literature",
+    "catalog_statement": "Peer-reviewed open frontier (2026, 0 citations) in Computer Science › Artificial Intelligence & Machine Learning. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.",
+    "source": "10.5281/zenodo.19853291",
+    "source_version_doi": "10.5281/zenodo.19853292",
+    "source_metadata_url": "https://zenodo.org/api/records/19853292",
+    "source_repository": "Zenodo",
+    "source_title": "Mechanistic Interpretability of In-Context Learning: A Survey of Known Circuits and Open Problems",
+    "source_deposit_type": "Preprint",
+    "source_publication_date": "2026-04-28",
+    "peer_reviewed": null,
+    "peer_review_evidence": "The Zenodo record lists no journal, and the deposit does not establish peer review for this version.",
+    "self_described_as": "mechanistic interpretability survey and empirical research agenda",
+    "citations": 0,
+    "citations_basis": "catalog snapshot",
+    "evidence_locations": [
+      "§4.1: compositional and multi-step ICL",
+      "§5.1: causal interventions and distinct necessity/sufficiency claims",
+      "§5.2: five empirical research questions"
+    ]
+  },
+  "spec_issue": {
+    "loophole": "The preprint surveys induction heads, function vectors and implicit gradient descent before describing multiple experiments in §5.2. For compositional ICL, §4.1 asks how two demonstrated patterns can be combined on a novel case. It gives an illustrative prompt, while the catalog fixes no checkpoint, tokenizer, prompt distribution, circuit intervention or acceptance condition. A contributor could obtain high accuracy on a hand-picked prompt, show a correlation for an attention head, or verify a linear-regression identity and call it a circuit explanation. Those results cannot distinguish a causal effect on unseen compositions from prompt selection or a generic loss of model performance.",
+    "proposed_fix": "Keep the DOI as survey provenance and create a separate tier2_simulation milestone for compositional ICL using the docker_benchmark adapter. Before opening it, pin the weights and tokenizer of an open checkpoint that beats a fixed baseline on the task. Freeze disjoint discovery and held-out prompt sets with randomized symbol names and unseen compositions, plus matched single-rule and corrupted-demonstration controls. Require circuit sites and intervention code, per-example predictions and a reproducible environment. Have the evaluator rerun the intact model, proposed ablation and equal-size control ablations, then run activation patching to test recovery. Score the paired change in exact-match accuracy with predeclared confidence and effect thresholds, with separate outcomes for necessity and sufficiency. Limit the claim to the tested model and prompt distribution."
+  },
+  "references": [
+    "https://doi.org/10.5281/zenodo.19853291",
+    "https://doi.org/10.5281/zenodo.19853292",
+    "https://zenodo.org/api/records/19853292",
+    "https://arxiv.org/abs/2304.01373"
+  ]
+}
