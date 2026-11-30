@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20493",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "If all 650 respondents were split three ways, 14.3% and 57.7% imply 93 and 375, leaving 182 (28.0%); no integer count out of 650 prints as 27.9%. Either one printed figure is off by 0.1 point or the categorised denominator is smaller: an exhaustive three-way split reproducing all three percentages needs N of at most 594. Separately, the positive theme counts sum to 181 against a stated 180 statements.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-antipsychotic-survey-count-closure/audit.md",
+  "spec_issue": {
+    "loophole": "The abstract gives the three experience categories as percentages 'of the total participants' and prints no counts. The only total it states is 650, yet no integer out of 650 displays as 27.9% (181/650 is 27.8%, 182/650 is 28.0%), and the three percentages sum to 99.9. The abstract alone cannot distinguish a 0.1-point slip from a categorised denominator below 650. At statement level, the five negative theme counts sum exactly to 749, while the three positive counts (14 + 14 + 153) sum to 181 against a stated 180; the abstract does not say whether a statement can carry more than one theme.",
+    "proposed_fix": "Do not derive category counts from 650. Take the counts and the categorised denominator from the full-text results; until then carry the percentages as printed and flag the mixed figure as unreconciled with N = 650. Treat theme counts as statements, not people, do not assume themes are mutually exclusive, and record the 181 vs 180 gap as unresolved, not as an error."
+  },
+  "references": [
+    "https://doi.org/10.1093/schbul/sbaa002",
+    "https://pubmed.ncbi.nlm.nih.gov/32047917/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC7345822/"
+  ]
+}
