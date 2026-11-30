@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20983",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "date": "2026-11-30",
+  "summary": "The hard/soft mode diagnostic can change under units conversions that leave the physical problem and feasibility score unchanged.",
+  "references": [
+    "https://zenodo.org/records/17723409"
+  ],
+  "spec_issue": {
+    "loophole": "Sections 4.1–4.2 introduce parameter scales s_j and residual tolerances σ_i, but §5.1 illustrates the SVD using derivatives ∂C_i/∂θ_j and Definition 5.1 compares singular values with a threshold τ. Rescaling C_i together with σ_i preserves the zero set and the §4.2 cost, yet multiplying a row of this unweighted Jacobian can move a mode across τ. The catalog supplies no reference scales or acceptance threshold.",
+    "proposed_fix": "For a separate structural-diagnostics benchmark, freeze the model, positive scales s_j, residual scales σ_i and weights w_i. Compute the SVD of diag(√w_i/σ_i) J diag(s_j), declare the rank and hard/soft cutoff with numerical precision, and require that unit conversions applied to the residuals and their tolerances leave the result invariant."
+  }
+}

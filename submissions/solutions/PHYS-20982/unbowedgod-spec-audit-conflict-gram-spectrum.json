@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20982",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "date": "2026-11-30",
+  "summary": "Appendix B treats negative eigenvalues of a positive-semidefinite weighted Gram matrix as evidence of structural conflict.",
+  "references": [
+    "https://zenodo.org/records/17724091"
+  ],
+  "spec_issue": {
+    "loophole": "In §5.1 and Appendix B the matrix is M = JΣ^(-1)Jᵀ for the row-gradient matrix J and positive-definite Σ. For all x, xᵀMx = (Jᵀx)ᵀΣ^(-1)(Jᵀx) ≥ 0. Appendix B lists this property and then interprets significant negative eigenvalues as constraint opposition. Negative off-diagonal entries can occur, but their signs can be flipped by replacing one C_i with −C_i without changing the feasible set.",
+    "proposed_fix": "Use positive semidefiniteness and rank as implementation and identifiability checks. Flag any negative eigenvalue exceeding the published numerical-error tolerance as a failed Gram-matrix computation. If retaining a conflict benchmark, define the objective in terms of reduction of normalized residual magnitudes and test for a common improving direction under an explicitly bounded perturbation."
+  }
+}
