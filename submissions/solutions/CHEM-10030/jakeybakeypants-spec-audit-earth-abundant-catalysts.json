@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10030",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10030 conflates 'critical rare-earth metals' (La/Ce) with precious platinum-group metals (Pt/Pd/Rh/Ir, which already bypass REEs while being up to 66,500x scarcer than Ce) and omits target reactions, abundance floors, and TOF/stability criteria with a pending verifier; formalized into CHEM-10030-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10030.py",
+  "payload": {
+    "problem_id": "CHEM-10030",
+    "title": "Is it possible to design transition metal catalysts that completely bypass the use of critical rare-earth metals?",
+    "benchmark_id": "CHEM-10030-B1",
+    "audit_findings": {
+      "ree_vs_pgm_category_error": "Standard transition-metal catalysts (Pd cross-coupling, Rh/Ru hydrogenation, Pt/Ir electrolyzers) already contain zero rare-earth elements (La–Lu, Sc, Y), giving a trivial 'Yes' loophole, even though replacing Ce (66.5 ppm crustal abundance) with Pd (0.015 ppm) or Rh/Ir (0.001 ppm) worsens scarcity by 4,433x–66,500x.",
+      "crossref_literature_resolved": [
+        {
+          "doi": "10.1126/science.1183281",
+          "title": "Radical Ligands Confer Nobility on Base-Metal Catalysts",
+          "journal": "Science",
+          "year": 2010,
+          "citations": 933
+        },
+        {
+          "doi": "10.1080/01614949608006464",
+          "title": "Catalytic Properties of Ceria and CeO2-Containing Materials",
+          "journal": "Catalysis Reviews",
+          "year": 1996,
+          "citations": 3390
+        }
+      ],
+      "pubchem_abundance_inversion": {
+        "Fe_26_ppm": 56300.0,
+        "Mn_25_ppm": 950.0,
+        "Ce_58_ppm": 66.5,
+        "La_57_ppm": 39.0,
+        "Pd_46_ppm": 0.015,
+        "Pt_78_ppm": 0.005,
+        "Rh_45_ppm": 0.001,
+        "Ir_77_ppm": 0.001
+      },
+      "sabatier_volcano_tof_penalty": {
+        "offset_0.15eV_298K": 0.002914,
+        "offset_0.25eV_298K": 5.945e-05,
+        "offset_0.40eV_298K": 1.732e-07,
+        "offset_0.40eV_673K": 0.001012
+      },
+      "verification_gap": "Assigned tier3_hybrid_lab / protocol_peer_review with unimplemented verifiers/pending/chem-10030 and no reaction scope or TOF/TON parity threshold."
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10030-B1",
+      "name": "Earth-Abundant (>= 50 ppm Crustal Abundance, Zero-REE, Zero-PGM, Zero-Co) Catalytic Parity Benchmark",
+      "track_a_earth_abundant_homogeneous_and_heterogeneous_parity": {
+        "requirement": "Design and synthesize catalysts restricted strictly to non-critical Earth-abundant elements (crustal abundance >= 50 ppm, e.g., Fe, Mn, Cu, Ni, Ti, Al, Si, C, N, O; strictly zero REE, zero PGM [Ru/Rh/Pd/Os/Ir/Pt], and zero Co) across three flagship critical-metal-dependent industrial reactions: (1) PEM acidic OER/HER (replacing Ir/Pt), (2) automotive three-way NOx/CO/HC conversion (replacing CeO2 + Rh/Pd/Pt), and (3) enantioselective C-C/C-N cross-coupling or hydrosilylation (replacing Pd/Rh/Pt).",
+        "pass_criteria": "Match or exceed commercial PGM/REE benchmark mass-normalized activity, turnover frequency (TOF >= 80% of PGM/REE control), and turnover number / durability (TON >= 1e5 or >= 1,000 h at < 5% metal leaching / < 10% overpotential drift) without exceeding 5x catalyst loading."
+      },
+      "track_b_scaling_relation_breaking_validation": {
+        "requirement": "Demonstrate mechanistic breaking of linear Sabatier adsorption-energy scaling relations (via redox-active ligands, bimetallic dual-site ensembles, or dynamic spin-state switching) verified by operando XAS/EPR and microkinetic modeling.",
+        "pass_criteria": "Quantify independent modulation of >= 2 reaction intermediates (deviation >= 0.25 eV from classical d-band linear scaling) with full experimental rate-law validation."
+      },
+      "explicit_non_passes": [
+        "Binary 'Yes' replies pointing to Pd, Rh, Pt, Ru, or Ir catalysts (which bypass REEs while relying on metals 4,433x–66,500x scarcer than Ce)",
+        "Low-activity base-metal catalysts requiring 100x higher loading, sacrificial reagents, or rapid deactivation (< 100 TON) relative to PGM/REE industrial benchmarks",
+        "Literature summaries of ceria (DOI:10.1080/01614949608006464) or redox-active ligand concepts (DOI:10.1126/science.1183281) without experimental TOF/durability parity"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10030/artifacts/jakeybakeypants-audit-chem-10030.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10030 has three specification loopholes: (1) Category error & trivial 'Yes' loophole: asking whether transition-metal catalysts can 'completely bypass critical rare-earth metals' literally admits almost every Pd, Rh, Ru, Ir, and Pt catalyst on Earth (which contain zero lanthanides/Sc/Y), even though our PubChem + crustal abundance audit shows Pd (0.015 ppm), Pt (0.005 ppm), and Rh/Ir (0.001 ppm) are 4,433x to 66,500x scarcer than Ce (66.5 ppm); (2) Missing reaction scope, loading, and TOF/durability parity bounds: while Chirik & Wieghardt (2010, DOI:10.1126/science.1183281, 933 citations) and Trovarelli (1996, DOI:10.1080/01614949608006464, 3,390 citations) frame base-metal and ceria catalysis, our Sabatier scaling calculation shows a 0.25–0.40 eV binding offset cuts 298 K TOF by 5.95e-5 to 1.73e-7; (3) Missing verifier: verifiers/pending/chem-10030 is unimplemented.",
+    "proposed_fix": "Clarify 'critical rare-earth metals' to prohibit ALL critical rare-earth, platinum-group, and cobalt elements (< 50 ppm crustal abundance or EU/US critical-mineral supply risk) and formalize anti-loophole benchmark CHEM-10030-B1: require Fe/Mn/Cu/Ni-based catalysts achieving >= 80% TOF parity and >= 1,000 h / >= 1e5 TON durability (at <= 5x metal loading) in acidic OER/HER, three-way exhaust catalysis, and cross-coupling/hydrosilylation, verified with operando scaling-relation-breaking evidence."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Inorganic_chemistry_problems",
+    "https://doi.org/10.1126/science.1183281",
+    "https://doi.org/10.1080/01614949608006464",
+    "https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/JSON"
+  ]
+}
