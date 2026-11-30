@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20026",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: FORM-20026 bundles five distinct open quantum information problems (Horodecki, Rudnicki & Zyczkowski 2022, PRX Quantum, doi:10.1103/prxquantum.3.010101; 214 OpenAlex / 97 Crossref cites)—infinite-sequence SIC-POVMs, 7 MUBs in d=6, multiparameter Cramer-Rao saturation, NPT bound entanglement, and 2-copy ququart distillability—into one pending exact_numeric_verifier stub (verifiers/pending/form-20026). Live Python 3.12 exact checks expose two loopholes: (1) M=3 MUBs in d=6 (max overlap error 6.106e-16) and d=2 SIC-POVMs (1.665e-16) satisfy generic MUB/SIC equations without touching M=7 or infinite sequences; (2) exact Fraction math on 4x4 Werner states rho(p) proves p in (1/2, 9/14] (e.g. p=4/7, 3/5, 9/14) are NPT (mu_plus=-1/28, -1/20, -1/14) yet 1-copy undistillable (min_SR2=1/60, 1/100, 0), defeating PPT/1-copy verifiers. Formalizes FORM-20026-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20026.py",
+  "references": [
+    "https://doi.org/10.1103/prxquantum.3.010101",
+    "https://openalex.org/W4214851785",
+    "https://api.crossref.org/works/10.1103/prxquantum.3.010101"
+  ],
+  "spec_issue": {
+    "loophole": "FORM-20026 cites Horodecki, Rudnicki & Zyczkowski (2022, 'Five Open Problems in Quantum Information Theory', PRX Quantum 3:010101, doi:10.1103/prxquantum.3.010101; 214 OpenAlex / 97 Crossref citations) under tier1_formal / exact_numeric_verifier (verifiers/pending/form-20026) without selecting which of the 5 problems is targeted or pinning exact verifier predicates. Three loopholes make ungrounded verifiers gameable: (1) 5-problem anthology conflation: solving any one unrelated small quantum construction leaves the other four untouched. (2) Small-M / finite-d substitution in MUBs & SIC-POVMs: our Python 3.12 script verifies M=3 MUBs in d=6 (I_6, F_6, phase-twisted F_6; max |<u|v>|^2 - 1/6 error = 6.106e-16) and 4-state SIC-POVM in d=2 (error = 1.665e-16); a generic MUB/SIC orthogonality check passes these trivial cases without addressing M>=4 (or M=7) in d=6 (Problem 2) or infinite dimensional families (Problem 1). (3) PPT / 1-copy distillability insufficiency (Problems 4 & 5): exact Fraction arithmetic for 4x4 two-ququart Werner states rho(p) = (1-p)P_sym/10 + p P_asym/6 proves mu_plus = (1-2p)/4 and min_SR2 = (9-14p)/60, so p=4/7, 3/5, and 9/14 are strictly NPT (mu_plus=-1/28, -1/20, -1/14 < 0) while remaining 1-copy undistillable (min_SR2=1/60, 1/100, 0 >= 0), meaning neither PPT tests nor 1-copy Schmidt-rank-2 checks resolve 2-copy distillability.",
+    "proposed_fix": "Split FORM-20026 into five independent sub-problems (FORM-20026.P1..P5) and formalize exact algebraic/SDP verification benchmark FORM-20026-B1: (1) P2 (MUBs in d=6): require explicit M >= 4 (target M=7) orthonormal bases in C^6 certified via exact algebraic/cyclotomic representation or certified interval arithmetic with max overlap residual <= 1e-12 (or an unsatisfiability certificate via Groebner/SDP hierarchy), explicitly rejecting M <= 3 or prime-power d; (2) P4/P5 (NPT bound entanglement & 2-copy distillability in 4x4 Werner states): target the exact NPT 1-copy-undistillable window p in (1/2, 9/14] on rho(p)^{otimes 2} (256x256 two-copy space), requiring either an explicit Schmidt-rank-2 witness on C^{16} x C^{16} with negative partial transpose expectation or a certified multi-copy PPT/DPS hierarchy proof of k-copy undistillability."
+  }
+}
