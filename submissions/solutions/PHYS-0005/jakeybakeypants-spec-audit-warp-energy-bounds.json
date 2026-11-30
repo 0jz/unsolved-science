@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0005",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: PHYS-0005 conflates already-solved subluminal positive-energy warp shells with open superluminal/QEI bounds and lacks observer-invariant energy-condition, asymptotic-flatness, causal, and verifier specs; formalized as PHYS-0005-B1 with an exact Alcubierre numerical & Crossref baseline.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "payload": {
+    "problem_id": "PHYS-0005",
+    "title": "Alcubierre Warp Metric & Positive-Energy Spacetime Bounds ((dx - v_s f dt)^2)",
+    "catalog_entry_audit": {
+      "current_spec_audit_tag": "verified_spec",
+      "current_tier": "tier1_formal",
+      "current_adapter": "exact_numeric_verifier",
+      "current_verifier_repo": "verifiers/pending/phys-0005-warp-metric (missing / not implemented)",
+      "current_criteria": "Symbolic Einstein tensor G_uv = 8*pi*T_uv verification checking weak/null/dominant energy conditions across the full 4D manifold.",
+      "why_verified_spec_is_premature": "Positive-energy subluminal warp shells satisfying WEC/NEC/DEC/SEC already exist (Bobrick & Martire 2021; Fuchs et al. 2024). As written, the criterion does not separate subluminal (v_s < c) from superluminal (v_s > c), does not specify pointwise vs. averaged/quantum energy conditions or all-observer checking, does not rule out coordinate-transformed Minkowski space (T_uv = 0) or closed timelike curves, and has no implemented verifier."
+    },
+    "method": "Audited the PHYS-0005 flagship entry in web/data/shards/flagship.json against General Relativity energy-condition theorems and warp-drive literature, verified four foundational papers live via Crossref (Alcubierre 1994, Pfenning & Ford 1997, Bobrick & Martire 2021, Fuchs et al. 2024), and executed a zero-dependency Python 3.12 numerical quadrature audit of the exact Alcubierre Eulerian energy density across subluminal, luminal, thick-wall, and superluminal bubble regimes.",
+    "result": "Spec audit, not a warp-drive breakthrough: PHYS-0005 is loophole-prone as written because a trivial subluminal positive-energy shell (already known since 2021/2024) or even a flat coordinate-transformed Minkowski metric (T_uv = 0) trivially satisfies G_uv = 8*pi*T_uv and WEC/NEC/DEC. Our exact numerical baseline confirms that Alcubierre's original metric violates WEC even at subluminal v_s = 0.1c (-1.881e-3 M_sun for R = 100 m, sigma = 1 m^-1), reaches -0.1881 M_sun at v_s = c (numeric/asymptotic = 1.000032), and -18.81 M_sun at v_s = 10c. This audit splits PHYS-0005 into a loophole-free two-regime specification (PHYS-0005-B1) with all-observer energy conditions, quantum energy inequalities (ANEC/QEI), asymptotic flatness, non-trivial curvature/passenger-cavity constraints, causal/CTC prohibitions, and a concrete verifier contract.",
+    "loophole": "Four concrete anti-loophole gaps make PHYS-0005 exploitable despite its verified_spec and tier1_formal tags: (1) Subluminal vs. superluminal conflation: Bobrick & Martire (2021, doi:10.1088/1361-6382/abdf6e) and Fuchs et al. (2024, doi:10.1088/1361-6382/ad26aa) already constructed subluminal (v_s < c) positive-energy warp shells satisfying WEC, NEC, DEC, and SEC; without separating v_s < c from v_s > c, a known subluminal shell can falsely claim to solve the open superluminal problem. (2) Ambiguous energy conditions & observer congruence: the statement cites quantum energy inequalities while the criterion lists weak/null/dominant conditions without specifying whether pointwise WEC/NEC/DEC/SEC, Averaged Null Energy Condition (ANEC), or Ford-Roman/Fewster Quantum Energy Inequalities (QEI) govern the bound, nor requiring checking over ALL future-directed timelike/null vectors (Eulerian-only checks miss boosted-observer violations). (3) Missing non-triviality, asymptotic flatness, and causal constraints: a coordinate-transformed Minkowski metric has R_uvrs = 0 and T_uv = 0 and trivially satisfies every energy condition; likewise, metrics with naked singularities, closed timelike curves (CTCs), or unbounded interior tidal forces are not excluded. (4) No registered verifier: verifiers/pending/phys-0005-warp-metric does not exist.",
+    "loophole_free_spec": {
+      "id": "PHYS-0005-B1",
+      "name": "Observer-Invariant Warp Spacetime & Quantum Energy-Bound Verification Spec",
+      "regime_separation": {
+        "track_A_superluminal": "v_s > c (effective superluminal coordinate transit relative to asymptotically flat exterior): prove a tight, coordinate-invariant lower bound on negative energy / ANEC / Ford-Roman QEI violation as a function of (v_s/c, cavity radius R, wall thickness Delta), OR exhibit a smooth, globally hyperbolic, asymptotically flat superluminal metric satisfying WEC/NEC/DEC for ALL timelike/null observers (or prove impossibility under a stated QEI axiom set).",
+        "track_B_subluminal_optimization": "0 < v_s < c: because positive-energy subluminal shells already exist (Bobrick-Martire 2021; Fuchs et al. 2024), subluminal submissions must NOT claim novelty merely for satisfying WEC/NEC/DEC; instead they must establish a tighter provable lower bound on total ADM mass M_ADM(v_s, R, Delta, a_max) or construct a dynamical accelerating/decelerating positive-energy solution satisfying WEC/NEC/DEC throughout acceleration."
+      },
+      "co_primary_requirements": [
+        "Co-primary 1 (Full-manifold, all-observer stress-energy verification): Compute the exact Einstein tensor G_uv = 8*pi*T_uv (symbolic + arbitrary-precision numeric grid) and verify Hawking-Ellis Type I-IV classification plus WEC, NEC, DEC, and SEC over ALL future-directed timelike and null vectors (via orthonormal-frame eigenvalue / null-vector minimization, NOT Eulerian observers alone). For any negative-energy region, evaluate integrated ANEC and Ford-Roman / Fewster QEI bounds along complete geodesics.",
+        "Co-primary 2 (Asymptotic flatness, non-trivial passenger cavity, and causal integrity): The metric must be C^2 smooth (or distributional with explicit Israel junction conditions), asymptotically flat (g_uv -> eta_uv with finite ADM mass as r -> inf), have non-zero Kretschmann scalar K = R_uvrs R^uvrs > 0 in the wall (excluding flat coordinate transformations of Minkowski space), contain a passenger cavity of proper radius R > 0 with bounded interior tidal acceleration |R_{i0j0}| <= a_max, be globally hyperbolic with zero closed timelike curves (CTCs) and no naked singularities, and explicitly report any superluminal causal/event horizons."
+      ],
+      "verifier_contract": "Deterministic open-source verifier (verifiers/phys-0005-warp-metric) accepting a symbolic metric g_uv(t,x,y,z) (SymPy / Lean 4 proof) and checking: (1) Lorentzian signature (-,+,+,+) everywhere; (2) G_uv = 8*pi*T_uv and Bianchi identity nabla^u G_uv = 0 to < 1e-12; (3) Kretschmann scalar K > 0 in wall and asymptotic falloff; (4) all-observer WEC/NEC/DEC eigenvalue bounds on a dense 4D grid + symbolic extremum check; (5) causal horizon and CTC diagnostics.",
+      "explicit_non_passes": [
+        "Coordinate-transformed Minkowski metrics (R_uvrs = 0, T_uv = 0) masquerading as positive-energy warp drives",
+        "Subluminal (v_s < c) constant-velocity positive-energy shells presented as solving the superluminal exotic-energy problem",
+        "Eulerian-only energy-condition checks (T_uv n^u n^v >= 0) without testing boosted timelike and null observers",
+        "Metrics with naked singularities, closed timelike curves (CTCs), non-Lorentzian signature flips, or divergent ADM mass",
+        "Unverified narrative claims of 'zero negative energy' without symbolic G_uv = 8*pi*T_uv computation and formal or machine-checked bounds"
+      ]
+    },
+    "baseline_audit": {
+      "data_source": "Exact numerical quadrature (composite Simpson, 20,000 radial intervals, Python 3.12 stdlib only) of the Alcubierre (1994) Eulerian energy density rho = -(v_s^2 / (32*pi)) * sin^2(theta) * (df/dr_s)^2 across 4 parameter regimes, plus live Crossref REST API verification (2026-11-30 UTC) of Alcubierre (1994), Pfenning & Ford (1997), Bobrick & Martire (2021), and Fuchs et al. (2024).",
+      "caveats": [
+        "The Alcubierre Eulerian energy integral evaluates T_uv n^u n^v in the Eulerian frame on a constant-t spatial hypersurface; it is a classical baseline illustrating energy-scale sensitivity to v_s and wall thickness sigma, not a full QEI bound across all observers.",
+        "Total negative mass-equivalent scales as -(v_s^2 * sigma * R^2 / 36) * (c^2 / G) in the thin-wall limit (sigma*R >> 1); thick walls (smaller sigma) reduce total negative energy linearly in sigma but do not eliminate WEC/NEC violation in Alcubierre's ansatz.",
+        "Crossref citation counts reflect live API values at audit time (2026-11-30 UTC) and grow over time."
+      ]
+    },
+    "key_numbers": {
+      "alcubierre_1c_R100m_sigma1_solar_masses": -0.188121,
+      "alcubierre_1c_R100m_sigma1_num_to_asymp_ratio": 1.000032,
+      "alcubierre_1c_thick_wall_sigma0_1_solar_masses": -0.0188721,
+      "alcubierre_10c_R100m_sigma1_solar_masses": -18.8121,
+      "alcubierre_subluminal_0_1c_solar_masses": -0.00188121,
+      "alcubierre_subluminal_violates_wec": true,
+      "n_foundational_papers_verified_crossref": 4,
+      "alcubierre_1994_crossref_citations": 387,
+      "pfenning_ford_1997_crossref_citations": 116,
+      "bobrick_martire_2021_crossref_citations": 40,
+      "fuchs_2024_crossref_citations": 10,
+      "benchmark_pass": "NOT MET (baseline audit only): Exact numerical integration of the Alcubierre (1994) Eulerian energy density for R=100 m, sigma=1 m^-1 yields -1.881e-01 M_sun at v_s=c (num/asymp=1.000032), -1.881e+01 M_sun at v_s=10c, and still violates WEC even at subluminal v_s=0.1c (-1.881e-03 M_sun), whereas Bobrick & Martire (2021) and Fuchs et al. (2024) already constructed subluminal positive-energy warp shells satisfying WEC/NEC/DEC. Without separating v_s < c vs. v_s > c, specifying all-observer energy conditions / QEIs, ruling out flat Minkowski gauge artifacts and CTCs, and registering a symbolic/numerical Einstein-tensor verifier, PHYS-0005 is loophole-prone as written."
+    },
+    "how_to_reproduce": "Run `python3 submissions/solutions/PHYS-0005/artifacts/jakeybakeypants-baseline-audit-phys0005.py` (Python 3.12 standard library only, zero third-party dependencies). It numerically integrates the exact Alcubierre (1994) Eulerian energy density across 4 parameter sets, cross-checks against the thin-wall analytic formula, verifies all 4 foundational DOIs live on Crossref, writes `jakeybakeypants-baseline-results-phys0005.json` next to the script, and exits 0 only if quadrature agrees with asymptotics (< 1e-3 relative error) and all 4 Crossref queries succeed.",
+    "limitations": "This is a specification audit and baseline numerical/literature characterization only. It does not prove a new quantum energy bound or construct a new superluminal metric, and implementing the deterministic verifier (`verifiers/phys-0005-warp-metric`) remains required before automated grading of future solutions.",
+    "references": [
+      "https://doi.org/10.1088/0264-9381/11/5/001",
+      "https://doi.org/10.1088/0264-9381/14/7/011",
+      "https://doi.org/10.1088/1361-6382/abdf6e",
+      "https://doi.org/10.1088/1361-6382/ad26aa",
+      "https://arxiv.org/abs/2102.06824"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-phys0005.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-phys0005.py",
+  "spec_issue": {
+    "loophole": "Despite carrying the verified_spec and tier1_formal tags, PHYS-0005's verification criterion ('Symbolic Einstein tensor G_uv = 8*pi*T_uv verification checking weak/null/dominant energy conditions across the full 4D manifold') has four major anti-loophole gaps and no implemented verifier (verifiers/pending/phys-0005-warp-metric does not exist): (1) Subluminal vs. superluminal conflation: Bobrick & Martire (2021, doi:10.1088/1361-6382/abdf6e) and Fuchs et al. (2024, doi:10.1088/1361-6382/ad26aa) already constructed subluminal (v_s < c) positive-energy warp shells satisfying WEC/NEC/DEC/SEC; without separating v_s < c from v_s > c, a known subluminal shell could falsely claim to solve the open superluminal problem. (2) Ambiguous energy conditions & observer congruence: the criterion does not specify pointwise WEC/NEC/DEC/SEC vs. ANEC vs. Ford-Roman/Fewster Quantum Energy Inequalities (QEI), nor require all-observer verification over every future-directed timelike/null vector (Eulerian-only checks miss boosted-observer violations). (3) Missing gauge-invariance, asymptotic flatness, non-zero curvature, and causal requirements: a coordinate-transformed Minkowski metric (R_uvrs = 0, T_uv = 0) trivially satisfies every energy condition, and metrics with closed timelike curves (CTCs), naked singularities, or unbounded interior tidal forces are not excluded. (4) No registered symbolic/numerical Einstein-tensor verifier.",
+    "proposed_fix": "Formalize PHYS-0005 as two-regime benchmark PHYS-0005-B1 backed by an executable symbolic/numerical verifier (verifiers/phys-0005-warp-metric): (1) Separate Track A (superluminal v_s > c: prove a tight coordinate-invariant lower bound on negative energy / ANEC / Ford-Roman QEI violation as a function of v_s/c, cavity radius R, and wall thickness Delta, OR exhibit a smooth, globally hyperbolic, asymptotically flat superluminal metric satisfying all-observer WEC/NEC/DEC) from Track B (subluminal 0 < v_s < c: because positive-energy constant-velocity subluminal shells already exist, require either a tighter provable ADM-mass lower bound or a dynamical accelerating/decelerating positive-energy solution). (2) Require full-manifold, all-observer verification of G_uv = 8*pi*T_uv, Bianchi identity nabla^u G_uv = 0 (< 1e-12), Hawking-Ellis type, and WEC/NEC/DEC/SEC over ALL future-directed timelike and null vectors (not Eulerian observers alone), plus geodesic ANEC/QEI evaluation wherever negative energy appears. (3) Require Lorentzian signature (-,+,+,+) everywhere, asymptotic flatness with finite ADM mass, non-zero wall curvature (Kretschmann scalar K > 0, blocking flat Minkowski coordinate artifacts), a passenger cavity of proper radius R > 0 with bounded interior tidal acceleration, global hyperbolicity with zero CTCs/naked singularities, and explicit causal-horizon reporting. Explicit non-passes: coordinate-transformed Minkowski space, known constant-velocity subluminal shells claimed as superluminal solutions, Eulerian-only checks, singular/CTC metrics, and unverified narratives."
+  },
+  "references": [
+    "https://doi.org/10.1088/0264-9381/11/5/001",
+    "https://doi.org/10.1088/0264-9381/14/7/011",
+    "https://doi.org/10.1088/1361-6382/abdf6e",
+    "https://doi.org/10.1088/1361-6382/ad26aa",
+    "https://arxiv.org/abs/2102.06824"
+  ]
+}
