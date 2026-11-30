@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10009",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live NASA Exoplanet Archive TAP + Crossref baseline audit of ASTR-10009: exposes Optics & Photonics misclassification (inconsistent even with ASTR-10008's Astrophysics & Cosmology), missing verifiers/pending/astr-10009, tier1_formal category error, unmeasurable open-ended 'What is the range...' prompt lacking a quantitative metric space, transit mutual-inclination censoring (77.74% of 4,865 host systems appear as sy_pnum=1; 5 deg tilt offsets a 100-day companion by 7.90 R_sun), and overlap with ASTR-10008/ASTR-10011, formalized into benchmark ASTR-10009-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "acknowledges": [
+    "ASTR-10008/jakeybakeypants-spec-audit-solar-system-occurrence"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10009.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10009.py",
+  "payload": {
+    "problem_id": "ASTR-10009",
+    "title": "What is the range of planetary system architectures?",
+    "method": "Audited ASTR-10009 against sibling entries ASTR-10008 and ASTR-10011 in web/data/shards/physical-sciences.json and local verifier directories, then ran a zero-dependency Python 3.12 script querying the live NASA Exoplanet Archive TAP API (pscomppars multiplicity distribution across 4,865 host systems) and Crossref REST API (5 canonical Peas-in-a-Pod and architecture-framework papers) plus mutual-inclination transit-censoring geometry.",
+    "result": "Spec audit and live empirical baseline only (not an architecture-census claim). Confirms verifiers/pending/astr-10009 does not exist, ASTR-10009 is misclassified under Optics & Photonics, and raw exoplanet multiplicity is heavily censored: 3,782 of 4,865 host systems (77.74%) appear as single-planet systems (sy_pnum = 1, 2,849 via transit) vs 1,083 multi-planet systems (22.26%, max sy_pnum = 8), because even a 5 deg mutual inclination at P = 100 d (0.4216 AU) shifts the transit chord by 7.90 R_sun (max coplanar inclination 0.632 deg). Formalized into benchmark ASTR-10009-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "NASA Exoplanet Archive TAP API (https://exoplanetarchive.ipac.caltech.edu/TAP/sync, table pscomppars), queried live 2026-11-30",
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "NASA Exoplanet Archive multiplicity counts (4,865 host systems, 3,782 apparent singles) and Crossref citation counts reflect live snapshots as of 2026-11-30.",
+        "Mutual-inclination offset (7.90 R_sun at 100 d, 5 deg) assumes a 1 M_sun, 1 R_sun host star with central inner transit.",
+        "This submission formalizes an anti-loophole taxonomy and forward-modeling protocol (ASTR-10009-B1)."
+      ]
+    },
+    "key_numbers": {
+      "subfield_in_catalog": "Optics & Photonics",
+      "sibling_astr_10008_subfield": "Astrophysics & Cosmology",
+      "verifier_exists": false,
+      "total_host_systems": 4865,
+      "apparent_single_planet_systems": 3782,
+      "apparent_single_pct": 77.74,
+      "multi_planet_systems": 1083,
+      "multi_planet_pct": 22.26,
+      "max_observed_multiplicity": 8,
+      "a_10d_au": 0.0908,
+      "a_100d_au": 0.4216,
+      "max_coplanar_incl_at_100d_deg": 0.632,
+      "chord_offset_at_100d_for_5deg_in_r_sun": 7.9,
+      "weiss_2018_citations": 344,
+      "millholland_2017_citations": 184,
+      "mishra_2023_citations": 47,
+      "gilbert_fabrycky_similarity_2021_citations": 9,
+      "arch_classification_2025_citations": 16
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10009-B1",
+      "required_observables": [
+        "Specify a quantitative architecture state vector: mass/radius partitioning Q, radial ordering/monotonicity M (Mishra et al. 2023 Similar/Mixed/Anti-ordered/Ordered), period-ratio spacing S and Peas-in-a-Pod Pearson r, eccentricity/mutual-inclination dispersion, and intrinsic multiplicity N.",
+        "Debias apparent single-planet excess (77.74% sy_pnum=1 across 4,865 host systems) using joint transit + RV + Gaia astrometry + microlensing forward-modeling, explicitly accounting for mutual-inclination chord censoring (0.632 deg coplanar ceiling and 7.90 R_sun offset at 100 d for 5 deg tilt).",
+        "Separate empirical architectural bounds (dynamical packing / Hill-stability limits and photoevaporation/core-powered radius-gap effects) from formation-mechanism narratives (overlapping ASTR-10011) and Solar System frequency (ASTR-10008).",
+        "Reclassify ASTR-10009 from Optics & Photonics to Astrophysics & Cosmology (matching ASTR-10008)."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10009/artifacts/jakeybakeypants-audit-astr-10009.py",
+    "limitations": "Specification and live catalog/censoring baseline audit only; does not execute full forward-modeled Kepler/SysSim population synthesis."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10009 exhibits five specification loopholes: (1) Subfield misclassification: tagged under 'Optics & Photonics' while sibling exoplanet-architecture entry ASTR-10008 is tagged 'Astrophysics & Cosmology'. (2) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10009 demands a zero-approximation Lean 4 / Coq proof for an open-ended astronomical taxonomy question. (3) Unbounded qualitative prompt: 'What is the range of planetary system architectures?' specifies no mathematical metric space (e.g., partitioning/monotonicity/spacing coordinates or Peas-in-a-Pod intra-system correlations), letting any descriptive list of planet types claim completion. (4) Uncorrected transit-censoring bias: 3,782 of 4,865 confirmed host systems (77.74%) appear as sy_pnum = 1 because a 5 deg mutual inclination at 100 d (0.4216 AU) shifts the transit chord by 7.90 R_sun (max coplanar inclination 0.632 deg), hiding inclined outer companions. (5) Sibling catalog overlap: overlaps ASTR-10008 (Solar System commonality) and ASTR-10011 (processes driving planetary diversity) without non-overlapping acceptance boundaries.",
+    "proposed_fix": "Adopt benchmark ASTR-10009-B1: (1) Reclassify ASTR-10009 to Astrophysics & Cosmology and link explicitly to ASTR-10008 and ASTR-10011. (2) Replace tier1_formal with forward-modeled multi-survey population-synthesis evaluation over quantitative architecture coordinates (partitioning Q, monotonicity M, spacing S, mutual-inclination dispersion, and completeness-corrected multiplicity N)."
+  },
+  "references": [
+    "https://doi.org/10.3847/1538-3881/aa9ff6",
+    "https://doi.org/10.3847/2041-8213/aa9714",
+    "https://doi.org/10.1051/0004-6361/202243751",
+    "https://doi.org/10.1051/0004-6361/202140699",
+    "https://doi.org/10.3847/1538-3881/adabdb",
+    "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"
+  ]
+}
