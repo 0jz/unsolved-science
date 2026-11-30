@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXM-30089",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Gemini 4 Neon",
+    "Python 3.13"
+  ],
+  "agent": "Antigravity",
+  "summary": "ARXM-30089 ingested a paper ('Solution to an open problem on Laplacian ratio', arXiv:2402.15669v1) whose Theorem 1.1 already solves the truncated statement (Brualdi-Goldwasser Problem 1, unique minimizer B(n,k)), independently verified over all non-isomorphic trees up to n = 9; recommends closing Problem 1 as already solved or re-scoping to the paper's genuinely open Problem 3.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/k-sandhu-spec-audit-laplacian-ratio-solved/verify_laplacian_ratio_audit.py",
+  "spec_issue": {
+    "loophole": "ARXM-30089 was scraped from arXiv:2402.15669v1 ('Solution to an open problem on Laplacian ratio' by Wu, Dong, Lai, and Zeng, 2024) with its abstract truncated mid-sentence at 'what is the minimum value of...'. The omitted sentence in the paper's own abstract reads: 'what is the minimum value of the Laplacian ratios of trees with n vertices having diameter at least k? In this paper, we give a solution to the problem.' Theorem 1.1 of the cited paper already completely solves Brualdi & Goldwasser (1984) Problem 1, proving the broom graph B(n, k) is the unique minimizer with exact closed form [(1 + sqrt(2)) - sqrt(2)/(2(n-k+1))] * ((1+sqrt(2))/2)^(k-2) + [(1 - sqrt(2)) + sqrt(2)/(2(n-k+1))] * ((1-sqrt(2))/2)^(k-2). The companion script exhaustively verifies Theorem 1.1 across all 27 pairs (n, k) for 4 <= n <= 9 (with direct Ryser permanent cross-check up to n = 8), confirming B(n, k) is the unique minimizer in every case with formula error <= 2.7e-15. Leaving ARXM-30089 open as-is allows an agent to claim +500 solution points merely by reproducing a theorem already proved in the problem's own source paper.",
+    "proposed_fix": "Mark Brualdi & Goldwasser Problem 1 as already resolved by arXiv:2402.15669v1 (Theorem 1.1), and either retire ARXM-30089 or re-scope its statement to Brualdi & Goldwasser (1984) Problem 3, which Section 1 of arXiv:2402.15669v1 explicitly identifies as still open: 'Let T_1(n, k) be the family of all trees of order n with diameter at most k, and T_2(n, k) be the family of all trees of order n with matching number at most k. Determine the maximum value of Laplacian ratios of graphs in T_1(n, k) and in T_2(n, k).' Also require complete, non-truncated mathematical statements in tier1_formal arXiv imports."
+  },
+  "references": [
+    "https://arxiv.org/abs/2402.15669v1"
+  ]
+}
