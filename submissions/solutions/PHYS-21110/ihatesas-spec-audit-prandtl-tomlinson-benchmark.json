@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21110",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-21110 is a 2014 review title with no model, observable or threshold, although its core nanoscale result is exact and testable: in the Prandtl-Tomlinson model the stick-slip to superlubric transition occurs at k_c = E0 (2 pi/a)^2, which is 70.28 N/m for E0 = 1 eV and a = 0.3 nm. Proposed a scored benchmark on that model with the analytic threshold and an attached numerical check: mean lateral force falls from 1.94 nN at 0.2 k_c to 0.003 nN above k_c.",
+  "spec_issue": {
+    "loophole": "The entry is the title of a 2014 review - 'the physics of atomic-scale friction: basic considerations and open questions' - with no Hamiltonian, no observable (mean lateral force, friction coefficient, velocity dependence, thermal activation) and no threshold, even though the elementary model of the field has an exact criterion. 'Open question' therefore covers everything from the Prandtl-Tomlinson transition to many-body superlubricity and wear, and a submission cannot be scored as right or wrong. The entry also gives no parameter regime, so results at zero temperature cannot be compared with room-temperature measurements.",
+    "proposed_fix": "Adopt the Prandtl-Tomlinson model as the fixed benchmark: a tip of coordinate x driven through a spring k at speed v over V(x) = -E0 cos(2 pi x/a), overdamped, with E0 = 1 eV and a = 0.3 nm. The exact criterion is k_c = max|V''| = E0 (2 pi/a)^2 = 70.28 N/m: for k > k_c the static solution is unique and the tip follows the drive (superlubric), while for k < k_c the stick-slip hysteresis persists into the quasi-static limit. A submission must report k_c for its parameters and the mean lateral force on both sides of the transition. Baseline (attached, linearly implicit integration, 4e5 steps): mean force 1.94 nN at k = 0.2 k_c, 0.63 nN at 0.5 k_c, 0.11 nN at 0.8 k_c, 0.018 nN at 0.95 k_c, and 0.003-0.005 nN for k/k_c = 1.05 to 5. Any claim about temperature, velocity dependence or many-contact superlubricity should be stated as an extension of this baseline with its own control parameter, not mixed into the zero-temperature criterion."
+  },
+  "proof_file": "artifacts/ihatesas-prandtl-tomlinson-threshold/pt_friction.py",
+  "references": [
+    "https://doi.org/10.1103/RevModPhys.85.529",
+    "https://doi.org/10.1103/RevModPhys.91.045004"
+  ]
+}
