@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20104",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit of FORM-20104: catalog treats Filiol, Helenius & Zanero (J. Comput. Virol. 1(3-4):55-66, 2006; doi:10.1007/s11416-005-0008-3) as a single tier1_formal 'nobel'-ranked problem with exact_numeric_verifier, when it is a multi-section survey of 15+ open problems (arithmetical hierarchy of viral sets, k-ary models, polymorphism orbits, worm ODEs, quarantine, AV evaluation, malware naming, Symbian/Java malware); formalized as FORM-20104-B1 with live Crossref/OpenAlex/arXiv checks (23/43 citations, green OA) and deterministic Zuo-Zhou/padding loophole checks.",
+  "references": [
+    "https://doi.org/10.1007/s11416-005-0008-3",
+    "https://re.public.polimi.it/bitstream/11311/553365/4/open-problems.pdf",
+    "https://api.crossref.org/works/10.1007/s11416-005-0008-3",
+    "https://api.openalex.org/works/W2062616915"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20104.py",
+  "spec_issue": {
+    "loophole": "FORM-20104 is an OpenAlex stub for Filiol, Helenius & Zanero (2006, doi:10.1007/s11416-005-0008-3) tagged impact_rank='nobel', tier='tier1_formal', and adapter='exact_numeric_verifier' (verifiers/pending/form-20104), creating four major loopholes: (1) Multi-domain umbrella ambiguity: the paper surveys 15+ distinct open questions across four sections—theoretical virology (Sec 2), worm propagation ODEs (Sec 3), network countermeasures/quarantine/tarpits (Sec 4), and AV evaluation/naming/mobile malware (Sec 5)—without naming which question defines a solution; (2) Non-formalizability of qualitative items: questions in Sec 4-5 (e.g., legal/policy safety of healing worms, unified AV naming conventions) cannot be solved in Lean 4 / Coq or checked by exact_numeric_verifier; (3) Zuo-Zhou superset triviality (Sec 2.2, p. 7): asking for a poly-time recursive set C >= I_v with N\\C infinite is trivially satisfied (O(1) parity test, |N\\C|=50 on [0,100)) under even-index program encodings unless 'C as small as possible' is formalized via inclusion-minimality or density bounds; (4) Padding polymorphism triviality (Sec 2.4, pp. 8-10): infinite-form polymorphism or codebooks of cardinality < 2^L can be trivially constructed via NOP-padding (d_min=1, |C|=16 < 256 at L=8) unless semantic/control-flow non-triviality and minimum distance constraints are explicitly required.",
+    "proposed_fix": "Split FORM-20104 and formalize FORM-20104-B1 around concrete formalizable sub-problems from Section 2 while retiring the qualitative/policy questions of Sections 3-5 from tier1_formal: specifically, require either (a) a Lean 4 / Coq proof resolving whether Sigma_n / Pi_n-complete viral sets exist for every n >= 1 (Sec 2.2) or whether viral models M_i form a linear chain vs. a non-comparable lattice (Sec 2.3), or (b) a formal construction/impossibility proof for Zuo-Zhou poly-time supersets C >= I_v under an explicit density/minimality metric, or non-padding functional-orbit polymorphism f^i(e,p,x) with nontrivial Hamming/semantic separation (Sec 2.4). Replace adapter='exact_numeric_verifier' with 'formal_proof' and downgrade the umbrella stub from 'nobel' until split."
+  }
+}
