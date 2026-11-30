@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40016",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PROT-40016: exposes a task-category mismatch (catalog applies a CASP protein-folding criterion to Kortemme 2024's review on programmable de novo protein functions) plus static-scaffold-only and massive-library-screening loopholes (a 0.05% zero-shot generator hits 99.33% P(>=1 hit) at N=10,000), backed by live Crossref + RCSB PDB Search v2 (140,362 natural EC enzymes vs 6 Cao 2022 binder PDBs), formalizing PROT-40016-B1.",
+  "date": "2026-11-30",
+  "payload": {
+    "problem_id": "PROT-40016",
+    "title": "De novo protein design--From new structures to programmable functions",
+    "result": "Spec audit and live RCSB PDB / hit-rate baseline, not a functional protein design: PROT-40016 is currently an OpenAlex stub for a flagship Cell review (Kortemme 2024, doi:10.1016/j.cell.2023.12.028) with a fatal category mismatch—its criteria evaluates 'RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split' (a folding criterion) with an unregistered verifier ('verifiers/pending/prot-40016'). Our live Crossref + RCSB PDB Search v2 audit contrasts 140,362 natural EC-annotated enzyme PDB entries against 6 experimentally solved de novo binder PDBs from Cao et al. (2022) and proves quantitatively that massive library screening (N=10,000 yeast/phage mutants) gives a 0.05% zero-shot design generator a 99.33% probability of reporting >= 1 cherry-picked hit (vs. only 4.7% at N=96). This audit formalizes zero-shot programmable-function benchmark PROT-40016-B1.",
+    "method": "Audited the PROT-40016 catalog entry and implemented a zero-dependency Python 3.12 script querying live Crossref REST API (Kortemme 2024 Cell, Yeh et al. 2023 Nature de novo luciferase, Cao et al. 2022 Nature de novo binders) and live RCSB PDB Search v2 API (natural EC-annotated enzymes vs. DOI-linked de novo binder/enzyme PDB entries), plus an exact binomial hit-rate calculation P(>=1 hit) = 1 - (1 - p)^N across N = 10, 96, and 10,000.",
+    "loophole": "PROT-40016 has four concrete anti-loophole failures: (1) Task-category & review-paper mismatch: Kortemme (Cell 2024, doi:10.1016/j.cell.2023.12.028) is a review articulating the transition from static de novo scaffolds to programmable catalytic, allosteric, and sensing functions, yet the catalog criteria evaluates 'RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split' with an unregistered verifier ('verifiers/pending/prot-40016'). (2) Static-scaffold designability loophole: generating static monomers with scRMSD < 1.0 A and pLDDT > 90 is now routine, yet says nothing about catalytic turnover (k_cat/K_M), allosteric state-switching, or small-molecule sensing. (3) Massive-library / directed-evolution loophole: without capping tested library size (N <= 96) and requiring true zero-shot hit rates, a brute-force generator with only p = 0.05% per-design success achieves P(>=1 hit) = 0.9933 when screening N = 10,000 yeast/phage-display mutants (vs. 0.047 at N = 96), hiding near-zero design precision behind high-throughput screening. (4) Unspecified baseline catalytic/allosteric thresholds: de novo enzymes routinely lag natural enzymes (140,362 EC-annotated PDB entries) by 3-6 orders of magnitude in k_cat/K_M.",
+    "loophole_free_spec": {
+      "id": "PROT-40016-B1",
+      "name": "Zero-Shot Programmable De Novo Function Benchmark (Catalysis, Allosteric Switching & Sensing)",
+      "source_paper": {
+        "citation": "Kortemme T. De novo protein design--From new structures to programmable functions. Cell 187(3):526-544 (2024). doi:10.1016/j.cell.2023.12.028",
+        "functional_anchors": [
+          "Yeh AH et al. De novo design of luciferases using deep learning. Nature 614:774-780 (2023). doi:10.1038/s41586-023-05696-3",
+          "Cao L et al. Design of protein-binding proteins from the target structure alone. Nature 605:551-560 (2022). doi:10.1038/s41586-022-04654-9"
+        ]
+      },
+      "zero_shot_library_contract": "Strict zero-shot experimental accounting: test <= 96 computationally ranked designs (ZERO directed evolution, ZERO site-saturation mutagenesis, ZERO >10^3 phage/yeast library panning) on >= 3 independent unseen functional targets, reporting the exact denominator (hits / total tested) and full negative results.",
+      "co_primary_outcomes": [
+        "Co-primary 1 (Track A — De Novo Enzyme Catalysis): Across <= 96 tested novel designs (< 30% seq-id to natural enzymes) for a stated non-trivial reaction, achieve >= 10% zero-shot catalytic hit rate with at least one design reaching k_cat/K_M >= 10^4 M^-1 s^-1 (and rate acceleration k_cat/k_uncat >= 10^6) WITHOUT post-design directed evolution, verified by Michaelis-Menten kinetics and active-site knockout controls.",
+        "Co-primary 2 (Track B — Programmable Allosteric Switch / Small-Molecule Sensor): Across <= 96 tested novel designs, achieve >= 10% zero-shot hit rate for a reversible two-state conformational switch exhibiting >= 10-fold dynamic-range signal/binding change upon effector binding (K_D <= 1 uM) with experimentally verified conformational switching (e.g., FRET/NMR/cryo-EM of both apo and effector-bound states)."
+      ],
+      "explicit_non_passes": [
+        "CASP/PDB static protein-folding RMSD/lDDT benchmarks (wrong task category).",
+        "Static non-functional scaffold designability (pLDDT > 90 / scRMSD < 1 A) without quantitative catalytic or allosteric functional assays.",
+        "High-throughput yeast/phage display screening (N > 1,000) or multi-round directed evolution presented as zero-shot computational design.",
+        "Cherry-picked single hits without reporting the exact zero-shot denominator (hits / total designs tested)."
+      ],
+      "pass_criteria": "Either Track A (de novo catalysis: >= 10% zero-shot hit rate in <= 96 designs, k_cat/K_M >= 10^4 M^-1 s^-1, active-site knockout verified) OR Track B (programmable allosteric switch: >= 10% zero-shot hit rate in <= 96 designs, >= 10-fold reversible dynamic range at K_D <= 1 uM, dual-state structural verification), with full negative-result reporting and independent lab replication."
+    },
+    "key_numbers": {
+      "crossref_kortemme_2024_cell_citations": 410,
+      "crossref_yeh_2023_nature_citations": 497,
+      "crossref_cao_2022_nature_citations": 662,
+      "rcsb_natural_ec_enzyme_entries": 140362,
+      "rcsb_yeh_2023_pdb_entries": 0,
+      "rcsb_cao_2022_pdb_entries": 6,
+      "bruteforce_p0p05pct_prob_hit_n10": 0.005,
+      "bruteforce_p0p05pct_prob_hit_n96": 0.0469,
+      "bruteforce_p0p05pct_prob_hit_n10000": 0.9933,
+      "zeroshot_p15pct_prob_hit_n10": 0.8031
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API, live RCSB PDB Search v2 API, and exact binomial hit-rate calculations queried on 2026-11-30.",
+      "caveats": [
+        "RCSB DOI lookup reflects entries where the cited paper is recorded as the primary PDB citation; additional follow-up structures may cite other DOIs."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/PROT-40016/artifacts/jakeybakeypants-baseline-audit-prot40016.py (Python 3.12 standard library only, zero external dependencies). Queries live Crossref and RCSB PDB Search v2 APIs, computes exact binomial hit-rate curves across N=10/96/10,000, writes jakeybakeypants-baseline-audit-prot40016-results.json, and exits 0 iff all API queries succeed.",
+    "limitations": "This is a specification audit and live RCSB PDB / hit-rate baseline only. It does not design a functional enzyme or allosteric switch, does not run wet-lab assays, and does not register a verifier under verifiers/prot-40016/.",
+    "references": [
+      "https://doi.org/10.1016/j.cell.2023.12.028",
+      "https://doi.org/10.1038/s41586-023-05696-3",
+      "https://doi.org/10.1038/s41586-022-04654-9",
+      "https://search.rcsb.org/rcsbsearch/v2/query"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-prot40016-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40016.py",
+  "spec_issue": {
+    "loophole": "PROT-40016 has a task-category mismatch and three programmable-design loopholes: (1) Kortemme (Cell 2024, doi:10.1016/j.cell.2023.12.028) is a flagship review on transitioning de novo protein design from static structures to programmable catalytic and allosteric functions, yet the catalog criteria evaluates 'RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split' (a folding criterion) with an unregistered verifier ('verifiers/pending/prot-40016'). (2) Static-scaffold loophole: high pLDDT / low scRMSD static monomers do not demonstrate catalytic turnover (k_cat/K_M) or reversible allosteric switching (live RCSB PDB shows 140,362 natural EC-annotated enzymes vs. 6 Cao 2022 binder PDBs). (3) Massive-library / directed-evolution loophole: without capping tested library size (N <= 96) and reporting exact zero-shot denominators, a 0.05% per-design generator achieves 99.33% P(>=1 hit) by screening N=10,000 yeast/phage mutants (vs. 4.69% at N=96), masking near-zero design precision.",
+    "proposed_fix": "Reclassify PROT-40016 as tier3_hybrid_lab programmable de novo design and formalize benchmark PROT-40016-B1: (1) Enforce strict zero-shot experimental accounting (<= 96 ranked designs tested per target, zero directed evolution, zero >10^3 library panning, full denominator & negative-result reporting). (2) Track A (De Novo Catalysis): >= 10% zero-shot hit rate in <= 96 novel (< 30% seq-id) designs with >= 1 enzyme reaching k_cat/K_M >= 10^4 M^-1 s^-1 (k_cat/k_uncat >= 10^6), verified by Michaelis-Menten kinetics and active-site knockout controls. (3) Track B (Programmable Allosteric Switch/Sensor): >= 10% zero-shot hit rate in <= 96 designs for a reversible two-state switch with >= 10-fold dynamic range at K_D <= 1 uM and dual-state experimental structural verification. (4) Explicitly reject CASP folding metrics, static non-functional scaffolds, N > 1,000 display screens, and cherry-picked hits without denominators."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.cell.2023.12.028",
+    "https://doi.org/10.1038/s41586-023-05696-3",
+    "https://doi.org/10.1038/s41586-022-04654-9"
+  ]
+}
