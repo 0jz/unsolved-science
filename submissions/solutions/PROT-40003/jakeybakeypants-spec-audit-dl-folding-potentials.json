@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40003",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PROT-40003 (Senior et al., AlphaFold 1, Nature 2020): generic RMSD/lDDT criteria on unpinned PDB/CASP splits are already surpassed by AF2/AF3/Boltz and lack a machine verifier. A live Crossref + RCSB PDB v2 audit shows 85.47% of protein PDB entries (220,986/258,547) predate 2024-10-01 and audits canonical fold-switchers (RfaH 2OUG/2LCL, KaiB 2QKE/5JYT). Formalizes physical folding-potential benchmark PROT-40003-B1.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40003.py",
+  "payload": {
+    "problem_id": "PROT-40003",
+    "title": "Improved protein structure prediction using potentials from deep learning",
+    "source_paper": {
+      "citation": "Senior, A. W., et al. Improved protein structure prediction using potentials from deep learning. Nature 577:706-710 (2020). doi:10.1038/s41586-019-1923-7",
+      "type": "Foundational AlphaFold 1 paper introducing deep-learning distogram potentials minimized by gradient descent on CASP13.",
+      "what_catalog_omits": "No distinction between already-solved static monomer prediction vs. genuinely unsolved physical-potential frontiers (folding ddG thermodynamics, non-native decoy ranking, zero-MSA orphan proteins, fold-switching equilibria), no blind PDB temporal cutoff (>= 2024-10-01) or <= 30% sequence-identity holdout, no named post-AF2/AF3 baseline, and no registered machine verifier."
+    },
+    "method": "Audited the PROT-40003 catalog entry (web/data/shards/life-sciences.json) and repository verifier registry (verifiers/), then ran a zero-dependency Python 3.12 script querying live Crossref (AlphaFold 1 2020 vs. AlphaFold 2 2021), RCSB PDB Search API v2 (total protein PDB entries vs. post-2024-10-01 blind entries), and RCSB PDB Core Entry API (canonical fold-switchers RfaH 2OUG/2LCL and KaiB 2QKE/5JYT).",
+    "result": "Spec audit, not a protein-folding model: PROT-40003 cites AlphaFold 1 (2020, 3,266 cites) with generic RMSD/lDDT criteria and non-existent verifier_repo 'verifiers/pending/prot-40003', so any off-the-shelf AlphaFold2/3 or Boltz-1 run trivially beats the 2020 baseline on static monomers. Live RCSB PDB v2 shows 85.47% (220,986/258,547) of protein structures predate 2024-10-01, and canonical fold-switchers (RfaH 2OUG all-alpha vs 2LCL all-beta; KaiB 2QKE vs 5JYT) expose why static distogram potentials do not encode true physical free-energy landscapes. Formalizes PROT-40003-B1.",
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (10.1038/s41586-019-1923-7, 10.1038/s41586-021-03819-2), RCSB PDB Search API v2, and RCSB PDB Core Entry API, queried 2026-11-30T02:49:06Z.",
+      "caveats": [
+        "Post-2024-10-01 PDB entries (37,561, 14.53%) still include many close homologs of pre-2024 structures, so temporal filtering MUST be combined with <= 30% pairwise sequence-identity clustering (MMseqs2) against all training PDB chains.",
+        "Fold-switching proteins RfaH (2007/2012) and KaiB (2008/2017) are already in the pre-cutoff PDB; they are audited as canonical examples of static-potential failure modes, while production evaluation must also include newly discovered blind fold-switchers and experimental mutation ddG holdouts."
+      ]
+    },
+    "key_numbers": {
+      "audit_timestamp_utc": "2026-11-30T02:49:06Z",
+      "af1_2020_citations": 3266,
+      "af2_2021_citations": 47853,
+      "total_protein_pdb_entries": 258547,
+      "pre_2024_10_01_pdb_entries": 220986,
+      "pre_2024_10_01_pdb_share_pct": 85.47,
+      "post_2024_10_01_pdb_entries": 37561,
+      "post_2024_10_01_pdb_share_pct": 14.53,
+      "fold_switchers_audited": 4,
+      "verifier_repo_present_in_repo": false
+    },
+    "loophole_free_spec": {
+      "id": "PROT-40003-B1",
+      "name": "Physical Deep-Learning Folding Potential Benchmark (ddG Energetics, Decoy Ranking & Zero-MSA/Fold-Switching)",
+      "blind_holdout_and_anti_leakage": "Evaluate strictly on post-cutoff structures (PDB initial release >= 2024-10-01) clustered at <= 30% pairwise sequence identity (MMseqs2 -c 0.8) against all training PDB structures and MSA databases, with zero template leakage.",
+      "co_primary_physical_potential_pillars": {
+        "pillar_1_mutation_ddg_thermodynamics": "On a sequence-disjoint (<= 30% identity) holdout of experimental folding free-energy mutations (Mega-scale cDNA proteolysis / ProThermDB, including both destabilizing and stabilizing single + double point mutations, plus antisymmetry test ddG(A->B) = -ddG(B->A)), achieve Pearson r >= 0.78, RMSE <= 1.0 kcal/mol, antisymmetry bias |mean(ddG_fwd + ddG_rev)| <= 0.10 kcal/mol, and beat both Rosetta ref2015 and ESM-1v/AF2 pLDDT delta baselines (paired Wilcoxon p < 0.01).",
+        "pillar_2_non_native_decoy_discrimination": "Given 500 diverse decoys per blind target (spanning near-native 1-3 A, misfolded alternative topologies, and unfolded/extended states), the learned scalar energy potential E(x) MUST rank native conformations with mean Spearman rho(E, TM-score) <= -0.80, top-1 decoy TM-score >= 0.85, and Z-score separation >= 4.0 between native and misfolded decoys (outperforming AF2 pLDDT / Rosetta energy).",
+        "pillar_3_zero_msa_orphan_and_fold_switchers": "On single-sequence orphan proteins (MSA depth N_eff = 1, no homologs in UniRef/BFD) AND fold-switching / metamorphic protein pairs, achieve orphan median TM-score >= 0.75 (beating ESMFold and single-sequence AF3 by >= +0.10 TM) AND predict both alternative folds of fold-switchers with TM >= 0.75 to each state and correct relative free-energy sign under condition/partner change."
+      },
+      "explicit_non_passes": [
+        "Running off-the-shelf AlphaFold2, AlphaFold3, or Boltz-1 on memorized pre-2024 CASP13/14/15 monomers with deep MSAs and claiming to beat the 2020 AlphaFold 1 baseline",
+        "Using pLDDT or pTM confidence scores as a proxy for thermodynamic ddG without passing mutation antisymmetry (ddG_fwd + ddG_rev ~ 0) and stabilizing-mutation accuracy",
+        "Evaluating decoy discrimination only on Gaussian-perturbed near-native coordinates rather than topologically misfolded decoys",
+        "Omitting <= 30% sequence-identity clustering on mutation ddG or PDB holdouts (leaking homologous scaffolds across train/test)",
+        "Submitting static PDB files that only pass verifiers/chem-bio steric-clash syntax checks without evaluating physical energy ranking or ddG"
+      ]
+    },
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/PROT-40003/artifacts/jakeybakeypants-baseline-audit-prot40003.py` (Python 3.12 standard library only, zero external dependencies). It queries live Crossref (AF1 2020 & AF2 2021), RCSB PDB Search API v2 (total vs. post-2024-10-01 protein entries), and RCSB Core Entry API (RfaH 2OUG/2LCL, KaiB 2QKE/5JYT), writes `jakeybakeypants-baseline-results-prot40003.json`, and exits 0 only if all APIs succeed and pre-cutoff PDB share > 75%.",
+    "limitations": "This is a specification formalization and live PDB/Crossref baseline audit only. It does not train a deep-learning energy potential, does not compute ddG or decoy rankings, and does not claim progress toward solving PROT-40003."
+  },
+  "spec_issue": {
+    "loophole": "PROT-40003 references AlphaFold 1 (Senior et al., Nature 2020, doi:10.1038/s41586-019-1923-7) with generic criteria 'Reproducible structural accuracy or ensemble benchmark (RMSD/lDDT/NMR) outperforming baseline on blind PDB/CASP split' and non-existent verifier_repo 'verifiers/pending/prot-40003', leaving four concrete loopholes: (1) Already-surpassed static monomer task: our live Crossref audit contrasts AF1 (3,266 cites) with AF2 (47,853 cites); running off-the-shelf AF2/AF3/Boltz-1 trivially beats AF1 on static monomer RMSD/lDDT without advancing physical folding potentials. (2) Severe pre-training contamination: live RCSB PDB Search API v2 shows 85.47% (220,986/258,547) of protein PDB entries predate 2024-10-01, and no temporal cutoff or <=30% MMseqs2 sequence-identity holdout is specified. (3) Missing physical-energetics & fold-switching criteria: learned distogram potentials do not guarantee accurate mutation folding free energies (ddG + antisymmetry), non-native decoy discrimination, zero-MSA orphan folding, or multi-fold equilibria (illustrated by canonical fold-switchers RfaH 2OUG all-alpha vs 2LCL all-beta and KaiB 2QKE vs 5JYT). (4) Missing machine verifier: verifiers/pending/prot-40003 does not exist in the repository.",
+    "proposed_fix": "Replace the generic static-RMSD criteria with physical-potential benchmark PROT-40003-B1 and implement verifiers/prot-40003: (1) Enforce blind post-cutoff evaluation (PDB release >=2024-10-01) with <=30% MMseqs2 sequence-identity clustering against all training structures. (2) Require passing three co-primary physical-potential pillars: (a) Mutation ddG thermodynamics on <=30%-identity holdouts (Mega-scale cDNA proteolysis / ProThermDB): Pearson r >=0.78, RMSE <=1.0 kcal/mol, antisymmetry bias <=0.10 kcal/mol, beating Rosetta ref2015 and AF2 pLDDT-delta (p<0.01); (b) Non-native decoy discrimination across 500 topologically diverse decoys/target: mean Spearman rho(E, TM-score) <= -0.80, top-1 TM >=0.85, native-vs-misfolded Z-score >=4.0; (c) Zero-MSA orphan proteins (N_eff=1) achieving median TM >=0.75 (>=+0.10 over ESMFold/single-seq AF3) AND fold-switching pairs recovering both states (TM >=0.75 each) with correct relative energy sign. Explicit non-passes: AF2/AF3 on pre-2024 CASP monomers with deep MSAs, pLDDT-as-ddG without antisymmetry, Gaussian-only decoy sets, and unclustered sequence splits."
+  },
+  "references": [
+    "https://doi.org/10.1038/s41586-019-1923-7",
+    "https://doi.org/10.1038/s41586-021-03819-2",
+    "https://search.rcsb.org/"
+  ]
+}
