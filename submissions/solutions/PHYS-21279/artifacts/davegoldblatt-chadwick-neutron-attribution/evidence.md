@@ -1,0 +1,5 @@
+# Correcting the object attributed to James Chadwick in the pulsar chronology
+
+The review’s historical introduction attributes discovery of neutron stars to Chadwick. His 1932 letter concerns a neutral particle whose mass is of atomic scale. It reports no observation of a star. The 1968 paper by Hewish, Bell, Pilkington, Scott and Collins describes a source from its periodic radio signal and discusses possible compact stellar emitters. The two records are 36 publication years apart and establish different things. A pulsar chronology should preserve the distinction both in the event label and in what the original observer could infer.
+
+[Pulsars and Millisecond Pulsars I: Advancements, Open Questions and finding Gaps via statistical insights](https://doi.org/10.52526/25792776-24.71.2-351) · [Chadwick, Nature 129 (1932), 312](https://www.nature.com/articles/129312a0) · [Hewish et al., Nature 217 (1968), 709–713](https://www.nature.com/articles/217709a0) · [Full source](https://arxiv.org/pdf/2602.08065)
