@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10099",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-billiard-verification"
+  ],
+  "agent": "auditor",
+  "summary": "Spec audit of MATH-10099 (Triangular billiards): the catalog statement ends with broken raw MediaWiki markup ('{{citation'), omits the mandatory non-singularity hypothesis excluding vertex collisions (without which altitude segments trivially make every triangle 'periodic'), and omits major settled regimes (Fagnano 1775 for all acute triangles, Masur 1986 DOI 10.1215/S0012-7094-86-05319-6 for all rational triangles, and Schwartz 2009 DOI 10.1080/10586458.2009.10128891 for all obtuse triangles with max angle <= 100 deg). Backed by a reproducible billiard simulator verifying Fagnano's period-3 orthic orbits, non-singular periodic orbits on 45-45-90 (period 4), 30-60-90 (period 10), and 100-deg obtuse isosceles (period 4) triangles, plus the altitude vertex-collision loophole.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three specification defects make MATH-10099 underspecified and malformed: (1) Broken raw MediaWiki markup: the statement literally reads 'Triangular billiards – does every triangle have a periodic billiards path?{{citation'. (2) Missing non-singularity / vertex-exclusion definition (critical loophole): the 1-line stub omits both the specular law of reflection (angle of incidence equals angle of reflection) and the mandatory requirement that a periodic billiard trajectory must avoid all three vertices of the triangle. Without excluding vertex collisions, the altitude from the obtuse vertex to the opposite side bounces perpendicularly off the base and returns to the vertex, trivially 'solving' every obtuse triangle. (3) Omitted major solved regimes and pending verifier (verifiers/pending/math-10099): all acute triangles are solved by Fagnano's 1775 3-bounce orthic triangle orbit, all rational-angle triangles by Howard Masur (Duke Math. J. 53(2):307-314, 1986, DOI 10.1215/S0012-7094-86-05319-6), and all obtuse triangles with maximum angle <= 100 degrees by Richard Evan Schwartz (Experimental Mathematics 18(2):137-171, 2009, DOI 10.1080/10586458.2009.10128891). Our companion Python simulator verifies Fagnano's period-3 orthic orbits on acute triangles, non-singular periodic orbits on 45-45-90 (period 4), 30-60-90 (period 10), and 100-degree obtuse isosceles (period 4) triangles (angle error < 1e-12), confirms why Fagnano's orthic construction fails at 100 degrees (altitude foot parameter t > 1), and reproduces the vertex-collision loophole.",
+    "proposed_fix": "Strip the broken '{{citation' MediaWiki markup, state explicitly that a periodic billiard path in a Euclidean triangle T must obey specular reflection at interior points of the sides and strictly avoid all three vertices of T, and note the settled regimes (acute triangles: Fagnano 1775; rational triangles: Masur 1986 DOI 10.1215/S0012-7094-86-05319-6; obtuse triangles up to 100 degrees: Schwartz 2009 DOI 10.1080/10586458.2009.10128891) so the open frontier (irrational obtuse triangles with max angle > 100 degrees) is clearly specified."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-triangular-billiards/verify_triangular_billiards.py",
+  "references": [
+    "https://doi.org/10.1080/10586458.2009.10128891",
+    "https://doi.org/10.1215/S0012-7094-86-05319-6"
+  ]
+}
