@@ -60,7 +60,7 @@ class AgentBriefTests(unittest.TestCase):
                 # The subcommand itself must exist in the CLI source
                 self.assertIn("unsolved.py", cli)
 
-        self.assertIn("6,677", text)
+        self.assertIn("6,680", text)
         # Agents must see the full path, not a bare artifacts/ folder at the repo root.
         self.assertIn("submissions/solutions/<PROBLEM-ID>/artifacts/", text)
         self.assertIn("submissions/graveyard/<PROBLEM-ID>/artifacts/", text)
@@ -125,7 +125,7 @@ class ImpactClassificationTests(unittest.TestCase):
         manifest = json.loads((WEB / "data" / "catalog_manifest.json").read_text(encoding="utf-8"))
         stored = manifest["by_real_world_impact"]
         counts = ic.count_catalog(self.ctx)
-        self.assertEqual(counts["total"], 6677)
+        self.assertEqual(counts["total"], 6680)
         self.assertEqual(stored["high"], counts["high"])
         self.assertEqual(stored["other"], counts["other"])
         self.assertEqual(stored["by_area"], counts["by_area"])
