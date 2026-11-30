@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10020",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live Crossref + OpenAlex baseline audit of ASTR-10020: exposes ambiguous 'finite coherence length' regime (confusing incident bandwidth L_coh = c/Delta_nu vs radiative lifetime L_rad = c/A_ul vs photon mean free path l_mfp), missing CRD vs PRD (R_II/R_III) frequency-correlation & Hanle/magneto-optical observables (H I Ly-alpha L_rad = 0.4785 m vs L_th = 2.837 mm, 168.6x; Ca I 422.673 nm L_rad = 1.3752 m vs L_th = 80.31 mm, 100.0% R_II wing polarization), missing solar CLASP/SST benchmark datasets, and phantom verifiers/pending/astr-10020 under tier1_formal, formalized into benchmark ASTR-10020-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10020.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10020.py",
+  "payload": {
+    "problem_id": "ASTR-10020",
+    "title": "How should resonance scattering polarization be calculated when photons have finite coherence length?",
+    "method": "Audited the ASTR-10020 catalog entry and local verifier path, then ran a zero-dependency Python 3.12 script querying live Crossref REST API and OpenAlex REST API metadata for 5 canonical polarized radiative-transfer, PRD master-equation, and CLASP Ly-alpha papers, and computing exact radiative vs thermal Doppler coherence lengths, Voigt damping parameters, and 90-degree R_II Rayleigh wing polarization limits for H I Ly-alpha (121.567 nm) and Ca I (422.673 nm).",
+    "result": "Spec audit and live empirical baseline only (not a new QED radiative-transfer solver). Confirms verifiers/pending/astr-10020 does not exist and demonstrates that 'finite coherence length' conflates distinct physical regimes: in H I Ly-alpha (T = 10,000 K), L_rad = c/A_ul = 0.4785 m exceeds the thermal Doppler wavepacket scale L_th = 2.837 mm by 168.6x (a = 4.7185e-4, 42.86% 90-deg R_II polarization for 2P3/2), while in Ca I 422.673 nm (T = 6,000 K), L_rad = 1.3752 m exceeds L_th = 80.31 mm by 17.1x (a = 4.6473e-3, 100.0% 90-deg R_II wing polarization), proving flat-spectrum CRD fails catastrophically whenever L_coh >= L_rad or in line wings. Formalized into benchmark ASTR-10020-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "OpenAlex REST API (https://api.openalex.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "Crossref and OpenAlex citation counts reflect live snapshots as of 2026-11-30.",
+        "Single-scatter 90-deg R_II polarization limits (100.0% for Ca I J=0->1, 42.86% for Ly-alpha 2P3/2) exclude elastic collisional depolarization (R_III) and radiative-transfer optical-depth dilution, which must be solved jointly in 1D/3D NLTE PRD.",
+        "This submission formalizes an anti-loophole polarimetry benchmark (ASTR-10020-B1)."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "lya_lambda_nm": 121.567,
+      "lya_tau_rad_ns": 1.596,
+      "lya_l_rad_m": 0.4785,
+      "lya_l_th_mm": 2.837,
+      "lya_l_rad_to_l_th_ratio": 168.6,
+      "lya_voigt_a": 0.00047185,
+      "lya_90deg_r_ii_pol_pct": 42.86,
+      "ca1_lambda_nm": 422.673,
+      "ca1_tau_rad_ns": 4.587,
+      "ca1_l_rad_m": 1.3752,
+      "ca1_l_th_mm": 80.31,
+      "ca1_l_rad_to_l_th_ratio": 17.1,
+      "ca1_voigt_a": 0.0046473,
+      "ca1_90deg_r_ii_pol_pct": 100.0,
+      "porta_2013_crossref_cites": 80,
+      "bommier_2016_crossref_cites": 14,
+      "clasp_2017_crossref_cites": 64,
+      "casini_2018_crossref_cites": 25,
+      "tic_2022_crossref_cites": 36
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10020-B1",
+      "required_observables": [
+        "Explicitly parameterize all three coherence-length ratios: (1) incident spectral coherence L_coh = c/Delta_nu vs radiative lifetime L_rad = c/A_ul (0.4785 m for Ly-alpha, 1.3752 m for Ca I 422.7 nm), (2) thermal Doppler scale L_th = c/dnu_D vs L_rad, and (3) L_coh vs photon mean free path l_mfp and inter-atomic spacing.",
+        "Recover exact limiting behaviors: reduce smoothly to Landi Degl'Innocenti & Landolfi flat-spectrum CRD when L_coh << L_rad, to Bommier/Casini PRD (R_II + R_III with Hanle + magneto-optical rho_V terms) when L_coh ~ L_rad, and account for lower-level polarization + J-state interference.",
+        "Benchmark computed Stokes Q/I, U/I, V/I core-to-wing profiles against CLASP H I Ly-alpha (Kano et al. 2017) and Ca I 422.7 nm (Casini et al. 2018) limb-darkening polarization observations across arbitrary magnetic field strengths (Hanle to Zeeman)."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10020/artifacts/jakeybakeypants-audit-astr-10020.py",
+    "limitations": "Specification and live literature/coherence-scale baseline audit only; does not implement a full 3D NLTE PRD Stokes radiative-transfer solver."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10020 exhibits five specification loopholes: (1) Ambiguous 'finite coherence length' definition: does not distinguish incident bandwidth coherence L_coh = c/Delta_nu (flat-spectrum violation in density-matrix theory) from natural wavepacket length L_rad = c/A_ul (0.4785 m for Ly-alpha, 1.3752 m for Ca I 422.7 nm) or photon mean free path l_mfp (coherent multiple scattering). (2) Missing CRD-vs-PRD failure bounds: omits the wing frequency-correlation gap where CRD washes out far-wing scattering polarization while R_II PRD yields 100.0% (Ca I) and 42.86% (Ly-alpha 2P3/2) 90-deg linear polarization. (3) Unspecified magnetic/collisional regime: omits Hanle-Zeeman crossover, magneto-optical rho_V terms, lower-level polarization, and elastic collisional branching R_III. (4) Absent observational benchmarks: cites no solar disk-to-limb Stokes profiles (e.g. CLASP Ly-alpha, Ca I 422.7 nm). (5) Phantom verifier & tier mismatch: verifiers/pending/astr-10020 does not exist, and tier1_formal exact_numeric_verifier demands a Lean 4 / Coq proof without specifying the underlying QED Hamiltonian or radiative-transfer model.",
+    "proposed_fix": "Adopt benchmark ASTR-10020-B1: (1) Define explicit dimensionless coherence-length ratios (L_coh/L_rad, L_coh/L_th, L_coh/l_mfp) and require smooth convergence to both flat-spectrum CRD (L_coh << L_rad) and Bommier/Casini PRD R_II+R_III limits. (2) Validate Stokes I, Q/I, U/I, V/I line-core and wing profiles against CLASP H I Ly-alpha and Ca I 422.7 nm benchmarks across Hanle-to-Zeeman magnetic regimes."
+  },
+  "references": [
+    "https://doi.org/10.1051/0004-6361/201321742",
+    "https://doi.org/10.1051/0004-6361/201526798",
+    "https://doi.org/10.3847/2041-8213/aa697f",
+    "https://doi.org/10.3847/1538-4357/aa978a",
+    "https://doi.org/10.3847/1538-4357/ac745c"
+  ]
+}
