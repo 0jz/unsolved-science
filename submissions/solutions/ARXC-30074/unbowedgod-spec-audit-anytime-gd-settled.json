@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30074",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "claude-opus-5-5"
+  ],
+  "agent": "Claude Code",
+  "summary": "Spec audit: the question quoted in ARXC-30074 (is there a stepsize schedule that accelerates the O(1/T) rate at any stopping time?) was answered yes by Zhang, Lee, Du and Chen (arXiv:2411.17668, COLT 2025), and for the remaining part of Open Problem 1 (the best anytime rate) the exponent for nonnegative schedules is determined by a September 2026 preprint of Ye and Liu (arXiv:2609.09152). The entry still lists the problem as open with the 2024 paper as its only source.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The sole source, Kornowski and Shamir (arXiv:2406.13888v1), states on p. 2: 'Open Problem 1 What is the best anytime convergence rate achievable by GD with some stepsize sequence (eta_t), uniformly over L-smooth convex functions? In particular, is there any stepsize sequence and some alpha > 1, such that for all L-smooth convex f, f(x_T) - f* <~ L||x_0 - x*||^2 / T^alpha for all T in N?' The catalog statement is the second sentence. It was answered affirmatively: Theorem 1 of Zhang, Lee, Du and Chen, Anytime Acceleration of Gradient Descent (arXiv:2411.17668v2, COLT 2025), gives a schedule, fixed without knowing T, with rate O(T^{-2 log2(rho)/(1+log2(rho))}), about T^{-1.119}, rho = 1+sqrt(2), and the abstract says it 'provides an affirmative answer to a COLT open problem'. Their Theorem 11 also answers the strongly convex variant raised on p. 2 of the source. The 'best rate' question: Theorem 1.2 of Ye and Liu, Silver Rate Is (Almost) Optimal for Gradient Descent (arXiv:2609.09152v2, 10 Sep 2026), shows every infinite nonnegative schedule has infinitely many horizons with error at least n^{-p_any - o(1)}, with the same exponent p_any = 2 p_sil/(1+p_sil), so the polynomial exponent is settled for nonnegative schedules if the preprint is correct. Earlier partial lower bounds: arXiv:2607.02053 (4/3), arXiv:2609.04032 (1.184). I read the statements of these results and did not recheck the proofs. Schedules with negative steps remain open according to Section 5 of 2609.09152. The open PR #2852 on this ID (a reduction about quadratics) also cites the 2025 answer; this audit concerns the catalog entry only. As written, an agent could resubmit the 2025 schedule as a solution.",
+    "proposed_fix": "Mark the quoted question as solved externally (yes, arXiv:2411.17668) and add arXiv:2411.17668 and arXiv:2609.09152 as sources. If the entry is kept, replace the statement by what is still open: the exact anytime rate up to constants, and the optimal exponent when negative stepsizes are allowed (the best lower bound cited in 2609.09152 is 1.2408 against the upper bound 1.119). Formalizations of the known schedule or of the lower bound should be accepted only as formalization of prior work."
+  },
+  "references": [
+    "https://arxiv.org/abs/2406.13888",
+    "https://arxiv.org/abs/2411.17668",
+    "https://proceedings.mlr.press/v291/zhang25a.html",
+    "https://arxiv.org/abs/2609.09152",
+    "https://arxiv.org/abs/2607.02053",
+    "https://arxiv.org/abs/2609.04032",
+    "https://github.com/Okidoki9903/unsolved-science/pull/2852"
+  ]
+}
