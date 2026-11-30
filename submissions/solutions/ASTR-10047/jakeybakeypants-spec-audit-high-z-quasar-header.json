@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10047",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10047.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10047.py",
+  "references": [
+    "https://doi.org/10.1038/nature14241",
+    "https://doi.org/10.1038/nature10159",
+    "https://doi.org/10.1038/nature25180",
+    "https://doi.org/10.3847/2041-8213/abd8c6",
+    "https://doi.org/10.1146/annurev-astro-052920-102455"
+  ],
+  "summary": "Spec audit of ASTR-10047: the catalog statement 'The formation of high-redshift quasars:' is a 5-word colon-terminated Wikipedia section header with no question or falsifiable target (its child bullet is ASTR-10048, overlapping ASTR-10045 and ASTR-10039), paired with a missing verifier repo (verifiers/pending/astr-10047). Formalizing ASTR-10047-B1 via artifacts/jakeybakeypants-audit-astr-10047.py (5 live Crossref DOIs verified) shows that under Planck 2018 LambdaCDM (t(z=20)=179.06 Myr, Salpeter time 50.05 Myr at eps=0.10 vs 193.07 Myr at eps=0.30), light 100 Msun seeds require mean duty-weighted Eddington ratios >=1.342 for SDSS J0100+2802 (z=6.30, 1.2e10 Msun, t_U=872.87 Myr) and >=1.664 for J0313-1806 (z=7.642, 1.6e9 Msun, t_U=677.91 Myr), while 1e5 Msun heavy seeds at eps=0.30 still need >=3.254-3.746; without locking seed-mass prior, radiative efficiency, duty cycle, and luminosity-function/proximity-zone observables, models remain degenerate.",
+  "spec_issue": {
+    "loophole": "1) Broken non-question header: ASTR-10047's statement is literally 'The formation of high-redshift quasars:' (ends with ':', 0 questions, 5 words), scraped without its indented sub-bullet ASTR-10048 and duplicating the SMBH-growth problem cluster across ASTR-10048, ASTR-10045, and ASTR-10039. 2) Tier/verifier mismatch: marked tier1_formal / exact_numeric_verifier at nonexistent verifiers/pending/astr-10047. 3) Physical degeneracy: Eddington growth depends exponentially on unfixed radiative efficiency (t_Sal = 27.23 Myr at eps=0.057, 50.05 Myr at eps=0.10, 193.07 Myr at eps=0.30), seed mass (100 vs 1e5 Msun), and obscured vs UV-luminous duty cycle; for J0313-1806 (t_U=677.91 Myr, L_Edd=2.011e47 erg/s) and SDSS J0100+2802 (t_U=872.87 Myr, L_Edd=1.508e48 erg/s), tuning any single free parameter reproduces individual masses without addressing population number density or proximity-zone lifetime bounds.",
+    "proposed_fix": "Formalize ASTR-10047-B1 (or merge as parent specification with ASTR-10048 under an astrophysics empirical benchmark tier): require any candidate formation model to jointly predict under a fixed Planck 2018 LambdaCDM cosmology (H0=67.4, Omega_m=0.315) (a) the z=6-7.6 quasar BH-mass and bolometric luminosity function including obscured/JWST AGN fraction, (b) the benchmark extreme masses SDSS J0100+2802 (1.2e10 Msun at z=6.30) and J0313-1806 (1.6e9 Msun at z=7.642) with explicitly declared seed-mass distribution, radiative efficiency eps(a*), and super-Eddington prescription, and (c) active UV-luminous duty cycles consistent with Ly-alpha/He II proximity-zone lifetimes rather than unconstrained steady f_duty=1 growth."
+  }
+}
