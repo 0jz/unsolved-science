@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20120",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit of FORM-20120: catalog marks Bowman & Bradley's 2003 paper ('Resolution of Some Open Problems Concerning Multiple Zeta Evaluations of Arbitrary Depth', Compositio Math. 139(1):85-100; doi:10.1023/b:comp.0000005036.52387.da) as an open tier1_formal problem with exact_numeric_verifier, even though both its title ('Resolution of...') and Crossref/OpenAlex abstract ('settle three of the remaining outstanding conjectures of Borwein, Bradley, and Broadhurst') confirm those problems were completely proved in Theorems 1-4 of that paper; formalized as FORM-20120-B1 with live Crossref/OpenAlex checks (22/37 citations) and N=50000 partial-sum verification of Theorems 1 & 2.",
+  "references": [
+    "https://doi.org/10.1023/b:comp.0000005036.52387.da",
+    "https://api.crossref.org/works/10.1023/b:comp.0000005036.52387.da",
+    "https://api.openalex.org/works/W2131269242"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20120.py",
+  "spec_issue": {
+    "loophole": "FORM-20120 is an OpenAlex ingestion false positive for Douglas Bowman & David M. Bradley (Compositio Math. 139(1):85-100, 2003, doi:10.1023/b:comp.0000005036.52387.da) tagged status='open', tier='tier1_formal', and adapter='exact_numeric_verifier' (verifiers/pending/form-20120): (1) Already solved in the source paper: the title explicitly announces 'Resolution of Some Open Problems...' and the abstract states 'Other results we provide settle three of the remaining outstanding conjectures of Borwein, Bradley, and Broadhurst'—in fact Theorems 1-4 and Corollaries 1-3 prove all targeted arbitrary-depth MZV and alternating unit Euler sum reductions (and our N=50000 verification confirms Theorem 1 at n=1: zeta(3,1,3)=0.0731662092, diff=2.54e-09; Theorem 2 at n=1: zeta(2,1,3)=0.61834956, diff=2.71e-04); (2) Unspecified conjecture & verifier mismatch: the stub states no formula, and proving arbitrary-depth MZV identities for all integers n >= 0 requires Lean 4 / Coq formalization rather than finite exact_numeric_verifier checks.",
+    "proposed_fix": "Mark FORM-20120 status='solved' (settled by Bowman & Bradley 2003, doi:10.1023/b:comp.0000005036.52387.da, Theorems 1-4 and Corollaries 1-3) and remove it from open-frontier bounties; or, if retained strictly as a formalization milestone (FORM-20120-B1), re-scope it to a Lean 4 / Coq formal proof of Theorem 1 (zeta(3, {1,3}^n)) and Theorem 2 (zeta(2, {1,3}^n)) for all n >= 0 under a formal_proof adapter."
+  }
+}
