@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20222",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "With 74 patients, mean stay 18.6 days and observed extremes of 1 and 80 days, the standard deviation must be at least 7.45 days, above the printed 7.3 even after rounding. Reading 7.3 as a standard error fails by a wider margin (implied SD about 62 against a maximum possible 33.1).",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-electrical-burn-los-sd-range-infeasible/audit.md",
+  "spec_issue": {
+    "loophole": "The abstract prints length of hospitalization as 18.6 +/- 7.3 days (range 1-80) for the 74 electrical injuries without labelling the dispersion measure. Under either usual reading (SD or SEM) the four numbers are mutually inconsistent, so 7.3 cannot be used as given to compare stay with the general burn population (26.2 +/- 0.8). The TBSA figure for the same patients (9.9 +/- 12.9, range 1-65) passes the same test as an SD, so the problem is specific to the length-of-stay row.",
+    "proposed_fix": "Treat the length-of-stay dispersion as unverified. Before using it in any standardized comparison, check the full text for the dispersion type, the number of patients contributing to the stay statistic, and whether the range and the +/- value come from the same set of patients. An acceptance test should require SD >= 7.45 (population formula) or >= 7.50 (n-1 formula) for the stated n, mean and range, or a corrected n or range."
+  },
+  "references": [
+    "https://doi.org/10.1111/j.1749-6632.1999.tb07943.x",
+    "https://pubmed.ncbi.nlm.nih.gov/10842620/"
+  ]
+}
