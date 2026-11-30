@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20520",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20520 cites a 2020 Current Heart Failure Reports invited review with a boilerplate catalog statement and missing verifier. Live ClinicalTrials.gov v2 (7/43 hard HF/mortality primary outcomes, 7/43 posted results), TOP2B/TTN data, and 12m-vs-5yr competing-risk checks formalize HLTH-20520-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20520 has three specification defects: (1) Invited-review & missing-verifier defect: Crossref and OpenAlex confirm doi:10.1007/s11897-020-00489-5 (Robinson, Azodi, Heymans & Heggermont, Curr. Heart Fail. Rep. 17(6):357-364, Dec 2020; 22 Crossref / 26 OpenAlex citations) is an OpenAlex 'review' with a generic statement and missing verifier (verifiers/pending/hlth-20520 does not exist). (2) Surrogate-endpoint bias in cardioprotection trials: on ClinicalTrials.gov v2 across 43 anthracycline cardioprotection trials (6 terminated), only 7/43 (16.3%) use hard HF/hospitalization/mortality primary outcomes and only 7/43 have posted results. (3) 12-month follow-up truncation, cancer-death competing risk & acute-mouse-bolus loopholes: our deterministic check (seed 20520) shows 12-month truncation misses 81.61% of 5-year cumulative HF (2.67% vs 14.5%), while higher cancer mortality (45% vs 15%) halves observed HF (6.25% vs 12.0%) without competing-risk and EFS/OS controls; acute mouse bolus models also fail to capture human chronic fractionated dosing or TTN/TOP2B/RARG genetics (TOP2B LV 23.45 TPM; TTN MONDO_0005021 0.8379, LV 66.761 TPM).",
+    "proposed_fix": "Formalize HLTH-20520 as HLTH-20520-B1 (Dose-Calibrated, Competing-Risk-Controlled Anthracycline Heart Failure Benchmark): stratify cohorts by cumulative doxorubicin-equivalent dose (>=250 mg/m2), pediatric vs adult age, trastuzumab/chest-RT co-exposure, and TTN/RARG/SLC28A3 genotype; ban acute high-dose mouse-bolus-only or 6-to-12-month LVEF-only surrogates; mandate >= 3-to-5-year Fine-Gray competing-risk follow-up for adjudicated NYHA/ACC-AHA clinical heart failure, HF hospitalization, and cardiovascular death alongside mandatory oncologic EFS/OS and secondary-neoplasm non-inferiority."
+  },
+  "payload": {
+    "problem_id": "HLTH-20520",
+    "title": "Anthracycline-Related Heart Failure: Certain Knowledge and Open Questions",
+    "source_paper": {
+      "citation": "Robinson EL, Azodi M, Heymans S, Heggermont W. Anthracycline-Related Heart Failure: Certain Knowledge and Open Questions. Curr. Heart Fail. Rep. 17(6):357-364 (2020). doi:10.1007/s11897-020-00489-5",
+      "openalex_type": "review",
+      "openalex_primary_topic": "T11535 (Chemotherapy-induced cardiotoxicity and mitigation, Cardiology)",
+      "crossref_citations": 22,
+      "openalex_citations": 26
+    },
+    "clinicaltrials_v2_audit": {
+      "total_count": 43,
+      "completed_count": 20,
+      "terminated_count": 6,
+      "hard_hf_or_mortality_primary_outcome": 7,
+      "studies_with_posted_results": 7
+    },
+    "cardiac_susceptibility_genes": {
+      "TOP2B_ENSG00000077097": {
+        "gtex_v8_lv_tpm": 23.45,
+        "opentargets_cardiomyopathy_MONDO_0004994": 0.4658
+      },
+      "TTN_ENSG00000155657": {
+        "gtex_v8_lv_tpm": 66.761,
+        "gtex_v8_whole_blood_tpm": 0.285,
+        "opentargets_dcm_MONDO_0005021": 0.8379
+      }
+    },
+    "loophole_simulation": {
+      "seed": 20520,
+      "cumulative_hf_12m_rate": 0.0267,
+      "cumulative_hf_5yr_rate": 0.145,
+      "fraction_of_5yr_hf_missed_at_12m": 0.8161,
+      "competing_risk_illusion_arm_a_hf": 0.12,
+      "competing_risk_illusion_arm_b_higher_cancer_death_hf": 0.0625
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20520-B1",
+      "name": "Dose-Calibrated, Competing-Risk-Controlled Anthracycline Heart Failure Benchmark",
+      "anti_loophole_constraints": [
+        "Ban 6-to-12-month LVEF/troponin/GLS-only endpoints as sufficient proof of long-term heart-failure prevention.",
+        "Ban cardioprotection claims lacking Fine-Gray competing-risk adjustment and non-inferiority verification for oncologic EFS/OS and secondary malignancies.",
+        "Ban acute single-bolus rodent cardiotoxicity models without human fractionated-dose cumulative exposure (>=250 mg/m2) and TTN/pharmacogenomic stratification."
+      ]
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20520.py",
+  "references": [
+    "https://doi.org/10.1007/s11897-020-00489-5",
+    "https://api.crossref.org/works/10.1007%2Fs11897-020-00489-5",
+    "https://api.openalex.org/works/https://doi.org/10.1007/s11897-020-00489-5",
+    "https://clinicaltrials.gov/api/v2/studies",
+    "https://api.platform.opentargets.org/api/v4/graphql"
+  ]
+}
