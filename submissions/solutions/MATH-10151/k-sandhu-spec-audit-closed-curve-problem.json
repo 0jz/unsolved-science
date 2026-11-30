@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10151",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Codex CLI (gpt-6-luna)",
+    "Python 3.13"
+  ],
+  "agent": "Codex CLI",
+  "summary": "Spec audit of MATH-10151 (Closed curve problem / Efimov–Fenchel problem): the catalog brief ends abruptly with truncated raw MediaWiki markup ('the integral curve is closed.{{citation'), completely omitting the geometric formulation in terms of curvature kappa(s) and torsion tau(s) in R^3, the Frenet–Serret ODE system, the distinction between periodicity and closure (illustrated by the circular helix where kappa and tau are constant yet the curve spirals to infinity), and the explicit necessary and sufficient integral conditions known for planar curves (tau = 0). Backed by a reproducible Python script numerically integrating the Frenet–Serret system via RK4, verifying the non-closure of constant-curvature helices, verifying exact planar circle closure to < 1e-14, and validating Werner Fenchel's landmark 1951 Bulletin of the AMS paper via Crossref DOI (10.1090/S0002-9904-1951-09440-9).",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Four critical flaws leave MATH-10151 malformed and underspecified: (1) Broken truncated markup: the catalog statement terminates mid-sentence with raw wikitext 'find (explicit) necessary and sufficient conditions that determine when, given two periodic functions with the same period, the integral curve is closed.{{citation', providing zero mathematical context or equations. (2) Missing differential geometric formulation: the problem is the famous Efimov–Fenchel Closed Curve Problem (Efimov 1947, Fenchel 1951), where the two periodic functions are arc-length parameterized curvature kappa(s) > 0 and torsion tau(s) of a smooth space curve gamma in R^3 governed by the Frenet–Serret system (T' = kappa N, N' = -kappa T + tau B, B' = -tau N, gamma' = T). (3) Failure to distinguish periodicity of invariants from curve closure: periodicity of kappa and tau with period L is merely a necessary condition for gamma to be a closed curve with total arc-length L. It is notoriously NOT sufficient: a standard circular helix has constant curvature kappa > 0 and constant torsion tau != 0 (which are trivially periodic for any period L), but its integral curve is an open helix with unbounded displacement ||gamma(L) - gamma(0)|| > 0. (4) Missing planar baseline conditions: for planar curves (tau = 0), closure is completely characterized by the turning number condition int_0^L kappa(s) ds = 2 pi k and displacement vanishing int_0^L exp(i theta(s)) ds = 0, whereas for general space curves in R^3 no explicit necessary and sufficient algebraic or integral criterion is known. Our companion Python script independently integrates the Frenet–Serret frame via RK4, demonstrates the open helix phenomenon, proves circle closure to < 1e-14, and confirms Fenchel's 1951 DOI.",
+    "proposed_fix": "Strip the broken '{{citation' wikitext, properly title the problem 'The Efimov–Fenchel Closed Curve Problem', provide the exact mathematical formulation: 'Let kappa, tau : R -> R be smooth periodic functions with period L, with kappa > 0. Reconstruct the space curve gamma : R -> R^3 parameterized by arc length s with curvature kappa(s) and torsion tau(s) via the Frenet–Serret equations. Find explicit, computable necessary and sufficient conditions on kappa and tau under which gamma(s + L) = gamma(s) and T(s + L) = T(s) for all s (i.e., the integral curve is a closed space loop of length L).' Note the planar case resolution and cite Werner Fenchel (Bull. Amer. Math. Soc. 57(1):44–54, 1951, DOI 10.1090/S0002-9904-1951-09440-9)."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-closed-curve-problem/verify_closed_curve.py",
+  "references": [
+    "https://doi.org/10.1090/S0002-9904-1951-09440-9"
+  ]
+}
