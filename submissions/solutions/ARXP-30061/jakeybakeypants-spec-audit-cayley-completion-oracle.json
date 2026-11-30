@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXP-30061",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": [
+    "Claude",
+    "python3.12 stdlib"
+  ],
+  "summary": "ARXP-30061 (Cayley-table completion separating geometric vs algorithmic compression) has a truncated statement, no concrete task or metric, and is tagged Condensed Matter Physics although it is learning theory/algebra. Formalized as ARXP-30061-B1: a fixed-seed exact oracle for group-table completion that scores a model by the fraction of partially revealed tables completed to the unique correct group. Script artifacts/jakeybakeypants-audit-arxp-30061.py enumerates all labelled group tables with identity 0 (n=4: 4, n=5: 6, n=6: 80, matching 3+1, 24/4, 60+20) and measures unique-completion fraction vs revealed entries k: n=6 gives 0.58 at k=6, 0.98 at k=12, 1.0 at k=18; n=5 gives 0.92 at k=5.",
+  "references": [
+    "http://arxiv.org/abs/2605.29885v1"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxp-30061.py",
+  "spec_issue": {
+    "loophole": "No group family, order, reveal pattern, metric or train/test split is fixed, so memorizing a small table or evaluating where completion is trivially unique (information-theoretically determined) could count as success; ambiguity of partial tables (several consistent groups) is not handled.",
+    "proposed_fix": "ARXP-30061-B1: fix group orders and seeds, use the exact enumerator to label each partial table as uniquely completable or not, evaluate only on uniquely completable instances (reference: n=6, k=6 uniquely completable fraction 0.58; k=12 0.98), and report exact-match completion accuracy separately for held-out groups/orders. Retag subfield from Condensed Matter to learning theory/algebra."
+  }
+}
