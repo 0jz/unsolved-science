@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXP-30029",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "date": "2026-11-30",
+  "summary": "Spec audit: ARXP-30029 asserts 'significant deviations' from the nuclear statistical model without a test statistic, null distribution, sample size or multiple-comparison correction. The null hypotheses are standard - Porter-Thomas reduced widths and GOE Wigner spacings - and the sensitivity is set by the number of resolved levels: at N = 50 a 20% tilt in the width distribution is detected at alpha = 0.01 with power 0.018-0.052, rising to 0.42-0.43 only at N = 400. Proposed a scored benchmark requiring N, the KS statistic, the corrected p-value and the power at the claimed effect size.",
+  "spec_issue": {
+    "loophole": "The entry reports that several experiments deviate from statistical-model predictions and attributes this to a violation of orthogonal invariance, but it supplies no test statistic (which observable - reduced widths, level spacings, S-matrix poles?), no null distribution (Porter-Thomas for widths, GOE Wigner for spacings), no sample size, and no correction for the number of nuclei and energy windows examined. 'Significant' is therefore undefined, and the claim cannot be reproduced or falsified. The sample-size issue is decisive: the tests have little power at the N typical of a single nucleus, so an uncorrected p-value can flag a violation that a joint analysis would not support.",
+    "proposed_fix": "Score a submission only if it names the nucleus and energy window, reports N resolved widths or spacings, the KS statistic and p-value against the stated null (Porter-Thomas P(y) = (2 pi y)^-1/2 exp(-y/2); GOE Wigner P(s) = (pi/2) s exp(-pi s^2/4)), applies a look-elsewhere correction over the number of data sets, and states the power at the claimed effect size. Claim a violation only with p_corrected < 0.01 and power >= 0.8. Baseline (attached script): the alpha = 0.01 KS critical value is 1.63/sqrt(N) - 0.326 at N = 25, 0.231 at 50, 0.163 at 100, 0.115 at 200, 0.081 at 400 - while the power to detect a y -> y^0.8 tilt is 0.018 at N = 25 and 50, 0.045 at 100, 0.135 at 200 and 0.422 at 400 (y -> y^1.25 gives 0.018-0.432 over the same range). The GOE Wigner sample reproduces mean 1.0007 and variance 0.2706 against the analytic 1 and 0.2732, so the null is implemented correctly. A Thomas-Ehrman-shift explanation should also be stated as a predicted shift of the width distribution with the corresponding p-value, not as a qualitative account."
+  },
+  "proof_file": "artifacts/ihatesas-nuclear-statistics-power/nuclear_stats_power.py",
+  "references": [
+    "http://arxiv.org/abs/1810.13385v1",
+    "https://doi.org/10.1103/RevModPhys.81.539"
+  ]
+}
