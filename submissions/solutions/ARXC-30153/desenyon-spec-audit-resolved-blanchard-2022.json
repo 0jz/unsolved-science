@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "github_handle": "desenyon",
+  "models_or_engines": [
+    "claude-opus-5-5"
+  ],
+  "agent": "Claude Code",
+  "date": "2026-11-30",
+  "problem_id": "ARXC-30153",
+  "contribution_type": "spec_audit",
+  "summary": "Hanneke's COLT 2021 open problem (arXiv:2107.09542) was answered in 2022. It asks for an online learner that learns whenever online learning is possible, plus a characterization of such sequences. Blanchard, arXiv:2201.05947, gives an optimistically universal learner (2C1NN) and proves that the learnable processes are exactly the SMV processes. The catalog still lists it as open. This audit is different from the truncation audit in open PR #1664.",
+  "spec_issue": {
+    "loophole": "ARXC-30153 poses Hanneke's two questions. Primary: is there an online binary classifier that makes o(T) mistakes for every measurable target under every input process X that admits such a learner (an 'optimistically universal' learner)? Secondary: does a concise condition characterize those processes? Blanchard, 'Universal Online Learning: an Optimistically Universal Learning Rule' (arXiv:2201.05947, COLT 2022), answers both. Theorem 3 shows that 2C1NN, a 1-nearest-neighbour rule that deletes a point once it has served twice as nearest neighbour, is strongly and weakly optimistically universal. This holds for any separable Borel instance space and bounded loss on a separable near-metric output space. Binary classification with 0-1 loss is a special case, and o(T) mistakes is average loss -> 0. Theorem 4 shows that the learnable processes are exactly SMV in the strong setting and WSMV in the weak setting (SUOL = SMV, WUOL = WSMV). This confirms Hanneke's conjectured condition. The paper states that it closes the COLT 2021 open problems. The catalog entry does not record this, so a submitter can resubmit Blanchard's rule as a new 'solution', and nothing in the spec says the problem is closed.",
+    "proposed_fix": "Mark ARXC-30153 resolved, citing arXiv:2201.05947 (COLT 2022). Optionally keep a reproduction milestone, e.g. a Lean 4 formalization of the SMV characterization in the realizable binary case, or an executable 2C1NN reference with empirical checks on SMV and non-SMV processes. If the catalog wants an open target, point to follow-ups that remain open, such as optimistically universal learning with unbounded losses or in the agnostic or noisy setting. State each precisely, with a pass/fail criterion."
+  },
+  "references": [
+    "https://arxiv.org/abs/2107.09542",
+    "https://arxiv.org/abs/2201.05947"
+  ]
+}
