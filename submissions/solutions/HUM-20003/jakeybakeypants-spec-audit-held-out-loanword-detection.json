@@ -1,0 +1,213 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HUM-20003",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "Archived SaBor data show that an all-negative classifier achieves 85.7% accuracy and a same-concept edit-distance baseline detects only 10 of 115 loans whose recorded donors occur exclusively under other concepts.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": {
+      "dataset": {
+        "name": "SaBor v1.0 (Miller and List)",
+        "doi": "10.5281/zenodo.7591335",
+        "license": "CC-BY-4.0",
+        "git_commit": "03402f895bb2ff8aff55a1c0b1fa906756dbd298",
+        "files": {
+          "forms.csv": {
+            "url": "https://raw.githubusercontent.com/lexibank/sabor/03402f895bb2ff8aff55a1c0b1fa906756dbd298/cldf/forms.csv",
+            "sha256": "e326a863f4015017aa970b0000c138e6e240cfce96fa5d38479577c5f4b0a0b1"
+          },
+          "languages.csv": {
+            "url": "https://raw.githubusercontent.com/lexibank/sabor/03402f895bb2ff8aff55a1c0b1fa906756dbd298/cldf/languages.csv",
+            "sha256": "34297953970089e4f07336719ca3d4ef08d39d956930edfd762553ec6d95bf85"
+          }
+        }
+      },
+      "paper_scope": "List (2024) reframes earlier automated borrowing detection as contact-layer detection in Table 3. Miller and List (2023) provide a concrete borrowing-detection dataset for one dominant donor and identify cross-concept matches as a recurring failure mode. B1 tests recognizing Spanish-source loans, a prerequisite for grouping them into historical layers.",
+      "falsification_rule": "Predict negative for every recipient. Inspect accuracy and positive recall together. Then calculate coverage of gold Donor_Value in the Spanish wordlist and run a same-concept token edit distance comparator on the held-out folds.",
+      "coverage_definition": "Normalize Donor_Value and the donor lexicon Form and Value columns with Unicode NFC, case-folding and whitespace collapse; keep accents and punctuation. For each gold positive, give priority to an exact same-concept match, then an exact match only under other concepts, then no exact match. This is an annotation-based coverage diagnostic, and the annotation has no role in candidate inputs.",
+      "same_concept_baseline": "Compute minimum Levenshtein edit distance divided by the greater token length over Spanish donor rows with the same Parameter_ID. Missing same-concept candidates always predict negative. In each fold, fit a distance threshold by maximizing pooled positive F1 on the eligible training set, breaking ties in favor of the smaller threshold and selecting all-negative only if no threshold has positive training F1. Apply the frozen threshold to that fold."
+    },
+    "key_numbers": {
+      "spanish_donor_rows": 1770,
+      "recipient_rows": 10330,
+      "recipient_languages": 7,
+      "positive_spanish_source_rows": 1477,
+      "exact_donor_spelling_coverage": {
+        "no_exact_match": 300,
+        "other_concept_only": 115,
+        "same_concept": 1062
+      },
+      "always_negative": {
+        "true_positive": 0,
+        "false_positive": 0,
+        "true_negative": 8853,
+        "false_negative": 1477,
+        "accuracy": 0.8570183930300097,
+        "recall": 0.0,
+        "positive_f1": 0.0,
+        "other_concept_only_positives": 115,
+        "other_concept_only_detected": 0,
+        "other_concept_only_recall": 0.0
+      },
+      "same_concept_edit_distance": {
+        "families": {
+          "Araucanian": {
+            "true_positive": 137,
+            "false_positive": 19,
+            "true_negative": 1033,
+            "false_negative": 53,
+            "accuracy": 0.9420289855072463,
+            "recall": 0.7210526315789474,
+            "positive_f1": 0.791907514450867,
+            "other_concept_only_positives": 16,
+            "other_concept_only_detected": 1,
+            "other_concept_only_recall": 0.0625
+          },
+          "Matacoan": {
+            "true_positive": 103,
+            "false_positive": 14,
+            "true_negative": 1053,
+            "false_negative": 49,
+            "accuracy": 0.948318293683347,
+            "recall": 0.6776315789473685,
+            "positive_f1": 0.7657992565055762,
+            "other_concept_only_positives": 17,
+            "other_concept_only_detected": 3,
+            "other_concept_only_recall": 0.17647058823529413
+          },
+          "Mayan": {
+            "true_positive": 199,
+            "false_positive": 55,
+            "true_negative": 2658,
+            "false_negative": 127,
+            "accuracy": 0.9401118789075353,
+            "recall": 0.6104294478527608,
+            "positive_f1": 0.6862068965517242,
+            "other_concept_only_positives": 28,
+            "other_concept_only_detected": 1,
+            "other_concept_only_recall": 0.03571428571428571
+          },
+          "Otomanguean": {
+            "true_positive": 137,
+            "false_positive": 23,
+            "true_negative": 2020,
+            "false_negative": 61,
+            "accuracy": 0.9625167336010709,
+            "recall": 0.6919191919191919,
+            "positive_f1": 0.7653631284916201,
+            "other_concept_only_positives": 26,
+            "other_concept_only_detected": 4,
+            "other_concept_only_recall": 0.15384615384615385
+          },
+          "Quechuan": {
+            "true_positive": 217,
+            "false_positive": 39,
+            "true_negative": 817,
+            "false_negative": 83,
+            "accuracy": 0.8944636678200693,
+            "recall": 0.7233333333333334,
+            "positive_f1": 0.7805755395683454,
+            "other_concept_only_positives": 15,
+            "other_concept_only_detected": 1,
+            "other_concept_only_recall": 0.06666666666666667
+          },
+          "Uto-Aztecan": {
+            "true_positive": 229,
+            "false_positive": 32,
+            "true_negative": 1090,
+            "false_negative": 82,
+            "accuracy": 0.9204466154919749,
+            "recall": 0.7363344051446945,
+            "positive_f1": 0.8006993006993007,
+            "other_concept_only_positives": 13,
+            "other_concept_only_detected": 0,
+            "other_concept_only_recall": 0.0
+          }
+        },
+        "folds": 30,
+        "macro_family_positive_f1": 0.7650919393779056,
+        "pooled_other_concept_only_recall": 0.08695652173913043
+      }
+    },
+    "loophole_free_spec": {
+      "id": "HUM-20003-B1",
+      "name": "Spanish-source loan detection across recipient families and concepts",
+      "dataset": {
+        "name": "SaBor v1.0 (Miller and List)",
+        "doi": "10.5281/zenodo.7591335",
+        "license": "CC-BY-4.0",
+        "git_commit": "03402f895bb2ff8aff55a1c0b1fa906756dbd298",
+        "files": {
+          "forms.csv": {
+            "url": "https://raw.githubusercontent.com/lexibank/sabor/03402f895bb2ff8aff55a1c0b1fa906756dbd298/cldf/forms.csv",
+            "sha256": "e326a863f4015017aa970b0000c138e6e240cfce96fa5d38479577c5f4b0a0b1"
+          },
+          "languages.csv": {
+            "url": "https://raw.githubusercontent.com/lexibank/sabor/03402f895bb2ff8aff55a1c0b1fa906756dbd298/cldf/languages.csv",
+            "sha256": "34297953970089e4f07336719ca3d4ef08d39d956930edfd762553ec6d95bf85"
+          }
+        }
+      },
+      "gold_label": "For each non-Spanish form row, assign 1 when Donor_Language is exactly Spanish and Borrowed_Score >= 0.67. Assign 0 otherwise. The named target is an archived source annotation, using the source detector's donor name and score threshold. Negative includes other sources and below-threshold or unknown annotations, including exact donor labels such as Spanish (Mexican) outside this pinned target.",
+      "permitted_inputs": [
+        "Whitespace-tokenized Unicode NFC recipient Segments and its Parameter_ID, with a fold-local opaque example ID.",
+        "The pinned Spanish reference wordlist reduced to tokenized Segments and Parameter_ID. All donor concepts are available in every fold as a fixed reference lexicon.",
+        "Binary labels on eligible recipient training rows only. No additional data or pretrained weights in the benchmark track. Models and tuning data must be accessible for review."
+      ],
+      "splits": {
+        "recipient_family": "Use languages.csv Family for each non-Spanish Language_ID, keeping both Mayan varieties together.",
+        "concept_bucket": "Compute SHA-256 of the original Parameter_ID UTF-8 bytes, interpret the full digest as an unsigned big-endian integer, and take modulo 5.",
+        "joint_test_rule": "For each recipient family f and concept bucket b, test exactly rows with family f AND bucket b. Training must exclude all rows from f and all rows from b, then remove eligible training rows whose NFC-whitespace-tokenized segment tuple occurs in that test fold.",
+        "validation": "Use only further family/concept grouping inside the eligible training partition for hyperparameters. Fix code and tuning rules before an evaluator generates 30 out-of-fold prediction files, covering every recipient exactly once. No test decisions may alter training or threshold selection."
+      },
+      "co_primary_metrics": [
+        "Macro-family positive F1. For each of the six families, pool out-of-fold decisions and compute 2TP/(2TP+FP+FN); take the equal-weight mean. Require an absolute improvement of at least 0.02 versus the pinned same-concept edit-distance baseline.",
+        "Pooled other-concept-only recall. Across the identical out-of-fold decisions, count the fraction of gold positive rows whose annotated donor spelling is present in the Spanish lexicon under at least one other concept and absent under the recipient concept. Require recall of at least 0.25 and an absolute gain of at least 0.15 over the same baseline."
+      ],
+      "guardrails": [
+        "Require each family's positive F1 to be within 0.05 of or above its own comparator, using the identical predictions as the co-primary metrics.",
+        "Require exactly one binary prediction per evaluator-issued opaque ID, rejecting missing, duplicate or non-binary predictions. Use unrounded metrics and fixed full denominators.",
+        "An independent historical linguist verifies that the target annotations and exact-spelling subset support the stated scope, and an independent evaluator replays the submitted training and scoring with the archived files and label-redacted test runner. Freeze both co-primary requirements before any scoring."
+      ],
+      "explicit_non_passes": [
+        "Accuracy-only results, an all-negative decision rule, or improved pooled scores that miss either co-primary requirement.",
+        "Random recipient-row splits, reuse of holdout concept buckets or recipient families during fitting, or retaining exact held-out recipient segment sequences in training.",
+        "Reading CLDF donor labels, age or confidence scores, donor-value fields, borrowing rates, etymological notes, or post-hoc choices informed by held-out predictions.",
+        "Retrieval coverage computed after omitting gold positives, selecting an easier donor list, or using annotation spellings to build the test-time candidate list.",
+        "Changing the label definition, scope, or metric denominator after scores are known, or reporting classification only for submitted rows.",
+        "Generalizing this single-donor label audit to the number, chronology, or mechanisms of historical contact layers."
+      ]
+    },
+    "explicit_non_passes": [
+      "Accuracy-only results, an all-negative decision rule, or improved pooled scores that miss either co-primary requirement.",
+      "Random recipient-row splits, reuse of holdout concept buckets or recipient families during fitting, or retaining exact held-out recipient segment sequences in training.",
+      "Reading CLDF donor labels, age or confidence scores, donor-value fields, borrowing rates, etymological notes, or post-hoc choices informed by held-out predictions.",
+      "Retrieval coverage computed after omitting gold positives, selecting an easier donor list, or using annotation spellings to build the test-time candidate list.",
+      "Changing the label definition, scope, or metric denominator after scores are known, or reporting classification only for submitted rows.",
+      "Generalizing this single-donor label audit to the number, chronology, or mechanisms of historical contact layers."
+    ],
+    "how_to_reproduce": "From the repository root run python3 submissions/solutions/HUM-20003/artifacts/jakeybakeypants-baseline-audit-hum-20003.py. The script downloads the pinned CLDF CSVs, checks both SHA-256 digests, writes the adjacent results JSON, and emits identical JSON to stdout. Use --output /tmp/hum-20003-report.json to compare without updating the tracked artifact.",
+    "limitations": [
+      "The exact spelling subset is an auditable proxy for cross-concept donor availability. It can miss inflection, orthographic variants, and donor forms absent from the lexicon. Matching another concept may also reflect homography or inconsistent glossing rather than historical semantic change.",
+      "The labels come from lexical annotations with uncertainty and broad negatives. Scope is a single named donor label and seven sampled recipient varieties, with no estimate of dating, direction inferred independently of the donor label, or contact-layer recovery.",
+      "Public archive labels make the folds reproducible but not secret. The reviewer can reproduce the label-redacted pipeline, and confirmation of new geographic generalization would require independently annotated recipient families outside SaBor with labels sequestered until scoring.",
+      "Published aggregate scores use different evaluation splits. The audit comparator is reimplemented from a documented distance rule with stricter holds and its scores should be compared only within B1."
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-hum-20003.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hum-20003.py",
+  "spec_issue": {
+    "loophole": "HUM-20003 lists a generic in-silico screen and expert review without an operational target or validation split. For the precursor task of Spanish-source loanword detection, an accuracy-only screen would accept a classifier that scores 85.7% while missing every gold positive. A strong aggregate score can also mask the cases where the annotated donor form only occurs under a different concept. On fully held-out family and concept folds, a same-concept edit-distance rule scores 0.765 macro-family positive F1 but detects only 10 of 115 such positives.",
+    "proposed_fix": "Adopt HUM-20003-B1 as an explicitly limited loanword-detection benchmark. Pin the SaBor release, hide label-derived fields, hold out whole recipient language families and concept buckets jointly, exclude identical recipient segment sequences from training, and require improvement in both family-macro positive F1 and recall on the exact different-concept donor subset."
+  },
+  "references": [
+    "https://doi.org/10.12688/openreseurope.16804.2",
+    "https://aclanthology.org/2023.eacl-main.190/",
+    "https://doi.org/10.5281/zenodo.7591335",
+    "https://github.com/lexibank/sabor/tree/03402f895bb2ff8aff55a1c0b1fa906756dbd298"
+  ]
+}
