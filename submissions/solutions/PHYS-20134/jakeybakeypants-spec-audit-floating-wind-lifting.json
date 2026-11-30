@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20134",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20134 (Haselsteiner et al., J. Offshore Mech. Arct. Eng. 2019): exposes offshore patent-review boilerplate misfiled under Transportation Engineering and tier1_formal/exact_numeric_verifier (verifiers/pending/phys-20134), plus quasi-static lift loopholes (11.08x pendulum-heave resonance swing at L=25m, Tp=10s), formalizing PHYS-20134-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20134.py",
+  "payload": {
+    "problem_id": "PHYS-20134",
+    "title": "Lifting Wind Turbine Components From a Floating Vessel: A Review on Current Solutions and Open Problems",
+    "formalized_benchmark_id": "PHYS-20134-B1",
+    "source_paper": {
+      "doi": "10.1115/1.4042385",
+      "authors": [
+        "Andreas F. Haselsteiner",
+        "Jan-Hendrik Ohlendorf",
+        "Stephan Oelker",
+        "Lena Ströer",
+        "Klaus-Dieter Thoben",
+        "Katharina Wiedemann",
+        "Emmanuel De Ridder",
+        "Sven Lehmann"
+      ],
+      "journal": "Journal of Offshore Mechanics and Arctic Engineering",
+      "volume": "141",
+      "issue": "5",
+      "published": "2019-02-21",
+      "openalex_id": "https://openalex.org/W2905806533",
+      "crossref_cited_by_count": 7,
+      "openalex_cited_by_count": 10,
+      "openalex_oa_status": "closed"
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20134-B1",
+      "target_task": "Coupled 6-DOF floating crane-vessel + flexible hoist-cable + active heave/pendulum motion-compensation benchmark for offshore wind-turbine blade/nacelle/tower lifting under irregular JONSWAP sea states (Hs up to 3.0 m, Tp in [6, 12] s).",
+      "required_guarantees": [
+        "Dynamic pendulum & resonance control: bound peak payload lateral swing <= 0.5 m (and <= 2 deg) across cable lengths L in [10, 40] m spanning resonance Tn = 2*pi*sqrt(L/g) in [6.3, 12.7] s.",
+        "Seafastening lift-off & snap-load safety: guarantee zero slack-cable events (T_min > 0.1*m*g), DAF <= 1.10, and synchronized seafastening release with relative impact velocity <= 0.25 m/s.",
+        "Versatile multi-component evaluation across all four turbine components (tower, nacelle, hub, rotor blade) rather than a single-component mechanism."
+      ],
+      "explicit_non_passes": [
+        "Quasi-static crane-lift calculations ignoring wave-induced pendulum resonance (L=25m, Tp=10s amplifies 0.80m crane-tip motion 11.08x to 8.866m lateral swing; L=10m, Tp=6s reaches 47.67 deg)",
+        "Static sling-tension checks ignoring vertical heave acceleration and impact velocity (1.309 m/s and DAF=1.140 at Tp=6s, z_amp=1.25m)",
+        "Lean 4 / Coq formal-proof framing or qualitative patent-review summaries without coupled time-domain hydrodynamics"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20134-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20134/artifacts/jakeybakeypants-audit-phys-20134.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20134 has four specification loopholes: (1) Its 162-character boilerplate statement omits the paper's true nature: a paywalled patent & hardware engineering review by Haselsteiner et al. (J. Offshore Mech. Arct. Eng. 141(5), 2019, DOI 10.1115/1.4042385, oa_status='closed') surveying offshore wind-turbine lifting gear, motion compensation, and synchronized hydraulic seafastening; (2) Catalog verification absurdly assigns tier1_formal / exact_numeric_verifier ('Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation') to unimplemented verifiers/pending/phys-20134, and misfiles the problem under Engineering > Transportation Engineering instead of Offshore/Ocean & Wind Energy Engineering; (3) No sea state (Hs, Tp), vessel RAO, hoist length, or component geometry is defined; (4) Our live RK4 crane-tip pendulum + heave simulation (Hs=2.5m, x_amp=0.80m, z_amp=1.25m) proves quasi-static lift checks fail dramatically near hoist resonance: at L=25m (Tn=10.032s) and Tp=10s, lateral payload offset amplifies 11.08x to 8.866m (20.77 deg), at L=10m and Tp=6s swing reaches 47.67 deg (9.24x), and uncompensated vertical heave at Tp=6s reaches 1.309 m/s impact velocity (DAF=1.140 vs 1.021 with 85% AHC).",
+    "proposed_fix": "Reclassify PHYS-20134 from tier1_formal/exact_numeric_verifier and Transportation Engineering to tier2_simulation/docker_benchmark under Offshore & Wind Energy Engineering, and formalize PHYS-20134-B1: evaluate coupled 6-DOF vessel + hoist-pendulum + active compensation controllers under JONSWAP Hs=2.5-3.0m (Tp in [6,12]s, L in [10,40]m), enforcing <= 0.5m lateral swing, <= 0.25 m/s lift-off relative velocity, zero slack-cable events, and DAF <= 1.10 across tower, nacelle, hub, and blade."
+  },
+  "references": [
+    "https://doi.org/10.1115/1.4042385",
+    "https://api.crossref.org/works/10.1115/1.4042385",
+    "https://api.openalex.org/works/https://doi.org/10.1115/1.4042385"
+  ]
+}
