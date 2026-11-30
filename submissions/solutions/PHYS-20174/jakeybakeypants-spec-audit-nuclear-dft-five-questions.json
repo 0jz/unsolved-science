@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20174",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20174 (Giraud, J. Phys. G 2010): exposes 5-question umbrella bundling (i)-(v) in generic boilerplate, unimplemented tier1_formal verifier (verifiers/pending/phys-20174), and nuclear-EDF non-convexity (spinodal gap 0.328 MeV/fm^3) / sqrt(rho) Pauli-potential loopholes, formalizing PHYS-20174-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20174.py",
+  "payload": {
+    "problem_id": "PHYS-20174",
+    "title": "Open problems in nuclear density functional theory",
+    "formalized_benchmark_id": "PHYS-20174-B1",
+    "source_paper": {
+      "doi": "10.1088/0954-3899/37/6/064002",
+      "author": "B. G. Giraud",
+      "journal": "Journal of Physics G: Nuclear and Particle Physics",
+      "volume": "37",
+      "issue": "6",
+      "article_number": "064002",
+      "published": "2010-03-29",
+      "openalex_id": "https://openalex.org/W2071946316",
+      "crossref_cited_by_count": 3,
+      "openalex_cited_by_count": 5,
+      "openalex_oa_status": "bronze",
+      "giraud_five_questions": [
+        "(i) need for concave functionals (Lieb Legendre transform / convex EDFs)",
+        "(ii) Kohn-Sham potential for radial density theory",
+        "(iii) density functional for an intrinsic rotational density",
+        "(iv) existence/construction of a potential driving sqrt(rho)",
+        "(v) solvable models with explicit density functionals"
+      ]
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20174-B1",
+      "target_task": "Decompose PHYS-20174 across Giraud's five distinct questions (i)-(v), and benchmark self-consistent nuclear EDF / sqrt(rho) orbital-free Pauli-potential solvers on exact 1D/3D multi-fermion and Skyrme-matter convexification tests.",
+      "required_guarantees": [
+        "1-to-1 question isolation: declare which specific Giraud question (i)-(v) is solved rather than claiming the whole 5-question list.",
+        "Question (i) convexity verification: enforce Lieb concavity E[V_ext] / convex-hull Legendre regularization across sub-saturation spinodal densities (rho < rho_0) rather than unregularized Skyrme local polynomials.",
+        "Question (iv) exact sqrt(rho) Pauli barrier: reproduce exact fermionic shell densities (including classically forbidden tails at |x| >= 2) and non-negative Pauli barriers within <= 1e-4 L2 error without Thomas-Fermi turning-point truncation."
+      ],
+      "explicit_non_passes": [
+        "Answering one of Giraud's 5 unrelated questions (e.g. a 1D solvable toy model for (v)) and claiming a 'paradigm' solution to all of PHYS-20174",
+        "Unregularized Skyrme EDF variational claims ignoring sub-saturation spinodal non-convexity (E''(rho) < 0 up to rho=0.096 fm^-3, Jensen gap 0.32772 MeV/fm^3)",
+        "Thomas-Fermi / local-density approximations for sqrt(rho) (collapses to 0 at x=2.0 where exact 2-fermion HO density is 0.093001 and V_Pauli(0)=2.0)"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20174-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20174/artifacts/jakeybakeypants-audit-phys-20174.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20174 has four specification loopholes: (1) Multi-problem bundling: B. G. Giraud's paper (J. Phys. G 37(6):064002, 2010, DOI 10.1088/0954-3899/37/6/064002, bronze OA) explicitly poses five distinct foundational questions in its abstract — (i) concave functionals, (ii) radial-density Kohn-Sham, (iii) intrinsic rotational density, (iv) potential driving sqrt(rho), and (v) solvable EDF models — all collapsed under 157-character boilerplate with impact_rank='paradigm'; (2) Missing verifier: verifiers/pending/phys-20174 does not exist under tier1_formal / exact_numeric_verifier; (3) Our live Skyrme symmetric nuclear-matter check for Question (i) (rho_0=0.16 fm^-3, E/A=-16 MeV, gamma=1/6) proves unregularized local EDFs are spinodally non-convex (E''(rho) < 0 for rho <= 0.096 fm^-3, reaching -272.5 at 0.032 fm^-3) with a 0.32772 MeV/fm^3 Jensen convexity gap; (4) Our live 2-fermion 1D HO check for Question (iv) shows exact sqrt(rho) dynamics require a smooth V_Pauli(0)=2.0 barrier and non-vanishing tail (rho(2)=0.093001), whereas Thomas-Fermi truncates abruptly to 0 at x=2.0.",
+    "proposed_fix": "Split PHYS-20174 into five indexed sub-problems corresponding to Giraud's Questions (i)-(v), update verification to support both Lean/variational Lieb-convexity proofs (tier1_formal) and self-consistent DFT benchmarks (tier2_simulation), and formalize benchmark PHYS-20174-B1 enforcing 1-to-1 question scoping, Lieb convex-hull consistency across spinodal densities, and exact sqrt(rho) Pauli-barrier accuracy."
+  },
+  "references": [
+    "https://doi.org/10.1088/0954-3899/37/6/064002",
+    "https://api.crossref.org/works/10.1088/0954-3899/37/6/064002",
+    "https://api.openalex.org/works/https://doi.org/10.1088/0954-3899/37/6/064002"
+  ]
+}
