@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20018",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20018 points to Ronnqvist et al. (2015, Annals of Operations Research, DOI 10.1007/s10479-015-1907-4; 33 Crossref / 169 OpenAlex citations) whose title literally lists 33 disparate forestry OR open problems, yet uses generic boilerplate and references a nonexistent docker_benchmark container (verifiers/pending/phys-20018) with zero problem selection, stand-adjacency graph, or baseline score. Our exact enumeration check on an 8-stand planar Unit-Restriction Model (URM) graph exposes a +100.0% integrality gap (pairwise LP = 400.0 vs. exact binary IP = 200.0 over 24/256 feasible schedules) plus a +19.9079% myopic NPV loophole when non-declining even-flow constraints are omitted (100.0 vs. 83.3973). Formalizes anti-loophole benchmark PHYS-20018-B1.",
+  "references": [
+    "https://doi.org/10.1007/s10479-015-1907-4",
+    "https://openalex.org/W2112502728"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20018.py",
+  "payload": {
+    "benchmark_id": "PHYS-20018-B1",
+    "loophole": "Catalog entry PHYS-20018 bundles 33 distinct forestry Operations Research problems into a single generic OpenAlex stub and points to a nonexistent docker_benchmark verifier (verifiers/pending/phys-20018) with no instance files, public baseline, or target sub-problem. Even within spatial harvest scheduling (URM green-up), omitting binary integrality / maximal-clique constraints lets pairwise LP relaxations inflate harvest value by +100.0% (400.0 vs. 200.0 on a planar 8-stand graph), while omitting even-flow and ending-inventory constraints lets myopic Period-1 clearcutting inflate NPV by +19.9079% (100.0 vs. 83.3973).",
+    "proposed_fix": "PHYS-20018-B1: Split or pin PHYS-20018 to a concrete fixed-seed spatial-stochastic forestry MILP benchmark (e.g. multi-period URM/ARM harvest scheduling with wildfire/climate uncertainty) specifying: (1) explicit stand adjacency polygons and green-up periods with strict binary feasibility (no fractional stand-harvest relaxations), (2) +/-10% non-declining even-flow and ending-inventory constraints across T >= 10 planning periods, and (3) public baseline container + out-of-sample wildfire/climate scenario stress-testing.",
+    "key_numbers": {
+      "crossref_citations": 33,
+      "openalex_citations": 169,
+      "n_stands": 8,
+      "n_edges": 13,
+      "feasible_binary_schedules": 24,
+      "pairwise_lp_obj": 400.0,
+      "exact_binary_ip_obj": 200.0,
+      "integrality_gap_pct": 100.0,
+      "myopic_npv_period1_dump": 100.0,
+      "even_flow_npv": 83.3973,
+      "myopic_fake_npv_boost_pct": 19.9079
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20018/artifacts/jakeybakeypants-audit-phys-20018.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20018 cites a 2015 survey of 33 distinct forestry OR problems with generic boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20018) with no selected sub-problem, stand map, or baseline. Unconstrained spatial harvest specs suffer from a +100.0% pairwise-LP integrality gap (400.0 vs. 200.0 on 8 planar stands) and +19.9079% myopic Period-1 NPV inflation without even-flow bounds.",
+    "proposed_fix": "Formalize benchmark PHYS-20018-B1: pin a single multi-period spatial harvest scheduling benchmark under climate/wildfire uncertainty with binary URM/ARM adjacency verification, +/-10% even-flow and ending-inventory constraints, and a concrete public baseline container."
+  }
+}
