@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30021",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30021 (arXiv:1809.03565v1, Open Problems in Robotic Anomaly Detection): exposes Software Engineering subfield misclassification (vs. Robotics cs.RO), 6-problem + ROS 2 case-study conflation, truncated 362-char statement, missing verifiers/pending/arxc-30021, and tier1_formal mismatch via 50 Hz false-alarm PPV collapse (0.98% at 99% specificity) and 1000 ms smoothing-latency overshoot (5.0 m at 5 m/s). Formalizes ARXC-30021-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30021.py",
+  "payload": {
+    "problem_id": "ARXC-30021",
+    "title": "Open Problems in Robotic Anomaly Detection",
+    "arxiv_metadata": {
+      "arxiv_id": "1809.03565v1",
+      "citation_date": "2018/09/10",
+      "author_count": 4,
+      "subjects": "Robotics (cs.RO)",
+      "abstract_char_count": 1253
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 19,
+      "sec2_open_problem_count": 6,
+      "sec2_open_problems": [
+        "II-A Non-malicious faults present many false alarms.",
+        "II-B When is invalid data anomalous, and when is it not?",
+        "II-C Intentional anomalous behavior and emergency stops",
+        "II-D AD systems built around hierarchies of systems with shared functionality",
+        "II-E Distribution of computation across hosts",
+        "II-F Fixing anomalies on the fly"
+      ]
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Software Engineering",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30021",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 362,
+      "catalog_statement_truncated": true
+    },
+    "robotic_ad_loophole_metrics": {
+      "telemetry_50hz_99pct_spec_fa_per_min": 30.0,
+      "telemetry_50hz_99pct_spec_ppv_pct": 0.98,
+      "telemetry_50hz_999pct_spec_ppv_pct": 9.01,
+      "window_w100_delay_ms": 1000.0,
+      "window_w100_overshoot_5mps_m": 5.0
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30021-B1",
+      "name": "Real-Time ROS 2 Robotic Telemetry Anomaly-Detection Latency, False-Alarm & Fault-Disambiguation Benchmark",
+      "scope_decomposition": "Separate qualitative ROS 2 middleware recommendations (Section V) from computable streaming anomaly-detection requirements across Sections II-A through II-F.",
+      "co_primary_evaluation": [
+        "1. Streaming false-alarm & precision control (Section II-A): evaluate on continuous >= 50 Hz multi-sensor telemetry logs (fault prevalence <= 1e-4) requiring event-level false-alarm rate <= 0.5/hr AND true-fault recall >= 99% (defeating frame-level 99% specificity illusions that yield 30.0 FA/min and 0.98% PPV).",
+        "2. Bounded time-to-detect & overshoot cap (Section II-C & III): enforce strict detection latency <= 100 ms (<= 0.5 m overshoot at 5 m/s) while distinguishing genuine hardware/control faults from intentional operator emergency stops, rejecting heavy W >= 50 smoothing windows (500-1000 ms latency).",
+        "3. Invalid-data & message-drop robustness (Section II-B & III-B): inject NaN, stale sequence IDs, and DDS packet drops (5%-30%) and require separate observability-degraded alerts rather than silent normal classification."
+      ],
+      "explicit_non_passes": [
+        "Reporting static frame-level accuracy or AUROC without event-level false-alarm rate per hour and time-to-detect latency.",
+        "Using large smoothing windows (>= 500 ms) that suppress false alarms at the expense of multi-meter robot overshoot.",
+        "Submitting Lean 4 / exact_numeric_verifier proofs for an empirical ROS 2 telemetry and systems engineering problem."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30021 ('Open Problems in Robotic Anomaly Detection', arXiv:1809.03565v1 by Gupta et al., 2018) has four concrete specification loopholes verified live: (1) Taxonomic misclassification: catalog places ARXC-30021 under Computer Science / Software Engineering (computer-science__software-engineering), whereas arXiv primary subject is Robotics (cs.RO). (2) Engineering position-paper & tier1_formal mismatch: live HTML inspection shows 19 headings covering 6 qualitative/systems challenges (II-A..II-F) and a ROS 2 middleware case study (Secs. III-V), yet the catalog assigns tier1_formal / exact_numeric_verifier with missing verifier_repo='verifiers/pending/arxc-30021'. (3) Truncated statement: catalog cuts off mid-sentence at 362 characters ('...of the more general anomaly...') vs. the 1,253-char abstract, omitting the 6 core problems and ROS 2 study. (4) Frame-level base-rate and latency loopholes: at 50 Hz telemetry (p_fault=1e-4), 99.0% per-frame specificity produces 30.0 false alarms/min and 0.98% PPV (99.9% gives 9.01% PPV), while suppressing false alarms via a W=100 majority window causes 1,000 ms delay (5.0 m unmitigated travel at 5 m/s).",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30021-B1 and update ARXC-30021: (1) Reclassify subfield from Software Engineering to Robotics (cs.RO), restore the full 1,253-character abstract, and reclassify verification from tier1_formal / exact_numeric_verifier to docker_benchmark on streaming ROS 2 telemetry traces. (2) Implement verifiers/pending/arxc-30021 enforcing: event-level false-alarm rate <= 0.5/hr at >= 99% fault recall, detection latency <= 100 ms (<= 0.5 m overshoot at 5 m/s), e-stop vs. fault disambiguation, and explicit degraded-observability alerts under 5%-30% packet drops."
+  },
+  "references": [
+    "https://arxiv.org/abs/1809.03565v1",
+    "https://arxiv.org/html/1809.03565v1"
+  ]
+}
