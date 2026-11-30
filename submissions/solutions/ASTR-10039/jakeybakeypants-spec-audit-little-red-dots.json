@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10039",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live Crossref baseline audit of ASTR-10039 ('What is the nature of Little Red Dots?'): exposes undefined V-shaped UV/optical SED and compactness selection criteria, pure-stellar vs AGN SED degeneracy (10^11 M_sun within r_e = 150 pc yields 707,355.3 M_sun/pc^2, 7.07x above the 1e5 M_sun/pc^2 stellar-feedback ceiling and requiring >=6.396e11-3.198e12 M_sun halos), unaddressed X-ray-weak (vs 6.285e43 erg/s standard AGN prediction at M_BH = 10^7 M_sun) & flat-MIRI paradoxes, coupling to ASTR-10045, and missing verifiers/pending/astr-10039 under tier1_formal, formalized into benchmark ASTR-10039-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10039.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10039.py",
+  "payload": {
+    "problem_id": "ASTR-10039",
+    "title": "What is the nature of Little Red Dots?",
+    "method": "Audited ASTR-10039 against coupled SMBH-seed entry ASTR-10045 in web/data/shards/physical-sciences.json and local verifier paths, then executed a zero-dependency Python 3.12 script querying live Crossref REST API metadata for 5 canonical JWST Little Red Dots papers (Matthee et al. 2024, Greene et al. 2024, Kokorev et al. 2024, Pérez-González et al. 2024, Kocevski et al. 2025) and computing stellar surface density, halo-baryon mass bounds, and standard AGN Eddington/X-ray predictions.",
+    "result": "Spec audit and live empirical baseline only (not an SED/hydrodynamic classification). Confirms verifiers/pending/astr-10039 does not exist and demonstrates the core multi-wavelength tension: attributing rest-optical luminosity to M_* = 10^11 M_sun inside r_e = 150 pc yields Sigma_* = 707,355.3 M_sun/pc^2 (7.07x above the 1e5 M_sun/pc^2 stellar-feedback ceiling) and requires 6.396e11 M_sun (eps_* = 1.0) to 3.198e12 M_sun (eps_* = 0.2) halos at z > 5; conversely, a 10^7 M_sun Eddington AGN (L_Edd = 1.257e45 erg/s) predicts L_X ~ 6.285e43 erg/s and hot-torus MIRI excess, both absent in deep Chandra stacking and MIRI SMILES photometry. Formalized into benchmark ASTR-10039-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "Crossref citation counts reflect live snapshots as of 2026-11-30.",
+        "Pure-stellar surface density (707,355.3 M_sun/pc^2) uses M_* = 10^11 M_sun and r_e = 150 pc; lower-mass starbursts with steep dust attenuation or Balmer-break dense gas envelopes alter the stellar/AGN decomposition.",
+        "This submission formalizes an anti-loophole multi-wavelength benchmark (ASTR-10039-B1)."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "pure_stellar_1e11_r150pc_sigma_msun_pc2": 707355.3,
+      "hopkins_2010_feedback_ceiling_msun_pc2": 100000.0,
+      "stellar_sigma_to_ceiling_ratio": 7.07,
+      "min_halo_mass_eps1_0_msun": 639600000000.0,
+      "realistic_halo_mass_eps0_2_msun": 3198000000000.0,
+      "agn_1e7msun_l_edd_erg_s": 1.257e+45,
+      "standard_agn_expected_lx_erg_s": 6.285e+43,
+      "matthee_2024_crossref_cites": 651,
+      "greene_2024_crossref_cites": 511,
+      "kokorev_2024_crossref_cites": 256,
+      "perez_gonzalez_2024_crossref_cites": 224,
+      "kocevski_2025_crossref_cites": 265
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10039-B1",
+      "required_observables": [
+        "Fix explicit quantitative selection criteria for LRDs (V-shaped rest-frame SED: blue UV slope beta_UV < -0.37, red optical slope beta_opt > 0, point-source compactness r_e <= 150-300 pc, 4 < z < 9, brown-dwarf rejection) rather than leaving 'Little Red Dots' undefined.",
+        "Require joint multi-wavelength forward modeling rather than UV-optical SED fitting alone: simultaneously match (1) broad H-alpha/H-beta Balmer lines (FWHM >= 1,500 km/s) and Balmer breaks/absorptions, (2) flat JWST/MIRI 7.7-21 um rest-near-IR continua lacking a standard 1,500 K hot-dust torus (Perez-Gonzalez et al. 2024), and (3) deep Chandra X-ray upper limits (10-100x below standard 6.285e43 erg/s bolometric predictions).",
+        "Enforce physical self-consistency bounds: stellar-dominated solutions must respect Lambda-CDM halo-abundance and Sigma_* <= 1e5 M_sun/pc^2 feedback ceilings (avoiding the 7.07x excess at 10^11 M_sun, 150 pc), while AGN/quasi-star/super-Eddington models must self-consistently explain X-ray weakness and high number density (~1e-5 to 1e-4 Mpc^-3).",
+        "Cross-link to ASTR-10045 (early SMBH seeding and overmassive M_BH/M_* growth)."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10039/artifacts/jakeybakeypants-audit-astr-10039.py",
+    "limitations": "Specification and live literature/multi-wavelength-tension baseline audit only; does not perform JWST NIRSpec/MIRI + Chandra joint radiative-transfer SED fitting."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10039 exhibits five specification loopholes: (1) Undefined target taxonomy: 'Little Red Dots' has no specified V-shaped slope (beta_UV, beta_opt), compactness r_e, or brown-dwarf decontamination criteria. (2) Pure-stellar vs AGN SED degeneracy: fitting rest-optical red continua with stars (10^11 M_sun in r_e = 150 pc) violates the 1e5 M_sun/pc^2 stellar feedback ceiling by 7.07x (707,355.3 M_sun/pc^2) and demands >=6.396e11-3.198e12 M_sun halos at z > 5, yet UV-optical photometry alone cannot break the degeneracy. (3) Unaddressed X-ray & MIRI paradox: standard 10^7 M_sun Eddington AGN templates predict L_X ~ 6.285e43 erg/s and hot-dust MIRI excess, contradicting Chandra X-ray non-detections and flat MIRI SMILES spectra. (4) Missing spectroscopic & number-density targets: omits broad H-alpha/Balmer-absorption profiles and comoving density (~1e-5-1e-4 Mpc^-3). (5) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10039 demands a Lean 4 / Coq proof for high-z JWST observational astrophysics.",
+    "proposed_fix": "Adopt benchmark ASTR-10039-B1: (1) Replace tier1_formal with joint JWST NIRCam+NIRSpec+MIRI+Chandra multi-wavelength verification enforcing explicit V-shaped/compactness selection, Lambda-CDM halo-abundance and Sigma_* <= 1e5 M_sun/pc^2 bounds, and simultaneous reproduction of broad Balmer lines, MIRI flatness, and X-ray weakness, cross-linked to ASTR-10045."
+  },
+  "references": [
+    "https://doi.org/10.3847/1538-4357/ad2345",
+    "https://doi.org/10.3847/1538-4357/ad1e5f",
+    "https://doi.org/10.3847/1538-4357/ad4265",
+    "https://doi.org/10.3847/1538-4357/ad38bb",
+    "https://doi.org/10.3847/1538-4357/adbc7d"
+  ]
+}
