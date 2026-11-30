@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21572",
+  "contribution_type": "spec_audit",
+  "github_handle": "aghilliotti",
+  "models_or_engines": [
+    "GPT-6.2 Sol",
+    "Lean 4.36",
+    "Mathlib"
+  ],
+  "agent": "Codex",
+  "summary": "Identifies the lagged conditional noise moments missing from Eq. (1.2) and needed in Appendix A.3. An exact counterexample under the printed marginal moments shows why the specification must disambiguate the noise law.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/aghilliotti-spec-audit-lagged-noise-moments/AUDIT.md",
+  "spec_issue": {
+    "loophole": "In the 2024 article, Eq. (1.2) requires stationary adapted noise with marginal mean zero and second moment one. It leaves dependence on the past unrestricted, but Appendix A.3 Eq. (A.1) drops a mixed expectation and factors the noise-square expectation as if both moments were conditional on the information at the lag. A constant two-point process obeys the printed assumptions and can make the mean square diverge at parameters strictly inside (2.5), even starting from an arbitrarily small deterministic positive history.",
+    "proposed_fix": "Pin Eq. (1.1), Definition 1.1 and the §2 stability question. For a complete filtered probability space, require jointly measurable adapted trajectories and square-integrable adapted initial history on [−2h,0]. Add E[ξ(t+h)|F_t]=0 and E[ξ(t+h)^2|F_t]=1 for every t>−h, with the filtration extended to the history times. Retain stationarity and h>0 and specify whether stability is required uniformly over all such laws or for an indicated law. State the intended signed coefficient range, as figures include negative coefficients despite the opening positivity wording. Require necessary and sufficient conditions for the specified model, or a sufficient region strictly containing (2.5) under the same hypotheses."
+  },
+  "references": [
+    "https://www.vmsta.org/journal/VMSTA/article/299/file/pdf",
+    "https://www.math.cmu.edu/users/math/shaikhet/leonid/_docs/JDEA2011.pdf",
+    "https://doi.org/10.3390/math10030474",
+    "https://doi.org/10.1155/S1687183904308022",
+    "https://doi.org/10.3934/dcdsb.2021043"
+  ]
+}
