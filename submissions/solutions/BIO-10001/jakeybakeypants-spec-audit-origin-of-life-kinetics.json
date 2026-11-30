@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "BIO-10001",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Quantitative chemical/kinetic spec audit of BIO-10001 (extending PR #240): exposes the 'chemist's-hands' purified-reagent one-pot loophole (asphalt-paradox yield collapse: 0.0003%-0.0655% over 8 unpurified steps) and Eigen error-threshold loophole (ribozyme copying at q=0.917-0.974 supports only L_max=27.7-88.6 nt vs. 180-nt self-replication requiring q>=0.9872), backed by live Crossref + PubChem APIs; formalizes benchmark BIO-10001-B1.",
+  "date": "2026-11-30",
+  "payload": {
+    "problem_id": "BIO-10001",
+    "title": "Origin of life. Exactly how, where, and when did life on Earth originate?",
+    "result": "Quantitative chemical-kinetics spec audit extending BIO-10001/ihatesas-spec-audit-origin-of-life-target (PR #240): while PR #240 identified the 7-question bundle and lack of geological/LUCA bounds, two deeper biochemical loopholes remain open even in its proposed fix—(1) the 'chemist's-hands' purified-reagent loophole, where staged high-molarity homochiral monomer feeds bypass the multi-step prebiotic 'asphalt paradox' (our calculation shows 8 consecutive unpurified steps at 20%-40% per-step yield collapse to 0.0003%-0.0655% cumulative yield), and (2) the Eigen error-threshold loophole, where copying a short 20-nt external template passes without achieving self-sustaining replication (at sigma=10, q=0.917-0.974 yields L_max=27.7-88.6 nt, far short of a 180-nt polymerase ribozyme requiring q>=0.9872). This audit formalizes prebiotic-realism & Eigen-threshold benchmark BIO-10001-B1 backed by live Crossref and PubChem APIs.",
+    "method": "Reviewed BIO-10001 and merged audit BIO-10001/ihatesas-spec-audit-origin-of-life-target. Implemented a zero-dependency Python 3.12 script querying live Crossref REST API (Eigen 1971, Powner/Sutherland 2009, Patel et al. 2015, Attwater/Holliger 2018) and PubChem PUG-REST API (7 canonical prebiotic feedstocks/monomers: HCN, formaldehyde, formamide, glycolaldehyde, glycine, cytidine, AMP), and computing exact Eigen error-threshold lengths L_max = ln(sigma)/(1-q) and 8-step unpurified cumulative yield decay.",
+    "loophole": "Extending PR #240 (which flagged the 7-question bundle and missing geological/LUCA bounds), BIO-10001 and its unregistered 'protocol_peer_review' adapter leave three quantitative chemical/kinetic loopholes unclosed: (1) Hand-picked purified-reagent ('chemist's hands') loophole: demonstrating a synthesis 'at a stated yield' can be trivially gamed by supplying purified, homochiral, high-molarity activated monomers in deionized water with manual intermediate purification—ignoring the prebiotic asphalt paradox, where 8 consecutive unpurified steps at 20%-40% per-step yield leave only 0.0003%-0.0655% target product amid cross-reacting tar. (2) Eigen error-threshold loophole: an RNA polymerase ribozyme copying a short 15-30 nt external template does NOT solve self-replicating polymer emergence; at selective superiority sigma=10, non-enzymatic copying (q=0.85, L_max=15.4 nt), early polymerase ribozymes (q=0.917, L_max=27.7 nt), and even engineered triplet ribozymes (q=0.974, L_max=88.6 nt) remain below the q>=0.9872 fidelity required for a 180-nt replicase to copy itself without error catastrophe. (3) Missing thermodynamic/hydrolytic stability & compartment-coupling bounds: open-solution oligomerization without wet-dry/protocell retention or hydrolysis-rate accounting ignores rapid RNA strand cleavage.",
+    "loophole_free_spec": {
+      "id": "BIO-10001-B1",
+      "name": "Unpurified Prebiotic Continuity & Above-Eigen-Threshold Self-Replication Benchmark",
+      "co_primary_outcomes": [
+        "Co-primary 1 (No-Chemist's-Hands Prebiotic Continuity, Track A — Prebiotic Synthesis): Starting strictly from geochemically plausible racemic feedstocks (e.g., HCN, H2CO, HCONH2, CO2/H2, phosphate, mineral surfaces—ZERO hand-purified homochiral activated nucleotides or manual column chromatography between steps), demonstrate a continuous geochemically driven reaction network (wet-dry cycling, UV, thermal gradients, or mineral adsorption) producing >= 1.0% cumulative molar yield of functional oligomers (>= 20-mer) or protometabolic intermediates with full mass-balance accounting of side-products/tar and measured hydrolysis half-lives.",
+        "Co-primary 2 (Above-Eigen-Threshold Self-Sustaining Replication, Track B — Polymer Emergence): Demonstrate autonomous template-directed self-replication (ribozyme or non-enzymatic/hybrid system) whose measured per-monomer copying fidelity q strictly exceeds Eigen's error threshold for its OWN sequence length L_self (i.e., L_self <= ln(sigma) / (1 - q), e.g., q >= 0.9872 for L_self = 180 nt at sigma = 10) across >= 5 serial dilution/amplification generations in a single continuous geochemical/protocell regime without external protein enzymes or manual strand separation."
+      ],
+      "explicit_non_passes": [
+        "Staged 'one-pot' syntheses requiring manual intermediate purification, column chromatography, or pre-purified homochiral activated nucleotides (chemist's-hands loophole).",
+        "Polymerase ribozymes copying short external templates (15-50 nt) while failing Eigen's error threshold for their own length (L_max < L_self).",
+        "Single-cycle ligation or primer-extension reactions that cannot sustain >= 5 serial replication generations under realistic hydrolysis rates.",
+        "Unvalidated narrative scenarios or kinetic simulations lacking experimental mass-balance yields, side-product characterization, and independent lab replication."
+      ],
+      "pass_criteria": "Track A (Synthesis): continuous geochemically plausible racemic-feedstock network achieving >= 1.0% cumulative oligomer/protometabolic yield without manual intermediate purification, with full mass balance; Track B (Replication): autonomous self-replication satisfying L_self <= L_max(q, sigma) across >= 5 serial generations without protein enzymes, independently replicated."
+    },
+    "key_numbers": {
+      "crossref_eigen_1971_citations": 3181,
+      "crossref_powner_2009_nature_citations": 1272,
+      "crossref_patel_2015_natchem_citations": 930,
+      "crossref_attwater_2018_elife_citations": 150,
+      "pubchem_hcn_cid": 768,
+      "pubchem_formaldehyde_cid": 712,
+      "pubchem_formamide_cid": 713,
+      "pubchem_glycolaldehyde_cid": 756,
+      "pubchem_glycine_cid": 750,
+      "pubchem_cytidine_cid": 6175,
+      "pubchem_amp_cid": 6083,
+      "eigen_lmax_nonenzymatic_q0p85_nt": 15.4,
+      "eigen_lmax_early_ribozyme_q0p917_nt": 27.7,
+      "eigen_lmax_triplet_ribozyme_q0p974_nt": 88.6,
+      "eigen_min_fidelity_for_180nt_sigma10": 0.98721,
+      "asphalt_8step_yield_at_20pct_per_step_pct": 0.000256,
+      "asphalt_8step_yield_at_40pct_per_step_pct": 0.065536
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API, live PubChem PUG-REST API, and exact analytical Eigen error-threshold & multi-step yield-decay calculations run on 2026-11-30.",
+      "caveats": [
+        "Eigen's L_max = ln(sigma)/(1-q) assumes uniform per-base error rate and sharp single-peak fitness landscape; neutral networks modestly relax L_max, which is why BIO-10001-B1 also requires empirical >= 5-generation serial self-replication."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/BIO-10001/artifacts/jakeybakeypants-baseline-audit-bio10001.py (Python 3.12 standard library only, zero external dependencies). Queries live Crossref and PubChem APIs, computes exact Eigen error thresholds and 8-step asphalt-paradox yields, writes jakeybakeypants-baseline-audit-bio10001-results.json, and exits 0 iff all checks pass.",
+    "limitations": "This is a quantitative chemical/kinetic specification audit extending PR #240. It does not perform wet-lab prebiotic synthesis or ribozyme evolution experiments and does not register a verifier under verifiers/bio-10001/.",
+    "references": [
+      "https://doi.org/10.1007/BF00623322",
+      "https://doi.org/10.1038/nature08013",
+      "https://doi.org/10.1038/nchem.2202",
+      "https://doi.org/10.7554/eLife.35255",
+      "https://pubchem.ncbi.nlm.nih.gov/compound/768"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-bio10001-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-bio10001.py",
+  "spec_issue": {
+    "loophole": "Extending merged audit BIO-10001/ihatesas-spec-audit-origin-of-life-target (which flagged the 7-question bundle and missing geological/LUCA bounds), BIO-10001 leaves two quantitative biochemical/kinetic loopholes unclosed: (1) 'Chemist's-hands' purified-reagent loophole: requiring only a 'stated yield' allows feeding purified, homochiral, high-molarity activated nucleotides with manual intermediate purification, bypassing the prebiotic asphalt paradox—our calculation shows 8 unpurified consecutive steps at 20%-40% per-step yield collapse to 0.0003%-0.0655% cumulative yield. (2) Eigen error-threshold loophole: copying a short external template (15-30 nt) does not prove self-sustaining polymer emergence; our exact Eigen calculation (L_max = ln(sigma)/(1-q) at sigma=10) proves non-enzymatic copying (q=0.85, L_max=15.4 nt), early polymerase ribozymes (q=0.917, L_max=27.7 nt), and engineered triplet ribozymes (q=0.974, L_max=88.6 nt) all fall short of the q>=0.9872 fidelity needed for a 180-nt replicase to copy itself without error catastrophe.",
+    "proposed_fix": "Complement PR #240's decomposition with quantitative chemical/kinetic benchmark BIO-10001-B1: (1) Track A (No-Chemist's-Hands Prebiotic Continuity): require starting strictly from geochemically plausible racemic feedstocks (grounded via PubChem: HCN, H2CO, HCONH2, mineral catalysts) with zero manual intermediate chromatography or pre-purified homochiral activated nucleotides, demonstrating >= 1.0% cumulative molar yield of functional oligomers (>= 20-mer) or protometabolic intermediates with full side-product mass balance and hydrolysis half-lives. (2) Track B (Above-Eigen-Threshold Self-Replication): require autonomous template-directed self-replication satisfying L_self <= ln(sigma)/(1-q) (e.g., q >= 0.9872 for 180 nt at sigma=10) sustained across >= 5 serial dilution generations without protein enzymes or manual strand separation. (3) Explicitly reject hand-purified staged syntheses, short-template-only ribozyme assays with L_max < L_self, single-cycle ligations, and simulation-only claims."
+  },
+  "acknowledges": [
+    "BIO-10001/ihatesas-spec-audit-origin-of-life-target"
+  ],
+  "references": [
+    "https://doi.org/10.1007/BF00623322",
+    "https://doi.org/10.1038/nature08013",
+    "https://doi.org/10.1038/nchem.2202",
+    "https://doi.org/10.7554/eLife.35255"
+  ]
+}
