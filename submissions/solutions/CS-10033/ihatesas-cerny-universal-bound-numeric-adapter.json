@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10033",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "date": "2026-11-30",
+  "summary": "Spec audit: CS-10033 states a bound for all n but attaches an exact-numeric verifier, which cannot check a universal statement, so no submission can pass as specified. It is also misclassified under AI & ML and has no verifier. Proposed a Lean statement for the conjecture and numeric scoring restricted to a stated finite range.",
+  "spec_issue": {
+    "loophole": "The Černý conjecture is stated correctly - 'if a deterministic finite automaton with n states has a synchronizing word, must it have one of length at most (n-1)^2?' - but it is a universal statement over all n, while the attached adapter is exact_numeric_verifier, which can only evaluate finitely many cases. As specified, no submission can pass: a verification for n <= 8 is not the conjecture, and a proof for all n is not a numeric check, so the entry is unscorable in its own tier. It is also filed under Artificial Intelligence & Machine Learning rather than automata theory, and its verifier path verifiers/pending/cs-10033 does not exist.",
+    "proposed_fix": "Make the conjecture a Lean target: state 'for every synchronizing DFA with n states there is a reset word of length <= (n-1)^2' with the DFA encoded explicitly, and let CI check the proof. Keep exact-numeric scoring only for a separate small-case entry with a stated range (e.g. n <= 8 by exhaustive search), and retag to Algorithms & Theory of Computation."
+  }
+}
