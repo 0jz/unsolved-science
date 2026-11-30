@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40029",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit and live Crossref / Ensembl / NCBI ClinVar baseline audit of PROT-40029: exposes amino-acid-only PDB/CASP criteria blindness to synonymous codons, audits 806,107 ClinVar synonymous variants (1,261 Pathogenic/LP [0.156%], dominated by splicing genes LMNA/BRCA1/TP53/CFTR vs 0 in MDR1/ABCB1), and formalizes splicing- and mRNA-controlled co-translational folding benchmark PROT-40029-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-prot40029.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40029.py",
+  "payload": {
+    "problem_id": "PROT-40029",
+    "title": "Synonymous but Not Silent: The Codon Usage Code for Gene Expression and Protein Folding",
+    "method": "Audited PROT-40029 (Liu, Yang & Zhao, Annu. Rev. Biochem. 2021; doi:10.1146/annurev-biochem-071320-112701), then executed a reproducible zero-dependency Python 3.12 baseline audit querying live Crossref, Ensembl REST, and NCBI ClinVar E-utilities across all human synonymous variants and six canonical genes spanning co-translational folding (ABCB1/MDR1, F9, CFTR) and splicing-mediated synonymous pathogenicity (LMNA, TP53, BRCA1).",
+    "result": "Spec audit and live ClinVar/Ensembl baseline only (not a codon-usage model). Exposes a fundamental specification contradiction: PROT-40029's catalog criteria score amino-acid-only PDB/CASP RMSD/lDDT/NMR (which produces identical outputs for synonymous mRNAs encoding the same polypeptide) with no registered verifier (verifiers/pending/prot-40029). Live ClinVar indexes 806,107 synonymous variants including 1,261 Pathogenic/Likely Pathogenic (0.156%), dominated by splicing-disrupting genes (LMNA 13 [2.71%], BRCA1 11, TP53 7, CFTR 6) while textbook co-translational folding pharmacogene ABCB1/MDR1 has 0 ClinVar Pathogenic/LP entries (F9 has 3). Formalized into splicing- and mRNA-controlled co-translational folding & expression benchmark PROT-40029-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (10.1146/annurev-biochem-071320-112701), queried live 2026-11-30",
+        "Ensembl REST API (https://rest.ensembl.org/lookup/symbol/homo_sapiens), queried live 2026-11-30",
+        "NCBI ClinVar E-utilities REST API (esearch.fcgi), queried live 2026-11-30"
+      ],
+      "caveats": [
+        "ClinVar Pathogenic/LP counts aggregate clinical submissions and over-represent Mendelian splice-site variants while under-representing pharmacogenomic or subtle kinetic-folding synonymous effects (such as ABCB1 c.3435C>T).",
+        "This submission formalizes a loophole-free mRNA-to-kinetics/expression benchmark and does not train a codon-usage predictor."
+      ]
+    },
+    "key_numbers": {
+      "source_paper_year": 2021,
+      "source_paper_citations": 249,
+      "clinvar_synonymous_all": 806107,
+      "clinvar_synonymous_pathogenic_or_lp": 1261,
+      "clinvar_synonymous_pathogenic_pct": 0.156,
+      "abcb1_syn_all": 65,
+      "abcb1_syn_path": 0,
+      "f9_syn_all": 150,
+      "f9_syn_path": 3,
+      "cftr_syn_all": 1136,
+      "cftr_syn_path": 6,
+      "lmna_syn_all": 479,
+      "lmna_syn_path": 13,
+      "tp53_syn_all": 517,
+      "tp53_syn_path": 7,
+      "brca1_syn_all": 2108,
+      "brca1_syn_path": 11,
+      "registered_machine_verifier": false
+    },
+    "loophole_free_spec": {
+      "id": "PROT-40029-B1",
+      "name": "Splicing- & mRNA-Decay-Controlled Synonymous Codon Usage, Ribosome-Pausing & Co-Translational Folding Benchmark",
+      "input_and_confounder_controls": [
+        "Mandatory nucleotide (mRNA/CDS) input: inputs MUST be coding nucleotide sequences (not amino-acid FASTA), since synonymous variants have identical amino-acid sequences.",
+        "Splicing exclusion gate: all co-translational folding and elongation-kinetics test variants must pass SpliceAI delta-score < 0.05 (or be assayed in intronless cDNA constructs / bacterial-yeast-mammalian cell-free translation) so cryptic splice-site activation (LMNA/TP53/BRCA1) cannot masquerade as co-translational folding.",
+        "mRNA-abundance & decay decoupling: co-translational folding claims must normalize specific enzyme activity, protease-resistance (limited proteolysis / HDX-MS), or soluble-to-insoluble ratio by concurrent mRNA abundance and mRNA half-life (qRT-PCR / RNA-seq) to separate mRNA stability/initiation from elongation-driven folding."
+      ],
+      "co_primary_tracks": {
+        "track_A_ribosome_elongation_and_expression": "SHA-256-pinned gene-disjoint holdout (< 30% protein seq-id) of deep ribosome-profiling (Ribo-seq A-site dwell times) and matched synonymous-library expression assays (intronless GFP/luciferase/endogenous CDS panels): pass requires predicting per-codon A-site ribosome dwell time with Spearman rho >= 0.70 AND predicting synonymous protein-per-mRNA expression ratios with Spearman rho >= 0.75, beating simple CAI/tAI and 5'-mRNA-MFE-only baselines (paired bootstrap p < 0.01).",
+        "track_B_cotranslational_folding_conformation": "Pre-registered panel of >= 50 synonymous variants (SpliceAI < 0.05) across >= 10 multi-domain proteins (including F9, CFTR, ABCB1, and de novo synonymous de-optimization series) with paired soluble-yield / specific-activity / limited-proteolysis or HDX-MS conformational readouts normalized to mRNA level. Pass requires externally validated AUROC >= 0.80 (or Spearman rho >= 0.65) for predicting conformational/specific-activity loss from CDS nucleotide sequence alone, beating GC-content, CAI/tAI, and amino-acid-only baselines (which achieve chance AUROC = 0.50)."
+      },
+      "verifier_requirement": "Register a deterministic verifier in tools/unsolved.py (replacing verifiers/pending/prot-40029) checking nucleotide-CDS input format, <30% protein seq-id gene-disjoint splits, SpliceAI < 0.05 filtering, mRNA-normalized folding/activity labels, and superiority over CAI/tAI/5'-MFE baselines.",
+      "explicit_non_passes": [
+        "Evaluating amino-acid-only structure predictors (AlphaFold2/ESMFold on PDB/CASP) which are mathematically blind to synonymous codon substitutions.",
+        "Claiming co-translational folding prediction on unfiltered ClinVar synonymous pathogenic variants without excluding splicing-disrupting variants (SpliceAI >= 0.05).",
+        "Conflating total protein yield changes driven by 5'-UTR/start-codon mRNA secondary structure or mRNA decay with elongation-mediated co-translational folding without mRNA-level normalization.",
+        "Splitting synonymous variants randomly within the same gene rather than holding out unseen genes (<30% seq-id)."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/PROT-40029/artifacts/jakeybakeypants-baseline-audit-prot40029.py (Python 3.12 stdlib only, zero external dependencies). Queries Crossref, Ensembl REST, and NCBI ClinVar E-utilities live, prints the global and 6-gene synonymous variant table, writes jakeybakeypants-baseline-results-prot40029.json, and exits 0.",
+    "limitations": "This is a specification audit and live ClinVar/Ensembl/Crossref baseline audit only. It does not train a ribosome-dwell or co-translational folding predictor."
+  },
+  "spec_issue": {
+    "loophole": "PROT-40029 points to Liu, Yang & Zhao (Annu. Rev. Biochem. 2021, doi:10.1146/annurev-biochem-071320-112701, 249 Crossref citations) with five compounding loopholes: (1) Amino-acid-only criteria blindness: verification.criteria scores 'RMSD/lDDT/NMR on blind PDB/CASP split' with no registered verifier (verifiers/pending/prot-40029), yet synonymous mRNA variants encode the EXACT same amino-acid sequence, so any amino-acid-only PDB/CASP predictor outputs identical predictions (chance AUROC=0.50). (2) Splicing-confounder trap: our live NCBI ClinVar audit finds 806,107 synonymous variants including 1,261 Pathogenic/LP (0.156%), heavily dominated by splicing-disrupting genes (LMNA 13 [2.71%], BRCA1 11, TP53 7, CFTR 6), whereas textbook co-translational folding pharmacogene ABCB1/MDR1 has 0 ClinVar Pathogenic/LP entries (F9 has 3); evaluating on unfiltered ClinVar measures splicing, not co-translational folding. (3) mRNA-stability/initiation confounding: 5'-end mRNA secondary structure and mRNA half-life alter total protein yield without altering folding kinetics unless normalized to mRNA abundance. (4) Missing CAI/tAI/5'-MFE simple baselines. (5) Within-gene random splits leaking gene-specific codon bias.",
+    "proposed_fix": "Replace PROT-40029's amino-acid-only PDB/CASP criteria with nucleotide-CDS benchmark PROT-40029-B1 and register a deterministic verifier in tools/unsolved.py: (1) Mandatory CDS nucleotide inputs, <30% protein seq-id gene-disjoint splits, SpliceAI < 0.05 (or intronless cDNA) splicing exclusion, and qRT-PCR/RNA-seq mRNA-abundance normalization. (2) Track A (Ribosome elongation & expression): predict per-codon Ribo-seq A-site dwell time (Spearman rho >= 0.70) and synonymous protein-per-mRNA ratio (rho >= 0.75), beating CAI/tAI and 5'-mRNA-MFE baselines (p < 0.01). (3) Track B (Co-translational folding): across >=50 SpliceAI-clean synonymous variants in >=10 multi-domain proteins (F9, CFTR, ABCB1, etc.) with mRNA-normalized specific-activity / limited-proteolysis / HDX-MS conformational readouts, achieve external AUROC >= 0.80 (or rho >= 0.65), beating GC-content, CAI/tAI, and amino-acid-only baselines. Explicitly reject amino-acid-only PDB/CASP proxies, unfiltered ClinVar splicing sets, and unnormalized yield claims."
+  },
+  "references": [
+    "https://doi.org/10.1146/annurev-biochem-071320-112701",
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
+    "https://rest.ensembl.org/lookup/symbol/homo_sapiens"
+  ]
+}
