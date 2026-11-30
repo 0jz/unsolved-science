@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20021",
+  "contribution_type": "reduction",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "For the four-factor radius-1.5 example in Jensen §2.6, an explicit 20-run design uses five physical settings per factor and achieves more than 92.54% of unrestricted I-efficiency for a quadratic model under uniform prediction weighting. The same runs identify all four additional pure cubic terms. A two-orbit construction gives asymptotically full I-efficiency along an explicit sequence of run counts.",
+  "date": "2026-11-30",
+  "payload": {
+    "source_question": "Jensen (2018), section 2.6, choice of factor settings for a 20-run four-factor quadratic regression design in a ball of radius 1.5. The paper motivates a five-setting alternative to Table 2.",
+    "assumptions": "Uniform volume for prediction, independent homoscedastic responses, ordinary least squares. Two replicated center observations are chosen by the construction; the comparator is free to use any points and any replication.",
+    "result": "For the four-factor radius-1.5 example in Jensen §2.6, an explicit 20-run design uses five physical settings per factor and achieves more than 92.54% of unrestricted I-efficiency for a quadratic model under uniform prediction weighting. The same runs identify all four additional pure cubic terms. A two-orbit construction gives asymptotically full I-efficiency along an explicit sequence of run counts.",
+    "certificate": {
+      "asymptotic_family_boundary_block_size": 128,
+      "runs": 20,
+      "centers": 2,
+      "distinct_points": 19,
+      "levels_per_factor": [
+        5,
+        5,
+        5,
+        5
+      ],
+      "quadratic_rank": 15,
+      "quadratic_plus_four_pure_cubics_rank": 19,
+      "quadratic_standard_error_in_physical_units": [
+        0.4479000661630994,
+        0.47165709734691985,
+        0.4545613448834671,
+        0.47165709734691985
+      ],
+      "integrated_variance_exact": "755093627659065782241103371137220517690536452584605567512099437081427583812692624926216438803664192867449213749772718812918573/1384547800963713794642775294729745986570168200195489494353381700744882033692545591401239306078270704177639416925223652151236152",
+      "integrated_variance_decimal": 0.5453720175883298,
+      "efficiency_lower_bound_rational": "1746972167708737424633789956169922252156142292652403216002197788522335950436114601929662486433078883957039636112407959709387121314917/1887734069147664455602758427843051294226341131461513918780248592703568959531731562315541097009160482168623034374431797032296432500000",
+      "efficiency_lower_bound_decimal": 0.9254334051922457
+    },
+    "lower_bound": "(47 + 2 sqrt(46))/120 at n=20, using the continuous optimum over all center and uniform boundary allocations after rotational averaging.",
+    "scope": "The five-level design is a feasible witness at 20 runs. The numerical guarantee is for the full quadratic fit. Joint pure-cubic identifiability and the large-run construction are separate claims. Exact optimality at 20 runs and the other sections of Jensen's paper remain open here.",
+    "reproduction": "Run the accompanying Python 3 standard-library checker. It uses rational coordinates, rational inversion and exact moment checks for both angular orbits."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-check-five-level-design.py",
+  "proof_file": "artifacts/jakeybakeypants-five-level-design.md",
+  "reduction": {
+    "target": "A finite five-level candidate construction for Jensen §2.6 with an analytic lower bound for the unrestricted design problem",
+    "argument": "Reduce the ideal five-level search to the signed permutations of two patterns on a common four-ball boundary and the center. An explicit 20-run selection, rounded to four decimal places, yields a rational information matrix. Bound the optimum over all design locations by rotational averaging and continuous center–surface allocation. The same two direction sets, with exactly two replicates on the first orbit and one on the second, match uniform angular moments through degree four and provide an asymptotically efficient family with identifiable pure cubics."
+  },
+  "references": [
+    "https://doi.org/10.1080/08982112.2018.1517884",
+    "https://www.researchgate.net/publication/328371885_Open_problems_and_issues_in_optimal_design",
+    "https://neilsloane.com/doc/spher.pdf"
+  ]
+}
