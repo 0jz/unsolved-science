@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20030",
+  "contribution_type": "reduction",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "For immediate dispatch to parallel FCFS queues with hidden exponential service times and a fixed reporting lag d, a stationary many-server sequence has vanishing waiting probability under some policy exactly when the unit-service-rate load is at most 1/(1+d). A universal finite-system converse pairs each certified dispatch with its compulsory idle interval. A primary Erlang loss pool and a stable reserve attain the boundary. A finite-type extension permits heterogeneous service rates and reporting delays.",
+  "date": "2026-11-30",
+  "payload": {
+    "scope": "Single dispatcher, immediate and irrevocable assignment, independent Poisson arrivals, independent hidden exponential service times, FCFS queues, deterministic reporting lags, and a fixed finite set of server types with positive limiting proportions.",
+    "result": "The homogeneous critical load for vanishing stationary waiting probability is 1/(1+d), inclusive. For type j with rate mu_j and delay d_j the contribution per server to aggregate critical load is mu_j/(1+mu_j*d_j).",
+    "key_numbers": {
+      "at_load_three_quarters_lag_one_all_N_lower_bound": "1/6",
+      "at_load_one_half_lag_one_N_1048576_wait_upper": "413/8160",
+      "at_load_one_half_lag_one_N_1048576_reserve_load_upper": "413/510",
+      "erlang_formula_crosschecks_in_fixed_grid": 51
+    },
+    "reproduction": "Run python3 submissions/solutions/SOC-20030/artifacts/jakeybakeypants-delayed-idle-threshold.py. For an independent finite Erlang calculation run the same command with --case 81 1/2 1 --exact-erlang. All arithmetic in the checker is exact. The manuscript proves the stationary and asymptotic claims."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-delayed-idle-threshold.py",
+  "proof_file": "artifacts/jakeybakeypants-delayed-idle-threshold.md",
+  "reduction": {
+    "target": "An Erlang loss system with service-plus-reporting holding times, stationary overflow workloads, and an idle-time accounting inequality",
+    "argument": "Given N work-conserving rate-one servers and Poisson arrivals, dispatches identifiable as idle consume disjoint d-unit intervals of physical idleness. For every other dispatch the chosen server has conditional probability at least exp(-d) of remaining busy. This supplies an all-policy converse. For achievability the token pool is exactly an M/G/m/m system, with holding time distributed as Exp(1)+d. Independent routing to a sublinear reserve gives the primary pool enough slack at equality. Erlang insensitivity, Chebyshev and negative reserve workload drift complete the reduction. Type-specific application gives aggregate vanishing-wait capacity equal to the sum of mu/(1+mu*d) over servers. The result addresses directions (i), (iii) and deterministic heterogeneity within (iv) of the source."
+  },
+  "references": [
+    "https://doi.org/10.1287/stsy.2019.0045",
+    "https://doi.org/10.1023/A:1021812816979",
+    "https://doi.org/10.1287/mnsc.41.6.1107",
+    "https://arxiv.org/abs/2002.08908",
+    "https://www.sciencedirect.com/science/article/pii/S0167637720300547",
+    "https://arxiv.org/abs/2409.18557"
+  ]
+}
