@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20407",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: SOC-20407 is unmeasurable as written; formalized as inclusive school-completion benchmark SOC-20407-B1.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "problem_id": "SOC-20407",
+    "title": "Grand Challenge: Priorities for Research in Special Educational Needs",
+    "source_paper": {
+      "citation": "Lindsay, \"Grand Challenge: Priorities for Research in Special Educational Needs\", Front. Educ. 1:1 (2016), doi:10.3389/feduc.2016.00001",
+      "type": "Specialty grand-challenge editorial, not a hypothesis-testing study",
+      "headline_challenges": [
+        "Conceptualization of special educational needs and disabilities (SEND) is itself a major challenge: diagnostic categories are contested, many children have several co-occurring needs, and definitions vary by country, culture and legal system",
+        "Achieving positive outcomes for children with SEN requires evidence of effectiveness of interventions, for whom and under what circumstances; most evidence is US-based, literacy-focused and shows small effects",
+        "Organisation of SEN delivery: inclusive education is now leading policy in many countries despite limited evidence for its effectiveness, and well-designed studies of what works in inclusive settings are needed",
+        "Experiences of children and young people with SEN, their parents and practitioners must be captured, including their views on provision, learning, social development and future aims",
+        "Cost-effectiveness and value for money of SEND provision: spend is substantial (GBP 5.8 billion in England in 2011-2012) with large variation between schools, authorities and categories of need"
+      ],
+      "what_it_does_not_contain": "No population-level outcome measure, no baseline, no effect-size threshold, no time horizon, and no falsification criterion for the grand challenge itself. No claim that any named intervention works, and no data on how many children with SEN complete school."
+    },
+    "method": "Read the source paper in full and the catalog entry for SOC-20407. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the school-completion indicators the paper's argument is about, with youth literacy as guardrail and female primary completion as context. No intervention, programme or policy was tested and none is claimed.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2016, 32 citations) in Education > Special Educational Needs. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no single testable hypothesis, population, intervention, outcome, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a literacy app pilot with learning gains in typically developing children, a single-school inclusion programme presented as a world result, a policy review with no new data, a rise in school enrolment presented as completion, or a cost study with no measured outcome for children with SEN. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "loophole_free_spec": {
+      "id": "SOC-20407-B1",
+      "name": "Inclusive school-completion benchmark",
+      "population": "World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world",
+      "baseline_year": 2016,
+      "paper_year": 2016,
+      "co_primary_outcomes": [
+        "Primary completion rate, total (% of relevant age group), World Bank SE.PRM.CMPT.ZS",
+        "Lower secondary completion rate, total (% of relevant age group), World Bank SE.SEC.CMPT.LO.ZS"
+      ],
+      "pass_criteria_benchmark_only": "Primary completion rate (World Bank SE.PRM.CMPT.ZS) at or above 95% AND lower secondary completion rate (World Bank SE.SEC.CMPT.LO.ZS) at or above 90%, both sustained for two consecutive years, with the youth-literacy guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass.",
+      "guardrail": "Youth literacy rate, population 15-24 (World Bank SE.ADT.1524.LT.ZS) must not fall below its 2016 level of 91.59% in the pass years; it was 93.11% in 2024.",
+      "pass_criteria_intervention": "A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named SEN intervention, in a named population, showing a pre-specified effect on a validated learning or completion outcome reported separately for children with SEN (not pooled with typically developing children), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis, plus reporting of cost per pupil. Post-hoc subgroups and unregistered analyses do not pass.",
+      "explicit_non_passes": [
+        "A learning gain in typically developing children presented as a SEN result",
+        "A single-school or single-country pilot presented as a world result",
+        "A rise in school enrolment presented as completion, with no completion outcome",
+        "A policy or literature review with no new data or pre-registered test",
+        "A cost study with no measured learning or completion outcome for children with SEN",
+        "An unregistered post-hoc analysis, or a result with no SEN-disaggregated outcome"
+      ],
+      "integration_track": "SEN interventions are separate narrow tracks with their own pre-registered protocol, named intervention, named population, named SEN-disaggregated endpoint and evaluation design, not substitutes for the population benchmark (see pass_criteria_intervention)."
+    },
+    "baseline_audit": {
+      "data_source": "World Bank Open Data API, country=WLD, 2010-2024, indicators SE.PRM.CMPT.ZS, SE.SEC.CMPT.LO.ZS, SE.ADT.1524.LT.ZS, SE.PRM.CMPT.FE.ZS; last updated 2026-11-11 in the API response.",
+      "caveats": [
+        "No World Bank series measures SEN-disaggregated completion, enrolment or learning outcomes, so completion rates are access proxies only: a pass would show children completing school, not that SEN provision works, which is why the intervention track requires SEN-disaggregated outcomes.",
+        "School-enrolment indicators (SE.PRM.ENRR.ZS, SE.SEC.ENRR.ZS) and out-of-school rates return 0 values for WLD in the current API, so completion rates are used instead of enrolment.",
+        "Completion rates are UNESCO estimates reported through the World Bank; they move slowly and are not an evaluation of any single programme or policy.",
+        "The lower-secondary completion target (90%) is below the primary target (95%) because lower-secondary completion starts from a much lower base (75.64% in 2016).",
+        "Global trends do not attribute causation to any single programme, policy or intervention; B1 therefore separates the benchmark (are children completing school?) from an intervention claim (did X improve outcomes for children with SEN?)."
+      ]
+    },
+    "key_numbers": {
+      "primary_completion_2016": 88.4609909057617,
+      "primary_completion_latest": 88.0215835571289,
+      "primary_completion_latest_year": 2024,
+      "primary_completion_change_2016_to_latest": -0.44,
+      "primary_completion_change_pct_rel_2016_to_latest": -0.5,
+      "primary_completion_target_pct": 95.0,
+      "lower_secondary_completion_2016": 75.6405563354492,
+      "lower_secondary_completion_latest": 77.8859405517578,
+      "lower_secondary_completion_latest_year": 2024,
+      "lower_secondary_completion_change_2016_to_latest": 2.25,
+      "lower_secondary_completion_change_pct_rel_2016_to_latest": 2.97,
+      "lower_secondary_completion_target_pct": 90.0,
+      "youth_literacy_2016": 91.5899963378906,
+      "youth_literacy_latest": 93.1100006103516,
+      "youth_literacy_latest_year": 2024,
+      "primary_completion_female_2016": 87.9711303710938,
+      "primary_completion_female_latest": 87.7388610839844,
+      "benchmark_pass": "NOT MET: primary completion reached 88.02% in 2024 (2016 baseline 88.46%, target >= 95%) and lower-secondary completion reached 77.89% in 2024 (2016 baseline 75.64%, target >= 90%). Neither co-primary meets its threshold, so no sustained two-year pass can be assessed. Youth literacy was 93.11% in 2024 vs 91.59% in 2016, so the guardrail holds so far."
+    },
+    "result": "Spec audit, not an education solution: the catalog entry for SOC-20407 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free inclusive school-completion benchmark (SOC-20407-B1) with two co-primary outcomes, and computes its 2016 baseline from public data. Primary completion reached only 88.02% in 2024 (target 95%) and lower-secondary completion only 77.89% (target 90%), so the problem remains open - and completion alone would not prove SEN provision works in any case.",
+    "how_to_reproduce": "python3 baseline_audit_soc20407.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_soc20407.json, and exits 0 only if the completion series have 2016 and 2024 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions.",
+    "limitations": "This is a formalization and baseline audit only. It does not test any SEN intervention, programme or policy, does not run a trial, and does not claim a breakthrough in special educational needs or in any learning outcome. Lab confirmation / expert review is still required for any future intervention claim under tier3_hybrid_lab.",
+    "references": [
+      "https://doi.org/10.3389/feduc.2016.00001",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SE.PRM.CMPT.ZS?format=json&date=2010:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SE.SEC.CMPT.LO.ZS?format=json&date=2010:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SE.ADT.1524.LT.ZS?format=json&date=2010:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SE.PRM.CMPT.FE.ZS?format=json&date=2010:2024"
+    ]
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_soc20407.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2016, 32 citations) in Education > Special Educational Needs. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no single testable hypothesis, population, intervention, outcome, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a literacy app pilot with learning gains in typically developing children, a single-school inclusion programme presented as a world result, a policy review with no new data, a rise in school enrolment presented as completion, or a cost study with no measured outcome for children with SEN. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "proposed_fix": "Formalize the problem as benchmark SOC-20407-B1 (Inclusive school-completion benchmark): population World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world; baseline year 2016; primary outcome(s) Primary completion rate, total (% of relevant age group), World Bank SE.PRM.CMPT.ZS; Lower secondary completion rate, total (% of relevant age group), World Bank SE.SEC.CMPT.LO.ZS; pass criteria: Primary completion rate (World Bank SE.PRM.CMPT.ZS) at or above 95% AND lower secondary completion rate (World Bank SE.SEC.CMPT.LO.ZS) at or above 90%, both sustained for two consecutive years, with the youth-literacy guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass. Intervention claims must meet: A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named SEN intervention, in a named population, showing a pre-specified effect on a validated learning or completion outcome reported separately for children with SEN (not pooled with typically developing children), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis, plus reporting of cost per pupil. Post-hoc subgroups and unregistered analyses do not pass. Explicit non-passes: A learning gain in typically developing children presented as a SEN result; A single-school or single-country pilot presented as a world result; A rise in school enrolment presented as completion, with no completion outcome; A policy or literature review with no new data or pre-registered test; A cost study with no measured learning or completion outcome for children with SEN; An unregistered post-hoc analysis, or a result with no SEN-disaggregated outcome"
+  },
+  "references": [
+    "https://doi.org/10.3389/feduc.2016.00001"
+  ]
+}
