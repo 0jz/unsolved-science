@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10204",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Claude Code CLI (sonnet)",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Claude Code CLI",
+  "date": "2026-11-30",
+  "summary": "Machine-checked Lean 4.36.0 formalization and Chung 2-pebbling reduction for Graham's Pebbling Conjecture (Ronald Graham / Fan Chung, 1989; MATH-10204), which asks whether pi(G box H) <= pi(G) * pi(H) for all finite connected simple graphs G and H. Proves five exact theorems in standalone Lean 4.36.0 + Mathlib v4.36.0 (zero sorry, standard axioms only): (1) pebbling_lower_bound_card: universal lower bound |V(G)| <= m for any pebbling bound m on a nonempty finite graph G; (2) completeGraph_pebbling_bound and completeGraph_twoPebbling: exact pebbling bound pi(K_n) = n and the 2-pebbling property on complete graphs K_n; (3) boxProd_K2_pebbling_bound: Chung's 2-pebbling product theorem showing IsPebblingBound G m and HasTwoPebbling G m imply IsPebblingBound (G box K_2) (2 * m); (4) boxProd_comm_pebbling: symmetry of pebbling bounds on G box H and H box G; and (5) completeGraph_boxProd_K2: exact verification of Graham's bound for K_n box K_2.",
+  "proof_file": "artifacts/k-sandhu-reduction-graham-pebbling/GrahamPebblingReduction.lean",
+  "reduction": {
+    "target": "Reduction of Graham's pebbling conjecture for Cartesian products G box K_2 to graphs failing the 2-pebbling property (Chung 1989 framework)",
+    "argument": "We formalize graph pebbling (PebbleStep, PebbleReach, CanPebble, IsPebblingBound, HasTwoPebbling) and the Cartesian product boxProd G H on finite SimpleGraph instances. After proving the universal lower bound |V| <= m (pebbling_lower_bound_card) and establishing both IsPebblingBound and HasTwoPebbling for complete graphs K_n (completeGraph_pebbling_bound, completeGraph_twoPebbling), we formally prove Chung's 2-pebbling product theorem for G box K_2 (boxProd_K2_pebbling_bound): given 2*m pebbles on G box K_2 and target (r, w), either pushing floor(c(v, w')/2) pebbles across every K_2-edge supplies at least m pebbles in slice G x {w} (solved by IsPebblingBound G m), or else the complement slice G x {w'} satisfies TotalPebbles c1 + SupportCard c1 >= 2*m + 1, enabling HasTwoPebbling G m to place 2 pebbles on (r, w') followed by one K_2-edge move to (r, w). Combined with boxProd_comm_pebbling, this formally reduces the H = K_2 slice of Graham's conjecture strictly to non-2-pebbling graphs (such as Lemke-type graphs)."
+  },
+  "references": [
+    "https://doi.org/10.1137/0402041"
+  ]
+}
