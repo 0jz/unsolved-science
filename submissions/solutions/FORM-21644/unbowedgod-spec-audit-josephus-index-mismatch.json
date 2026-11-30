@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21644",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "agent": "Codex",
+  "summary": "The source mixes zero-based and one-based Josephus survivor formulas. An exact verifier copied from it could reject the true survivor on a two-person circle.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The DISCOVERY section uses J(n,k)=(J(n−1,k)+k) mod n and also writes the k=2 survivor as 2(n−2^⌊log₂ n⌋)+1 under the same symbol. The modular recurrence is zero-indexed and gives J(2,2)=0 when initialized at J(1,2)=0. The closed form is one-indexed and gives 1 for n=2. Reading the closed form as the recurrence's initialization also fails at n=3: (1+2) mod 3=0 while the displayed closed form gives 3. Exact arithmetic cannot cure a mismatch in the indexing convention, and the deposit already identifies Catalan's equation and standard Monty Hall as resolved.",
+    "proposed_fix": "Remove FORM-21644 as an open target and retain the survey only as background. If its Josephus example is kept as a regression fixture, label it one-based and use J(1,k)=1 and J(n,k)=1+((J(n−1,k)+k−1) mod n), or consistently subtract one from the closed form and use the zero-based recurrence. Route any genuine plane-coloring work to MATH-10216."
+  },
+  "references": [
+    "https://zenodo.org/records/23385236",
+    "https://api.datacite.org/dois/10.5281/zenodo.23385235",
+    "https://doi.org/10.1017/S0017089500008272",
+    "https://doi.org/10.1515/CRLL.2004.048"
+  ]
+}
