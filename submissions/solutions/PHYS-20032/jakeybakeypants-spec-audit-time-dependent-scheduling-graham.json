@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20032",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20032 points to Gawiejnowicz (2020, Journal of Scheduling, DOI 10.1007/s10951-019-00630-w; 70 Crossref / 98 OpenAlex citations) using generic boilerplate while referencing a nonexistent docker_benchmark container (verifiers/pending/phys-20032) with zero Graham alpha|beta|gamma specification, job instance suite, or baseline. Our exact 720-permutation checks expose three scheduling loopholes: (1) proportional deterioration 1|p_j=b_j*t|C_max is trivially order-invariant (spread 1.78e-15 across all 6! schedules), (2) affine deterioration 1|p_j=a_j+b_j*t|sum C_j spans 103.0244 to 269.3127 (rate-b sorting fails at 248.2202, C_max spans 2.95x), and (3) unfloored learning p(t)=10-0.2*t goes negative (-2.0) after idle waiting t=60. Formalizes anti-loophole benchmark PHYS-20032-B1.",
+  "references": [
+    "https://doi.org/10.1007/s10951-019-00630-w",
+    "https://openalex.org/W3003314034"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20032.py",
+  "payload": {
+    "benchmark_id": "PHYS-20032-B1",
+    "loophole": "Catalog entry PHYS-20032 wraps a four-decade survey of time-dependent scheduling in generic OpenAlex boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20032) with no Graham alpha|beta|gamma class, deterioration/learning law, or benchmark dataset. Without pinning the exact model, proportional makespan 1|p_j=b_j*t|C_max is order-invariant (spread 1.78e-15 over 720 permutations), whereas affine 1|p_j=a_j+b_j*t|sum C_j is NP-hard and spans 103.0244..269.3127 (C_max 36.2146..106.7753, 2.95x), and unfloored linear learning p(t)=10-0.2*t becomes negative (-2.0) under idle insertion.",
+    "proposed_fix": "PHYS-20032-B1: Publish a concrete fixed-seed Graham-classified scheduling benchmark container (e.g. P_m | p_j(t) = a_j + b_j*t, non-negative floor p_j >= p_min > 0, no unpenalized idle insertion | sum w_j C_j and C_max) spanning n in [20, 200] jobs across m in [2, 8] parallel machines, with exact MILP/branch-and-bound baselines and strict schedule-feasibility verification (p_j(S_j) > 0 everywhere).",
+    "key_numbers": {
+      "crossref_citations": 70,
+      "openalex_citations": 98,
+      "proportional_cmax_spread_720perms": 1.7763568394002505e-15,
+      "affine_opt_sum_c": 103.0244,
+      "affine_rate_b_sum_c": 248.2202,
+      "affine_worst_sum_c": 269.3127,
+      "affine_opt_cmax": 36.2146,
+      "affine_worst_cmax": 106.7753,
+      "unfloored_learning_p_at_t60": -2.0
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20032/artifacts/jakeybakeypants-audit-phys-20032.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20032 cites a 2020 Journal of Scheduling 40-year review with generic boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20032) with zero Graham alpha|beta|gamma specification, job suite, or baseline. Omitting the exact deterioration/learning class confuses order-invariant 1|p_j=b_j*t|C_max (spread 1.78e-15) with sequence-sensitive affine problems (2.95x C_max spread) and allows unfloored learning models to produce negative durations (-2.0).",
+    "proposed_fix": "Formalize benchmark PHYS-20032-B1: fix an NP-hard multi-machine affine deteriorating/learning benchmark P_m | p_j(t) = a_j + b_j*t >= p_min | sum w_j C_j with n in [20, 200], strict positive duration checks, and exact branch-and-bound / MILP public baselines."
+  }
+}
