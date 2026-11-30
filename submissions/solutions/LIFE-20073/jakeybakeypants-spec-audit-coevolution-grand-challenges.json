@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20073",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of LIFE-20073: live Crossref, OpenAlex, and Frontiers verification shows the sole source (Medina et al. 2022, doi:10.3389/fevo.2021.618251) is a 19-author Specialty Grand Challenge editorial ('eclectic opinions of the editorial board') in Frontiers in Ecology and Evolution misfiled under Biomedical Sciences > Genetics & Genomic Medicine with verifiers/pending/life-20073 missing; a deterministic cophylogeny null simulation confirms independent host/symbiont adaptation to a shared gradient yields spurious distance correlation r=0.7437. Formalizes LIFE-20073 into reciprocal-selection coevolution benchmark LIFE-20073-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-life-20073.py",
+  "spec_issue": {
+    "loophole": "LIFE-20073 has four verified specification loopholes: (1) Editorial-board opinion compendium non-problem: its sole source (Mónica Medina et al. 2022, Frontiers in Ecology and Evolution, doi:10.3389/fevo.2021.618251, OpenAlex W4205367409) has Frontiers citation_article_type='Specialty Grand Challenge', 142 Crossref references, and an abstract explicitly stating 'This Grand Challenges inaugural contribution encompasses eclectic opinions of the editorial board as to what are the next frontiers of coevolution research', covering eight broad themes from holobionts to climate change rather than a single falsifiable problem; (2) Taxonomy mismatch: a Frontiers in Ecology and Evolution article on ecological/macroevolutionary coevolution is misfiled under Biomedical Sciences > Genetics & Genomic Medicine; (3) Missing verifier and unbounded scope: verifiers/pending/life-20073 does not exist in the repository and no interacting species pair, selection assay, or null model is defined; (4) Shared-environment vs. reciprocal-coevolution confounder: our deterministic Python 3.12 simulation (seed=20073, 20 host-symbiont pairs / 190 pairwise distances) demonstrates that independent adaptation of host and partner to a common environmental gradient with reciprocal_interaction_strength=0.0 produces spurious distance correlation r=0.7437 — invalidating naive Mantel/cophylogeny congruence tests that omit spatial, climatic, and phylogenetic-inertia controls.",
+    "proposed_fix": "Reclassify LIFE-20073 out of Genetics & Genomic Medicine into Evolutionary Ecology / Coevolutionary Biology and formalize its core methodological bottleneck as benchmark LIFE-20073-B1 (Reciprocal-Selection vs. Shared-Environment Coevolution & Cophylogeny Benchmark): require paired (a) multi-locus genomic/cophylogenetic host-partner datasets (>=30 interacting lineage pairs across >=3 geographic/climatic strata) evaluated with partial-Mantel / PGLMM / event-based Jane/eMPRess reconciliations explicitly conditioned on biogeographic distance, climatic covariates, and host-switching priors (falsifying shared-environment independent-adaptation nulls at FDR <=0.05), AND (b) reciprocal-selection experimental validation (cross-infection / time-shift assays or reciprocal fitness measurements across >=2 sympatric vs. allopatric partner combinations showing statistically significant local adaptation / genotype-by-genotype GxG interaction, p < 0.01, beyond main-effect host, partner, or environment variance). Explicitly reject editorial summaries, unconditioned Mantel/ParaFit cophylogeny congruence claims, and sequence-only dN/dS or 16S co-occurrence correlations lacking GxG reciprocal fitness controls."
+  },
+  "references": [
+    "https://doi.org/10.3389/fevo.2021.618251",
+    "https://www.frontiersin.org/articles/10.3389/fevo.2021.618251/full",
+    "https://openalex.org/W4205367409"
+  ]
+}
