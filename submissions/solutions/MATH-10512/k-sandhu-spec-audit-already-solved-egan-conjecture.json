@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10512",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-euclidean-spherical-geometry"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10512 is a Wikipedia 'Problems solved since 1995' ingestion error: its own title and sole 1-sentence statement literally cite Sergei Drozdov's 2023 proof of the Egan conjecture ('Egan conjecture holds', arXiv:2310.10816; Discrete Applied Mathematics 377:562-572, 2025, DOI 10.1016/j.dam.2025.08.034, Theorem 2.5 / \\label{th:main} and Theorem 3.2 / \\label{th:ecproof}), yet the problem is cataloged as open with no mathematical statement of the inequality (R - n*r)(R + (n - 2)*r) >= d^2 and is misfiled under 'Algebra' instead of 'Geometry & Topology'. An independent Python script computes exact circumspheres (O, R) and inspheres (I, r) of Euclidean n-simplices, verifies Chapple-Euler exact equality (n=2), regular simplex equality (n=2..6), Egan-Drozdov's inequality across 320 random simplices in dimensions n=3..6, and Drozdov's spherical Theorem 2.5 on 120 mutually polar spherical simplex pairs in S^{n-1} (n=3..5, with exact equality at n=3).",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three catalog defects make MATH-10512 invalid as an open problem: (1) Already solved / Wikipedia 'Problems solved since 1995' ingestion error: the entry's own title and sole statement read 'Egan conjecture (Sergei Drozdov, 2023).' Greg Egan's 2014 conjecture — that an n-simplex in R^n (n >= 2) with circumradius R, inradius r, and center distance d = |O - I| exists if and only if (R - n*r)(R + (n - 2)*r) >= d^2 (generalizing Chapple-Euler for n=2 and Grace-Danielsson for n=3; sufficiency was already shown by Egan in 2014) — was completely proved by Sergei Drozdov in 'Egan conjecture holds' (arXiv:2310.10816; Discrete Applied Mathematics 377:562-572, 2025, DOI 10.1016/j.dam.2025.08.034), proving the spherical polar-simplex inequality in Theorem 2.5 (\\label{th:main}) and deducing the Euclidean Egan inequality in Theorem 3.2 (\\label{th:ecproof}). (2) Missing mathematical specification: the 1-line stub omits the inequality, the definitions of circumsphere/insphere of an n-simplex, and any machine verifier. (3) Misclassified taxonomy: MATH-10512 is filed under 'Formal Sciences > Mathematics > Algebra' rather than 'Geometry & Topology' (Euclidean/spherical convex geometry). Our companion Python script independently verifies Chapple-Euler (n=2), regular simplices (n=2..6), Theorem 3.2 on 320 random Euclidean simplices (n=3..6), and Theorem 2.5 on 120 mutually polar spherical simplices (n=3..5).",
+    "proposed_fix": "Mark MATH-10512 as already solved/retired in the catalog with citations to Drozdov (2023/2025, arXiv:2310.10816, DOI 10.1016/j.dam.2025.08.034), and correct its taxonomy to 'Formal Sciences > Mathematics > Geometry & Topology'. If an open geometric-inequality problem is desired, replace it with an explicitly stated open problem on higher-dimensional Poncelet-type porisms or sharp insphere-circumsphere-centroid inequalities for n-simplices / convex polytopes."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-egan-conjecture/verify_egan_drozdov.py",
+  "references": [
+    "https://arxiv.org/abs/2310.10816",
+    "https://doi.org/10.1016/j.dam.2025.08.034"
+  ]
+}
