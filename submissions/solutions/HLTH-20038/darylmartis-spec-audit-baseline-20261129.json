@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20038",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: HLTH-20038 is unmeasurable as written; formalized as digital-access benchmark.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "Connectivity is an access proxy, not a digital-health outcome: rising Internet use says nothing about whether digital health improves health, so a health outcome is a required intervention criterion in B1, not a population series.",
+        "No World Bank series measures digital-health use, app-based care, or health outcomes from digital interventions; B1 says so, and connectivity gains must not be presented as health gains.",
+        "Fixed broadband subscriptions count subscriptions, not people, and mobile subscriptions exceed 100 per 100 people because individuals hold multiple subscriptions; both are access indicators, not usage or equity measures.",
+        "Global trends do not attribute causation to any single app, programme or policy; B1 therefore separates the benchmark (is digital access reaching the thresholds?) from an intervention claim (did X improve health?)."
+      ],
+      "data_source": "World Bank Open Data API, country=WLD, 2015-2024, indicators IT.NET.USER.ZS, IT.NET.BBND.P2, IT.CEL.SETS.P2; last updated 2026-11-11 in the API response."
+    },
+    "how_to_reproduce": "python3 baseline_audit_hlth20038.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_hlth20038.json, and exits 0 only if the Internet-use series has 2015 and 2024 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions.",
+    "key_numbers": {
+      "benchmark_pass": "NOT MET: Internet use reached 71.2% in 2024, below the 75% target (from 39.9% in 2015), and fixed broadband reached 19.31 per 100, below the 25 per 100 target (from 11.3 in 2015). Neither co-primary meets its threshold, so no sustained two-year pass can be assessed.",
+      "fixed_broadband_2015": 11.3,
+      "fixed_broadband_2024": 19.31,
+      "fixed_broadband_change_2015_to_2024": 8.01,
+      "fixed_broadband_target_per_100": 25,
+      "internet_users_2015": 39.9,
+      "internet_users_2024": 71.2,
+      "internet_users_change_2015_to_2024": 31.3,
+      "internet_users_change_pct_rel_2015_to_2024": 78.45,
+      "internet_users_target_pct": 75,
+      "mobile_subscriptions_2015": 96.1,
+      "mobile_subscriptions_2024": 110.4
+    },
+    "limitations": "This is a formalization and baseline audit only. It does not test any digital-health app, device or intervention, does not run a trial, and does not claim a breakthrough in digital health or in any health outcome. Lab confirmation / expert review is still required for any future intervention claim under tier2_simulation.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2015, 326 citations) in Medicine & Clinical Sciences > Internal Medicine & General Practice. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no single testable hypothesis, population, intervention, outcome, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a health app with downloads but no health outcome, a wearable with sensor accuracy but no clinical effect, a big-data surveillance dashboard with no evaluation, a single-hospital pilot presented as a world result, or a review of digital-health opportunities with no new data. The tier is tier2_simulation / docker_benchmark with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "loophole_free_spec": {
+      "baseline_year": 2015,
+      "co_primary_outcomes": [
+        "Individuals using the Internet (% of population), World Bank IT.NET.USER.ZS",
+        "Fixed broadband subscriptions (per 100 people), World Bank IT.NET.BBND.P2"
+      ],
+      "explicit_non_passes": [
+        "A health app with downloads or engagement but no measured health outcome",
+        "A wearable or device with sensor accuracy but no clinical effect",
+        "A big-data surveillance dashboard with no evaluation against a health outcome",
+        "A single-hospital or single-country pilot presented as a world result",
+        "A review of digital-health opportunities with no new data or pre-registered test",
+        "A connectivity gain presented as a health gain with no health outcome"
+      ],
+      "guardrail": "Mobile cellular subscriptions (World Bank IT.CEL.SETS.P2) must not fall below their 2015 level of 96.1 per 100 people in the pass years; they were 110.4 in 2024.",
+      "id": "HLTH-20038-B1",
+      "integration_track": "Digital-health interventions are separate narrow tracks with their own pre-registered protocol, named app/device/intervention, named population and condition, named primary health endpoint and evaluation design, not substitutes for the access benchmark (see pass_criteria_intervention).",
+      "name": "Digital access benchmark",
+      "paper_year": 2015,
+      "pass_criteria_benchmark_only": "Individuals using the Internet (World Bank IT.NET.USER.ZS) at or above 75% AND fixed broadband subscriptions (World Bank IT.NET.BBND.P2) at or above 25 per 100 people, both sustained for two consecutive years, with the mobile-subscription guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass.",
+      "pass_criteria_intervention": "A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named digital-health intervention, in a named population and condition, showing a pre-specified effect on a validated health outcome (not engagement, downloads or sensor accuracy alone), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis, plus a stated privacy and data-governance plan. Engagement-only studies, post-hoc subgroups and unregistered analyses do not pass.",
+      "population": "World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world"
+    },
+    "method": "Read the source paper 'Grand Challenges in Digital Health', Front. Public Health 3:134 (2015), doi:10.3389/fpubh.2015.00134, in full. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the Internet-use and fixed-broadband indicators the paper's argument is about, with mobile subscriptions as context. No app, device or intervention was tested and none is claimed.",
+    "problem_id": "HLTH-20038",
+    "references": [
+      "https://doi.org/10.3389/fpubh.2015.00134",
+      "https://api.worldbank.org/v2/country/WLD/indicator/IT.NET.USER.ZS?format=json&date=2015:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/IT.NET.BBND.P2?format=json&date=2015:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/IT.CEL.SETS.P2?format=json&date=2015:2024"
+    ],
+    "result": "Spec audit, not a digital-health solution: the catalog entry for HLTH-20038 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free digital-access benchmark (HLTH-20038-B1) with two co-primary outcomes, and computes its 2015 baseline from public data. Internet use reached only 71.2% in 2024 (target 75%) and fixed broadband only 19.31 per 100 (target 25), so the problem remains open - and access alone would not prove a health gain in any case.",
+    "source_paper": {
+      "citation": "Grand Challenges in Digital Health. Front. Public Health 3:134 (2015). doi:10.3389/fpubh.2015.00134",
+      "headline_challenges": [
+        "4.55 billion people used a mobile phone in 2014, of which about 1.75 billion were smartphone users; use of mobile phones to access health information had almost doubled since 2010 (17% to 31% in 2013)",
+        "93% of doctors believed apps could improve health outcomes, and the same number saw benefits from connecting health apps to electronic personal records",
+        "75 million wireless-connected health and fitness devices were predicted to ship by 2018, up from 23 million in 2011",
+        "Big-data streams, wearables and social media were revolutionising disease surveillance, early warning and self-management, but integration with established surveillance systems remained a major challenge",
+        "Evidence for the actual impact of mHealth on clinical care and quantifiable health outcomes was limited, and privacy, regulation and data-governance frameworks were absent or lagging"
+      ],
+      "type": "Specialty grand-challenge editorial, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no named app, device or intervention, no population, no outcome measure, no baseline, no effect-size threshold, no time horizon, and no falsification criterion."
+    },
+    "title": "Grand Challenges in Digital Health"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_hlth20038.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2015, 326 citations) in Medicine & Clinical Sciences > Internal Medicine & General Practice. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no single testable hypothesis, population, intervention, outcome, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a health app with downloads but no health outcome, a wearable with sensor accuracy but no clinical effect, a big-data surveillance dashboard with no evaluation, a single-hospital pilot presented as a world result, or a review of digital-health opportunities with no new data. The tier is tier2_simulation / docker_benchmark with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "proposed_fix": "Formalize the problem as benchmark HLTH-20038-B1 (Digital access benchmark): population World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world; baseline year 2015; primary outcome(s) Individuals using the Internet (% of population), World Bank IT.NET.USER.ZS; Fixed broadband subscriptions (per 100 people), World Bank IT.NET.BBND.P2; pass criteria: Individuals using the Internet (World Bank IT.NET.USER.ZS) at or above 75% AND fixed broadband subscriptions (World Bank IT.NET.BBND.P2) at or above 25 per 100 people, both sustained for two consecutive years, with the mobile-subscription guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass. Intervention claims must meet: A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named digital-health intervention, in a named population and condition, showing a pre-specified effect on a validated health outcome (not engagement, downloads or sensor accuracy alone), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis, plus a stated privacy and data-governance plan. Engagement-only studies, post-hoc subgroups and unregistered analyses do not pass. Explicit non-passes: A health app with downloads or engagement but no measured health outcome; A wearable or device with sensor accuracy but no clinical effect; A big-data surveillance dashboard with no evaluation against a health outcome; A single-hospital or single-country pilot presented as a world result; A review of digital-health opportunities with no new data or pre-registered test; A connectivity gain presented as a health gain with no health outcome"
+  },
+  "references": [
+    "https://doi.org/10.3389/fpubh.2015.00134"
+  ]
+}
