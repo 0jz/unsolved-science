@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "BIO-0007",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of BIO-0007: live RCSB PDB audit shows closed vs. open TRPV1 (5IRZ vs 5IRX) already has global Kabsch TM-score=0.9345 (>0.90), allowing a static single-state model to pass the criterion without predicting gating. Also identifies missing cryo-EM temporal/sequence holdout, 0 mV vs. voltage-gradient statement mismatch, detergent-vs-nanodisc and stoichiometry/chaperone confounding, and absent machine verifier. Formalizes BIO-0007-B1.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-bio0007.py",
+  "payload": {
+    "problem_id": "BIO-0007",
+    "title": "Transmembrane Multi-Protein Complex Folding & Conformational Gating in Lipid Bilayers",
+    "method": "Audited the BIO-0007 catalog entry (web/data/shards/flagship.json), repository verifier registry (verifiers/), and live RCSB PDB REST API v1 (https://data.rcsb.org/rest/v1/core/entry and /assembly) plus coordinate files (https://files.rcsb.org/download/{id}.pdb) using a zero-dependency Python 3.12 script. Measured release dates, experimental methods, resolution, stoichiometry/symmetry, unmodeled residue counts, and exact Horn-quaternion Kabsch C-alpha RMSD and Zhang-Skolnick TM-scores across canonical multi-state gated membrane complexes (TRPV1 5IRZ/5IRX, CFTR 5UAK/6MSM, Piezo1 6B3R, KcsA 1K4C/3F5W).",
+    "result": "Spec audit, not a membrane-gating solution: BIO-0007 is marked spec_audit='verified_spec' with criteria 'State-specific TM-score > 0.90 across paired open/closed cryo-EM structures from OPM / MemProtMD', but (1) closed vs. open TRPV1 (5IRZ.B vs 5IRX.A) already has TM-score = 0.9345 (>0.90), so a static single-state predictor passes both states without modeling gating; (2) all 7 canonical structures were released in 2001-2018 (pre-AF2/AF3 cutoffs); (3) none were solved under a physiological voltage gradient (all are 0 mV cryo-EM/X-ray); and (4) verifiers/pending/bio-0007-membrane-gating does not exist. Formalizes a loophole-free benchmark protocol (BIO-0007-B1).",
+    "baseline_audit": {
+      "data_source": "RCSB PDB REST API v1 (/core/entry/{id}, /core/assembly/{id}/1) and PDB coordinate files (files.rcsb.org/download/{id}.pdb), queried live on 2026-11-30T01:15:45Z for 7 canonical gated transmembrane structures (5IRZ, 5IRX, 5UAK, 6MSM, 6B3R, 1K4C, 3F5W).",
+      "caveats": [
+        "Kabsch TM-score is computed over common residue-numbered C-alpha atoms of single channel subunits (5IRZ.B vs 5IRX.A, 5UAK.A vs 6MSM.A, 1K4C.C vs 3F5W.C); full-tetramer TM-align on TRPV1 exhibits the same >0.90 static-collapse loophole because gating dilation is localized to the S6 lower gate and selectivity filter.",
+        "This audit inspects 7 canonical OPM/MemProtMD membrane complexes to demonstrate structural failure modes; a production verifier must assemble a larger blinded post-cutoff cryo-EM benchmark set."
+      ]
+    },
+    "key_numbers": {
+      "audit_timestamp_utc": "2026-11-30T01:15:45Z",
+      "canonical_entries_audited": 7,
+      "release_date_range": "2001-11-14 to 2018-11-21",
+      "entries_released_before_2021_af2_cutoff": 7,
+      "entries_solved_under_nonzero_voltage_gradient": 0,
+      "trpv1_closed_vs_open_common_ca": 394,
+      "trpv1_closed_vs_open_ca_rmsd_angstrom": 2.0,
+      "trpv1_closed_vs_open_tm_score": 0.9345,
+      "trpv1_static_model_passes_tm_gt_0_90": true,
+      "trpv1_stoichiometry_shift": "5IRZ C4 (A4, 4 chains, nanodisc) -> 5IRX C2 (A4B2, 6 chains w/ DkTx+RTX, nanodisc)",
+      "cftr_closed_vs_atp_bound_common_ca": 1130,
+      "cftr_closed_vs_atp_bound_ca_rmsd_angstrom": 7.54,
+      "cftr_closed_vs_atp_bound_tm_score": 0.7376,
+      "cftr_unmodeled_residues_5uak_vs_6msm": "350 / 308 (disordered R-domain)",
+      "kcsa_closed_vs_open_common_ca": 88,
+      "kcsa_closed_vs_open_ca_rmsd_angstrom": 2.61,
+      "kcsa_closed_vs_open_tm_score": 0.7252,
+      "kcsa_assembly_stoichiometry": "A4B4C4 (12 chains including 8 Fab antibody chaperone chains)",
+      "piezo1_6b3r_unmodeled_residues": 3135,
+      "piezo1_6b3r_mw_kda": 881.1,
+      "verifier_repo_present_in_repo": false
+    },
+    "loophole_free_spec": {
+      "id": "BIO-0007-B1",
+      "name": "Blind Multi-State Transmembrane Complex Gating & Lipid-Environment Benchmark",
+      "temporal_and_sequence_holdout": "Evaluate strictly on paired multi-state transmembrane complexes (open/closed/inactivated ion channels and active/inactive GPCR complexes) with PDB initial release dates strictly after the model's training cutoff (e.g., >= 2024-10-01) AND <= 30% pairwise sequence identity (MMseqs2) to any training structure, excluding crystallization-chaperone-only artifacts (e.g., Fab-locked states unless chaperones are explicitly excluded or identically conditioned).",
+      "stoichiometry_and_environment_conditioning": "Explicitly standardize input conditioning for each target state: (a) polymer sequences, oligomer stoichiometry, and point-group symmetry (e.g., C4 homotetramer vs heteromeric GPCR-G-protein); (b) bound physiological ligands/ions/PTMs (e.g., ATP/Mg2+, Ca2+, agonist/antagonist); (c) membrane-mimetic metadata (detergent micelle vs. MSP lipid nanodisc vs. liposome) and target bilayer lipid composition (e.g., POPC/POPE/cholesterol/PIP2 molar ratios); and (d) explicit transmembrane voltage V_m (mV) ONLY for Track B (electrophysiology/MD-validated voltage-gated targets), separating Track A (0 mV blind cryo-EM paired states) from Track B (non-zero voltage gating).",
+      "state_separation_and_functional_metrics": {
+        "state_specificity_margin": "A submission MUST beat the cross-state static baseline on every paired target: predicted state A must be strictly closer to experimental state A than to experimental state B (and vice versa), requiring delta_RMSD_gating = RMSD(pred_A, exp_B) - RMSD(pred_A, exp_A) >= 1.0 A (or >= 50% of the experimental inter-state gating RMSD) AND positive TM-score margin TM(pred_A, exp_A) - TM(pred_A, exp_B) > 0.",
+        "gating_region_local_accuracy": "Local C-alpha RMSD <= 2.0 A on the annotated gating/activation domain (pore-lining S6/M2 helices, selectivity filter, S4 voltage sensor, or GPCR TM5/TM6/TM7 microswitches), preventing high global scaffold TM-score from masking failed gating.",
+        "multimer_interface_quality": "Multimer interface DockQ >= 0.60 (or ipTM/interface-RMSD <= 2.0 A) across all oligomeric subunit interfaces and receptor-effector interfaces.",
+        "functional_pore_geometry": "For ion channels, HOLE minimum pore radius error <= 0.5 A at the hydrophobic gate and selectivity filter, with correct binary open/closed hydration/conductance classification (open radius >= 3.5 A vs. closed constriction <= 2.0 A, or target-specific validated threshold).",
+        "membrane_insertion_validity": "Valid hydrophobic transmembrane tilt/depth placement relative to OPM/MemProtMD bilayer planes (tilt error <= 10 deg, Z-shift <= 3.0 A) and < 1% steric clash rate."
+      },
+      "named_baselines_and_controls": [
+        "Baseline 1 (static-collapse negative control): AlphaFold3 / Boltz-1 single default prediction repeated for both open and closed queries (MUST fail state_specificity_margin and gating_region_local_accuracy)",
+        "Baseline 2 (MSA-subsampling baseline): AF-Cluster / subsampled AlphaFold-Multimer evaluated under identical blind temporal/sequence-identity rules"
+      ],
+      "explicit_non_passes": [
+        "Scoring global TM-score > 0.90 with a single static conformation (as demonstrated on TRPV1 5IRZ vs 5IRX where cross-state TM = 0.9345)",
+        "Evaluating on pre-2021 OPM/MemProtMD PDB entries (5IRZ, 5IRX, 5UAK, 6MSM, 6B3R, 1K4C, 3F5W) memorized in AlphaFold2/3/Boltz/Chai training sets",
+        "Claiming physiological voltage-gradient gating validation using only 0 mV single-particle cryo-EM structures or 0 mV single-lipid MemProtMD coarse-grained trajectories",
+        "Hiding or leaking auxiliary state-locking partners (e.g., DkTx spider toxin in 5IRX, Fab chaperones in 1K4C/3F5W, Nb35 nanobody in 3SN6) without disclosing stoichiometry and co-factor inputs",
+        "Submitting static PDB/FASTA files that only pass verifiers/chem-bio syntax checks without computing state-specific gating, DockQ, or pore-radius metrics"
+      ]
+    },
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/BIO-0007/artifacts/jakeybakeypants-baseline-audit-bio0007.py` (Python 3.12 standard library only, zero external dependencies). It queries the live RCSB PDB REST API v1 and downloads coordinate files for 5IRZ, 5IRX, 5UAK, 6MSM, 6B3R, 1K4C, and 3F5W, computes exact Horn-quaternion Kabsch C-alpha RMSD and Zhang-Skolnick TM-scores for the paired states, writes `jakeybakeypants-baseline-results-bio0007.json` next to the script, and exits 0 only if all 7 entries are retrieved and TRPV1 cross-state TM > 0.90.",
+    "limitations": "This is a specification audit and live RCSB PDB structural baseline measurement only. It does not train or evaluate a membrane-protein folding model, does not run molecular dynamics or HOLE pore-radius calculations, and does not claim progress toward solving BIO-0007. Implementing verifiers/bio-0007-membrane-gating and curating a post-cutoff blind cryo-EM + electrophysiology benchmark remain open engineering tasks."
+  },
+  "spec_issue": {
+    "loophole": "BIO-0007 is marked spec_audit='verified_spec' with criteria 'State-specific TM-score > 0.90 across paired open/closed cryo-EM structures from OPM / MemProtMD' and verifier_repo='verifiers/pending/bio-0007-membrane-gating', but five structural-biology loopholes make it trivially gameable or unmeasurable: (1) Static-collapse TM-score loophole: our live RCSB PDB audit shows closed vs. open TRPV1 in lipid nanodiscs (5IRZ.B vs 5IRX.A, 394 common C-alpha) already has global Kabsch TM-score = 0.9345 (RMSD = 2.00 A), so a static single-state model outputting only closed TRPV1 passes TM > 0.90 on BOTH states without predicting channel opening. (2) Pre-training contamination: no blind cryo-EM temporal cutoff or <=30% sequence-identity holdout is specified; canonical OPM/MemProtMD complexes (5IRZ, 5IRX, 5UAK, 6MSM, 6B3R, 1K4C, 3F5W) were all released in 2001-2018 and memorized by AlphaFold2/3, Boltz, and Chai. (3) Statement vs. data mismatch on voltage and lipids: the statement requires realistic heterogeneous lipid bilayers under physiological voltage gradients, yet all 7 canonical PDB cryo-EM/X-ray structures were solved at 0 mV in detergent micelles or zero-voltage nanodiscs (and MemProtMD uses 0 mV single-lipid CG bilayers). (4) Unspecified stoichiometry, auxiliary partners, and unmodeled regions: open TRPV1 5IRX shifts stoichiometry/symmetry from C4 (A4) to C2 (A4B2) via bound DkTx spider toxin; KcsA 1K4C/3F5W include 8 Fab antibody chains (A4B4C4); CFTR and Piezo1 have 308-3,135 unmodeled residues. (5) Missing machine verifier: verifiers/pending/bio-0007-membrane-gating does not exist in the repo, and no DockQ interface accuracy, gating-domain RMSD, or pore-radius metric is required.",
+    "proposed_fix": "Replace the criteria with BIO-0007-B1 and implement verifiers/bio-0007-membrane-gating: (1) Enforce a blind post-cutoff cryo-EM holdout (PDB release >= 2024-10-01) with <=30% pairwise sequence identity (MMseqs2) to training structures. (2) Split into Track A (0 mV paired cryo-EM open/closed/inactivated states with explicit stoichiometry, ligand/PTM, and detergent-vs-nanodisc conditioning) and Track B (voltage-gated channels validated against electrophysiology/gating-charge or explicit-voltage MD in realistic heterogeneous bilayers such as POPC/POPE/cholesterol/PIP2). (3) Replace bare global TM > 0.90 with state-separation and functional metrics: positive state-specificity margin (delta_RMSD_gating >= 1.0 A or >= 50% of experimental inter-state RMSD, and TM(pred_A, exp_A) > TM(pred_A, exp_B)), gating-domain local C-alpha RMSD <= 2.0 A (S6/M2 pore, selectivity filter, S4 voltage sensor, or GPCR TM5-7), multimer interface DockQ >= 0.60, HOLE minimum pore-radius error <= 0.5 A with correct open/closed classification, OPM membrane tilt <= 10 deg / Z-shift <= 3 A, and <1% steric clashes. (4) Include a mandatory static-collapse negative control (AlphaFold3/Boltz single state) that must fail the state-separation metric, and downgrade BIO-0007 from verified_spec to community_audit_needed until the verifier is deployed."
+  },
+  "references": [
+    "https://data.rcsb.org/",
+    "https://memprotmd.bioch.ox.ac.uk/",
+    "https://opm.phar.umich.edu/"
+  ]
+}
