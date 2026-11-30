@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20108",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20108 (Marconi, MmSAI 2009): exposes pre-Gaia 2009 review staleness, truncated 81-word OpenAlex abstract, missing DOI/Crossref indexing, tier1_formal verifier mismatch (verifiers/pending/phys-20108), and Cepheid PLZ/extinction/mass-discrepancy loopholes, formalizing PHYS-20108-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20108.py",
+  "payload": {
+    "problem_id": "PHYS-20108",
+    "title": "Classical cepheids: open problems and perspectives",
+    "formalized_benchmark_id": "PHYS-20108-B1",
+    "source_paper": {
+      "openalex_id": "https://openalex.org/W1669110362",
+      "author": "Marcella Marconi",
+      "journal": "MmSAI",
+      "publication_year": 2009,
+      "landing_page_url": "http://sait.oats.inaf.it/MSAIt800109/PDF/2009MmSAI..80..141M.pdf",
+      "doi": null,
+      "crossref_indexed": false,
+      "openalex_cited_by_count": 16,
+      "openalex_oa_status": "closed"
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20108-B1",
+      "target_task": "Modern Gaia-DR3-era Classical Cepheid Period-Luminosity-Metallicity (PLZ) calibration and pulsation-vs-evolutionary mass-discrepancy benchmark on Milky Way, LMC, and SMC Cepheids.",
+      "required_guarantees": [
+        "Reddening-free NIR/optical Wesenheit formulation (W_VI or W_H) with explicit R_lambda extinction law rather than uncorrected optical V-band PL fitting.",
+        "Joint zero-point, slope, and metallicity dependence (gamma [Fe/H]) estimation anchored to Gaia DR3 parallaxes (with parallax zero-point offset) and detached eclipsing binaries (DEBs).",
+        "Reconciliation of pulsational vs evolutionary masses (convective core overshooting / mass loss) within <= 5% uncertainty on benchmark DEB Cepheids."
+      ],
+      "explicit_non_passes": [
+        "Pre-Gaia 2009 qualitative literature summaries treating Hipparcos-era open questions as unsolved without Gaia DR3 / JWST / DEB data",
+        "Single-band optical V-band PL fits ignoring extinction (A_V = 0.775 mag at E(B-V)=0.25 produces 42.89% distance overestimate)",
+        "Metallicity-blind LMC-to-host-galaxy extrapolation (gamma = -0.22 mag/dex across Delta[Fe/H] = +0.40 dex inflates H0 by 4.14%, +2.90 km/s/Mpc at H0=70)"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20108-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20108/artifacts/jakeybakeypants-audit-phys-20108.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20108 has five specification loopholes: (1) Its catalog statement is 164 characters of generic boilerplate for a pre-Gaia 2009 conference review by Marcella Marconi (MmSAI 80:141, OpenAlex W1669110362) whose OpenAlex abstract is truncated mid-sentence at 81 words ('...and from the future astrometric space', referring to the 2013 Gaia mission whose DR1-DR3 releases have since transformed the field); (2) The paper has no DOI in OpenAlex (doi: null, 0 Crossref matches) and is flagged oa_status='closed' despite an open INAF PDF URL; (3) Catalog verification assigns tier1_formal / exact_numeric_verifier ('Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation') to unimplemented verifiers/pending/phys-20108 for an observational/convective stellar astrophysics review; (4) No specific Cepheid sub-problem is selected among PLZ metallicity slope, p-factor, and mass discrepancy; (5) Live physical sensitivity check quantifies that ignoring PLZ metallicity (gamma=-0.22 mag/dex, Delta[Fe/H]=+0.40 dex) inflates H0 by 4.14% (+2.90 km/s/Mpc at 70), uncorrected V-band extinction at E(B-V)=0.25 mag overestimates distance by 42.89%, and a 15% Cepheid mass discrepancy shifts log P by 0.048 dex (6.29% distance bias).",
+    "proposed_fix": "Reclassify PHYS-20108 verification from tier1_formal/exact_numeric_verifier to tier2_simulation/docker_benchmark, attach the canonical INAF/ADS source metadata, and formalize PHYS-20108-B1: require a reproducible Gaia-DR3 + DEB Cepheid benchmark jointly fitting NIR Wesenheit PLZ (zero-point, slope, gamma [Fe/H]) and nonlinear convective pulsation masses to <= 5% mass-discrepancy residual, explicitly rejecting pre-Gaia summaries and extinction/metallicity-blind optical PL fits."
+  },
+  "references": [
+    "https://openalex.org/W1669110362",
+    "https://api.openalex.org/works/W1669110362",
+    "http://sait.oats.inaf.it/MSAIt800109/PDF/2009MmSAI..80..141M.pdf"
+  ]
+}
