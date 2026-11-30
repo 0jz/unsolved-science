@@ -74,6 +74,15 @@ theorem two_plus_two : 2 + 2 = 4 := by
 SAFE_JSON = """
 {
   "problem_id": "MATH-10170",
+  "contribution_type": "solution",
+  "github_handle": "alice",
+  "summary": "machine-verified solution claim"
+}
+"""
+
+SPEC_AUDIT_JSON = """
+{
+  "problem_id": "MATH-10170",
   "contribution_type": "spec_audit",
   "github_handle": "alice",
   "summary": "already known result",
@@ -81,6 +90,15 @@ SAFE_JSON = """
     "loophole": "distinct loophole description for test",
     "proposed_fix": "fix description for test"
   }
+}
+"""
+
+DEAD_END_JSON = """
+{
+  "problem_id": "PHYS-0001",
+  "contribution_type": "dead_end",
+  "approach": "tried small cycle code",
+  "reason": "fails distance bound"
 }
 """
 
@@ -296,6 +314,35 @@ class SafetyScanTests(unittest.TestCase):
         reasons = am.scan_text_safety("submissions/solutions/MATH-10170/artifacts/x.py", src)
         self.assertTrue(any("outside" in r for r in reasons), reasons)
 
+    def test_spec_audit_and_dead_end_are_held_for_maintainer_review(self) -> None:
+        spec_files = [(_file("submissions/solutions/MATH-10170/alice-audit.json"), SPEC_AUDIT_JSON)]
+        decision = am.evaluate_file_contents(spec_files)
+        self.assertFalse(decision)
+        self.assertIn("spec_audit", decision.reason)
+
+        dead_files = [(_file("submissions/graveyard/PHYS-0001/alice-dead-end.json"), DEAD_END_JSON)]
+        decision = am.evaluate_file_contents(dead_files)
+        self.assertFalse(decision)
+        self.assertIn("dead_end", decision.reason)
+
+        full_spec = am.evaluate_eligibility(
+            _pr(),
+            [_file("submissions/solutions/MATH-10170/alice-audit.json")],
+            _green_checks(),
+            spec_files,
+        )
+        self.assertFalse(full_spec)
+        self.assertIn("maintainer review", full_spec.reason)
+
+        full_dead = am.evaluate_eligibility(
+            _pr(),
+            [_file("submissions/graveyard/PHYS-0001/alice-dead-end.json")],
+            _green_checks(),
+            dead_files,
+        )
+        self.assertFalse(full_dead)
+        self.assertIn("maintainer review", full_dead.reason)
+
 
 class PrStateAndEligibilityTests(unittest.TestCase):
     def test_open_mergeable_pr_passes_state_guard(self) -> None:
@@ -480,9 +527,8 @@ def _ready_submission(client: _FakeClient, number: int, sha: str, *, lean: bool 
         checks = _green_checks(_check("chem-bio-verify", id_=12))
     client.checks[sha] = checks
     client.blobs[f"blob-{number}"] = (
-        f'{{"problem_id": "{pid}", "contribution_type": "spec_audit", '
-        f'"github_handle": "alice", "summary": "already known result", '
-        f'"spec_issue": {{"loophole": "unique loophole {number}", "proposed_fix": "fix {number}"}}}}'
+        f'{{"problem_id": "{pid}", "contribution_type": "reduction", '
+        f'"github_handle": "alice", "summary": "reduction {number}"}}'
     )
     if lean:
         client.blobs[f"blob-lean-{number}"] = "theorem t : 1 + 1 = 2 := rfl\n"

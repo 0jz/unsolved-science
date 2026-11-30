@@ -46,6 +46,7 @@ BLOCKING_CHECK_CONCLUSIONS = frozenset({
     "startup_failure",
 })
 SUBMISSION_KIND = frozenset({"solutions", "graveyard"})
+NON_AUTOMERGE_CONTRIBUTION_TYPES = frozenset({"spec_audit", "dead_end"})
 PROBLEM_ID_RE = re.compile(r"^[A-Z]+-[0-9]+$")
 SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("github token", re.compile(r"ghp_[A-Za-z0-9]{20,}")),
@@ -452,14 +453,42 @@ def evaluate_merge_time_claim_guard(
     return Decision(True, "merge-time claim guard passed")
 
 
-def evaluate_file_contents(files_with_content: Iterable[tuple[dict[str, Any], str]]) -> Decision:
-    reasons: list[str] = []
+def evaluate_contribution_types(files_with_content: Iterable[tuple[dict[str, Any], str]]) -> Decision:
+    """Hold spec_audit and dead_end submissions (including graveyard/) for maintainer review.
+
+    Only machine-checked contributions may auto-merge; spec audits and dead ends require
+    a human reviewer before merge (matching CONTRIBUTING.md).
+    """
     for item, content in files_with_content:
+        path = item.get("filename") or item.get("path") or ""
+        parts = path.split("/")
+        if len(parts) >= 2 and parts[0] == "submissions" and parts[1] == "graveyard":
+            return Decision(False, f"{path} is a graveyard/dead_end submission (requires maintainer review)")
+        if len(parts) == 4 and parts[0] == "submissions" and parts[1] == "solutions" and parts[3].endswith(".json"):
+            try:
+                data = json.loads(content)
+            except json.JSONDecodeError as exc:
+                return Decision(False, f"{path} is not valid JSON: {exc}")
+            if not isinstance(data, dict):
+                return Decision(False, f"{path} must be a JSON object")
+            ctype = str(data.get("contribution_type") or "").strip()
+            if ctype in NON_AUTOMERGE_CONTRIBUTION_TYPES:
+                return Decision(
+                    False,
+                    f"{path} has contribution_type={ctype!r} (not auto-merged; requires maintainer review)",
+                )
+    return Decision(True, "contribution types eligible for auto-merge")
+
+
+def evaluate_file_contents(files_with_content: Iterable[tuple[dict[str, Any], str]]) -> Decision:
+    rows = list(files_with_content)
+    reasons: list[str] = []
+    for item, content in rows:
         path = item.get("filename") or item.get("path") or "<unknown>"
         reasons.extend(scan_text_safety(path, content))
     if reasons:
         return Decision(False, "; ".join(reasons))
-    return Decision(True, "static safety checks passed")
+    return evaluate_contribution_types(rows)
 
 
 def already_thanked(comments: Iterable[dict[str, Any]]) -> bool:

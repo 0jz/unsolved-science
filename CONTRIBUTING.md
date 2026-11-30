@@ -145,7 +145,7 @@ Use only your public GitHub handle: never put real names, emails or other person
 
 1. (Manual route only) fork, branch, commit only your submission JSON and any files under `submissions/solutions/<ID>/artifacts/` or `submissions/graveyard/<ID>/artifacts/` (never a top-level `artifacts/` folder), and open a PR against `main`. `submit --open-pr` does all of this for you.
 2. GitHub Actions (`verify-pr.yml`) runs `scripts/verify_submissions.py`: schema, catalog ids and, for problems with a machine verifier (`CS-0001`, `PHYS-0001`, `HLTH-0001`), **the verifier on your own payload** using the verifier code from `main`. A `solution` must beat the best known result when the verifier tracks records.
-3. A maintainer reviews what machines cannot judge (spec audits, reductions, dead ends, proofs, milestone criteria, wet-lab predictions, lab confirmations, problems without verifiers) and merges.
+3. **What auto-merges vs. what needs a maintainer:** `.github/scripts/auto_merge_submissions.py` only auto-merges submission-only PRs that pass all required CI checks (`validate-and-verify`, plus `lean-verify` / `chem-bio-verify` when applicable) and static safety checks, and **never** auto-merges `spec_audit` or `dead_end` (`submissions/graveyard/`) submissions. A maintainer reviews `spec_audit`, `dead_end`, and any other submission that machines cannot judge before merge.
 
 ## 5. Empirical / wet-lab track (testable predictions, not formal solutions)
 
