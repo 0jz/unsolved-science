@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20054",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of LIFE-20054: live Crossref, OpenAlex, NCBI PubMed/PMC, and ClinicalTrials.gov v2 audits show the sole source (Fairclough & Lotte 2020, doi:10.3389/fnrgo.2020.602504, PMC10790858) is an abstract-free 16-paragraph journal Editorial ('pubtype: Editorial', JATS 'article-type=editorial') with no dataset or baseline, while verifiers/pending/life-20054 does not exist despite tier2_simulation/docker_benchmark tagging. Formalizes LIFE-20054 into cross-session/cross-subject ambulatory EEG/fNIRS benchmark LIFE-20054-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-life-20054.py",
+  "spec_issue": {
+    "loophole": "LIFE-20054 has three verified specification loopholes: (1) Editorial manifesto non-benchmark: its sole source (Stephen H. Fairclough & Fabien Lotte 2020, Frontiers in Neuroergonomics, doi:10.3389/fnrgo.2020.602504, PMID 38234311, PMCID PMC10790858, OpenAlex W3109244803) is a 3,288-word, 16-paragraph Editorial (PubMed pubtype=['Editorial'], JATS article-type='editorial', zero abstract in Crossref and OpenAlex) outlining three broad grand-challenge essays (robust neurotechnology, UX, systems thinking) with zero benchmark dataset, code, or quantitative baseline; (2) Phantom docker_benchmark and missing verifier: the catalog declares tier2_simulation / docker_benchmark ('beating the public baseline'), yet verifiers/pending/life-20054 does not exist in the repository and no baseline container exists, allowing any within-lab classifier or literature summary to claim completion; (3) Leakage & ecological-validity confounders: as Section 2 warns, stationary EEG/fNIRS recordings suffer severe motion/EMG artifacts and cross-session/inter-subject non-stationarity, so random within-session k-fold CV leaks temporal autocorrelation and inflates accuracy while failing real-world deployment — corroborated by our ClinicalTrials.gov v2 sample of 50/170 EEG workload/BCI studies showing 49/50 lack a clinical trial phase (NA), 1/50 is Phase I, and 0/50 reach Phase III.",
+    "proposed_fix": "Reclassify LIFE-20054's source as a field-agenda editorial and replace the unspecified docker_benchmark prompt with formal benchmark LIFE-20054-B1 (Cross-Session & Cross-Subject Ambulatory Neuroergonomics Decoding Benchmark): require fixed-seed containerized evaluation across >=2 public ambulatory/passive-BCI EEG or EEG+fNIRS datasets (>=20 participants, >=2 separate recording sessions/days under realistic cognitive workload and motion artifacts) using strict chronological cross-session splits and Leave-One-Subject-Out (LOSO) validation without target-session label leakage, reporting: (i) balanced accuracy >=0.75 and macro-F1 >=0.72 under LOSO + cross-session transfer (beating a reproducible Riemannian MDM / CSP+LDA baseline); (ii) calibrated uncertainty (ECE <=0.08) and explicit motion/EMG-artifact robustness ablation (comparing raw vs. artifact-corrupted windows); (iii) causal online latency <=250 ms per window; and (iv) closed-loop human-factors utility validation (reduced NASA-TLX/error rate without false-trigger burden). Explicitly reject literature reviews, random within-session k-fold splits, stationary eyes-closed resting baselines, and decoders evaluated on single-session or synthetic-only data."
+  },
+  "references": [
+    "https://doi.org/10.3389/fnrgo.2020.602504",
+    "https://pubmed.ncbi.nlm.nih.gov/38234311/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC10790858/",
+    "https://openalex.org/W3109244803",
+    "https://clinicaltrials.gov/api/v2/studies?query.term=EEG+(%22mental+workload%22+OR+%22brain-computer+interface%22+OR+neuroergonomics)&countTotal=true&pageSize=50"
+  ]
+}
