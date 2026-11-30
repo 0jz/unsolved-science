@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20226",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "Across the five Table 2 countries, the share of respondents considering T4+T3 tracks GDP with Spearman rho 0.90 (exact permutation p 5/120 = 0.042 one-sided, 10/120 = 0.083 two-sided) and Pearson r 0.93. Omitting Denmark leaves the slope unchanged (0.066 to 0.065) but lowers r to 0.74; the four-country rank result (rho 0.80, p 4/24) is the same if Italy or Bulgaria is omitted instead.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-t4t3-gdp-five-country-leverage/audit.md",
+  "spec_issue": {
+    "loophole": "The abstract says combination therapy gained popularity 'especially in countries with a relatively high gross domestic product', and the figure plots five country points. The supplied text and figure caption give no coefficient, exact significance level or leave-one-out sensitivity, so the reader cannot judge how fragile a five-point pattern is, or whether one country shapes it. Table 2 is a cross-section of survey responses and does not measure change in popularity over time.",
+    "proposed_fix": "Report the five-point statistics with their denominator (n = 5 country aggregates): rho 0.90, a single discordant pair (Poland/Romania), exact p 5/120 one-sided and 10/120 two-sided, and Pearson r 0.93. Add the leave-one-out results for every country: r 0.74 without Denmark and 0.92 to 0.996 otherwise; rho 0.80 (p 4/24) without Denmark, Italy or Bulgaria and 1.0 (p 1/24) without Poland or Romania. State that Denmark sits on the line fitted to the other four (58.6 predicted, 59 observed), so the drop in r reflects lost GDP range. Describe the result as a country-level association between survey aggregates."
+  },
+  "references": [
+    "https://doi.org/10.3803/enm.2021.501",
+    "https://pubmed.ncbi.nlm.nih.gov/34587734/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8566135/"
+  ]
+}
