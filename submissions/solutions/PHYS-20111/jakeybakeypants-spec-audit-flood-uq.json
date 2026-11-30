@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20111",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit: PHYS-20111 (Open problems in uncertainty quantification for flood modelling: A systematic review) wraps a closed-access 2025/2026 systematic review (Idowu & Alfahid, Environ. Model. Softw. 196:106799) under a zero-approximation exact_numeric_verifier with no catchment, hydrodynamic model, uncertainty sources, or proper scoring rule. Formalized as PHYS-20111-B1. Live Crossref/OpenAlex check confirms the closed-access review record, and a deterministic 2000-sample Manning flood-depth UQ benchmark (seed=20111) shows trivial over-wide [0,10] m intervals achieve 1.0000 coverage (Winkler=10.0000) and narrow 0.4x intervals achieve 0.5535 m width at 0.5015 coverage (Winkler=3.0637), whereas only a calibrated 90% ensemble achieves 0.9095 coverage and 1.7088 Winkler score.",
+  "references": [
+    "https://doi.org/10.1016/j.envsoft.2025.106799",
+    "https://api.crossref.org/works/10.1016/j.envsoft.2025.106799",
+    "https://api.openalex.org/works/https://doi.org/10.1016/j.envsoft.2025.106799"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20111.py",
+  "spec_issue": {
+    "loophole": "The catalog entry references a closed-access systematic review (Idowu & Alfahid, Environ. Model. Softw. 196:106799, oa_url=null; Crossref published-print 2026-01 vs catalog 2025) under tier1_formal / exact_numeric_verifier ('zero approximation'), despite flood uncertainty quantification being inherently probabilistic. It specifies no benchmark catchment, DEM/boundary-condition uncertainty inputs, target quantiles, or proper scoring rule. As shown in the artifact (2000-sample wide-channel Manning flood-depth audit, seed=20111), coverage-only checks are trivially gamed by [0.0, 10.0] m intervals (coverage 1.0000, Winkler 10.0000) while sharpness-only checks reward severely underdispersed intervals (0.4x width=0.5535 m, coverage 0.5015, Winkler 3.0637).",
+    "proposed_fix": "Formalize as PHYS-20111-B1: specify a fixed open-access flood-UQ benchmark suite (e.g. held-out storm hydrographs over fixed 1D/2D shallow-water catchments with known DEM, inflow, and Manning-roughness priors), require both proper probabilistic scoring (CRPS and 90%-interval Winkler score beating a calibrated Monte Carlo baseline, e.g. Winkler <= 1.75 m on the synthetic channel benchmark) and empirical coverage in [0.88, 0.92] on held-out gauges, and replace tier1_formal / exact_numeric_verifier with tier2_benchmark."
+  }
+}
