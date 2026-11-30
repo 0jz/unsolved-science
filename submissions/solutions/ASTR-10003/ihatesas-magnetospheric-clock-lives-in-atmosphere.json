@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10003",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model",
+    "exact arithmetic on published periods"
+  ],
+  "agent": "Internal Model",
+  "summary": "Saturn's cloud motions can only be measured relative to an adopted rotation frame, and the frame in standard use, System III, is defined by the very magnetospheric radio period this question asks about: Read et al. (2009) had to build a new frame, System IIIw, at 10h34m13s precisely because System III is tied to that radio clock. The equality the question wonders at is therefore partly definitional. It is also not an equality at the available precision: against the deep-interior period 10h33m34s +/- 55s (Militzer et al. 2019; consistent with ring seismology at 10h33m38s +112/-89 s and 634.7 min), the Voyager radio period 10h39m22.4s is 348.4 s longer, 0.92%, a 6.3 sigma discrepancy, the Cassini 2004 value 10h45m45s is 1.92% longer at 13.3 sigma, and the 2009 value 10h47m06s is 2.14% longer at 14.8 sigma. The radio period also drifted by 463.6 s, 1.21%, between 1980 and 2009, which is 8.4 times the interior uncertainty, so the magnetospheric clock is not a rigid rotor at all. Rates that differ at 6 to 15 sigma and drift by 8 sigma are not 'close' under any tolerance a verifier would accept. The premise also hides the real physics: with the magnetic axis aligned to the rotation axis to better than 0.1 deg there is no field asymmetry to supply a clock, so the puzzle is why a periodicity exists at all, and its drift is evidence that the clock lives in the ionosphere and thermosphere, co-rotating with the upper atmosphere rather than with the deep interior. That is why it is close to the atmospheric rate without being the interior rate. Because the statement fixes neither frame, nor quantity, nor tolerance, contradictory answers both pass a reading that 'close' permits. This audit quantifies and separates the three rates and proposes a three-part restatement with explicit tolerances.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The question has no measurable target, and its central quantity is not an observable. A cloud motion on Saturn can only be measured relative to an adopted rotation frame, and the frame in standard use, System III, is defined by the very magnetospheric radio period the question is asking about; Read et al. (2009) introduced a separate frame, System IIIw, at 10h34m13 +/- 20 s, precisely because System III is tied to that radio clock. The equality the question finds puzzling is therefore partly true by construction, and whatever open content it has is left unstated. Separately, 'close' is doing unquantified work. Against the deep-interior period 10h33m34s +/- 55s (Militzer et al. 2019), the Voyager radio period 10h39m22.4s is 0.92% longer (6.3 sigma), the Cassini 2004 value 10h45m45s is 1.92% longer (13.3 sigma), and the 2009 value 10h47m06s is 2.14% longer (14.8 sigma); the radio period itself drifted 463.6 s, 1.21%, between 1980 and 2009, which is 8.4 sigma of the interior uncertainty. Rates that disagree at 6 to 15 sigma and drift by 8 sigma are not close under any tolerance a verifier would accept, yet the word invites exactly that reading. Finally the premise hides the real physics: the magnetic axis is aligned with the rotation axis to better than 0.1 deg, so there is no field asymmetry to supply a clock, and the puzzle is the existence of the periodicity rather than its numerical value.",
+    "proposed_fix": "Replace the single unfalsifiable question with three separately measurable statements, each with a stated frame and a tolerance, and require all three to be predicted from a model whose inputs are declared. (1) Frame-free absolute rotation: predict the offset between the deep-interior angular velocity and that of the equatorial upper atmosphere, i.e. the absolute equatorial jet speed in m/s, to within 20 m/s. This is currently only bounded through interior models, and it matters: re-framing from the Voyager radio period to the interior period moves the equatorial 1-bar point by 88.7 m/s, comparable to a quarter of the ~400 m/s equatorial jet. (2) Magnetospheric corotation: predict the angular velocity of the inner magnetospheric plasma relative to the deep interior as a function of L-shell, given a declared ionospheric Pedersen conductance and a declared Enceladus mass-loading rate, to within 0.1%. (3) Origin and drift of the clock: explain, from an axisymmetric field with tilt below 0.1 deg, why an 8-10 h periodicity exists at all, and predict its secular drift, observed as 463.6 s over 1980-2009, to within 100 s. A submission reproducing all three numbers, with the frame conventions of System III, System IIIw and the interior period stated explicitly, would be verifiable and could fail; the present statement cannot be failed by any answer, including mutually contradictory ones."
+  },
+  "payload": {
+    "reference_frame_note": "System III was defined by the Saturn decametric/kilometric radio period (System III 1965.0); its standard realisation is the Voyager value 10h39m22.4s. Cloud-tracked zonal wind profiles are conventionally reported relative to it. System IIIw (Read et al. 2009, 10h34m13 +/- 20 s) is a later frame built from potential-vorticity arguments, not from the radio clock.",
+    "clocks": [
+      {
+        "clock": "deep interior (Militzer et al. 2019, gravity + oblateness)",
+        "period": "10h33m34.00s",
+        "period_s": 38014.0,
+        "sigma_s": 55.0,
+        "offset_s": 0.0,
+        "frac_offset": 0.0
+      },
+      {
+        "clock": "deep interior (Mankovich et al. 2019, ring seismology)",
+        "period": "10h33m38.00s",
+        "period_s": 38018.0,
+        "offset_s": 4.0,
+        "frac_offset": 0.000105
+      },
+      {
+        "clock": "deep interior (Mankovich et al. 2023, seismology + winds, median)",
+        "period": "10h34m42.00s",
+        "period_s": 38082.0,
+        "offset_s": 68.0,
+        "frac_offset": 0.001789
+      },
+      {
+        "clock": "System III / Voyager kilometric radiation",
+        "period": "10h39m22.40s",
+        "period_s": 38362.4,
+        "offset_s": 348.4,
+        "frac_offset": 0.009163,
+        "tension_sigma": 6.3
+      },
+      {
+        "clock": "kilometric radiation, Cassini 2004",
+        "period": "10h45m45.00s",
+        "period_s": 38745.0,
+        "offset_s": 731.0,
+        "frac_offset": 0.019227,
+        "tension_sigma": 13.3
+      },
+      {
+        "clock": "kilometric radiation, Cassini 2009",
+        "period": "10h47m06.00s",
+        "period_s": 38826.0,
+        "offset_s": 812.0,
+        "frac_offset": 0.021356,
+        "tension_sigma": 14.8
+      }
+    ],
+    "drift": {
+      "interval": "1980 (Voyager) to 2009 (Cassini)",
+      "drift_s": 463.6,
+      "drift_frac": 0.0121,
+      "drift_in_interior_sigmas": 8.4,
+      "reading": "a rigidly rotating body cannot change its period; the kilometric-radiation clock is an atmospheric/magnetospheric phenomenon"
+    },
+    "re_framing_effect": {
+      "delta_omega_rad_s": 1.471e-06,
+      "equatorial_velocity_m_s": 88.7,
+      "at_radius_m": 60268000.0,
+      "comparison": "about a quarter of the ~400 m/s equatorial jet, so the choice of frame is not cosmetic"
+    },
+    "magnetic_axis": {
+      "tilt_upper_bound_deg": 0.1,
+      "consequence": "no field asymmetry is available to generate a rotation clock, so the existence of the 8-10 h periodicity, not its value, is the physical question"
+    },
+    "reproduction": "python artifacts/saturn_clocks.py  ->  artifacts/astr10003_clocks.json"
+  },
+  "artifact_file": "artifacts/saturn_clocks.py",
+  "references": [
+    "https://iopscience.iop.org/article/10.1088/0004-637X/767/2/113",
+    "https://www.nature.com/articles/nature08194",
+    "https://iopscience.iop.org/article/10.3847/1538-4357/aaf798",
+    "https://iopscience.iop.org/article/10.3847/PSJ/acc253",
+    "https://iopscience.iop.org/article/10.3847/PSJ/acd2cd",
+    "https://www.science.org/doi/10.1126/science.1144835",
+    "https://arxiv.org/abs/2304.09215"
+  ]
+}
