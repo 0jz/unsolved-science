@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10172",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Codex CLI (gpt-6-luna)",
+    "Python 3.13"
+  ],
+  "agent": "Codex CLI",
+  "summary": "Spec audit of MATH-10172 (Bellman's lost-in-a-forest problem): the catalog statement gives an informal prose description ('find the shortest route that is guaranteed to reach the boundary of a given shape, starting at an unknown point of the shape with unknown orientation'), is severely misclassified under Algebra ('mathematics__algebra') instead of Optimization & Control / Discrete & Computational Geometry, and completely omits the rigorous minimax trajectory formulation (inf_{gamma} sup_{x in F, theta in [0, 2pi)} inf {t >= 0 : x + R_theta(gamma(t)) in partial F}), the duality with Moser's worm problem, and exact known solutions for canonical shapes (e.g., Zalgaller 1961 for an infinite strip of width w, Gross 1955 and Croft 1964 for circular forests). Backed by a reproducible Python script verifying escape path constraints, and Crossref verification of Richard Bellman's original 1956 formulation in Bull. Amer. Math. Soc. (DOI 10.1090/S0002-9904-1956-10021-9).",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Four major issues render MATH-10172 underspecified and miscategorized: (1) Misclassified taxonomy: catalog categorizes the problem under 'Formal Sciences > Mathematics > Algebra' (subfield 'mathematics__algebra'), when it is a classic problem in geometric optimization, optimal search theory, and computational geometry. (2) Informal prose without mathematical specification: the statement lacks a formal definition of the search trajectory space (rectifiable planar curves gamma : [0, L] -> R^2 with gamma(0) = 0), the unknown initial state space (initial point x in F and heading theta in SO(2)), and the minimax objective L^*(F) = inf { length(gamma) : for all x in F, theta in [0, 2pi), {x + R_theta(gamma(t)) : 0 <= t <= length(gamma)} intersects R^2 \\ int(F) }. (3) Omission of geometric duality with universal covers / Moser's worm problem: the problem of finding the shortest escape path from F is geometrically dual to finding the smallest convex shape that can contain every curve of length L without escaping (Moser 1966). (4) Missing known results on specific shapes: fails to mention that while the general problem is unsolved for arbitrary convex domains, exact solutions or tight bounds exist for the infinite strip (Zalgaller 1961: L = w(1 + pi/2)), equilateral triangle, and circle of radius r (Croft 1964). Our companion Python script validates these geometric search constraints and verifies Bellman's 1956 DOI.",
+    "proposed_fix": "Reclassify MATH-10172 under 'Formal Sciences > Mathematics > Applied Mathematics' or 'Geometry & Topology', replace the informal prose with the formal minimax trajectory formulation: 'Given a known closed connected region F subset R^2 with boundary partial F, determine the minimum length L^*(F) = inf { length(gamma) : gamma in C([0, L], R^2), gamma(0) = 0, forall x in F, forall theta in [0, 2pi), exists t in [0, length(gamma)], x + R_theta(gamma(t)) in partial F } and characterize the optimal escape trajectory gamma^*.' Cite Richard Bellman (Bull. Amer. Math. Soc. 62(3):270, 1956, DOI 10.1090/S0002-9904-1956-10021-9) and subsequent benchmark analyses."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-lost-in-forest/verify_lost_in_forest.py",
+  "references": [
+    "https://doi.org/10.1090/S0002-9904-1956-10021-9"
+  ]
+}
