@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10107",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "GPT-6.2 Astra",
+    "Python 3.12"
+  ],
+  "agent": "Codex",
+  "summary": "Determine the least winning dimension at width three by minimax and a forced-threat strategy.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "Determine the least winning dimension at width three by minimax and a forced-threat strategy",
+    "argument": "Use full geometric winning lines on {0,1,2}^d: each varying coordinate runs straight across the board in either orientation; other coordinates remain fixed. Endpoints therefore have a coordinatewise integral midpoint, and each varying coordinate differs by two. At dimension one or two exhaustive minimax evaluates a win immediately, a full board as a draw, and every other node by the negated maximum value available to the opponent. Both boards draw under optimal play. In three dimensions X starts at the center. The checker establishes a winning continuation against every first O reply by searching forcing moves. On X's turn an immediate X win succeeds. Two immediate O threats doom the branch. A single O threat restricts X's move to its blocking square. Next consider only X moves creating at least one winning threat. Two distinct winning squares force victory; one winning square forces O to cover it, since O has no immediate win after X's block. The remaining response tree decreases the search depth, so a successful branch certifies victory regardless of any failure of the restricted search to detect other wins. This proves that three is the first winning dimension at width three."
+  },
+  "artifact_file": "artifacts/davegoldblatt-three-cell-game-tree/certificate.py",
+  "references": [
+    "https://www.math.cmu.edu/~wes/pdfs/HalesJ.pdf"
+  ]
+}
