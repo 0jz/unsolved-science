@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20148",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20148 (Nikolov & Nedkova, JACM 2015): exposes Crossref HTTP 404 / DOAJ diamond-OA metadata gap, 6-section tutorial review boilerplate, unimplemented verifier (verifiers/pending/phys-20148), and integrable-top / non-symplectic RK4 Casimir-drift loopholes (1.14e8x tighter conservation via implicit midpoint), formalizing PHYS-20148-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20148.py",
+  "payload": {
+    "problem_id": "PHYS-20148",
+    "title": "Dynamical Behavior of a Rigid Body with One Fixed Point (Gyroscope). Basic Concepts and Results. Open Problems: a Review",
+    "formalized_benchmark_id": "PHYS-20148-B1",
+    "source_paper": {
+      "doi": "10.22055/jacm.2015.11949",
+      "authors": [
+        "Svetoslav Ganchev Nikolov",
+        "Nataliya Nedkova"
+      ],
+      "journal": "Journal of Applied and Computational Mechanics",
+      "publication_year": 2015,
+      "openalex_id": "https://openalex.org/W2341541063",
+      "crossref_http_status": 404,
+      "openalex_cited_by_count": 8,
+      "openalex_oa_status": "diamond",
+      "openalex_oa_url": "https://doaj.org/article/43319ba5d2f441d3849a408745b30f62"
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20148-B1",
+      "target_task": "Structure-preserving Euler-Poisson rigid-body dynamics and gyroscopic stabilization benchmark spanning integrable (Euler, Lagrange, Kovalevskaya) and chaotic asymmetric tops over long horizons (T >= 100 s).",
+      "required_guarantees": [
+        "Geometric invariant preservation: maintain Casimir ||gamma||^2 = 1, vertical angular momentum L_z, and Hamiltonian H within <= 1e-11 over T >= 100 s using symplectic/Lie-Poisson or implicit-midpoint integration.",
+        "Non-integrable chaotic coverage: benchmark on asymmetric tops (I=(3,2,1), r_c=(0.7,0.4,0.5), FTLE=0.31981) rather than integrable Lagrange tops only (FTLE=0.04962).",
+        "If targeting gyroscopic stabilization, specify feedback torque bounds and Lyapunov/LaSalle asymptotic stability margins."
+      ],
+      "explicit_non_passes": [
+        "Explicit Euler integration (blows up to inf within T=100s at dt=0.05s) or unpreserved RK4 drift (8.02e-5 Casimir drift and 6.95e-6 energy drift vs 7.06e-13 and 2.95e-14 for implicit midpoint)",
+        "Evaluating only symmetric integrable Lagrange/Euler tops while claiming general rigid-body chaotic dynamics or stabilization coverage",
+        "Six-section pedagogical review summaries lacking concrete dynamical-systems benchmarks"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20148-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20148/artifacts/jakeybakeypants-audit-phys-20148.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20148 has four specification loopholes: (1) Its 164-character boilerplate statement omits Nikolov & Nedkova (J. Appl. Comput. Mech. 1(4), 2015, DOI 10.22055/jacm.2015.11949), whose DOI returns HTTP 404 on Crossref while resolving as diamond OA via DOAJ/OpenAlex (W2341541063), and whose abstract describes a 6-section tutorial review on dynamical systems, gyroscopic stabilization, and chaos without posing a single falsifiable conjecture; (2) verifiers/pending/phys-20148 is unimplemented under tier2_simulation/docker_benchmark with no inertia tensor, gravity torque, horizon, or invariant tolerance; (3) Our live Euler-Poisson audit (T=100s, dt=0.05s) shows explicit Euler blows up to inf and RK4 drifts 8.02e-5 in Casimir ||gamma||^2 and 6.95e-6 in energy H, whereas implicit midpoint preserves H to 2.95e-14, ||gamma||^2 to 7.06e-13 (1.14e8x tighter), and L_z to 3.31e-13; (4) Testing only integrable Lagrange tops (FTLE=0.04962) hides chaotic divergence on generic asymmetric tops (FTLE=0.31981, where RK4 and implicit midpoint diverge to completely different final orientations).",
+    "proposed_fix": "Link the DOAJ diamond-OA URL (noting Crossref 404), reframe PHYS-20148 away from tutorial review boilerplate, and formalize benchmark PHYS-20148-B1: evaluate structure-preserving Euler-Poisson solvers across both integrable Lagrange/Kovalevskaya and chaotic asymmetric tops over T >= 100 s, requiring <= 1e-11 drift in H, L_z, and Casimir ||gamma||^2 = 1."
+  },
+  "references": [
+    "https://doi.org/10.22055/jacm.2015.11949",
+    "https://doaj.org/article/43319ba5d2f441d3849a408745b30f62",
+    "https://api.openalex.org/works/https://doi.org/10.22055/jacm.2015.11949"
+  ]
+}
