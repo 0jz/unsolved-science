@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20012",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Specification audit of LIFE-20012 ('Tracing Some Open Problems in Membrane Computing', Gheorghe Paun, 2007, OpenAlex W2189084728; 26 citations). Our live OpenAlex API, local catalog shard scan, and formal P-system audit expose three systemic defects: (1) Direct catalog duplication & obsolescence—LIFE-20012 (2007, no DOI, unknown venue) is an earlier Membrane Computing open-problem survey by Gheorghe Paun directly superseded by LIFE-20008 (2013, International Journal of Foundations of Computer Science, DOI 10.1142/s0129054113500202, 49 OpenAlex cites); (2) Systemic 6-entry domain/tier misclassification—OpenAlex classifies LIFE-20012 under Physical Sciences -> Mathematics (T12029), yet our automated scan of web/data/shards/life-sciences.json uncovers 6 Theoretical Computer Science / P-system entries (LIFE-20008, LIFE-20012, LIFE-20016, LIFE-20029, LIFE-20034, LIFE-20115) misfiled under Life Sciences -> Biomedical Engineering & Imaging with tier3_hybrid_lab / protocol_peer_review and non-existent verifiers/pending/life-20012; and (3) Non-uniformity complexity loophole—our exact proof shows that without polynomial-time Turing uniformity, a 1-membrane, 1-step P-system family trivially decides even undecidable unary languages via hardcoded advice. We recommend deduplicating/retiring LIFE-20012 into LIFE-20008 (CS / tier1_formal) or scoping to LIFE-20012-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-life20012.py",
+  "spec_issue": {
+    "loophole": "1. Direct earlier duplicate & missing DOI/venue: LIFE-20012 (2007, OpenAlex W2189084728, 26 citations, no DOI, venue='unknown') is an earlier Membrane Computing open-problem survey by Gheorghe Paun that is directly superseded by LIFE-20008 (Gheorghe, Paun, Perez-Jimenez & Rozenberg, IJFCS 2013, DOI 10.1142/s0129054113500202, 49 citations). Both entries carry identical boilerplate `tier3_hybrid_lab / protocol_peer_review` criteria with non-existent `verifiers/pending/life-20012`. 2. Systemic 6-entry keyword-collision misclassification: OpenAlex classifies LIFE-20012 under `Physical Sciences -> Mathematics` (topic T12029, 'DNA and Biological Computing'). Our automated shard scan of `web/data/shards/life-sciences.json` identifies 6 Theoretical Computer Science / P-system papers (`LIFE-20008`, `LIFE-20012`, `LIFE-20016`, `LIFE-20029`, `LIFE-20034`, `LIFE-20115`) erroneously filed under `Life Sciences -> Biomedical Engineering & Imaging` due to keyword collision on 'Membrane' / 'Biological Computing', wrongly requiring wet-lab confirmation. 3. Non-uniformity loophole in formal P-system complexity (exact proof): Without explicit polynomial-time Turing uniformity (constructing Pi_n from 1^n in poly(n) time), a 1-membrane, 1-step non-uniform P-system family trivially decides arbitrary—even uncomputable—unary languages by hardcoding `[a]_1 -> [yes]_1` vs. `[a]_1 -> [no]_1` directly into the rule set.",
+    "proposed_fix": "Recommended Action (A — Deduplicate & Migrate): Retire LIFE-20012 as an earlier duplicate of LIFE-20008 and migrate the 6 misfiled T12029 Theoretical Computer Science entries (`LIFE-20008`, `LIFE-20012`, `LIFE-20016`, `LIFE-20029`, `LIFE-20034`, `LIFE-20115`) out of `life-sciences.json` into Computer Science & Mathematics (`tier1_formal`). Alternative Action (B — Standalone Formal Benchmark LIFE-20012-B1): If retained as a distinct formal problem, reclassify to `tier1_formal` (Lean 4 / Rocq) targeting a specific open computability/desciptional-complexity problem from Paun's 2007 trace—e.g., determining the exact minimal number of membranes/catalysts required for Turing universality in purely catalytic P systems (currently open between 1 and 2 catalysts without additional features)—with machine-checked formalization enforcing: (1) polynomial-time uniformity (blocking hardcoded non-uniform advice); (2) exact simulation soundness and completeness against a standard Turing machine or register machine model; (3) explicit counting of catalyst/membrane resources in the formal type signature; and (4) zero `sorry` or unproven axioms."
+  },
+  "payload": {
+    "source_paper": {
+      "openalex_id": "https://openalex.org/W2189084728",
+      "title": "Tracing Some Open Problems in Membrane Computing",
+      "author": "Gheorghe Paun (indexed in OpenAlex as P Gheorghe)",
+      "publication_year": 2007,
+      "openalex_citations": 26,
+      "openalex_domain": "Physical Sciences",
+      "openalex_field": "Mathematics"
+    },
+    "superseded_by": {
+      "problem_id": "LIFE-20008",
+      "doi": "10.1142/s0129054113500202",
+      "year": 2013,
+      "openalex_citations": 49
+    },
+    "baseline_audit": {
+      "script": "artifacts/jakeybakeypants-baseline-audit-life20012.py",
+      "results_json": "artifacts/jakeybakeypants-baseline-results-life20012.json",
+      "apis_queried": [
+        "OpenAlex REST API (W2189084728 and 10.1142/s0129054113500202)",
+        "Local shard scan (web/data/shards/life-sciences.json for T12029 / Membrane Computing)"
+      ]
+    },
+    "key_numbers": {
+      "life20012_openalex_citations": 26,
+      "life20008_openalex_citations": 49,
+      "misfiled_t12029_entries_in_life_sciences_shard": 6,
+      "misfiled_entry_ids": [
+        "LIFE-20008",
+        "LIFE-20012",
+        "LIFE-20016",
+        "LIFE-20029",
+        "LIFE-20034",
+        "LIFE-20115"
+      ],
+      "non_uniform_oracle_membranes_required": 1,
+      "non_uniform_oracle_steps_required": 1
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "LIFE-20012-B1",
+      "recommended_action": "Deduplicate/retire LIFE-20012 into LIFE-20008 and migrate all 6 T12029 entries out of life-sciences.json to Computer Science / tier1_formal.",
+      "alternative_formal_target": "Machine-checked Lean 4 / Rocq proof determining the exact minimal catalyst count for Turing universality in purely catalytic P systems (1 vs. 2 catalysts) under polynomial-time uniformity and zero sorry/axioms."
+    },
+    "explicit_non_passes": [
+      "Using non-uniform P-system families that hardcode instance answers into rules without a polynomial-time Turing constructor.",
+      "Submitting wet-lab biological-membrane experiments (triggered by the erroneous Biomedical Engineering & Imaging / tier3_hybrid_lab classification).",
+      "Adding extra uncounted features (priorities, membrane creation/division, or promoters/inhibitors) when claiming minimal-catalyst universality."
+    ],
+    "how_to_reproduce": "python3.12 submissions/solutions/LIFE-20012/artifacts/jakeybakeypants-baseline-audit-life20012.py",
+    "limitations": "Live OpenAlex citation counts evolve over time; exact counts and shard scan reflect the UTC timestamp in jakeybakeypants-baseline-results-life20012.json and the current upstream/main life-sciences.json shard."
+  }
+}
