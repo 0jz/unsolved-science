@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20004",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: HLTH-20004 wraps a 2023 Frontiers in Medicine narrative review in generic docker_benchmark boilerplate with no cohort or allograft-survival endpoint; live Crossref/ClinicalTrials.gov v2/Open Targets audit exposes a 95.3% PD-1 trial exclusion gap in transplant recipients despite PDCD1 being the #1 cSCC target, formalizing HLTH-20004-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20004.py",
+  "spec_issue": {
+    "loophole": "HLTH-20004 points to a 2023 narrative clinical review ('Skin cancer in solid organ transplant recipients: still an open problem', Frontiers in Medicine 2023, doi:10.3389/fmed.2023.1189680, 38 Crossref citations) while attaching undefined boilerplate ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') and a pending verifier stub (verifiers/pending/hlth-20004). This creates four major loopholes: (1) Immunocompetent ISIC dermoscopy proxy gaming: Without a transplant-specific cohort or endpoint, a solver can train a standard CNN on immunocompetent ISIC melanoma/nevus images and claim to beat a self-defined baseline, ignoring that solid organ transplant recipients (SOTRs) suffer 65-250x higher cutaneous squamous cell carcinoma (cSCC) incidence with field cancerization, rapid perineural invasion, and multi-focal recurrence. (2) PD-1 allograft-rejection contradiction: Our live Open Targets v4 audit of cutaneous squamous cell carcinoma (EFO_1001927, 930 targets) ranks PDCD1 (PD-1, score 0.4951) as the #1 therapeutic target (supported by Migden et al. NEJM 2018, doi:10.1056/NEJMoa1805131, 1,322 cites), yet our live ClinicalTrials.gov v2 audit shows that out of 85 interventional anti-PD-1 cSCC trials, only 4 (4.7%) enroll SOTRs — a 95.3% exclusion gap driven by high acute allograft rejection risk. (3) Competing-risk & immunosuppression-toxicity blindness: Even chemoprevention/mTOR conversion (Euvrard et al. NEJM 2012, doi:10.1056/NEJMoa1204166, 545 cites; only 21 SOTR chemoprevention/mTOR trials on ClinicalTrials.gov vs 873 cSCC/NMSC trials overall) trades cSCC reduction against severe adverse-event discontinuation and graft-function risk; single-outcome AUROC models ignore competing risks (death with functioning graft, acute rejection). (4) No external multi-center transplant registry validation or calibration protocol is specified.",
+    "proposed_fix": "Replace the narrative-review stub and undefined boilerplate with benchmark specification HLTH-20004-B1, establishing a transplant-specific competing-risk prognosis and joint oncology/allograft optimization benchmark across two anti-loophole tracks: (1) Track A (Longitudinal SOTR High-Risk cSCC Competing-Risk Stratification): Train and externally validate longitudinal risk models exclusively on solid organ transplant recipient cohorts (>= 3 independent transplant centers / registries such as SRTR/UNOS-linked or European SOTR cohorts, >= 2,500 SOTRs with >= 5-year follow-up, stratifying kidney, heart, lung, and liver grafts) integrating cumulative immunosuppression exposure (calcineurin inhibitor/azathioprine/voriconazole/mTOR regimen histories), UV/Fitzpatrick phenotype, and prior field-cancerization counts. Predict 2-year and 5-year invasive/metastatic cSCC (BWH stage T2b/T3 or nodal/distant metastasis) using competing-risk cause-specific / Fine-Gray modeling (accounting for graft loss and non-cancer death), requiring time-dependent C-index >= 0.82 (beating the validated SUNTRAC clinical baseline by >= +0.06 C-index, 95% bootstrap CI), Integrated Brier Score <= 0.10, and subgroup calibration across organ types and Fitzpatrick skin types I-VI (ECE <= 0.05). (2) Track B (Joint Oncologic-Control vs Allograft-Survival Decision Modeling): Require any therapeutic/immunosuppression-modulation model (mTOR conversion, intralesional/local immunotherapy, or rejection-sparing ICI protocols) to report the Pareto frontier of progression-free oncologic survival vs biopsy-proven acute rejection / graft loss, demonstrating positive net clinical utility (QALY/decision-curve net benefit) over standard calcineurin-inhibitor continuation with explicit graft-loss penalty."
+  },
+  "references": [
+    "https://doi.org/10.3389/fmed.2023.1189680",
+    "https://doi.org/10.1056/NEJMoa1204166",
+    "https://doi.org/10.1056/NEJMoa1805131",
+    "https://clinicaltrials.gov/api/v2/studies?query.cond=cutaneous+squamous+cell+carcinoma&countTotal=true",
+    "https://platform.opentargets.org/disease/EFO_1001927"
+  ],
+  "payload": {
+    "benchmark_id": "HLTH-20004-B1",
+    "audit_status": "redefined_from_narrative_review_stub",
+    "live_api_audit_artifact": "artifacts/jakeybakeypants-baseline-audit-hlth20004-results.json",
+    "audit_utc_timestamp": "2026-11-30T03:56:13Z",
+    "baseline_findings": {
+      "source_doi": "10.3389/fmed.2023.1189680",
+      "source_citations_crossref": 38,
+      "euvrard_2012_nejm_citations_crossref": 545,
+      "migden_2018_nejm_citations_crossref": 1322,
+      "ctgov_interventional_cscc_nmsc_all": 873,
+      "ctgov_interventional_skin_cancer_sotr": 106,
+      "ctgov_interventional_cscc_pd1_all": 85,
+      "ctgov_interventional_cscc_pd1_sotr": 4,
+      "sotr_pd1_trial_exclusion_pct": 95.3,
+      "ctgov_sotr_chemoprevention_or_mtor_trials": 21,
+      "opentargets_cscc_efo_id": "EFO_1001927",
+      "opentargets_cscc_associated_targets": 930,
+      "opentargets_top_targets": [
+        "PDCD1 (0.4951)",
+        "MC1R (0.4909)",
+        "OCA2 (0.4886)",
+        "TP53 (0.4721)",
+        "NOTCH1 (0.4647)"
+      ]
+    },
+    "proposed_tracks": {
+      "track_a_sotr_competing_risk_cscc_stratification": {
+        "cohorts": ">= 3 independent transplant registries/centers (>= 2,500 SOTRs, >= 5-year follow-up across kidney/heart/lung/liver)",
+        "anti_loophole": "Excludes immunocompetent ISIC-only datasets; mandates competing-risk (Fine-Gray) modeling for graft loss and non-cancer death",
+        "thresholds": "Time-dependent C-index >= 0.82 (>= +0.06 over SUNTRAC baseline), Integrated Brier Score <= 0.10, ECE <= 0.05 across organ & Fitzpatrick subgroups"
+      },
+      "track_b_joint_oncology_allograft_optimization": {
+        "scope": "Immunosuppression conversion (CNI-to-mTOR), chemoprevention, or rejection-sparing immunotherapy decision models",
+        "metrics": "Pareto frontier of invasive cSCC progression-free survival vs biopsy-proven acute allograft rejection / graft failure with positive net clinical benefit"
+      }
+    }
+  }
+}
