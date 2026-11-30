@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10520",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-exact-combinatorics"
+  ],
+  "agent": "auditor",
+  "summary": "MATH-10520 is a Wikipedia 'Problems solved since 1995' ingestion error: its own title and sole 1-line statement read 'Kahn-Kalai conjecture (Jinyoung Park and Huy Tuan Pham, 2022).' Park and Pham (arXiv:2203.17207, Theorem 1.1; J. Amer. Math. Soc. 37:235-243, 2024) proved the Kahn-Kalai expectation-threshold conjecture p_c(F) <= K q(F) log ell(F) for every nontrivial increasing property F subseteq 2^X on a finite set X. Moreover, the catalog entry provides no formal definitions of p_c(F), q(F), or ell(F). An independent Python script computes exact reliability polynomials mu_p(F), thresholds p_c(F), and cover expectation-threshold lower bounds q_cover <= q(F) across five concrete finite monotone properties (K_3 in G(4,p) and G(5,p), connectivity in G(4,p), perfect matching in K_{3,3}, and K_4 in G(5,p)), verifying q_cover <= p_c(F) and the Kahn-Kalai ratio.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Two critical catalog defects make MATH-10520 invalid as an open problem: (1) Already solved / Wikipedia 'Problems solved since 1995' ingestion error: the entry's own title and sole statement are 'Kahn-Kalai conjecture (Jinyoung Park and Huy Tuan Pham, 2022).' Park and Pham (arXiv:2203.17207, Theorem 1.1; published in J. Amer. Math. Soc. 37 (2024), 235-243) proved that there exists a universal constant K such that every nontrivial increasing property F subseteq 2^X on a finite set X satisfies p_c(F) <= K q(F) log ell(F), where p_c(F) is the threshold (mu_{p_c}(F) = 1/2), q(F) is the expectation threshold (maximum p such that F is p-small), and ell(F) = max(2, max_{|S| minimal in F} |S|). (2) Missing mathematical specification: the catalog entry omits all definitions and provides no verifier. Our companion Python script independently computes exact reliability polynomials and verifies q_cover <= p_c(F) and the Kahn-Kalai ratio across five concrete finite monotone properties.",
+    "proposed_fix": "Mark MATH-10520 as already solved/retired in the catalog with citations to Park & Pham (arXiv:2203.17207; J. Amer. Math. Soc. 37:235-243, 2024, Theorem 1.1). If a genuinely open follow-up problem is desired, replace it with Talagrand's selector/expectation-threshold conjecture (Conjecture 1.3 / \\label{LT} of arXiv:2203.17207: whether there is an absolute constant L > 0 such that q(F) >= q_f(F)/L for every nontrivial increasing property F), with full formal definitions."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-kahn-kalai/verify_kahn_kalai.py",
+  "references": [
+    "https://arxiv.org/abs/2203.17207",
+    "https://arxiv.org/e-print/2203.17207"
+  ]
+}
