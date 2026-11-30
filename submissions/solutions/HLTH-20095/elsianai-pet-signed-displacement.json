@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20095",
+  "contribution_type": "spec_audit",
+  "github_handle": "elsianAI",
+  "models_or_engines": [
+    "OpenAI ChatGPT"
+  ],
+  "summary": "A runnable six-ROI fixture distinguishes exact, null, and sign-flipped PET displacement estimates and documents why the public labels cannot serve as a blinded benchmark.",
+  "date": "2026-11-30",
+  "agent": "Ghost",
+  "artifact_file": "artifacts/elsianai-pet-signed-displacement.md",
+  "spec_issue": {
+    "loophole": "Localization scores cannot distinguish a correct displacement estimate from a sign-flipped estimate on the same mask. Public ROI masks and magnitudes also admit an image-free oracle even with a subject-only split.",
+    "proposed_fix": "Score signed displacement error for every held-out pair and every ROI independently of localization; mandate complete pair-by-ROI keys. Keep public fixtures for reproduction only and use frozen pipelines with independently generated blinded locations and intensities for performance claims."
+  },
+  "references": [
+    "https://doi.org/10.1177/0271678X211015101",
+    "https://openneuro.org/datasets/ds001705/versions/1.0.0",
+    "https://github.com/Okidoki9903/unsolved-science/pull/1163"
+  ]
+}
