@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20339",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PHYS-20339 ('Resolution of the Two Open Problems in the TTU/LA-ODR Framework...') is a proposed resolution paper to PHYS-20338 misclassified as an 'open' problem, misfiled under Astrophysics & Cosmology (OpenAlex assigns Nuclear & High Energy Physics), backed only by a closed ResearchGate DOI (is_oa=false, no abstract, Crossref HTTP 404), and lacking an exact_numeric_verifier; formalized into PHYS-20339-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20339.py",
+  "payload": {
+    "problem_id": "PHYS-20339",
+    "title": "Resolution of the Two Open Problems in the TTU/LA-ODR Framework: Dynamic Temporal Susceptibility χ τ (ω, k) via Kubo Formula and the S-Matrix on Compact Hypertime S¹",
+    "benchmark_id": "PHYS-20339-B1",
+    "audit_findings": {
+      "solution_paper_misclassified_as_open_problem": "PHYS-20339 (OpenAlex W7155990094, 'Resolution of the Two Open Problems in the TTU/LA-ODR Framework') is the authors' proposed resolution sequel to PHYS-20338 (W7155494519), not an open problem—yet the catalog marks it 'status: open' with generic boilerplate.",
+      "closed_researchgate_source_and_taxonomy_misfiling": "Source DOI https://doi.org/10.13140/rg.2.2.26162.16327 has is_oa=false, oa_url=null, has_abstract=false, and Crossref HTTP 404 (contradicting 'Peer-reviewed open frontier'). OpenAlex classifies all 3 topics under Nuclear and High Energy Physics, not Astrophysics & Cosmology.",
+      "compact_s1_matsubara_and_kk_decoupling_audit": {
+        "beta_0.5_analytic_coth": 2.0928827,
+        "beta_2.0_analytic_coth": 0.82859354,
+        "beta_5.0_analytic_coth": 0.75083009,
+        "matsubara_tail_abs_residual": 0.0,
+        "kk_1TeV_suppression_at_10TeV": 0.01,
+        "kk_1TeV_suppression_at_GUT": 1e-26,
+        "kk_1TeV_suppression_at_Planck": 6.709e-33
+      },
+      "verification_gap": "Assigned tier1_formal / exact_numeric_verifier with unimplemented verifiers/pending/phys-20339 and zero falsification test of the proposed resolution."
+    },
+    "formalized_benchmark": {
+      "id": "PHYS-20339-B1",
+      "name": "Independent Exact Replication & Phenomenological Compactification-Scale Falsification for TTU/LA-ODR S^1 Resolution",
+      "track_a_independent_exact_verification_of_kubo_and_smatrix": {
+        "requirement": "Convert the gated ResearchGate resolution claim into an open-access, self-contained formal/symbolic derivation of chi_tau(omega, k) on R^{1,3} x S^1, verifying exact Matsubara frequency summation (matching analytic hyperbolic coth identities to <= 1e-10 residual), Ward-Takahashi current conservation k^mu Pi_{mu nu} = 0, and exact all-orders unitarity S^dagger S = I.",
+        "pass_criteria": "Machine-checked (Lean 4 / Coq) or exact rational/symbolic proof of both Kubo f-sum conservation and zero-ghost S-matrix unitarity across arbitrary KK truncation N_KK >= 10."
+      },
+      "track_b_compactification_scale_and_lhc_falsifiability": {
+        "requirement": "Derive explicit numerical bounds on the compact hypertime radius R_tau (and mass gap M_KK = 1/R_tau) predicting either observable TeV-scale KK-resonance cross-sections (LHC Run 3 / HL-LHC) or an explicit Planck-scale decoupling bound.",
+        "pass_criteria": "Produce falsifiable differential cross-sections or precision-EW S/T/U shifts consistent with PDG bounds (<= 2 sigma) when M_KK >= 10 TeV, and avoid false-positive claims for unobservable 6.7e-33 Planck-suppressed shifts."
+      },
+      "explicit_non_passes": [
+        "Leaving a 'Resolution of Two Open Problems...' paper cataloged as an 'open' frontier problem without extracting a falsifiable replication/verification task",
+        "Non-OA ResearchGate uploads lacking open-access equations, Ward-identity proofs, and explicit R_tau bounds",
+        "Truncated Matsubara sums missing asymptotic tail regularization or violating the exact coth(beta*w0/2) sum rule"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20339/artifacts/jakeybakeypants-audit-phys-20339.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20339 has three specification loopholes: (1) Solution paper misclassified as an open problem: OpenAlex W7155990094 is titled 'Resolution of the Two Open Problems in the TTU/LA-ODR Framework...'—the authors' claimed resolution to PHYS-20338 (W7155494519)—yet the catalog ingests it as 'status: open' with generic 164-char boilerplate; (2) Closed ResearchGate provenance & taxonomy misfiling: https://doi.org/10.13140/rg.2.2.26162.16327 has is_oa=false, no abstract, and Crossref HTTP 404 (contradicting 'Peer-reviewed open frontier'), while OpenAlex assigns Nuclear and High Energy Physics rather than Astrophysics & Cosmology; (3) Missing exact_numeric_verifier & compactification scale bounds: verifiers/pending/phys-20339 is unimplemented, and without explicit Ward-identity, Matsubara sum-rule (matching coth(beta*w0/2) to residual 0.0), and M_KK bounds (where M_KK = M_Pl yields 6.709e-33 TeV corrections), the claimed resolution is unfalsifiable.",
+    "proposed_fix": "Reclassify PHYS-20339 out of 'open' problems (re-indexing as a claimed resolution of PHYS-20338 awaiting independent verification under Nuclear & High Energy Physics) and formalize PHYS-20339-B1: require open-access formal/symbolic verification of the Kubo Matsubara sum rule (<= 1e-10 residual), Ward-Takahashi conservation, ghost-free S-matrix unitarity across N_KK >= 10, and explicit PDG/LHC bounds on M_KK = 1/R_tau."
+  },
+  "references": [
+    "https://doi.org/10.13140/rg.2.2.26162.16327",
+    "https://doi.org/10.13140/rg.2.2.26358.77125",
+    "https://api.openalex.org/works/https://doi.org/10.13140/rg.2.2.26162.16327"
+  ]
+}
