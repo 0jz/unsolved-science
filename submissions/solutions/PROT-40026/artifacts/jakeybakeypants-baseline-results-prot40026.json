@@ -1,0 +1,94 @@
+{
+  "problem_id": "PROT-40026",
+  "audit_utc_date": "2026-11-30",
+  "source_paper_crossref": {
+    "doi": "10.1038/s41534-021-00368-4",
+    "title": "Resource-efficient quantum algorithm for protein folding",
+    "year": 2021,
+    "journal": "npj Quantum Information",
+    "is_referenced_by_count": 196
+  },
+  "robert2021_qubit_scaling": [
+    {
+      "n_residues": 7,
+      "configuration_qubits": 8,
+      "interaction_qubits": 2,
+      "total_logical_qubits_backbone_only": 10,
+      "upper_bound_tetrahedral_walks": 81
+    },
+    {
+      "n_residues": 10,
+      "configuration_qubits": 14,
+      "interaction_qubits": 9,
+      "total_logical_qubits_backbone_only": 23,
+      "upper_bound_tetrahedral_walks": 2187
+    },
+    {
+      "n_residues": 20,
+      "configuration_qubits": 34,
+      "interaction_qubits": 64,
+      "total_logical_qubits_backbone_only": 98,
+      "upper_bound_tetrahedral_walks": 129140163
+    },
+    {
+      "n_residues": 50,
+      "configuration_qubits": 94,
+      "interaction_qubits": 529,
+      "total_logical_qubits_backbone_only": 623,
+      "upper_bound_tetrahedral_walks": null
+    },
+    {
+      "n_residues": 100,
+      "configuration_qubits": 194,
+      "interaction_qubits": 2304,
+      "total_logical_qubits_backbone_only": 2498,
+      "upper_bound_tetrahedral_walks": null
+    },
+    {
+      "n_residues": 150,
+      "configuration_qubits": 294,
+      "interaction_qubits": 5329,
+      "total_logical_qubits_backbone_only": 5623,
+      "upper_bound_tetrahedral_walks": null
+    },
+    {
+      "n_residues": 300,
+      "configuration_qubits": 594,
+      "interaction_qubits": 21904,
+      "total_logical_qubits_backbone_only": 22498,
+      "upper_bound_tetrahedral_walks": null
+    }
+  ],
+  "classical_exact_tetrahedral_solves": [
+    {
+      "n_residues": 7,
+      "hp_sequence": "HPHPHPH",
+      "valid_self_avoiding_walks": 79,
+      "exact_ground_state_energy": 0,
+      "max_hh_contacts": 0,
+      "classical_exact_solve_ms": 0.058
+    },
+    {
+      "n_residues": 10,
+      "hp_sequence": "HPHPPHHPHP",
+      "valid_self_avoiding_walks": 2005,
+      "exact_ground_state_energy": -1,
+      "max_hh_contacts": 1,
+      "classical_exact_solve_ms": 2.008
+    }
+  ],
+  "key_numbers": {
+    "source_paper_year": 2021,
+    "source_paper_citations": 196,
+    "qubits_n7_demo": 10,
+    "qubits_n10_demo": 23,
+    "qubits_n50_small_domain": 623,
+    "qubits_n150_typical_domain": 5623,
+    "qubits_n300_human_protein": 22498,
+    "classical_exact_n7_ms": 0.058,
+    "classical_exact_n7_walks": 79,
+    "classical_exact_n10_ms": 2.008,
+    "classical_exact_n10_walks": 2005
+  },
+  "audit_verdict": "SPEC_LOOPHOLES_CONFIRMED: Robert et al. (2021) tetrahedral-lattice encoding requires 10 logical qubits at N=7 and 23 at N=10 \u2014 sizes that pure-Python classical exact search solves in 0.058 ms (79 walks) and 2.008 ms (2005 walks) with zero quantum advantage \u2014 while scaling quadratically to 623 qubits at N=50, 5,623 at N=150, and 22,498 at N=300 (still backbone-only lattice, unable to produce all-atom PDB/CASP coordinates required by PROT-40026's catalog criteria)."
+}

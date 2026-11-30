@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40026",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit and live Crossref + exact quantum-resource scaling & classical-solver baseline audit of PROT-40026: proves Robert et al. (2021) N=7 and N=10 tetrahedral-lattice demos solve classically in 0.058 ms and 2.008 ms while scaling quadratically to 5,623 logical qubits at N=150 and 22,498 at N=300 without producing off-lattice PDB/CASP coordinates, formalized into benchmark PROT-40026-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-prot40026.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40026.py",
+  "payload": {
+    "problem_id": "PROT-40026",
+    "title": "Resource-efficient quantum algorithm for protein folding",
+    "method": "Audited PROT-40026 (Robert et al., npj Quantum Information 2021; doi:10.1038/s41534-021-00368-4), then executed a reproducible zero-dependency Python 3.12 audit querying Crossref live, computing exact Robert et al. tetrahedral-lattice logical-qubit scaling Q_total(N) = 2(N-3) + floor((N-4)^2/4) across N in {7, 10, 20, 50, 100, 150, 300}, and running an exact classical self-avoiding-walk solver on the N=7 and N=10 tetrahedral-lattice demo sizes.",
+    "result": "Spec audit and exact resource/classical-baseline audit only (not a quantum folding algorithm). Confirms PROT-40026 has unpinned PDB/CASP RMSD/lDDT/NMR criteria that a coarse-grained tetrahedral lattice cannot even output, and no registered verifier (verifiers/pending/prot-40026). Pure-Python exact classical enumeration solves N=7 (79 walks) in 0.058 ms and N=10 (2,005 walks) in 2.008 ms, while Robert et al.'s backbone-only lattice scales quadratically to 623 logical qubits at N=50, 5,623 at N=150, and 22,498 at N=300 without side chains or off-lattice coordinates. Formalized into quantum-advantage & classical-baseline-gated benchmark PROT-40026-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (10.1038/s41534-021-00368-4), queried live 2026-11-30",
+        "Exact analytical Robert et al. (2021) tetrahedral-lattice qubit scaling and pure-Python exact self-avoiding-walk solver (Python 3.12 stdlib)"
+      ],
+      "caveats": [
+        "Qubit counts reflect backbone-only tetrahedral lattice encoding (without explicit side-chain beads or solvent, which further increase qubit and Pauli-term counts).",
+        "This submission formalizes a loophole-free quantum-optimization and off-lattice folding benchmark and does not claim a quantum speedup."
+      ]
+    },
+    "key_numbers": {
+      "source_paper_year": 2021,
+      "source_paper_citations": 196,
+      "qubits_n7_demo": 10,
+      "qubits_n10_demo": 23,
+      "qubits_n50_small_domain": 623,
+      "qubits_n150_typical_domain": 5623,
+      "qubits_n300_human_protein": 22498,
+      "classical_exact_n7_ms": 0.058,
+      "classical_exact_n7_walks": 79,
+      "classical_exact_n10_ms": 2.008,
+      "classical_exact_n10_walks": 2005,
+      "registered_machine_verifier": false
+    },
+    "loophole_free_spec": {
+      "id": "PROT-40026-B1",
+      "name": "Classical-Baseline-Gated Quantum Protein-Folding Resource, Combinatorial-Advantage & Off-Lattice Benchmark",
+      "two_honest_tracks": {
+        "track_A_lattice_combinatorial_advantage": "For discrete HP / Miyazawa-Jernigan lattice folding (diamond/cubic/FCC lattices), explicitly separate lattice optimization from all-atom PDB/CASP folding and require solving non-trivial instances (N >= 64 residues, where exact classical branch-and-bound / SAT / CP-SAT / replica-exchange Monte Carlo takes >= 60 s on 16 CPU cores): pass requires (1) verified ground-state energy matching or beating best classical exact/metaheuristic solver (CP-SAT / REMC) within equal total wall-clock time (including quantum shot sampling, circuit compilation, and classical VQE outer-loop optimizer), AND (2) strict sub-quadratic logical-qubit scaling (o(N^2)) with full fault-tolerant T-gate / CNOT / circuit-depth resource accounting.",
+        "track_B_off_lattice_all_atom_pdb_casp": "For any claim matching PROT-40026's PDB/CASP RMSD/lDDT criteria, require continuous off-lattice all-atom 3D coordinate output on post-2024-01-01 blind PDB targets (N >= 50 aa, < 30% seq-id), achieving median TM-score >= 0.80 and MolProbity clashscore <= 15 while demonstrating a verified accuracy or energy-sampling advantage over classical baselines (AlphaFold2/ESMFold + Amber/OpenMM MD) under matched wall-clock budgets."
+      },
+      "verifier_requirement": "Register a deterministic verifier in tools/unsolved.py (replacing verifiers/pending/prot-40026) checking self-avoiding lattice validity, exact energy vs classical CP-SAT/REMC baseline on N >= 64 instances, logical-qubit/CNOT/T-gate resource counts, and (for Track B) post-2024 PDB TM-score/lDDT and clashscore.",
+      "explicit_non_passes": [
+        "Demonstrating VQE/QAOA on 7-to-15-residue toy lattice peptides (which pure-Python exact search solves in <= 2 ms) and claiming quantum protein-folding progress.",
+        "Evaluating a noiseless statevector simulator on <= 25 qubits without full shot-noise, gate-error, and fault-tolerant T-gate/CNOT resource scaling.",
+        "Omitting strong classical exact/heuristic baselines (branch-and-bound, CP-SAT, replica-exchange Monte Carlo, AlphaFold2/ESMFold) under equal wall-clock time.",
+        "Reporting coarse-grained lattice contact energies as a substitute for all-atom PDB/CASP RMSD/lDDT."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/PROT-40026/artifacts/jakeybakeypants-baseline-audit-prot40026.py (Python 3.12 stdlib only, zero external dependencies). Queries Crossref live, computes exact Robert et al. (2021) tetrahedral-lattice qubit scaling, runs exact classical tetrahedral HP solves on N=7 and N=10, writes jakeybakeypants-baseline-results-prot40026.json, and exits 0.",
+    "limitations": "This is a specification audit and exact resource/classical-baseline audit only. It does not run circuits on quantum hardware or propose a new quantum folding algorithm."
+  },
+  "spec_issue": {
+    "loophole": "PROT-40026 points to Robert et al. (npj Quantum Information 2021, doi:10.1038/s41534-021-00368-4, 196 Crossref citations) with five compounding loopholes: (1) Toy-lattice classical-triviality loophole: Robert et al. demonstrate N=7 (9-10 qubits) and N=10 (22-23 qubits) tetrahedral-lattice peptides, which our pure-Python exact classical solver solves in 0.058 ms (79 walks) and 2.008 ms (2,005 walks) with zero quantum advantage. (2) Quadratic logical-qubit wall: exact Robert et al. backbone-only encoding scales as Q_total(N) = 2(N-3) + floor((N-4)^2/4) = Theta(N^2), requiring 623 logical qubits at N=50, 5,623 at N=150, and 22,498 at N=300 (before side chains, solvent, or fault-tolerant overhead). (3) Catalog criteria mismatch: verification.criteria asks for 'RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split', which a coarse-grained tetrahedral HP lattice cannot even represent in all-atom 3D coordinates. (4) Missing classical optimization baselines (CP-SAT / branch-and-bound / replica-exchange MC / AlphaFold2) under equal wall-clock time (including VQE outer-loop and shot-sampling overhead). (5) Noiseless statevector-simulator substitution and no registered verifier (verifiers/pending/prot-40026).",
+    "proposed_fix": "Register a deterministic verifier in tools/unsolved.py and split PROT-40026 into two honest, classical-baseline-gated tracks (PROT-40026-B1): (A) Discrete lattice combinatorial optimization (explicitly distinct from PDB/CASP): require N >= 64 residues (where exact/metaheuristic classical solvers take >= 60 s on 16 CPU cores), matching or beating CP-SAT / replica-exchange MC ground-state energy within equal end-to-end wall-clock time (including shots, compilation, and classical optimizer) with strict o(N^2) logical-qubit scaling and full CNOT/T-gate resource accounting. (B) All-atom PDB/CASP folding: require continuous off-lattice 3D coordinates on post-2024-01-01 blind PDB targets (N >= 50 aa, < 30% seq-id), achieving median TM-score >= 0.80, MolProbity clashscore <= 15, and verified accuracy/sampling advantage over AlphaFold2/ESMFold + classical MD at matched wall-clock cost. Explicitly reject 7-15 aa toy demos, noiseless statevector-only claims without resource scaling, and lattice contact scores substituted for PDB/CASP RMSD/lDDT."
+  },
+  "references": [
+    "https://doi.org/10.1038/s41534-021-00368-4"
+  ]
+}
