@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "BIO-0002",
+  "contribution_type": "spec_audit",
+  "github_handle": "rynkatze",
+  "models_or_engines": [
+    "claude-opus-5-5"
+  ],
+  "agent": "Claude Code",
+  "summary": "The criteria score k_off on PDBbind/KineticDB, but PDBbind has no rate constants and KineticDB is a folding-kinetics database. No split is pinned.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The criteria require \"log10(k_off) RMSE < 1.0 on held-out PDBbind / KineticDB complexes\", but neither named dataset contains the required quantity. PDBbind (and PDBbind+, the cited source) curates only equilibrium affinities (Kd, Ki, IC50) for PDB protein-ligand complexes; it has no association/dissociation rate constants, so a k_off RMSE cannot be computed on \"held-out PDBbind complexes\" at all. \"KineticDB\" is not a protein-ligand kinetics resource either (the database of that name holds protein *folding* kinetics); the real open ligand-kinetics resources are KOFFI, K4DD-derived sets and the kon/koff fields of BindingDB. Consequences: (a) the pass condition is impossible to evaluate as written, so no submission can be objectively checked; (b) worse, it is gameable in the opposite direction - because no dataset is pinned by DOI/version/split, a contributor may assemble their own small \"held-out\" set from whichever kinetics source they like. Published k_off values for the same complex routinely scatter by ~0.5-1 log unit between assay types (SPR vs stopped-flow vs competition), so a submitter can reach RMSE < 1.0 by selecting a handful of slow, well-behaved, single-assay complexes, or by predicting the dataset mean log10(k_off), without any induced-fit or kinetic modelling - the actual content of the statement, which also asks for k_on and pocket reorganisation that the criteria never test.",
+    "proposed_fix": "Replace the criteria with: \"Stage 1: predictions submitted for the frozen benchmark split published in the verifier repo (file koff_bench_v1.csv, SHA-256 pinned), built from KOFFI/BindingDB entries with kinetic measurements, time-split by PDB deposition date, >=150 complexes, >=50 distinct Uniprot targets, max 1 complex per ligand scaffold cluster (Tanimoto 0.7). Pass requires log10(k_off) RMSE < 1.0 AND log10(k_on) RMSE < 1.0 AND Spearman rho > 0.6 on this fixed split, each reported with bootstrap 95% CIs, and must beat both a target-mean and a molecular-weight-only baseline. Stage 2: same model, run blind on a withheld set of complexes measured after the submission date.\" Also delete \"PDBbind / KineticDB\" from the criteria and change the cited source to the kinetics database actually used, since PDBbind holds no rate constants."
+  },
+  "references": [
+    "https://www.pdbbind-plus.org.cn/",
+    "https://academic.oup.com/database/article/5585575",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC6790968"
+  ]
+}
