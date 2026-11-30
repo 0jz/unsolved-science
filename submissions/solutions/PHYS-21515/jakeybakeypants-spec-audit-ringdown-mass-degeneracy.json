@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21515",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "summary": "An exact single-mode counterexample shows why a perfect Kerr-template match cannot serve as an acceptance rule for a free-mass ringdown test. For fixed dimensionless spin, a 220 mode at detector-frame remnant mass 60 with fractional frequency and damping-time shifts 1/4 and -1/5 is identical in its frequency and damping time to an unshifted mode at mass 48. With the same amplitude, phase and time origin, Eq. (1) gives identical strain for every time. The artifact verifies the mass-scale coefficients exactly and checks that an externally fixed mass recovers both injected shifts.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-21515.py",
+  "spec_issue": {
+    "loophole": "The catalog's exact_numeric_verifier criteria leave the observables, independent remnant constraints, and acceptance predicate unspecified. A verifier that accepts a zero residual against any Kerr single-mode fit can therefore accept nonzero injected deviations. In Carullo et al. Eq. (7), write the fixed-spin Kerr scales as omega = W/M and tau = T*M. For any rational s > 0, setting (delta_omega, delta_tau) = (s-1, 1/s-1) at mass M produces exactly the same pair as Kerr at M/s. Even a fit using frequency and damping time can pass this false acceptance check. This is an audit witness for an underspecified single-mode benchmark, distinct from the paper's simulated analysis, which uses earlier inspiral-and-merger information for the remnant mass and spin in Sec. V.",
+    "proposed_fix": "Define a separately labeled exact identifiability benchmark. Pin the 220 mode, detector-frame mass convention, spin, time origin and nonzero scaled observables R_omega = omega_obs/W and R_tau = tau_obs/T. Provide the true mass M0 as an independently fixed fixture value that a solver cannot refit from the tested mode. Require submitted shifts to equal (M0*R_omega-1, R_tau/M0-1) exactly in rational arithmetic. Label a fixture Kerr-consistent if both recovered shifts are zero. Include a Kerr positive control at M0 = 60 with (R_omega,R_tau) = (1/60,60) and a negative control with the same anchor and pair (1/48,48). Their required outputs are (0,0) and (1/4,-1/5). Scope this benchmark to exact single-mode algebra. Any empirical milestone must separately specify its data, independent remnant inference, waveform/window, deviation model and uncertainty-based decision rule."
+  },
+  "references": [
+    "https://doi.org/10.1103/PhysRevD.98.104020",
+    "https://pure.rug.nl/ws/files/76809883/PhysRevD.98.104020.pdf"
+  ]
+}
