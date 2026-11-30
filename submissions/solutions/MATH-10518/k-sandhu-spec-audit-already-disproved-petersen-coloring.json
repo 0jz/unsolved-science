@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10518",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-exact-combinatorics"
+  ],
+  "agent": "auditor",
+  "summary": "MATH-10518 is a Wikipedia 'Problems solved since 1995' ingestion error with broken raw MediaWiki markup: its title literally reads 'Disproof of Jaeger's Petersen-coloring conjecture' and its statement ends with truncated wikitext '.{{cite arXiv | last1 = Goedgebeur | first1 = Jan', yet the catalog marks it status='open'. Goedgebeur, Jooken, Macajova, Mattiolo, Mazzuoccolo, and Ulyanov (arXiv:2608.10028, August 2026) gave a purely theoretical disproof with two 52-vertex counterexamples (Theorem 6) and an infinite cyclically 4-edge-connected family for every even order >= 60 (Theorem 8). An independent Python script verifies P-colorings on small cubic graphs (K_4, K_{3,3}, Y_3, P_10, Blanusa snark), exhaustively computes P-Col(W) (315 tuples, verifying Lemma 3 & Corollary 4) and P-Col(F) (630 configurations), and proves by exact exhaustive check that BOTH 52-vertex counterexamples of Theorem 6 admit EXACTLY 0 Petersen colorings.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three critical catalog defects make MATH-10518 invalid as an open problem: (1) Already disproved / Wikipedia 'Problems solved since 1995' ingestion error: the entry is marked status='open' even though its own title literally reads \"Disproof of Jaeger's Petersen-coloring conjecture\" and its statement cites the July 2026 68-vertex counterexample (@NeuralReformist) and the August 2026 paper by Jan Goedgebeur, Jorik Jooken, Edita Macajova, Davide Mattiolo, Giuseppe Mazzuoccolo, and Nikolay Ulyanov ('Disproving the Petersen Coloring Conjecture: Theoretical Analysis and an Infinite Family of Counterexamples', arXiv:2608.10028). Primary-source TeX inspection of main_submitted_JEMS.tex confirms Conjecture 1 (\\label{PCC}, Jaeger 1988), Lemma 2 (\\label{lem:5-cycle}), Lemma 3 (\\label{lem:W_coloring}), Corollary 4 (\\label{cor:Wdistances}), Lemma 5 (\\label{lem:5pole_configs}), Theorem 6 (two non-isomorphic 52-vertex counterexamples constructed from three copies of the 17-vertex 5-pole F plus a central vertex), Theorem 8 (infinite family of cyclically 4-edge-connected girth-5 counterexamples for every even order >= 60), and Observation 10 (any counterexample has order >= 40). (2) Broken raw MediaWiki markup: the statement ends with the truncated wikitext fragment '.{{cite arXiv | last1 = Goedgebeur | first1 = Jan'. (3) Missing formal definition and verifier: verifier='verifiers/pending/math-10518', and the statement omits the definition of a Petersen coloring (edge-adjacency-preserving map E(G) -> E(P_10), equivalently cycle-continuous map to P_10). Our companion Python script verifies positive P-colorings on K_4, K_{3,3}, Y_3, P_10, and the 18-vertex Blanusa snark, exhaustively computes P-Col(W) (315 tuples across all 4 Lemma 3 classes with max edge-distance <= 2) and all 630 (R, B, green) configurations of the 17-vertex 5-pole F, and exhaustively verifies Theorem 6 by confirming that BOTH 52-vertex counterexamples admit exactly 0 Petersen colorings.",
+    "proposed_fix": "Mark MATH-10518 as already solved/disproved and retire it from the active open-problem catalog with citation to Goedgebeur, Jooken, Macajova, Mattiolo, Mazzuoccolo, and Ulyanov (arXiv:2608.10028, Theorems 6 and 8), stripping the broken '.{{cite arXiv...' MediaWiki markup. If a genuinely open follow-up problem from Section 5 of arXiv:2608.10028 is desired, replace it with Problem 9 (determining the exact minimum counterexample order in [40, 52]) or Problem 11 (existence of a cyclically 5-edge-connected counterexample)."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-disproved-petersen-coloring/verify_petersen_coloring_disproof.py",
+  "references": [
+    "https://arxiv.org/abs/2608.10028"
+  ]
+}
