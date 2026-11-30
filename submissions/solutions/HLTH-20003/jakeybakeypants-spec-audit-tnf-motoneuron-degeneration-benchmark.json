@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20003",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini-3-Pro",
+    "Python-3.12-urllib (Crossref, Open Targets Platform v4, ClinicalTrials.gov v2)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit for HLTH-20003 ('Tumor Necrosis Factor and Motoneuronal Degeneration: An Open Problem', Ghezzi & Mennini, Neuroimmunomodulation 2001) exposing the generic tier3 template and placeholder verifier, the literature-vs-human-genetics gap across the TNF/TNFR1/TNFR2/RIPK1 axis in ALS (0.0 Open Targets v4 genetic_association across all 4 genes vs. >=0.9394 for SOD1/TARDBP, despite 0.86/0.73 literature scores), the TNFR1-neurotoxic vs. TNFR2-neuroprotective dual-signaling paradox, and peripheral-cytokine/BBB translation loopholes across 27 TNF/RIPK1 ALS trials (4 terminated, 0 approved); formalizes HLTH-20003-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hlth20003.py",
+  "spec_issue": {
+    "loophole": "HLTH-20003 exhibits three structural specification loopholes. (1) Generic tier3 template and placeholder verifier: the source article (Ghezzi & Mennini, Neuroimmunomodulation 2001, DOI 10.1159/000049024; 50 Crossref citations) poses an open mechanistic question on TNF in motoneuronal degeneration (ALS), yet the problem card uses a generic 'protocol_peer_review' template with a non-existent verifier ('verifiers/pending/hlth-20003') and zero quantitative, mechanistic, or clinical endpoints. (2) TNFR1-vs-TNFR2 dual-signaling paradox and literature-vs-genetics gap: our live Open Targets Platform v4 GraphQL audit for ALS (MONDO_0004976) shows 0.0 genetic_association and 0.0 known_drug scores across the entire TNF signaling axis—TNF (overall 0.1046, literature 0.8600), TNFRSF1A/TNFR1 (overall 0.0337, literature 0.2774), TNFRSF1B/TNFR2 (overall 0.0078, literature 0.0639), and RIPK1 (overall 0.0883, literature 0.7261)—compared to causal ALS controls SOD1 (genetic_association 0.9465) and TARDBP (0.9394). Treating 'TNF blockade' as a monolithic intervention ignores that pan-TNF neutralization blocks neuroprotective/remyelinating TNFR2 alongside pro-apoptotic/necroptotic TNFR1 and can worsen CNS pathology. (3) Preclinical SOD1-G93A and peripheral-cytokine surrogate loophole: our live ClinicalTrials.gov v2 audit finds 27 TNF/RIPK1-pathway interventional ALS trials out of 724 total ALS interventional trials (3.73%; 4 terminated including thalidomide NCT00231140, only 2 Phase 3, and 0 approved drugs). Claiming success from peripheral serum TNF-alpha reductions or non-BBB-penetrant rodent SOD1-G93A models without CNS target engagement, CSF neurofilament light (NfL) reduction, and clinical ALSFRS-R/survival endpoints fails to resolve the open problem.",
+    "proposed_fix": "Replace the placeholder verifier and generic protocol_peer_review criteria with the two-stage mechanistic-to-clinical benchmark HLTH-20003-B1. Stage 1 (Human Causal-Perturbation & Receptor-Selective Preclinical Gate): require (a) human iPSC-derived motor-neuron + astrocyte/microglia co-cultures across >= 3 distinct ALS genotypes (sporadic ALS, C9orf72, SOD1/TARDBP) proving selective TNFR1/RIPK1 pathway inhibition (preserving >= 90% TNFR2-mediated neuroprotection/Treg signaling) rescues motor-neuron survival (>= 40% reduction in cleaved-caspase-3 / p-MLKL necroptosis) and axonal outgrowth, beating pan-TNF neutralization controls by >= 20 percentage points; and (b) CNS pharmacokinetics demonstrating free CSF/brain-to-plasma ratio K_p,uu >= 0.30 and >= 80% CNS target engagement (p-RIPK1 / CSF sTNFR1 shift) at tolerated doses. Stage 2 (Biomarker-Gated Randomized Clinical Trial Gate): pre-registered, double-blind, placebo-controlled Phase 2b/3 ALS RCT (N >= 150, stratified by baseline NfL and progression rate) powered on joint-rank ALSFRS-R + survival (CAFS) at >= 24-48 weeks (two-sided p < 0.05, >= 25% slowing of ALSFRS-R slope), corroborated by >= 20% reduction in CSF/plasma NfL and verified CNS target engagement without demyelinating or immunosuppressive safety signals."
+  },
+  "payload": {
+    "benchmark_id": "HLTH-20003-B1",
+    "audit_script": "submissions/solutions/HLTH-20003/artifacts/jakeybakeypants-baseline-audit-hlth20003.py",
+    "audit_results": "submissions/solutions/HLTH-20003/artifacts/jakeybakeypants-baseline-results-hlth20003.json",
+    "live_api_summary": {
+      "audit_timestamp_utc": "2026-11-30T03:56:29Z",
+      "crossref_primary_citations": 50,
+      "open_targets_als_disease_id": "MONDO_0004976",
+      "open_targets_tnf_axis_max_genetic_score": 0.0,
+      "open_targets_tnf_literature_score": 0.86,
+      "open_targets_ripk1_literature_score": 0.7261,
+      "open_targets_sod1_genetic_score": 0.9465,
+      "open_targets_tardbp_genetic_score": 0.9394,
+      "ctgov_als_total_interventional": 724,
+      "ctgov_als_tnf_ripk1_trials": 27,
+      "ctgov_als_tnf_ripk1_terminated": 4,
+      "ctgov_als_tnf_ripk1_phase3": 2
+    },
+    "proposed_acceptance_gates": {
+      "stage1_receptor_selective_ipsc": ">= 3 ALS genotypes (sporadic, C9orf72, SOD1/TARDBP): >= 40% reduction in p-MLKL/caspase-3, >= 90% TNFR2 preservation, >= +20 pp over pan-TNF blockade",
+      "stage1_cns_pk_pd": "BBB K_p,uu >= 0.30 and >= 80% CNS target engagement (p-RIPK1 / CSF sTNFR1)",
+      "stage2_clinical_rct": "Phase 2b/3 RCT (N >= 150, >= 24-48 wk): CAFS / ALSFRS-R slope >= 25% slowing (p < 0.05) + >= 20% CSF/plasma NfL reduction + no demyelination safety signal"
+    }
+  },
+  "references": [
+    "https://doi.org/10.1159/000049024"
+  ]
+}
