@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXM-30079",
+  "contribution_type": "reduction",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model",
+    "exact integer root extraction (gmpy2.iroot, no floating point)",
+    "OEIS b-file cross-validation"
+  ],
+  "agent": "Internal Model",
+  "summary": "Kashihara's problem #30 asks how many terms of OEIS A001292 (concatenations of cyclic permutations of 1..m) are perfect powers. The published confirmation stops at a(100128), exactly the last term of block m=447. This extends it to a(125250) (block m=500): 25,122 new terms, 10,935 removed by the mod-9 theorem, 14,187 tested exactly with integer roots over prime exponents, 0 perfect powers, 11.2 s, largest term 1392 digits. Validation: the generator reproduces a(1)..a(10000) from the OEIS b-file with zero mismatches (a check that caught a real rotation bug), the detector self-tests on (a real 1236-digit term)^2, ^3, ^5, and a published block is re-tested independently. Finite verification, not a proof: the conjecture stays open and the new content is the 25% range extension.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/ihatesas-kashihara-report.json",
+  "proof_file": "artifacts/ihatesas-kashihara-extend.py",
+  "reduction": {
+    "target": "ARXM-30079 - Kashihara's open problem #30 on OEIS A001292: how many terms of the sequence are perfect powers?",
+    "argument": "The sequence. A001292 lists, for each m >= 1, the m concatenations obtained by cyclically rotating the list 1..m, sorted numerically. Block m contributes m terms, so blocks up to m contain m(m+1)/2 terms; hence a(100128) is exactly the last term of block m = 447 (447*448/2 = 100128) - the precise endpoint of the published confirmation (Ripa, arXiv:2205.10163).\n\nMethod. If t = r^q with integer r >= 2, then t is a q-th power for some prime q <= log2(t), so testing prime exponents is exhaustive. Each test is one exact integer root, gmpy2.iroot(t, q), which returns the floor of the q-th root with an exactness flag; there is no floating point, no factorization and no probabilistic step, and a hit would be certified by r^q == t. A miss is a proof that t is not a perfect power.\n\nThe mod-9 theorem (used as stated in the literature, and re-derived here). Every term of block m has the same digit sum, T(m) = m(m+1)/2, and decimal position does not change residues mod 9, so t = T(m) (mod 9). For m = 2,3,5,6 (mod 9) this is 3 or 6: divisible by 3 but not by 9, i.e. exactly one lone factor 3, which no perfect power has. Census over the published range (m <= 447): 200 of 447 blocks, 44.74% - the quoted 4/9 - are eliminated this way.\n\nResult. Blocks m = 448..500, i.e. a(100129)..a(125250): 25,122 terms, 10,935 eliminated by the theorem, 14,187 tested exactly, 0 perfect powers. Largest term 1392 digits; 11.2 s single core. The verified range therefore moves from 100,128 to 125,250 terms, 25% beyond the published endpoint, with no gaps.\n\nValidation. (1) Regenerating the sequence and comparing against the OEIS b-file reproduces a(1)..a(10000) exactly, 0 mismatches. (2) That comparison caught a real bug on the first run: rotating the digit string rather than the list 1..m yields spurious shorter terms from dropped leading zeros (e.g. 111234567891 instead of a(56) = 1011123456789); OEIS rotates the list (FromDigits[Join @@ IntegerDigits /@ RotateLeft[Range[n], i-1]]) and the fixed generator matches all 10,000 terms. (3) The detector is self-tested on squares, cubes and fifth powers of a genuine 1236-digit term - it returns exponents 2, 3, 5 - and rejects that term and term+1. (4) Block m = 445, inside the published range and not eliminated by the theorem, is re-tested independently: 445 terms, 0 powers.\n\nHonest scope. This is a finite verification and does not resolve Kashihara's conjecture, which remains open. The four ninths covered by the mod-9 theorem were already covered in the paper; the new content is the 25,122 terms past the published endpoint. Cost grows linearly in the number of terms and only logarithmically in term size, so the next million terms are roughly an hour of compute - still not a proof, and presented as such."
+  },
+  "references": [
+    "https://oeis.org/A001292",
+    "https://arxiv.org/abs/2205.10163",
+    "https://oeis.org/A093771"
+  ]
+}
