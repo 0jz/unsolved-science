@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FAIR-10024",
+  "contribution_type": "reduction",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "GPT-6.2",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Reproduces the guarantee-preserving reduction from arbitrary additive goods to common-order instances. Exact fixtures separate sorted ranks from original item IDs and distinguish the catalog's 3/4 baseline from the published 10/13 approximation guarantee.",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "artifact_file": "artifacts/jakeybakeypants-reduction-fair-10024.py",
+  "reduction": {
+    "target": "Ordered additive maximin-share allocation with ranked items",
+    "argument": "For each agent i, sort her nonnegative singleton values in decreasing order to form a row of synthetic rank goods. A permutation of one agent's single-good values preserves her maximin share because it bijectively relabels every partition into n bundles. Now take an allocation of all rank goods. Visit rank k in increasing order and give its owner a most valuable remaining original item according to that owner's original row. Exactly k-1 original goods have previously been removed, so one of the owner's best k original items is still available and her value for the chosen item is at least her value for the kth synthetic rank good. Summing over the ranks owned by each agent preserves each allocated utility lower bound. Consequently every alpha-MMS allocation on the ordered instance yields an alpha-MMS allocation on the original instance, in polynomial time. This reproduces the Barman and Krishnamurthy ordered-instance reduction, also stated as Theorem 2.1 by Heidari et al. (SODA 2026). The latter paper's published 10/13 guarantee supersedes 3/4 as a reference lower bound. The artifact verifies the reconstruction and checks exact integer thresholds on small instances. The underlying 10/13 algorithm is provided by the cited paper."
+  },
+  "references": [
+    "https://doi.org/10.1145/3381525",
+    "https://doi.org/10.1137/1.9781611978971.81",
+    "https://arxiv.org/abs/2510.10423"
+  ]
+}
