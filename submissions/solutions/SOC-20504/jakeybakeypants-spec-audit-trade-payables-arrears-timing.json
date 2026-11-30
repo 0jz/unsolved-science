@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20504",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "Eurostat's Italian trade-payable stock can rise while its GDP share falls, and Como's paid-invoice mean delay can be negative while reported year-end arrears remain positive.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": {
+      "source_paper": "D'Aurizio, Depalo, Momigliano and Vadalà (2015), Bank of Italy Occasional Papers 295 and Politica economica, studies government payment delays and estimates total commercial debt separately from payment times. Use its scope to operationalize the otherwise generic catalog text.",
+      "national_accounts_control": "Extract Italy, sector S13, annual end-of-year AF_81L in MIO_EUR and PC_GDP from Eurostat's EDP notification series. Count adjacent years where signs of the published euro-stock and percentage-point changes are opposite, preserving unavailable cells. AF.81L covers unpaid trade credits and advances within the defined accounting perimeter, whether or not individual invoices are overdue.",
+      "administrative_control": "Read the Comune di Como December 31 disclosures for 2019–2025. Identify the stock explicitly labelled overdue and unpaid, then pair it with the reported weighted payment delay in the same year-end disclosure. The delay is a timing statistic among payments under the reported calculation, while arrears are a dated stock of unpaid balances. Keep source populations and publication measurements distinct.",
+      "result_scope": "The artifact compares definitions and their observed contrasts. It makes no claim about aggregate national arrears, gross payments, or the efficacy of a reform."
+    },
+    "key_numbers": {
+      "italy_af81l_missing_years": [
+        2019,
+        2020,
+        2021
+      ],
+      "italy_2024_af81l_million_eur": 57212.9,
+      "italy_2025_af81l_million_eur": 63306.9,
+      "italy_2025_af81l_pct_gdp": 2.8,
+      "euro_amount_and_gdp_share_opposite_direction_changes": [
+        {
+          "year": 2023,
+          "stock_change_million_eur": 3071.0,
+          "gdp_share_change_pp": -0.1
+        }
+      ],
+      "como_years_compared": 7,
+      "como_years_nonpositive_mean_delay_with_positive_arrears": 6,
+      "como_years_strictly_early_mean_with_positive_arrears": 4,
+      "como_2024_overdue_eur": 323146.77,
+      "como_2025_overdue_eur": 448328.51,
+      "como_2025_overdue_change_eur": 125181.74,
+      "como_2024_weighted_paid_invoice_delay_days": -10.0,
+      "como_2025_weighted_paid_invoice_delay_days": -7.0
+    },
+    "loophole_free_spec": {
+      "id": "SOC-20504-B1",
+      "scope": "Reproduce a national accounts trade-payables stock and independently check entity-level overdue stock and paid-invoice timing. The benchmark tests whether the reporting keeps each quantity tied to its own population, reference date and definition.",
+      "estimands": [
+        "National stock N_y is Eurostat gov_10dd_edpt1, annual, Italy, S13, AF_81L, at December 31, in million euros. R_y is the same stock's separately published share of annual GDP in percent. Report changes in N and R in their own units, with the change in R in percentage points.",
+        "Local arrears A_j,y are the unpaid amount on eligible commercial invoices whose applicable due dates have passed at the December 31 cutoff. Use the entity's applicable PCC and official disclosure definition for carried balances, credits, disputes and suspensions. Preserve population scope and report the number of creditor firms where available.",
+        "Local timing T_j,y is the value-weighted mean signed payment date minus applicable due date for the paid-invoice cohort in the local series as reported. Preserve the published invoice cohort, weighting and observation window. Separate issue-to-payment from due-date-to-payment and reconcile split payments by their published coverage."
+      ],
+      "datasets_and_split": {
+        "frozen_inputs": "Use the October 2026 EDP vintage and the Como disclosure archived for this baseline. Pin normalized selected-cell SHA-256, labels, status flags and downloaded source bytes. Include the official municipality archive for Racconigi as an external arrears-only control, not as evidence for a paid-delay statistic.",
+        "development": "Expose Eurostat 2022–2023 and Como 2019–2023 for development. Declare exact field anchors, definitions and numeric parsing before scoring.",
+        "retrospective_holdout": "Score Italy and Como 2024–2025 with the rules frozen. Independently score Racconigi December 31, 2023–2025 overdue-unpaid stocks. A reviewer prelabels the official entity and date and the overdue-unpaid clause in each source. Historical targets are public retrospective tests.",
+        "new_release_holdout": "For generalization claims, freeze the audit before the first official release covering December 31, 2026. Use the first published EDP notification and the first complete entity disclosure for that cutoff. Freeze the new bytes before scoring and record revisions as later vintages."
+      },
+      "co_primary_metrics_and_pass_thresholds": [
+        "National stock fidelity. Require 100% of held-out levels and GDP shares to match their official published precision, with exact sector, instrument, year, stock type and unit. Recompute year-to-year directions only on paired nonmissing observations. Require all cells explicitly marked missing to remain missing and all available status flags to be carried forward.",
+        "Local arrears and timing fidelity. Match 100% of the held-out entity-year arrears and timing figures at the source's level of rounding, including sign, observation window and definition. Grade arrears to the published cent when cents are present. Where a field is outside source coverage report it as unavailable. In explicit controls showing positive arrears with nonpositive mean delay, require zero false zero-arrears calls. Include a nearby quarterly date and issue-to-payment timing as decoys."
+      ],
+      "expert_review_gate": "An accounting reviewer must check the bridge between the consolidation perimeter and the administrative ledger definition, including nonrecourse factoring and any arrears classification for restructured instruments. A claim about clearing arrears requires authorized deidentified invoice-level validation with amounts, applicable due dates, payments, disputes, credit notes and corrections. Reconcile closing arrears with opening arrears, newly overdue balances, late-payment settlements, credits and classified adjustments. Submit month-end snapshots and cohort-based paid-delay coverage on withheld years and entities.",
+      "explicit_non_passes": [
+        "Label Eurostat AF.81L as overdue invoices, the amount of arrears repaid, or Maastricht general government debt.",
+        "Infer a decline in unpaid balances from a fall in the ratio to GDP when the euro level rose.",
+        "Treat a nonpositive paid-invoice mean delay as evidence of zero arrears or on-time payment for every supplier.",
+        "Replace missing, provisional or incomparable values with zero, mix quarterly and December 31 dates, or substitute payment time for payment delay.",
+        "Add Como's arrears to the national AF.81L stock, derive a national arrears share by dividing the two, or generalize one municipal sign test to Italy.",
+        "Call a cash outflow an arrears repayment without an invoice-level link, or attribute an observed stock or delay change to a policy without a separately identified causal design."
+      ]
+    },
+    "explicit_non_passes": [
+      "Label Eurostat AF.81L as overdue invoices, the amount of arrears repaid, or Maastricht general government debt.",
+      "Infer a decline in unpaid balances from a fall in the ratio to GDP when the euro level rose.",
+      "Treat a nonpositive paid-invoice mean delay as evidence of zero arrears or on-time payment for every supplier.",
+      "Replace missing, provisional or incomparable values with zero, mix quarterly and December 31 dates, or substitute payment time for payment delay.",
+      "Add Como's arrears to the national AF.81L stock, derive a national arrears share by dividing the two, or generalize one municipal sign test to Italy.",
+      "Call a cash outflow an arrears repayment without an invoice-level link, or attribute an observed stock or delay change to a policy without a separately identified causal design."
+    ],
+    "how_to_reproduce": {
+      "command": "python3 submissions/solutions/SOC-20504/artifacts/jakeybakeypants-baseline-audit-soc-20504.py",
+      "requirements": "Python 3.10+ standard library and HTTPS access to Eurostat and Comune di Como.",
+      "output": "The script fetches the official sources, emits the same JSON on stdout and writes jakeybakeypants-baseline-results-soc-20504.json. For an archived replay supply --edp PATH and --como PATH. Published levels may be revised."
+    },
+    "limitations": [
+      "The national stock does not expose invoice due dates, unpaid amounts past due, or gross settlements. The public code only covers its published instrument definition. Financial reclassification and consolidation matter when interpreting different vintages.",
+      "The municipality series is an illustrative direct disclosure, and the stocks and paid-delay summaries cover different sets of invoices. The source does not provide microdata needed to reconstruct the weighted mean or use it as evidence of payment behavior elsewhere.",
+      "The public accounting sources can be revised. The 2019–2021 cells are missing in the selected Eurostat API response, even though other official sources may cover earlier periods."
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-soc-20504.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-soc-20504.py",
+  "spec_issue": {
+    "loophole": "The catalog specifies no observation date, population, or overdue rule. A sample can appear to improve by reporting a falling GDP share in place of rising euro payables, or an early average among paid invoices in place of the overdue unpaid stock. In 2023 Italy's Eurostat AF.81L stock rose by 3,071 million euros while its published GDP share fell 0.1 percentage point. Como separately reported positive arrears and a nonpositive paid-invoice mean delay in six of seven year-end disclosures.",
+    "proposed_fix": "Adopt SOC-20504-B1 with typed and dated measures, preserve missing and provisional values, and verify both the national trade-payables series and separate entity-level arrears and payment measures against frozen official releases."
+  },
+  "references": [
+    "https://www.bancaditalia.it/pubblicazioni/qef/2015-0295/index.html?com.dotmarketing.htmlpage.language=1",
+    "https://ec.europa.eu/eurostat/documents/d/government-finance-statistics/edp-notif-2026-oct-trade-credits-1",
+    "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1?lang=en&freq=A&unit=MIO_EUR&unit=PC_GDP&sector=S13&na_item=AF_81L&geo=IT&sinceTimePeriod=2019&untilTimePeriod=2025",
+    "https://comune.como.it/amministrazione-trasparente/pagamenti-dellamministrazione/indicatore-di-tempestivita-dei-pagamenti/",
+    "https://presidenza.governo.it/AmministrazioneTrasparente/AltriContenuti/DatiUlteriori/StockDebito/index.html",
+    "https://openbdap.rgs.mef.gov.it/it/Quaderni/Quaderno?numero=4",
+    "https://www.comune.racconigi.cn.it/servizi/amministrazione-trasparente-dett/91/Ammontare-complessivo-dei-debiti/"
+  ]
+}
