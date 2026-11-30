@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FAIR-10048",
+  "contribution_type": "reduction",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "GPT-6.2",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Reduces the four-agent bounded-shared-item fairness decision problem with identical positive additive valuations to exact equal-load partitioning with split items. The published split-item complexity classification settles the listed cases: one shared item is NP-complete and two shared items is polynomial-time decidable.",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "artifact_file": "artifacts/jakeybakeypants-reduction-fair-10048.py",
+  "reduction": {
+    "target": "Bismuth et al. (ISAAC 2024), Dec-SplitItem[4,k,v=0]",
+    "argument": "Let w_j > 0 be the common additive value of item j and S = sum_j w_j / 4. An allocation is a nonnegative share matrix x with sum_i x_ij = 1 for each item j. Let L_i = sum_j w_j x_ij. Proportionality requires L_i >= S for every i, which forces L_i = S because their sum is 4S. Envy-freeness also holds exactly when the L_i are all equal, since all agents evaluate every bundle in the same way. Map item j to a job of size w_j and each agent i to one bin. Give bin i an amount w_j x_ij of job j. The number of jobs appearing in more than one bin is exactly the number of items shared by more than one agent. Conversely, divide each job amount assigned to bin i by its positive size w_j to recover the shares x_ij. With v=0, the partition cap L_i <= S also forces equality by conservation, so this is a bidirectional decision reduction preserving k. Positive rational sizes can be scaled to integers using the product of input denominators, whose bit length is at most their summed bit lengths. Theorem 15 and Theorem 10 give polynomial time for s=2 and n=4, with Corollary 16 giving the corresponding optimization bound. Corollary 14 gives NP-completeness for s=1 and n=4. The reduction uses the number of shared objects rather than the sum of extra owner incidences. In the latter model, both budgets lie in the NP-complete range of Theorem 17. The artifact verifies small exact instances and the metric distinction. It uses exhaustive search only for these fixtures."
+  },
+  "references": [
+    "https://doi.org/10.4230/LIPIcs.ISAAC.2024.12",
+    "https://drops.dagstuhl.de/storage/00lipics/lipics-vol322-isaac2024/LIPIcs.ISAAC.2024.12/LIPIcs.ISAAC.2024.12.pdf",
+    "https://arxiv.org/abs/2204.11753"
+  ]
+}
