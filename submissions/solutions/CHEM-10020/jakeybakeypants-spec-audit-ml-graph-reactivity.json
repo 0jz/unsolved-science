@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10020",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10020 is misfiled under Inorganic Chemistry with a truncated title, omits split/metric definitions for 'accurately' and 'novel', and asks whether pure 2D molecular graphs bypass quantum chemistry despite live PubChem stereoisomer graph collisions imposing a 50% Bayes ceiling; formalized into CHEM-10020-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10020.py",
+  "payload": {
+    "problem_id": "CHEM-10020",
+    "title": "Can machine learning models accurately predict the reactivity and selectivity of novel organic...",
+    "benchmark_id": "CHEM-10020-B1",
+    "audit_findings": {
+      "taxonomy_misfiling_and_truncated_title": "Catalog files CHEM-10020 under subfield 'Inorganic Chemistry' (chemistry__inorganic-chemistry) with a truncated title ('novel organic...'), whereas the statement asks about 'novel organic transformations' and Wikipedia files it under Organic Chemistry.",
+      "crossref_literature_resolved": [
+        {
+          "doi": "10.1126/science.aar5169",
+          "title": "Predicting reaction performance in C–N cross-coupling using machine learning",
+          "journal": "Science",
+          "year": 2018,
+          "citations": 997
+        },
+        {
+          "doi": "10.1021/acscentsci.9b00576",
+          "title": "Molecular Transformer: A Model for Uncertainty-Calibrated Chemical Reaction Prediction",
+          "journal": "ACS Central Science",
+          "year": 2019,
+          "citations": 967
+        },
+        {
+          "doi": "10.1126/science.aau5631",
+          "title": "Prediction of higher-selectivity catalysts by computer-driven workflow and machine learning",
+          "journal": "Science",
+          "year": 2019,
+          "citations": 640
+        }
+      ],
+      "pubchem_2d_graph_collisions": {
+        "BINOL_R_vs_S_cid": 11762,
+        "BINOL_2d_connectivity_identical": true,
+        "butene_E_cid": 62695,
+        "butene_Z_cid": 5287573,
+        "butene_connectivity_smiles": "CC=CC",
+        "butene_2d_connectivity_identical": true
+      },
+      "curtin_hammett_missing_3d_sensitivity": {
+        "stereoisomer_collision_accuracy_ceiling_pct": 50.0,
+        "ddG_0.0_kcal_ee_pct": 0.0,
+        "ddG_1.0_kcal_ee_pct": 68.79,
+        "ddG_2.0_kcal_ee_pct": 93.39,
+        "ddG_2.5_kcal_ee_pct": 97.1
+      },
+      "verification_gap": "Assigned tier3_hybrid_lab / protocol_peer_review with unimplemented verifiers/pending/chem-10020 and no out-of-distribution (OOD) reaction benchmark."
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10020-B1",
+      "name": "Out-of-Distribution Reaction Reactivity, Stereoselectivity & 2D-vs-3D Representation Benchmark",
+      "track_a_out_of_distribution_generalization": {
+        "requirement": "Evaluate a pure-ML predictor (strictly trained without DFT features at inference time) on zero-shot / out-of-distribution reaction splits across three held-out axes: (1) unseen reaction templates / bond-forming classes, (2) unseen chiral catalysts/ligands and substrates (e.g., axially chiral biaryls & stereospecific pericyclic substrates), and (3) unseen solvent/temperature conditions.",
+        "pass_criteria": "Achieve >= 85% top-1 major-product + regio/stereoisomer accuracy on unseen reaction templates AND predict asymmetric selectivity (ddG_act) with MAE <= 0.40 kcal/mol (corresponding to <= 10% ee error around 90% ee) and yield MAE <= 8% without data leakage."
+      },
+      "track_b_blind_prospective_synthesis_validation": {
+        "requirement": "Prospective wet-lab validation on >= 15 unindexed novel substrate-catalyst combinations selected by the model prior to synthesis.",
+        "pass_criteria": "Prospective experimental yield and enantiomeric excess match predictions within <= 12% yield MAE and <= 0.50 kcal/mol ddG_act MAE."
+      },
+      "explicit_non_passes": [
+        "Random-split USPTO or HTE template-memorization benchmarks (cf. Ahneman et al. 2018, DOI:10.1126/science.aar5169) claimed as solving 'novel organic transformations'",
+        "Pure 2D connectivity-graph models lacking axial/E-Z/3D stereochemistry (provably capped at 50.0% Bayes accuracy on BINOL CID 11762 and E/Z-butene CID 62695/5287573 collisions)",
+        "Binary 'Yes/No' essays lacking OOD split evaluation and prospective wet-lab calibration"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10020/artifacts/jakeybakeypants-audit-chem-10020.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10020 has three specification loopholes: (1) Taxonomy misfiling & truncated title: filed under Inorganic Chemistry (chemistry__inorganic-chemistry) with a truncated title ('novel organic...') despite covering organic transformations; (2) Random-split memorization & undefined 'accurately/novel' criteria: asking whether ML predicts reactivity and selectivity 'solely based on molecular graph representations' omits split type (random vs unseen reaction template/catalyst), reaction conditions (solvent, temperature, h-nu vs thermal), and error bounds, letting random-split USPTO/HTE memorization (Ahneman et al. 2018, DOI:10.1126/science.aar5169, 997 citations; Schwaller et al. 2019, DOI:10.1021/acscentsci.9b00576, 967 citations) claim success; (3) Mathematical 2D-graph non-injectivity & missing verifier: verifiers/pending/chem-10020 is unimplemented, and our live PubChem audit proves (R)/(S)-BINOL collapse to identical CID 11762 ConnectivitySMILES while (E)/(Z)-2-butene (CID 62695 vs 5287573) share identical ConnectivitySMILES ('CC=CC'), capping any pure 2D connectivity graph at 50.0% accuracy on stereoselective outcomes where 2.0 kcal/mol ddG shifts ee from 0% to 93.39%.",
+    "proposed_fix": "Restore the full title, reclassify CHEM-10020 to Organic / Computational Chemistry, and formalize anti-loophole benchmark CHEM-10020-B1: evaluate pure-ML models strictly on out-of-distribution splits (unseen reaction templates, chiral ligands/substrates, and conditions) requiring >= 85% top-1 stereochemically resolved product accuracy, ddG_act MAE <= 0.40 kcal/mol, yield MAE <= 8%, and prospective wet-lab validation (>= 15 unindexed reactions), explicitly rejecting random-split memorization and 2D stereoisomer-colliding graphs."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Organic_chemistry_problems",
+    "https://doi.org/10.1126/science.aar5169",
+    "https://doi.org/10.1021/acscentsci.9b00576",
+    "https://doi.org/10.1126/science.aau5631",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/11762"
+  ]
+}
