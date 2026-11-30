@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20005",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini-3-Pro",
+    "Python-3.12-urllib (Crossref, Open Targets v4, ClinicalTrials.gov v2)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit for HLTH-20005 ('The role of biomechanics in aortic aneurysm management: requirements, open problems and future prospects', Farotto et al., JMBBM 2017/2018) exposing the generic tier3 template and placeholder verifier, the uniform-wall-thickness and constitutive-identifiability loophole (analytical Laplace stress 512.0 kPa [PWRI 0.788] in a 4.8 cm thin-walled hypertensive AAA vs. 224.0 kPa [PWRI 0.224] in a 5.6 cm thick-walled normotensive AAA, plus Open Targets v4 genetic wall-strength heterogeneity across FBN1/TGFBR1/ACTA2/COL3A1), and the retrospective-FEA vs. prospective clinical-utility gap (only 23/1,100 [2.09%] aortic aneurysm trials mention biomechanics/FEA/4D-flow and 10 [0.91%] are interventional); formalizes HLTH-20005-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hlth20005.py",
+  "spec_issue": {
+    "loophole": "HLTH-20005 exhibits three structural specification loopholes. (1) Generic tier3_hybrid_lab template and placeholder verifier: the source review (Farotto, Segers, Meuris, Vander Sloten & Famaey, J. Mech. Behav. Biomed. Mater. 2017/2018, DOI 10.1016/j.jmbbm.2017.08.019; 35 Crossref citations) highlights open requirements for translating aortic aneurysm biomechanics to clinical care, yet the problem card uses a generic 'protocol_peer_review' template with a non-existent verifier ('verifiers/pending/hlth-20005') and zero quantitative clinical or biomechanical endpoints. (2) Uniform-thickness / population-averaged constitutive-parameter identifiability loophole: standard finite-element analysis (FEA) pipelines assume uniform wall thickness (e.g., t = 1.5 mm) and population-averaged material strength, turning peak wall stress (PWS) into a noisy rescaling of diameter. Our analytical Law-of-Laplace audit shows a sub-threshold 4.8 cm hypertensive thin-walled AAA (160 mmHg, t = 1.0 mm, weakened wall 650 kPa) experiences 512.0 kPa circumferential stress (PWRI = 0.788)—over 2x higher than a supra-threshold 5.6 cm normotensive thick-walled AAA (120 mmHg, t = 2.0 mm -> 224.0 kPa, PWRI = 0.224). Live Open Targets v4 (MONDO_0005160) confirms major hereditary wall-strength heterogeneity across FBN1 (genetic_association 0.8859), TGFBR1 (0.4377), ACTA2 (0.2949), COL3A1 (0.1945), and TGFBR2 (0.1520) that uniform constitutive models ignore. (3) Retrospective case-control FEA vs. prospective clinical-utility loophole: our live ClinicalTrials.gov v2 audit finds 1,100 aortic aneurysm trials, of which only 23 (2.09%) mention wall stress/FEA/biomechanics/PWRI/4D-flow and only 10 (0.91%) are interventional. Retrospective comparisons of already-ruptured vs. intact aneurysms suffer severe diameter confounding and post-rupture geometry distortion without proving incremental prospective clinical utility over maximum diameter (>= 5.5 cm) and growth rate.",
+    "proposed_fix": "Replace the placeholder verifier and generic protocol_peer_review criteria with the two-stage patient-specific biomechanics benchmark HLTH-20005-B1. Stage 1 (In-Vivo Patient-Specific Wall Thickness, ILT & Constitutive Validation Gate): require automated CTA/4D-flow-MRI segmentation and inverse biomechanical modeling (incorporating patient-specific regional wall thickness, intraluminal thrombus [ILT], zero-pressure prestress recovery, and genetic/clinical wall-strength covariates) validated against paired ex-vivo biaxial tensile testing (N >= 30 resected human aortic tissue specimens) with <= 15% error in local tangent stiffness and regional wall thickness (Dice >= 0.85 for lumen/ILT), plus multi-center inter-operator reproducibility (ICC >= 0.90) and < 15 min clinical turnaround. Stage 2 (Prospective Longitudinal Incremental Risk-Reclassification Gate): evaluate strictly on a multi-center prospective surveillance cohort (N >= 500 unruptured AAA/TAA patients, >= 24-month follow-up, blinded to baseline biomechanical score) with pre-registered primary outcomes of rupture, symptomatic/emergent repair, or rapid growth (>= 5 mm/yr); require statistically significant incremental discrimination over maximum diameter + baseline growth rate + blood pressure + sex (Delta c-index >= +0.05, two-sided p < 0.05; Net Reclassification Improvement NRI >= 0.15; calibration slope 0.85-1.15) and positive Decision Curve Analysis net benefit across the 2-10% annual rupture-risk surgical threshold."
+  },
+  "payload": {
+    "benchmark_id": "HLTH-20005-B1",
+    "audit_script": "submissions/solutions/HLTH-20005/artifacts/jakeybakeypants-baseline-audit-hlth20005.py",
+    "audit_results": "submissions/solutions/HLTH-20005/artifacts/jakeybakeypants-baseline-results-hlth20005.json",
+    "live_api_summary": {
+      "audit_timestamp_utc": "2026-11-30T04:00:35Z",
+      "crossref_primary_citations": 35,
+      "crossref_adam_trial_citations": 511,
+      "open_targets_disease_id": "MONDO_0005160",
+      "open_targets_fbn1_genetic": 0.8859,
+      "open_targets_tgfbr1_genetic": 0.4377,
+      "open_targets_acta2_genetic": 0.2949,
+      "open_targets_col3a1_genetic": 0.1945,
+      "ctgov_total_aortic_aneurysm_trials": 1100,
+      "ctgov_biomechanics_all_trials": 23,
+      "ctgov_biomechanics_share_pct": 2.09,
+      "ctgov_biomechanics_interventional_trials": 10,
+      "ctgov_biomechanics_interventional_share_pct": 0.91,
+      "laplace_4_8cm_thin_hypertensive_stress_kpa": 512.0,
+      "laplace_4_8cm_pwri": 0.788,
+      "laplace_5_6cm_thick_normotensive_stress_kpa": 224.0,
+      "laplace_5_6cm_pwri": 0.224
+    },
+    "proposed_acceptance_gates": {
+      "stage1_constitutive_and_ilt_validation": "N >= 30 paired ex-vivo biaxial specimens: <= 15% local stiffness/thickness error, lumen/ILT Dice >= 0.85, ICC >= 0.90, < 15 min clinical turnaround",
+      "stage2_prospective_reclassification": "Multi-center prospective cohort (N >= 500, >= 24 mo): Delta c-index >= +0.05 (p < 0.05) & NRI >= 0.15 over max-diameter + growth-rate + BP + sex, calibration slope 0.85-1.15, positive DCA net benefit"
+    }
+  },
+  "references": [
+    "https://doi.org/10.1016/j.jmbbm.2017.08.019",
+    "https://doi.org/10.1056/NEJMoa013527"
+  ]
+}
