@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40006",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit and live Crossref / RCSB PDB v2 baseline audit of PROT-40006: audits 19,452 PDB peptide-protein complexes (4,038 post-2024 blind, 1,696 <=2.5 A, 81 phosphopeptide, 69 cyclic peptide) and exposes template-memorization, rigid-holo-receptor, canonical-20-AA-only, and oracle best-of-N decoy loopholes, formalized into post-cutoff benchmark PROT-40006-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-prot40006.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40006.py",
+  "payload": {
+    "problem_id": "PROT-40006",
+    "title": "Harnessing protein folding neural networks for peptide–protein docking",
+    "method": "Audited PROT-40006 (Tsaban et al., Nat. Commun. 2022; doi:10.1038/s41467-021-27838-9), then executed a reproducible zero-dependency Python 3.12 baseline audit querying live Crossref and RCSB PDB Search API v2 across peptide-protein complexes (5-30 aa polypeptide bound to a protein partner) stratified by release date (all PDB, post-2022, post-2024), resolution (<=2.5 A), phosphopeptide PTM modifications, and cyclic peptides.",
+    "result": "Spec audit and live PDB baseline only (not a docking model). Confirms PROT-40006 has unpinned criteria ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split') and no registered verifier (verifiers/pending/prot-40006). Live RCSB PDB holds 19,452 peptide-protein complexes, including 6,452 post-2022 and 4,038 post-2024 blind entries (1,696 at <=2.5 A), with 81 post-2024 phosphopeptide and 69 cyclic-peptide complexes — exposing template-memorization, rigid-holo-receptor, canonical-20-AA-only, and unranked best-of-N decoy-ranking loopholes. Formalized into post-cutoff flexible-receptor, PTM/cyclic, Top-1 DockQ benchmark PROT-40006-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (10.1038/s41467-021-27838-9), queried live 2026-11-30",
+        "RCSB PDB Search API v2 (https://search.rcsb.org/rcsbsearch/v2/query), queried live 2026-11-30"
+      ],
+      "caveats": [
+        "RCSB PDB counts reflect entries with a 5-30 aa polypeptide chain and >=2 protein polymer entities as of 2026-11-30; a production benchmark manifest must additionally filter out crystal-packing artifacts, redundant homologous complexes (<30% receptor seq-id), and missing interface atoms.",
+        "This submission formalizes a loophole-free peptide-protein docking benchmark and does not train a docking model."
+      ]
+    },
+    "key_numbers": {
+      "source_paper_year": 2022,
+      "source_paper_citations": 1238,
+      "pdb_pep_prot_all": 19452,
+      "pdb_pep_prot_post_2022": 6452,
+      "pdb_pep_prot_post_2024_blind": 4038,
+      "pdb_pep_prot_post_2024_hires_2_5A": 1696,
+      "pdb_pep_prot_post_2024_phosphopeptide": 81,
+      "pdb_pep_prot_post_2024_cyclic": 69,
+      "registered_machine_verifier": false
+    },
+    "loophole_free_spec": {
+      "id": "PROT-40006-B1",
+      "name": "Post-Cutoff Flexible-Receptor, Non-Canonical/Cyclic & Top-1 DockQ Peptide-Protein Docking Benchmark",
+      "dataset_and_anti_leakage_splits": "SHA-256-pinned blind manifest (>= 150 non-redundant peptide-protein complexes released strictly post-2024-01-01, resolution <= 2.5 A, zero crystal-packing artifacts) with receptor chains clustered at < 30% pairwise sequence identity (MMseqs2) to all training chains AND peptide binding motifs disjoint from training complexes, explicitly withholding holo receptor coordinates (inputs are sequence-only or unbound apo receptor).",
+      "co_primary_pass_criteria": [
+        "Strict Top-1 ranked docking accuracy (NO oracle best-of-N cherry-picking): Top-1 confidence-ranked prediction must achieve DockQ >= 0.49 (medium/high CAPRI quality) on >= 70% of unseen linear canonical complexes AND peptide backbone RMSD <= 2.0 A on >= 65% (with Top-1 vs Top-5 ranking gap <= 0.08 DockQ).",
+        "Induced-fit / flexible-receptor & binding-site-blind docking: starting from unbound apo receptor (or sequence-only) with NO ground-truth binding-pocket box provided, receptor interface heavy-atom RMSD <= 1.5 A on the flexible-binding subset (apo-to-holo interface RMSD >= 1.5 A).",
+        "Non-canonical, PTM & cyclic peptide track: separate stratified pass on post-2024 phosphopeptide / D-amino-acid / N-methylated and disulfide/head-to-tail cyclic peptide complexes (e.g. from the 81 phosphopeptide and 69 cyclic post-2024 PDB complexes), achieving Top-1 DockQ >= 0.49 on >= 55% with >= 95% stereochemical/clash validity (MolProbity clashscore <= 15, valid cyclic closure geometry).",
+        "Decoy & non-binder discrimination: distinguish true binding peptides from sequence-shuffled / mutated non-binding decoys on the same receptor (AUROC >= 0.85, preventing models from hallucinating tight docks for non-binders)."
+      ],
+      "verifier_requirement": "Register a deterministic verifier in tools/unsolved.py (replacing verifiers/pending/prot-40006) checking post-2024 release cutoff, <30% receptor seq-id disjointness, Top-1 ranked DockQ / peptide-RMSD / interface-RMSD, stereochemical clashscore, cyclic/PTM geometry, and non-binder decoy AUROC.",
+      "explicit_non_passes": [
+        "Evaluating on pre-cutoff PDB peptide-protein complexes (e.g. PepBDB / pre-2022 complexes memorized during AF2/AF-Multimer training).",
+        "Supplying holo (bound) receptor coordinates or ground-truth binding-pocket residue masks as input and claiming de novo flexible docking.",
+        "Reporting oracle best-of-25 or best-of-100 DockQ/RMSD without Top-1 confidence-ranked scoring.",
+        "Evaluating solely on canonical 20-AA linear peptides while ignoring phosphorylated, D-amino-acid, and cyclic therapeutic peptides, or omitting non-binder decoy discrimination."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/PROT-40006/artifacts/jakeybakeypants-baseline-audit-prot40006.py (Python 3.12 stdlib only, zero external dependencies). Queries Crossref and RCSB PDB v2 live, prints the post-cutoff peptide-protein complex audit, writes jakeybakeypants-baseline-results-prot40006.json, and exits 0.",
+    "limitations": "This is a specification audit and live RCSB PDB / Crossref baseline audit only. It does not train a peptide-docking neural network or run structural docking."
+  },
+  "spec_issue": {
+    "loophole": "PROT-40006 points to Tsaban et al. (Nat. Commun. 2022, doi:10.1038/s41467-021-27838-9, 1,238 Crossref citations) with an unpinned criterion ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split') and no registered verifier (verifiers/pending/prot-40006). Five concrete loopholes make it gameable: (1) Pre-cutoff template memorization: our live RCSB PDB v2 audit shows 19,452 total peptide-protein complexes (5-30 aa + protein partner) including 4,038 post-2024 blind entries (1,696 at <=2.5 A); without pinning a strict post-cutoff date and <30% receptor sequence-identity split, models memorize pre-2022 homologs. (2) Rigid holo-receptor & binding-site leakage: supplying bound holo receptor coordinates or ground-truth pocket masks bypasses flexible induced-fit docking and global binding-site search. (3) Oracle best-of-N cherry-picking: reporting the best of 25-100 sampled poses without Top-1 confidence-ranked DockQ hides ranking failure. (4) Canonical 20-AA blind spot: live PDB holds 81 post-2024 phosphopeptide and 69 post-2024 cyclic peptide-protein complexes that standard 20-AA folding networks cannot represent. (5) No non-binder decoy discrimination: folding networks notoriously dock shuffled non-binding peptides into pockets with high pLDDT/ipTM.",
+    "proposed_fix": "Register a deterministic verifier in tools/unsolved.py and formalize post-cutoff benchmark PROT-40006-B1 (SHA-256 manifest of >=150 post-2024-01-01 complexes at <=2.5 A, <30% receptor MMseqs2 seq-id, sequence-only or unbound apo receptor inputs with no pocket mask): (1) Strict Top-1 ranked DockQ >= 0.49 on >= 70% of unseen canonical linear complexes and peptide backbone RMSD <= 2.0 A on >= 65% (Top-1 vs Top-5 gap <= 0.08). (2) Flexible induced-fit accuracy: receptor interface heavy-atom RMSD <= 1.5 A on apo-to-holo flexible subsets (>=1.5 A shift). (3) Non-canonical/PTM & cyclic peptide track: Top-1 DockQ >= 0.49 on >= 55% with >=95% stereochemical/clash validity (clashscore <= 15). (4) Non-binder decoy discrimination AUROC >= 0.85 against shuffled/mutated non-binders on the same receptor. Explicitly reject pre-cutoff PDB splits, holo-receptor or pocket-mask inputs, oracle best-of-N-only reporting, and canonical-only evaluations."
+  },
+  "references": [
+    "https://doi.org/10.1038/s41467-021-27838-9",
+    "https://search.rcsb.org/rcsbsearch/v2/query"
+  ]
+}
