@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10023",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live Crossref + OpenAlex baseline audit of ASTR-10023: exposes raw truncated Wikipedia markup ('{{cite journal') in statement, Particle & High-Energy Physics misclassification, false 'regardless of initial conditions' universality premise (184.3x SN-progenitor shift between alpha=1.7 top-heavy and alpha=3.0 bottom-heavy IMFs; 599.8x Jeans-mass shift from 2.87 M_sun Milky Way clouds to 1,721.42 M_sun Pop III minihalos), unresolved binary/system-IMF confounding, and missing verifiers/pending/astr-10023 under tier1_formal, formalized into benchmark ASTR-10023-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10023.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10023.py",
+  "payload": {
+    "problem_id": "ASTR-10023",
+    "title": "What is the origin of the stellar mass spectrum?",
+    "method": "Audited the ASTR-10023 catalog entry in web/data/shards/physical-sciences.json and local verifier path, then ran a zero-dependency Python 3.12 script querying live Crossref REST API and OpenAlex REST API metadata for 5 canonical IMF papers (Kroupa 2001, Chabrier 2003, Salpeter review 2007, Bastian et al. 2010, van Dokkum & Conroy 2010), numerically integrating broken power-law IMF moments over [0.08, 100] M_sun and computing thermal Jeans masses across Milky Way, starburst, and Pop III cloud regimes.",
+    "result": "Spec audit and live empirical baseline only (not an IMF simulation). Confirms verifiers/pending/astr-10023 does not exist, ASTR-10023's statement ends with an unclosed Wikipedia '{{cite journal' template, and the catalog misclassifies star formation under Particle & High-Energy Physics. Numerical integration shows canonical Kroupa (mean 0.5739 M_sun, 20.91% mass >= 8 M_sun) vs bottom-heavy alpha=3.0 (0.2132 M_sun, 1.67% mass >= 8 M_sun) vs top-heavy alpha=1.7 (1.8294 M_sun, 61.83% mass >= 8 M_sun, 184.3x SN-number ratio), while thermal Jeans mass spans 2.87 M_sun (10 K, 10^4 cm^-3) to 1,721.42 M_sun (300 K Pop III, 599.8x higher). Formalized into benchmark ASTR-10023-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "OpenAlex REST API (https://api.openalex.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "Crossref and OpenAlex citation counts reflect live snapshots as of 2026-11-30.",
+        "IMF moments integrate deterministic single-star broken power-laws over [0.08, 100] M_sun without unresolved binary pairing corrections, which additionally bias observational system-IMF counts below ~0.5 M_sun.",
+        "This submission formalizes an anti-loophole IMF benchmark (ASTR-10023-B1)."
+      ]
+    },
+    "key_numbers": {
+      "statement_has_raw_wikitext_bug": true,
+      "subfield_in_catalog": "Particle & High-Energy Physics",
+      "verifier_exists": false,
+      "kroupa_mean_mass_msun": 0.5739,
+      "kroupa_massive_ge8_number_pct": 0.6271,
+      "kroupa_massive_ge8_mass_pct": 20.91,
+      "bottom_heavy_alpha3_mean_mass_msun": 0.2132,
+      "bottom_heavy_massive_ge8_mass_pct": 1.67,
+      "top_heavy_alpha1_7_mean_mass_msun": 1.8294,
+      "top_heavy_massive_ge8_mass_pct": 61.83,
+      "top_to_bottom_heavy_sn_number_ratio": 184.3,
+      "jeans_mass_mw_10k_1e4cm3_msun": 2.87,
+      "jeans_mass_starburst_50k_1e6cm3_msun": 3.21,
+      "jeans_mass_pop3_300k_1e4cm3_msun": 1721.42,
+      "pop3_to_mw_jeans_mass_ratio": 599.8,
+      "kroupa_2001_crossref_cites": 7014,
+      "chabrier_2003_crossref_cites": 8731,
+      "bastian_2010_crossref_cites": 953,
+      "van_dokkum_2010_crossref_cites": 456
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10023-B1",
+      "required_observables": [
+        "Clean truncated '{{cite journal' wikitext from ASTR-10023's statement and reclassify from Particle & High-Energy Physics to Astrophysics & Cosmology.",
+        "Distinguish System IMF (unresolved binaries) from Individual-Star IMF (Kroupa 2001 / Chabrier 2003) and distinguish the core mass function (CMF) from the stellar IMF via pre-stellar core-to-star efficiency.",
+        "Replace the unqualified universality claim ('regardless of initial conditions') with environmental sensitivity testing: explain why M_c ~ 0.2-0.3 M_sun remains quasi-invariant across Milky Way / local starbursts (Jeans 2.87 vs 3.21 M_sun via radiative/protostellar feedback) while capturing observed departures in massive early-type galaxy cores (bottom-heavy, van Dokkum & Conroy 2010) and primordial Pop III halos (1,721.42 M_sun Jeans scale).",
+        "Benchmark 3D radiation-magnetohydrodynamic (RMHD) molecular-cloud collapse simulations jointly against turnover mass M_c, high-mass Salpeter slope alpha ~ 2.35, binary fraction vs primary mass, and star-formation efficiency per free-fall time."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10023/artifacts/jakeybakeypants-audit-astr-10023.py",
+    "limitations": "Specification and live literature/analytic-IMF baseline audit only; does not execute 3D radiation-MHD molecular-cloud collapse simulations."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10023 exhibits five specification loopholes: (1) Raw Wikipedia markup corruption: statement terminates with unclosed '{{cite journal'. (2) Subfield misclassification: tagged 'Particle & High-Energy Physics' instead of Astrophysics & Cosmology / Star Formation. (3) False universality premise: 'regardless of the initial conditions' ignores documented IMF variations (bottom-heavy alpha ~ 3.0 in massive elliptical cores vs top-heavy alpha ~ 1.7 in Galactic Center/starbursts, a 184.3x SN-progenitor shift; and Pop III Jeans mass 1,721.42 M_sun vs 2.87 M_sun Milky Way clouds, 599.8x higher). (4) System-vs-individual & CMF-vs-IMF confounding: omits unresolved multiplicity corrections and radiative-feedback regulation separating core mass functions from stellar IMFs. (5) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10023 demands a Lean 4 / Coq proof for turbulent radiation-MHD star formation.",
+    "proposed_fix": "Adopt benchmark ASTR-10023-B1: (1) Fix the truncated '{{cite journal' statement and reclassify under Astrophysics & Cosmology. (2) Replace tier1_formal with 3D RMHD star-formation benchmarks jointly reproducing Chabrier/Kroupa individual-star M_c (~0.2-0.3 M_sun) and high-mass slope (~2.35), unresolved binary corrections, and observed non-universal shifts in extreme elliptical-core, starburst, and Pop III environments."
+  },
+  "references": [
+    "https://doi.org/10.1046/j.1365-8711.2001.04022.x",
+    "https://doi.org/10.1086/376392",
+    "https://doi.org/10.1007/978-1-4020-3407-7_5",
+    "https://doi.org/10.1146/annurev-astro-082708-101642",
+    "https://doi.org/10.1038/nature09578"
+  ]
+}
