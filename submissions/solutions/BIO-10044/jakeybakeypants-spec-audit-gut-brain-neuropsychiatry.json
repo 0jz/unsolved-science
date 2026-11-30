@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "BIO-10044",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit and live Crossref / ClinicalTrials.gov v2 / Open Targets v4 baseline audit of BIO-10044: exposes Microbiology/Neurophysiology taxonomic misfiling and 5-disorder umbrella bundling, shows only 35/231 (15.15%) MDD and 3/90 (3.33%) ASD FMT microbiome trials are double-blind placebo RCTs, and formalizes medication/diet-controlled shotgun-metagenomic causal benchmark BIO-10044-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-bio10044.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-bio10044.py",
+  "payload": {
+    "problem_id": "BIO-10044",
+    "title": "Neuropsychiatric diseases",
+    "method": "Audited BIO-10044 (cataloged under Biology > Microbiology from Wikipedia #Neurophysiology), then executed a reproducible zero-dependency Python 3.12 baseline audit querying live Crossref (Cryan et al. 2019; Valles-Colomer et al. 2019), ClinicalTrials.gov v2 (total microbiome/probiotic/FMT studies vs double-blind placebo-controlled RCTs across MDD, ASD, SCZ, PD, and AD), and Open Targets Platform v4 (target counts across all 5 bundled disorders).",
+    "result": "Spec audit and live empirical baseline only (not a microbiome intervention or neurophysiology solution). Exposes a severe taxonomic/scope defect: BIO-10044 is filed under Microbiology while its Wikipedia #Neurophysiology statement bundles five unrelated clinical domains (psychotic disorders, Parkinson/Alzheimer neurodegeneration, addiction, and sensory/motor regeneration; spanning 5,128 to 13,006 Open Targets targets each) with no verifier (verifiers/pending/bio-10044). In the Microbiology / gut-brain microbiome track, ClinicalTrials.gov v2 lists 540 microbiome studies across MDD/ASD/SCZ/PD/AD, yet only 35/231 (15.15%) MDD studies and 3/90 (3.33%) ASD FMT studies are double-blind placebo-controlled RCTs. Formalized into causal gut-brain microbiome benchmark BIO-10044-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (10.1152/physrev.00018.2018 and 10.1038/s41564-018-0337-x), queried live 2026-11-30",
+        "ClinicalTrials.gov v2 REST API (https://clinicaltrials.gov/api/v2/studies), queried live 2026-11-30",
+        "Open Targets Platform v4 GraphQL API (https://api.platform.opentargets.org/api/v4/graphql), queried live 2026-11-30"
+      ],
+      "caveats": [
+        "ClinicalTrials.gov counts reflect indexed trial records as of 2026-11-30; many registered microbiome studies are observational 16S cohorts or open-label pilots rather than blinded causal trials.",
+        "This submission formalizes the Microbiology / gut-brain axis track (BIO-10044-B1) and recommends splitting the bundled neurophysiology, neurodegeneration, addiction, and neural-regeneration questions into separate catalog entries."
+      ]
+    },
+    "key_numbers": {
+      "cryan_2019_citations": 5278,
+      "valles_colomer_2019_citations": 1877,
+      "ctgov_total_microbiome_5_disorders": 540,
+      "ctgov_mdd_microbiome_all": 231,
+      "ctgov_mdd_double_blind_rct": 35,
+      "ctgov_mdd_double_blind_pct": 15.15,
+      "ctgov_asd_microbiome_all": 90,
+      "ctgov_asd_fmt_double_blind_rct": 3,
+      "ctgov_asd_fmt_double_blind_pct": 3.33,
+      "ctgov_scz_microbiome_all": 33,
+      "ctgov_scz_double_blind_rct": 10,
+      "ctgov_pd_microbiome_all": 110,
+      "ctgov_ad_microbiome_all": 76,
+      "ot_mdd_targets": 6780,
+      "ot_scz_targets": 8161,
+      "ot_asd_targets": 5128,
+      "ot_pd_targets": 8994,
+      "ot_ad_targets": 13006,
+      "registered_machine_verifier": false
+    },
+    "loophole_free_spec": {
+      "id": "BIO-10044-B1",
+      "name": "Confounder-Controlled Shotgun-Metagenomic & Double-Blind Causal Gut-Brain Microbiome Benchmark",
+      "catalog_decomposition": "Decompose BIO-10044's bundled Wikipedia umbrella into distinct single-mechanism problems (re-classifying neural bases of psychosis, neurodegeneration, addiction, and sensory/motor regeneration under Neuroscience/Neurology, while anchoring BIO-10044 under Microbiology to causal gut-brain microbiome mechanisms in a single named disorder such as MDD, ASD, or schizophrenia).",
+      "mandatory_confounder_and_assay_controls": [
+        "Psychotropic-medication & diet/motility control: stratify or restrict to medication-naive / stable-dose cohorts with documented SSRI/antipsychotic/antibiotic/PPI washout, quantitative 7-day dietary-diversity logs, and Bristol Stool Scale / colonic transit covariates (eliminating drug- and constipation-induced microbiome shifts).",
+        "Beyond 16S rRNA correlation: require strain-resolved shotgun metagenomics (>= 20M reads/sample) paired with targeted fecal/plasma LC-MS/MS neuroactive metabolomics (SCFAs, tryptophan/kynurenine/serotonin, GABA, dopamine precursors) rather than genus-level 16S relative abundance alone."
+      ],
+      "co_primary_tracks": {
+        "track_A_cross_cohort_metagenomic_generalization": "SHA-256-pinned multi-country, cohort-disjoint external validation (>= 3 independent cohorts, n >= 600) predicting a single named neuropsychiatric diagnosis (e.g. MDD or SCZ) from shotgun metagenomics + metabolomics AFTER residualizing psychotropic medication, age, sex, BMI, diet, and stool consistency. Pass requires leave-one-cohort-out AUROC >= 0.78 (95% CI lower bound >= 0.73), beating medication/diet-only baselines (DeLong p < 0.01) with reproducible strain/pathway effect direction across >= 3/3 cohorts.",
+        "track_B_double_blind_causal_rct": "Pre-registered multi-center, double-blind, placebo-controlled RCT (n >= 120, >= 12-week primary endpoint + 24-week durability, intention-to-treat) of a standardized defined live biotherapeutic consortium or screened-donor FMT vs matched autologous/inert placebo in a single named disorder (e.g. MDD or ASD). Co-primary pass requires: (1) blinded clinician-rated symptom superiority over placebo (e.g. MADRS >= 4-point delta or Cohen's d >= 0.40, p < 0.01) AND (2) verified strain engraftment + causal mediation via targeted neuroactive metabolites (LC-MS/MS) with zero excess serious infectious/GI adverse events."
+      },
+      "verifier_requirement": "Register a deterministic Stage 1 verifier in tools/unsolved.py (replacing verifiers/pending/bio-10044) checking cohort-disjoint external splits, medication/diet/stool-consistency confounder residualization, shotgun metagenomic + metabolomic feature schemas, and leave-one-cohort-out AUROC/DeLong superiority.",
+      "explicit_non_passes": [
+        "Single-cohort 16S rRNA case-control differential-abundance lists without medication, diet, or stool-consistency adjustment.",
+        "Open-label, single-arm, or unblinded FMT/probiotic pilots claiming clinical efficacy in ASD, MDD, or schizophrenia (confounded by massive expectancy/placebo effects).",
+        "Germ-free mouse behavioral-transfer correlations (e.g. forced-swim test) presented as proof of human psychiatric causation without human RCT replication.",
+        "Claiming to solve BIO-10044 by addressing only one tiny sub-aspect while leaving the bundled 5-disorder umbrella unformalized."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/BIO-10044/artifacts/jakeybakeypants-baseline-audit-bio10044.py (Python 3.12 stdlib only, zero external dependencies). Queries Crossref, ClinicalTrials.gov v2, and Open Targets v4 live, prints the trial-blinding gap and bundled-disorder target counts, writes jakeybakeypants-baseline-results-bio10044.json, and exits 0.",
+    "limitations": "This is a specification audit and live public-database baseline audit only. It does not analyze metagenomic sequencing datasets, run a clinical trial, or claim a causal microbiome therapy."
+  },
+  "spec_issue": {
+    "loophole": "BIO-10044 has five compounding anti-loophole failures: (1) Taxonomic misfiling & 5-disorder umbrella bundling: filed under Biology > Microbiology yet sourced from Wikipedia #Neurophysiology, its statement bundles five unrelated fields (psychotic disorders, Parkinson/Alzheimer neurodegeneration, addiction, sensory/motor regeneration, and Microbiology/gut-brain axis; spanning 5,128-13,006 Open Targets targets each) with no verifier (verifiers/pending/bio-10044) and no testable pass criterion. (2) Open-label & placebo bias in gut-brain trials: our live ClinicalTrials.gov v2 audit shows 540 microbiome/probiotic/FMT studies across MDD/ASD/SCZ/PD/AD, yet only 35/231 (15.15%) MDD studies and 3/90 (3.33%) ASD FMT studies are double-blind placebo-controlled RCTs. (3) Psychotropic-medication & diet/motility confounding: antipsychotics, SSRIs, selective diets, and constipation (e.g. in PD/ASD) directly reshape gut microbiota, creating spurious case-control differences. (4) 16S rRNA genus-level correlation vs strain/metabolite causality: 16S amplicon profiling lacks strain and neuroactive-pathway resolution. (5) Single-cohort overfitting and germ-free mouse behavioral extrapolation masquerading as human clinical causality.",
+    "proposed_fix": "Decompose BIO-10044's bundled neurophysiology/neurodegeneration/regeneration topics into separate Neuroscience entries, register a deterministic Stage 1 verifier in tools/unsolved.py, and anchor BIO-10044 (Microbiology) to causal gut-brain microbiome benchmark BIO-10044-B1 for a single named disorder: (A) Cohort-disjoint shotgun-metagenomic + LC-MS/MS metabolomic generalization (>=3 independent cohorts, n >=600) AFTER residualizing psychotropic medication, diet, and Bristol stool consistency: pass requires leave-one-cohort-out AUROC >=0.78 (95% CI lower bound >=0.73), beating medication/diet-only baselines (DeLong p <0.01) with consistent direction across >=3/3 cohorts. (B) Multi-center double-blind placebo-controlled RCT (n >=120, >=12-week ITT + 24-week durability) of a defined live biotherapeutic or screened-donor FMT vs matched placebo: co-primary pass requires blinded clinician-rated symptom superiority (Cohen's d >=0.40, p <0.01) AND verified strain engraftment + neuroactive-metabolite mediation with infection safety guardrails. Explicitly reject unadjusted 16S case-control lists, open-label pilots, and mouse-only extrapolations."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_biology#Neurophysiology",
+    "https://doi.org/10.1152/physrev.00018.2018",
+    "https://doi.org/10.1038/s41564-018-0337-x",
+    "https://clinicaltrials.gov/api/v2/studies",
+    "https://api.platform.opentargets.org/api/v4/graphql"
+  ]
+}
