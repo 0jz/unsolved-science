@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20186",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "The three closure-arm percentages force 15/39, 12/46 and 15/38 fistulas, summing to 42/123 (34%). The 92.8% of fistula patients discharged with drain matches 39/42 only by truncation (rounding gives 92.9%). If the 4.7% and 16% share that denominator, which the abstract does not state, they match 2 and 7 patients, again only by truncation.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-pancreatectomy-fistula-count-reconstruction/audit.md",
+  "spec_issue": {
+    "loophole": "The abstract prints percentages without counts and does not state the denominator of the fistula-associated morbidity (16%) or readmission (4.7%) figures. An acceptance test that recomputes percentages by round-to-nearest on the 42 fistula patients would flag the stated 92.8% discharged with drain, and also the 16% and 4.7% if they share that denominator, as irreproducible, although all three fit truncation. The same convention question changes the overall morbidity count by one patient (59 if rounded, 60 if truncated).",
+    "proposed_fix": "Encode 15/39, 12/46, 15/38 and 42/123 as the reconstructed fistula counts, and 39/42 discharged with drain as the count matching the one subgroup percentage with a stated denominator (under truncation). Record 2/42 readmitted and 7/42 fistula-associated morbidity as candidate counts conditional on the fistula subgroup being the denominator; the 16% also fits 20 of 123 under either convention. Record overall morbidity as 59 or 60 of 123. Check all of these against the full-text tables before treating them as data."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.gassur.2005.01.287",
+    "https://pubmed.ncbi.nlm.nih.gov/15985241/"
+  ]
+}
