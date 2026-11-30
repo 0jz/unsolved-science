@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10009",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Specification audit of CS-10009 ('Can leaf powers and -leaf powers be recognized in polynomial time?') exposing four critical loopholes: (1) Wikipedia LaTeX-stripping corruption leaving '-leaf powers' instead of 'k-leaf powers' in both title and statement, (2) missing verifier verifiers/pending/cs-10009 paired with an incompatible scalar exact_numeric_verifier adapter, (3) settled half-problem loophole—Lafond (SODA 2022 / TALG 2023) already proved recognizing k-leaf powers for every constant k is in P, whereas general leaf-power recognition (exists k) and uniform poly(n, k) recognition when k is part of the input remain open, and (4) omitted graph-variant restrictions (linear/star variants are already in P). Reproducible Python 3.12 script verifies '-leaf powers' corruption, checks exact tree BFS witnesses for k=2,3,4,5 and C4 chordality obstruction, and logs live Crossref/arXiv records, formalizing benchmark CS-10009-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-cs-10009.py",
+  "spec_issue": {
+    "loophole": "CS-10009 exhibits four compounding specification loopholes verified against the repository and live Crossref/arXiv records: (1) Statement & title corruption: both title and statement contain '-leaf powers' due to stripped LaTeX '$k$' from Wikipedia ('leaf powers and k-leaf powers'). (2) Missing verifier & adapter mismatch: verifiers/pending/cs-10009 does not exist on disk, and exact_numeric_verifier expects a scalar numeric output rather than a formal polynomial-time decision algorithm and correctness proof (or NP/hardness reduction). (3) Half-solved constant-k loophole: Lafond (SODA 2022, DOI 10.1137/1.9781611977073.58; TALG 2023, DOI 10.1145/3614094; arXiv:2110.15421) already solved k-leaf power recognition in polynomial time O(n^{f(k)}) for every fixed constant k (extending k<=4 linear-time recognition, DOI 10.1145/1435375.1435386, 30 citations). Without pinning k as part of the input (or existentially quantified: exists k, exists tree T), an agent can cite Lafond's constant-k theorem and falsely mark CS-10009 solved. (4) Restricted-class & variant evasion: restricted graph classes (chordal/interval/linear/star leaf powers, arXiv:2105.12407) are already in P. Live script jakeybakeypants-audit-cs-10009.py verifies the '-leaf powers' corruption, tests exact BFS leaf-root witnesses (8-node spine giving [] at k=2 and P4 at k=3; 9-node tree giving P4 at k=4 and K4-e at k=5; C4 chordality failure), and queries live literature.",
+    "proposed_fix": "Adopt anti-loophole benchmark CS-10009-B1 and replace exact_numeric_verifier with an algorithmic complexity + formal proof verifier: (1) Repair the corrupted text to 'Can leaf powers and k-leaf powers (when k is part of the input) be recognized in polynomial time?'. (2) Split into two explicit open targets: (a) Unrestricted LEAF-POWER: given arbitrary finite graph G=(V,E), decide in time poly(|V|) whether there exist any integer k >= 2 and tree T with leaf set V such that uv in E iff d_T(u,v) <= k; and (b) Uniform k-LEAF-POWER: given (G, k) with k as input, decide in time poly(|V|, k) (exponent independent of k) whether G is a k-leaf power. (3) Explicitly exclude fixed-constant k algorithms (O(n^{f(k)}) via Lafond 2022/2023 or Brandstadt et al. 2008) and restricted graph/tree families (linear, star, bounded treewidth/clique-width) as solutions. (4) Require any claimed solver to pass CS-10009-B1 sanity tests (rejecting non-chordal C4, certifying P4 as 3-leaf power and not 2-leaf power, and outputting valid certified leaf-root trees T)."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_computer_science#Polynomial_versus_nondeterministic-polynomial_time_for_specific_algorithmic_problems",
+    "https://doi.org/10.1145/1435375.1435386",
+    "https://doi.org/10.1137/1.9781611977073.58",
+    "https://doi.org/10.1145/3614094",
+    "https://arxiv.org/abs/2105.12407",
+    "https://arxiv.org/abs/2110.15421"
+  ]
+}
