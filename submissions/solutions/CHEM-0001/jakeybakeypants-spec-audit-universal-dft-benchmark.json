@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-0001",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Quantitative spec audit and live Crossref/PubChem baseline audit of CHEM-0001: exposes missing verifiers/chem-0001-dft-bench, main-group-only GMTKN55 source mismatch, self-consistent SCF vs post-HF ML loophole, SCAN 17-constraint vs hybrid-functional contradiction, and missing basis/relativistic/dispersion/spin-state standards, formalized into benchmark CHEM-0001-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "acknowledges": [
+    "CHEM-0001/rynkatze-spec-audit-criteria"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-chem0001.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-chem0001.py",
+  "payload": {
+    "problem_id": "CHEM-0001",
+    "title": "Universal DFT exchange-correlation functional with chemical accuracy on transition metals",
+    "method": "Audited the CHEM-0001 catalog entry, repository verifier directory, and prior audit (PR #15), then executed a reproducible zero-dependency Python 3.12 baseline audit querying Crossref REST API (6 canonical benchmark and exact-constraint papers: GMTKN55, MOR41, TMC151, ROST61, SCAN, r2SCAN), PubChem PUG-REST API (4 canonical 3d transition-metal organometallic complexes), local verifier presence, and live DNS/HTTP reachability of the catalog URL.",
+    "result": "Spec audit and empirical baseline only (not a new DFT functional). Live checks confirm that the claimed verifier path verifiers/chem-0001-dft-bench does not exist in the repository, the catalog source URL fails DNS resolution, GMTKN55 (1,855 Crossref citations) is explicitly main-group-only, and '17 exact constraints' references semilocal meta-GGA SCAN (3,487 citations) without addressing hybrid-functional constraint compatibility, self-consistent SCF convergence, fractional-charge linearity, basis/relativistic/dispersion standardization, or spin-state splittings. Formalized into benchmark CHEM-0001-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "PubChem PUG-REST API (https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/), queried live 2026-11-30",
+        "Local repository verifier directory inspection and live DNS/HEAD check"
+      ],
+      "caveats": [
+        "Crossref citation counts reflect live snapshots as of 2026-11-30 and grow over time.",
+        "PubChem 3d transition-metal complexes (ferrocene, Fe(CO)5, Cr(CO)6, Ni(CO)4) are audited as canonical organometallic reference species absent from GMTKN55; this audit does not run PySCF electronic-structure calculations.",
+        "This submission formalizes a loophole-free evaluation protocol and does not claim a new exchange-correlation functional."
+      ]
+    },
+    "key_numbers": {
+      "claimed_verifier_exists": false,
+      "catalog_url_dns_resolves": false,
+      "live_gmtkn55_http_status": 200,
+      "gmtkn55_title_is_main_group_only": true,
+      "gmtkn55_citations": 1855,
+      "mor41_citations": 275,
+      "tmc151_citations": 143,
+      "rost61_citations": 140,
+      "tm_benchmark_total_citations": 558,
+      "scan_17_constraints_citations": 3487,
+      "r2scan_citations": 1432,
+      "pubchem_3d_tm_species_verified": 4
+    },
+    "loophole_free_spec": {
+      "id": "CHEM-0001-B1",
+      "name": "Self-Consistent Universal DFT Exchange-Correlation & Transition-Metal Benchmark",
+      "benchmark_suite_and_splits": "SHA-256-pinned geometries and reference energies combining (a) transition-metal thermochemistry: MOR41 (closed-shell organometallic reactions) + ROST61 (open-shell TM reactions) + TMC151 (3d/4d/5d TM compilation), split by metal element/reaction class into frozen public dev and withheld blind test partitions; (b) 3d spin-state splitting panel (e.g. Fe/Co/Mn/Cr high-spin vs low-spin complexes with DLPNO-CCSD(T)/CASPT2 references); and (c) GMTKN55 main-group guardrail (WTMAD-2) to enforce universality.",
+      "accuracy_thresholds": {
+        "main_group_chemical_accuracy": "GMTKN55 WTMAD-2 <= 5.0 kcal/mol and main-group reaction MAE <= 1.0 kcal/mol (no >10% regression vs r2SCAN-D4).",
+        "transition_metal_accuracy": "Held-out 3d/4d/5d transition-metal MAE <= 2.0 kcal/mol (tightened from 1.0 kcal/mol where CCSD(T)/experimental reference uncertainty itself is ~1.5-2.0 kcal/mol on strongly correlated 3d systems) AND max single-reaction error <= 6.0 kcal/mol, with >=90% ground-state spin-multiplicity accuracy on the spin-state panel."
+      },
+      "self_consistency_and_computational_protocol": {
+        "scf_requirement": "Must be a genuine self-consistent Kohn-Sham (KS) or generalized Kohn-Sham (gKS) density functional with analytic functional derivative v_xc = dE_xc/d(rho) converging in PySCF (conv_tol <= 1e-8 Eh, grad_tol <= 1e-4) on >=99% of test species without fallback to fixed-density evaluation.",
+        "basis_and_grid": "Standardized def2-QZVP (or CBS-extrapolated def2-TZVPP/QZVP) basis with Karlsruhe ECPs (or all-electron scalar-relativistic X2C/DKH2) and PySCF grid level >= 4 (pruned Lebedev/Treutler); identical grid and basis for all baselines.",
+        "dispersion_accounting": "If empirical dispersion (D3(BJ)/D4) or nonlocal VV10 is used, its parameters must be frozen, explicitly declared, and not refit per benchmark subset.",
+        "spin_and_multireference_diagnostics": "Report unrestricted <S^2> spin-contamination deviations and stratify test errors by multi-reference T1/D1 diagnostic (<0.05 single-reference vs >=0.05 multi-reference)."
+      },
+      "exact_physical_constraints": "Replace the ambiguous '17 exact constraints' (which applies specifically to semilocal meta-GGAs like SCAN) with a rung-appropriate, numerically verified constraint suite in PySCF/Libxc: (1) uniform electron gas (UEG) limit, (2) exact Lieb-Oxford lower bound (E_xc >= -1.679 * integral rho^(4/3) dr), (3) uniform coordinate scaling of exchange and correlation, (4) spin-scaling relation for exchange, (5) exact one-electron self-interaction error (SIE) bound on H atom and H2+ dissociation curve, and (6) piecewise linearity under fractional electron number (PPLB derivative discontinuity test on stretched H2+/He2+ and 3d atomic ions).",
+      "verifier_requirement": "Implement and register verifiers/chem-0001-dft-bench in tools/unsolved.py (currently absent despite being named in flagship.json) to run the PySCF SCF convergence, exact-constraint numerical tests, and SHA-256-pinned benchmark evaluation deterministically.",
+      "explicit_non_passes": [
+        "Non-self-consistent post-HF or delta-ML energy corrections evaluated on fixed PBE/B3LYP/HF densities without converging self-consistent KS/gKS orbitals.",
+        "Evaluating solely on GMTKN55 (main-group only) or on an unpinned, self-selected subset of 3d transition-metal reactions.",
+        "Claiming '17 exact constraints' for a global hybrid or neural functional without passing numerical verification of UEG, Lieb-Oxford, coordinate scaling, and fractional-charge/SIE tests.",
+        "Mixing basis sets, relativistic Hamiltonians, or per-subset-tuned dispersion parameters across benchmark reactions to artificially cancel errors.",
+        "Achieving low reaction-energy MAE via error cancellation while failing spin-state multiplicity ordering or diverging in SCF on open-shell 3d complexes.",
+        "Overfitting to coupled-cluster reference noise (<1.0 kcal/mol MAE on high-T1 multi-reference 3d reactions) while degrading GMTKN55 main-group WTMAD-2 by >10%."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/CHEM-0001/artifacts/jakeybakeypants-baseline-audit-chem0001.py (Python 3.12 stdlib only, zero external dependencies). Checks local verifier existence, DNS/HTTP reachability of catalog URLs, and queries Crossref and PubChem live, writing jakeybakeypants-baseline-results-chem0001.json.",
+    "limitations": "This is a specification audit and live metadata/repository baseline audit only. It complements PR #15 by providing a reproducible live-API audit script and closing five additional specification loopholes: missing verifiers/chem-0001-dft-bench, self-consistent SCF vs non-self-consistent post-HF/delta-ML substitution, semilocal SCAN 17-constraint vs hybrid-functional/fractional-charge incompatibility, unstandardized basis/relativistic/dispersion protocols, and unscored spin-state/multi-reference diagnostics."
+  },
+  "spec_issue": {
+    "loophole": "CHEM-0001 has five compounding anti-loophole gaps (extending PR #15 with live empirical verification and closing gaps PR #15 did not address): (1) Phantom verifier & broken main-group-only source: flagship.json names 'verifiers/chem-0001-dft-bench' (not even pending/), yet our live repo check confirms it does not exist; the sole cited source URL fails DNS resolution, and Crossref confirms GMTKN55 (10.1039/C7CP04913G, 1,855 citations) is explicitly main-group-only, omitting MOR41/TMC151/ROST61 and canonical 3d TM complexes (e.g., ferrocene, Fe(CO)5, Cr(CO)6, Ni(CO)4). (2) Self-consistent SCF vs post-HF/delta-ML loophole: neither the catalog criteria nor PR #15 requires self-consistent Kohn-Sham/generalized-KS SCF convergence with an analytic functional derivative v_xc = dE_xc/d(rho), allowing non-self-consistent ML energy correctors on fixed PBE/HF densities to pass as 'DFT functionals'. (3) Exact-constraint contradiction: '17 exact constraints' refers specifically to semilocal meta-GGA SCAN (10.1103/PhysRevLett.115.036402, 3,487 citations), whereas the statement invites hybrid functionals (which alter semilocal constraints) and omits fractional-charge piecewise linearity (PPLB) and one-electron self-interaction error (SIE) tests critical for 3d metals. (4) Unstandardized basis/relativistic/dispersion protocol: 3d/4d/5d TM reaction energies shift by 2-5 kcal/mol across basis sets, scalar-relativistic treatments (X2C/DKH2/ECP), and empirical dispersion (D3/D4/VV10). (5) Unscored spin-state splittings & reference-noise floor: MAE < 1.0 kcal/mol lies below CCSD(T)/experimental uncertainty (~1.5-2.0 kcal/mol) on strongly correlated 3d systems, and no spin-multiplicity or T1/D1 multi-reference stratification is required.",
+    "proposed_fix": "Adopt benchmark specification CHEM-0001-B1 and implement/register verifiers/chem-0001-dft-bench in tools/unsolved.py: (1) Pin a SHA-256 manifest uniting MOR41 + ROST61 + TMC151 (with frozen metal/reaction-class train/test splits), a 3d spin-state splitting panel, and GMTKN55 as a main-group universality guardrail, replacing the dead URL with live GMTKN55/MOR41/ROST61/TMC151 DOIs. (2) Require genuine self-consistent KS/gKS SCF convergence in PySCF (conv_tol <= 1e-8 Eh on >=99% of species, analytic v_xc) and explicitly forbid non-self-consistent post-HF or delta-ML energy corrections on fixed densities. (3) Standardize computational protocol: fixed def2-QZVP (or CBS) basis, fixed scalar-relativistic X2C/DKH2 or Karlsruhe ECPs, PySCF grid level >= 4, frozen/declared dispersion parameters, and reported <S^2> and T1/D1 stratification. (4) Replace ambiguous '17 exact constraints' with automated numerical tests for UEG limit, Lieb-Oxford bound, uniform coordinate scaling, spin-scaling, one-electron SIE (H / H2+), and fractional-charge piecewise linearity (PPLB). (5) Set realistic co-primary pass thresholds: held-out TM MAE <= 2.0 kcal/mol (max error <= 6.0 kcal/mol), >=90% spin-state ground-state accuracy, and GMTKN55 main-group MAE <= 1.0 kcal/mol (WTMAD-2 <= 5.0 kcal/mol, <=10% regression vs r2SCAN-D4)."
+  },
+  "references": [
+    "https://doi.org/10.1039/C7CP04913G",
+    "https://doi.org/10.1021/acs.jctc.7b01183",
+    "https://doi.org/10.1021/acs.jctc.9b00239",
+    "https://doi.org/10.1021/acs.jctc.1c00659",
+    "https://doi.org/10.1103/PhysRevLett.115.036402",
+    "https://doi.org/10.1021/acs.jpclett.0c02405"
+  ]
+}
