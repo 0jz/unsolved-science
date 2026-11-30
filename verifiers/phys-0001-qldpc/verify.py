@@ -15,9 +15,14 @@ Checks exactly:
 5. Code distance d = min(d_X, d_Z):
    - n <= EXACT_DISTANCE_MAX_N (20): computed EXACTLY by enumerating every logical
      operator class representative (distance_status = "exact").
-   - larger n: exact distance is NP-hard in general, so the verifier only reports a
-     deterministic UPPER bound from low-weight logical operators it finds
-     (distance_status = "upper_bound_only"). Larger-code distance claims need a
+   - larger n: exact distance is NP-hard in general. The verifier first finds a
+     deterministic UPPER bound u from low-weight logical operators, then tries to certify it
+     exactly by meet-in-the-middle: every nonzero x with check_rows . x = 0 and |x| < u is
+     written x = a + b with |a| <= ceil((u-1)/2), |b| <= floor((u-1)/2) and equal syndromes,
+     and each such x is tested against the stabilizer span. If none is a logical, d = u
+     exactly (distance_status = "exact", distance_method = "meet_in_the_middle"). This runs
+     only while the number of enumerated supports stays under MITM_MAX_SUPPORTS; otherwise
+     the verifier reports distance_status = "upper_bound_only". Larger-code distance claims need a
      maintainer-checked proof or an external certified solver.
    If the payload includes "claimed_distance", it must not exceed the exact distance
    (or the upper bound). For large codes the claim is flagged claimed_distance_unverified.
@@ -37,6 +42,7 @@ EXACT_DISTANCE_MAX_N = 20
 SPEC_MAX_CHECK_WEIGHT = 6  # "check weight <= 6" in the PHYS-0001 statement
 SPEC_MIN_RATE = 0.15  # "encoding rate k/n >= 0.15" in the PHYS-0001 statement
 UPPER_BOUND_SAMPLES = 4000
+MITM_MAX_SUPPORTS = 400_000  # cap on enumerated supports per half, keeps CI runs short
 MAX_N = 4096
 
 
@@ -120,6 +126,42 @@ def min_logical_weight(check_rows: list[int], stab_rows: list[int], n: int, exac
     return best
 
 
+def _n_supports(n: int, w: int) -> int:
+    from math import comb
+    return sum(comb(n, i) for i in range(w + 1))
+
+
+def no_logical_below(check_rows: list[int], stab_rows: list[int], n: int, u: int) -> bool | None:
+    """True if no logical x (check_rows . x = 0, x not in span(stab_rows)) has 0 < |x| < u.
+    None if the meet-in-the-middle search would exceed MITM_MAX_SUPPORTS."""
+    import itertools
+    w = u - 1
+    a, b = (w + 1) // 2, w // 2
+    if _n_supports(n, a) > MITM_MAX_SUPPORTS:
+        return None
+    col = [sum(1 << r for r, row in enumerate(check_rows) if (row >> c) & 1) for c in range(n)]
+    stab = echelon(stab_rows)
+    table: dict[int, list[int]] = {}
+    for k in range(a + 1):
+        for support in itertools.combinations(range(n), k):
+            syn = x = 0
+            for c in support:
+                syn ^= col[c]
+                x |= 1 << c
+            table.setdefault(syn, []).append(x)
+    for k in range(b + 1):
+        for support in itertools.combinations(range(n), k):
+            syn = y = 0
+            for c in support:
+                syn ^= col[c]
+                y |= 1 << c
+            for x in table.get(syn, ()):
+                z = x ^ y
+                if z and z.bit_count() <= w and reduce(z, stab):
+                    return False
+    return True
+
+
 def gf2_rank(matrix: list[list[int]]) -> int:
     return len(echelon(rows_to_ints(matrix)))
 
@@ -161,6 +203,12 @@ def verify_css_code(payload: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
         vals = [d for d in (d_x, d_z) if d is not None]
         distance = min(vals) if vals else None
         distance_status = "exact" if exact else "upper_bound_only"
+        distance_method = "full_enumeration" if exact else "sampled_upper_bound"
+        if not exact and distance is not None:
+            ok_x = no_logical_below(hz, hx, n, distance)
+            ok_z = no_logical_below(hx, hz, n, distance) if ok_x else None
+            if ok_x and ok_z:
+                distance_status, distance_method = "exact", "meet_in_the_middle"
 
     claim_ok = True
     claim_unverified = False
@@ -186,6 +234,7 @@ def verify_css_code(payload: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
         "max_qubit_degree": max_col_weight,
         "max_weight_limit": max_weight_limit,
         "distance_status": distance_status,
+        "distance_method": distance_method if commutation_violations == 0 and k >= 1 else None,
         "distance": distance if distance_status == "exact" else None,
         "distance_upper_bound": distance,
         "d_X": d_x,
