@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20072",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of LIFE-20072: live Crossref, OpenAlex, NCBI PubMed, and ClinicalTrials.gov v2 verification shows the sole source (Brunner, Balcı & Ludvig 2012, doi:10.1016/j.beproc.2011.10.011, PMID 22155361) is a 47-reference Review article ('type: review', PubMed PublicationType 'Review') on CNS psychiatric/neurodegenerative drug discovery misfiled under Agricultural Sciences > Animal Science with impact_rank='nobel' and verifiers/pending/life-20072 missing. Formalizes LIFE-20072 into cross-species translational CNS behavioral assay benchmark LIFE-20072-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-life-20072.py",
+  "spec_issue": {
+    "loophole": "LIFE-20072 has four verified specification loopholes: (1) Review-article non-problem: its sole source (Dani Brunner, Fuat Balcı & Elliot A. Ludvig 2012, Behavioural Processes 89(2):187-195, doi:10.1016/j.beproc.2011.10.011, PMID 22155361, OpenAlex W2068995040) is a 47-reference Review (OpenAlex type='review', PubMed PublicationType=['Journal Article','Review'], zero abstract in Crossref and OpenAlex) posing translational replicability challenges to comparative cognition rather than a falsifiable assay or benchmark; (2) Severe taxonomy & rank misfiling: PubMed MeSH headings are 100% CNS neuropharmacology ('Central Nervous System Agents', 'Central Nervous System Diseases', 'Drug Discovery', 'Drug Evaluation, Preclinical', 'Translational Research, Biomedical'), yet the catalog files LIFE-20072 under Agricultural Sciences > Animal Science with impact_rank='nobel' because OpenAlex tagged T12281 ('Animal testing and alternatives') under Veterinary > Small Animals; (3) Missing verifier and unbounded scope: verifiers/pending/life-20072 does not exist in the repository and no behavioral task, CNS indication, or predictive-validity threshold is defined; (4) Preclinical-to-clinical translational confounders: live ClinicalTrials.gov v2 querying shows 388 Phase III Alzheimer Disease trials (10/50 sampled terminated/withdrawn/suspended) and 534 Phase III Schizophrenia trials (7/50 terminated/withdrawn/suspended), reflecting underpowered unblinded rodent screening assays (e.g., single-lab forced-swim or Morris water maze) that lack predictive, construct, and etiological validity in humans.",
+    "proposed_fix": "Reclassify LIFE-20072 out of Agricultural Sciences > Animal Science into Neuroscience / Translational Neuropharmacology (downgrading impact_rank from 'nobel' to 'frontier') and formalize Brunner et al.'s translational mandate as benchmark LIFE-20072-B1 (Cross-Species Translational CNS Cognitive-Behavioral Assay & Multi-Lab Replicability Benchmark): evaluate any proposed preclinical behavioral/cognitive assay (e.g., touchscreen operant reversal/working memory, interval timing, or prepulse inhibition paired with EEG/LFP biomarkers) across >=3 independent laboratories under pre-registered protocols (blinded randomization, >=80% statistical power, balanced male/female cohorts, and automated video/operant scoring), requiring: (i) multi-lab inter-site replication of drug-effect sign and standardized effect size (Hedges' g >=0.50, heterogeneity I^2 <=40%, p < 0.01) across >=3 benchmark clinical reference compounds (positive clinically efficacious drugs AND negative clinical-failure drugs); (ii) calibrated human-homologous domain correspondence (e.g., RDoC/CNTRICS construct alignment with human Phase II/III clinical outcome concordance AUROC >=0.80, rejecting false-positive clinical failures at specificity >=0.80); and (iii) open raw trial-by-trial behavioral/PK-PD data release. Explicitly reject review summaries, single-lab unblinded rodent screens, acute locomotor-confounded swim/suspension assays, and claims lacking clinically failed negative-control compounds."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.beproc.2011.10.011",
+    "https://pubmed.ncbi.nlm.nih.gov/22155361/",
+    "https://openalex.org/W2068995040",
+    "https://clinicaltrials.gov/api/v2/studies?query.cond=Alzheimer+Disease&filter.advanced=AREA%5BPhase%5DPHASE3&countTotal=true",
+    "https://clinicaltrials.gov/api/v2/studies?query.cond=Schizophrenia&filter.advanced=AREA%5BPhase%5DPHASE3&countTotal=true"
+  ]
+}
