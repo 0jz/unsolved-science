@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20525",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20525 cites a pre-incretin 2011 Obesity Surgery review tagged tier2_simulation/docker_benchmark with a boilerplate statement and missing verifier. Live ClinicalTrials.gov v2 (4/92 posted results; 4 surgery-vs-semaglutide/tirzepatide trials) and 5-yr relapse checks formalize HLTH-20525-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20525 has three specification defects: (1) Pre-ARMMS-T2D / pre-GLP-1 review & tier2 mismatch: Crossref and OpenAlex confirm doi:10.1007/s11695-011-0471-5 (Busetto, Sbraccia, Frittitta & Pontiroli, Obes. Surg. 21(9):1451-1457, Sep 2011; 14 Crossref / 23 OpenAlex citations) is an OpenAlex 'review' predating modern SGLT2i/GLP-1/GIP comparators and long-term RCTs, tagged docker_benchmark (verifiers/pending/hlth-20525 missing) instead of tier3_hybrid_lab. (2) Head-to-head & reporting vacuum: on ClinicalTrials.gov v2 across 92 T2D bariatric-remission trials, only 4/92 (4.3%) have posted results, and only 4 trials compare bariatric surgery against semaglutide or tirzepatide (1 terminated, 1 with posted results). (3) 1-yr remission, medicated-HbA1c & beta-cell-reserve loopholes: our deterministic check (n=500, seed 20525) shows 42.09% of 1-yr remitters relapse by Year 5 (67.0%->38.8%), counting medicated HbA1c <6.5% inflates 5-yr control to 60.4%, and pooling <4-yr oral T2D (54.28%) with insulin-treated T2D (20.78%) hides beta-cell reserve.",
+    "proposed_fix": "Reclassify verification tier to tier3_hybrid_lab and formalize HLTH-20525 as HLTH-20525-B1 (Durable 5-Year Medication-Free T2D Remission & Incretin-Comparator Benchmark): require randomized metabolic surgery (RYGB vs SG stratified separately) against modern guideline-directed medical therapy (GLP-1/GIP RA + SGLT2i); stratify by baseline BMI (<35 vs >=35 kg/m2), diabetes duration, C-peptide/insulin use, and DiaRem score; enforce strict ADA consensus medication-free remission (HbA1c <6.5% >=3 months after stopping all glucose-lowering drugs) at >=5 years alongside MACE, diabetic kidney/retinopathy microvascular events, and surgical adverse-event/reoperation tracking."
+  },
+  "payload": {
+    "problem_id": "HLTH-20525",
+    "title": "The Growing Role of Bariatric Surgery in the Management of Type 2 Diabetes: Evidences and Open Questions",
+    "source_paper": {
+      "citation": "Busetto L, Sbraccia P, Frittitta L, Pontiroli AE. The Growing Role of Bariatric Surgery in the Management of Type 2 Diabetes: Evidences and Open Questions. Obes. Surg. 21(9):1451-1457 (2011). doi:10.1007/s11695-011-0471-5",
+      "openalex_type": "review",
+      "openalex_primary_topic": "T10569 (Bariatric Surgery and Outcomes, Surgery)",
+      "crossref_citations": 14,
+      "openalex_citations": 23
+    },
+    "clinicaltrials_v2_audit": {
+      "bariatric_t2d_remission_total": 92,
+      "bariatric_t2d_remission_posted_results": 4,
+      "bariatric_vs_semaglutide_or_tirzepatide_total": 4,
+      "bariatric_vs_semaglutide_or_tirzepatide_posted_results": 1
+    },
+    "loophole_simulation_n500": {
+      "seed": 20525,
+      "med_free_remission_1yr": 0.67,
+      "med_free_durable_remission_5yr": 0.388,
+      "relapse_fraction_1yr_to_5yr": 0.4209,
+      "apparent_5yr_hba1c_lt_6_5_including_medicated": 0.604,
+      "short_duration_5yr_remission": 0.5428,
+      "long_duration_insulin_5yr_remission": 0.2078
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20525-B1",
+      "name": "Durable 5-Year Medication-Free T2D Remission & Incretin-Comparator Benchmark",
+      "anti_loophole_constraints": [
+        "Ban 1-year-only remission claims and ban counting HbA1c <6.5% on active anti-diabetic pharmacotherapy as 'remission'.",
+        "Ban obsolete sulfonylurea/insulin-only comparators; require modern GLP-1/GIP RA + SGLT2i medical therapy control arms.",
+        "Mandate RYGB vs SG separation, BMI <35 vs >=35 stratification, baseline C-peptide/duration/DiaRem stratification, and >=5-year microvascular/MACE + surgical complication co-endpoints."
+      ]
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20525.py",
+  "references": [
+    "https://doi.org/10.1007/s11695-011-0471-5",
+    "https://api.crossref.org/works/10.1007%2Fs11695-011-0471-5",
+    "https://api.openalex.org/works/https://doi.org/10.1007/s11695-011-0471-5",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
