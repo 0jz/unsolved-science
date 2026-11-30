@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FAIR-10001",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Claude Opus 5.5",
+    "GPT-6.2 Astra",
+    "Python"
+  ],
+  "date": "2026-11-30",
+  "summary": "For n agents with nonnegative, additive, nonatomic values on [0,1], the catalog asks how many Robertson–Webb Cut and Evaluate queries suffice in the worst case to allocate the entire cake envy-freely when bundles may be disconnected. The catalog reports a quadratic lower bound and the Aziz–MacKenzie protocol’s upper bound of O(T₆), where T₁ = n and Tₖ₊₁ = n^(Tₖ). The paper’s domination condition gives an exact test for assigning the entire residue to one agent. In the three-agent example below, all three single-recipient assignments fail, while 18 of the 27 assignments using existing cut points succeed.",
+  "artifact_file": "artifacts/davegoldblatt-completing-an-envy-free-allocation-at-existing-cut-points/audit.md",
+  "spec_issue": {
+    "loophole": "The entry gives an upper-bound expression without identifying the query model, the full-allocation requirement, or the permission to give an agent disconnected pieces. These omissions leave the quantity being bounded and the admissible completions unspecified.",
+    "proposed_fix": "Label the expression as a protocol upper bound for complete envy-free allocation in the Robertson–Webb model. To check a completion of a fixed envy-free partial allocation X, require the residual bundles Rᵢ to partition the entire residue and test Vᵢ(Xᵢ) + Vᵢ(Rᵢ) ≥ Vᵢ(Xⱼ) + Vᵢ(Rⱼ) for every i,j. When one agent j receives all of R, this reduces to Vᵢ(Xᵢ) ≥ Vᵢ(Xⱼ) + Vᵢ(R) for every i ≠ j. An envy-free division of R is also sufficient, by addition of the two sets of envy inequalities."
+  },
+  "references": [
+    "https://arxiv.org/abs/1604.03655",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_fair_division#Query_complexity_of_envy-free_cake-cutting"
+  ],
+  "acknowledges": [
+    "FAIR-10001/0jz-spec-audit-upper-bound-latex-fragment"
+  ]
+}

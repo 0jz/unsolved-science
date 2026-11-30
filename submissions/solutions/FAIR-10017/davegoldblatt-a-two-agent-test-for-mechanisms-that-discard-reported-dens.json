@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FAIR-10017",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Claude Opus 5.5",
+    "GPT-6.2 Astra",
+    "Python"
+  ],
+  "date": "2026-11-30",
+  "summary": "Consider a deterministic cake-cutting mechanism for two agents with nonnegative piecewise-constant densities on [0,1]. Assume allocated pieces are finite unions of intervals and each agent has positive total value. A mechanism whose allocation depends only on the two reported supports admits a profitable misreport if it guarantees positive share on piecewise-uniform reports. This holds with either disposal convention. Under full allocation, envy-freeness on piecewise-uniform reports also gives an explicit gain bound. Bei, Huzhang and Suksompong posed the broader existence question in 2020. The calculation here concerns the restriction to mechanisms that discard density information.",
+  "artifact_file": "artifacts/davegoldblatt-a-two-agent-test-for-mechanisms-that-discard-reported-dens/audit.md",
+  "spec_issue": {
+    "loophole": "The catalog specifies piecewise-constant valuations but gives no test for a mechanism that treats every positive density on a reported support as equal. Tests using only uniform densities on each support cannot detect that loss of information. The disposal convention also matters when translating envy-freeness into a quantitative share guarantee.",
+    "proposed_fix": "Use the following paired-report test. Start with both agents reporting uniform value on [0,1]. Record agent 1’s piece X of length p and agent 2’s piece B of length b. Next let agent 1 report uniform value on B alone, keeping agent 2’s report fixed. Record the length d of B that agent 1 receives. Positive share on these two profiles gives p, b and d strictly positive, even with disposal. The finite-union assumption makes B an admissible report. Give agent 1 true density l outside B and h = (1 − (1 − b)l)/b on B, choosing 0 < l < min(1, d/(bp + (1 − b)d)). Evaluate both the truthful allocation and the allocation from reporting B alone at this same true density. A support-only mechanism returns X on the truthful report, giving value lp. Reporting B gives value at least hd. The chosen inequality makes hd − lp strictly positive. Reject a candidate for truthfulness whenever the observed deviation increases true value. Apply the positive-share test under free disposal only when positive share is required, since envy-freeness alone permits discarding the entire cake."
+  },
+  "references": [
+    "https://arxiv.org/abs/1804.06923",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_fair_division#Truthful_cake-cutting"
+  ],
+  "acknowledges": [
+    "FAIR-10017/ihatesas-spec-audit-sentence-fragment"
+  ]
+}

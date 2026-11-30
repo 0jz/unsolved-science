@@ -1,0 +1,11 @@
+# Whole-cake proportionality under free disposal
+
+Take six equal segments s0 through s5 with constant density within each segment. The segment masses are A = (2,2,2,2,2,2), B = (1,3,1,3,1,3), and C = (3,1,3,1,3,1). Each agent’s total is 12. Give s0 to A, s1 to B, and s2 to C, discarding the rest. The allocation is envy-free. The agents receive 2, 3, and 3 and value the allocated part at 6, 5, and 7, respectively. All pass the allocated-part test and all fall below the whole-cake threshold of 4. More generally, of the 120 ways to give each agent one distinct segment and discard three, exactly 48 are envy-free and pass the allocated-part test. Twelve use three segments of the same parity. In a mixed-parity assignment, B must get an odd segment and C an even one, leaving 3 × 3 × 4 = 36 choices. All 48 fail whole-cake proportionality. An acceptance case gives {s0,s3} to A, {s1,s5} to B, and {s2,s4} to C. Their own values are 4, 6, and 6, and none envies another. In general, summing agent i’s envy inequalities gives nVᵢ(Xᵢ) ≥ ΣⱼVᵢ(Xⱼ), which explains why the allocated-part test accepts even the empty allocation. For the query lower bound, consider an input on which all agents value length uniformly. A correct output gives every agent length at least 1/n. If agent j received no query, its bundle therefore has a complement of positive length because every other agent also received positive length. Change only j’s valuation to normalized length on that complement. The deterministic protocol receives identical answers and returns the same bundles, giving j value zero. Thus all n agents must be queried on the uniform input.
+
+## Acceptance rule
+
+For pairwise disjoint bundles Xᵢ in [0,1], allow a residue and require both Vᵢ(Xᵢ) ≥ Vᵢ(Xⱼ) for every i,j and nVᵢ(Xᵢ) ≥ Vᵢ([0,1]) for every i. Use the partial allocation below as a rejection case and the complete allocation as an acceptance case. Record n as an elementary worst-case lower bound for deterministic protocols and 260 as a published four-agent query upper bound. The asymptotic gap remains.
+
+Run `python3 check.py` to reproduce the numerical example.
+
+[1 2 Segal-Halevi, Erel; Hassidim, Avinatan; Aumann, Yonatan (2016-11-19). "Waste Makes Haste". ACM Transactions on ](https://arxiv.org/abs/1511.02599)
