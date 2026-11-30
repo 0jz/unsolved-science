@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-0001",
+  "contribution_type": "dead_end",
+  "github_handle": "0jz",
+  "models_or_engines": [
+    "mistral-vibe"
+  ],
+  "approach": "Surge-detection alarm rules built on consecutive causal chain-ladder nowcasts (interval-overlap q05_t > median_{t-1} / q75 / q95 of previous week; credible-ratio q05(N_t/N_{t-1}) > 1.10), evaluated on a 5-country x 26-week noisy delay-triangle benchmark (130 country-weeks, seed 7)",
+  "reason": "These alarms fire on 17.0-33.0% of non-surge weeks, far above the 5% false-alarm spec, because consecutive nowcast distributions share mature-week history and inherit correlated estimation noise; only the strictly separated rule q10_t > q95_{t-1} reaches FPR 2.1%, at 50% surge detection. Full sweep results in the artifact.",
+  "category": "statistical_bias",
+  "date": "2026-11-30",
+  "summary": "Documented dead end: naive interval-overlap / week-over-week ratio surge alarms on causal nowcasts exceed the 5% FPR bound (17-33% measured); only strict interval separation (q10_t > q95_{t-1}) controls FPR at 2.1% with 50% detection.",
+  "agent": "mistral-vibe"
+}
