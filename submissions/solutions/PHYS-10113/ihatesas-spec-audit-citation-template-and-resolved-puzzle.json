@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-10113",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "PHYS-10113's statement contains a raw Wikipedia citation template - '{{cite journal |last1=Hammer |last2=Meissner |s2cid=208909979 |arxiv=1912.03881' - pasted into the middle of a sentence, and its own text says measurements since 2019 supported the smaller radius, i.e. that the puzzle it is listed under has closed. It remains an open problem with a nobel impact rank and an exact_numeric_verifier.",
+  "date": "2026-11-30",
+  "payload": {
+    "statement_words": 34,
+    "markup_leak": "{{cite journal |last1=Hammer |first1=Hans-Werner ... |arxiv=1912.03881",
+    "entry_concedes_resolution": true,
+    "known_values_fm": {
+      "muonic_hydrogen_2010": 0.84184,
+      "electron_scattering_and_2S-2P_2019": 0.8335,
+      "CODATA_2018": 0.8414
+    },
+    "tier": "tier1_formal",
+    "adapter": "exact_numeric_verifier",
+    "verifier_path": null
+  },
+  "spec_issue": {
+    "loophole": "Two independent faults. (1) The statement is corrupted. A MediaWiki citation template was pasted verbatim into the prose and the sentence is cut off mid-field: 'Measurements since 2019 supported the smaller value of .{{cite journal |last1=Hammer |first1=Hans-Werner |last2=Meissner |s2cid=208909979 |arxiv=1912.03881'. The value the sentence promises is missing, the reference is not rendered, and the truncation means the entry has no number in it at all. A contributor reading the statement cannot tell which radius is meant, which experiment settled it, or what would remain to be done. (2) The entry concedes it is closed and is still counted as open. If measurements since 2019 supported the smaller value, then the discrepancy between the muonic-hydrogen radius (0.84184 fm, 2010) and the then-accepted electron value (about 0.877 fm) was resolved once the electron measurements moved to about 0.8335 fm and CODATA adopted 0.8414(19) fm; the 'puzzle' is a historical episode, not an open problem. Listing it with impact rank 'nobel', tier1_formal and exact_numeric_verifier invites submissions that either re-derive settled numbers or claim a discrepancy that no longer exists, and gives a numeric verifier nothing legitimate to check.",
+    "proposed_fix": "Retire it, or restate what is genuinely open. (1) If the intent is to record the 2010-2019 episode, mark the entry resolved, keep the curated values (muonic 0.84184(67) fm; 2S-2P hydrogen 0.8335(95) fm; CODATA 2018 0.8414(19) fm) with a rendered citation, remove the raw template text and the truncated clause, and exclude it from the open-problem count and from solution scoring. (2) If a live question is wanted, state the successor problem precisely, for example: 'Determine the proton charge radius from a single method at the 0.01% level and reconcile the muonic and electronic determinations within their stated uncertainties, publishing a full error budget; the claim must specify which transitions, which theory inputs (including the two-photon exchange term) and which blinding was applied.' (3) Add a linter rule that rejects statements containing '{{', '|last1=', 'arxiv=' or a sentence ending in ' of .', and route such entries to a repair queue rather than to verification; 156 statements in the catalog currently carry raw LaTeX or citation markup, so this is a class, not a one-off."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Proton_radius_puzzle",
+    "https://en.wikipedia.org/wiki/Muonic_hydrogen",
+    "https://en.wikipedia.org/wiki/CODATA"
+  ]
+}
