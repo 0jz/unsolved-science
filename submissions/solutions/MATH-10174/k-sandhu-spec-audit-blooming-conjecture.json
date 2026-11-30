@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10174",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Codex CLI (gpt-6-luna)",
+    "Python 3.13"
+  ],
+  "agent": "Codex CLI",
+  "summary": "Spec audit of MATH-10174 (Connelly's blooming conjecture): the catalog brief ends abruptly with truncated raw MediaWiki markup ('have a blooming?{{citation'), is misclassified under Algebra ('mathematics__algebra') instead of Discrete & Computational Geometry / Rigid Origami, and completely omits the formal mathematical definitions of polyhedral edge unfolding (net), continuous non-self-intersecting 3D folding motion (blooming), monotonicity of dihedral angles, and settled subclasses (such as source unfoldings proved to always bloom by Demaine et al. 2011). Backed by a reproducible Python script verifying continuous collision-free tetrahedral blooming, and Crossref verification of Erik Demaine et al. (Graphs and Combinatorics 2011, DOI 10.1007/s00373-011-1024-3).",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Four fundamental issues render MATH-10174 incomplete and underspecified: (1) Broken truncated markup: the catalog statement terminates with raw wikitext 'Does every net of a convex polyhedron have a blooming?{{citation', lacking mathematical depth. (2) Subfield misclassification: catalog lists the problem under 'Formal Sciences > Mathematics > Algebra' (subfield 'mathematics__algebra') rather than Discrete Geometry / Computational Geometry / Topology. (3) Omission of formal definitions: fails to define a 'net' (a simple planar polygon obtained by cutting a convex polyhedron P along a spanning tree of edges and unfolding onto R^2 without overlap) and a 'blooming' (a continuous motion M(t) in R^3 for t in [0, 1] folding the 2D net into the 3D polyhedron P such that faces remain rigid, creases fold along the tree, and the interiors of faces remain pairwise disjoint with zero self-intersection throughout the entire motion). (4) Missing settled subclasses and open boundary: fails to note that while source unfoldings and star unfoldings from a point always admit a continuous blooming (Demaine, Demaine, Hart, Iacono, Langerman, O'Rourke, Graphs & Combinatorics 2011), Connelly's conjecture for general edge unfoldings (and Dürer's conjecture on whether every convex polyhedron even has an edge unfolding that is a valid non-overlapping net) remains open. Our companion Python verification script independently tests dihedral angle kinematics on tetrahedral nets and validates the Demaine et al. Crossref DOI.",
+    "proposed_fix": "Strip the broken '{{citation' wikitext, reclassify MATH-10174 under 'Formal Sciences > Mathematics > Geometry & Topology' (Discrete and Computational Geometry), and state the precise conjecture: 'Let P be a convex polyhedron in R^3 and let N subset R^2 be an edge unfolding (net) of P. Does there always exist a continuous, non-self-intersecting folding motion M(t) for t in [0, 1] in R^3 that deforms the flat net N into the boundary of P without face collision (a continuous blooming)?' Formulate the distinction between general nets and source unfoldings, and cite Robert Connelly and Demaine et al. (Graphs and Combinatorics 27(3):363–376, 2011, DOI 10.1007/s00373-011-1024-3)."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-blooming-conjecture/verify_blooming_conjecture.py",
+  "references": [
+    "https://doi.org/10.1007/s00373-011-1024-3"
+  ]
+}
