@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20518",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20518 cites a Frontiers in Bioscience review (Crossref 2012 vs catalog 2011) with a boilerplate statement and missing verifier. Live ClinicalTrials.gov v2 (11/449 H. pylori+diet studies, 0 with posted results) and FFQ/subsite attenuation checks (OR 5.517->2.064) formalize HLTH-20518-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20518 has three specification defects: (1) Review-article, year discrepancy & missing-verifier defect: Crossref and OpenAlex confirm doi:10.2741/4009 (Berretta, Frontiers in Bioscience 17(1):1640, Crossref year 2012 vs catalog 2011; 17 Crossref / 27 OpenAlex citations) is an OpenAlex 'review' with a boilerplate catalog entry and no verifier (verifiers/pending/hlth-20518 does not exist). (2) H. pylori-stratified trial vacuum: on ClinicalTrials.gov v2, out of 449 gastric-cancer diet/nutrition studies (5/100 posted results), only 11 combine H. pylori with dietary salt/nitrate/nitrosamine factors (1 Phase 3 interventional, 0 with posted results). (3) H. pylori/subsite pooling, atrophic-gastritis reverse causation & FFQ recall-bias loopholes: pooling H. pylori+ non-cardia intestinal gastric cancer with H. pylori- cardia/GERD or diffuse (CDH1) subtypes, or relying on uncalibrated self-reported FFQs without 24h urinary sodium/N-nitroso calibration and pre-atrophy pepsinogen I/II lag, attenuates true dietary risk—our deterministic check (n=2400, seed 20518) drops a 24h-urine H. pylori+ non-cardia tertile OR of 5.517 down to 2.064 under pooled FFQ reporting.",
+    "proposed_fix": "Formalize HLTH-20518 as HLTH-20518-B1 (H. pylori- & Subsite-Stratified, Biomarker-Calibrated Gastric Cancer Diet Benchmark): mandate prospective human cohorts (>= 5-year lag excluding baseline atrophic gastritis via serum pepsinogen I/II) or randomized H. pylori eradication x dietary salt/nitrosamine factorial trials; require strict stratification by H. pylori CagA status, anatomical subsite (cardia vs non-cardia), and Lauren histology (intestinal vs diffuse); and mandate objective dietary biomarkers (24h urinary sodium, urinary N-nitroso / plasma ascorbate) calibrated against FFQ alongside smoking, alcohol, and SES adjustment."
+  },
+  "payload": {
+    "problem_id": "HLTH-20518",
+    "title": "The role of diet in gastric cancer: still an open question",
+    "source_paper": {
+      "citation": "Berretta M. The role of diet in gastric cancer: still an open question. Front. Biosci. 17(1):1640 (2012). doi:10.2741/4009",
+      "crossref_year": 2012,
+      "catalog_year": 2011,
+      "openalex_type": "review",
+      "openalex_primary_topic": "T10276 (Helicobacter pylori-related gastroenterology studies, Gastroenterology)",
+      "crossref_citations": 17,
+      "openalex_citations": 27
+    },
+    "clinicaltrials_v2_audit": {
+      "gastric_diet_all_total": 449,
+      "gastric_diet_posted_results_in_page": 5,
+      "gastric_hpylori_salt_nitrate_total": 11,
+      "gastric_hpylori_salt_nitrate_phase3": 1,
+      "gastric_hpylori_salt_nitrate_posted_results": 0
+    },
+    "loophole_simulation_n2400": {
+      "seed": 20518,
+      "hp_noncardia_24h_urine_sodium_tertile_or": 5.517,
+      "pooled_unstratified_ffq_tertile_or": 2.064
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20518-B1",
+      "name": "H. pylori- & Subsite-Stratified, Biomarker-Calibrated Gastric Cancer Diet Benchmark",
+      "anti_loophole_constraints": [
+        "Ban unstratified gastric cancer pooling across cardia vs non-cardia, intestinal vs diffuse histology, and H. pylori CagA+ vs H. pylori- status.",
+        "Ban FFQ-only retrospective case-control claims vulnerable to atrophic-gastritis dietary tolerance shift and recall bias.",
+        "Require >= 5-year lagged prospective ascertainment (with baseline pepsinogen I/II atrophy control) and objective 24h urinary sodium / N-nitroso / plasma ascorbate biomarker calibration."
+      ]
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20518.py",
+  "references": [
+    "https://doi.org/10.2741/4009",
+    "https://api.crossref.org/works/10.2741%2F4009",
+    "https://api.openalex.org/works/https://doi.org/10.2741/4009",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
