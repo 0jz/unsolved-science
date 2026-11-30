@@ -1,0 +1,111 @@
+{
+  "problem_id": "PROT-40033",
+  "audit_timestamp_utc": "2026-11-30T03:06:04.429814+00:00",
+  "python_version": "3.12.16",
+  "literature_crossref": {
+    "primary_paper": {
+      "doi": "10.1038/s42256-022-00499-z",
+      "title": "Controllable protein design with language models",
+      "journal": "Nature Machine Intelligence",
+      "year": 2022,
+      "authors_first5": [
+        "Noelia Ferruz",
+        "Birte H\u00f6cker"
+      ],
+      "is_referenced_by_count": 206,
+      "type": "journal-article"
+    },
+    "progen_2023": {
+      "doi": "10.1038/s41587-022-01618-2",
+      "title": "Large language models generate functional protein sequences across diverse families",
+      "journal": "Nature Biotechnology",
+      "year": 2023,
+      "authors_first5": [
+        "Ali Madani",
+        "Ben Krause",
+        "Eric R. Greene",
+        "Subu Subramanian",
+        "Benjamin P. Mohr"
+      ],
+      "is_referenced_by_count": 1194,
+      "type": "journal-article"
+    },
+    "protgpt2_2022": {
+      "doi": "10.1038/s41467-022-32007-7",
+      "title": "ProtGPT2 is a deep unsupervised language model for protein design",
+      "journal": "Nature Communications",
+      "year": 2022,
+      "authors_first5": [
+        "Noelia Ferruz",
+        "Steffen Schmidt",
+        "Birte H\u00f6cker"
+      ],
+      "is_referenced_by_count": 876,
+      "type": "journal-article"
+    }
+  },
+  "family_control_tag_and_structure_audit": [
+    {
+      "family": "Lysozyme (ProGen primary wet-lab family)",
+      "ec_number": "3.2.1.17",
+      "pfam_reference": "PF00959",
+      "uniprot_ec_total": 19601,
+      "uniprot_ec_reviewed_swissprot": 204,
+      "uniprot_ec_reviewed_pe1_experimental": 114,
+      "rcsb_pdb_entries": 2667,
+      "reviewed_fraction_pct": 1.041,
+      "pe1_experimental_fraction_pct": 0.5816,
+      "pdb_entries_per_1000_uniprot_seqs": 136.064
+    },
+    {
+      "family": "Chorismate mutase (ProGen / bmDCA benchmark family)",
+      "ec_number": "5.4.99.5",
+      "pfam_reference": "PF01817",
+      "uniprot_ec_total": 31437,
+      "uniprot_ec_reviewed_swissprot": 50,
+      "uniprot_ec_reviewed_pe1_experimental": 31,
+      "rcsb_pdb_entries": 88,
+      "reviewed_fraction_pct": 0.159,
+      "pe1_experimental_fraction_pct": 0.0986,
+      "pdb_entries_per_1000_uniprot_seqs": 2.799
+    },
+    {
+      "family": "Malate dehydrogenase (ProGen benchmark family)",
+      "ec_number": "1.1.1.37",
+      "pfam_reference": "PF00056",
+      "uniprot_ec_total": 29977,
+      "uniprot_ec_reviewed_swissprot": 592,
+      "uniprot_ec_reviewed_pe1_experimental": 95,
+      "rcsb_pdb_entries": 150,
+      "reviewed_fraction_pct": 1.975,
+      "pe1_experimental_fraction_pct": 0.3169,
+      "pdb_entries_per_1000_uniprot_seqs": 5.004
+    },
+    {
+      "family": "Class A beta-lactamase (canonical DMS / pLM family)",
+      "ec_number": "3.5.2.6",
+      "pfam_reference": "PF13354",
+      "uniprot_ec_total": 28619,
+      "uniprot_ec_reviewed_swissprot": 181,
+      "uniprot_ec_reviewed_pe1_experimental": 104,
+      "rcsb_pdb_entries": 2365,
+      "reviewed_fraction_pct": 0.632,
+      "pe1_experimental_fraction_pct": 0.3634,
+      "pdb_entries_per_1000_uniprot_seqs": 82.637
+    }
+  ],
+  "aggregate_summary": {
+    "uniprot_ec_total": 109634,
+    "uniprot_ec_reviewed": 1027,
+    "uniprot_ec_pe1_experimental": 344,
+    "rcsb_pdb_entries": 5270,
+    "aggregate_reviewed_pct": 0.937,
+    "aggregate_pe1_experimental_pct": 0.3138,
+    "aggregate_pdb_per_1000_seqs": 48.069
+  },
+  "key_loophole_findings": {
+    "metric_mismatch": "PROT-40033 is a controllable generative protein design paper (Ferruz & Hoecker 2022), yet the problem card specifies a generic CASP/PDB/PED structure-prediction RMSD/lDDT criterion.",
+    "control_tag_memorization_risk": "Across 4 canonical enzyme EC control tags, UniProtKB holds 109,634 sequences but only 1,027 (0.937%) are curated Swiss-Prot and only 344 (0.3138%) have protein-level experimental evidence (PE=1); unstratified conditional pLM sampling can memorize near-homologs (>50% seq-id) or noisy TrEMBL labels while failing true <30% seq-id novel design.",
+    "structure_vs_function_asymmetry": "Only 5,270 RCSB PDB entries exist across these 4 EC families (48.069 entries per 1,000 UniProt sequences), proving static structure-prediction benchmarks cannot validate conditional catalytic function or wet-lab hit-rate denominators."
+  }
+}

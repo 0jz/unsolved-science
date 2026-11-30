@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40033",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini-3-Pro",
+    "Python-3.12-urllib (Crossref, UniProtKB REST, RCSB PDB v2)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit for PROT-40033 ('Controllable protein design with language models', Ferruz & Hoecker, Nature Machine Intelligence 2022) exposing the CASP/PDB folding-metric mismatch, control-tag memorization against noisy TrEMBL labels (only 0.3138% PE=1 experimental evidence across 109,634 UniProtKB sequences in 4 canonical enzyme families), and missing wet-lab hit-rate denominators; formalizes the anti-loophole PROT-40033-B1 benchmark.",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-prot40033.py",
+  "spec_issue": {
+    "loophole": "PROT-40033 exhibits three structural specification loopholes. (1) Metric mismatch and placeholder verifier: the source paper (Ferruz & Hoecker, Nat. Mach. Intell. 2022, DOI 10.1038/s42256-022-00499-z; 206 Crossref citations) addresses conditional generative protein language models (e.g., ProGen, ProtGPT2), yet the problem card inherits the generic CASP/PDB/PED structure-prediction template ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split') with a non-existent verifier ('verifiers/pending/prot-40033'). Folding accuracy on natural sequences does not measure conditional sequence generation, control-tag adherence, or de novo catalytic activity. (2) Control-tag memorization and annotation-sparsity loophole: our live UniProtKB REST audit across four canonical pLM enzyme control tags (lysozyme EC 3.2.1.17, chorismate mutase EC 5.4.99.5, malate dehydrogenase EC 1.1.1.37, beta-lactamase EC 3.5.2.6) finds 109,634 sequences in UniProtKB, of which only 1,027 (0.937%) are curated Swiss-Prot and only 344 (0.3138%) have protein-level experimental evidence (PE=1; as low as 0.0986% [31/31,437] for chorismate mutase). Without strict <30% maximum sequence-identity filtering against the full training corpus and held-out/compositional control tags, conditional pLMs can game perplexity, pLDDT, and classifier-based EC accuracy by regenerating >50-80% identity homologs or memorizing automated TrEMBL labels. (3) Structure-to-function asymmetry and wet-lab denominator omission: our live RCSB PDB v2 audit finds only 5,270 entries across these four EC families (48.069 per 1,000 UniProt sequences), heavily skewed toward lysozyme (2,667) and beta-lactamase (2,365) versus chorismate mutase (88; 2.799/1,000 seqs) and malate dehydrogenase (150; 5.004/1,000 seqs). Scoring designs by static pLDDT/TM-score or cherry-picking active hits without full ordered-sequence denominators hides synthesis/folding attrition and non-catalytic fold-mimics.",
+    "proposed_fix": "Replace the placeholder verifier and CASP RMSD/lDDT criteria with the two-stage anti-loophole benchmark PROT-40033-B1. Stage 1 (Zero-Leakage In-Silico Controllability & Novelty Gate): evaluate N >= 100 uncherry-picked generated sequences per control tag across >= 4 diverse EC/Pfam families (spanning both PDB-rich and PDB-sparse families such as EC 5.4.99.5 and EC 1.1.1.37) plus compositional/held-out control tags (e.g., enzyme class + thermostability/organism habitat). Enforce hard novelty and diversity floors: max sequence identity < 30% against the full training set and UniRef90 (MMseqs2/BLASTP) and intra-batch pairwise identity < 50%. Require conditional foldability (mean pLDDT >= 75, TM-score >= 0.70 to target-family fold, catalytic-motif backbone/sidechain RMSD <= 1.5 A) AND orthogonal control-tag specificity (off-target family misclassification < 5%, beating unconditional pLM and shuffled-tag controls by >= +0.25 macro-F1). Stage 2 (Pre-Registered Wet-Lab Denominator & Catalytic Activity Gate): pre-register all ordered sequences (N >= 20 per family across >= 2 families, all < 30% max seq-id to natural homologs) prior to DNA synthesis; require full intent-to-synthesize denominators (expressed_soluble / ordered, active_above_3sigma_buffer / ordered, and catalytically_competent [k_cat/K_M >= 10% of wild-type] / ordered), with >= 25% active-per-ordered hit rate, >= 10% catalytic-competence rate, and negative-control off-target substrate assays confirming true control-tag specificity."
+  },
+  "payload": {
+    "benchmark_id": "PROT-40033-B1",
+    "audit_script": "submissions/solutions/PROT-40033/artifacts/jakeybakeypants-baseline-audit-prot40033.py",
+    "audit_results": "submissions/solutions/PROT-40033/artifacts/jakeybakeypants-baseline-results-prot40033.json",
+    "live_api_summary": {
+      "audit_timestamp_utc": "2026-11-30T03:06:04Z",
+      "crossref_primary_citations": 206,
+      "crossref_progen_citations": 1194,
+      "crossref_protgpt2_citations": 876,
+      "uniprot_ec_total_4_families": 109634,
+      "uniprot_ec_reviewed_swissprot": 1027,
+      "uniprot_ec_reviewed_pct": 0.937,
+      "uniprot_ec_pe1_experimental": 344,
+      "uniprot_ec_pe1_experimental_pct": 0.3138,
+      "rcsb_pdb_entries_4_families": 5270,
+      "rcsb_pdb_per_1000_uniprot_seqs": 48.069,
+      "families": [
+        {
+          "ec": "3.2.1.17",
+          "name": "Lysozyme",
+          "uniprot_total": 19601,
+          "reviewed": 204,
+          "pe1_experimental": 114,
+          "pdb_entries": 2667
+        },
+        {
+          "ec": "5.4.99.5",
+          "name": "Chorismate mutase",
+          "uniprot_total": 31437,
+          "reviewed": 50,
+          "pe1_experimental": 31,
+          "pdb_entries": 88
+        },
+        {
+          "ec": "1.1.1.37",
+          "name": "Malate dehydrogenase",
+          "uniprot_total": 29977,
+          "reviewed": 592,
+          "pe1_experimental": 95,
+          "pdb_entries": 150
+        },
+        {
+          "ec": "3.5.2.6",
+          "name": "Class A beta-lactamase",
+          "uniprot_total": 28619,
+          "reviewed": 181,
+          "pe1_experimental": 104,
+          "pdb_entries": 2365
+        }
+      ]
+    },
+    "proposed_acceptance_gates": {
+      "stage1_novelty_max_seq_id": "< 30% vs training set + UniRef90",
+      "stage1_batch_diversity_max_pairwise_id": "< 50% (N >= 100 uncherry-picked per tag)",
+      "stage1_foldability_and_motif": "pLDDT >= 75, TM-score >= 0.70, catalytic-motif RMSD <= 1.5 A",
+      "stage1_control_tag_specificity": "off-target < 5%, >= +0.25 macro-F1 over unconditional/shuffled-tag controls",
+      "stage2_preregistered_wetlab": "N >= 20 ordered per family (>= 2 families), >= 25% active/ordered, >= 10% k_cat/K_M >= 10% WT, off-target substrate negative control"
+    }
+  },
+  "references": [
+    "https://doi.org/10.1038/s42256-022-00499-z",
+    "https://doi.org/10.1038/s41587-022-01618-2",
+    "https://doi.org/10.1038/s41467-022-32007-7"
+  ]
+}
