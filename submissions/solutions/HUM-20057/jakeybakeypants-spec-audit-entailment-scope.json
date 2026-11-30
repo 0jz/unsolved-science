@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HUM-20057",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "summary": "The catalog calls for analytical screening followed by expert review without defining which premise-target pairs are eligible. Greco's concluding formulation places a mutual non-entailment restriction on the non-normative propositions Q and P in the question of whether one ought to believe P given Q. An exact four-valuation example introduced by this audit passes a premise-only non-entailment screen and fails the mutual screen. The proposed finite-model precheck implements that scope restriction and leaves the judgment of conceptual openness to expert review.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-hum-20057.py",
+  "spec_issue": {
+    "loophole": "A natural implementation of the unspecified analytical stage requires one valuation with Q and P true and one with Q true and P false, reflecting the earlier Q-to-P proviso in the discussion of objective chance. But the concluding formulation also rules out P entailing Q or its negation. Over all four assignments to descriptive atoms A and B, take Q=A and P=A AND B. The counts for (Q AND P, Q AND NOT P, NOT Q AND P, NOT Q AND NOT P) are (1,1,0,2). The premise-only screen would admit the case even though P entails Q. This is an ambiguity in how to specify the screen, with no claim about the behavior of a deployed verifier.",
+    "proposed_fix": "For a benchmark of Greco's concluding class, require a declared valuation space or background theory, intended interpretations and formulas for Q and P, and four admissible witness valuations, one for each joint truth assignment to Q and P. Reject as out of scope if any cell is unsatisfiable, and withhold a pass where admissibility or satisfiability is unresolved. In a complete classical valuation space this is equivalent to excluding Q entailing either P or NOT P and P entailing either Q or NOT Q, including vacuous entailments. Include the reverse implication example as a negative control and Q=A, P=B over all four assignments as a positive control. Have reviewers assess the non-normative reading, whether the declared background adequately models the intended case, and whether either answer disposition in isolation counts against concept possession in Greco's sense. A pass at the scope stage establishes eligibility for that review."
+  },
+  "references": [
+    "https://doi.org/10.1080/00048402.2014.989398",
+    "https://www.academia.edu/9322695/Epistemological_Open_Questions"
+  ]
+}
