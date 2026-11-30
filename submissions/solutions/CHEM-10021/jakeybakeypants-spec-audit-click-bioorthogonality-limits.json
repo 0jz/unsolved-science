@@ -1,0 +1,121 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10021",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10021 has a truncated title and asks an unbounded qualitative 'What are the fundamental limits...' question omitting reaction modality, probe concentration, 5 mM cytosolic GSH competition, and crowded Smoluchowski bounds across a 7-order-of-magnitude rate spread; formalized into CHEM-10021-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10021.py",
+  "payload": {
+    "problem_id": "CHEM-10021",
+    "title": "What are the fundamental limits of “click chemistry” in terms of bioorthogonality and reaction...",
+    "benchmark_id": "CHEM-10021-B1",
+    "audit_findings": {
+      "truncated_title_and_unbounded_review_prompt": "Catalog title is truncated ('and reaction...'), and the prompt specifies no click modality (CuAAC vs SPAAC vs IEDDA), intracellular probe concentration, off-target nucleophile concentration (e.g., 5 mM cytosolic glutathione), or quantitative bioorthogonality selectivity ratio.",
+      "crossref_literature_resolved": [
+        {
+          "doi": "10.1021/ja044996f",
+          "title": "A Strain-Promoted [3 + 2] Azide−Alkyne Cycloaddition for Covalent Modification of Biomolecules in Living Systems",
+          "journal": "Journal of the American Chemical Society",
+          "year": 2004,
+          "citations": 3036
+        },
+        {
+          "doi": "10.1021/ja8053805",
+          "title": "Tetrazine Ligation: Fast Bioconjugation Based on Inverse-Electron-Demand Diels−Alder Reactivity",
+          "journal": "Journal of the American Chemical Society",
+          "year": 2008,
+          "citations": 1689
+        },
+        {
+          "doi": "10.1002/anie.200900942",
+          "title": "Bioorthogonal Chemistry: Fishing for Selectivity in a Sea of Functionality",
+          "journal": "Angewandte Chemie International Edition",
+          "year": 2009,
+          "citations": 3160
+        }
+      ],
+      "pubchem_reagents_audited": [
+        {
+          "label": "glutathione_GSH",
+          "cid": 124886,
+          "formula": "C10H17N3O6S",
+          "xlogp": -4.5
+        },
+        {
+          "label": "trans_cyclooctene",
+          "cid": 5463599,
+          "formula": "C8H14",
+          "xlogp": 3.5
+        },
+        {
+          "label": "1_2_4_5_tetrazine",
+          "cid": 9263,
+          "formula": "C2H2N4",
+          "xlogp": -1.4
+        },
+        {
+          "label": "benzyl_azide",
+          "cid": 12152,
+          "formula": "C7H7N3",
+          "xlogp": 2.8
+        }
+      ],
+      "intracellular_kinetics_1uM_probe_5mM_GSH": {
+        "Staudinger_ligation": {
+          "t_half_hours": 96270.442,
+          "probe_consumed_by_GSH_pct": 100.0
+        },
+        "SPAAC_DBCO_azide": {
+          "t_half_hours": 641.803,
+          "probe_consumed_by_GSH_pct": 90.08
+        },
+        "IEDDA_tetrazine_TCO_fast": {
+          "t_half_s": 13.86,
+          "on_target_to_GSH_ratio": 1000.0,
+          "probe_consumed_by_GSH_pct": 0.07
+        },
+        "crowded_smoluchowski_37C_M_inv_s_inv": {
+          "viscosity_1x": 9947000000.0,
+          "viscosity_3x": 3316000000.0,
+          "viscosity_10x": 994700000.0
+        }
+      },
+      "verification_gap": "Assigned tier3_hybrid_lab / protocol_peer_review with unimplemented verifiers/pending/chem-10021."
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10021-B1",
+      "name": "In-Cellulo Reactivity-Stability Pareto Frontier & Crowded-Cytoplasm Bioorthogonality Benchmark",
+      "track_a_live_cell_kinetics_and_gsh_selectivity": {
+        "requirement": "Measure in-cellulo second-order ligation kinetics (k_2,cell at <= 1 uM probe, 37 C) AND off-target adduct formation against >= 5 mM intracellular glutathione / proteome thiols across >= 3 crowded compartments (cytosol, nucleus, ER/mitochondria) using quantitative proteomics / LC-MS and fluorescence cross-correlation spectroscopy.",
+        "pass_criteria": "Achieve k_2,cell >= 1.0e5 M^-1 s^-1 (t_1/2 <= 10 s at 1 uM), intact reagent half-life >= 24 h in 5 mM GSH at 37 C (k_GSH <= 1.6e-3 M^-1 s^-1), and >= 95% on-target vs off-target proteome labeling specificity (signal-to-background >= 50:1) with < 5% cell viability loss."
+      },
+      "track_b_crowded_diffusion_and_mutually_orthogonal_multiplexing": {
+        "requirement": "Quantify macromolecular crowding viscosity attenuation (k_cell / k_buffer across Ficoll/BSA/live-cell FRAP) AND demonstrate >= 3 mutually orthogonal bioorthogonal click pairs operating simultaneously in the same living cell.",
+        "pass_criteria": "Cross-reactivity between orthogonal pairs < 1% at equimolar 1 uM dosing, and quantitative mapping of the physical Smoluchowski diffusion-vs-thiol-stability Pareto ceiling."
+      },
+      "explicit_non_passes": [
+        "Literature summaries of SPAAC (DOI:10.1021/ja044996f) or IEDDA (DOI:10.1021/ja8053805) without live-cell 5 mM GSH background and crowding measurements",
+        "Dilute aqueous buffer (PBS) k_2 kinetics reported without intracellular stability and off-target proteome adduct proteomics",
+        "High-dose (> 50 uM) bolus labeling that masks slow kinetics or induces cytotoxicity/lipophilic membrane trapping"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10021/artifacts/jakeybakeypants-audit-chem-10021.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10021 has three specification loopholes: (1) Truncated title & unbounded review prompt: the title is truncated ('and reaction...') and 'What are the fundamental limits of click chemistry...' omits click modality, probe concentration, physiological thiol background (5 mM GSH), and quantitative selectivity metrics, allowing any qualitative review (e.g., Sletten & Bertozzi 2009, DOI:10.1002/anie.200900942, 3,160 citations; Agard et al. 2004, DOI:10.1021/ja044996f, 3,036 citations; Blackman et al. 2008, DOI:10.1021/ja8053805, 1,689 citations) to claim an answer; (2) Missing reactivity-stability Pareto & crowding bounds: our live kinetic audit at 1 uM probe and 5 mM GSH shows Staudinger (t_1/2 = 96,270 h, 100% GSH loss) and DBCO SPAAC (t_1/2 = 641.8 h, 90.08% GSH loss) fail at low probe concentration while fast IEDDA (t_1/2 = 13.86 s) faces macromolecular-crowding Smoluchowski ceilings dropping from 9.95e9 to 9.95e8 M^-1 s^-1 at 10x cytosolic viscosity; (3) Missing verifier: verifiers/pending/chem-10021 is unimplemented.",
+    "proposed_fix": "Restore the full title and formalize anti-loophole benchmark CHEM-10021-B1: define quantitative in-cellulo Pareto targets at <= 1 uM probe and 37 C (>= 1.0e5 M^-1 s^-1 in-cellulo rate, >= 24 h stability in 5 mM GSH, >= 95% on-target proteome specificity across >= 3 compartments, and < 1% cross-reactivity across >= 3 mutually orthogonal pairs) alongside quantitative measurement of crowded-cytoplasm diffusion attenuation, explicitly rejecting dilute-PBS-only kinetics and narrative reviews."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Organic_chemistry_problems",
+    "https://doi.org/10.1021/ja044996f",
+    "https://doi.org/10.1021/ja8053805",
+    "https://doi.org/10.1002/anie.200900942",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/124886"
+  ]
+}
