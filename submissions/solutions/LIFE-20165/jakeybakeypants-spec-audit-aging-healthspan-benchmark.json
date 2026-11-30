@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20165",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of LIFE-20165: the 2006 Hayflick theoretical essay ('Aging is No Longer an Unsolved Problem in Biology') was harvested via title substring and is unmeasurable as written with no machine verifier. A live 4-API audit (Crossref, Ensembl REST, Open Targets v4, ClinicalTrials.gov v2) exposes a 28.5x surrogate-to-hard-outcome gap (228 epigenetic-clock trials vs. 8 hard mortality/multimorbidity geroscience trials) and broad target pleiotropy (755-3,116 diseases/gene). Formalizes LIFE-20165-B1.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-life20165.py",
+  "payload": {
+    "problem_id": "LIFE-20165",
+    "title": "Aging is No Longer an Unsolved Problem in Biology",
+    "source_paper": {
+      "citation": "Hayflick, L. Aging is No Longer an Unsolved Problem in Biology. Annals of the New York Academy of Sciences 1100:1-13 (2006/2007). doi:10.1196/annals.1354.002",
+      "type": "Theoretical/philosophical essay arguing that thermodynamic molecular disorder (entropy), rather than a genetic program, explains biological aging—harvested into the catalog because its title contains 'Unsolved Problem'.",
+      "what_it_does_not_contain": "No testable geroscience intervention, no mammalian lifespan or human healthspan endpoint, no surrogate-biomarker validation rule, no safety guardrail, and no falsification criterion."
+    },
+    "method": "Audited the LIFE-20165 catalog entry (web/data/shards/life-sciences.json) and repository verifier registry (verifiers/), then ran a zero-dependency Python 3.12 script querying four live public APIs: Crossref (doi:10.1196/annals.1354.002), Ensembl REST (MTOR, PRKAA1, SIRT1, CDKN2A, FOXO3, APOE), Open Targets Platform v4 GraphQL (target pleiotropy + Sirolimus CHEMBL413 and Metformin CHEMBL1431 FAERS safety counts), and ClinicalTrials.gov REST API v2 (epigenetic-clock/bioage, senolytics, rapamycin-aging vs. hard mortality/multimorbidity trials).",
+    "result": "Spec audit, not an aging-biology solution: LIFE-20165 is an unmeasurable theoretical essay scraped by title keyword with non-existent verifier_repo 'verifiers/pending/life-20165'. Live ClinicalTrials.gov v2 reveals 228 epigenetic-clock/biological-age trials, 62 senolytic trials, and 45 rapamycin-aging trials, versus only 8 geroscience trials with hard mortality/multimorbidity/disability-free survival endpoints (28.5x surrogate-to-hard gap), while Open Targets shows massive target pleiotropy (755-3,116 diseases/gene) and 28-32 significant FAERS AEs for lead geroprotectors. Formalizes LIFE-20165-B1.",
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (10.1196/annals.1354.002), Ensembl REST API (GRCh38), Open Targets Platform v4 GraphQL, and ClinicalTrials.gov REST API v2, queried 2026-11-30T02:40:40Z.",
+      "caveats": [
+        "Epigenetic clocks (Horvath, GrimAge, DunedinPACE) correlate with chronological age and observational mortality risk, but no epigenetic clock is yet a regulator-qualified surrogate endpoint proving that shifting DNA methylation slows clinical multi-morbidity or extends human lifespan.",
+        "Preclinical mammalian lifespan claims must follow NIA Interventions Testing Program (ITP) standards (3 independent sites, genetically heterogeneous UM-HET3 mice, both sexes) to avoid single-strain/short-lived-control artifacts."
+      ]
+    },
+    "key_numbers": {
+      "audit_timestamp_utc": "2026-11-30T02:40:40Z",
+      "crossref_year": 2006,
+      "crossref_citations": 125,
+      "geroscience_targets_audited": 6,
+      "sirt1_ot_diseases": 3116,
+      "apoe_ot_diseases": 2836,
+      "cdkn2a_ot_diseases": 2650,
+      "mtor_ot_diseases": 2545,
+      "sirolimus_faers_aes": 32,
+      "metformin_faers_aes": 28,
+      "ctgov_epigenetic_clock_trials": 228,
+      "ctgov_senolytic_trials": 62,
+      "ctgov_rapamycin_aging_trials": 45,
+      "ctgov_hard_mortality_multimorbidity_trials": 8,
+      "surrogate_to_hard_outcome_ratio": 28.5,
+      "verifier_repo_present_in_repo": false
+    },
+    "loophole_free_spec": {
+      "id": "LIFE-20165-B1",
+      "name": "Hard-Endpoint Human Healthspan & Multi-Site Mammalian Lifespan Geroscience Benchmark",
+      "track_a_human_healthspan_rct": "For human geroprotector / aging-rate claims: a pre-registered, multicenter, randomized, double-blind, placebo-controlled trial (TAME-class design: N >= 1,500 community-dwelling adults aged >= 65 years, >= 4-year median follow-up, CONSORT + ITT, blinded event adjudication) demonstrating statistically significant reduction in composite age-related multimorbidity + all-cause mortality (first occurrence of myocardial infarction, stroke, heart failure, non-skin cancer, dementia, or death: HR <= 0.85, p < 0.01) OR disability-free survival (ASPREE-class endpoint) WITH net safety parity (no excess serious infections, hospitalizations, or metabolic/cytopenic toxicity).",
+      "track_b_preclinical_mammalian_lifespan": "For mammalian lifespan-extension claims (Stage 1 / preclinical): independent multi-site replication (>= 3 sites, NIA ITP protocol) in genetically heterogeneous mice (UM-HET3, >= 150/sex/arm, control median lifespan >= 800 days to rule out husbandry/short-lived-control artifacts) achieving >= +10% median AND >= +10% 90th-percentile (maximum) lifespan extension in BOTH sexes (log-rank and Wang-Allison p < 0.005) alongside objective late-life frailty/functional healthspan preservation.",
+      "track_c_surrogate_clock_qualification": "For aging-biomarker / epigenetic-clock claims: must explicitly prove Prentice-criteria surrogacy (treatment-induced clock delta mediates >= 50% of the randomized treatment effect on hard clinical multimorbidity/mortality across >= 2 independent interventional RCTs) rather than observational mortality correlation alone.",
+      "explicit_non_passes": [
+        "Presenting a short-term (3-12 month) shift in DNA methylation epigenetic clock (Horvath/GrimAge/DunedinPACE), telomere length, or inflammatory cytokines as proof of slowed human aging or extended lifespan",
+        "Invertebrate-only (C. elegans, Drosophila) or short-lived inbred mouse (control median < 750 days, single site, single sex) lifespan extension presented as general mammalian aging reversal",
+        "Observational bioage-mortality correlations or cross-sectional multi-omic clocks without interventional RCT hard-outcome mediation",
+        "Uncontrolled self-experimentation cohorts or off-label rapamycin/senolytic case series without randomized placebo control and infection/metabolic safety tracking",
+        "A philosophical essay on entropy or hallmarks of aging with no new multi-site lifespan or hard-endpoint healthspan RCT data"
+      ]
+    },
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/LIFE-20165/artifacts/jakeybakeypants-baseline-audit-life20165.py` (Python 3.12 standard library only, zero external dependencies). It queries live Crossref (10.1196/annals.1354.002), Ensembl REST, Open Targets v4 GraphQL, and ClinicalTrials.gov v2 APIs, writes `jakeybakeypants-baseline-results-life20165.json`, and exits 0 only if all 4 APIs succeed and the surrogate-to-hard-outcome ratio > 10x.",
+    "limitations": "This is a specification formalization and public multi-API baseline audit only. It does not run a geroscience RCT or mammalian lifespan study, and does not claim progress toward solving LIFE-20165."
+  },
+  "spec_issue": {
+    "loophole": "LIFE-20165 is an unmeasurable catalog artifact scraped by title keyword: the source paper (Hayflick 2006, Ann. N.Y. Acad. Sci., doi:10.1196/annals.1354.002) is a theoretical essay literally titled 'Aging is No Longer an Unsolved Problem in Biology' arguing that thermodynamic entropy already explains aging, with no testable hypothesis, intervention, endpoint, or verifier ('verifiers/pending/life-20165' does not exist). Our live 4-API audit (Crossref, Ensembl, Open Targets v4 across MTOR/PRKAA1/SIRT1/CDKN2A/FOXO3/APOE + Sirolimus/Metformin, ClinicalTrials.gov v2) exposes the core geroscience loophole: ClinicalTrials.gov lists 228 epigenetic-clock/biological-age trials, 62 senolytic trials, and 45 rapamycin-aging trials, versus only 8 geroscience trials evaluating hard all-cause mortality, multimorbidity, or disability-free survival endpoints (a 28.5x surrogate-to-hard-outcome gap), while lead geroprotectors carry 28-32 significant FAERS adverse events. Under current wording, a 6-month epigenetic-clock shift, a C. elegans lifespan curve, or a philosophical essay would pass.",
+    "proposed_fix": "Formalize LIFE-20165 as three-track geroscience benchmark LIFE-20165-B1: (1) Track A (Human Healthspan RCT): pre-registered multicenter double-blind placebo-controlled trial (N>=1,500 adults >=65 yr, >=4-yr follow-up, CONSORT + ITT) achieving >=15% relative reduction (HR <=0.85, p<0.01) in composite age-related multimorbidity + all-cause mortality or disability-free survival with net safety parity. (2) Track B (Mammalian Lifespan, NIA ITP standard): >=3 independent sites in genetically heterogeneous UM-HET3 mice (>=150/sex/arm, control median >=800 days) achieving >=+10% median AND >=+10% 90th-percentile lifespan extension in both sexes (p<0.005) plus late-life frailty preservation. (3) Track C (Surrogate Clock Qualification): Prentice-criteria interventional mediation (>=50% of randomized hard-outcome effect mediated across >=2 RCTs). Explicit non-passes: unvalidated 3-12 month epigenetic-clock/telomere shifts, invertebrate or single-site short-lived mouse studies, observational clock correlations, uncontrolled case series, and theoretical essays."
+  },
+  "references": [
+    "https://doi.org/10.1196/annals.1354.002",
+    "https://rest.ensembl.org/",
+    "https://api.platform.opentargets.org/api/v4/graphql",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
