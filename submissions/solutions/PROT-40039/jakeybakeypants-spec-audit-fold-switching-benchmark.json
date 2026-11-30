@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40039",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Specification audit of PROT-40039 ('AlphaFold2 fails to predict protein fold switching', Protein Science 2022, DOI 10.1002/pro.4353; 228 Crossref / 230 OpenAlex citations). The catalog assigns generic single-state CASP folding criteria ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split', tier2_simulation, non-existent verifiers/pending/prot-40039). Our live RCSB PDB Core Data API audit of five canonical metamorphic fold-switching protein pairs—RfaH (2OUG/2LCL), KaiB (2QKE/5JYT), XCL1/Lymphotactin (1J8I/2JP1), Mad2 (1DUJ/1S2H), and CLIC1 (1K0M/1RK4)—exposes three critical loopholes: (1) single-state CASP RMSD/TM-score rewards total fold-switch failure (e.g., TM=0.92 on Fold A, TM=0.32 on Fold B yields single-state max TM=0.92); (2) 10/10 canonical fold-switcher PDB structures predate both AlphaFold2's 2018-04-30 training cutoff (latest: 5JYT, 2017-03-29) and AlphaFold3's 2021-09-30 cutoff, meaning MSA-subsampling/AF-Cluster recovery on classic pairs conflates weight memorization with physical prediction; and (3) hindsight oracle best-of-N selection across hundreds of MSA-subsampled decoys inflates dual-state recall while hallucinating fake folds on single-fold controls and ignoring relative state populations (dG). We propose the blind dual-state PROT-40039-B1 benchmark.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40039.py",
+  "spec_issue": {
+    "loophole": "1. Single-state CASP metric collapse & missing verifier: PROT-40039 assigns generic single-state CASP criteria ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split') with non-existent verifiers/pending/prot-40039. Evaluating single-state accuracy lets a model that predicts only Fold A (TM=0.92) and completely misses Fold B (TM=0.32) achieve a passing CASP score despite 0% fold-switch recall. 2. Pretraining-cutoff memorization loophole: Live RCSB PDB Core Data API audit proves 10/10 structures across the five canonical fold-switching pairs—RfaH (2OUG 2007-05-01, 2LCL 2012-08-01), KaiB (2QKE 2008-06-17, 5JYT 2017-03-29), XCL1 (1J8I 2001-10-24, 2JP1 2008-03-11), Mad2 (1DUJ 2000-03-08, 1S2H 2004-03-30), and CLIC1 (1K0M 2001-12-12, 1RK4 2003-12-02)—predate both AlphaFold2's 2018-04-30 and AlphaFold3's 2021-09-30 training cutoffs. Evaluating MSA-subsampling / AF-Cluster / SPEACH_AF on memorized pairs measures training-set recall rather than blind fold-switching prediction. 3. Hindsight best-of-N cherry-picking & single-fold hallucination: Generating 100-1,000 MSA-subsampled decoys and reporting oracle best-of-N TM-score trivially inflates dual-state recovery without ranking calibration, while inducing high false-positive fold-switch hallucinations on rigid single-fold control proteins and failing to predict relative thermodynamic populations (dG) or trigger conditions (oligomerization, redox, ligand, temperature).",
+    "proposed_fix": "Replace the generic single-state CASP criterion with benchmark PROT-40039-B1 (tier2_simulation with strict blind holdout and mandatory single-fold negative controls): (1) Strict Temporal & Homology Holdout: Evaluate exclusively on fold-switching proteins where at least one alternative fold was experimentally released strictly after the model's training cutoff (or newly designed synthetic fold-switchers / blinded CASP metamorphic targets with <30% sequence identity to training pairs), forbidding template injection of either target state. (2) Dual-State Top-K Recall without Hindsight Oracle: Cap predicted conformational cluster representatives at K <= 5 ranked solely by model-internal confidence/free-energy scores (no ground-truth oracle selection); count a target as recovered only if min(TM_foldA, TM_foldB) >= 0.70 and fold-switch-region C-alpha RMSD <= 3.0 A for BOTH distinct states within the top-K clusters, requiring >=60% dual-state recovery (outperforming default AF2, AF-Cluster, and CF-random with bootstrapped 95% CI). (3) Mandatory Single-Fold Negative Controls (Specificity Gate): Include an equal-sized matched panel of rigid, non-metamorphic single-fold proteins; require false-positive fold-switch rate <=10% (AUROC >= 0.85 for discriminating true fold-switchers from single-fold controls) to block brute-force MSA-noise/dropout spamming. (4) Relative State-Population Calibration: On NMR/mutational fold-switch panels with known equilibrium constants (e.g., XCL1/KaiB/RfaH point-mutant population shifts), require Spearman rho >= 0.70 between predicted free-energy difference (ddG / log cluster ratio) and experimental state-population shifts."
+  },
+  "payload": {
+    "source_paper": {
+      "doi": "10.1002/pro.4353",
+      "title": "AlphaFold2 fails to predict protein fold switching",
+      "journal": "Protein Science",
+      "year": 2022,
+      "crossref_citations": 228,
+      "openalex_citations_in_catalog": 230
+    },
+    "baseline_audit": {
+      "script": "artifacts/jakeybakeypants-baseline-audit-prot40039.py",
+      "results_json": "artifacts/jakeybakeypants-baseline-results-prot40039.json",
+      "apis_queried": [
+        "Crossref REST API (https://api.crossref.org/works/10.1002/pro.4353)",
+        "RCSB PDB Core Data API (2OUG, 2LCL, 2QKE, 5JYT, 1J8I, 2JP1, 1DUJ, 1S2H, 1K0M, 1RK4)"
+      ]
+    },
+    "key_numbers": {
+      "crossref_citations": 228,
+      "canonical_pairs_audited": 5,
+      "canonical_structures_audited": 10,
+      "structures_predating_af2_cutoff_2018_04_30": 10,
+      "structures_predating_af3_cutoff_2021_09_30": 10,
+      "latest_canonical_release_date": "2017-03-29 (5JYT, fsKaiB)",
+      "solution_nmr_structures_in_panel": 6,
+      "xray_structures_in_panel": 4
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "PROT-40039-B1",
+      "recommended_tier": "tier2_simulation",
+      "holdout_rule": "At least one alternative fold released strictly after model training cutoff (or blinded synthetic/CASP metamorphic targets with <30% sequence identity to training pairs); zero PDB template leakage.",
+      "dual_state_metric": "Top-K (K <= 5) model-ranked cluster representatives must achieve min(TM_foldA, TM_foldB) >= 0.70 and fold-switch-region C-alpha RMSD <= 3.0 A for BOTH states without ground-truth oracle selection; >=60% dual-state recovery beating AF2/AF-Cluster/CF-random (bootstrapped 95% CI).",
+      "specificity_negative_control": "Matched rigid single-fold protein panel with false-positive fold-switch hallucination rate <=10% and fold-switcher vs. single-fold discrimination AUROC >= 0.85.",
+      "thermodynamic_population_calibration": "Spearman rho >= 0.70 between predicted relative free energy / state-population shift and experimental NMR/mutational equilibrium ratios."
+    },
+    "explicit_non_passes": [
+      "Single-state CASP TM-score / RMSD evaluation where predicting only the dominant fold (TM > 0.90) hides total failure on the alternative fold (0% dual-state recall).",
+      "Evaluating MSA-subsampling / AF-Cluster on pre-2018-04-30 canonical PDB pairs (RfaH, KaiB, XCL1, Mad2, CLIC1) without post-cutoff blind holdout targets.",
+      "Oracle best-of-N selection across 100-1,000 subsampled/dropout decoys using ground-truth structures to pick the best match for each fold.",
+      "Achieving dual-state sampling solely by injecting aggressive MSA noise or dropout without passing the <=10% false-positive gate on rigid single-fold negative controls."
+    ],
+    "how_to_reproduce": "python3.12 submissions/solutions/PROT-40039/artifacts/jakeybakeypants-baseline-audit-prot40039.py",
+    "limitations": "Experimentally solved post-cutoff metamorphic proteins remain scarce in the PDB; expanding the blind holdout requires coordinated inclusion of newly solved experimental fold-switchers, CASP conformational-ensemble targets, and blinded de novo metamorphic designs."
+  }
+}
