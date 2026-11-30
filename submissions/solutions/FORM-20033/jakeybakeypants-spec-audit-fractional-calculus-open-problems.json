@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20033",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: FORM-20033 wraps Diethelm, Kiryakova, Luchko, Tenreiro Machado & Tarasov's 2022 roadmap paper ('Trends, directions for further research, and some open problems of fractional calculus', Nonlinear Dyn., doi:10.1007/s11071-021-07158-9; 159 OpenAlex / 130 Crossref cites) in an ungrounded tier1_formal exact_numeric_verifier stub (verifiers/pending/form-20033) without naming a fractional operator, equation, or numerical accuracy benchmark. Live Python 3.12 checks expose three loopholes: (1) naive Leibniz expansion at alpha=0.5, t=9 gives 60.932475 vs exact Caputo D^{0.5}(t^2)=40.62165 (exact 1.5x error), while non-singular Caputo-Fabrizio D^{0.5}(t) saturates at 1.999753 vs Caputo 3.385138; (2) on D^{0.5} y=-y, y(0)=1, truncating memory to W=20 steps collapses the t=20 Mittag-Leffler tail (0.123214 exact, 0.123289 full L1) to 0.0; (3) uniform-grid L1 convergence degrades to order 1.044 vs smooth 1.5. Formalizes FORM-20033-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20033.py",
+  "references": [
+    "https://doi.org/10.1007/s11071-021-07158-9",
+    "https://openalex.org/W3187784755",
+    "https://api.crossref.org/works/10.1007/s11071-021-07158-9",
+    "http://arxiv.org/abs/1703.01912v2",
+    "http://arxiv.org/abs/2101.03894v1"
+  ],
+  "spec_issue": {
+    "loophole": "FORM-20033 cites Diethelm et al. (2022, 'Trends, directions for further research, and some open problems of fractional calculus', Nonlinear Dynamics, doi:10.1007/s11071-021-07158-9; 159 OpenAlex / 130 Crossref cites)—a broad survey spanning operator definitions, numerical algorithms, and fractional physics—under tier1_formal / exact_numeric_verifier (verifiers/pending/form-20033) without fixing an operator, fractional order, or error tolerance. Three loopholes break ungrounded checks: (1) Operator & Leibniz-rule ambiguity: at alpha=0.5, t=9.0, classical Caputo D^{0.5}(t^2)=40.62165 whereas naive Leibniz rule 2*t*D^{0.5}(t)=60.932475 (exact factor 1.5 error), and Caputo D^{0.5}(t)=3.385138 diverges qualitatively from non-singular Caputo-Fabrizio (1.999753, bounded <= 2). (2) Short-memory truncation collapse: solving Caputo D^{0.5} y(t) = -y(t), y(0)=1 (exact Mittag-Leffler E_{0.5}(-sqrt(t))) to t=20 (exact 0.123214, full-memory L1 dt=0.05 gives 0.123289) via a W=20-step sliding history window collapses the algebraic tail completely to 0.0. (3) Initial-singularity order degradation: uniform-mesh L1 at t=1.0 (dt in {0.1, 0.05, 0.025}) yields errors [7.887e-3, 3.765e-3, 1.826e-3] and empirical order 1.044 instead of smooth 2-alpha=1.5.",
+    "proposed_fix": "Decompose FORM-20033 into an exact-calculus track and a numerical-FDE solver benchmark FORM-20033-B1: (1) Explicitly pin the singular power-law Caputo/Riemann-Liouville operator (excluding semigroup-violating exponential-kernel substitutes unless explicitly studied) and forbid classical Leibniz-rule identities; (2) Require long-horizon nonlocal-tail benchmarks (t >= 20 on D^alpha y = -y, alpha in {0.3, 0.5, 0.8}) scored against exact Mittag-Leffler solutions with max relative error <= 1e-3 (eliminating short-memory truncation); (3) Enforce non-smooth initial-singularity convergence tests (t^{alpha-1} solutions requiring graded meshes or correction terms to recover optimal O(N^{-(2-alpha)}) accuracy)."
+  }
+}
