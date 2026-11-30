@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10491",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-complex-analysis"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10491 is a corrupted Wikipedia 'Problems solved since 1995' ingestion error: its own title and sole 1-sentence statement literally cite Qi'an Guan and Xiangyu Zhou's 2015 proof of the Suita conjecture ('A solution of an L^2 extension problem with an optimal estimate and applications', Annals of Mathematics 181(3):1139-1208, 2015, arXiv:1310.7169, DOI 10.4007/annals.2015.181.3.6, Theorem 3.1 / \\label{c:suita_equ}) AND terminate in broken raw MediaWiki markup '.{{cite journal', yet the problem is cataloged as open with no mathematical statement of c_beta(z)^2 <= pi*B_Omega(z) and is misfiled under 'Algebra'. An independent Python script verifies exact Suita equality on the unit disk D (and punctured disk D \\ {0}), independently verifies boundary vanishing (< 1e-12) and the Robin limit of the exact annulus Green's function G_{A_r}(zeta, a), and verifies strict inequality c_beta(a)^2 < pi*B_{A_r}(a) on annuli A_r = {r < |z| < 1} with ratio approaching 1 as r -> 0+.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Four catalog defects make MATH-10491 invalid as an open problem: (1) Already solved / Wikipedia 'Problems solved since 1995' ingestion error: the entry's own title and sole statement read 'Suita conjecture (Qi'an Guan and Xiangyu Zhou, 2015).{{cite journal'. Suita's 1972 conjecture — that on any open Riemann surface Omega admitting a Green's function, c_beta(z)^2 <= pi*B_Omega(z), with equality if and only if Omega is conformally equivalent to the unit disk minus a closed polar set — was completely resolved by Blocki (2013, inequality for planar domains) and Guan and Zhou (arXiv:1310.7169; Ann. of Math. 181(3):1139-1208, 2015, DOI 10.4007/annals.2015.181.3.6), whose optimal L^2 extension Theorems 2.1-2.2 (\\label{t:guan-zhou-semicontinu2}, \\label{t:guan-zhou-unify}) yield the full equality characterization (Theorem 3.1 / \\label{c:suita_equ}) and extended Suita conjecture. (2) Corrupted raw MediaWiki markup: both title and statement end in truncated wikitext '.{{cite journal'. (3) Missing mathematical specification: no definitions of logarithmic capacity c_beta, Bergman kernel B_Omega, Green's function, or machine verifier. (4) Misclassified taxonomy: filed under 'Formal Sciences > Mathematics > Algebra' instead of 'Analysis & PDEs' (complex analysis). Our companion Python script independently verifies exact equality on D and D \\ {0} and strict inequality on annuli A_r.",
+    "proposed_fix": "Mark MATH-10491 as already solved/retired in the catalog, strip the broken '{{cite journal' markup, correct taxonomy to 'Formal Sciences > Mathematics > Analysis & PDEs', and cite Guan and Zhou (2015, arXiv:1310.7169, DOI 10.4007/annals.2015.181.3.6). If an open several-complex-variables problem is desired, replace it with an explicitly stated open question such as sharp higher-dimensional Bergman-kernel / Azukawa-metric comparisons or the Lu Qi-Keng conjecture characterization for bounded pseudoconvex domains."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-suita-conjecture/verify_suita_conjecture.py",
+  "references": [
+    "https://arxiv.org/abs/1310.7169",
+    "https://doi.org/10.4007/annals.2015.181.3.6"
+  ]
+}
