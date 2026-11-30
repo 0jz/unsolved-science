@@ -1,0 +1,8 @@
+import json
+d=json.load(open('web/data/shards/formal-sciences.json')); L=d if isinstance(d,list) else d.get('problems',[])
+p=[x for x in L if x.get('id')=='ARXC-30189'][0]
+s=p['statement']
+print('statement_chars',len(s),'truncated',s.endswith('...'))
+print('digits_in_statement',sum(c.isdigit() for c in s))
+print('sources',len(p['sources']),'year',p['publication_year'])
+print('adapter',p['verification']['adapter'])
