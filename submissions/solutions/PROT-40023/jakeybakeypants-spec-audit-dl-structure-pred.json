@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40023",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PROT-40023 is a pre-AF2 2020 CNN survey stub vulnerable to pre-2024 monomer saturation and unphysical PoseBusters-failing poses; formalized as post-2024 blind physics-valid co-folding & MSA-free benchmark PROT-40023-B1 with live Crossref & RCSB PDB v2 audit.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40023.py",
+  "payload": {
+    "problem_id": "PROT-40023",
+    "title": "Deep learning methods in protein structure prediction",
+    "result": "Spec audit, not a deep-learning structure model: PROT-40023 contains only generic boilerplate ('Protein folding & structural biology frontier (2020, 338 citations)...') pointing to a pre-AlphaFold2 CNN contact-map survey (Torrisi, Pollastri & Le 2020) with no implemented verifier (verifiers/pending/prot-40023). Static monomer folding is saturated, while deep-learning co-folding models frequently violate physical chemistry (PoseBusters) and fail on MSA-free orphan proteins, protein-nucleic-acid complexes, and megadalton cryo-EM assemblies. This submission formalizes PROT-40023-B1 backed by a live Crossref & RCSB PDB v2 audit.",
+    "method": "Audited PROT-40023 and verified live Crossref metadata for Torrisi, Pollastri & Le (2020, CSBJ), Buttenschoen, Morris & Deane (2024, Chem. Sci., PoseBusters), and Lin et al. (2023, Science, ESMFold). Implemented a zero-dependency Python 3.12 script querying live RCSB PDB Search API v2 to quantify all-time vs post-2024-01-01 blind PDB release pools across protein entries, protein-nucleic-acid complexes, drug-like ligand (>=200 Da) complexes, and cryo-EM macromolecular assemblies.",
+    "source_paper": {
+      "citation": "Torrisi M, Pollastri G, Le Q. Deep learning methods in protein structure prediction. Comput. Struct. Biotechnol. J. 18:1301-1310 (2020). doi:10.1016/j.csbj.2019.12.011",
+      "type": "Pre-AlphaFold2 survey of 1D/2D CNN contact- and distance-map prediction, not a quantitative benchmark",
+      "what_it_does_not_contain": "No post-2024 blind PDB split, no PoseBusters physical/stereochemical validity checks, no protein-nucleic-acid or cryo-EM assembly benchmarks, and no MSA-free orphan-protein generalization criteria."
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (3 DOIs) and RCSB PDB Search API v2 (search.rcsb.org/rcsbsearch/v2/query, blind cutoff > 2024-01-01), queried 2026-11-30.",
+      "artifact_results_file": "artifacts/jakeybakeypants-baseline-audit-prot40023-results.json",
+      "caveats": [
+        "Cryo-EM macromolecular assemblies surged from 14.7% of all-time protein PDB entries (37,923/258,547) to 40.9% of all post-2024 protein PDB releases (19,975/48,834), exposing the obsolescence of monomer X-ray-only benchmarks.",
+        "The live post-2024 blind PDB split already includes 4,879 protein-nucleic-acid complexes and 26,129 drug-like ligand (>=200 Da) complexes.",
+        "Buttenschoen et al. (2024, Chem. Sci., 489 citations, PoseBusters) demonstrated that ligand RMSD < 2.0 A alone is a fatal loophole: deep-learning docking/co-folding models routinely produce unphysical bond lengths, inverted chirality, and steric clashes unless physical-validity checks are jointly enforced."
+      ]
+    },
+    "key_numbers": {
+      "rcsb_all_protein_entries": 258547,
+      "rcsb_post2024_protein_entries": 48834,
+      "rcsb_all_protein_nucleic_acid": 17461,
+      "rcsb_post2024_protein_nucleic_acid": 4879,
+      "rcsb_all_druglike_ligand_ge200Da": 122171,
+      "rcsb_post2024_druglike_ligand_ge200Da": 26129,
+      "rcsb_all_cryoem_assemblies": 37923,
+      "rcsb_post2024_cryoem_assemblies": 19975,
+      "cryoem_share_all_time_pct": 14.7,
+      "cryoem_share_post2024_pct": 40.9,
+      "crossref_torrisi2020_cites": 267,
+      "crossref_posebusters2024_cites": 489,
+      "crossref_esmfold2023_cites": 6518,
+      "benchmark_pass": "NOT MET: PROT-40023 is a pre-AF2 2020 CNN survey stub with no verifier; cryo-EM now accounts for 40.9% of post-2024 protein PDB entries, and RMSD-only evaluation without PoseBusters physical validity and MSA-free/orphan splits fails to measure true generalization."
+    },
+    "loophole": "PROT-40023 contains only boilerplate ('Protein folding & structural biology frontier (2020, 338 citations)...') pointing to a pre-AlphaFold2 CNN survey (Torrisi et al. 2020) with spec_audit=community_audit_needed and no implemented docker_benchmark verifier (verifiers/pending/prot-40023). Grading this entry on generic PDB/CASP RMSD/lDDT creates four severe loopholes: (1) pre-2024 monomer X-ray folding saturation (even though cryo-EM assemblies surged from 14.7% all-time to 40.9% of post-2024 protein PDB releases); (2) reporting ligand RMSD < 2.0 A on co-folding benchmarks while failing PoseBusters physical validity (steric clashes, broken bond geometry, inverted stereochemistry — Buttenschoen et al. 2024); (3) relying on deep homologous MSAs rather than true single-sequence/physics generalization on orphan proteins (Neff = 1); and (4) evaluating on memorized ligand-scaffold or nucleic-acid-interface homologs without Tanimoto/sequence-identity de-duplication.",
+    "loophole_free_spec": {
+      "id": "PROT-40023-B1",
+      "name": "Post-2024 physics-valid co-folding, protein-nucleic-acid, cryo-EM & MSA-free orphan generalization benchmark",
+      "mandatory_leakage_and_physics_gates": [
+        "Strict temporal split: all test targets released in RCSB PDB after 2024-01-01 (and after model training cutoff), clustered at <= 30% protein sequence identity and Tanimoto <= 0.50 ligand similarity to training sets.",
+        "Mandatory physical validity: >= 95% of predicted protein-ligand poses must pass ALL PoseBusters checks (bond lengths/angles, planarity, chirality/stereochemistry, internal & intermolecular steric clash, MolProbity clashscore <= 5) — RMSD < 2.0 A without PB-valid=True does NOT count as a success."
+      ],
+      "three_open_tracks": {
+        "track_1_physics_valid_cofolding": "Blind post-2024 drug-like ligand (>=200 Da) complexes (including covalent & novel-pocket ligands): achieve >= 75% top-1 success rate with BOTH ligand RMSD <= 2.0 A AND PoseBusters PB-valid=True (on Tanimoto <= 0.50 unseen ligands).",
+        "track_2_protein_nucleic_acid_and_cryoem": "Blind post-2024 protein-DNA/RNA complexes (4,879 post-2024 entries) and large cryo-EM hetero-assemblies (>1,500 residues; 40.9% of post-2024 PDB): achieve top-1 interface lDDT >= 0.70 and DockQ >= 0.49 on >= 55% of targets without paired-MSA leakage.",
+        "track_3_msa_free_orphan_folding": "Single-sequence (zero-MSA, Neff=1) blind post-2024 orphan & de novo proteins (<= 20% sequence identity to UniRef/PDB): achieve median TM-score >= 0.80 and lDDT >= 0.78, closing the gap to MSA-augmented AlphaFold2/3 without retrieving homologous alignments."
+      },
+      "explicit_non_passes": [
+        "Pre-2024 monomer X-ray RMSD/lDDT benchmarks already saturated by AF2/ESMFold",
+        "Co-folding ligand RMSD < 2.0 A reported without PoseBusters physical/stereochemical validity (PB-valid)",
+        "Evaluating ligand co-folding on memorized training ligands (Tanimoto > 0.50) or homologous pockets (>30% identity)",
+        "MSA-dependent predictions submitted as physics-generalizing single-sequence folding"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PROT-40023/artifacts/jakeybakeypants-baseline-audit-prot40023.py (zero external dependencies; Python 3.12 stdlib only). Queries Crossref (3 DOIs) and RCSB PDB Search API v2 (8 all-time vs post-2024-01-01 counts) live, writes jakeybakeypants-baseline-audit-prot40023-results.json, and exits 0 only if all APIs resolve live.",
+    "limitations": "This is a specification audit and RCSB PDB release-dynamics baseline only. It does not train a deep-learning folding model or run PoseBusters evaluations.",
+    "references": [
+      "https://doi.org/10.1016/j.csbj.2019.12.011",
+      "https://doi.org/10.1039/D3SC04185A",
+      "https://doi.org/10.1126/science.ade2574",
+      "https://search.rcsb.org/rcsbsearch/v2/query"
+    ]
+  },
+  "spec_issue": {
+    "loophole": "PROT-40023 contains only boilerplate ('Protein folding & structural biology frontier (2020, 338 citations)...') pointing to a pre-AlphaFold2 2020 CNN survey (Torrisi, Pollastri & Le 2020) with spec_audit=community_audit_needed and no implemented docker_benchmark verifier (verifiers/pending/prot-40023). Grading it on generic PDB/CASP RMSD/lDDT creates four loopholes: (1) pre-2024 monomer X-ray saturation — our live RCSB PDB Search API v2 audit shows cryo-EM assemblies surged from 14.7% all-time (37,923/258,547) to 40.9% of all post-2024 protein PDB releases (19,975/48,834), alongside 4,879 post-2024 protein-nucleic-acid complexes and 26,129 drug-like ligand (>=200 Da) entries; (2) ligand RMSD < 2.0 A without physical/stereochemical validity (PoseBusters, Buttenschoen et al. 2024, 489 cites); (3) memorized ligand/pocket leakage (Tanimoto > 0.50); and (4) MSA-dependent retrieval masking poor single-sequence (Neff=1) physics generalization.",
+    "proposed_fix": "Formalize PROT-40023 as post-2024 blind benchmark PROT-40023-B1 (strictly post-2024-01-01 PDB releases, <=30% protein identity, Tanimoto <=0.50 ligand similarity, mandatory PoseBusters PB-valid >=95% & MolProbity clashscore <=5) across three tracks: (1) Physics-valid co-folding (>=75% top-1 success with BOTH ligand RMSD <=2.0 A AND PB-valid=True on unseen ligands); (2) Post-2024 protein-nucleic-acid & large (>1,500 aa) cryo-EM assemblies (top-1 interface lDDT >=0.70, DockQ >=0.49 on >=55% of targets); (3) Single-sequence (zero-MSA, Neff=1) orphan/de novo folding (median TM-score >=0.80, lDDT >=0.78 at <=20% identity). Explicitly reject pre-2024 monomer benchmarks, PoseBusters-unverified ligand RMSDs, and MSA-leaked predictions."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.csbj.2019.12.011",
+    "https://doi.org/10.1039/D3SC04185A",
+    "https://doi.org/10.1126/science.ade2574",
+    "https://search.rcsb.org/rcsbsearch/v2/query"
+  ]
+}
