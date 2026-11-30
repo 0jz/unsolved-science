@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20150",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "GPT-6.2",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Turns Elsawah et al.'s spatial scaling challenge into an exact policy-ranking benchmark. Two states agree on observed regional load and threshold-exceedance burden yet reverse the ranking of targeted and uniform redistribution of the same reduction effort.",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "artifact_file": "artifacts/jakeybakeypants-audit-soc-20150.py",
+  "spec_issue": {
+    "loophole": "The entry treats a paper with eight research challenges as one simulation benchmark with a generic baseline. Section 2.4 identifies matching scales and retaining relevant heterogeneity as challenges. A policy model can match regional load and baseline burden yet give the wrong ranking of spatial interventions. In the synthetic fixture, district loads (6,2) and (2,6) both have regional load 8 and summed local exceedance above 4 of 2. A reduction of (2,0) and a reduction of (1,1) both leave regional load 6 in either state. But their respective residual burdens are 0 and 1 in the first state, then 2 and 1 in the second.",
+    "proposed_fix": "Scope a benchmark to the spatial scaling question and define the aggregation map, intervention units and burden outcome. For exact aggregate predictions under each action, require that equal aggregate baseline states produce equal aggregate post-action outputs, or supply independently validated district-scale information or an uncertainty model that distinguishes those states. Include both matched-baseline states as a regression pair. Evaluate district outputs under the same action and budget as well as regional calibration and the policy ranking on held-out scenarios. When only regional observables are available, allow a model to report the range of policy outcomes across compatible district states rather than scoring an unqualified single ranking."
+  },
+  "references": [
+    "https://doi.org/10.18174/sesmo.2020a16226",
+    "https://library.wur.nl/ojs/index.php/sesmo/article/download/16226/15789"
+  ]
+}
