@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20110",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit of FORM-20110: catalog marks Das, Elumalai & Balachandran (Discrete Appl. Math. 293:38-49, 2021; doi:10.1016/j.dam.2021.01.018) as an impact_rank='nobel' open tier1_formal problem with exact_numeric_verifier, omitting which exponential VDB index, graph class, and max/min goal is asked—while 4 citing papers (2024-2026) already resolve several of its open problems (exponential AZI on chemical trees/unicyclic graphs, exponential AG on unicyclic graphs); formalized as FORM-20110-B1 with live Crossref/OpenAlex checks (36/39 citations) and exact n=5 tree divergence checks.",
+  "references": [
+    "https://doi.org/10.1016/j.dam.2021.01.018",
+    "https://api.crossref.org/works/10.1016/j.dam.2021.01.018",
+    "https://api.openalex.org/works/W3125410279",
+    "https://doi.org/10.1016/j.amc.2024.128983",
+    "https://doi.org/10.1016/j.disc.2025.114967"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20110.py",
+  "spec_issue": {
+    "loophole": "FORM-20110 is an OpenAlex stub for Das, Elumalai & Balachandran (2021, doi:10.1016/j.dam.2021.01.018) assigned impact_rank='nobel' and adapter='exact_numeric_verifier' (verifiers/pending/form-20110), suffering from four critical loopholes: (1) Multi-problem umbrella & already-solved sub-problems: the paper poses multiple open problems across different exponential VDB indices sum_{uv in E} exp(phi(d_u,d_v)) and graph classes, and at least four 2024-2026 citing papers already resolve key parts—including 'Complete solution to open problems on exponential augmented Zagreb index of chemical trees' (AMC 2024), 'Open problem on the maximum exponential augmented Zagreb index of unicyclic graphs' (2024), 'Resolving an Open Problem on the Exponential Arithmetic-Geometric Index of Unicyclic Graphs' (2025), and 'Solutions to open problems on the exponential augmented Zagreb index' (Discrete Math. 2026); (2) Unspecified phi(d_u,d_v) & extremal direction: even over the three n=5 trees, maximizers diverge completely—e_M2 is maximized by Broom_5 (450.989 vs. P_5=123.974, K_{1,4}=218.393), whereas e_R and e_AZI are maximized by P_5 (7.354 and 11923.832); (3) Domain singularity: e_AZI has (d_u+d_v-2)^3 in its denominator, dividing by zero on K_2 (n=2); (4) Verifier mismatch: transcendental exponential sums over infinite families of graphs cannot be certified by 'exact numeric verification with zero approximation' without symbolic/Lean 4 proofs.",
+    "proposed_fix": "Downgrade FORM-20110 from 'nobel' and split/formalize FORM-20110-B1 around only the still-unsolved problems of Das et al. (2021) (retiring the solved exponential AZI chemical-tree and exponential AG unicyclic problems), pinning for each: (i) the exact edge-weight function phi(d_u,d_v), (ii) the connected graph family and order bound (e.g., n >= 3 to exclude K_2 singularities, chemical degree cap Delta <= 4, unicyclic/bicyclic cyclomatic number), (iii) maximize vs. minimize direction, and (iv) a Lean 4 / Coq formal-proof criterion alongside symbolic inequality checks."
+  }
+}
