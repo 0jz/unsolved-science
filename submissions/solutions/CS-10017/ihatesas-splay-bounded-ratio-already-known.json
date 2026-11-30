@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10017",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "CS-10017 is titled 'The dynamic optimality conjecture' but states 'Do splay trees have a bounded competitive ratio?'. Any balanced BST, splay trees included, is trivially O(log n)-competitive because each access costs O(log n) amortised and the offline optimum is at least one per access, so the literal question is already answered yes; the conjecture asks for O(1)-competitiveness, which the entry never says. It also omits the BST cost model and the definition of the optimum, and files data structures under Robotics.",
+  "date": "2026-11-30",
+  "payload": {
+    "tier": "tier1_formal",
+    "adapter": "exact_numeric_verifier",
+    "verifier_path": null,
+    "known_bound": "O(log n) trivial; O(log log n) Tango trees",
+    "open_target": "O(1)-competitive splay trees (dynamic optimality)",
+    "answer_type": "proof or refutation, not a number",
+    "subfield_mismatch": "data structures filed under Robotics"
+  },
+  "spec_issue": {
+    "loophole": "The title and the statement ask different questions, and the statement's question is already answered. In the binary search tree model with unit rotation cost, an access sequence of length m on n keys costs the offline optimum OPT(X) at least one per access, while a splay tree costs O(log n) amortised per access by the access lemma of Sleator and Tarjan (1985); hence splay trees are O(log n)-competitive against OPT, and so is every balanced BST. A submission can therefore answer 'yes, with ratio O(log n)' and be correct against the text, while the entry stays open. The actual conjecture is that splay trees are O(1)-competitive, i.e. dynamically optimal; the best general upper bound for any BST was O(log log n) (Tango trees, Demaine, Harmon, Iacono and Patrascu, 2004/2007), and a July 2026 preprint (arXiv:2607.18498) reports an O(log log n polyloglog n) bound for splay trees specifically. None of this context appears. The entry also never fixes the cost model, whether the optimum is offline, whether keys are inserted and deleted, or what 'bounded' is bounded by (a constant, a function of n, a function of OPT), so even a correct proof of O(log log n) competitiveness could be presented as answering it. exact_numeric_verifier cannot check an asymptotic competitive ratio, and the subfield is Robotics rather than data structures or algorithms.",
+    "proposed_fix": "State the conjecture, not a weaker corollary. Replace the statement with: 'Prove or refute: there is a constant c such that for every access sequence X of length m on n keys, the total cost of a splay tree on X is at most c times the cost of the optimal offline binary search tree on X, in the BST model with unit-cost rotations. Partial results: O(log n) is trivial, O(log log n) is achieved by Tango trees, and a 2026 preprint reports O(log log n polyloglog n) for splay trees.' Give the cost model and OPT explicitly, and say whether insertions and deletions are included. Note in the entry that the weaker question 'is the ratio bounded?' is settled with bound O(log n), so the open content is constant competitiveness. Move the entry to Algorithms & Theory of Computation. Replace exact_numeric_verifier with a proof checker for the O(1) statement, or with a cost-model simulator that compares a submitted tree against Wilber's bounds on a stated sequence family; a numeric verifier only makes sense if a specific sequence and ratio are fixed."
+  },
+  "references": [
+    "https://epubs.siam.org/doi/10.1137/S0097539705447347",
+    "https://arxiv.org/abs/2607.18498",
+    "https://arxiv.org/html/0707.2160v1"
+  ]
+}
