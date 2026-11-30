@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20462",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20462: the 2021 PDAC TMB systematic review is an unmeasurable OpenAlex placeholder misassigned to tier2_simulation/docker_benchmark with no machine verifier. A live 4-API audit (Crossref, Ensembl REST, Open Targets v4, ClinicalTrials.gov v2) shows 131 PDAC pembrolizumab trials and 13 PDAC TMB trials yet 0 explicitly stratified for TMB in MSS PDAC, exposing the MSI-H/dMMR confounding loophole. Formalizes MSS-stratified biomarker benchmark HLTH-20462-B1.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20462.py",
+  "payload": {
+    "problem_id": "HLTH-20462",
+    "title": "Tumor Mutational Burden as a Potential Biomarker for Immunotherapy in Pancreatic Cancer: Systematic Review and Still-Open Questions",
+    "source_paper": {
+      "citation": "Tumor Mutational Burden as a Potential Biomarker for Immunotherapy in Pancreatic Cancer: Systematic Review and Still-Open Questions. Cancers 13(13):3119 (2021). doi:10.3390/cancers13133119",
+      "type": "Systematic review of TMB prevalence, assay heterogeneity, and immune checkpoint inhibitor (ICI) predictive value in pancreatic ductal adenocarcinoma (PDAC).",
+      "what_catalog_omits": "No MSI-H/dMMR vs. MSS/pMMR stratification rule, no TMB assay harmonization or cutoff definition (WES vs. FoundationOne CDx vs. MSK-IMPACT, tumor-purity floor for desmoplastic PDAC), no prospective clinical endpoint (RECIST 1.1 ORR, PFS, OS interaction test), no comparator arm, and a misassigned tier2_simulation/docker_benchmark adapter."
+    },
+    "method": "Audited the HLTH-20462 catalog entry (web/data/shards/health-sciences.json) and repository verifier registry (verifiers/), then ran a zero-dependency Python 3.12 script querying four live public APIs: Crossref (doi:10.3390/cancers13133119), Ensembl REST (GRCh38 IDs for 4 canonical PDAC drivers KRAS/TP53/CDKN2A/SMAD4 and 4 MMR/hypermutator genes MSH2/MLH1/MSH6/POLE), Open Targets Platform v4 GraphQL (MONDO_0005184 PDAC scores + Pembrolizumab CHEMBL3137343), and ClinicalTrials.gov REST API v2 (PDAC + pembrolizumab, PDAC + TMB, and PDAC + TMB + MSS).",
+    "result": "Spec audit, not an immunotherapy biomarker claim: HLTH-20462 is misassigned to tier2_simulation/docker_benchmark with non-existent verifier_repo 'verifiers/pending/hlth-20462'. Live ClinicalTrials.gov v2 shows 131 PDAC pembrolizumab trials and 13 PDAC TMB trials, yet 0 explicitly stratified for TMB in microsatellite-stable (MSS) PDAC—exposing the core MSI-H/dMMR confounding loophole where TMB>=10 mut/Mb appears predictive only because it tags the ~1-2% MSI-H/dMMR or POLE-hypermutated PDAC subset. Formalizes HLTH-20462-B1.",
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (10.3390/cancers13133119), Ensembl REST API (GRCh38), Open Targets Platform v4 GraphQL (MONDO_0005184, CHEMBL3137343), and ClinicalTrials.gov REST API v2, queried 2026-11-30T01:58:49Z.",
+      "caveats": [
+        "Basket trials (e.g., KEYNOTE-158, TAPUR) enroll pan-tumor TMB-high cohorts without always listing 'MSS' in the ClinicalTrials.gov index terms, which further underscores why PDAC-specific MSS-stratified reporting is mandatory.",
+        "Desmoplastic PDAC biopsies frequently have <20% tumor cellularity, causing false-negative TMB estimates on targeted panels unless tumor-purity gating and matched tumor-normal calling are enforced."
+      ]
+    },
+    "key_numbers": {
+      "audit_timestamp_utc": "2026-11-30T01:58:49Z",
+      "crossref_year": 2021,
+      "crossref_citations": 128,
+      "genes_audited": 8,
+      "pdac_drivers_mean_ot_score": 0.4002,
+      "mmr_pole_mean_ot_score": 0.3386,
+      "kras_pdac_ot_score": 0.406,
+      "pole_pdac_ot_score": 0.4869,
+      "pembrolizumab_chembl_id": "CHEMBL3137343 (PDCD1, APPROVAL)",
+      "ctgov_pdac_pembrolizumab_trials": 131,
+      "ctgov_pdac_tmb_trials": 13,
+      "ctgov_pdac_tmb_mss_stratified_trials": 0,
+      "catalog_misassigned_tier": "tier2_simulation / docker_benchmark (should be tier3_hybrid_lab / protocol_peer_review)",
+      "verifier_repo_present_in_repo": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20462-B1",
+      "name": "MSS-Stratified, Assay-Harmonized TMB Predictive Biomarker Benchmark in PDAC Immunotherapy",
+      "mandatory_msi_and_pole_stratification": "Every evaluation MUST explicitly stratify PDAC cohorts into (1) MSI-H/dMMR (confirmed by IHC for MLH1/MSH2/MSH6/PMS2 and/or PCR/NGS MSI) or pathogenic POLE/POLD1 exonuclease-domain mutant hypermutators vs. (2) strictly MSS/pMMR POLE-WT PDAC (~98% of patients). Predictive utility of TMB MUST be tested strictly within the MSS/pMMR POLE-WT stratum so that MSI-H responses cannot masquerade as general TMB efficacy.",
+      "tmb_assay_harmonization_and_purity_qc": "Mandate Friends-of-Cancer-Research harmonized TMB calibration against matched tumor-normal whole-exome sequencing (WES, non-synonymous mut/Mb), minimum biopsy tumor purity >= 20% (or validated ctDNA bTMB with >= 1% tumor fraction), pre-specified cutoff (e.g., TMB >= 10 mut/Mb or pre-registered continuous/optimal cutoff locked prior to validation), and germline-variant filtering.",
+      "predictive_vs_prognostic_clinical_criteria": "To prove TMB is a predictive (not merely prognostic) immunotherapy biomarker in MSS PDAC: a pre-registered biomarker-stratified clinical trial or multi-cohort external validation (N >= 150 MSS PDAC patients across >= 2 independent centers, ICI arm vs. standard chemotherapy control) demonstrating BOTH (a) statistically significant biomarker-by-treatment interaction on Overall Survival (OS interaction HR < 0.70, p_interaction < 0.05) and (b) clinically meaningful RECIST 1.1 Objective Response Rate (ORR >= 20% in TMB-high MSS PDAC vs. < 5% in TMB-low MSS PDAC, or >= +3.0 months median OS benefit) after multivariable adjustment for ECOG PS, liver metastases, KRAS/TP53/SMAD4 status, and PD-L1 CPS.",
+      "explicit_non_passes": [
+        "Pooling MSI-H/dMMR (~1-2%) or POLE-mutant PDAC with MSS PDAC so that MSI-H pembrolizumab responses inflate TMB-high ORR/OS",
+        "Using an uncalibrated targeted gene panel or tumor-only calling without matched-normal germline filtering and >= 20% tumor-purity gating",
+        "Reporting a prognostic OS split in a single-arm or non-ICI TCGA-PAAD cohort (or a Docker bioinformatics script) as proof of ICI predictive value without a treatment-interaction test",
+        "Data-dredging post-hoc TMB cutoffs (e.g., trying 3, 5, 8, 10, 15 mut/Mb on the same dataset) without a locked external validation cohort",
+        "A narrative review or pan-cancer KEYNOTE-158 extrapolation with no MSS PDAC clinical validation"
+      ]
+    },
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/HLTH-20462/artifacts/jakeybakeypants-baseline-audit-hlth20462.py` (Python 3.12 standard library only, zero external dependencies). It queries live Crossref, Ensembl REST, Open Targets v4 GraphQL, and ClinicalTrials.gov v2 APIs across 8 PDAC driver/MMR genes and PDAC TMB/pembrolizumab trials, writes `jakeybakeypants-baseline-results-hlth20462.json`, and exits 0 only if all 4 APIs succeed and all 8 genes are audited.",
+    "limitations": "This is a specification formalization and public multi-API baseline audit only. It does not analyze patient-level PDAC WES/ICI survival data, does not run a clinical trial, and does not claim progress toward solving HLTH-20462."
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20462 has four concrete specification loopholes: (1) Misassigned verification tier & missing verifier: this 2021 systematic review on TMB as a PDAC immunotherapy biomarker (doi:10.3390/cancers13133119) is misassigned to tier2_simulation / docker_benchmark with non-existent verifier_repo 'verifiers/pending/hlth-20462'—a Docker script on retrospective TCGA data cannot validate a predictive clinical biomarker. (2) MSI-H/dMMR & POLE confounding loophole: our live ClinicalTrials.gov v2 audit shows 131 PDAC pembrolizumab trials and 13 PDAC TMB trials, yet 0 explicitly stratified for TMB in microsatellite-stable (MSS) PDAC; pooling the ~1-2% MSI-H/dMMR (MSH2/MLH1/MSH6) or POLE-hypermutated subset with MSS PDAC (~98%, driven by KRAS/TP53/CDKN2A/SMAD4, mean Open Targets PDAC score 0.4002) makes TMB>=10 mut/Mb appear predictive even when it fails in MSS PDAC. (3) Assay & tumor-purity non-standardization: no Friends-of-Cancer-Research WES harmonization, germline filtering, or >=20% tumor-purity floor for desmoplastic PDAC biopsies is specified. (4) No predictive-vs-prognostic treatment-interaction test, locked cutoff, or RECIST/OS threshold; post-hoc cutoff dredging or single-arm TCGA prognostic splits would pass.",
+    "proposed_fix": "Reclassify HLTH-20462 from tier2_simulation/docker_benchmark to tier3_hybrid_lab/protocol_peer_review and formalize as benchmark HLTH-20462-B1: (1) Mandate explicit stratification separating MSI-H/dMMR and pathogenic POLE/POLD1 hypermutators from strictly MSS/pMMR POLE-WT PDAC, testing TMB predictive utility within MSS PDAC alone. (2) Require Friends-of-Cancer-Research harmonized matched tumor-normal WES-calibrated TMB (non-synonymous mut/Mb), >=20% tumor purity (or validated >=1% TF ctDNA bTMB), and a locked pre-registered cutoff. (3) Require a pre-registered biomarker-stratified clinical trial or multi-center external validation (N>=150 MSS PDAC, ICI vs. chemotherapy control) demonstrating a significant biomarker-by-treatment OS interaction (HR <0.70, p_interaction <0.05) AND clinically meaningful RECIST 1.1 ORR >=20% (vs. <5% in TMB-low) or >=+3.0 mo median OS benefit adjusted for ECOG, liver mets, KRAS/TP53/SMAD4, and PD-L1 CPS. Explicit non-passes: pooling MSI-H with MSS, tumor-only uncalibrated panels, single-arm/TCGA prognostic splits, post-hoc cutoff dredging, and Docker-only simulations."
+  },
+  "references": [
+    "https://doi.org/10.3390/cancers13133119",
+    "https://rest.ensembl.org/",
+    "https://api.platform.opentargets.org/api/v4/graphql",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
