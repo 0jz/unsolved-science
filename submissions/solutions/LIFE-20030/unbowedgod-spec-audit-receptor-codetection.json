@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20030",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "date": "2026-11-30",
+  "summary": "The catalog combines receptor localization and receptor co-expression under one laboratory-review criterion, although they require distinct evidence.",
+  "references": [
+    "https://zenodo.org/records/23863871"
+  ],
+  "spec_issue": {
+    "loophole": "Sections 2 and 3 distinguish receptor compartment predictions from transcript co-expression beyond cell-type taxonomy. Section 3 explicitly warns that low-count receptors can be jointly detected in deeply sequenced cells even when biological co-expression is absent, and that lineage agreement does not check preservation of receptor associations. The catalog could accept a lineage-alignment score or raw co-detection as success on the combination question.",
+    "proposed_fix": "Split compartment prediction and co-expression. Define the co-expression task as a public-data benchmark with fixed atlas and cell-type releases. Use a depth-conditioned, within-cell-type null and frozen simulated count matrices with and without planted associations. Score false positives and planted association recovery separately at agreed thresholds across detection strata. Keep compartment prediction under a separate specification with independently documented localization labels."
+  }
+}

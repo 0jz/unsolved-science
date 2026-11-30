@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HUM-20008",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "date": "2026-11-30",
+  "summary": "The proposed comparison can reward a classifier for detecting differences in transcription conventions instead of measuring phonetic structure.",
+  "references": [
+    "https://zenodo.org/records/19139526"
+  ],
+  "spec_issue": {
+    "loophole": "Section 3 proposes comparing compression on standard Modern Standard Arabic text with Quranic recitations encoded in a custom phonetic script that includes Tajweed information. When source class and encoding change together, compression ratios and classifier accuracy can reflect alphabet size, token conventions or segment length. The catalog has no rule that could reject a classifier using that shortcut.",
+    "proposed_fix": "Keep the Zenodo preprint as background and define a smaller phonetic-structure task. Freeze recitation and control samples, apply the same documented phonetic representation to both groups, match segments by token length, split by speaker and source text, and lock the compressor version. Compare held-out compression effects against matched length controls and shuffled-token surrogates. Limit the conclusion to the specified phonetic statistic."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HUM-20009",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "date": "2026-11-30",
+  "summary": "The proposed Algorithmic Gesture Framework lacks a catalog acceptance test that isolates user control from seed variation and output selection.",
+  "references": [
+    "https://zenodo.org/records/18918595"
+  ],
+  "spec_issue": {
+    "loophole": "Section 5 sends text and controls such as stylus pressure into a symbolic vector and proposes assessing localized responsiveness on a hypothetical dataset. The pipeline then shows only generated variants that clear its filters. The catalog leaves the test inputs and selection rule undefined, so a contributor can vary seeds and report only selected image pairs where an apparent local change coincides with the requested gesture.",
+    "proposed_fix": "Replace the broad entry with a gesture-control benchmark if the task is retained. Freeze licensed inputs, edit masks, gesture pairs and seeds. Within each pair hold prompt, seed and model version fixed and compare with an ablation that ignores the gesture. Score response inside the registered mask and preservation outside it over every output, including rejected variants. Set acceptance margins for both measures before submissions."
+  }
+}
