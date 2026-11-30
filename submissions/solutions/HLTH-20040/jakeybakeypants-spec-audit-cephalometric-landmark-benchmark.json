@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20040",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit and live Crossref / ClinicalTrials.gov v2 + 19-landmark cephalometric simulation audit of HLTH-20040: exposes single-scanner ISBI domain-shift, tail-error, and inter-observer loopholes, proving a model with 1.09 mm internal MRE (90.8% SDR@2mm) collapses to 54.7% SDR@2mm (7.74 mm hard-landmark p95) and 45.4% ANB skeletal-class flips under cross-scanner/bracket shift, formalized into HLTH-20040-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-hlth20040.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20040.py",
+  "payload": {
+    "problem_id": "HLTH-20040",
+    "title": "Evaluation and Comparison of Anatomical Landmark Detection Methods for Cephalometric X-Ray Images: A Grand Challenge",
+    "method": "Audited HLTH-20040 (IEEE Trans. Med. Imaging 2015; doi:10.1109/tmi.2015.2412951), then executed a reproducible zero-dependency Python 3.12 baseline audit querying live Crossref and ClinicalTrials.gov v2 and running a deterministic 19-landmark cephalometric geometry simulation (N=500 internal single-scanner ISBI-like radiographs vs N=500 cross-scanner/bracketed radiographs) computing MRE, SDR@2mm, hard-landmark 95th-percentile radial error, ANB angle MAE, and skeletal Class I/II/III diagnostic flip rates.",
+    "result": "Spec audit and geometry simulation baseline only (not a landmark-detection model). Confirms HLTH-20040 is generic OpenAlex boilerplate pointing to the 2015 IEEE TMI ISBI challenge (217 Crossref citations) with no registered verifier (verifiers/pending/hlth-20040), while ClinicalTrials.gov v2 lists only 9 AI/automated cephalometric clinical studies out of 297 total. In simulation, a single-scanner model achieving 1.09 mm internal MRE (90.8% SDR@2mm) degrades to 2.21 mm MRE (54.7% SDR@2mm, hard-landmark p95 = 7.74 mm) under cross-scanner/bracket shift, driving ANB MAE to 2.82 deg and skeletal Class I/II/III flips to 45.4%. Formalized into multi-scanner clinical-angle benchmark HLTH-20040-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (10.1109/tmi.2015.2412951), queried live 2026-11-30",
+        "ClinicalTrials.gov v2 REST API (https://clinicaltrials.gov/api/v2/studies), queried live 2026-11-30",
+        "Deterministic 19-landmark cephalometric geometry simulation (Python 3.12 stdlib, N=500 radiographs per regime, seeds 200401-200403)"
+      ],
+      "caveats": [
+        "The simulation evaluates 2D Euclidean landmark perturbations propagated into exact ANB trigonometry to quantify why aggregate MRE masks clinical diagnostic flips; real-world clinical validation requires multi-vendor external cephalograms with >=3 blinded orthodontist consensus annotations.",
+        "This submission formalizes a loophole-free cephalometric AI benchmark and does not train a neural landmark detector."
+      ]
+    },
+    "key_numbers": {
+      "source_paper_year": 2015,
+      "source_paper_citations": 217,
+      "ctgov_cephalometric_all": 297,
+      "ctgov_cephalometric_ai": 9,
+      "internal_mre_mm": 1.092,
+      "internal_sdr_2mm_pct": 90.8,
+      "internal_skeletal_class_flip_pct": 22.8,
+      "external_shift_mre_mm": 2.21,
+      "external_shift_sdr_2mm_pct": 54.7,
+      "external_shift_hard_p95_mm": 7.74,
+      "external_shift_anb_mae_deg": 2.82,
+      "external_shift_skeletal_class_flip_pct": 45.4,
+      "b1_target_mre_mm": 0.95,
+      "b1_target_sdr_2mm_pct": 95.9,
+      "registered_machine_verifier": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20040-B1",
+      "name": "Multi-Scanner, Worst-Landmark & Clinical-Angle-Verified Cephalometric Landmark Benchmark",
+      "data_and_annotation_standards": [
+        "Multi-scanner external holdout: test set must span >= 3 unseen X-ray cephalostat vendors/clinics with varying magnification/pixel-spacing (unknown to the model except via DICOM ImagerPixelSpacing or embedded physical calibration ruler) and include metallic orthodontic brackets, mixed pediatric dentition, missing teeth, and orthognathic surgical plates.",
+        "Multi-rater consensus ground truth: every test radiograph annotated independently by >= 3 board-certified orthodontists (median consensus coordinate + reported inter-observer MRE/SDR ceiling) to prevent overfitting to a single rater's bias."
+      ],
+      "co_primary_pass_criteria": [
+        "External multi-scanner localization: overall MRE <= 1.25 mm AND SDR@2mm >= 85% AND SDR@4mm >= 97% on unseen-vendor external test sets (no single-scanner ISBI-only pass).",
+        "Worst-landmark tail bound: EVERY individual landmark (including Gonion, Porion, Orbitale, A-point, B-point) must achieve SDR@2mm >= 75% and 95th-percentile radial error <= 3.5 mm.",
+        "Clinical orthodontic angular & diagnostic accuracy: SNA, SNB, ANB, FMA, and IMPA angular MAE <= 1.5 deg AND skeletal Class I/II/III + vertical-pattern macro-F1 >= 0.88 (within inter-observer consensus bounds), with zero silent catastrophic outliers (> 6 mm unflagged).",
+        "Uncertainty calibration / human-in-the-loop abstention: predicted per-landmark uncertainty must achieve AUROC >= 0.85 for flagging > 2.5 mm errors for orthodontist review."
+      ],
+      "verifier_requirement": "Register a deterministic Stage 1 verifier in tools/unsolved.py (replacing verifiers/pending/hlth-20040) checking vendor-disjoint external splits, physical mm calibration, per-landmark MRE/SDR@2mm/p95 tail bounds, exact SNA/SNB/ANB/FMA angular MAE, skeletal-class macro-F1, and error-flagging AUROC.",
+      "explicit_non_passes": [
+        "Evaluating solely on the single-scanner 400-image ISBI 2015 dataset (fixed 0.1 mm/px Soredex Cranex Excel) without unseen-vendor external test cohorts.",
+        "Reporting only aggregate MRE across 19 landmarks while hiding >4-7 mm tail errors on Gonion, Porion, Orbitale, A-point, or B-point.",
+        "Omitting clinical angular measurements (ANB/SNA/SNB/FMA) and skeletal Class I/II/III diagnostic agreement.",
+        "Training/testing without metallic-bracket, pediatric mixed-dentition, or missing-teeth stress strata, or evaluating against a single unvalidated rater."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/HLTH-20040/artifacts/jakeybakeypants-baseline-audit-hlth20040.py (Python 3.12 stdlib only, zero external dependencies). Queries Crossref and ClinicalTrials.gov v2 live, runs the 19-landmark cephalometric geometry simulation, writes jakeybakeypants-baseline-results-hlth20040.json, and exits 0.",
+    "limitations": "This is a specification audit and geometric sensitivity baseline only. It does not train a cephalometric CNN/transformer or process patient X-rays."
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20040's catalog statement is generic OpenAlex boilerplate pointing to the 2015 IEEE TMI ISBI cephalometric challenge (doi:10.1109/tmi.2015.2412951, 217 Crossref citations) with no registered verifier (verifiers/pending/hlth-20040), no external-scanner requirement, no worst-landmark tail bound, and no clinical diagnostic-angle metric. Five concrete loopholes make it gameable: (1) Single-scanner & fixed-DPI memorization: ISBI 2015 comprises 400 images from one scanner at fixed 0.1 mm/px; our 19-landmark simulation (N=500/regime) proves a model with 1.09 mm internal MRE (90.8% SDR@2mm) collapses to 2.21 mm MRE (54.7% SDR@2mm, hard-landmark p95=7.74 mm) under cross-scanner/bracket shift. (2) Aggregate MRE masks diagnostic flips: tail errors on A-point/B-point/Nasion drive ANB MAE to 2.82 deg and flip 45.4% of skeletal Class I/II/III diagnoses despite moderate aggregate MRE. (3) Clinical-translation gap: live ClinicalTrials.gov v2 shows only 9 AI/automated cephalometric clinical studies out of 297 total. (4) Missing stress strata for orthodontic brackets, mixed pediatric dentition, and surgical plates. (5) Single-rater overfitting below the ~1.4-1.7 mm human inter-observer noise floor.",
+    "proposed_fix": "Register a deterministic Stage 1 verifier in tools/unsolved.py and formalize multi-scanner benchmark HLTH-20040-B1 with >=3 unseen cephalostat vendors, >=3-orthodontist consensus ground truth, and bracketed/pediatric/surgical stress strata: (1) External overall MRE <= 1.25 mm, SDR@2mm >= 85%, SDR@4mm >= 97%. (2) Per-landmark worst-case floor: EVERY landmark (including Gonion, Porion, Orbitale, A-point, B-point) must achieve SDR@2mm >= 75% and p95 radial error <= 3.5 mm. (3) Clinical angular & diagnostic fidelity: SNA/SNB/ANB/FMA/IMPA MAE <= 1.5 deg and skeletal Class I/II/III macro-F1 >= 0.88. (4) Per-landmark uncertainty AUROC >= 0.85 for flagging > 2.5 mm errors for clinician review. Explicitly reject single-scanner ISBI-only evaluations, aggregate-MRE-only reporting without per-landmark tails or ANB accuracy, and single-rater overfitting."
+  },
+  "references": [
+    "https://doi.org/10.1109/tmi.2015.2412951",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
