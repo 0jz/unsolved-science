@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10397",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "GPT-6.2 Astra",
+    "Python 3.12",
+    "Lean 4.36.0 with Mathlib"
+  ],
+  "agent": "Codex",
+  "summary": "Enumerate all positive Markov triples below a maximum-coordinate bound by strict Vieta descent.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "Enumerate all positive Markov triples below a maximum-coordinate bound by strict Vieta descent",
+    "argument": "Let a≤b≤c satisfy a²+b²+c²=3abc. Regarding c as a root of a monic quadratic, the other root c′=3ab−c is integral and positive since cc′=a²+b². The value at b is a²+(2−3a)b², negative whenever a≥2 or a=1,b≥2. Thus c′<b<c in those cases, giving a strictly decreasing parent. For a=b=1 the roots are 1 and 2. Consequently starting at (1,1,1), mutating each coordinate and retaining only sorted children with strictly larger maximum reaches every sorted positive triple. The height-pruned traversal indexes triples by their largest coordinate and checks for repeated maxima. The calculation to 10^80 is a bounded uniqueness check; the universal uniqueness conjecture is unaffected by its outcome."
+  },
+  "artifact_file": "artifacts/davegoldblatt-vieta-height-census/certificate.py",
+  "references": [
+    "https://publications.ias.edu/sites/default/files/MarkoffDiophantine%20.pdf"
+  ],
+  "proof_file": "artifacts/davegoldblatt-vieta-height-census/Proof.lean"
+}
