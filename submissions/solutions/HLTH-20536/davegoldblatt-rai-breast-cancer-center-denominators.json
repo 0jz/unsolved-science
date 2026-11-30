@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20536",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "Tables 5-6 give a breast-cancer-after-DTC/RAI cell for cohorts holding 5,148 of the 6,449 RAI patients (64 recorded cases, 1.24%) and 918 of the 1,116 controls (4 cases, 0.44%). The crude ratio of these follow-up proportions is 2.85. It is 2.12 in the five centers with both arms and 1.60 with Mantel-Haenszel center weighting (0.83 to 2.49 when one center is left out). In the two centers with any control cases (2 each) it is 0.80 and 0.68.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-rai-breast-cancer-center-denominators/audit.md",
+  "spec_issue": {
+    "loophole": "The abstract quotes 6,449 RAI patients and 1,116 controls and says the survey 'did not show a significant increase', but the outcome cell is blank for two RAI cohorts (Minsk feasibility sample, Kiev) and their controls. Pisa supplies 27 of the 64 RAI cases and has no controls. All 4 control cases come from Muenster and Wuerzburg (274 controls together), and 427 of the 918 outcome-reporting controls sit in two young-age centers with no control cases. A pooled crude ratio therefore mixes between-center differences in age and follow-up with RAI status, and the summary value changes from 2.85 to 1.60 (or 0.83 without one center) with the pooling rule.",
+    "proposed_fix": "An acceptance test should use only cohorts with a reported outcome cell (5,148 and 918) and should print the per-center 2x2 counts. It should report a center-stratified summary together with its leave-one-center-out values, using person-years and female-only denominators if they can be obtained, in place of the crude pooled ratio. The printed '1 (0.9%)' for the Minsk registry RAI cohort should be checked against 1/909 = 0.11%, and the Table 5 column alignment should be checked against the article."
+  },
+  "references": [
+    "https://doi.org/10.3389/fendo.2020.00381",
+    "https://pubmed.ncbi.nlm.nih.gov/32754115/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC7381297/"
+  ]
+}
