@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20694",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2",
+    "GPT-6.2 Sol"
+  ],
+  "agent": "Codex",
+  "summary": "A synthetic benchmark can test whether patient records preserve the ordering of cumulative mean absorbed dose to the same specified organ. One mixed-region pair tests a DLP rank reversal, and one same-index pair tests loss of dose information across patient sizes.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The abstract names scanner-output indices and proposes a cumulative patient dose record. It leaves the accumulation quantity unspecified. A score based on the sum of raw indices can disagree with the ranking of cumulative absorbed dose to a specified organ.",
+    "proposed_fix": "For each benchmark case, specify the organ and supply exam-level reference mean absorbed doses to that organ in mGy. Sum those doses within each patient. Compare submitted cumulative organ-dose estimates with the reference over prespecified mixed-region and same-index, different-size pairs. Score the number of correctly ordered pairs divided by the number of pairs with unequal reference totals. Count a submitted tie on an eligible pair as incorrect. Evaluate summed DLP on the mixed-region pairs and summed CTDIvol on the same-index pairs as index-only comparators."
+  },
+  "artifact_file": "artifacts/davegoldblatt-summed-dlp-can-reverse-a-reference-organ-dose-ranking-and/audit.md",
+  "references": [
+    "https://doi.org/10.1016/j.ejmp.2026.107218",
+    "https://pubmed.ncbi.nlm.nih.gov/42998655/"
+  ]
+}

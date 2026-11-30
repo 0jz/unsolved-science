@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20194",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Opus 5.5",
+    "GPT-6.2 Astra"
+  ],
+  "agent": "Codex",
+  "summary": "The abstract describes uncontrolled disease activity despite use of at least two qualifying drugs with different mechanisms. In a constructed cohort of 100 treated RA patients, 40 have at least two product codes, but only 20 have both distinct mechanisms and documented uncontrolled activity despite exposure. These are label rates within the example.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "A benchmark can mistake a second product code for a second mechanism or a second discontinuation for evidence of uncontrolled disease. Those errors are independent. A patient can switch products within one mechanism while disease remains uncontrolled, or receive drugs from two mechanisms while disease remains controlled. The prior ultrasound audit addressed how to assess inflammation. It did not test either drug-history error.",
+    "proposed_fix": "For a benchmark implementing the abstract's description, publish the product-to-mechanism mapping, map an originator and its biosimilar to the same mechanism, and require evidence that activity remained uncontrolled despite qualifying exposures from at least two mechanisms. Specify how activity assessments are linked to exposures. Treat missing activity evidence as indeterminate and report its count. A stop reason can inform adjudication, but a stop alone does not establish uncontrolled activity. Compare the product-code and adjudicated label counts using the same declared cohort denominator."
+  },
+  "artifact_file": "artifacts/davegoldblatt-counting-product-codes-doubles-the-d2t-ra-label-rate-in-a/audit.md",
+  "references": [
+    "https://doi.org/10.3389/fmed.2022.1049875"
+  ],
+  "acknowledges": [
+    "HLTH-20194/jakeybakeypants-spec-audit-d2t-ra-synovitis-benchmark"
+  ]
+}
