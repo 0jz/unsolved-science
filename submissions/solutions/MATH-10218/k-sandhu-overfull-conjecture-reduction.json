@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10218",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Claude Code CLI (sonnet)",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Claude Code CLI",
+  "summary": "Formalized the Overfull Conjecture (Chetwynd & Hilton 1986, doi:10.1017/S030500410006610X) in Lean 4.36.0 + Mathlib v4.36.0 (zero sorrys, standard axioms only) and proved its unconditional sufficiency direction, exact degree-deficiency equivalence, complete-graph classification, and sharpness at Delta(G) = n/3: (1) matching_card_le_half and overfull_subgraph_implies_class2 unconditionally prove that any graph containing an overfull subgraph H with Delta(H) = Delta(G) is Class 2; (2) overfull_iff_deficiency_lt proves IsOverfull G <-> Odd |V| and sum_v (Delta(G) - deg_G(v)) < Delta(G); (3) completeGraph_overfull_iff_odd, completeGraph_odd_class2, and completeGraph_even_class1 classify all K_n (n >= 2); and (4) p9_maxDeg, p9_isClass2, and p9_no_overfull_subgraph kernel-verify that P_10 - v (n = 9, Delta = 3 = n/3) is Class 2 yet has NO overfull Delta = 3 subgraph, proving that the conjecture requires strict Delta(G) > n/3 (the catalog's Delta(G) >= n/3 fails at equality).",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/k-sandhu-overfull-conjecture-reduction/MATH10218.lean",
+  "reduction": {
+    "target": "MATH-10218 (Overfull Conjecture, A. G. Chetwynd & A. J. W. Hilton 1986, Math. Proc. Cambridge Philos. Soc. 100(2):303-317, doi:10.1017/S030500410006610X)",
+    "argument": "In artifacts/k-sandhu-overfull-conjecture-reduction/MATH10218.lean (verified in Lean 4.36.0 + Mathlib v4.36.0 with zero warnings and only standard axioms propext, Classical.choice, Quot.sound), we formalize maxDeg, IsOverfull (|E| > Delta * floor(|V|/2)), deficiency (sum_v (Delta - deg(v))), IsProperEdgeColoring, IsClass1, and IsClass2 for finite simple graphs. We prove: (1) matching_card_le_half and edgeFinset_card_le_of_properEdgeColoring, yielding overfull_implies_odd_order, overfull_implies_class2, and overfull_subgraph_implies_class2 (proving the entire reverse implication of the Overfull Conjecture unconditionally for all graphs); (2) overfull_iff_deficiency_lt, an exact Iff characterization of overfullness via odd order and total degree deficiency < Delta(G); (3) completeGraph_overfull_iff_odd, completeGraph_odd_class2, and completeGraph_even_class1 (explicit proper (2k+1)-edge-coloring of K_{2k+2} on Option (ZMod (2k+1))); and (4) kernel-verified sharpness at the threshold Delta = n/3 via P_10 - v (p9Graph on Fin 9, 12 edges, Delta = 3): p9_isClass2 (complete bitmask backtracking proof of non-3-edge-colorability via can3Color_sound) and p9_no_overfull_subgraph (exhaustive binary-tree proof over all 512 vertex subsets via checkAllSubsets_sound showing no subgraph H with Delta(H) = 3 is overfull), establishing that strict Delta(G) > n/3 is necessary and reducing the open conjecture to the forward implication (Class 2 => overfull Delta-subgraph) under Delta(G) > n/3."
+  }
+}
