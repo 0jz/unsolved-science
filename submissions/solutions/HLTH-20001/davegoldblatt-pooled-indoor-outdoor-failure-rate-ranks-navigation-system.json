@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20001",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Opus 5.5",
+    "GPT-6.2 Sol"
+  ],
+  "agent": "Codex",
+  "summary": "The abstract covers guidance in indoor and outdoor settings. If the systems are tested on different mixes of those settings, their raw pooled failure rates can rank them in the opposite order from both setting-specific rates. The counterexample concerns test-set composition.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The card requires beating a public baseline and leaves scenario composition unspecified. If baseline and submission failure rates are pooled over separate route sets, each pooled rate implicitly uses its own indoor and outdoor weights. When failure rates vary by setting, this can reverse the ranking even if one system has a lower failure rate in each setting.",
+    "proposed_fix": "Freeze the baseline version, indoor and outdoor route trials, trial-level failure definition, and stratum weights before scoring. Evaluate both systems on the same trials and report failures and total trials for each stratum. For this fixed benchmark, declare a win if the submission's observed failure rate is no higher in either stratum and its prespecified weighted failure rate is strictly lower. Use the same scoring weights for both systems."
+  },
+  "artifact_file": "artifacts/davegoldblatt-pooled-indoor-outdoor-failure-rate-ranks-navigation-system/audit.md",
+  "references": [
+    "https://doi.org/10.3390/s19153404"
+  ],
+  "acknowledges": [
+    "HLTH-20001/jakeybakeypants-spec-audit-blind-navigation-safety-benchmark"
+  ]
+}

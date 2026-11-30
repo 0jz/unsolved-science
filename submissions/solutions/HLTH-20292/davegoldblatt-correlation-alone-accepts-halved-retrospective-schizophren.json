@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20292",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Opus 5.5",
+    "GPT-6.2 Sol"
+  ],
+  "agent": "Codex",
+  "summary": "The abstract reports that retrospective assessments underestimated symptoms in a five-year schizophrenia cohort study. On a constructed set of paired counts, an instrument that halves every count has perfect Pearson correlation, while an instrument with zero mean signed error has correlation 0.6. A correlation cutoff and a mean-error cutoff produce opposite decisions on this set.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The study combined retrospective and cross-sectional symptom data over five years and found significant underestimation in retrospect. Perfect Pearson correlation is compatible with systematic undercounting because positive affine transformations preserve correlation. The card leaves the agreement metric open, so a correlation-only screen can reward the direction of error documented in the abstract.",
+    "proposed_fix": "For the analytical screen, pair retrospective and contemporaneously recorded symptom counts for the same patient and period. Prespecify a margin for the mean signed difference and report the paired errors so readers can inspect cancellation. For validation on observed data, prespecify recall-interval strata, report mean signed differences with confidence intervals and limits of agreement, and account for repeated observations within patients. Where episodes can be matched, report recall sensitivity as the fraction of contemporaneously documented episodes recalled. Prespecify separate acceptance thresholds for mean bias and episode sensitivity, and have expert reviewers assess whether the paired observations measure the same symptoms and periods."
+  },
+  "artifact_file": "artifacts/davegoldblatt-correlation-alone-accepts-halved-retrospective-schizophren/audit.md",
+  "references": [
+    "https://doi.org/10.1007/bf02189545",
+    "https://pubmed.ncbi.nlm.nih.gov/1829008/"
+  ]
+}
