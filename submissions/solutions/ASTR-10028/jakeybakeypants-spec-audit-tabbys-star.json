@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10028",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live Crossref + OpenAlex baseline audit of ASTR-10028 (KIC 8462852 / Tabby's Star): exposes dangling 'this star' anaphor, intrinsic luminosity vs chromatic dust-extinction conflation (sub-micron grains ruled unbound at beta_rad = 3.76 for 0.2 um silicates; opaque megastructures ruled out by B-vs-i chromaticity), 220.0x IR-excess conflict for isotropic dust covering 22% (8.351e17 m^2, equiv 7.21 R_Jup) vs WISE/Spitzer limits, missing multi-timescale Kepler/post-Kepler observables, and missing verifiers/pending/astr-10028 under tier1_formal, formalized into benchmark ASTR-10028-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10028.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10028.py",
+  "payload": {
+    "problem_id": "ASTR-10028",
+    "title": "Nature of KIC 8462852, commonly known as Tabby's Star",
+    "method": "Audited the ASTR-10028 catalog entry and local verifier directory, then ran a zero-dependency Python 3.12 script querying live Crossref REST API and OpenAlex REST API metadata for 5 canonical KIC 8462852 papers (Boyajian et al. 2016/2018, Montet & Simon 2016, Meng et al. 2017, Wright & Sigurdsson 2018), and computing the 22% occulting cross-section, radiation-pressure blowout parameter beta_rad for sub-micron silicates, and isotropic vs collimated IR-excess ratios.",
+    "result": "Spec audit and live empirical baseline only (not an occultation model). Confirms verifiers/pending/astr-10028 does not exist, ASTR-10028's statement uses an unresolved 'this star' anaphor, and a 22% optical dip across KIC 8462852 (F3V, 1.43 M_sun, 1.58 R_sun, 4.68 L_sun) requires an 8.351e17 m^2 occulting cross-section (7.21 R_Jup equivalent radius); isotropic dust covering 22% would exceed WISE/Spitzer mid-IR limits (~1e-3) by 220.0x, while chromatic 0.2 um silicate dust experiences beta_rad = 3.76 (>0.5 blowout limit, requiring continuous replenishment or ISM-sheet geometry). Formalized into benchmark ASTR-10028-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "OpenAlex REST API (https://api.openalex.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "Crossref and OpenAlex citation counts reflect live snapshots as of 2026-11-30.",
+        "Radiation-pressure parameter beta_rad = 3.76 (0.2 um) assumes silicate density 2.5 g/cm^3 and Q_pr = 1.0 around F3V parameters (4.68 L_sun, 1.43 M_sun); porous or carbonaceous grains shift beta_rad modestly while remaining above the 0.5 blowout threshold.",
+        "This submission formalizes an anti-loophole observational benchmark (ASTR-10028-B1)."
+      ]
+    },
+    "key_numbers": {
+      "statement_dangling_this_star": true,
+      "verifier_exists": false,
+      "m_star_msun": 1.43,
+      "r_star_rsun": 1.58,
+      "l_star_lsun": 4.68,
+      "dip_22pct_occulting_area_m2": 8.351e+17,
+      "dip_22pct_equiv_radius_rjup": 7.21,
+      "beta_rad_0_2um_silicate": 3.76,
+      "beta_rad_1_0um_silicate": 0.75,
+      "isotropic_shell_ir_to_wise_limit_ratio": 220.0,
+      "boyajian_2016_crossref_cites": 226,
+      "montet_simon_2016_crossref_cites": 45,
+      "meng_2017_crossref_cites": 24,
+      "boyajian_2018_crossref_cites": 46,
+      "wright_sigurdsson_2018_crossref_cites": 2
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10028-B1",
+      "required_observables": [
+        "Replace 'this star' in statement with explicit KIC 8462852 identifier and distinguish intrinsic stellar luminosity variation from line-of-sight chromatic extinction.",
+        "Simultaneously match all three observational pillars: (1) Kepler Q8/Q16/Q17 asymmetric 0.5-22% day-timescale dips + Boyajian et al. (2018) post-Kepler dips, (2) chromaticity (Delta B / Delta i ~ 2.0-2.5, ruling out achromatic opaque megastructures/asteroids), and (3) secular multi-year dimming (~3% over Kepler, Montet & Simon 2016).",
+        "Satisfy mid-IR/sub-mm flux upper limits (L_IR/L_* <= 1e-3, ruling out 220.0x isotropic dust shells) and explicitly model sub-micron grain replenishment/transport against beta_rad = 3.76 (0.2 um) radiative blowout.",
+        "Evaluate against null controls of ordinary F3V main-sequence stars and foreground/circumstellar ISM dust filaments."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10028/artifacts/jakeybakeypants-audit-astr-10028.py",
+    "limitations": "Specification and live literature/dust-physics baseline audit only; does not perform Mie-scattering radiative transfer or N-body exocomet fragmentation modeling."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10028 exhibits five specification loopholes: (1) Dangling anaphor: statement says 'this star' without naming KIC 8462852. (2) Luminosity vs extinction conflation: calls optical dimming 'luminosity changes', whereas Boyajian et al. (2018) and Meng et al. (2017) establish chromatic dust extinction (ruling out both intrinsic bolometric 22% 1-day fluctuations and achromatic opaque megastructures). (3) Unconstrained IR-excess & blowout physics: a 22% occultation covers 8.351e17 m^2 (7.21 R_Jup); isotropic circumstellar dust would violate WISE/Spitzer L_IR/L_* <= 1e-3 bounds by 220.0x, while 0.2 um silicate dust has beta_rad = 3.76 (>0.5 blowout limit). (4) Missing multi-timescale criteria: omits joint fit to Kepler day-scale dips, multi-year secular fading (~3%), and B-vs-i color ratios. (5) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10028 demands a Lean 4 / Coq proof for an observational circumstellar/ISM anomaly.",
+    "proposed_fix": "Adopt benchmark ASTR-10028-B1: (1) Resolve 'this star' to KIC 8462852 and replace tier1_formal with multi-band light-curve + Mie-extinction + IR-excess verification. (2) Require candidate models to jointly reproduce chromatic dip depths, Kepler secular fading, L_IR/L_* <= 1e-3 upper bounds, and beta_rad = 3.76 grain dynamics."
+  },
+  "references": [
+    "https://doi.org/10.1093/mnras/stw218",
+    "https://doi.org/10.3847/2041-8205/830/2/l39",
+    "https://doi.org/10.3847/1538-4357/aa899c",
+    "https://doi.org/10.3847/2041-8213/aaa405",
+    "https://doi.org/10.3847/2515-5172/aaa83e"
+  ]
+}
