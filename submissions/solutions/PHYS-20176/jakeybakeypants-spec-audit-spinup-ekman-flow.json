@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20176",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20176 (Park & Hyun, JMST 2008): exposes paywalled 2008 review boilerplate with zero abstract in Crossref/OpenAlex, Mechanical Engineering vs Fluid Dynamics misfiling, unimplemented verifier (verifiers/pending/phys-20176), and Ekman-layer resolution loopholes (93.68% flux error / 15.8x spin-up time error at E=1e-5), formalizing PHYS-20176-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20176.py",
+  "payload": {
+    "problem_id": "PHYS-20176",
+    "title": "Review on open-problems of spin-up flow of an incompressible fluid",
+    "formalized_benchmark_id": "PHYS-20176-B1",
+    "source_paper": {
+      "doi": "10.1007/s12206-007-1206-3",
+      "authors": [
+        "Jun Sang Park",
+        "Jae Min Hyun"
+      ],
+      "journal": "Journal of Mechanical Science and Technology",
+      "volume": "22",
+      "issue": "4",
+      "pages": "780-787",
+      "published": "2008-04",
+      "openalex_id": "https://openalex.org/W2163975958",
+      "crossref_cited_by_count": 4,
+      "openalex_cited_by_count": 5,
+      "openalex_oa_status": "closed",
+      "has_openalex_abstract": false,
+      "has_crossref_abstract": false
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20176-B1",
+      "target_task": "3D Navier-Stokes / Boussinesq incompressible spin-up benchmark across Ekman numbers E in [1e-5, 1e-2] and Rossby numbers Ro in [0.05, 1.0] (covering nonlinear spin-up from rest / Wedemeyer front, non-circular containers, and stratified Ekman-buoyancy suppression).",
+      "required_guarantees": [
+        "Wall-clustered Ekman boundary-layer resolution: place >= 10 grid points inside delta_E = sqrt(E)*H (requiring dz_min <= 0.0003*H at E=1e-5) and certify Ekman pumping flux within <= 2% of analytical 0.5*sqrt(E).",
+        "Finite-Rossby & 3D sidewall physics: evaluate at Ro = 1.0 (spin-up from rest) and non-axisymmetric geometries (square/rectangular cylinders) rather than linearized small-Ro axisymmetric approximations.",
+        "Report interior azimuthal spin-up time tau_spinup(r, z) and corner/Stewartson-layer secondary circulation error against DNS/benchmark PIV."
+      ],
+      "explicit_non_passes": [
+        "Coarse uniform axial grids (dz = 0.05*H) at low Ekman numbers (underpredicts Ekman pumping by 80.02% at E=1e-4 and 93.68% at E=1e-5, inflating spin-up time 15.8x from 25.16 to 397.89 rotations; even uniform dz=0.005*H fails by 40.77% at E=1e-5)",
+        "Benchmarking only high-Ekman E >= 1e-2 flows (only 6.03% coarse error) or linearized Ro << 1 equations",
+        "2008 review summaries lacking container geometry, Ekman/Rossby regimes, and Ekman-flux accuracy bounds"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20176-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20176/artifacts/jakeybakeypants-audit-phys-20176.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20176 has four specification loopholes: (1) Its 159-character boilerplate statement omits Park & Hyun (J. Mech. Sci. Technol. 22(4):780-787, 2008, DOI 10.1007/s12206-007-1206-3, oa_status='closed'), has ZERO abstract in both Crossref and OpenAlex, and never specifies which spin-up open problem (non-circular corners, stratified suppression, or nonlinear finite-Rossby spin-up from rest) is posed; (2) Catalog files it under Mechanical Engineering despite all three OpenAlex topics being Fluid Dynamics / Navier-Stokes, while verifiers/pending/phys-20176 is unimplemented; (3) Our live Ekman boundary-layer FD audit across E in {1e-2, 1e-3, 1e-4, 1e-5} exposes severe grid-underresolution gaming: at E=1e-2 (delta_E/H=0.1), a coarse uniform grid (dz=0.05) looks benign (6.03% flux error), whereas at E=1e-4 and E=1e-5 (delta_E/H=0.00316), dz=0.05 underestimates Ekman pumping by 80.02% and 93.68% and overpredicts spin-up time 15.8x (397.89 vs 25.16 rotations); (4) Even uniform dz=0.005 (Nz=100) still fails by 40.77% at E=1e-5, proving wall-clustered Ekman resolution is essential.",
+    "proposed_fix": "Reclassify PHYS-20176 from Mechanical Engineering to Fluid Dynamics and formalize benchmark PHYS-20176-B1: evaluate 3D incompressible Navier-Stokes spin-up solvers across E in [1e-5, 1e-2] and Ro in [0.05, 1.0] (including non-axisymmetric containers), enforcing wall-clustered Ekman resolution (>= 10 points inside delta_E = sqrt(E)*H) and <= 2% Ekman-flux / spin-up-time error against DNS."
+  },
+  "references": [
+    "https://doi.org/10.1007/s12206-007-1206-3",
+    "https://api.crossref.org/works/10.1007/s12206-007-1206-3",
+    "https://api.openalex.org/works/https://doi.org/10.1007/s12206-007-1206-3"
+  ]
+}
