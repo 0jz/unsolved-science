@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10458",
+  "contribution_type": "spec_audit",
+  "github_handle": "0jz",
+  "models_or_engines": [
+    "Big Pickle",
+    "OpenCode"
+  ],
+  "agent": "OpenCode",
+  "summary": "Audit of MATH-10458: the congruence is corrupted as 'a'p - 1 = 1 (mod p2)', with an undefined term and a missing exponent. The repair restores the intended Wieferich congruence and excludes the trivial a=1 case.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The statement is not well formed: 'a'p − 1 ≡ 1 (mod p2)' contains the undefined expression a'p and writes p2 where p^2 is presumably intended. There is also no condition excluding p dividing a, and the quantifier over a includes a=1, for which a^{p-1}=1 mod p^2 holds for every prime and the question is trivial. An exact numeric verifier cannot grade a malformed congruence, and a submitter could exploit either the typo or the a=1 edge case.",
+    "proposed_fix": "Restore the likely intended proposition: for every fixed integer a>1, are there infinitely many primes p with p not dividing a and a^{p-1} ≡ 1 (mod p^2)? Define 'Wieferich prime to base a', state the p∤a condition, and handle a=1 separately as resolved. Require exact modular certificates for finite checks and a proof/counterexample for the infinite claim."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Prime_numbers",
+    "https://en.wikipedia.org/wiki/Wieferich_prime"
+  ]
+}
