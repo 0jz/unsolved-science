@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10388",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "date": "2026-11-30",
+  "summary": "Spec audit: MATH-10388 asks how well 'non-quadratic irrationals' are approximated, but that class has a classical answer - every irrational has measure >= 2 (Dirichlet), quadratics have exactly 2, and almost every real has exactly 2 (Khinchine) - and the second question about specific constants gives none of the known bounds. Continued-fraction data on pi (q up to 1.7e6) give local exponents 2.02-2.19, i.e. no sign of a large measure, while the known upper bounds are concrete: mu(pi) <= 7.6063 (Zeilberger-Zudilin 2020), mu(zeta(3)) <= 5.5138 (Rhin-Viola 2001), mu(e) = 2. Proposed per-constant targets: improve a stated upper bound, or prove a matching lower bound.",
+  "spec_issue": {
+    "loophole": "The entry asks 'How well can non-quadratic irrational numbers be approximated?', but the generic answer is classical: every irrational has irrationality measure mu >= 2 (Dirichlet), quadratic irrationals have mu = 2 exactly (Liouville), and almost every real has mu = 2 (Khinchine), so 'non-quadratic' does not pick out an open class. The second sentence asks for the measure of specific constants 'such as pi' but supplies no bounds or target, although the known ones are concrete: mu(e) = 2 from Euler's continued fraction [2;1,2,1,1,4,...], mu(pi) <= 7.6063 (Zeilberger-Zudilin 2020), mu(zeta(3)) <= 5.5138 (Rhin-Viola 2001). Continued-fraction data illustrate the size of the gap without resolving it: the convergents of pi near q ~ 1.7e6 give q*|pi - p/q| ~ 1e-6, i.e. local exponents 2.02-2.19, so nothing in the data suggests a measure far above 2; the entry gives no numeric target at all. Its verifier path verifiers/pending/math-10388 does not exist, so the tier1 label has nothing behind it.",
+    "proposed_fix": "Split into per-constant targets: for each named constant (pi, e, zeta(3), log 2, ...) state the current best upper bound and ask either for an improvement below a stated value or for a matching lower bound mu >= 2 + delta. That is a checkable inequality; 'how well can they be approximated' is not. Attach a verifier only for the numeric part (interval arithmetic on a stated bound)."
+  },
+  "proof_file": "artifacts/ihatesas-irrationality-measure-generic-answer-and-known-bounds/math10388_convergents.py"
+}
