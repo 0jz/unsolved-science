@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30172",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": [
+    "Claude",
+    "python3.12 stdlib"
+  ],
+  "summary": "ARXC-30172 is the abstract of a system paper (QED, arXiv 2604.24021v4, truncated in the catalog), not an open problem, yet it is routed to exact_numeric_verifier with no claim to verify. Formalized as ARXC-30172-B1: score a proof-generation pipeline by acceptance error on a fixed benchmark of open-problem statements, with acceptance decided by an independent formal checker. Script artifacts/jakeybakeypants-audit-arxc-30172.py (exact Fractions, model only) shows why agent-only verification is insufficient: with per-verifier false-accept a=0.2, independent k=3 gives 0.008 but a 30% shared blind spot gives 0.0656, with floor 0.06 as k grows; k=9 independent verifiers are needed for <1e-6.",
+  "references": [
+    "http://arxiv.org/abs/2604.24021v4"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30172.py",
+  "spec_issue": {
+    "loophole": "The entry describes a tool, not a falsifiable problem; exact_numeric_verifier has nothing to verify, and a claim of a system generating proofs could be accepted on agent-verified proofs whose verifiers share blind spots with the prover, so false acceptance cannot be bounded by adding more agent verifiers.",
+    "proposed_fix": "ARXC-30172-B1: fix a benchmark of statements with known formal status, require every claimed proof to pass an independent formal kernel (Lean/Coq) or exact numeric check, and report false-accept rate with a confidence interval. Model reference (a=0.2, rho=0.3): agent-only floor 0.06 regardless of k. Retag from Software Engineering to automated theorem proving."
+  }
+}
