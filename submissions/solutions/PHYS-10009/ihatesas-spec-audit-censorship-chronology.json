@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-10009",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "PHYS-10009 bundles the cosmic censorship hypothesis and the chronology protection conjecture - two independent conjectures - into one entry tagged tier2 with a docker_benchmark adapter. Neither is a numerical target: a simulation that forms an apparent horizon is not a proof of censorship, and a semiclassical divergence is not a proof of chronology protection, so the entry's verifier cannot decide either.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Two conjectures with different content, different counterexamples and different proof strategies are merged and given a numerical adapter. (1) Conflation. Weak cosmic censorship (no naked singularity from regular initial data) and strong cosmic censorship (generic initial data have inextendible maximal developments) are distinct, and chronology protection (no closed timelike curves from regular data, or their formation is prevented by backreaction) is a third. A submission proving or refuting one is credited against the bundle, and the reviewer cannot reject it without rejecting the entry. (2) Numerical evidence cannot prove a conjecture. The docker_benchmark adapter implies a simulation is the intended artifact, but a numerical collapse that appears to form a naked singularity proves nothing: the verdict depends on resolution, on the gauge and slicing, and on whether the singularity is visible in the conformal diagram. Equally, the counterexamples that matter (shell collapse with fine-tuned initial data, the Bañados-Teitelboim-Zanelli and over-spinning cases, the charged and rotating solutions) are analytic. The entry does not require a resolution study, a convergence test, or a statement of which diagnostics were used (apparent vs event horizon, curvature invariants, the Misner-Sharp mass), so a low-resolution simulation that 'sees' a horizon passes. (3) No formal target. Neither conjecture is stated as a quantified proposition (what counts as regular initial data, what counts as a singularity, which energy condition), so no Lean 4 or exact statement exists to check; and 'exact_numeric' or 'docker_benchmark' cannot express a for-all statement over initial data. (4) Chronology protection is not tied to any observable: it is a statement about the fate of a would-be time machine, and the entry gives no criterion (a divergence in the stress tensor at the chronology horizon, a Cauchy horizon instability, or a quantum-gravity cutoff).",
+    "proposed_fix": "Split into three entries with formal statements. (A) Weak cosmic censorship: 'Given the Einstein equations with a stated matter model and energy condition, and the stated class of regular asymptotically flat initial data, prove that the maximal development contains no naked singularity, or exhibit a member of the class whose development does.' Require the initial-data class to be defined by a Sobolev norm and the matter model by its equations of state; accept Lean 4 or a refereed analytic proof, and require any numerical counterexample to come with a convergence study and the diagnostic used to locate the singularity. (B) Strong cosmic censorship: same structure with 'inextendible maximal development' as the target. (C) Chronology protection: 'Prove that for a stated class of initial data, either no closed timelike curve can form, or that the semiclassical stress tensor diverges at the chronology horizon and the backreaction removes it', with the renormalisation prescription stated. Non-passes: a simulation with no convergence study; an apparent-horizon detection presented as a censorship proof; a family of solutions with a symmetry that makes it special (spherical, static, or 2+1 dimensional) presented as the general case; and any submission that does not state the energy condition and initial-data class."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Cosmic_censorship_hypothesis",
+    "https://en.wikipedia.org/wiki/Chronology_protection_conjecture",
+    "https://en.wikipedia.org/wiki/Closed_timelike_curve"
+  ]
+}
