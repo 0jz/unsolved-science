@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30012",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": [
+    "Claude",
+    "python3.12 stdlib"
+  ],
+  "summary": "ARXC-30012 (Open Problems in Applied Deep Learning, bi-level view of learning) is a truncated survey abstract (arXiv 2301.11316v1) with no single falsifiable problem for exact_numeric_verifier. Formalized as ARXC-30012-B1: an exact-arithmetic bi-level benchmark (inner closed-form ridge, outer validation-selected hyperparameter) scored by outer-loop optimism, test MSE minus validation MSE at the selected hyperparameter. Script artifacts/jakeybakeypants-audit-arxc-30012.py (Fractions, seed 30012, 500 tasks, 10 training points) gives mean optimism 0.132 at validation size 5, 0.0574 at 20 and 0.0050 at 100.",
+  "references": [
+    "http://arxiv.org/abs/2301.11316v1"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30012.py",
+  "spec_issue": {
+    "loophole": "A survey of many open problems is registered as one exact_numeric_verifier problem with no instance, outer-level objective, validation protocol or metric; a result reporting only the selected-hyperparameter validation score would pass while hiding outer-level overfitting that the toy shows is large for small validation sets.",
+    "proposed_fix": "ARXC-30012-B1: fix the inner model, hyperparameter grid, seeds and validation size; require exact arithmetic and report both validation and held-out test loss at the selected hyperparameter. Reference (closed-form ridge, 10 train points): mean optimism 0.132 / 0.0574 / 0.0050 for validation sizes 5 / 20 / 100. Retag the entry as a survey with a split into concrete sub-problems."
+  }
+}
