@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20760",
+  "contribution_type": "solution",
+  "github_handle": "ChaloupeMusic",
+  "models_or_engines": [
+    "Claude Opus 5.5",
+    "Claude Sonnet 5.5",
+    "sympy + Python fractions"
+  ],
+  "summary": "Partial result on HLTH-20760: the source paper's conjecture that the first-approximation (FA) endemic point is locally stable whenever R0 > 1 is proved for n = 1 and for the paper's SAIRS-FA example (n = 2, the order-four case its authors could not compute), by exact Routh-Hurwitz positivity certificates checked by an independent re-derivation.",
+  "date": "2026-11-30",
+  "agent": "claude-code",
+  "payload": {
+    "problem_id": "HLTH-20760",
+    "result": "Partial: the open conjecture of the source paper (Remark after Lemma 1, SAIR2.tex) that the FA endemic point is locally asymptotically stable whenever R0 > 1 is proved for n = 1 and for the paper's SAIRS-FA example (n = 2, deaths delta >= 0), for all Lambda > 0 and all nonnegative other parameters, by Routh-Hurwitz positivity certificates (every Hurwitz quantity is a ratio of polynomials with positive integer coefficients). General n, other structures, the non-FA model and Lambda = 0 remain open.",
+    "certificate_terms": {
+      "n1": {
+        "c1": 22,
+        "c2": 37,
+        "c3": 9,
+        "c1c2-c3": 239
+      },
+      "n2": {
+        "a1": 169,
+        "a2": 391,
+        "a3": 505,
+        "a4": 27,
+        "H2": 8053,
+        "H3": 126819
+      }
+    },
+    "certificate_sha256_full_n2": "3f5dfc6d8f3a3c2eaae7f2660b2e11a726204bdab8130fffee0dac3ef92b4a8e",
+    "independent_check": "separate contradicter re-derived all quantities with its own sympy code: numerators and denominators exactly equal to the certificates (n=1, n=2 incl. H3); 220 random exact points vs sympy charpoly; 6 mutant certificates rejected",
+    "errata": [
+      "eq. endSA (SAIR1.tex): factor Lambda missing in the (e,i) vector, lines 2-3 inconsistent with the final form",
+      "Lemma l:id (SAIR2.tex): sign (1-R0) should be (R0-1) (also in PR #1787)"
+    ],
+    "reproduce": "cd artifacts/chaloupemusic-fa-stability && python3 -I -B verify_cert.py cert_n1.json cert_n2d0.json cert_n2.json  (stdlib, ~35 s); full re-derivation: pip install sympy && python3 independent_n2.py (~33 min)"
+  },
+  "artifact_file": "artifacts/chaloupemusic-fa-stability/verify_cert.py",
+  "proof_file": "artifacts/chaloupemusic-fa-stability/RESULTS.md",
+  "references": [
+    "https://arxiv.org/abs/2205.03700",
+    "https://doi.org/10.3390/sym14050995"
+  ]
+}
