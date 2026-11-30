@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20012",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: HLTH-20012 is a 2013 single-patient (N=1) case report of prostatic mantle cell lymphoma (Urologia Journal, 6 Crossref cites) scraped via title keywords into undefined docker_benchmark boilerplate; live Crossref/ClinicalTrials.gov v2/Open Targets audit exposes pre-BTK/CAR-T obsolescence and formalizes HLTH-20012-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20012.py",
+  "spec_issue": {
+    "loophole": "HLTH-20012 points to a 2013 single-patient (N=1) clinical case report ('A Rare Case of Primary Mantle Cell Lymphoma of the Prostate: Clinical Aspects and Open Problems', Urologia Journal 2013, doi:10.5301/urologia.5000028, 6 Crossref citations) ingested by an automated literature scraper purely because its title contains 'Open Problems'. Wrapping an N=1 case report in generic boilerplate ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') and a pending verifier stub (verifiers/pending/hlth-20012) creates four fatal loopholes: (1) N=1 zero-power scraper artifact: Primary mantle cell lymphoma (MCL) of the prostate is an ultra-rare extranodal presentation with zero public datasets, zero cohorts, and zero statistical power for a docker_benchmark; any solver could fabricate a toy synthetic dataset to claim victory. (2) Pre-BTK-inhibitor & pre-CAR-T 2013 obsolescence: Since 2013, covalent/non-covalent BTK inhibitors (Wang et al. NEJM 2013, doi:10.1056/NEJMoa1306220, 1,504 cites; Open Targets v4 MONDO_0018876 ranks BTK #1 at score 0.6929 across 1,929 targets) and CD19 CAR-T therapy (ZUMA-2, Wang et al. NEJM 2020, doi:10.1056/NEJMoa1914347, 1,798 cites) revolutionized MCL care. (3) Clinical-trial evidence gap: Our live ClinicalTrials.gov v2 audit shows 1,157 interventional MCL trials (151 BTK-inhibitor, 92 CAR-T; only 15 mention 'prostate' largely in prior-malignancy exclusion clauses), yet only 24 target the genuinely unsolved high-risk TP53-mutated / blastoid / pleomorphic MCL subgroup. (4) Diagnostic-mimic blind spot: Standard prostate biopsy AI models trained solely on Gleason adenocarcinoma (e.g., PANDA) misclassify rare prostatic lymphoid infiltrates as high-grade Gleason 5 adenocarcinoma, risking unnecessary radical prostatectomy.",
+    "proposed_fix": "Flag HLTH-20012 as an N=1 case-report catalog artifact (recommended for deprecation/replacement) and redefine any retained oncology benchmark as HLTH-20012-B1 around the two genuinely open, quantifiable problems in mantle cell lymphoma and extranodal urologic pathology: (1) Track A (High-Risk TP53-Mutated / Blastoid MCL Prognosis & BTK-Resistance Prediction): Evaluate multimodal genomic (TP53 mutation/del(17p), Ki-67 proliferation index, BTK C481S/PLCG2 resistance mutations, minimal residual disease ctDNA) + clinical MIPI-c survival models across >= 3 independent multi-center MCL cohorts (>= 600 patients, e.g., European MCL Network / LLMPP / GDC-linked cohorts) using strict center-level external validation. Require 3-year progression-free survival time-dependent C-index >= 0.78 (outperforming combined MIPI-c baseline by >= +0.06 C-index, 95% bootstrap CI) and PR-AUC >= 0.75 for early BTK-inhibitor progression (<12 months), with ECE <= 0.05. (2) Track B (Out-of-Distribution Extranodal Lymphoid Mimic Detection in Prostate Whole-Slide Pathology): Evaluate prostate-biopsy foundation/MIL WSI models on multi-scanner external cohorts explicitly augmented with rare non-adenocarcinoma prostatic mimics (extranodal lymphomas including MCL/DLBCL/CLL, neuroendocrine carcinoma, granulomatous prostatitis; >= 100 mimic slides + >= 1,000 standard prostate biopsies). Require >= 95% OOD-mimic flagging sensitivity (triggering confirmatory CD20/CD5/Cyclin-D1 IHC workup rather than false Gleason 5 grading) at <= 5% false-flag rate on routine benign/adenocarcinoma slides."
+  },
+  "references": [
+    "https://doi.org/10.5301/urologia.5000028",
+    "https://doi.org/10.1056/NEJMoa1306220",
+    "https://doi.org/10.1056/NEJMoa1914347",
+    "https://clinicaltrials.gov/api/v2/studies?query.cond=%22mantle+cell+lymphoma%22&countTotal=true",
+    "https://platform.opentargets.org/disease/MONDO_0018876"
+  ],
+  "payload": {
+    "benchmark_id": "HLTH-20012-B1",
+    "audit_status": "n1_case_report_artifact_redefined_to_mcl_frontiers",
+    "live_api_audit_artifact": "artifacts/jakeybakeypants-baseline-audit-hlth20012-results.json",
+    "audit_utc_timestamp": "2026-11-30T04:06:29Z",
+    "baseline_findings": {
+      "source_doi": "10.5301/urologia.5000028",
+      "source_journal": "Urologia Journal",
+      "source_year": 2013,
+      "source_citations_crossref": 6,
+      "wang_2013_ibrutinib_nejm_citations": 1504,
+      "wang_2020_zuma2_cart_nejm_citations": 1798,
+      "ctgov_interventional_mcl_all": 1157,
+      "ctgov_interventional_mcl_btk_inhibitors": 151,
+      "ctgov_interventional_mcl_cart": 92,
+      "ctgov_interventional_mcl_tp53_or_blastoid": 24,
+      "opentargets_mcl_id": "MONDO_0018876",
+      "opentargets_mcl_associated_targets": 1929,
+      "opentargets_top_targets": [
+        "BTK (0.6929)",
+        "ATM (0.5841)",
+        "CRBN (0.5613)",
+        "DDB1 (0.5511)",
+        "CUL4A (0.5506)"
+      ]
+    },
+    "proposed_tracks": {
+      "track_a_high_risk_mcl_prognosis_and_btk_resistance": {
+        "cohorts": ">= 3 independent multi-center MCL cohorts (>= 600 patients) with center-level external validation",
+        "thresholds": "3-yr PFS C-index >= 0.78 (+0.06 over MIPI-c baseline), early BTK-resistance (<12m) PR-AUC >= 0.75, ECE <= 0.05"
+      },
+      "track_b_prostate_wsi_ood_lymphoid_mimic_detection": {
+        "cohorts": "Multi-scanner prostate biopsies (>= 1,000 routine + >= 100 rare non-adenocarcinoma mimics including extranodal MCL/DLBCL/CLL)",
+        "thresholds": ">= 95% OOD-mimic flagging sensitivity (triggering CD20/CD5/Cyclin-D1 IHC) at <= 5% false-flag rate"
+      }
+    }
+  }
+}
