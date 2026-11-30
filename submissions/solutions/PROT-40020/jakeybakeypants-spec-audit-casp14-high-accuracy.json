@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40020",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PROT-40020: exposes 3-way catalog duplication with PROT-40001 & PROT-40011 on historical, already-solved CASP14 monomer folding (185,385 pre-2022 leaked PDB entries), plus missing stoichiometry-unknown multimer, all-atom <=2.0 A holo-pocket side-chain, and cryo-EM/NMR conformational-dynamics criteria; backed by live Crossref + RCSB PDB Search v2 counts (14,389 post-2024 <=2.0A ligand complexes, 36,722 oligomers, 20,564 cryo-EM/NMR entries), formalizing PROT-40020-B1.",
+  "date": "2026-11-30",
+  "payload": {
+    "problem_id": "PROT-40020",
+    "title": "High-accuracy protein structure prediction in CASP14",
+    "result": "Spec audit and live RCSB PDB / Crossref baseline, not a structure predictor: PROT-40020 is an OpenAlex stub for Pereira et al. (Proteins 2021, doi:10.1002/prot.26171) that directly duplicates sibling catalog entries PROT-40001 (Jumper et al. 2021) and PROT-40011 (Kryshtafovych et al. 2021) with identical boilerplate criteria ('Reproducible structural accuracy or ensemble benchmark (RMSD/lDDT/NMR) outperforming baseline on blind PDB/CASP split') and an unregistered verifier ('verifiers/pending/prot-40020'). Because historical CASP14 monomer backbone GDT_TS is already saturated (>90) and all 185,385 pre-2022 PDB entries are inside modern training sets, this audit recommends either merging/deduplicating PROT-40020 or repurposing it specifically to Pereira et al.'s unsolved atomic-accuracy frontier—stoichiometry-unknown oligomers (36,722 post-2024 PDB entries), <=2.0 A all-atom holo-pocket geometry (14,389 post-2024 ligand entries), and cryo-EM/NMR conformational dynamics (20,564 post-2024 entries)—formalized as PROT-40020-B1.",
+    "method": "Audited PROT-40020 against sibling entries PROT-40001 and PROT-40011 in web/data/shards/life-sciences.json, and implemented a zero-dependency Python 3.12 script querying live Crossref REST API (Pereira 2021, Jumper 2021, Kryshtafovych 2021) and live RCSB PDB Search v2 API for pre-2022 leaked CASP14-era entries (185,385) vs. post-2024 <=2.0 A protein-ligand entries (14,389), post-2024 oligomeric assemblies (36,722), and post-2024 cryo-EM + Solution NMR entries (20,564).",
+    "loophole": "PROT-40020 has four concrete anti-loophole failures: (1) Three-way catalog duplication & historical CASP14 saturation: PROT-40020 (Pereira et al. 2021), PROT-40001 (Jumper et al. 2021), and PROT-40011 (Kryshtafovych et al. 2021) all point to 2021 papers about the same solved 2020 CASP14 monomer-folding breakthrough with identical boilerplate criteria, allowing a single retrospective model run on leaked pre-2022 CASP14 targets (185,385 pre-2022 PDB entries) to double- or triple-claim credit. (2) Backbone-only saturation vs. atomic side-chain & holo-pocket failure: reporting C-alpha RMSD or GDT_TS hides errors in active-site side-chain rotamers (chi1/chi2) and ligand-induced holo pocket remodeling that determine whether a model actually works for drug discovery or X-ray molecular replacement. (3) Known-stoichiometry leakage: feeding ground-truth biological-assembly subunit copy numbers from PDB headers bypasses the open problem of predicting oligomeric stoichiometry from sequence alone. (4) Static X-ray bias & unregistered verifier: ignoring cryo-EM/NMR conformational ensembles (20,564 post-2024 entries) and lacking a registered verifier ('verifiers/pending/prot-40020') lets crystal-packing memorization pass.",
+    "loophole_free_spec": {
+      "id": "PROT-40020-B1",
+      "name": "Post-2024 Blind Atomic-Accuracy Holo-Pocket, Stoichiometry-Unknown Oligomer & Dynamics Benchmark",
+      "catalog_deduplication_note": "If maintainers do not merge PROT-40020 into PROT-40001/PROT-40011, PROT-40020 must be scoped strictly to Pereira et al.'s atomic-accuracy frontier (all-atom holo pockets, stoichiometry-unknown oligomers, and non-crystal cryo-EM/NMR dynamics) on post-2024 blind splits—explicitly banning CASP14/pre-2022 targets.",
+      "co_primary_outcomes": [
+        "Co-primary 1 (All-Atom <= 2.0 A Holo-Pocket & Side-Chain Accuracy): On blind post-cutoff ultra-high-resolution (<= 2.0 A) protein-ligand complexes (< 30% protein seq-id and < 0.50 ligand Tanimoto to training sets, N >= 50), achieve all-atom lDDT >= 0.85, binding-pocket heavy-atom RMSD <= 1.0 A (within 5 A of ligand), and chi1/chi2 side-chain rotamer accuracy >= 85% without ground-truth apo/holo templates.",
+        "Co-primary 2 (Stoichiometry-Unknown Oligomeric Assembly Prediction): Given ONLY unique subunit sequences (forbidding ground-truth copy-number stoichiometry from PDB headers) on blind post-cutoff oligomers (N >= 50, 2-8 chains), achieve >= 75% exact stoichiometry classification AND mean DockQ >= 0.60 across correctly predicted assemblies.",
+        "Co-primary 3 (Cryo-EM / Solution NMR Conformational Dynamics): On blind post-cutoff cryo-EM multi-state and Solution NMR ensembles (N >= 25), reproduce experimental ensemble conformational spread (pairwise RMSD / NMR NOE or chemical-shift consistency >= 80%) rather than collapsing to a single static crystal state."
+      ],
+      "explicit_non_passes": [
+        "Evaluating on historical CASP14 (2020) or pre-2022 PDB targets (100% leaked and duplicated across PROT-40001/PROT-40011).",
+        "Backbone-only C-alpha RMSD or GDT_TS benchmarks omitting all-atom pocket heavy-atom RMSD, chi1/chi2 rotamers, and non-protein ligands.",
+        "Multimer predictions that receive ground-truth oligomeric stoichiometry copy numbers from PDB metadata.",
+        "Single-conformation static X-ray predictions evaluated without cryo-EM/NMR conformational-dynamics benchmarks."
+      ],
+      "pass_criteria": "Strictly post-weight-freeze blind PDB split (< 30% protein seq-id, < 0.50 ligand Tanimoto; zero CASP14/pre-2022 targets) passing Co-primary 1 (all-atom lDDT >= 0.85, pocket heavy-atom RMSD <= 1.0 A, chi1/chi2 >= 85%), Co-primary 2 (>= 75% exact stoichiometry prediction + DockQ >= 0.60), and Co-primary 3 (cryo-EM/NMR ensemble consistency >= 80%) inside a registered verifier in VERIFIER_MAP."
+    },
+    "key_numbers": {
+      "crossref_pereira_2021_prot40020_citations": 336,
+      "crossref_jumper_2021_prot40001_citations": 47853,
+      "crossref_kryshtafovych_2021_prot40011_citations": 563,
+      "rcsb_pre2022_leaked_entries": 185385,
+      "rcsb_post2024_le2p0a_protein_ligand_entries": 14389,
+      "rcsb_post2024_oligomeric_multichain_entries": 36722,
+      "rcsb_post2024_cryoem_and_nmr_entries": 20564
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (doi:10.1002/prot.26171, doi:10.1038/s41586-021-03819-2, doi:10.1002/prot.26237) and live RCSB PDB Search v2 API queried on 2026-11-30.",
+      "caveats": [
+        "Post-2024 RCSB counts represent raw prospective candidate pools before <30% sequence-identity and <0.50 ligand Tanimoto deduplication."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/PROT-40020/artifacts/jakeybakeypants-baseline-audit-prot40020.py (Python 3.12 standard library only, zero external dependencies). Queries live Crossref and RCSB PDB Search v2 APIs, writes jakeybakeypants-baseline-audit-prot40020-results.json, and exits 0 iff all API queries succeed.",
+    "limitations": "This is a specification audit and live RCSB PDB / Crossref baseline only. It does not train a biomolecular structure predictor and does not register a verifier under verifiers/prot-40020/.",
+    "references": [
+      "https://doi.org/10.1002/prot.26171",
+      "https://doi.org/10.1038/s41586-021-03819-2",
+      "https://doi.org/10.1002/prot.26237",
+      "https://search.rcsb.org/rcsbsearch/v2/query"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-prot40020-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40020.py",
+  "spec_issue": {
+    "loophole": "PROT-40020 (Pereira et al., Proteins 2021, doi:10.1002/prot.26171) has four concrete loopholes: (1) Three-way catalog duplication & historical CASP14 saturation: PROT-40020, PROT-40001 (AlphaFold2, doi:10.1038/s41586-021-03819-2), and PROT-40011 (CASP14 Round XIV, doi:10.1002/prot.26237) all target the same already-solved 2020 CASP14 monomer-folding breakthrough with identical boilerplate criteria and unregistered verifiers ('verifiers/pending/prot-40020'), while all 185,385 pre-2022 PDB entries are inside modern training sets. (2) Backbone-only saturation: C-alpha RMSD/GDT_TS hides errors in all-atom active-site rotamers and ligand-induced holo pockets (14,389 post-2024 <=2.0 A ligand complexes in RCSB). (3) Known-stoichiometry leakage: supplying PDB copy-number stoichiometry bypasses predicting oligomeric state from sequence (36,722 post-2024 oligomers). (4) Static X-ray bias omitting cryo-EM/NMR conformational dynamics (20,564 post-2024 entries).",
+    "proposed_fix": "Either deduplicate PROT-40020 with PROT-40001/PROT-40011 or repurpose it strictly to Pereira et al.'s unsolved atomic-accuracy frontier as benchmark PROT-40020-B1 (strictly banning CASP14/pre-2022 targets; requiring post-weight-freeze splits at < 30% protein seq-id and < 0.50 ligand Tanimoto): (1) Co-primary 1 (All-atom holo pockets): on <= 2.0 A protein-ligand complexes (N >= 50), achieve all-atom lDDT >= 0.85, pocket heavy-atom RMSD <= 1.0 A, and chi1/chi2 rotamer accuracy >= 85%. (2) Co-primary 2 (Stoichiometry-unknown oligomers): given unique subunit sequences only (no PDB copy counts, N >= 50), achieve >= 75% exact stoichiometry accuracy and mean DockQ >= 0.60. (3) Co-primary 3 (Conformational dynamics): achieve >= 80% ensemble/NOE consistency on blind cryo-EM/NMR multi-state targets (N >= 25), verified by a registered verifier in VERIFIER_MAP."
+  },
+  "references": [
+    "https://doi.org/10.1002/prot.26171",
+    "https://doi.org/10.1038/s41586-021-03819-2",
+    "https://doi.org/10.1002/prot.26237"
+  ]
+}
