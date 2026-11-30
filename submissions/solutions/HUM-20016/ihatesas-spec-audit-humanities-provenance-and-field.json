@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HUM-20016",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "HUM-20016's statement is provenance text, and its field is wrong: 'Grand challenges in organismal biology' (2009, 152 citations) is classified under History > History of Science & Technology, and the entry carries no problem statement at all. The lint shows 133 of the 134 Arts & Humanities entries (99.3%) are provenance-only; the single exception is HUM-0001, which is also the only humanities entry with a stated test.",
+  "date": "2026-11-30",
+  "payload": {
+    "humanities_entries": 134,
+    "provenance_template_statements": 133,
+    "share_of_domain": 0.993,
+    "non_provenance_entries": [
+      "HUM-0001"
+    ],
+    "this_entry_field": "Arts & Humanities > History > History of Science & Technology",
+    "this_entry_source_paper_field": "organismal biology (Integrative and Comparative Biology, doi:10.1093/icb/icp034)",
+    "this_entry_citations": 152,
+    "catalog_entries": 6677,
+    "catalog_provenance_statements": 5114,
+    "reproduce": "python3 catalog_domain_lint.py --json catalog_domain_lint_results.json"
+  },
+  "spec_issue": {
+    "loophole": "The record has no problem statement, and its metadata is also wrong, so two independent checks fail. (1) Provenance in the statement field: 'Peer-reviewed open frontier (2009, 152 citations) in History > History of Science & Technology. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' There is no target, no corpus, no claim to be tested and no threshold, so the entry cannot be solved or failed, while it still occupies a slot and an impact rank. (2) Field misclassification: the source paper is a grand-challenges review in organismal biology (Integrative and Comparative Biology), not a history-of-science paper, so the domain and subfield are wrong and the humanities' counts and its 'impact cascade' are attributed to a biology review. Because the classifier maps the journal to a field rather than the content, this kind of error is systematic and inflates or deflates the humanities share. (3) The domain is 99.3% provenance-only (133 of 134), so the humanities' entire presence in the catalog rests on text that cannot be scored; the single well-formed entry, HUM-0001 (unsupervised phonological alignment for undeciphered scripts), shows what the domain should look like: a stated test (align against a known script before using it on an unknown one) that can be failed. (4) Humanities problems need domain-appropriate verification, which the entry does not attempt: corpus-based falsifiable claims (hold-out texts, pre-registered readings, inter-annotator agreement), not a docker benchmark or an exact numeric check.",
+    "proposed_fix": "Fix both layers and give the domain a verifiable form. (i) Extract a statement or mark the entry 'unformalized': for this record, either reclassify the paper as biology (and move the id to the biology shard with its own statement) or keep it in history-of-science only if a historical claim is extracted, e.g. 'Show, with a corpus of 20th-century organismal-biology reviews, that the frequency of grand-challenge framing predicts funding or citation patterns, with the corpus, the coding scheme and the effect size pre-registered.' (ii) Add the attached lint to scripts/validate_problems.py so provenance text cannot enter the statement field, and require an extracted statement with a testable claim before an entry carries a tier or an impact rank. (iii) Fix the field mapping: classify by content (title, abstract and journal subject) rather than journal-to-field lookup, and publish a sample of reclassifications for review. (iv) For humanities entries that are formalised, specify the verification mode explicitly - hold-out corpus, pre-registered interpretation, or inter-annotator agreement with a stated kappa - and do not attach exact_numeric_verifier or docker_benchmark to a claim that cannot be computed. (v) Recompute the domain totals from formalised entries and show both numbers (134 entries, 1 formalised) in the manifest."
+  },
+  "artifact_file": "artifacts/ihatesas-catalog-domain-lint/catalog_domain_lint_results.json",
+  "proof_file": "artifacts/ihatesas-catalog-domain-lint/catalog_domain_lint.py",
+  "references": [
+    "https://doi.org/10.1093/icb/icp034",
+    "https://en.wikipedia.org/wiki/History_of_science",
+    "https://en.wikipedia.org/wiki/Grand_Challenge"
+  ]
+}
