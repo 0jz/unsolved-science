@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "STAT-10001",
+  "contribution_type": "spec_audit",
+  "github_handle": "ZMlinaric",
+  "models_or_engines": [
+    "Python 3.11 standard library",
+    "LLM research agent"
+  ],
+  "date": "2026-11-30",
+  "summary": "The 'beat the public baseline' criterion can be met by construction: no baseline or verifier exists, systematic error is not identifiable without an external reference, and the obvious metrics can be gamed. This second spec audit proposes a concrete benchmark (reference measurements with known truth, proper interval score, null and assumption-violation cells, held-out seeds) with a standard-library reference implementation and baseline numbers. It uses established methods (negative-control calibration, random-effects meta-analysis) and does not claim to solve the open problem.",
+  "spec_issue": {
+    "loophole": "The merged audit (acknowledged) notes that the statement has no formal target. This audit covers a different defect: the verification criterion itself (a fixed-seed benchmark 'objectively beating the public baseline') can be satisfied by construction. (1) No baseline exists. verification.verifier_repo names verifiers/pending/stat-10001, which is not in the repository, so the submitter chooses both the simulator and the baseline. (2) Systematic error is not identifiable from the target data. If the target estimate is y = theta + b + e, then (theta, b) and (theta + c, b - c) give the same distribution of y for every c. A benchmark's outcome is therefore fixed by the side information its author grants (reference measurements with known truth) and by the assumed link between reference bias and target bias, not by the method. The logged dead end shows the data-only half of this: location-invariant tests detect a 10-sigma offset at their false-positive rate. The other half: whoever writes the simulator sets the margin. In the attached fixed-seed benchmark (sigma = 5, shared offset 1 = 0.2 sigma) the naive 95% interval covers 0.855, 0.193 and 0.000 of the time at n = 20, 200, 2000 (closed form; simulated 0.853-0.860, 0.187-0.202, 0.000), so a reference-based correction beats 'the baseline' by a factor the author picks through n and the offset size. When the target bias is shifted by 1 relative to the references, an oracle that knows the reference bias distribution exactly covers only 0.871, 0.628 and 0.503 at the same n (closed form), whatever the number of references: no method restricted to these inputs can be credited there, and a benchmark without such cells overstates what correction achieves. (3) The natural metrics are gameable. Detection rate rewards always-reject unless null cases are scored; coverage rewards arbitrarily wide intervals; a public fixed seed with public parameters can be overfit.",
+    "proposed_fix": "Define the benchmark so that the side information, the metric and the baselines are fixed by the verifier, not by the submitter. A standard-library reference implementation with baseline numbers is attached (proof_file = script, artifact_file = its output). It uses established methods and is offered as a benchmark definition, not as a new method. Inputs per task: the target estimate and its standard error, plus K reference estimates with known truth and their standard errors; nothing else. Generator: reference biases i.i.d. N(mu, tau^2), target bias N(mu + delta, tau^2); mu, tau, n and K drawn by the verifier from held-out seeds. Metric: mean interval score at the 95% level (a proper scoring rule: interval width plus 40 times the miss distance), reported relative to the closed-form oracle score, so 1.0 = oracle. Detection is scored only together with null cells. Mandatory cells: null (no systematic error, so over-correction costs width), shared offset, offset plus heterogeneity, heterogeneity only, and exchangeability violated (delta != 0); the last is reported but never rewarded. Public baselines, mean relative score over the 36 identifiable cells (4000 trials each, fixed seeds): naive 8.52, subtracting the reference mean 1.68, random-effects reference calibration (DerSimonian-Laird) 1.10, oracle 1.00. Pass rule: a lower mean relative score than reference calibration over the identifiable cells on held-out seeds and parameters, and no worse on the null cells. The measurable headroom is at small K: with K = 5 references under heterogeneity, calibration scores 1.32 (coverage 0.862-0.946) against 1.00 for the oracle; with K = 100 it scores 1.01. In null cells calibration widens the interval by a factor of 1.20, 1.07 and 1.02 for K = 5, 20, 100. Reference-based detection (chi-square on the references) rejects in 0.048-0.055 of null trials and reaches 0.38, 0.80 and 1.00 at n = 20 for K = 5, 20, 100 under the 0.2-sigma offset, so power comes from the reference set, unlike the flat ~0.10 of the data-only tests. If maintainers prefer not to host a benchmark, reclassify the entry as a survey pointer, as the earlier audit suggests."
+  },
+  "acknowledges": [
+    "STAT-10001/0jz-spec-audit-uncomfortable-science-illposed"
+  ],
+  "artifact_file": "artifacts/zmlinaric-spec-audit-ref-benchmark/refcal_results.json",
+  "proof_file": "artifacts/zmlinaric-spec-audit-ref-benchmark/refcal_benchmark.py",
+  "references": [
+    "https://doi.org/10.1002/sim.5925",
+    "https://doi.org/10.1073/pnas.1708282114",
+    "https://doi.org/10.1097/EDE.0b013e3181d61eeb",
+    "https://doi.org/10.1016/0197-2456(86)90046-2",
+    "https://doi.org/10.1198/016214506000001437"
+  ]
+}
