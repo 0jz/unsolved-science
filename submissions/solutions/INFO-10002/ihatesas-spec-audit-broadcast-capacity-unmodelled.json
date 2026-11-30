@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "INFO-10002",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "INFO-10002 says the capacity of the broadcast channel 'is unknown in general, though it is known for several specific cases' and names no case, no channel model and no number of receivers. The statement is a summary sentence, so any submission may select whichever model makes its claim true, and exact_numeric_verifier is attached although capacity regions are sets, not numbers.",
+  "date": "2026-11-30",
+  "payload": {
+    "statement_words": 32,
+    "channel_model_specified": null,
+    "receivers_specified": null,
+    "known_case_named": 0,
+    "tier": "tier1_formal",
+    "adapter": "exact_numeric_verifier",
+    "verifier_path": null,
+    "answer_is": "a capacity region, not a scalar"
+  },
+  "spec_issue": {
+    "loophole": "The entry is one sentence of survey prose. It asserts that the broadcast capacity is unknown in general and known in several specific cases, but names neither, so the boundary between solved and open is left to the reader. That boundary is the whole content of the problem: capacity is known for the degraded broadcast channel, for less noisy and more capable channels, for deterministic channels, and for several Gaussian and MIMO Gaussian cases, while the general discrete memoryless broadcast channel with an arbitrary number of receivers remains open. Without saying which class is meant, a submission can prove a result in a settled class and appear to answer the entry, or state a result for the open class and be told it was not the intended model. The entry also never fixes the number of receivers, the input constraints (average power, peak power), whether channel state is known at the transmitter, or whether cooperation between receivers is allowed, and each choice changes the capacity region. Finally, exact_numeric_verifier is a mismatch: the answer to a broadcast problem is a region in rate space or a single-letter characterisation, not a number, so there is nothing for a numeric verifier to compare, and no verifier path is provided.",
+    "proposed_fix": "Fix the model and ask for a characterisation. For example: 'For the two-receiver discrete memoryless broadcast channel with a stated input alphabet and transition law, determine the capacity region: either prove a single-letter expression and show it is achieved by a specified coding scheme, or exhibit a channel whose capacity region strictly exceeds the best known inner bound, with the gap quantified.' Alternatively, if the Gaussian case is intended: 'For the two-user MIMO Gaussian broadcast channel with per-antenna power constraints and full channel state information at the transmitter, give the capacity region and the achieving covariance matrices.' List the settled classes by name in the entry as context, with citations, so that contributors cannot re-derive them. Replace exact_numeric_verifier with a proof-checking path, or keep a numeric component only for a stated scalar summary such as sum capacity at a fixed SNR, and add a verifier that recomputes that scalar from the submitted covariance and channel matrices."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Broadcast_channel",
+    "https://en.wikipedia.org/wiki/Degraded_message_set",
+    "https://en.wikipedia.org/wiki/Capacity_region"
+  ]
+}
