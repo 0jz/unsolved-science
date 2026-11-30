@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20002",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: HLTH-20002 wraps a 2020 regional narrative review (Kuban Scientific Medical Bulletin) in generic docker_benchmark boilerplate with no dataset or clinical endpoint; live Crossref/ClinicalTrials.gov v2/Open Targets audit exposes 22.4% Phase 3/4 trial attrition and syndromic/surrogate loopholes, formalizing HLTH-20002-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20002.py",
+  "spec_issue": {
+    "loophole": "HLTH-20002 points to a regional narrative clinical review ('Preterm labour: an open problem in XXI century', Kuban Scientific Medical Bulletin 2020, doi:10.25207/1608-6228-2020-27-4-27-37, 29 Crossref citations) while attaching generic boilerplate ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') and a pending verifier stub (verifiers/pending/hlth-20002) with no named dataset, phenotype definition, or clinical baseline. This creates four severe loopholes: (1) Undefined baseline & synthetic-simulation gaming: With no specified cohort or baseline, a solver can invent a toy EHR or synthetic classifier and claim to beat a self-defined baseline. (2) Spontaneous vs medically indicated PTB conflation: Preterm birth (<37 weeks; Ohuma et al. Lancet 2023, doi:10.1016/S0140-6736(23)00878-4, 1,774 cites) is a heterogeneous syndrome combining spontaneous preterm labor/PPROM (sPTB) with medically indicated deliveries (preeclampsia, fetal growth restriction). Mixing both lets models trivially predict iatrogenic PTB from late-gestation blood pressure/labs while failing on asymptomatic mid-trimester sPTB. (3) Surrogate-endpoint & gestational-age leakage: Our live ClinicalTrials.gov v2 audit documents 4,122 preterm studies (2,840 interventional; 301 Phase 3/4 completed vs 87 terminated/withdrawn — 22.4% late-phase attrition; 132 progesterone/17-OHPC, 62 tocolytic, 116 cerclage/pessary trials), where surrogates like 48-hour tocolysis or cervical shortening routinely fail to reduce composite neonatal morbidity/mortality; similarly, prediction models leak delivery timing via late-trimester fetal fibronectin, cervical length, or steroid administration codes. (4) Single-cohort overfitting & biological sparsity: Open Targets v4 (EFO_0003917) shows 468 moderately scored targets (top: PGR 0.4329, SLC45A1 0.3710, TENT5C 0.3660), reflecting diverse etiologies that break uncalibrated single-hospital biomarkers (cf. Ngo et al. Science 2018, 267 cites).",
+    "proposed_fix": "Replace the narrative-review stub and undefined boilerplate with benchmark specification HLTH-20002-B1, establishing a leak-free, multi-site clinical prediction and mechanistic stratification benchmark strictly for spontaneous preterm birth (sPTB, excluding medically indicated/iatrogenic deliveries) across two anti-loophole tracks: (1) Track A (Asymptomatic Early/Mid-Trimester sPTB Prediction, <=24 weeks gestation): Evaluate multimodal (maternal EHR + transvaginal cervical length + plasma cfRNA/proteomic/vaginal microbiome) risk models strictly on features collected at <=24+0 weeks gestation with zero post-24w clinical-action leakage (excluding antenatal corticosteroids, tocolytics, admission-for-labor codes, and delivery-week proxies). Require external multi-center geographic/ancestry validation (>= 3 independent cohorts, e.g., nuMoM2b / DREAM Preterm Birth / multi-site biobanks, >= 2,000 nulliparous and multiparous pregnancies) achieving AUROC >= 0.80 and PR-AUC >= 2.5x base prevalence for early sPTB (<34 weeks), outperforming the clinical baseline (prior PTB + mid-trimester cervical length) by >= +0.08 AUROC (95% DeLong CI), with ECE <= 0.05 and demographic parity across Black, Hispanic, and White cohorts (subgroup AUROC gap <= 0.05). (2) Track B (sPTB Endotype Stratification & Hard Neonatal Outcomes): Require models that stratify sPTB into actionable mechanistic endotypes (intra-amniotic inflammation/infection, cervical insufficiency, decidual senescence/vascular) and evaluate any proposed preventive/therapeutic intervention exclusively on hard composite neonatal morbidity/mortality (NICU stay, IVH, NEC, BPD, perinatal death) rather than 48h tocolysis surrogates, with decision-curve net clinical benefit > 0 across 5-25% risk thresholds."
+  },
+  "references": [
+    "https://doi.org/10.25207/1608-6228-2020-27-4-27-37",
+    "https://doi.org/10.1016/S0140-6736(23)00878-4",
+    "https://doi.org/10.1126/science.aar3819",
+    "https://clinicaltrials.gov/api/v2/studies?query.cond=preterm+labor+OR+preterm+birth&countTotal=true",
+    "https://platform.opentargets.org/disease/EFO_0003917"
+  ],
+  "payload": {
+    "benchmark_id": "HLTH-20002-B1",
+    "audit_status": "redefined_from_narrative_review_stub",
+    "live_api_audit_artifact": "artifacts/jakeybakeypants-baseline-audit-hlth20002-results.json",
+    "audit_utc_timestamp": "2026-11-30T03:52:49Z",
+    "baseline_findings": {
+      "source_doi": "10.25207/1608-6228-2020-27-4-27-37",
+      "source_journal": "Kuban Scientific Medical Bulletin",
+      "source_citations_crossref": 29,
+      "ohuma_2023_lancet_citations_crossref": 1774,
+      "ngo_2018_science_cfrna_citations_crossref": 267,
+      "ctgov_total_preterm_studies": 4122,
+      "ctgov_interventional_studies": 2840,
+      "ctgov_phase3_4_completed": 301,
+      "ctgov_phase3_4_terminated_or_withdrawn": 87,
+      "ctgov_phase3_4_attrition_pct": 22.4,
+      "ctgov_progesterone_17ohpc_trials": 132,
+      "ctgov_tocolytic_trials": 62,
+      "ctgov_cerclage_pessary_trials": 116,
+      "opentargets_efo_0003917_associated_targets": 468,
+      "opentargets_top_targets": [
+        "PGR (0.4329)",
+        "SLC45A1 (0.3710)",
+        "TENT5C (0.3660)",
+        "RARRES1 (0.3600)",
+        "CACNA1S (0.3552)"
+      ]
+    },
+    "proposed_tracks": {
+      "track_a_asymptomatic_sptb_prediction": {
+        "phenotype_scope": "Spontaneous preterm birth (<34w primary, <37w secondary); medically indicated/iatrogenic PTB strictly excluded",
+        "anti_leakage": "All features timestamped <=24+0 weeks gestation; exclude steroids, tocolytics, triage/labor codes, and delivery-week proxies",
+        "validation": "External multi-center cohorts (>= 3 sites, >= 2,000 pregnancies, nulliparous & multiparous)",
+        "thresholds": "AUROC >= 0.80 (+0.08 over clinical prior-PTB + cervical-length baseline), PR-AUC >= 2.5x prevalence, ECE <= 0.05, racial/ethnic subgroup AUROC gap <= 0.05"
+      },
+      "track_b_endotype_stratification_and_neonatal_outcomes": {
+        "endotypes": [
+          "Intra-amniotic inflammation/infection",
+          "Cervical insufficiency",
+          "Decidual senescence / maternal-fetal vascular dysfunction"
+        ],
+        "hard_endpoint": "Composite neonatal morbidity/mortality (IVH, NEC, BPD, sepsis, perinatal death) — no 48h tocolysis surrogate gaming",
+        "clinical_utility": "Decision-curve net benefit > 0 across 5-25% risk thresholds"
+      }
+    }
+  }
+}
