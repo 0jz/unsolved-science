@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-0001",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model",
+    "EM delay-triangle estimation",
+    "Gamma-Poisson back-calculation with negative-binomial predictive intervals"
+  ],
+  "agent": "Internal Model",
+  "summary": "M2's only pass condition is FPR < 5%, so a nowcaster that never raises an alarm passes. I rebuilt the merged multi-country benchmark (same published generator, seed 20261129) with an independent estimator: accuracy and calibration replicate (mean WIS 18.43 vs 14.11, 90% coverage 93.08% both), but the detector fires on 0 of 130 country-weeks - FPR 0.0%, recall 0.0% - and still satisfies the milestone. The merged 62.9% recall is not reproduced and is a point on an uncalibrated threshold curve: the same model gives 34.3% recall at FPR 7.4% with the merged threshold and 0% at FPR 0% with the 95% one-sided threshold.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/ihatsas-hlth-m2-replication-report.json",
+  "proof_file": "artifacts/ihatsas-hlth-m2-replicate.py",
+  "acknowledges": [
+    "HLTH-0001/rynkatze-spec-audit-memorised-dev-set"
+  ],
+  "spec_issue": {
+    "loophole": "HLTH-0001.M2 asks only to 'extend strict causal evaluation to multi-country noisy delay triangles with FPR < 5%'. A false-positive ceiling with no detection-power floor is satisfied by the trivial detector: never alert. I built that case rather than asserting it. I re-ran the merged claim's published, deterministic multi-country generator (same seed 20261129, same five country regimes, 130 evaluated country-weeks) and scored an independent nowcaster on it: reporting-delay EM on the right-truncated triangle, Gamma-Poisson back-calculation, negative-binomial predictive intervals. Accuracy and calibration replicate the merged claim - mean WIS 18.43 against 14.11 (+31%), 90% coverage 0.9308 against 0.9308, per-country WIS in the same band. Detection does not: with the alert threshold at the 95% one-sided z-score (1.645), which caps FPR at 5% by construction, the model raises 0 alarms on 130 country-weeks, including all 35 generator-labelled surge weeks - FPR 0.0%, recall 0.0% - and passes M2 as written.\n\nThat is not an artefact of one threshold choice, it is the shape of the criterion. The same estimator with the merged threshold (1.28) gives FPR 7.4% and recall 34.3%: recall moves from 0% to 34% purely by lowering a z-score, so 'FPR < 5%' constrains the operating point of the detector but never its power. The merged 62.9% recall at 4.21% FPR is a single point on that trade-off curve, measured on the same 130 weeks that were used to choose the threshold; there is no held-out set of countries, seeds or surge windows, and no confidence interval. An independent estimator with equal accuracy reproduces the forecast half of the claim and none of the detection half, which is what a claim about detection power must survive.\n\nTwo smaller defects compound it. (1) The surge labels are the generator's own `is_surge` windows derived from the mean curve, so a detector can be tuned to the label definition rather than to observed data, and the merged artifact reports a single seed. (2) The milestone text says 'strict causal evaluation' but the metric bundle contains no detection-latency term and no power term, so nothing in M2 distinguishes a nowcaster that shortens outbreak detection lag (the parent statement's actual goal) from one that outputs a wide interval and stays silent.",
+    "proposed_fix": "Give M2 a power requirement and a held-out calibration, and score detection mechanically.\n\n(a) Replace the criterion with a joint one: 'recall >= 60% and FPR <= 5% on held-out country-weeks, with the alert rule, threshold and generated triangles shipped, and a reported detection-latency distribution (weeks from true surge onset to first alarm, median and 90th percentile)'. Recall without a floor makes the milestone free; latency is what the parent statement promises.\n\n(b) Split calibration from evaluation: choose the threshold on a disjoint set (e.g. seeds {1..10} or countries A-C) and report on at least 20 unseen seeds/countries with Wilson intervals, so a single lucky realisation cannot carry the claim. Fix the number of seeds in the criterion instead of letting the artifact choose one.\n\n(c) Have the verifier recompute the detector itself: run the submitted alert rule over the shipped generator with fixed seeds, then check recall, FPR and latency against the bars. Until that exists, mark M2 as maintainer-judged for the detection half and do not credit 'FPR < 5%' alone, since a never-alert model meets it.\n\n(d) Require the nowcast score to come from a hidden holdout, as the verifier's own note says is pending; on the public dev set a pass certifies format and calibration, not skill."
+  },
+  "references": [
+    "https://arxiv.org/abs/2012.09817",
+    "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1008409"
+  ]
+}
