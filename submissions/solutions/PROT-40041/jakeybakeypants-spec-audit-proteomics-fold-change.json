@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40041",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PROT-40041 ('Guide for protein fold change and p-value calculation for non-experts in proteomics', Molecular Omics 2020, doi:10.1039/d0mo00087f, 231 live Crossref citations). Exposes a severe catalog-ingestion keyword collision: an automated scraper matched 'protein fold' inside 'protein fold change' (a mass-spectrometry differential-expression statistics tutorial) and misfiled it under 3D protein folding with PDB/CASP RMSD/lDDT criteria. Using a deterministic LC-MS/MS simulation (2,000 proteins, 100 true DE, n=3/group, 908 MNAR left-censored values), we also quantify four proteomics statistical loopholes: fold-change-only cutoffs yield 23.93% FDR, unadjusted Student t-tests yield 49.08% FDR, naive volcano plots yield 15.62% FDR, and standard t + BH-FDR collapses power to 10.0% TPR vs. 69.0% TPR at 1.43% FDR with empirical-Bayes variance moderation and left-tail noise MNAR imputation. Recommends removing/reclassifying PROT-40041 out of 3D structural biology or formalizing it as PROT-40041-B1 on ground-truth spike-in LC-MS/MS benchmarks.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-prot40041-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40041.py",
+  "payload": {
+    "audit_verdict": "INVALID_DOMAIN_MISCLASSIFICATION_AND_STATISTICAL_LOOPHOLES",
+    "recommended_catalog_action": "Remove PROT-40041 from 3D Protein Folding (PDB/CASP) or reclassify as a quantitative LC-MS/MS proteomics differential-expression statistical benchmark (PROT-40041-B1).",
+    "key_numbers": {
+      "source_doi": "10.1039/d0mo00087f",
+      "source_journal": "Molecular Omics",
+      "source_year": 2020,
+      "source_crossref_citations": 231,
+      "limma_doi": "10.1093/nar/gkv007",
+      "limma_crossref_citations": 39964,
+      "sim_n_proteins": 2000,
+      "sim_n_true_de": 100,
+      "sim_n_replicates_per_group": 3,
+      "sim_mnar_missing_values": 908,
+      "fold_change_only_fdr_pct": 23.93,
+      "fold_change_only_tpr_pct": 89.0,
+      "unadjusted_student_t_fdr_pct": 49.08,
+      "unadjusted_student_t_tpr_pct": 83.0,
+      "naive_volcano_fdr_pct": 15.62,
+      "naive_volcano_tpr_pct": 81.0,
+      "standard_t_bh_const_imp_fdr_pct": 0.0,
+      "standard_t_bh_const_imp_tpr_pct": 10.0,
+      "moderated_t_bh_noise_imp_fdr_pct": 1.43,
+      "moderated_t_bh_noise_imp_tpr_pct": 69.0
+    },
+    "baseline_audit": {
+      "method": "Zero-dependency Python 3.12 script querying live Crossref REST API for doi:10.1039/d0mo00087f and Ritchie et al. (2015, doi:10.1093/nar/gkv007), plus a deterministic seed=42 LC-MS/MS proteomics simulation (N=2,000 proteins, 100 true differentially expressed, n=3 replicates/group, MNAR left-censoring below log2 LOD=16.0 producing 908 missing values) comparing five differential-expression pipelines.",
+      "findings": [
+        "Keyword collision: doi:10.1039/d0mo00087f is an educational proteomics statistics tutorial in Molecular Omics (2020, 231 citations) on LC-MS/MS fold-change and p-value calculations, not an unsolved 3D protein-folding problem; the catalog scraper matched 'protein fold' inside 'protein fold change' and attached PDB/CASP RMSD/lDDT criteria.",
+        "Fold-change-only cutoff (|log2FC| >= 1, no p-value) yields TP=89, FP=28 -> 23.93% empirical FDR (4.8x above nominal 5%).",
+        "Unadjusted Student t-test (p < 0.05, constant LOD imputation) yields TP=83, FP=80 -> 49.08% empirical FDR (~10x above nominal 5%).",
+        "Naive volcano plot (unadjusted p < 0.05 and |log2FC| >= 1, constant LOD imputation) still yields TP=81, FP=15 -> 15.62% empirical FDR (>3x above nominal 5%).",
+        "Standard Student t-test + Benjamini-Hochberg FDR <= 5% (constant LOD imputation) controls FDR (0.00%) but suffers catastrophic power collapse at n=3/group (df=4): TPR=10.0% (TP=10/100).",
+        "Empirical-Bayes moderated t-test (limma-style prior variance shrinkage, df=10) + BH-FDR <= 5% with noise-aware left-tail MNAR imputation achieves calibrated empirical FDR=1.43% (TP=69, FP=1) with 69.0% TPR (+59.0 percentage points over unmoderated t + BH)."
+      ]
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "PROT-40041-B1",
+      "primary_recommendation": "Deprecate/remove PROT-40041 from 3D protein folding (PDB/CASP) as a non-problem educational tutorial misfiled by keyword collision.",
+      "repurposed_benchmark_if_retained": {
+        "domain": "Quantitative LC-MS/MS Proteomics Differential Expression",
+        "datasets": "Public multi-species ground-truth spike-in proteomics datasets (e.g., HYE124 LFQBench and UPS1-in-yeast dilution series) with known true-positive spike-in proteins and invariant background proteomes, plus synthetic MNAR/MAR stress-test suites.",
+        "primary_metrics": [
+          "Empirical False Discovery Proportion (FDP) <= 0.05 at nominal BH-FDR = 0.05 across n=3, 5, and 10 replicates/group.",
+          "Partial AUC (pAUC at FDP <= 0.05) and True Positive Rate (TPR) >= 0.65 at calibrated 5% empirical FDR on n=3/group low-replicate splits.",
+          "MNAR left-censored calibration: empirical FDP <= 0.05 restricted specifically to proteins with >= 1 missing value per group."
+        ],
+        "mandatory_controls": [
+          "Must report results with multiple-testing correction (BH-FDR or q-value) — unadjusted p-values and fold-change-only cutoffs are disqualified.",
+          "Must evaluate both MAR and MNAR missingness regimes without constant/zero variance-collapsing imputation.",
+          "Must benchmark against strong statistical baselines (limma empirical-Bayes moderated t-test, MSstats, ProDA) on identical peptide-to-protein rollups."
+        ]
+      }
+    },
+    "explicit_non_passes": [
+      "Any 3D protein structure prediction (RMSD/lDDT/CASP/PDB) submission — completely unrelated to the source paper (doi:10.1039/d0mo00087f).",
+      "Differential-expression calls using fold-change-only cutoffs (|log2FC| >= 1) or unadjusted p < 0.05 volcano plots without multiple-testing FDR control.",
+      "Pipelines using constant/zero imputation for MNAR left-censored intensities without verifying empirical FDP <= 5% on low-abundance null proteins.",
+      "Methods claiming calibrated FDR solely by collapsing statistical power (e.g., TPR < 20% at n=3/group via unmoderated t-tests)."
+    ],
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/PROT-40041/artifacts/jakeybakeypants-baseline-audit-prot40041.py` from repo root (Python 3.12 stdlib only, live Crossref REST API + deterministic seed=42 simulation). Regenerates `jakeybakeypants-baseline-audit-prot40041-results.json` and exits 0.",
+    "limitations": [
+      "The LC-MS/MS differential-expression simulation uses synthetic Gaussian log2 intensities with deterministic left-censoring (LOD=16.0) rather than raw MS1/MS2 peptide spectra; a full verifier should also incorporate public spike-in raw datasets (HYE124/UPS1).",
+      "Crossref citation counts (231 for doi:10.1039/d0mo00087f; 39,964 for doi:10.1093/nar/gkv007) reflect live counts as of 2026-11-30."
+    ]
+  },
+  "spec_issue": {
+    "loophole": "PROT-40041 is a severe catalog-ingestion keyword collision, not an unsolved 3D protein-folding problem. Its source paper (Molecular Omics 2020, doi:10.1039/d0mo00087f, 231 Crossref citations) is an educational tutorial titled 'Guide for protein fold change and p-value calculation for non-experts in proteomics' about mass-spectrometry differential expression. An automated scraper matched the substring 'protein fold' inside 'protein fold change' and misfiled it under 3D protein folding with PDB/CASP RMSD/lDDT criteria, leaving 'verifiers/pending/prot-40041' completely mismatched to the source paper. Furthermore, if repurposed to quantitative proteomics differential expression, naive workflows in non-expert guides suffer four severe statistical loopholes quantified by our reproducible simulation (N=2,000 proteins, 100 true DE, n=3/group, 908 MNAR left-censored values): (1) fold-change-only cutoffs (|log2FC|>=1) inflate empirical FDR to 23.93%; (2) unadjusted Student t-tests (p<0.05) inflate empirical FDR to 49.08%; (3) naive volcano plots (unadjusted p<0.05 & |log2FC|>=1 with constant LOD imputation) still yield 15.62% FDR (>3x nominal 5%); and (4) standard unmoderated t-tests + BH-FDR collapse statistical power to 10.0% TPR at n=3/group.",
+    "proposed_fix": "Primary recommendation: remove or reclassify PROT-40041 out of the 3D Protein Folding (PDB/CASP) track, since doi:10.1039/d0mo00087f is a solved introductory statistics tutorial for LC-MS/MS proteomics rather than an open structural-biology frontier. If the catalog chooses to retain PROT-40041 as a quantitative proteomics statistical benchmark (PROT-40041-B1), replace the mismatched PDB/CASP RMSD/lDDT criteria with a ground-truth spike-in LC-MS/MS differential-expression verifier (e.g., HYE124 LFQBench and UPS1-in-yeast dilution series plus synthetic MNAR/MAR stress tests) requiring: (1) empirical False Discovery Proportion <= 5% at nominal BH-FDR=5% across n=3, 5, and 10 replicates/group; (2) calibrated MNAR missing-value handling (disqualifying constant/zero variance-collapsing imputation) with empirical FDP <= 5% specifically on proteins with >=1 missing value per group; (3) TPR >= 65% and strong pAUC (FDP<=0.05) on low-replicate (n=3/group) splits, benchmarked against empirical-Bayes moderated t-tests (limma, doi:10.1093/nar/gkv007, which achieves 1.43% FDR and 69.0% TPR in our simulation vs. 10.0% TPR for unmoderated t + BH) and ProDA/MSstats."
+  },
+  "references": [
+    "https://doi.org/10.1039/d0mo00087f",
+    "https://doi.org/10.1093/nar/gkv007",
+    "https://api.crossref.org/works/10.1039/d0mo00087f",
+    "https://api.crossref.org/works/10.1093/nar/gkv007"
+  ]
+}
