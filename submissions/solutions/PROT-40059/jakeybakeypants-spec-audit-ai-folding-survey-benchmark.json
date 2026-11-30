@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40059",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Specification audit of PROT-40059 ('AI-Driven Deep Learning Techniques in Protein Structure Prediction', International Journal of Molecular Sciences, 2024-08-01, DOI 10.3390/ijms25158426; 152 Crossref / 178 OpenAlex citations). Our live Crossref, RCSB PDB v2, and local catalog audits expose three major defects: (1) Survey-paper scope & unnamed-baseline loophole—PROT-40059 cites a broad 2024 MDPI survey without a specific unsolved problem statement, names no baseline to outperform, specifies no temporal cutoff, and points to a non-existent verifier_repo (verifiers/pending/prot-40059); (2) Systemic catalog boilerplate—60/60 (100.0%) of PROT-* entries in web/data/shards/life-sciences.json copy the exact same generic CASP RMSD/lDDT string; and (3) Post-2024-10-01 blind hard regimes—across 37,561 protein entries released strictly after the August 2024 review, Cryo-EM accounts for 41.70% (15,662 vs. 56.82% X-ray and 1.05% NMR), while 24.96% (9,376) are >=2,000-residue mega-assemblies, 7.16% (2,691) are glycosylated branched-entity structures, and 4.59% (1,725) are antibody-antigen heteromers—none of which are captured by standard monomeric CASP RMSD/lDDT. We propose retiring this broad survey or scoping it to benchmark PROT-40059-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40059.py",
+  "spec_issue": {
+    "loophole": "1. Broad 2024 survey paper & unnamed-baseline loophole: PROT-40059 cites a general August 2024 MDPI IJMS survey (DOI 10.3390/ijms25158426, 152 Crossref cites) covering AlphaFold2/3, RoseTTAFold, ESMFold, and OmegaFold, yet its catalog criteria ('Reproducible structural accuracy or ensemble benchmark (RMSD/lDDT/NMR) outperforming baseline on blind PDB/CASP split', verifiers/pending/prot-40059) never specifies WHICH baseline must be beaten (allowing trivial pass by outperforming a 2018 CASP13 baseline), never fixes a post-2024 temporal cutoff, and omits any concrete verifier implementation. 2. Systemic 100% boilerplate duplication: Our automated shard check shows 60/60 (100.0%) of PROT-* entries in web/data/shards/life-sciences.json share the exact same copy-pasted CASP criteria string, conflating solved monomeric folding with distinct unsolved structural biology problems. 3. Blind post-2024 hard-regime omission: Live RCSB PDB v2 audit of 37,561 protein structures released >=2024-10-01 shows Cryo-EM now represents 41.70% (15,662) of new structures, 24.96% (9,376) are >=2,000-residue macromolecular assemblies, 7.16% (2,691) contain covalently linked glycans (branched entities routinely stripped by protein-only lDDT), and 4.59% (1,725) are antibody-antigen heteromers where CDR-H3 and interface docking remain open failure modes.",
+    "proposed_fix": "Either (A) retire/deduplicate PROT-40059 as a non-problem general survey article, OR (B) replace its generic CASP boilerplate with the stratified post-2024 hard-regime benchmark PROT-40059-B1 (tier2_simulation): (1) Strict Temporal & Homology Holdout: Evaluate exclusively on PDB entries released strictly after the latest baseline training cutoff (>=2024-10-01, <30% sequence identity to training clusters, zero template leakage), stratified across three genuinely unsolved regimes: (i) Antibody-Antigen Heteromers (n >= 40 blind complexes, scored by DockQ >= 0.49 success rate and CDR-H3 loop backbone RMSD <= 2.0 A); (ii) Large Multi-Chain Assemblies (>=2,000 residues, n >= 30 Cryo-EM/X-ray complexes, scored by global TM-score >= 0.80, interface DockQ >= 0.49, and wall-clock/VRAM efficiency); and (iii) Glycosylated & PTM-Modified Structures (n >= 30 branched-entity glycoproteins, scored by all-atom carbohydrate-protein interface lDDT-pli >= 0.70 and stereochemical validity without stripping glycans). (2) Named Open-Weight Baselines & Calibration Gate: Require statistically significant gains (bootstrapped 95% CI, paired Wilcoxon p < 0.01) over named open-weight baselines (Boltz-1, Chai-1, and Protenix/AF3-class) plus confidence calibration (ECE <= 0.08 on interface pLDDT/ipTM) and MolProbity clashscore <= 15."
+  },
+  "payload": {
+    "source_paper": {
+      "doi": "10.3390/ijms25158426",
+      "title": "AI-Driven Deep Learning Techniques in Protein Structure Prediction",
+      "journal": "International Journal of Molecular Sciences",
+      "publication_date": "2024-08-01",
+      "crossref_citations": 152,
+      "openalex_citations_in_catalog": 178
+    },
+    "baseline_audit": {
+      "script": "artifacts/jakeybakeypants-baseline-audit-prot40059.py",
+      "results_json": "artifacts/jakeybakeypants-baseline-results-prot40059.json",
+      "apis_queried": [
+        "Crossref REST API (https://api.crossref.org/works/10.3390/ijms25158426)",
+        "RCSB PDB Search API v2 (post-2024-10-01 X-ray/Cryo-EM/NMR, >=2000aa assemblies, glycoproteins, antibody heteromers)",
+        "Local catalog shard check (web/data/shards/life-sciences.json)"
+      ]
+    },
+    "key_numbers": {
+      "crossref_citations": 152,
+      "catalog_prot_entries_total": 60,
+      "catalog_prot_entries_with_identical_casp_boilerplate": 60,
+      "catalog_boilerplate_share_pct": 100.0,
+      "rcsb_post_2024_10_01_total_proteins": 37561,
+      "rcsb_xray_count": 21344,
+      "rcsb_xray_share_pct": 56.82,
+      "rcsb_cryoem_count": 15662,
+      "rcsb_cryoem_share_pct": 41.7,
+      "rcsb_nmr_count": 396,
+      "rcsb_nmr_share_pct": 1.05,
+      "rcsb_large_assemblies_ge_2000aa": 9376,
+      "rcsb_large_assemblies_share_pct": 24.96,
+      "rcsb_glycoproteins_branched_entities": 2691,
+      "rcsb_glycoproteins_share_pct": 7.16,
+      "rcsb_antibody_heteromers": 1725,
+      "rcsb_antibody_heteromers_share_pct": 4.59
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "PROT-40059-B1",
+      "recommended_action": "Retire/deduplicate broad 2024 survey article OR scope to stratified post-2024 hard-regime benchmark.",
+      "recommended_tier": "tier2_simulation",
+      "holdout_rule": "Strictly post-2024-10-01 PDB entries (<30% seqID to training clusters, zero template leakage).",
+      "stratified_hard_regimes": {
+        "antibody_antigen_heteromers": "n >= 40 blind complexes; DockQ >= 0.49 success rate and CDR-H3 backbone RMSD <= 2.0 A",
+        "large_assemblies_ge_2000aa": "n >= 30 Cryo-EM/X-ray mega-complexes; global TM >= 0.80 & interface DockQ >= 0.49",
+        "glycosylated_ptm_structures": "n >= 30 branched-entity glycoproteins; all-atom glycan-protein interface lDDT-pli >= 0.70 without stripping glycans"
+      },
+      "named_baselines_and_calibration": "Beat open-weight Boltz-1, Chai-1, and AF3-class baselines (bootstrapped 95% CI, Wilcoxon p < 0.01) with ipTM/pLDDT ECE <= 0.08 and MolProbity clashscore <= 15."
+    },
+    "explicit_non_passes": [
+      "Claiming success by beating an obsolete pre-AF2 baseline (e.g., CASP13 RaptorX/trRosetta) under the unnamed 'outperforming baseline' wording.",
+      "Evaluating only monomeric single-domain X-ray structures while omitting Cryo-EM mega-assemblies (>=2,000 aa), antibody-antigen interfaces, and covalently linked glycans.",
+      "Stripping branched glycan entities or non-canonical PTMs before computing lDDT/RMSD.",
+      "Using pre-2024-10-01 PDB entries or enabling structural templates during blind inference."
+    ],
+    "how_to_reproduce": "python3.12 submissions/solutions/PROT-40059/artifacts/jakeybakeypants-baseline-audit-prot40059.py",
+    "limitations": "Live Crossref citation counts and RCSB PDB post-2024-10-01 totals increase monotonically over time; exact counts reflect the UTC timestamp recorded in jakeybakeypants-baseline-results-prot40059.json."
+  }
+}
