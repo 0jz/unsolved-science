@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30016",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": ["claude-sonnet", "python3.12-stdlib"],
+  "summary": "Spec audit: ARXC-30016 (open problems in polling systems; gated + 1-limited two-queue system) has a truncated statement and an exact_numeric_verifier although no closed-form answer is specified. Formalized as ARXC-30016-B1. Artifact: fixed-seed discrete-event simulation (lambda1=lambda2=0.3, Exp(1) service, switchover 0.1, T=1e5, 5 seeds): mean wait Q1 (gated) 1.346 +- 0.016, Q2 (1-limited) 2.628 +- 0.072 (seed sd). Simulation is approximate, so cannot satisfy an exact verifier.",
+  "references": ["http://arxiv.org/abs/1408.0142v1"],
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30016.py",
+  "spec_issue": {
+    "loophole": "The statement is truncated ('The second open...') so the second problem is unspecified, and the first asks for an analysis of a gated/1-limited two-queue system without naming a target quantity (waiting-time transform, mean, stability region). An exact_numeric_verifier with zero approximation cannot grade a simulation, while a simulation (like the artifact's, sd 0.07 on Q2 wait) cannot be exact; any parameter set can claim a pass.",
+    "proposed_fix": "Formalize as ARXC-30016-B1: fix lambda1, lambda2, service and switchover distributions, and require the exact mean waiting time at queue 2 (rational or closed form) or the exact stability condition, checked against a fixed-seed simulation within a stated confidence interval (e.g. 3 standard errors over >= 20 seeds); state the switchover convention (applied after empty visits) explicitly."
+  }
+}
