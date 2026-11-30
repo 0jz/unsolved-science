@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20126",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20126 (Schwab & Lunze, at - Automatisierungstechnik 2020): exposes generic boilerplate, paywalled closed-OA source, missing verifier (verifiers/pending/phys-20126), existence-vs-synthesis ambiguity, and finite-horizon/RHP-zero/trivial-gain loopholes, formalizing PHYS-20126-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20126.py",
+  "payload": {
+    "problem_id": "PHYS-20126",
+    "title": "How to design externally positive feedback loops – an open problem of control theory",
+    "formalized_benchmark_id": "PHYS-20126-B1",
+    "source_paper": {
+      "doi": "10.1515/auto-2019-0129",
+      "authors": [
+        "Alexander Schwab",
+        "Jan Lunze"
+      ],
+      "journal": "at - Automatisierungstechnik",
+      "volume": "68",
+      "issue": "5",
+      "pages": "301-311",
+      "published": "2020-04-30",
+      "openalex_id": "https://openalex.org/W3029580058",
+      "crossref_cited_by_count": 11,
+      "openalex_cited_by_count": 12,
+      "openalex_oa_status": "closed"
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20126-B1",
+      "target_task": "Dual-track formalization of Schwab & Lunze (2020): (Track A) Lean 4 / Coq proof of necessary-and-sufficient existence conditions for an internally stabilizing LTI feedback controller K(s) yielding an externally positive (g_yr(t) >= 0 for all t >= 0) nontrivial closed loop T_yr(s); or (Track B) exact algebraic/SOS/LP controller synthesis over a standardized suite of feasible & infeasible benchmark plants.",
+      "required_guarantees": [
+        "All-time positivity certificate: certify g_yr(t) >= 0 on [0, infinity), NOT just a finite horizon [0, T_max], e.g., via dominant real-pole check plus Sturm/sum-of-squares or exact rational exponential positivity on [0, T_tail] and asymptotic tail dominance.",
+        "Nontriviality & internal stability: require DC gain T_yr(0) > 0 (or ||T_yr||_H2 > 0), properness of K(s), and no unstable pole-zero cancellations.",
+        "Discriminate infeasible plants (e.g., plants with real positive RHP zeros z_0 > 0) from feasible non-Metzler externally positive realizations."
+      ],
+      "explicit_non_passes": [
+        "Finite-horizon numerical checks on [0, T] with T <= 3.5s (misses G1(s)=1/(s^2+s+1) turning negative at t=3.63s down to -0.08906 at t=4.84s)",
+        "Trivial zero-controller K(s)=0 (T_yr=0) or unstable pole-zero cancellation across real RHP zeros (P(s)=(1-s)/((s+1)(s+2)) has T(1)=0 forcing undershoot min g=-0.5)",
+        "Equating external positivity with Metzler internal positivity (excludes externally positive realizations like G3(s)=(2s^2+4s+3)/((s+1)(s^2+2s+2)) whose companion A has negative off-diagonals)"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20126-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20126/artifacts/jakeybakeypants-audit-phys-20126.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20126 has four specification loopholes: (1) Its 169-character catalog statement is generic boilerplate omitting Schwab & Lunze (at - Automatisierungstechnik 68(5):301-311, 2020, DOI 10.1515/auto-2019-0129, oa_status='closed'), the definition of external positivity (g_yr(t) >= 0 for all t >= 0), and whether the target is existence criteria vs constructive controller synthesis; (2) verifiers/pending/phys-20126 does not exist under tier1_formal / exact_numeric_verifier; (3) Our live RK4 audit exposes two verifier-gaming traps: a finite-horizon check [0, 3.5s] falsely accepts underdamped G1(s)=1/(s^2+s+1), which stays positive until t=3.63s before plunging to -0.08906 at t=4.84s; and trivial K(s)=0 or unstable pole-zero cancellations bypass the RHP-zero Laplace constraint T(z0)=int_0^inf g(t)e^(-z0*t)dt=0 (verified on P(s)=(1-s)/((s+1)(s+2)), integral=-1.9e-5, min g=-0.5); (4) Requiring Metzler internal positivity is overly restrictive, rejecting externally positive systems like G3(s)=(2s^2+4s+3)/((s+1)(s^2+2s+2)) (min g=0.0 on [0,10s] despite negative off-diagonals in companion A).",
+    "proposed_fix": "Replace the boilerplate with dual-track specification PHYS-20126-B1: require either (Track A) a Lean 4 / Coq theorem establishing necessary and sufficient conditions for stabilizing externally positive feedback loops, or (Track B) an exact algebraic/symbolic synthesizer evaluated across feasible and RHP-zero-infeasible plants, enforcing internal stability (no RHP pole-zero cancellations), nonzero tracking gain T_yr(0) > 0, and global [0, infinity) impulse nonnegativity (dominant real pole + exact tail dominance)."
+  },
+  "references": [
+    "https://doi.org/10.1515/auto-2019-0129",
+    "https://api.crossref.org/works/10.1515/auto-2019-0129",
+    "https://api.openalex.org/works/https://doi.org/10.1515/auto-2019-0129"
+  ]
+}
