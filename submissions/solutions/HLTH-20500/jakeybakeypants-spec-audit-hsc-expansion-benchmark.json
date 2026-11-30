@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20500",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20500 cites a 2023/2024 Experimental Hematology narrative review misfiled under Oncology (OpenAlex T10345 maps to Hematology) with a boilerplate statement and missing verifier. Live ClinicalTrials.gov v2 (32 general + 22 modality-specific trials) and deterministic lineage-dilution checks expose the CD34+ fold-expansion loophole; formalized as HLTH-20500-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20500 has three specification defects: (1) Review/subfield mismatch: Crossref and OpenAlex confirm doi:10.1016/j.exphem.2023.12.001 (Meaker & Wilkinson, Experimental Hematology 130:104136, Feb 2024 print / 2023 online) is a narrative review ('review', 38 Crossref / 42 OpenAlex citations) whose primary topic T10345 ('Hematopoietic Stem Cell Transplantation') belongs to Hematology, not Oncology. (2) Boilerplate statement & missing verifier: the catalog gives no graft source, assay, engraftment endpoint, or threshold, and verifiers/pending/hlth-20500 does not exist. (3) Surrogate CD34+/TNC expansion & species-translation loopholes: in ClinicalTrials.gov v2, 0/32 general ex vivo HSC/cord blood expansion trials reached Phase 3 (6 terminated/withdrawn; 18/32 use surrogate/safety/feasibility primary endpoints) and only 2/22 named-modality trials (omidubicel/NiCord, UM171/ECT-001, SR1/MGTA-456) reached Phase 3 (NCT02730299, NCT04260698). Our 7-division simulation shows a differentiative protocol reaches 79.9x bulk CD34+ expansion while depleting true LT-HSCs to 0.478x (0.599% purity), vs 46.97x bulk CD34+ / 12.839x LT-HSCs for true self-renewal.",
+    "proposed_fix": "Reclassify subfield to Hematology and adopt HLTH-20500-B1 (Serial-Repopulating Human LT-HSC Expansion Benchmark): require human umbilical cord blood or mobilized peripheral blood CD34+ starting grafts (no mouse-only claims), mandatory limiting-dilution secondary xenotransplantation in NSG/NBSGW mice (>= 10x competitive repopulating unit [CRU] fold-expansion over unmanipulated baseline with >= 16-week primary and >= 12-week secondary multilineage CD33+/CD19+/CD3+ reconstitution, >= 1% human CD45+ chimerism), genomic/clonal stability verification (whole-genome/targeted myeloid panel + karyotype showing no pathogenic clonal outgrowth), and for clinical translation claims, randomized Phase 2/3 evidence demonstrating faster neutrophil and platelet engraftment without inferior 1-year donor chimerism or GRFS versus standard unmanipulated grafts."
+  },
+  "payload": {
+    "problem_id": "HLTH-20500",
+    "title": "Ex vivo hematopoietic stem cell expansion technologies: recent progress, applications, and open questions",
+    "source_paper": {
+      "citation": "Meaker GA, Wilkinson AC. Ex vivo hematopoietic stem cell expansion technologies: recent progress, applications, and open questions. Experimental Hematology 130:104136 (2024; online 2023). doi:10.1016/j.exphem.2023.12.001",
+      "openalex_type": "review",
+      "openalex_primary_topic": "T10345 (Hematopoietic Stem Cell Transplantation)",
+      "openalex_primary_subfield": "Hematology",
+      "catalog_subfield": "Oncology",
+      "crossref_citations": 38,
+      "openalex_citations": 42
+    },
+    "clinicaltrials_v2_audit": {
+      "general_ex_vivo_hsc_or_cord_blood_expansion": {
+        "total_count": 32,
+        "phase3_count": 0,
+        "terminated_or_withdrawn_count": 6,
+        "completed_count": 8,
+        "surrogate_safety_or_feasibility_primary_count": 18
+      },
+      "named_modalities_omidubicel_um171_sr1": {
+        "total_count": 22,
+        "phase3_count": 2,
+        "phase3_nct_ids": [
+          "NCT02730299",
+          "NCT04260698"
+        ],
+        "terminated_or_withdrawn_count": 4,
+        "completed_count": 13,
+        "surrogate_safety_or_feasibility_primary_count": 10
+      }
+    },
+    "loophole_simulation_7_divisions": {
+      "initial_lt_hsc_count": 100,
+      "progenitor_trap_protocol": {
+        "p_self": 0.45,
+        "prog_amp_per_div": 1.65,
+        "final_lt_hsc": 47.83,
+        "lt_hsc_fold_change": 0.478,
+        "bulk_cd34_fold_change": 79.9,
+        "lt_hsc_purity_fraction": 0.00599
+      },
+      "true_lt_hsc_protocol": {
+        "p_self": 0.72,
+        "prog_amp_per_div": 1.3,
+        "final_lt_hsc": 1283.92,
+        "lt_hsc_fold_change": 12.839,
+        "bulk_cd34_fold_change": 46.97,
+        "lt_hsc_purity_fraction": 0.27333
+      }
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20500-B1",
+      "name": "Serial-Repopulating Human LT-HSC Expansion Benchmark",
+      "required_graft_source": "Human umbilical cord blood (UCB) or mobilized peripheral blood (mPB) CD34+ HSPCs (murine-only expansion explicitly excluded from passing).",
+      "functional_gold_standard": "Limiting-dilution analysis (LDA) measuring competitive repopulating units (CRUs) across primary (>= 16 weeks) and mandatory secondary (>= 12 weeks) xenotransplantation in NSG/NBSGW mice with >= 1% human CD45+ bone marrow chimerism and balanced multilineage myeloid (CD33+), B-lymphoid (CD19+), and T-lymphoid (CD3+) reconstitution.",
+      "pass_threshold_preclinical": ">= 10x absolute CRU fold-expansion over paired unmanipulated baseline graft alongside normal karyotype and zero treatment-emergent clonal hematopoiesis driver mutations (DNMT3A, TET2, ASXL1, TP53).",
+      "pass_threshold_clinical": "Randomized controlled trial demonstrating statistically significant reduction in time to neutrophil and platelet engraftment with non-inferior or superior 1-year durable multilineage donor chimerism and GVHD-free, relapse-free survival (GRFS) vs unmanipulated control."
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20500.py",
+  "references": [
+    "https://doi.org/10.1016/j.exphem.2023.12.001",
+    "https://api.crossref.org/works/10.1016%2Fj.exphem.2023.12.001",
+    "https://api.openalex.org/works/https://doi.org/10.1016/j.exphem.2023.12.001",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
