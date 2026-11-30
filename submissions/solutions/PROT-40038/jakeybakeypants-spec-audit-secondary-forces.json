@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40038",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PROT-40038 applies static CASP RMSD/lDDT criteria to a physical-organic folding-thermodynamics review and lacks antisymmetric ddG, non-canonical secondary-force, and force-field gates; formalized as PROT-40038-B1 with live Crossref/RCSB PDB v2 + Boltzmann audit.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40038.py",
+  "payload": {
+    "problem_id": "PROT-40038",
+    "title": "Secondary Forces in Protein Folding",
+    "result": "Spec audit, not a force-field or ddG predictor: PROT-40038 contains only generic boilerplate ('Protein folding & structural biology frontier (2019, 233 citations)...') pointing to a physical-organic folding-thermodynamics review (Newberry & Raines 2019) while imposing copy-pasted CASP/PDB static coordinate RMSD/lDDT criteria and no implemented verifier (verifiers/pending/prot-40038). Static backbone RMSD cannot measure folding free energy (Delta-G / Delta-Delta-G) or secondary noncovalent forces (n->pi*, C-H...O, cation-pi, halogen/chalcogen bonds). This submission formalizes PROT-40038-B1 backed by a live Crossref, RCSB PDB v2, and Boltzmann thermodynamics audit.",
+    "method": "Audited PROT-40038 and verified live Crossref metadata for Newberry & Raines (2019, ACS Chem. Biol.), Tsuboyama et al. (2023, Nature, Mega-scale experimental ddG), and Pak et al. (2023, PLoS ONE, AlphaFold ddG failure). Implemented a zero-dependency Python 3.12 script querying live RCSB PDB Search API v2 for sub-atomic (<=1.2 A) and neutron-diffraction protein structures and computing exact two-state Boltzmann folding equilibrium sensitivity at 298.15 K.",
+    "source_paper": {
+      "citation": "Newberry RW, Raines RT. Secondary Forces in Protein Folding. ACS Chem. Biol. 14(8):1677-1686 (2019). doi:10.1021/acschembio.9b00339",
+      "type": "Physical-organic chemistry review of noncovalent secondary forces (n->pi*, C-H...O, cation-pi, pi-pi, steric/solvation) in folding stability",
+      "what_it_does_not_contain": "No blind CASP/PDB static coordinate prediction task, no antisymmetric ddG accuracy threshold, and no force-field parameterization benchmark."
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (3 DOIs), RCSB PDB Search API v2, and exact two-state Boltzmann thermodynamics at T=298.15 K, queried 2026-11-30.",
+      "artifact_results_file": "artifacts/jakeybakeypants-baseline-audit-prot40038-results.json",
+      "caveats": [
+        "Out of 258,547 protein entries in RCSB PDB, only 8,168 (3.16%) reach sub-atomic resolution (<=1.2 A, required to resolve n->pi* carbonyl pyramidalization and precise H-bond geometry) and only 254 (0.098%) are neutron-diffraction structures directly locating H-bond protons.",
+        "Exact Boltzmann thermodynamics at 298.15 K prove that a +1.50 kcal/mol secondary-force omission shifts K_fold by 12.57x and drops a 89.97%-folded domain (Delta-G = -1.30 kcal/mol) to majority-unfolded (41.64% folded at +0.20 kcal/mol), even when static AlphaFold backbone RMSD is unchanged (Pak et al. 2023, 296 citations).",
+        "Forward-only ddG benchmarks trained on destabilizing-skewed ProTherm data reward-hack RMSE while violating thermodynamic antisymmetry (ddG_{A->B} + ddG_{B->A} = 0)."
+      ]
+    },
+    "key_numbers": {
+      "rcsb_all_protein_entries": 258547,
+      "rcsb_subatomic_le_1p2A_entries": 8168,
+      "rcsb_subatomic_pct_of_pdb": 3.16,
+      "rcsb_neutron_diffraction_entries": 254,
+      "rcsb_neutron_pct_of_pdb": 0.098,
+      "boltzmann_RT_298K_kcal_mol": 0.59248,
+      "boltzmann_kfold_shift_per_1p5_kcal": 12.57,
+      "boltzmann_native_folded_pct": 89.97,
+      "boltzmann_perturbed_folded_pct": 41.64,
+      "crossref_newberry2019_cites": 202,
+      "crossref_tsuboyama2023_megascale_cites": 449,
+      "crossref_pak2023_af2_ddg_cites": 296,
+      "benchmark_pass": "NOT MET: Static CASP RMSD/lDDT criteria cannot measure folding thermodynamics or secondary-force energetics, only 3.16% of PDB proteins reach <=1.2 A resolution (0.098% neutron), and a 1.50 kcal/mol energetic error shifts K_fold by 12.57x."
+    },
+    "loophole": "PROT-40038 has four severe loopholes: (1) Modality mismatch — Newberry & Raines (2019) is a physical-organic chemistry review of noncovalent folding energetics (n->pi*, C-H...O, cation-pi, halogen/chalcogen bonds), yet the catalog imposes copy-pasted CASP/PDB static coordinate RMSD/lDDT criteria with no verifier (verifiers/pending/prot-40038), even though static AlphaFold RMSD fails to predict experimental mutation ddG (Pak et al. 2023) and a +1.50 kcal/mol energetic error shifts K_fold by 12.57x (dropping folded fraction from 89.97% to 41.64%); (2) Antisymmetry violation — evaluating forward-only ProTherm mutations allows destabilizing-bias models to score low RMSE while failing ddG_{A->B} + ddG_{B->A} = 0; (3) Sequence-homology leakage — evaluating ddG predictors on homologous domains (>25% sequence identity) memorizes wild-type stability rather than secondary-force physics; (4) Fixed-charge force-field blind spot — standard point-charge MM force fields omit electronic polarization and n->pi* orbital overlap, which are only observable in the 3.16% sub-atomic (<=1.2 A) and 0.098% neutron PDB structures.",
+    "loophole_free_spec": {
+      "id": "PROT-40038-B1",
+      "name": "Antisymmetric folding-thermodynamics (ddG) & secondary-force polarizable/QM physics benchmark",
+      "criteria_fix": "Replace inapplicable static CASP RMSD/lDDT criteria with thermodynamic folding free-energy (Delta-G, ddG, T_m) and polarizable/QM force-field accuracy criteria.",
+      "track_a_antisymmetric_ddg_prediction": "Evaluate on strictly sequence-cluster-split (<= 25% sequence identity) Mega-scale cDNA proteolysis (Tsuboyama et al. 2023) + curated calorimetric (DSC/CD) direct & reverse mutation datasets (Ssym / S669): require forward AND reverse ddG RMSE <= 0.85 kcal/mol, Pearson r >= 0.78 on BOTH forward and reverse sets, and thermodynamic antisymmetry bias |<ddG_fwd + ddG_rev>| <= 0.05 kcal/mol (r_fwd_rev <= -0.95).",
+      "track_b_secondary_force_ablation_and_subatomic_geometry": "For polarizable force fields, neural-network potentials (MLIPs), or QM/MM models explicitly encoding n->pi*, cation-pi, and C-H...O interactions: (i) predict held-out sub-atomic (<=1.2 A) and neutron-diffraction H-bond / Burgi-Dunitz pyramidalization geometries within <= 0.15 A / <= 5 deg, AND (ii) achieve >= 20% RMSE reduction over fixed-charge AMBER/CHARMM baselines on experimental ddG of aromatic/cation-pi, proline n->pi*, and non-canonical amino-acid substitutions.",
+      "explicit_non_passes": [
+        "Static CASP/PDB backbone RMSD/lDDT benchmarks lacking folding free-energy (Delta-G / ddG) predictions",
+        "Forward-only ddG models violating thermodynamic antisymmetry (|<ddG_fwd + ddG_rev>| > 0.05 kcal/mol)",
+        "Random mutation splits leaking homologous proteins (>25% sequence identity) between train and test",
+        "Fixed-charge MM or evolutionary-likelihood models tested without non-canonical/secondary-force ablation benchmarks"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PROT-40038/artifacts/jakeybakeypants-baseline-audit-prot40038.py (zero external dependencies; Python 3.12 stdlib only). Queries Crossref (3 DOIs) and RCSB PDB Search API v2 (all protein, <=1.2 A sub-atomic, and neutron diffraction counts) live, computes exact 298.15 K Boltzmann folding-equilibrium sensitivity, writes jakeybakeypants-baseline-audit-prot40038-results.json, and exits 0 only if all APIs resolve live.",
+    "limitations": "This is a specification audit, RCSB PDB resolution baseline, and two-state Boltzmann sensitivity calculation only. It does not train a ddG predictor or parameterize a polarizable force field.",
+    "references": [
+      "https://doi.org/10.1021/acschembio.9b00339",
+      "https://doi.org/10.1038/s41586-023-06328-6",
+      "https://doi.org/10.1371/journal.pone.0282689",
+      "https://search.rcsb.org/rcsbsearch/v2/query"
+    ]
+  },
+  "spec_issue": {
+    "loophole": "PROT-40038 suffers from a direct modality mismatch plus three thermodynamic-benchmarking loopholes: (1) Its source paper (Newberry & Raines 2019) is a physical-organic chemistry review of noncovalent secondary forces in folding stability (n->pi*, C-H...O, cation-pi), yet the catalog imposes copy-pasted CASP/PDB static coordinate RMSD/lDDT criteria with no verifier (verifiers/pending/prot-40038) — even though AlphaFold static RMSD fails to predict mutation ddG (Pak et al. 2023, 296 cites) and exact 298.15 K Boltzmann thermodynamics prove a +1.50 kcal/mol secondary-force error shifts K_fold by 12.57x (dropping folded fraction from 89.97% to 41.64%); (2) Live RCSB PDB v2 shows only 3.16% (8,168/258,547) of protein entries reach <=1.2 A sub-atomic resolution and only 0.098% (254) are neutron-diffraction structures; (3) Forward-only ddG benchmarks allow destabilizing-bias models to violate antisymmetry (ddG_fwd + ddG_rev = 0); (4) Random splits leak homologous proteins (>25% identity).",
+    "proposed_fix": "Replace static CASP RMSD/lDDT criteria with thermodynamic folding-energetics benchmark PROT-40038-B1: (1) Track A (Antisymmetric ddG): evaluate on <=25%-identity cluster-split Mega-scale (Tsuboyama et al. 2023) + calorimetric forward/reverse mutation sets (Ssym/S669), requiring RMSE <= 0.85 kcal/mol and Pearson r >= 0.78 on BOTH forward and reverse mutations plus antisymmetry bias |<ddG_fwd + ddG_rev>| <= 0.05 kcal/mol (r_fwd_rev <= -0.95); (2) Track B (Secondary-Force Physics): evaluate polarizable/MLIP/QM models on held-out <=1.2 A & neutron-diffraction geometries (<=0.15 A / <=5 deg) and require >=20% RMSE gain over fixed-charge AMBER/CHARMM on aromatic/cation-pi, proline n->pi*, and non-canonical amino-acid ddG benchmarks. Explicitly reject static CASP RMSD submissions, forward-only antisymmetry-violating models, and homology-leaked splits."
+  },
+  "references": [
+    "https://doi.org/10.1021/acschembio.9b00339",
+    "https://doi.org/10.1038/s41586-023-06328-6",
+    "https://doi.org/10.1371/journal.pone.0282689",
+    "https://search.rcsb.org/rcsbsearch/v2/query"
+  ]
+}
