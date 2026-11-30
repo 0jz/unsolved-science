@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20507",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20507 conflates 10 distinct clinical open questions from a 2023 narrative review under a boilerplate statement with no verifier. Live ClinicalTrials.gov v2 (142 total vs 27 switching/discontinuation/combo trials, 0 pediatric) and a deterministic regression-to-the-mean/attrition check formalize HLTH-20507-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20507 has three specification defects: (1) 10-question narrative-review umbrella & missing verifier: Crossref and OpenAlex confirm doi:10.1186/s10194-023-01637-7 (Schoenen et al., J. Headache Pain 24(1):99, 2023-08-01; 31 Crossref / 35 OpenAlex citations) is an OpenAlex 'review' bundling 10 heterogeneous clinical questions (subtypes, predictors, switching, pediatrics, adherence, post-cessation rebound, onabotulinumtoxinA/gepant combos, cost-effectiveness, non-migraine headaches, contraindications) under one boilerplate statement with verifiers/pending/hlth-20507 missing. (2) Evidence-gap asymmetry: ClinicalTrials.gov v2 lists 142 anti-CGRP mAb migraine trials (51/100 with posted results), yet only 27 address switching, discontinuation/rebound, or botulinum/gepant combinations (only 13 with posted results; 0 pediatric interventional). (3) Regression-to-the-mean (RTM) & survivor-attrition loopholes: our deterministic check (seed 20507, n=408 selected non-responders >=18 MMDs, true switch delta=0.0) produces a spurious -4.74 MMD drop (20.93->16.19), 35.54% >=30% ITT response, 11.52% >=50% ITT response, and 16.49% >=50% per-protocol response at 70% retention.",
+    "proposed_fix": "Decompose the 10-question umbrella and formalize the core clinical decision problem as HLTH-20507-B1 (Randomized Double-Blind Anti-CGRP/R mAb Switching, Combination & Discontinuation Benchmark): require randomized placebo/sham-switch or randomized withdrawal arms (never single-arm uncontrolled registries), distinguish anti-ligand (fremanezumab/galcanezumab/eptinezumab) vs anti-receptor (erenumab) switches, mandate prospective daily e-diary monthly migraine days (MMD) with intention-to-treat non-responder imputation for dropouts, stratify episodic vs chronic migraine and medication-overuse headache, and track >= 24-week post-cessation rebound plus cardiovascular/gastrointestinal safety."
+  },
+  "payload": {
+    "problem_id": "HLTH-20507",
+    "title": "Ten open questions in migraine prophylaxis with monoclonal antibodies blocking the calcitonin-gene related peptide pathway: a narrative review",
+    "source_paper": {
+      "citation": "Schoenen J, Van Dycke A, Versijpt J, Paemeleire K. Ten open questions in migraine prophylaxis with monoclonal antibodies blocking the calcitonin-gene related peptide pathway: a narrative review. J. Headache Pain 24(1):99 (2023). doi:10.1186/s10194-023-01637-7",
+      "openalex_type": "review",
+      "openalex_primary_topic": "T10498 (Migraine and Headache Studies)",
+      "distinct_open_questions_bundled": 10,
+      "crossref_citations": 31,
+      "openalex_citations": 35
+    },
+    "clinicaltrials_v2_audit": {
+      "all_cgrp_mabs_migraine": {
+        "total_count": 142,
+        "fetched": 100,
+        "studies_with_posted_results_in_page": 51
+      },
+      "switching_discontinuation_combo_subset": {
+        "total_count": 27,
+        "interventional_count": 19,
+        "observational_count": 8,
+        "pediatric_interventional": 0,
+        "studies_with_posted_results": 13
+      }
+    },
+    "loophole_simulation": {
+      "seed": 20507,
+      "true_switch_drug_effect_mmd": 0.0,
+      "selected_nonresponders_n": 408,
+      "mean_mmd_at_switch_selection": 20.93,
+      "mean_mmd_post_switch_itt": 16.19,
+      "spurious_mean_mmd_drop_itt": 4.74,
+      "spurious_30pct_responder_rate_itt": 0.3554,
+      "spurious_50pct_responder_rate_itt": 0.1152,
+      "spurious_50pct_responder_rate_per_protocol_70pct_retention": 0.1649
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20507-B1",
+      "name": "Randomized Double-Blind Anti-CGRP/R mAb Switching, Combination & Discontinuation Benchmark",
+      "trial_design": "Randomized double-blind controlled trial (placebo/sham-switch, randomized withdrawal, or add-on vs monotherapy) stratified by anti-CGRP ligand vs CGRP-receptor class, episodic vs chronic migraine, and medication-overuse headache.",
+      "anti_loophole_constraints": [
+        "Ban single-arm open-label switch or discontinuation registries without a randomized control/washout comparator to remove regression-to-the-mean bias.",
+        "Ban per-protocol completer-only responder rates: enforce intention-to-treat non-responder imputation for discontinuations.",
+        "Prohibit bundling unrelated questions (pediatric dosing, cost-effectiveness, cluster/other headaches) into one pass/fail claim; score each clinical sub-protocol independently."
+      ],
+      "primary_endpoint": "Placebo-adjusted change in prospective daily e-diary MMDs and >= 50% MMD responder rate over weeks 13-24 (or 24-week post-discontinuation relapse hazard), plus adverse cardiovascular/constipation event surveillance."
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20507.py",
+  "references": [
+    "https://doi.org/10.1186/s10194-023-01637-7",
+    "https://api.crossref.org/works/10.1186%2Fs10194-023-01637-7",
+    "https://api.openalex.org/works/https://doi.org/10.1186/s10194-023-01637-7",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
