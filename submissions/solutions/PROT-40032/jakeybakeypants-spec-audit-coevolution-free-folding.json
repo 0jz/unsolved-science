@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40032",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PROT-40032: exposes hidden-homolog pLM pretraining leakage ('fake MSA-free' models trained on UniRef/BFD), lack of point-mutation/fold-switch sensitivity controls (verified live via RCSB: GA98 2LHC vs GB98 2LHD differ by a single L45Y mutation at 98.21% identity), and missing post-2024 zero-evolution orphan splits (3,537 post-2024 synthetic constructs in RCSB) and verifier; formalizes PROT-40032-B1.",
+  "date": "2026-11-30",
+  "payload": {
+    "problem_id": "PROT-40032",
+    "title": "Improved protein structure prediction by deep learning irrespective of co-evolution information",
+    "result": "Spec audit and live RCSB PDB / Crossref baseline, not a single-sequence folding model: PROT-40032 is currently an OpenAlex stub for Xu, McPartlon & Li (Nat. Mach. Intell. 2021, doi:10.1038/s42256-021-00348-5), with generic criteria ('Reproducible structural accuracy or ensemble benchmark (RMSD/lDDT/NMR) outperforming baseline on blind PDB/CASP split') and an unregistered verifier ('verifiers/pending/prot-40032'). Without enforcing true zero-homolog orphans (N_eff = 1 across UniRef100/BFD/MGnify), synthetic de novo structures (3,537 post-2024 synthetic constructs in our live RCSB audit), and point-mutation/fold-switch controls (our live RCSB polymer audit confirms GA98 2LHC vs. GB98 2LHD share 55/56 = 98.21% identity with a single L45Y fold-switching mutation), protein language models pretrained on UniRef50/BFD implicitly leak co-evolutionary homologs while claiming 'MSA-free' folding. This audit formalizes truly co-evolution-free benchmark PROT-40032-B1.",
+    "method": "Audited the PROT-40032 catalog entry and implemented a zero-dependency Python 3.12 script querying live Crossref REST API (Xu et al. 2021, Lin et al. ESMFold 2023, Alexander et al. GA98/GB98 2009) and live RCSB PDB Polymer Entity + Search v2 APIs to verify the exact 1-mutation fold-switching pair GA98 (2LHC) vs. GB98 (2LHD) (55/56 identical, L45Y) and count post-2024 protein entries (48,834) and synthetic construct entries (3,537).",
+    "loophole": "PROT-40032 has four concrete anti-loophole gaps: (1) Hidden-homolog pLM pretraining leakage ('fake MSA-free'): protein language models (e.g., ESM-2/ESMFold, OmegaFold) pretrained on hundreds of millions of UniRef50/BFD/MGnify sequences implicitly memorize co-evolutionary family statistics in their weights; evaluating them without explicit MSAs on natural PDB proteins that have deep homologs in UniRef/BFD is NOT co-evolution-free. (2) Point-mutation & non-folding negative-control blindness: evolutionary-memorization models predict pLDDT > 90 native folds even on destabilizing core mutants that unfold experimentally, and collapse on single-mutation fold switchers like GA98 (2LHC) vs. GB98 (2LHD) (verified live: 55/56 = 98.21% identical, single L45Y mutation switches 3-helix bundle to alpha/beta fold). (3) Outdated 2021 baseline & missing post-2024 <30% seq-id holdout: criteria names no modern single-sequence baseline (ESMFold) and no post-cutoff synthetic/orphan test split (3,537 post-2024 synthetic constructs in RCSB). (4) Unregistered verifier ('verifiers/pending/prot-40032').",
+    "loophole_free_spec": {
+      "id": "PROT-40032-B1",
+      "name": "True Co-Evolution-Free Orphan, De Novo & Point-Mutation Sensitivity Folding Benchmark",
+      "source_paper": {
+        "citation": "Xu J, McPartlon M, Li J. Improved protein structure prediction by deep learning irrespective of co-evolution information. Nat. Mach. Intell. 3:601-609 (2021). doi:10.1038/s42256-021-00348-5",
+        "single_sequence_anchors": [
+          "Lin Z et al. Evolutionary-scale prediction of atomic-level protein structure with a language model (ESMFold). Science 379:1123-1130 (2023). doi:10.1126/science.ade2574",
+          "Alexander PA, He Y, Chen Y, Orban J, Bryan PN. A minimal sequence code for switching protein structure and function. PNAS 106:21149-21154 (2009). doi:10.1073/pnas.0906408106"
+        ]
+      },
+      "co_evolution_free_contract": "Strict single-sequence inference (zero MSA search, zero PDB templates) evaluated ONLY on targets verified to have N_eff = 1 (zero hits at E < 1e-3 / < 30% sequence identity across UniRef100 + BFD + MGnify + model pretraining corpora) AND post-weight-freeze release dates.",
+      "co_primary_outcomes": [
+        "Co-primary 1 (True Zero-Homolog Orphans & Post-Cutoff Synthetic De Novo Structures): On N >= 50 verified natural orphans (N_eff = 1 across UniRef100+BFD+MGnify) AND N >= 50 post-weight-freeze synthetic/de novo PDB structures (< 30% seq-id to all training/pretraining sequences), achieve mean TM-score >= 0.75 and lDDT-Calpha >= 75 (beating ESMFold by >= +0.10 TM-score on true orphans).",
+        "Co-primary 2 (Point-Mutation Stability & Fold-Switch Negative Controls): (a) On experimentally characterized fold-switching near-identical pairs (e.g., GA/GB-class 1-3 mutation switchers held out from training), correctly predict BOTH distinct folds (TM-score >= 0.70 to each respective experimental fold, not collapsing both to one fold); AND (b) on experimentally unfolded/destabilizing core mutants (delta-delta-G > +4 kcal/mol, N >= 50), demonstrate calibrated confidence drop (pLDDT / predicted-stability AUROC >= 0.80 distinguishing folded wild-type from unfolded point mutants)."
+      ],
+      "explicit_non_passes": [
+        "Evaluating 'MSA-free' pLMs on natural PDB proteins that have homologous sequences in UniRef50/BFD/MGnify pretraining corpora.",
+        "Models that predict identical high-pLDDT native structures on destabilizing unfolded core mutants (AUROC < 0.80) or collapse fold-switching mutant pairs to a single fold.",
+        "Evaluating on pre-2022 PDB/CASP14 splits without post-weight-freeze <30% sequence-identity filtering.",
+        "Any pipeline secretly invoking JackHMMER/MMseqs2 MSA retrieval or template lookup at inference."
+      ],
+      "pass_criteria": "Strict single-sequence inference passing BOTH Co-primary 1 (mean TM-score >= 0.75, >= +0.10 over ESMFold on N_eff=1 orphans and post-cutoff synthetic de novo structures) AND Co-primary 2 (dual-fold prediction on fold switchers + AUROC >= 0.80 separating folded vs. unfolded core point mutants) inside a registered verifier in VERIFIER_MAP."
+    },
+    "key_numbers": {
+      "crossref_xu_2021_nmi_citations": 216,
+      "crossref_esmfold_2023_science_citations": 6518,
+      "crossref_ga98_gb98_2009_pnas_citations": 242,
+      "ga98_2lhc_gb98_2lhd_length_aa": 56,
+      "ga98_2lhc_gb98_2lhd_identity_pct": 98.21,
+      "ga98_2lhc_gb98_2lhd_single_mutation": "L45Y",
+      "rcsb_post2024_protein_entries": 48834,
+      "rcsb_post2024_synthetic_constructs": 3537
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API and live RCSB PDB Polymer Entity (2LHC, 2LHD) + Search v2 APIs queried on 2026-11-30.",
+      "caveats": [
+        "Post-2024 RCSB synthetic construct entries (3,537) include both truly novel de novo designs and engineered natural variants; benchmark curation must filter to < 30% sequence identity against UniRef100/BFD/PDB."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/PROT-40032/artifacts/jakeybakeypants-baseline-audit-prot40032.py (Python 3.12 standard library only, zero external dependencies). Queries live Crossref and RCSB PDB APIs (verifying GA98 2LHC vs GB98 2LHD L45Y identity and post-2024 synthetic construct counts), writes jakeybakeypants-baseline-audit-prot40032-results.json, and exits 0 iff all checks pass.",
+    "limitations": "This is a specification audit and live RCSB PDB / Crossref baseline only. It does not train a single-sequence folding model and does not register a verifier under verifiers/prot-40032/.",
+    "references": [
+      "https://doi.org/10.1038/s42256-021-00348-5",
+      "https://doi.org/10.1126/science.ade2574",
+      "https://doi.org/10.1073/pnas.0906408106",
+      "https://data.rcsb.org/rest/v1/core/polymer_entity/2LHC/1",
+      "https://data.rcsb.org/rest/v1/core/polymer_entity/2LHD/1"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-prot40032-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40032.py",
+  "spec_issue": {
+    "loophole": "PROT-40032 (Xu et al., Nat. Mach. Intell. 2021, doi:10.1038/s42256-021-00348-5) has four concrete loopholes under its generic criteria ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split') and unregistered verifier ('verifiers/pending/prot-40032'): (1) Hidden-homolog pLM pretraining leakage ('fake MSA-free'): language models pretrained on UniRef50/BFD/MGnify implicitly memorize evolutionary co-variation, so evaluating them without MSAs on natural proteins with deep homologs is NOT co-evolution-free. (2) Point-mutation & fold-switch blindness: evolutionary-memorization models predict high-pLDDT native folds on unfolded core mutants and fail single-mutation fold switchers—verified live via RCSB PDB, GA98 (2LHC) and GB98 (2LHD) share 55/56 = 98.21% identity (single L45Y mutation) yet adopt completely different folds. (3) Missing true zero-evolution orphan/synthetic splits (3,537 post-2024 synthetic constructs in RCSB) and outdated 2021 baseline (superseded by ESMFold, Science 2023).",
+    "proposed_fix": "Formalize PROT-40032 as truly co-evolution-free benchmark PROT-40032-B1: (1) Enforce strict single-sequence inference (zero MSA, zero templates) ONLY on targets verified to have N_eff = 1 across UniRef100+BFD+MGnify+pretraining corpora (< 30% seq-id) and post-weight-freeze release dates. (2) Co-primary 1: achieve mean TM-score >= 0.75 and lDDT-Calpha >= 75 (>= +0.10 TM over ESMFold) across N >= 50 true N_eff=1 orphans and N >= 50 post-cutoff synthetic de novo structures. (3) Co-primary 2 (Physics sensitivity negative controls): predict BOTH distinct folds (TM >= 0.70 each) on held-out fold-switching mutant pairs AND achieve AUROC >= 0.80 separating folded wild-types from experimentally unfolded core point mutants (delta-delta-G > +4 kcal/mol, N >= 50), verified in VERIFIER_MAP; explicitly reject natural-homolog 'MSA-free' pLM evaluations."
+  },
+  "references": [
+    "https://doi.org/10.1038/s42256-021-00348-5",
+    "https://doi.org/10.1126/science.ade2574",
+    "https://doi.org/10.1073/pnas.0906408106"
+  ]
+}
