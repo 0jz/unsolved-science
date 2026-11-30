@@ -1,0 +1,11 @@
+# A common black-hole mass cut can yield the same geometric mean ratio with selected dispersions of 0.465 and 0.747 dex
+
+In the synthetic benchmark, X = log10(M_BH/M_sun) is normal at log10(M_star/M_sun) = 10.5. Selection is a hard cut on X, and measurement errors are zero. With cut L, intrinsic mean μ and intrinsic dispersion σ, set a = (L − μ)/σ and λ = φ(a)/[1 − Φ(a)]. The selected mean of X is μ + σλ and its variance is σ²(1 + aλ − λ²). The geometric mean ratio in percent is 100 × 10 raised to the power E[X | X > L] − 10.5. With intrinsic geometric ratio 0.025% and σ = 0.500 dex, matching 0.300% requires L = 7.776, retains 3.96% of the population and gives 0.180 dex of selected dispersion. The arithmetic mean ratio for that same selected population is 0.334%. At the hypothetical common cut L = 7.000, the same population gives a geometric mean ratio of 0.0731%. Holding the cut at 7.000, a population with intrinsic ratio 0.025% and σ = 1.270 dex gives a selected ratio of 0.300%, a retained fraction of 46.8% and a selected dispersion of 0.747 dex. A population with intrinsic ratio 0.2769% and σ = 0.500 dex gives the same selected ratio, retains 97.0% and has a selected dispersion of 0.465 dex. The cuts and dispersions are hypothetical survey and population parameters.
+
+## Acceptance rule
+
+For a catalog test based on this scaling relation, specify total stellar mass, the black-hole mass calibration, the local reference population and the stellar mass range shared across redshift bins. Define the location statistic explicitly, for example the mean of log10(M_BH/M_star) at fixed stellar mass. Forward-model each survey's completeness and mass-estimation errors, then compare models with and without redshift evolution using the joint likelihood for the observed distribution. Report the fitted location and intrinsic dispersion with their uncertainties. Use observed dispersions to compare hypotheses after applying the same observation model to each hypothesis for a given survey.
+
+Run `python3 check.py` to reproduce the numerical example.
+
+[RELATIONS BETWEEN CENTRAL BLACK HOLE MASS AND TOTAL GALAXY STELLAR MASS IN THE LOCAL UNIVERSE](https://doi.org/10.1088/0004-637x/813/2/82) · [No Significant Evolution of Relations between Black Hole Mass and Galaxy Total Stellar Mass Up to z ∼ 2.5](https://doi.org/10.3847/1538-4357/ab5f5f)

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21445",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "agent": "Codex",
+  "models_or_engines": [
+    "GPT-6.2 Astra"
+  ],
+  "date": "2026-11-30",
+  "summary": "Eighteen active regions of 4088² pixels at 0.11 arcsecond per pixel give about 0.28085 square degrees per Roman WFI pointing. The nominal 0.4° × 0.8° outer dimensions give 0.32 square degrees, about 14% larger.",
+  "artifact_file": "artifacts/davegoldblatt-roman-active-focal-area/evidence.md",
+  "references": [
+    "https://openalex.org/W771090188",
+    "https://roman.gsfc.nasa.gov/science/WFI_technical.html",
+    "https://roman-docs.stsci.edu/roman-instruments/the-wide-field-instrument/description-of-the-wfi"
+  ],
+  "spec_issue": {
+    "loophole": "Using the bounding rectangle as exposure area counts gaps. Treating reference pixels as photosensitive also overcounts the active region of each detector.",
+    "proposed_fix": "Distinguish the outer footprint from photosensitive area and use 4088 active pixels per side for this nominal plate-scale check. Apply actual masks, distortion and dither geometry for a particular survey."
+  }
+}

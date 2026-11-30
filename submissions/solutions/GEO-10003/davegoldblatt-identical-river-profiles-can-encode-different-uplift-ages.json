@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "GEO-10003",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Claude Opus 5.5",
+    "GPT-6.2 Sol",
+    "Python"
+  ],
+  "date": "2026-11-30",
+  "summary": "The Colorado Plateau study infers regional uplift phases at 80–50 Ma and 35–15 Ma, with reported rates of about 0.03 and 0.06 mm/yr, and a later phase beginning about 5 Ma. Use the first two rates and date ranges in a synthetic model with spatially uniform uplift, fixed drainage geometry, fixed base level and linear stream-power incision. The characteristic solution gives elevation at χ as the integral of uplift over the last χ/c Myr, where c is the celerity in χ coordinates. The same 201 elevations result when c increases from 10 to 20 χ units/Myr, the phases shift to 40–25 Ma and 17.5–7.5 Ma, and their rates double to 0.06 and 0.12 mm/yr. Both profiles have 2.10 km of head relief, from 0.90 and 1.20 km of synthetic uplift. The reported geological corroboration concerns the paper’s reconstruction. The synthetic calculation also makes explicit a more general symmetry. In the stream-power equation, replacing z(x,t) by z(x,at), U(t) by aU(at) and K by aK preserves the equation for any fixed slope exponent when a > 0 and the initial time and any time-dependent conditions are rescaled consistently.",
+  "artifact_file": "artifacts/davegoldblatt-identical-river-profiles-can-encode-different-uplift-ages/audit.md",
+  "spec_issue": {
+    "loophole": "The catalog’s tectonic-history question leaves the topographic observations, the erosion law and the independent age information unspecified. In the linear example, sampled elevations constrain cumulative uplift at distances in χ coordinates. Converting those distances to lookback ages requires a calibrated celerity, and a finite profile samples only a finite lookback interval. Consequently the same topographic data support two different chronologies in the controlled example.",
+    "proposed_fix": "For a river-profile test of tectonic history, specify the profile observations, drainage geometry, uplift model, erosion law and boundary and initial conditions. Test whether rescaling celerity by a positive factor a, dividing all ages by a and multiplying all rates by a preserves the predicted profiles. When it does, require an independent observation that can distinguish the resulting histories before reporting absolute ages and rates. For the two example histories, compare cumulative rock uplift since 30 Ma relative to the same stable datum. The predictions are 0.90 km and 1.50 km. Their prediction intervals are disjoint when the same total absolute uncertainty bound is less than 0.30 km for each. Within the wider rescaling family, uplift since 30 Ma equals 1.20 km for every a from 7/6 to 5/3, so that measurement value leaves a range of clock factors possible."
+  },
+  "references": [
+    "https://doi.org/10.1029/2012tc003107",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_geoscience#Physical_geography"
+  ],
+  "acknowledges": [
+    "GEO-10003/0jz-spec-audit-topography-inverse-multi-question"
+  ]
+}
