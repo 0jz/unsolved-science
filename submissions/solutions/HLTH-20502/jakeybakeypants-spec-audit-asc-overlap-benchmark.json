@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20502",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20502 cites a 2018 Journal of Autoimmunity review with a boilerplate catalog statement and missing verifier. Live ClinicalTrials.gov v2 (only 1 ASC study and 0/22 AIH-PSC overlap Phase 3 trials) and a deterministic biochemical-vs-MRCP check formalize HLTH-20502-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20502 has three specification defects: (1) Review-article & missing-verifier defect: Crossref and OpenAlex confirm doi:10.1016/j.jaut.2018.10.008 (Terziroli Beretta-Piccoli, Vergani, Mieli-Vergani, Journal of Autoimmunity 95:15-25, Dec 2018; 36 Crossref / 42 OpenAlex citations) is an OpenAlex 'review' with no dataset, endpoint, or verifier (verifiers/pending/hlth-20502 does not exist). (2) Clinical-trial evidence vacuum: ClinicalTrials.gov v2 lists only 1 study for 'autoimmune sclerosing cholangitis' (observational, 0 interventional) and 22 studies for 'autoimmune hepatitis' AND 'sclerosing cholangitis' (8 interventional, 0 Phase 3, only 9 pediatric-eligible despite pediatric prominence per T12460, and only 2 with posted results). (3) Biochemical-vs-cholangiographic & pediatric ALP loopholes: our deterministic check (n=400, seed 20502) illustrates how 30.47% of ALT/IgG parenchymal responders still suffer silent biliary progression on MRCP (69.75% ALT/IgG remission vs 32.5% overall MRCP progression), while adult ALP thresholds falsely flag 55.73% of GGT-normalized pediatric patients due to bone growth.",
+    "proposed_fix": "Formalize HLTH-20502 as HLTH-20502-B1 (Cholangiography-Anchored Autoimmune Sclerosing Cholangitis Benchmark): require prospective or registry cohorts diagnosed with both liver biopsy (interface hepatitis) and baseline cholangiography (MRCP/ERCP) while excluding classical AIH-1 without biliary lesions, adult-only PSC, and IgG4-related cholangitis; mandate age-adjusted GGT (never unadjusted adult ALP in children/adolescents) alongside ALT/IgG normalization; require >= 24-month longitudinal blinded central MRCP stricture scoring + transplant-free / cirrhosis-free clinical outcomes as co-primary endpoints; and require IBD comorbidity stratification."
+  },
+  "payload": {
+    "problem_id": "HLTH-20502",
+    "title": "Autoimmune sclerosing cholangitis: Evidence and open questions",
+    "source_paper": {
+      "citation": "Terziroli Beretta-Piccoli B, Vergani D, Mieli-Vergani G. Autoimmune sclerosing cholangitis: Evidence and open questions. Journal of Autoimmunity 95:15-25 (2018). doi:10.1016/j.jaut.2018.10.008",
+      "openalex_type": "review",
+      "openalex_primary_topic": "T11834 (Liver Diseases and Immunity, Hepatology)",
+      "openalex_secondary_topics": [
+        "T12460 (Pediatric Hepatobiliary Diseases and Treatments)",
+        "T11576 (IgG4-Related and Inflammatory Diseases)"
+      ],
+      "crossref_citations": 36,
+      "openalex_citations": 42
+    },
+    "clinicaltrials_v2_audit": {
+      "asc_exact_query": {
+        "total_count": 1,
+        "interventional_count": 0,
+        "phase3_interventional_count": 0,
+        "studies_with_posted_results": 0
+      },
+      "aih_psc_overlap_query": {
+        "total_count": 22,
+        "interventional_count": 8,
+        "observational_count": 14,
+        "phase3_interventional_count": 0,
+        "pediatric_eligible_count": 9,
+        "studies_with_posted_results": 2
+      }
+    },
+    "loophole_simulation_n400": {
+      "seed": 20502,
+      "cohort_size": 400,
+      "parenchymal_remission_rate": 0.6975,
+      "mrcp_progression_rate": 0.325,
+      "silent_biliary_progression_among_alt_igg_responders": 0.3047,
+      "false_cholestasis_rate_adult_alp_vs_ggt": 0.5573
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20502-B1",
+      "name": "Cholangiography-Anchored Autoimmune Sclerosing Cholangitis Benchmark",
+      "case_definition_and_exclusions": "Confirmed ASC (AIH-PSC overlap) with both histological interface hepatitis and baseline MRCP/ERCP cholangiopathy; explicitly excludes AIH without biliary imaging, adult PSC without AIH overlap, and IgG4-related sclerosing cholangitis.",
+      "co_primary_endpoints": [
+        "Composite biochemical normalization of both transaminases/IgG AND age-adjusted GGT (banning unadjusted adult ALP in pediatric/adolescent patients).",
+        "24-month cholangiographic progression-free survival assessed by blinded central MRCP stricture scoring plus liver-transplant-free survival."
+      ],
+      "stratification": "Mandatory stratification by pediatric (<18y) vs adult onset, concomitant inflammatory bowel disease (IBD), and UDCA + immunosuppression exposure."
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20502.py",
+  "references": [
+    "https://doi.org/10.1016/j.jaut.2018.10.008",
+    "https://api.crossref.org/works/10.1016%2Fj.jaut.2018.10.008",
+    "https://api.openalex.org/works/https://doi.org/10.1016/j.jaut.2018.10.008",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
