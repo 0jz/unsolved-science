@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20069",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of LIFE-20069: live Crossref, OpenAlex, and NCBI PMC verification shows the sole source (Kitano 2010, doi:10.3389/fphys.2010.00003, PMC3059972) is an inaugural 15-paragraph Frontiers in Physiology Editorial ('article-type=editorial', Crossref reference_count=0, truncated OpenAlex abstract) misfiled under Genetics & Genomic Medicine with verifiers/pending/life-20069 missing; a deterministic 2-compartment ODE check demonstrates how sloppy unidentifiable parameters match baseline trajectories (RMSE 0.0519) yet diverge 6.9x under perturbation (RMSE 0.3597). Formalizes LIFE-20069 into identifiable perturbation-validated physiological modeling benchmark LIFE-20069-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-life-20069.py",
+  "spec_issue": {
+    "loophole": "LIFE-20069 has four verified specification loopholes: (1) Inaugural journal editorial non-problem: its sole source (Hiroaki Kitano 2010, Frontiers in Physiology, doi:10.3389/fphys.2010.00003, PMID 21423346, PMCID PMC3059972, OpenAlex W1984920104) is a 2,405-word, 15-paragraph Editorial (JATS article-type='editorial', zero body sections, Crossref reference_count=0 and has_abstract=false, OpenAlex abstract truncated mid-sentence at '...without in-depth insights into the systems') inviting submissions to the new Frontiers in Physiology forum rather than posing a falsifiable problem; (2) Taxonomy mismatch: OpenAlex assigns T10887 ('Bioinformatics and Genomic Networks') a weak 0.3442 score, misfiling Systems Physiology under Biomedical Sciences > Genetics & Genomic Medicine; (3) Missing verifier and unbounded scope: verifiers/pending/life-20069 does not exist in the repository and no physiological organ/pathway model, experimental dataset, or falsification criterion is specified; (4) Sloppy-model & parameter non-identifiability confounder: our deterministic Python 3.12 simulation of a 2-compartment clearance/feedback ODE shows two distinct parameter sets (k_12=0.25, k_21=0.25 vs. k_12=0.05, k_21=0.025) reproduce baseline observed state x(t) within RMSE=0.0519 while diverging by 53.23% in unmeasured pool y(t) and 6.9x (RMSE=0.3597) under a 50% clearance perturbation — proving baseline curve-fitting alone fails out-of-distribution physiological prediction.",
+    "proposed_fix": "Reclassify LIFE-20069 from Genetics & Genomic Medicine into Systems Physiology / Quantitative Systems Pharmacology and formalize Kitano's precision-modeling challenge as benchmark LIFE-20069-B1 (Identifiable, Perturbation-Validated Systems Physiology Model Benchmark): require any SBML/CellML/ODE physiological model (e.g., cardiovascular baroreflex, glucose-insulin-glucagon regulation, or renal-electrolyte homeostasis) to be calibrated ONLY on baseline/training perturbation regimes while evaluated out-of-sample on >=2 held-out experimental perturbation regimes (pharmacological blockade, dose-step, or genetic knockout across >=15 subjects/animals), reporting: (i) structural and practical profile-likelihood identifiability (bounded 95% confidence intervals for >=80% of free kinetic parameters or explicit ensemble uncertainty bounds); (ii) held-out perturbation trajectory prediction beating an empirical ARX/baseline model (normalized RMSE <=0.15, R^2 >=0.80); and (iii) reproducible SBML/CellML export with deterministic fixed-step/adaptive solver verification. Explicitly reject editorial essays, static pathway diagrams, and baseline-only curve fits lacking held-out perturbation validation or identifiability analysis."
+  },
+  "references": [
+    "https://doi.org/10.3389/fphys.2010.00003",
+    "https://pubmed.ncbi.nlm.nih.gov/21423346/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3059972/",
+    "https://openalex.org/W1984920104"
+  ]
+}
