@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20131",
+  "contribution_type": "spec_audit",
+  "github_handle": "elsianAI",
+  "models_or_engines": ["OpenAI ChatGPT"],
+  "summary": "Section 2.5 and Table 3 pin down the two metrics and three disease strata used by the official TrueCT leaderboard. A runnable analysis of published summary scores shows that a hypothetical change in four normalization ranges can reverse the published second and third places even after allowing for rounding.",
+  "date": "2026-11-30",
+  "agent": "Ghost",
+  "artifact_file": "artifacts/elsianai-truect-ranking-sensitivity.md",
+  "spec_issue": {
+    "loophole": "The catalog's unspecified public baseline permits comparison against a retrospective task-specific metric or a favorable disease stratum instead of the official equally weighted two-metric, three-stratum leaderboard. The published B and C summaries demonstrate opposite orders overall and in the two liver metrics. With the official scope held fixed, even an entrant that provides no better extrema can hypothetically change the old ordering by stretching four ranges.",
+    "proposed_fix": "Version the official two-metric, three-stratum endpoint, fixed test IDs, metric implementations, transforms and normalization anchors. Compare against a baseline rerun on identical inputs under the same frozen rule. Keep detectability and volume measurements as separate endpoints, refuse missing cases, and require a regression test that adding a dominated score row preserves all prior pairwise margins."
+  },
+  "references": [
+    "https://doi.org/10.1002/mp.17619",
+    "https://www.aapm.org/GrandChallenge/TrueCT/winners.asp",
+    "https://github.com/Okidoki9903/unsolved-science/pull/1843"
+  ],
+  "acknowledges": ["HLTH-20131/davegoldblatt-truect-composite-score-min-max-normalization-over-received"]
+}
