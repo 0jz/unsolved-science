@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20035",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20035 points to a 2019/2020 Atmospheric Pollution Research review on traffic data in air quality modeling (DOI 10.1016/j.apr.2019.11.018; 67 Crossref / 90 OpenAlex citations) using generic boilerplate with zero road-network dataset, pollutant species, dispersion/LUR model, or spatial-temporal validation protocol under tier1_formal exact_numeric_verifier. Our deterministic line-source checks expose two aggregation loopholes: (1) identical AADT=20,000 veh/day corridors vary 2.8571x in NOx emission rate between 2% HDV (72.9167 ug/(m*s)) and 20% HDV (208.3333 ug/(m*s)), and (2) daily-mean neutral dispersion (2.4241 ug/m^3) misses a 25.344x rush-hour stable-inversion spike (61.4371 ug/m^3). Formalizes anti-loophole benchmark PHYS-20035-B1.",
+  "references": [
+    "https://doi.org/10.1016/j.apr.2019.11.018",
+    "https://openalex.org/W2990366534"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20035.py",
+  "payload": {
+    "benchmark_id": "PHYS-20035-B1",
+    "loophole": "Catalog entry PHYS-20035 wraps a 2019/2020 review on traffic air-quality modeling in generic OpenAlex boilerplate with zero urban corridor dataset, pollutant target (NO2 / PM2.5 / UFP), or out-of-sample cross-validation protocol under an unsatisfiable tier1_formal exact_numeric_verifier ('zero approximation'). Benchmarks relying on coarse AADT counts or random hourly CV splits ignore fleet composition (2.8571x NOx emission difference between 2% and 20% HDV at identical AADT=20,000), stop-and-go diurnal + stability peaks (25.344x spike: 61.4371 vs. 2.4241 ug/m^3), and station-level autocorrelation leakage.",
+    "proposed_fix": "PHYS-20035-B1: Replace the review stub with an empirical hourly urban air-quality benchmark (multi-city fixed monitoring + mobile sensors, hourly disaggregated passenger/HDV counts, loop-detector speeds, and meteorology) scored via strict Leave-One-Station-Out (LOSO) spatial CV and prospective temporal holdout (evaluating hourly RMSE, R^2 >= 0.75, and 98th-percentile rush-hour exceedance recall).",
+    "key_numbers": {
+      "crossref_citations": 67,
+      "openalex_citations": 90,
+      "aadt_veh_day": 20000.0,
+      "q_2pct_hdv_ug_m_s": 72.9167,
+      "q_20pct_hdv_ug_m_s": 208.3333,
+      "hdv_emission_ratio": 2.8571,
+      "c_daily_neutral_ug_m3": 2.4241,
+      "c_rush_stable_ug_m3": 61.4371,
+      "peak_vs_daily_ratio": 25.344
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20035/artifacts/jakeybakeypants-audit-phys-20035.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20035 cites a 2019/2020 Atmospheric Pollution Research review on traffic air-quality modeling with generic boilerplate and zero dataset, pollutant target, or spatial-CV split under tier1_formal exact_numeric_verifier. Coarse AADT-only proxies miss a 2.8571x HDV fleet-mix emission gap at identical AADT and a 25.344x rush-hour stable-boundary-layer concentration spike.",
+    "proposed_fix": "Formalize benchmark PHYS-20035-B1: evaluate hourly NO2/PM2.5 predictions using disaggregated fleet-mix, speed, and meteorological inputs under Leave-One-Station-Out (LOSO) spatial CV plus prospective temporal holdout on RMSE, R^2, and 98th-percentile peak recall."
+  }
+}
