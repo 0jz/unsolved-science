@@ -93,8 +93,7 @@ FORBIDDEN = [
      "check-disabling `set_option`"),
 ]
 
-AUDIT = """
-/-! Unsolved Science out-of-band axiom audit over the inert exported `.olean`. -/
+AUDIT = """-- Unsolved Science out-of-band axiom audit over the inert exported `.olean`.
 import Lean
 import Submission
 
