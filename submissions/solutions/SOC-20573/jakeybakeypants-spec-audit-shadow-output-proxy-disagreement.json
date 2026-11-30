@@ -1,0 +1,396 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20573",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "On 429 aligned country-years, two World Bank informal-output estimates correlate 0.964 in levels but -0.028 in annual changes, while replacing DGE output with informal employment yields numerical gaps over 10 points on 378 rows.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": {
+      "sources": {
+        "DGE_P": {
+          "url": "https://data360files.worldbank.org/data360-data/data/WB_INFECDB/WB_INFECDB_DGE_P.csv",
+          "sha256": "350fc0016f2d97d96ad391358bf00735c01f023bfb3fe96d774d278fb05f6b49",
+          "label": "Dynamic general equilibrium model-based (DGE) estimates of informal output (% of official GDP)"
+        },
+        "MIMIC_P": {
+          "url": "https://data360files.worldbank.org/data360-data/data/WB_INFECDB/WB_INFECDB_MIMIC_P.csv",
+          "sha256": "3d4cbbd2a1ad4062067ab18ca03e6d1846cb3e173cdff02c3b2302fbf741b363",
+          "label": "Multiple indicators multiple causes model-based (MIMIC) estimates of informal output (% of official GDP)"
+        },
+        "INFEMP_P": {
+          "url": "https://data360files.worldbank.org/data360-data/data/WB_INFECDB/WB_INFECDB_INFEMP_P.csv",
+          "sha256": "031bd7b75dba923a0a29a90b0f9f9d8ecda4defcb0c425e9e87ad47e3aa835af",
+          "label": "Informal employment (% of total employment; International Labour Organization; hamonized series)"
+        }
+      },
+      "paper_scope": "Schneider and Bühn discuss the varying estimates produced by different methods, the lack of a common definition, and the need for satisfactory validation. This audit makes these construct and validation distinctions observable using the World Bank Informal Economy Database of Elgin, Kose, Ohnsorge and Yu.",
+      "alignment": "Join by exact Data360 REF_AREA and TIME_PERIOD on annual, total-sex, all-age, all-area, percentage observations with normal numeric status. The untreated files retain explicit missing cells. The benchmark includes complete-case observations in 2005–2019, without filling blanks or using unmatched rows.",
+      "constructs": "DGE and MIMIC labels are model-estimated informal output as a percentage of official GDP. ILO INFEMP is informal employment as a percentage of total employment. An output/employment numeric gap illustrates a proxy substitution and is not measurement error against known truth. The employment denominator used here covers total employment and is distinct from WDI's nonagricultural employment indicator.",
+      "correlation_checks": "Score pooled Pearson correlation on matched levels and on adjacent-year changes, including predictor/label pairs. The descriptive changes use any complete adjacent years; the benchmark reports separate within-cell changes to avoid crossing holdout boundaries.",
+      "comparators": "Fit a separate median and ordinary least-squares regression with an intercept of each output label on contemporaneous informal employment in development. Apply their fixed parameters in every held-out cell. For change compare zero change and the first differences of the same affine predictions."
+    },
+    "key_numbers": {
+      "country_years": 429,
+      "countries": 81,
+      "adjacent_year_changes": 312,
+      "paired_levels": {
+        "DGE_P_vs_MIMIC_P": {
+          "pearson_r": 0.9641537164784371,
+          "mean_left_minus_right": -3.2832761199880034,
+          "mean_absolute_numeric_gap": 3.389853168478657,
+          "country_years_gap_over_10": 11
+        },
+        "DGE_P_vs_INFEMP_P": {
+          "pearson_r": 0.31653438232891995,
+          "mean_left_minus_right": -28.705416137410765,
+          "mean_absolute_numeric_gap": 30.60413616865109,
+          "country_years_gap_over_10": 378
+        },
+        "MIMIC_P_vs_INFEMP_P": {
+          "pearson_r": 0.3179573559061174,
+          "mean_left_minus_right": -25.422140017422763,
+          "mean_absolute_numeric_gap": 28.013882759289864,
+          "country_years_gap_over_10": 359
+        }
+      },
+      "paired_changes": {
+        "DGE_P_vs_MIMIC_P": {
+          "pearson_r": -0.027550500958564126,
+          "mean_left_minus_right": -0.14019200435051554,
+          "mean_absolute_numeric_gap": 0.43121546659714105,
+          "country_years_gap_over_10": 0
+        },
+        "DGE_P_vs_INFEMP_P": {
+          "pearson_r": 0.024380349685691666,
+          "mean_left_minus_right": 0.2675213868801408,
+          "mean_absolute_numeric_gap": 1.731696713887728,
+          "country_years_gap_over_10": 3
+        },
+        "MIMIC_P_vs_INFEMP_P": {
+          "pearson_r": 0.048865221873703804,
+          "mean_left_minus_right": 0.40771339123065636,
+          "mean_absolute_numeric_gap": 1.7710231120769793,
+          "country_years_gap_over_10": 4
+        }
+      },
+      "examples": [
+        {
+          "economy": "Indonesia",
+          "area": "IDN",
+          "year": 2019,
+          "DGE_P": 15.14436149597168,
+          "MIMIC_P": 17.63694190979004,
+          "INFEMP_P": 80.4
+        },
+        {
+          "economy": "Myanmar",
+          "area": "MMR",
+          "year": 2019,
+          "DGE_P": 22.88714408874512,
+          "MIMIC_P": 47.21899032592773,
+          "INFEMP_P": 79.9
+        }
+      ],
+      "benchmark_cells": {
+        "development": {
+          "country_years": 163,
+          "within_cell_adjacent_year_changes": 110,
+          "countries": [
+            "AGO",
+            "ALB",
+            "ARG",
+            "ARM",
+            "BEN",
+            "BGD",
+            "BIH",
+            "BOL",
+            "BRA",
+            "BRN",
+            "CIV",
+            "CMR",
+            "COD",
+            "COG",
+            "COL",
+            "COM",
+            "DOM",
+            "ECU",
+            "EGY",
+            "GMB",
+            "GTM",
+            "IND",
+            "KHM",
+            "LBR",
+            "MKD",
+            "MLI",
+            "MRT",
+            "MUS",
+            "NAM",
+            "NIC",
+            "NPL",
+            "PAK",
+            "PAN",
+            "PRY",
+            "TUR",
+            "TZA",
+            "UGA",
+            "URY",
+            "VNM",
+            "YEM"
+          ],
+          "by_output_label": {
+            "DGE_P": {
+              "employment_substitution_mae": 38.1019525085366,
+              "training_median_mae": 7.916038256315958,
+              "training_affine_mae": 7.303241492716066,
+              "zero_change_mae": 0.39591962117997465,
+              "affine_change_mae": 0.44637439675035834
+            },
+            "MIMIC_P": {
+              "employment_substitution_mae": 36.073923304818926,
+              "training_median_mae": 8.109053017165925,
+              "training_affine_mae": 7.613062327999155,
+              "zero_change_mae": 0.40623940231136096,
+              "affine_change_mae": 0.4942515907235354
+            }
+          },
+          "affine_gap_mae": 1.4603212540799364,
+          "identical_outputs_gap_mae": 2.8177420894683354
+        },
+        "temporal_holdout": {
+          "country_years": 145,
+          "within_cell_adjacent_year_changes": 90,
+          "countries": [
+            "ALB",
+            "ARG",
+            "ARM",
+            "BEN",
+            "BFA",
+            "BGD",
+            "BIH",
+            "BOL",
+            "BRA",
+            "BRN",
+            "BWA",
+            "CHL",
+            "CIV",
+            "COL",
+            "DOM",
+            "ECU",
+            "EGY",
+            "FJI",
+            "GEO",
+            "GMB",
+            "GNB",
+            "GTM",
+            "IDN",
+            "IND",
+            "JAM",
+            "JOR",
+            "KGZ",
+            "KHM",
+            "LBN",
+            "MDA",
+            "MDG",
+            "MDV",
+            "MKD",
+            "MLI",
+            "MOZ",
+            "MRT",
+            "MUS",
+            "NAM",
+            "NPL",
+            "PAK",
+            "PAN",
+            "PRY",
+            "RWA",
+            "SLE",
+            "SUR",
+            "SWZ",
+            "TCD",
+            "TGO",
+            "TUR",
+            "UGA",
+            "URY",
+            "VNM"
+          ],
+          "by_output_label": {
+            "DGE_P": {
+              "employment_substitution_mae": 36.433790761507474,
+              "training_median_mae": 6.952114533155393,
+              "training_affine_mae": 7.926446649567982,
+              "zero_change_mae": 0.32160290082295706,
+              "affine_change_mae": 0.3673185031553613
+            },
+            "MIMIC_P": {
+              "employment_substitution_mae": 33.45015704741845,
+              "training_median_mae": 7.040790236301912,
+              "training_affine_mae": 7.339218429240798,
+              "zero_change_mae": 0.31472460702918037,
+              "affine_change_mae": 0.3384920500783775
+            }
+          },
+          "affine_gap_mae": 2.3378491747011343,
+          "identical_outputs_gap_mae": 3.936580108984923
+        },
+        "geographic_holdout": {
+          "country_years": 61,
+          "within_cell_adjacent_year_changes": 44,
+          "countries": [
+            "BDI",
+            "CRI",
+            "GHA",
+            "HND",
+            "LKA",
+            "MEX",
+            "MNG",
+            "MWI",
+            "NER",
+            "PER",
+            "SLV",
+            "THA",
+            "ZAF",
+            "ZWE"
+          ],
+          "by_output_label": {
+            "DGE_P": {
+              "employment_substitution_mae": 34.77803194647203,
+              "training_median_mae": 10.653169719324092,
+              "training_affine_mae": 7.97470760976396,
+              "zero_change_mae": 0.42388951589190754,
+              "affine_change_mae": 0.47593976262239956
+            },
+            "MIMIC_P": {
+              "employment_substitution_mae": 32.8936895861377,
+              "training_median_mae": 10.43436869904568,
+              "training_affine_mae": 8.239081593260702,
+              "zero_change_mae": 0.3638285228184295,
+              "affine_change_mae": 0.44598238602932294
+            }
+          },
+          "affine_gap_mae": 1.2878755178630594,
+          "identical_outputs_gap_mae": 2.2085412194128757
+        },
+        "joint_holdout": {
+          "country_years": 60,
+          "within_cell_adjacent_year_changes": 41,
+          "countries": [
+            "CPV",
+            "CRI",
+            "GHA",
+            "HND",
+            "LAO",
+            "LKA",
+            "LSO",
+            "MEX",
+            "MMR",
+            "MNG",
+            "NER",
+            "PER",
+            "SEN",
+            "SLV",
+            "THA",
+            "ZAF",
+            "ZMB",
+            "ZWE"
+          ],
+          "by_output_label": {
+            "DGE_P": {
+              "employment_substitution_mae": 34.55854835545575,
+              "training_median_mae": 9.398758932396218,
+              "training_affine_mae": 8.519044214851013,
+              "zero_change_mae": 0.31549926598866784,
+              "affine_change_mae": 0.3482956222766537
+            },
+            "MIMIC_P": {
+              "employment_substitution_mae": 29.735916171603733,
+              "training_median_mae": 9.874419869316949,
+              "training_affine_mae": 8.361874604594817,
+              "zero_change_mae": 0.4172828329934012,
+              "affine_change_mae": 0.39596058672965784
+            }
+          },
+          "affine_gap_mae": 3.2856951660223936,
+          "identical_outputs_gap_mae": 4.8226321838520185
+        }
+      }
+    },
+    "loophole_free_spec": {
+      "id": "SOC-20573-B1",
+      "name": "Method-specific informal-output proxy emulation",
+      "scope": "Estimate the behavior of two published model-derived indicators. This is a data-tracking problem with proxy labels. A pass does not establish the accuracy of either estimator or quantify total hidden activity.",
+      "data": {
+        "source": "World Bank Data360 Informal Economy Database, WB_INFECDB, exact published CSV URLs and SHA-256 digests in baseline_audit.sources.",
+        "series": [
+          "WB_INFECDB_DGE_P",
+          "WB_INFECDB_MIMIC_P",
+          "WB_INFECDB_INFEMP_P"
+        ],
+        "row_rule": "Require FREQ=A, SEX=_T, AGE=_T, URBANISATION=_T, UNIT_MEASURE=PT, UNIT_MULT=0 and COMP_BREAKDOWN_1 through 3=_Z in each file. Keep only OBS_STATUS=A and finite numeric values. Require unique REF_AREA×TIME_PERIOD per series, join all three, keep 2005 through 2019 inclusive, and never interpolate. If a file digest changes, create a new declared version and recalculate its comparators.",
+        "unit_rule": "One candidate supplies two distinct numeric predictions in percent of official GDP units for every evaluation country-year, with one output per named label. INFEMP units must remain percent of total employment. Reject missing, extra, negative or nonfinite predictions."
+      },
+      "holdouts": {
+        "country_flag": "A held-out economy has full SHA-256 of its uppercase ASCII REF_AREA code interpreted as an unsigned big-endian integer congruent to zero modulo four.",
+        "development": "All eligible 2005–2014 observations in non-flagged economies.",
+        "temporal_holdout": "All eligible 2015–2019 observations in non-flagged economies.",
+        "geographic_holdout": "All eligible 2005–2014 observations in flagged economies.",
+        "joint_holdout": "All eligible 2015–2019 observations in flagged economies.",
+        "fitting": "Models, preprocessing and tuning can use development rows only. Validation inside development holds out complete economy codes. Freeze the model and input feature definitions before testing and do not customize test-time fitting by cell."
+      },
+      "candidate_inputs": [
+        "Allowed features are the observation year and contemporaneous informal-employment percentage. Use country codes for the split, within-economy change calculation, and external feature join only. Neither output estimate, its derivatives or calibration input derived from either assessment label may be a candidate feature, at any lag.",
+        "Optional additional features are lagged WDI NY.GDP.PCAP.KD (real GDP per capita), NV.AGR.TOTL.ZS (agriculture share), NE.TRD.GNFS.ZS (trade share), and SP.URB.TOTL.IN.ZS (urban population share). Use year t-1 for each feature and pin released provider snapshots, URLs and digests before evaluation. Impute missing features with development-only medians or use an explicit missing flag. The contemporaneous employment input makes this retrospective proxy emulation rather than a real-time forecast."
+      ],
+      "co_primary_pass_criteria": [
+        "Levels. Separately for DGE and MIMIC in every holdout, mean absolute error is first averaged within each economy and then averaged with equal economy weights. Require MAE no greater than 0.95 times the lower of the training median and training-affine comparator MAEs evaluated on that cell and label.",
+        "Changes. Within each holdout, difference candidate and label values at t and t-1 for identical economies only when both endpoints have complete cases within that cell. Compute country-macro MAE as for levels. For each label, the equal-weight mean of its three cell MAEs must be no greater than 0.95 times the equal-weight mean of the lower comparator MAE in each cell (zero-change or first differences of training-affine predictions). Each individual cell's change MAE must be no more than 0.10 percentage points above the lower comparator in that cell."
+      ],
+      "guardrails": [
+        "In each holdout, calculate country-macro MAE of the signed between-method gap MIMIC minus DGE. Require it to be no more than 0.25 percentage points above the gap MAE of the two affine predictions.",
+        "Lock the thresholds, entire sample and feature snapshot before scoring, report results for each estimate and test cell including coverage and baselines, and release runnable code and deterministic predictions.",
+        "To support a separate claim on latent informal output, use an independently assembled measurement with the same production boundary and denominator and documented uncertainty. Declare what types of activities are covered and demonstrate auditability without using that reference in calibration. This proof requirement is separate from B1's public label-fit score."
+      ],
+      "explicit_non_passes": [
+        "Substituting informal employment as a percentage of total employment for informal output as a percentage of official GDP.",
+        "Reporting level correlation, cross-sectional rankings, or pooled error alone while annual-change or method-specific scores fail.",
+        "Hiding missing values by zero-filling, interpolating time gaps, dropping hard complete cases, or changing geographical split assignments after scoring.",
+        "Replaying Data360 outputs or passing contemporaneous or lagged DGE, MIMIC, its direct derivative, or any other published shadow-output estimate into candidate features.",
+        "Scoring a constant zero annual change as an improvement by rounding, ignoring individual holdout cells, or counting multi-year gaps as annual changes.",
+        "Presenting World Bank model estimates, their agreement, an employment measure, or performance on this emulation task as independent validation of true shadow output."
+      ]
+    },
+    "explicit_non_passes": [
+      "Substituting informal employment as a percentage of total employment for informal output as a percentage of official GDP.",
+      "Reporting level correlation, cross-sectional rankings, or pooled error alone while annual-change or method-specific scores fail.",
+      "Hiding missing values by zero-filling, interpolating time gaps, dropping hard complete cases, or changing geographical split assignments after scoring.",
+      "Replaying Data360 outputs or passing contemporaneous or lagged DGE, MIMIC, its direct derivative, or any other published shadow-output estimate into candidate features.",
+      "Scoring a constant zero annual change as an improvement by rounding, ignoring individual holdout cells, or counting multi-year gaps as annual changes.",
+      "Presenting World Bank model estimates, their agreement, an employment measure, or performance on this emulation task as independent validation of true shadow output."
+    ],
+    "how_to_reproduce": "From the repository root run python3 submissions/solutions/SOC-20573/artifacts/jakeybakeypants-baseline-audit-soc-20573.py. It downloads three public Data360 CSVs, validates their hashes, writes the adjacent report, and emits identical bytes to stdout. Use --output /tmp/soc-20573-report.json to compare while leaving the tracked artifact unchanged.",
+    "limitations": [
+      "DGE and MIMIC are modeled quantities, may have related inputs and assumptions, and supply no ground truth. The employment series is a labor-market construct with its own survey coverage and methodology.",
+      "Complete-case coverage reflects where all three inputs were released and is uneven over geography and time. Results do not describe all economies or the entire informal economy.",
+      "Weak pooled change correlation measures co-movement in the matched data. It supplies no inference about causality, efficiency, or forecastability and may depend on estimation revisions.",
+      "The historical holdouts are public. Label redaction helps enforce partitioned scoring but cannot provide prospective blinding or rule out all prior familiarity with the data."
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-soc-20573.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-soc-20573.py",
+  "spec_issue": {
+    "loophole": "The catalog leaves the construct, denominator, training data and verifier unspecified. A level-correlation-only screen could treat DGE and MIMIC as interchangeable even though the pooled Pearson correlation falls from 0.964 in levels to -0.028 for the observed adjacent-year changes. A generic percentage target also permits substituting the ILO informal-employment percentage for estimated informal output relative to official GDP, despite absolute numerical gaps over 10 on 378 of 429 matched rows for DGE and 359 for MIMIC.",
+    "proposed_fix": "Adopt SOC-20573-B1 as a limited model-estimate emulation benchmark. Pin all three inputs, use identical country-year keys, and score the two published informal-output labels separately in both levels and adjacent-year changes. Require improvement over fitted employment mappings and simple no-change controls on fixed temporal, geographic and joint holdouts, with a guard for method disagreement."
+  },
+  "references": [
+    "https://doi.org/10.1515/openec-2017-0001",
+    "https://www.worldbank.org/en/brief/2024/01/09/informal-economy-database",
+    "https://cepr.org/publications/dp16497",
+    "https://www.ilo.org/informal_economy_indicator_framework",
+    "https://data360files.worldbank.org/data360-data/data/WB_INFECDB/WB_INFECDB_DGE_P.csv",
+    "https://data360files.worldbank.org/data360-data/data/WB_INFECDB/WB_INFECDB_MIMIC_P.csv",
+    "https://data360files.worldbank.org/data360-data/data/WB_INFECDB/WB_INFECDB_INFEMP_P.csv"
+  ]
+}
