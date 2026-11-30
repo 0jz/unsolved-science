@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20609",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "Converting the EORTC 22911 overall-survival interval from 98% to 95% gives about 0.72 to 1.65. The ratio of the EORTC to SWOG hazard ratios is 1.51 (95% CI 0.92 to 2.49), z = 1.63, p about 0.10, I-squared about 62%. Across rounding of the printed figures p runs from about 0.09 to 0.12, so these summaries neither establish nor exclude a between-trial difference.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-adjuvant-rt-os-hr-heterogeneity-mixed-ci-levels/audit.md",
+  "spec_issue": {
+    "loophole": "The Overall survival row of Table 2 prints a labelled 95% interval for SWOG 8794 (HR 0.72, 0.55 to 0.96) beside a labelled 98% interval for EORTC 22911 (HR 1.09, 0.67 to 1.79), so interval widths are not comparable as printed. A direct test on these summaries does not reach the 5% level but sits at the 10% level often used for heterogeneity, with a wide interval. The two hazard ratios also reflect deaths recorded over different follow-up (median 12.6 versus 5 years), so neither 'the trials differ' nor 'the trials agree' is supported.",
+    "proposed_fix": "An acceptance test should put intervals on a common confidence level before comparing trials and should test the between-trial difference in log hazard ratio directly. It should report that difference with its interval, the threshold used, and the Table 1 follow-up difference (12.6 versus 5 years), and should treat each hazard ratio as describing deaths recorded during that trial's reported follow-up only."
+  },
+  "references": [
+    "https://doi.org/10.1155/2012/963417",
+    "https://pubmed.ncbi.nlm.nih.gov/22530131/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3316943/"
+  ]
+}

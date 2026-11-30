@@ -1,0 +1,13 @@
+# Table 2 overall-survival HRs use different confidence levels, and the two trials are not statistically distinguishable
+
+Sources and inputs: Table 2 (results of randomized trials on immediate adjuvant RT), row 'Overall survival': SWOG 8794 HR 0.72 (95% CI 0.55 to 0.96), P = 0.023; EORTC 22911 HR 1.09 (98% CI 0.67 to 1.79), P = 0.68; ARO 96-02 'Not reported'. Both hazard ratios compare the adjuvant RT arm with the observation arm. The unit is one trial-level log hazard ratio per trial. Table 1 gives median follow-up of 12.6 years (SWOG) and 5 years (EORTC), and RT use in the observation arms of 33.2% and 22.5%.
+
+Standard errors are back-calculated on the log scale as ln(upper/lower) divided by twice the normal quantile for the stated level (1.960 for 95%, 2.326 for 98%), giving 0.142 for SWOG and 0.211 for EORTC. The EORTC value reproduces its printed p-value (0.683 versus 0.68), whereas treating its interval as 95% would give 0.73, so the 98% label is internally consistent. SWOG gives 0.021 against the printed 0.023, within rounding. The EORTC interval at 95% is 0.72 to 1.65. The difference in log HR is 0.415 with standard error 0.255, so z = 1.63 and two-sided p is about 0.10; the ratio of HRs is 1.51 with 95% CI 0.92 to 2.49. As a two-trial heterogeneity statistic this is Q = 2.65 on 1 df, I-squared about 62%. Moving every printed figure by plus or minus 0.005 keeps z between about 1.56 and 1.70 and p between about 0.09 and 0.12, on both sides of 0.10.
+
+The result is inconclusive, not evidence of agreement. The interval for the ratio runs from a slightly lower to a 2.5-fold higher hazard ratio, the test has low power, and I-squared from two trials is very imprecise. The calculation assumes log-symmetric normal intervals and independent trials. Each hazard ratio summarizes deaths recorded during that trial's reported follow-up; the EORTC figure at a median of 5 years cannot bound its later survival effect, and the two are not estimates of one common quantity at a common time. The trials also differ in eligibility, postoperative PSA distribution and later RT in the observation arm (Table 1), and the review's text gives 12.7 years where Table 1 gives 12.6. The review labels both confidence levels, so the mixed levels are a comparability point, not an error. This is a consistency check on reported summaries, not an estimate of treatment effect and not a basis for any treatment choice.
+
+## Reproduce the result
+
+Run `python3 check.py` from this directory. Inputs are transcribed from the source cited below. The assertions exercise the stated numerical result.
+
+[Source publication](https://doi.org/10.1155/2012/963417) · [Source record](https://pmc.ncbi.nlm.nih.gov/articles/PMC3316943/)
