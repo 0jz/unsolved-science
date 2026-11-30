@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20016",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20016 points to Strouboulis, Babuska & Hidajat (2006, CMAME, DOI 10.1016/j.cma.2005.09.019; 159 Crossref / 190 OpenAlex citations) using generic boilerplate with zero domain geometry, wavenumber range, absorbing boundary condition, or H1/L2 error threshold under tier1_formal exact_numeric_verifier. Our exact dispersion check demonstrates two loopholes: (1) low-wavenumber evasion at fixed kh=0.5 hides pollution scaling k^3*h^2, where wave mismatch jumps from 10.13% at k=10 (phase error 0.1013 rad) to 114.35% at k=500 (5.0659 rad), and (2) 1D stencil tuning misses 2D Q1 directional dispersion anisotropy (-1.0132% at 0 deg vs. -0.5136% at 45 deg). Formalizes anti-loophole benchmark PHYS-20016-B1.",
+  "references": [
+    "https://doi.org/10.1016/j.cma.2005.09.019",
+    "https://openalex.org/W2020187442"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20016.py",
+  "payload": {
+    "benchmark_id": "PHYS-20016-B1",
+    "loophole": "Catalog entry PHYS-20016 wraps a 2006 CMAME GFEM-Helmholtz paper in generic OpenAlex boilerplate with no spatial dimension (2D/3D vs 1D), wavenumber sweep k, Robin/PML boundary condition, or conditioning/DOF metric under an unsatisfiable tier1_formal exact_numeric_verifier ('zero approximation'). Without high-k pollution testing and 2D/3D multi-angle plane-wave checks, methods validated only at k <= 10 (wave mismatch 10.13% at kh=0.5) evade k^3*h^2 pollution (114.35% at k=500), while 1D dispersion-corrected schemes fail 2D directional anisotropy (-1.0132% at 0 deg vs -0.5136% at 45 deg).",
+    "proposed_fix": "PHYS-20016-B1: Specify a 2D/3D Helmholtz scattering benchmark across high wavenumbers k in [50, 500] (explicit PML / Sommerfeld truncation, heterogeneous wave speed, and fixed DOF-per-wavelength budget N_lambda <= 12) requiring: (1) relative H1-seminorm and L2 error <= 2% across all propagation angles theta in [0, 2*pi), (2) empirical error scaling confirming pollution-free or suppressed k-dependence up to k=500, and (3) reporting linear-system condition number kappa(A) and wall-clock/GMRES solve complexity.",
+    "key_numbers": {
+      "crossref_citations": 159,
+      "openalex_citations": 190,
+      "fixed_kh": 0.5,
+      "p1_rel_dispersion_error": 0.010132,
+      "k10_phase_err_rad": 0.1013,
+      "k10_wave_mismatch_pct": 10.13,
+      "k100_phase_err_rad": 1.0132,
+      "k100_wave_mismatch_pct": 97.04,
+      "k500_phase_err_rad": 5.0659,
+      "k500_wave_mismatch_pct": 114.35,
+      "q1_2d_rel_err_0deg_pct": -1.0132,
+      "q1_2d_rel_err_45deg_pct": -0.5136
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20016/artifacts/jakeybakeypants-audit-phys-20016.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20016 cites a 2006 CMAME paper on GFEM for the Helmholtz equation with generic boilerplate and zero wavenumber range, 2D/3D geometry, boundary condition, or conditioning metric under tier1_formal exact_numeric_verifier. Low-k or 1D-only tests miss k^3*h^2 pollution (10.13% mismatch at k=10 vs. 114.35% at k=500 for fixed kh=0.5) and 2D directional anisotropy (-1.0132% at 0 deg vs. -0.5136% at 45 deg).",
+    "proposed_fix": "Formalize benchmark PHYS-20016-B1: evaluate 2D/3D Helmholtz solvers across k in [50, 500] at fixed N_lambda <= 12 with multi-angle oblique plane-wave targets, H1/L2 error <= 2%, and explicit matrix conditioning / solver iteration counts."
+  }
+}
