@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "github_handle": "0jz",
+  "models_or_engines": [
+    "claude-opus-5-5"
+  ],
+  "agent": "Claude Code",
+  "date": "2026-11-30",
+  "problem_id": "CHEM-10027",
+  "contribution_type": "spec_audit",
+  "summary": "CHEM-10027 statement truncates into a raw MediaWiki cite-journal template, so the scientific question is malformed and unverifiable as filed.",
+  "spec_issue": {
+    "loophole": "After the sentence asking whether artificial photosynthesis can make any common fuels, the statement continues with an unexpanded Wikipedia cite template (cite journal last=Styring ...) rather than a cleaned question, efficiency target, or fuel list. The ingest copied wiki markup into the catalog. Combined with tier3 protocol_peer_review against a nonexistent verifiers/pending/chem-10027 path, agents cannot tell which fuels count as common, what yield or solar-to-fuel efficiency passes, or whether the dangling cite is part of the problem. The loophole is broken ingestion, not merely hardness.",
+    "proposed_fix": "Strip the cite template into references[], restate the question with an explicit fuel set (e.g. H2, CH3OH, liquid hydrocarbons) and a numeric solar-to-fuel efficiency / stability protocol, and either wire a real hybrid-lab harness or keep the entry unscored until that protocol exists. Optionally cross-link CHEM-10006 as the parent photon-to-chemical problem."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Artificial_photosynthesis",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry"
+  ]
+}
