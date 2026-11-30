@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40034",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Specification audit of PROT-40034 ('Recent advances in de novo protein design: Principles, methods, and applications', Journal of Biological Chemistry 2021, DOI 10.1016/j.jbc.2021.100558; 247 Crossref / 254 OpenAlex citations). The catalog misclassifies this broad de novo protein design review as a forward static-folding CASP benchmark ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split', tier2_simulation, non-existent verifiers/pending/prot-40034). Our live RCSB PDB v2 audit proves that across 258,547 experimental protein entries, only 2,141 (0.828%) are DE NOVO PROTEIN structures (1,088 of 89,388 post-2021, 1.217%). Critically, while 63.38% (1,357) achieve high resolution (<=2.5 A), only 13.78% (295; 15.99% post-2021) are heteromeric multi-chain complexes (>=2 protein entities) and just 3.78% (81; falling to 3.22% or 35/1,088 post-2021) carry Enzyme Commission (EC) catalytic annotations. This exposes the central loophole: in-silico self-consistency (scRMSD < 2 A / AF2 pLDDT > 90) trivially passes idealized alpha-helical bundles without verifying experimental folding, binding affinity (KD), catalytic turnover (kcat/KM), or allosteric switching. We propose the two-stage PROT-40034-B1 benchmark.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40034.py",
+  "spec_issue": {
+    "loophole": "1. Review-paper scope & category error: PROT-40034 cites a broad 2021 JBC review covering de novo protein design principles, methods, and applications (scaffolds, binders, enzymes, allosteric switches, nanocages), yet the catalog assigns generic forward-folding CASP criteria ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split') under tier2_simulation with a non-existent verifier_repo (verifiers/pending/prot-40034). Forward structure prediction accuracy on natural PDB/CASP targets does not evaluate de novo sequence/backbone design. 2. In-silico designability (scRMSD/pLDDT) vs. experimental function loophole: Generative pipelines (RFdiffusion + ProteinMPNN + AF2/ESMFold) routinely score >90% in-silico designability (scRMSD < 2.0 A, pLDDT > 90) by generating idealized, hyper-stable alpha-helical bundles that lack biological function, or by overfitting to the same folding oracle used for evaluation (circular self-consistency). 3. Empirical scaffold-vs-function gap in PDB: Live RCSB PDB v2 audit shows only 2,141 of 258,547 protein entries (0.828%) are DE NOVO PROTEIN structures (1,088 of 89,388 post-2021, 1.217%); among those, only 13.78% (295; 15.99% post-2021) are heteromeric complexes and just 3.78% (81; 3.22% post-2021) are EC-annotated catalysts. Without separating static scaffold designability from functional catalytic, binder, and allosteric wet-lab performance—and without requiring novelty filters (TM-score < 0.50 / seqID < 25% to PDB)—a solver can pass by copying natural homologs or outputting non-functional helical bundles.",
+    "proposed_fix": "Reclassify PROT-40034 from tier2_simulation to tier3_experimental (with a gated tier2_simulation pre-screen) and replace the generic CASP RMSD/lDDT criterion with the two-stage functional de novo design benchmark PROT-40034-B1: Stage 1 (In-Silico Pre-Screen & Novelty Gate): Require orthogonal cross-model self-consistency (backbone designed by model A refolded independently by model B with scRMSD <= 2.0 A and pLDDT >= 85), strict structural and sequence novelty against the entire PDB (Foldseek/TM-align TM-score < 0.60 and MMseqs2 sequence identity < 25% outside any fixed catalytic triad/binding motif), and non-trivial topology diversity (not solely idealized alpha-helical bundles). Stage 2 (Experimental Wet-Lab Verification across >=1 of 3 Functional Tracks, blinded >=10 designs per track with <=96 screened variants to prevent brute-force library selection): Track A (De Novo Binder): SPR/BLI equilibrium KD <= 50 nM against a clinically relevant non-trivial target with >=100x specificity over off-target controls and SEC-MALS monomeric purity >=90%. Track B (De Novo Enzyme): Michaelis-Menten kcat/KM >= 10^3 M^-1 s^-1 (or >=10^4-fold rate enhancement kcat/kuncat) on a non-trivial chemical reaction, abolished by active-site point mutation controls, with X-ray/Cryo-EM backbone RMSD <= 1.5 A to design model. Track C (Allosteric Switch / Sensor): >=10-fold effector-dependent functional switching ratio with reversible conformational transition verified by NMR/Cryo-EM/HDX-MS."
+  },
+  "payload": {
+    "source_paper": {
+      "doi": "10.1016/j.jbc.2021.100558",
+      "title": "Recent advances in de novo protein design: Principles, methods, and applications",
+      "journal": "Journal of Biological Chemistry",
+      "year": 2021,
+      "crossref_citations": 247,
+      "openalex_citations_in_catalog": 254
+    },
+    "baseline_audit": {
+      "script": "artifacts/jakeybakeypants-baseline-audit-prot40034.py",
+      "results_json": "artifacts/jakeybakeypants-baseline-results-prot40034.json",
+      "apis_queried": [
+        "Crossref REST API (https://api.crossref.org/works/10.1016/j.jbc.2021.100558)",
+        "RCSB PDB Search API v2 (all-time & post-2021 DE NOVO PROTEIN entries, heteromers, ligand-bound, EC-annotated catalysts, <=2.5 A high-resolution)"
+      ]
+    },
+    "key_numbers": {
+      "crossref_citations": 247,
+      "total_pdb_protein_entries": 258547,
+      "total_denovo_protein_entries": 2141,
+      "denovo_share_of_pdb_pct": 0.828,
+      "post_2021_pdb_protein_entries": 89388,
+      "post_2021_denovo_protein_entries": 1088,
+      "post_2021_denovo_share_pct": 1.217,
+      "denovo_heteromers_all_time": 295,
+      "denovo_heteromers_share_pct": 13.78,
+      "denovo_ligand_bound_all_time": 1036,
+      "denovo_ligand_bound_share_pct": 48.39,
+      "denovo_ec_catalysts_all_time": 81,
+      "denovo_ec_catalysts_share_pct": 3.78,
+      "denovo_high_res_le_2p5A_all_time": 1357,
+      "denovo_high_res_share_pct": 63.38,
+      "post_2021_denovo_heteromers": 174,
+      "post_2021_denovo_heteromers_share_pct": 15.99,
+      "post_2021_denovo_ec_catalysts": 35,
+      "post_2021_denovo_ec_catalysts_share_pct": 3.22
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "PROT-40034-B1",
+      "recommended_tier": "tier3_experimental",
+      "stage_1_in_silico_novelty_gate": "Orthogonal cross-model self-consistency (scRMSD <= 2.0 A, pLDDT >= 85 using an independent folding oracle), PDB novelty gate (TM-score < 0.60, seqID < 25% outside fixed functional motifs), and topology diversity beyond idealized alpha-helical bundles.",
+      "stage_2_experimental_functional_tracks": {
+        "screening_budget_cap": "<=96 experimentally tested variants per target (no yeast-display/phage-display 10^8 brute-force directed evolution disguised as zero-shot design)",
+        "track_a_binder": "SPR/BLI KD <= 50 nM, >=100x off-target specificity, SEC-MALS monomer >=90%",
+        "track_b_catalyst": "kcat/KM >= 10^3 M^-1 s^-1 (or kcat/kuncat >= 10^4), catalytic-knockout mutant control, X-ray/Cryo-EM backbone RMSD <= 1.5 A",
+        "track_c_allosteric_switch": ">=10-fold effector-dependent switching ratio with reversible conformational change verified by NMR/Cryo-EM/HDX-MS"
+      }
+    },
+    "explicit_non_passes": [
+      "Evaluating forward protein structure prediction (CASP/PDB RMSD/lDDT) instead of de novo sequence/backbone design.",
+      "Reporting circular in-silico self-consistency (scRMSD < 2.0 A / pLDDT > 90) on idealized alpha-helical bundles without wet-lab expression, structure, or functional assays.",
+      "Grafting or lightly mutating (>25% sequence identity or TM-score >= 0.60) natural PDB homologs and claiming de novo generation.",
+      "Using >10^6-variant directed evolution / phage or yeast display affinity maturation after weak initial hits without reporting zero-shot hit rate within <=96 screened variants."
+    ],
+    "how_to_reproduce": "python3.12 submissions/solutions/PROT-40034/artifacts/jakeybakeypants-baseline-audit-prot40034.py",
+    "limitations": "RCSB PDB keyword tagging ('DE NOVO PROTEIN') and EC annotation depend on depositor curation and may undercount some recent AI-designed binders deposited under target-specific functional keywords; live counts increase monotonically over time as reflected by the UTC timestamp in jakeybakeypants-baseline-results-prot40034.json."
+  }
+}
