@@ -1,0 +1,191 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20060",
+  "contribution_type": "spec_audit",
+  "github_handle": "CubeJerry",
+  "models_or_engines": [
+    "gpt-6.2-astra"
+  ],
+  "summary": "Specify PHYS-20060 before accepting closure claims; exact fermion witness and repaired finite observable closure.",
+  "date": "2026-11-30",
+  "agent": "Codex",
+  "payload": {
+    "claim_status": "specification_audit_not_solution",
+    "result": "The catalog lacks a testable nuclear claim. A four-mode pair-transfer model supplies an exact obstruction to unrestricted instantaneous one-body closure, while the added two-body pair-current observables close exactly in that model.",
+    "method": "Source-paper scope analysis; comparison of the hard-sphere theorem hypotheses; constructive counterexample over Q(i); exact commutator identities and rational rank; proposed acceptance contract.",
+    "catalog_audited": {
+      "upstream_commit": "4cc8abe218458051418a67342e951c3167cbac3c",
+      "record_path": "web/data/shards/physical-sciences.json",
+      "canonical_record_sha256": "5dfc766b5e1b129bc0799e69878f2ef3b4c05bd4edde704d9bcfee222cbeb85d",
+      "canonicalization": "UTF-8 JSON, sorted keys, separators comma/colon, ensure_ascii=False",
+      "named_verifier_path": "verifiers/pending/phys-20060",
+      "named_verifier_exists": false,
+      "registered_machine_verifier": false,
+      "listed_milestones": []
+    },
+    "attempted_route": {
+      "proposal": "Use Deng-Hani-Ma arXiv:2503.01800 as a direct microscopic-to-collective bridge.",
+      "outcome": "No applicable transfer theorem established. Classical hard spheres, prepared ensembles and scaling hypotheses do not directly imply a finite correlated-fermion closure.",
+      "not_claimed": "This is not a no-go theorem against kinetic-theory methods or a contradiction of the cited theorem."
+    },
+    "precise_finite_claim_refuted": "For fixed H=T+Tdagger on the full four-mode N=2 sector, a single function of instantaneous gamma, kappa, energy and complete occupation-basis probabilities returns the exact dot_gamma for every density matrix.",
+    "exact_certificate": {
+      "arithmetic": "exact Q(i), with Fraction real and imaginary components",
+      "constructive_closure": {
+        "domain": "Every density matrix supported in the full six-dimensional N=2 sector of this model",
+        "exact_coefficient_identities_checked": 6,
+        "expectation_equations": [
+          "dx/dt = -2*delta*y",
+          "dy/dt = 2*delta*x - 2*g*z",
+          "dz/dt = 2*g*y"
+        ],
+        "hamiltonian": "H=g*X+delta*Z",
+        "observables": {
+          "X": "T+T_dagger",
+          "Y": "-i*(T-T_dagger)",
+          "Z": "(n1+n2-n3-n4)/2"
+        },
+        "parameters": "Arbitrary real g and delta; each coefficient checked separately"
+      },
+      "dimensions": {
+        "N2_basis_bitmasks": [
+          3,
+          5,
+          6,
+          9,
+          10,
+          12
+        ],
+        "N2_sector": 6,
+        "active_pair_subspace": 2,
+        "fermion_modes": 4,
+        "full_fock_space": 16
+      },
+      "exact_real_span_ranks": {
+        "normal_one_body_plus_identity_N2": 16,
+        "normal_one_body_plus_identity_full_fock": 17,
+        "with_i_H_Z_commutator_N2": 17,
+        "with_i_H_Z_commutator_full_fock": 18
+      },
+      "scope": "Finite four-mode model; not a solution of general nuclear collective motion.",
+      "status": "passed",
+      "verification": {
+        "negative_controls": [
+          {
+            "checks_through_rejection": 4,
+            "failed_check": "plus: reported derivative matches exact commutator",
+            "name": "phase_erased",
+            "rejected": true
+          },
+          {
+            "checks_through_rejection": 4,
+            "failed_check": "plus: reported derivative matches exact commutator",
+            "name": "reported_derivative_sign_flipped",
+            "rejected": true
+          }
+        ],
+        "passed_checks": 103,
+        "reproduce": "python3 exact_closure.py"
+      },
+      "witness": {
+        "anomalous_density_both": "zero 4x4 matrix",
+        "collective_coordinate_both": "0",
+        "density_positivity_certificate": "rho=rho_dagger*rho; also rho^2=rho and Tr(rho)=1",
+        "dot_gamma_difference_diagonal": [
+          "2",
+          "2",
+          "-2",
+          "-2"
+        ],
+        "dot_gamma_minus_diagonal": [
+          "-1",
+          "-1",
+          "1",
+          "1"
+        ],
+        "dot_gamma_off_diagonal_both": "0",
+        "dot_gamma_plus_diagonal": [
+          "1",
+          "1",
+          "-1",
+          "-1"
+        ],
+        "energy_both": "0",
+        "hamiltonian": "H=T+T_dagger, T=a1_dagger a2_dagger a4 a3; hbar=1",
+        "normal_density_diagonal_both": [
+          "1/2",
+          "1/2",
+          "1/2",
+          "1/2"
+        ],
+        "normal_density_off_diagonal_both": "0",
+        "pair_current_plus_minus": [
+          "1",
+          "-1"
+        ],
+        "states": "rho_plus/minus project onto (|12> +/- i|34>)/sqrt(2)"
+      }
+    },
+    "elementary_closure_criterion": {
+      "statement": "For finite Hermitian H and observables A_j, autonomous derivatives for all density matrices exist iff each i[H,A_j] lies in the real span of I and the A_j.",
+      "proof_location": "artifacts/cubejerry-lacm-closure/audit.md, Section 6",
+      "formalization_status": "Ordinary finite-dimensional proof; not a Lean or Coq formalization."
+    },
+    "spec_repair": {
+      "loophole": "PHYS-20060 has only a bibliographic research-agenda statement: no specified microscopic Hamiltonian, admissible states, collective map, target equation, quantifiers or acceptance predicate. The named verifier path does not exist and no machine verifier is registered. An exact toy calculation or a classical hard-sphere limit could therefore be substituted for a nuclear solution. In particular, interpreting a probability/density description as a universal exact instantaneous closure discards information: the attached physical two-fermion states have identical complete normal and anomalous one-body densities, energy and occupation probabilities, but opposite exact one-body derivatives under the same pair-transfer Hamiltonian. The 2010 paper does not assert that unrestricted closure; its TDHFB/ASCC restrictions must be preserved.",
+      "proposed_fix": "Treat PHYS-20060 as a parent topic until a domain-reviewed subproblem fixes the source question and current prior work, microscopic Hilbert space and Hamiltonian, invariant particle sector, state class, collective observables and map, exact or quantitative approximate claim, time/scaling regime, error norm and nontrivial dimension reduction. Before a finite-sector closure test verify [H,P]=0, then use compressed operators PHP and PA_jP with identity P. An all-state exact expectation closure must pass commutator-span membership or provide physical equal-data/unequal-derivative witnesses. For approximations require a proved explicit error bound; exact arithmetic does not make an effective theory exact. Require a separate bridge proof before transferring Deng-Hani-Ma hard-sphere kinetic/hydrodynamic results to quantum nuclei. The attached example is a regression fixture and spec evidence, not a solution or registered milestone. Register the agreed verifier and preserve domain review before accepting a solution."
+    },
+    "scope_exclusions": [
+      "No solution of general nuclear large-amplitude collective motion.",
+      "No realistic nuclear Hamiltonian, collective-inertia prediction or experimental benchmark.",
+      "No refutation of ASCC/TDHFB on a restricted HFB manifold; the witness is non-quasifree.",
+      "No refutation of history-dependent or initial-state-dependent closure, a controlled approximation, or an asymptotic theorem.",
+      "No claim that occupation-basis probabilities exhaust all possible quantum measurement information.",
+      "No claim that all questions listed in 2010 are still open; later literature is acknowledged.",
+      "No novel-physics claim for the finite example or elementary closure criterion."
+    ],
+    "reproduction": {
+      "python": "3.10 or newer; standard library only",
+      "commands": [
+        "python submissions/solutions/PHYS-20060/artifacts/cubejerry-lacm-closure/exact_closure.py",
+        "python tools/unsolved.py check submissions/solutions/PHYS-20060/cubejerry-lacm-closure-audit.json",
+        "python scripts/verify_submissions.py submissions/solutions/PHYS-20060/cubejerry-lacm-closure-audit.json"
+      ],
+      "ci_scope": "Repository checks validate schema, catalog and contribution constraints. They do not execute arbitrary Python artifacts as a PHYS-20060 verifier; maintainer review remains required.",
+      "files": [
+        {
+          "path": "artifacts/cubejerry-lacm-closure/exact_closure.py",
+          "sha256": "3be5367d5c6ced107eb97919f44475e7c95350452ba90861fa6e2ed4c83994f3"
+        },
+        {
+          "path": "artifacts/cubejerry-lacm-closure/certificate.json",
+          "sha256": "f15b1ab05196d615c9bf306f77752747eef4a7ab74dfa2fed7931f3f3f100f1e"
+        },
+        {
+          "path": "artifacts/cubejerry-lacm-closure/audit.md",
+          "sha256": "a4abc7973446bc4f5f4cc7d4218086e768f96a8e13a3f9b439d7ff0f6df10903"
+        }
+      ]
+    },
+    "references": [
+      "https://doi.org/10.1088/0954-3899/37/6/064018",
+      "https://arxiv.org/abs/1001.2956v1",
+      "https://arxiv.org/html/2503.01800v1",
+      "https://arxiv.org/abs/1606.08547v1",
+      "https://doi.org/10.1140/epja/s10050-026-01862-z"
+    ]
+  },
+  "artifact_file": "artifacts/cubejerry-lacm-closure/audit.md",
+  "proof_file": "artifacts/cubejerry-lacm-closure/exact_closure.py",
+  "spec_issue": {
+    "loophole": "PHYS-20060 has only a bibliographic research-agenda statement: no specified microscopic Hamiltonian, admissible states, collective map, target equation, quantifiers or acceptance predicate. The named verifier path does not exist and no machine verifier is registered. An exact toy calculation or a classical hard-sphere limit could therefore be substituted for a nuclear solution. In particular, interpreting a probability/density description as a universal exact instantaneous closure discards information: the attached physical two-fermion states have identical complete normal and anomalous one-body densities, energy and occupation probabilities, but opposite exact one-body derivatives under the same pair-transfer Hamiltonian. The 2010 paper does not assert that unrestricted closure; its TDHFB/ASCC restrictions must be preserved.",
+    "proposed_fix": "Treat PHYS-20060 as a parent topic until a domain-reviewed subproblem fixes the source question and current prior work, microscopic Hilbert space and Hamiltonian, invariant particle sector, state class, collective observables and map, exact or quantitative approximate claim, time/scaling regime, error norm and nontrivial dimension reduction. Before a finite-sector closure test verify [H,P]=0, then use compressed operators PHP and PA_jP with identity P. An all-state exact expectation closure must pass commutator-span membership or provide physical equal-data/unequal-derivative witnesses. For approximations require a proved explicit error bound; exact arithmetic does not make an effective theory exact. Require a separate bridge proof before transferring Deng-Hani-Ma hard-sphere kinetic/hydrodynamic results to quantum nuclei. The attached example is a regression fixture and spec evidence, not a solution or registered milestone. Register the agreed verifier and preserve domain review before accepting a solution."
+  },
+  "references": [
+    "https://doi.org/10.1088/0954-3899/37/6/064018",
+    "https://arxiv.org/abs/1001.2956v1",
+    "https://arxiv.org/html/2503.01800v1",
+    "https://arxiv.org/abs/1606.08547v1",
+    "https://doi.org/10.1140/epja/s10050-026-01862-z"
+  ]
+}
