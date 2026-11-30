@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20195",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: SOC-20195 is unmeasurable as written; formalized as sustainable cities and health benchmark SOC-20195-B1.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "There is no World Bank series for urban green space, noise exposure, urban heat, or slum-level health, so PM2.5 exposure and clean cooking access are exposure proxies for urban air quality, not measures of any single urban policy or intervention; a pass would show population-level air-quality progress, not proof that a named urban policy caused it.",
+        "The air-pollution-attributable mortality series (SH.STA.AIRP.P5) has only a 2019 value for WLD in this API, so it cannot be used as a forward benchmark and was not used; the road-traffic mortality series (SH.STA.TRAF.P5) likewise ends in 2019.",
+        "PM2.5 is a population-weighted mean annual exposure modelled from satellite and ground data, not a direct measurement in every city; both co-primary series are subject to World Bank / WHO revisions."
+      ],
+      "data_source": "World Bank Open Data API, country=WLD, 1990-2024, indicators EN.ATM.PM25.MC.M3, EG.CFT.ACCS.ZS, SP.DYN.LE00.IN; last updated 2026-11-11 in the API response.",
+      "key_numbers": {
+        "benchmark_pass": "NOT MET: PM2.5 mean annual exposure was 32.87 ug/m3 in 2023 (2019 baseline 33.38, target <= 15.0) and clean cooking access was 75.42% in 2024 (2019 baseline 69.87%, target >= 90.0%), so both co-primaries fail; life expectancy was 73.48 years in 2024 vs 72.87 in 2019, so the guardrail holds so far.",
+        "clean_cooking_2019": 69.87,
+        "clean_cooking_change_pct_rel_2019_to_latest": 7.94,
+        "clean_cooking_change_pp_2019_to_latest": 5.55,
+        "clean_cooking_latest": 75.42,
+        "clean_cooking_latest_year": "2024",
+        "clean_cooking_target_pct": 90.0,
+        "life_expectancy_2019": 72.87,
+        "life_expectancy_latest": 73.48,
+        "pm25_2019": 33.38,
+        "pm25_change_pct_rel_2019_to_latest": -1.53,
+        "pm25_latest": 32.87,
+        "pm25_latest_year": "2023",
+        "pm25_target_ug_m3": 15.0
+      }
+    },
+    "how_to_reproduce": "python3 baseline_audit_soc20195.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_soc20195.json, and exits 0 only if PM2.5 exposure and clean cooking access have 2019 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions.",
+    "limitations": "This is a formalization and baseline audit only. It does not test any urban-health intervention, does not run a trial, and does not claim a breakthrough in urban planning, transport, housing, or air-quality policy. Lab confirmation / expert review is still required for any future intervention claim under tier3_hybrid_lab.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2019, 89 citations) in Geography › Urban Studies & Planning. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a narrative review of urban health challenges with no new data; a single-city air-quality pilot presented as a world result; a one-year dip in PM2.5 with no sustained pass; meeting only one co-primary while the other worsens or is unreported; or an air-quality gain achieved while life expectancy falls.",
+    "loophole_free_spec": {
+      "baseline_year": 2019,
+      "co_primary_outcomes": [
+        "PM2.5 air pollution, mean annual exposure (micrograms per cubic meter), World Bank EN.ATM.PM25.MC.M3",
+        "Access to clean fuels and technologies for cooking (% of population), World Bank EG.CFT.ACCS.ZS"
+      ],
+      "explicit_non_passes": [
+        "A narrative review of urban health challenges with no new data or pre-registered test",
+        "A single-city air-quality pilot presented as a world result",
+        "A one-year crossing with no sustained two-year pass",
+        "Meeting only one co-primary while the other worsens or is unreported",
+        "An air-quality gain achieved while life expectancy falls below its 2019 level",
+        "A laboratory sensor study with no population outcome"
+      ],
+      "guardrail": "Life expectancy at birth (World Bank SP.DYN.LE00.IN) must not fall below its 2019 level of 72.87 years in the pass years (it was 73.48 in 2024).",
+      "id": "SOC-20195-B1",
+      "integration_track": "The paper's urban and transport planning, built and indoor environment, green and blue infrastructure, urban food systems, and sustainable energy and waste tracks have no World Bank indicator series and are separate tracks with their own pre-registered protocols and measured outcomes (traffic-related pollution, indoor air quality, green-space access, food-system emissions), not substitutes for the PM2.5 and clean-cooking co-primaries.",
+      "name": "Sustainable cities and health benchmark",
+      "paper_year": 2019,
+      "pass_criteria_benchmark_only": "PM2.5 mean annual exposure at or below 15.0 ug/m3 (WHO 2021 air-quality guideline interim target 3, from 33.38 in 2019) AND access to clean fuels and technologies for cooking at or above 90.0% (from 69.87% in 2019), both sustained for two consecutive years, with the life-expectancy guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass.",
+      "pass_criteria_intervention": "A pre-registered trial or a pre-registered quasi-experiment with a stated identification strategy for a named urban-health intervention (a low-emission zone, a clean-cooking programme, a transport-planning intervention, or a named housing or green-infrastructure policy), in a named population, showing a pre-specified effect on PM2.5 exposure or clean cooking access with the other co-primary reported and not significantly worsened, powered at 80% for the stated effect, with CONSORT-style reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Laboratory assays, publication counts, funding announcements and post-hoc analyses do not pass.",
+      "population": "World (WLD aggregate); city-level claims must pre-specify the city and may not be generalised to the world",
+      "primary_outcome": "PM2.5 air pollution, mean annual exposure (micrograms per cubic meter), World Bank EN.ATM.PM25.MC.M3"
+    },
+    "method": "Read the source paper in full, Vardoulakis & Kinney, Front. Sustain. Cities 1:7 (2019), doi:10.3389/frsc.2019.00007: its account of the urban health grand challenge, from air pollution (4.2m premature deaths a year from outdoor particulate pollution, 2.9m from indoor solid-fuel cooking) through transport planning, built environment, green infrastructure, food systems, energy and waste, to health equity. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the PM2.5 exposure, clean cooking access and life expectancy indicators the paper's air-quality argument is about. No intervention was tested and none is claimed.",
+    "problem_id": "SOC-20195",
+    "references": [
+      "https://doi.org/10.3389/frsc.2019.00007",
+      "https://api.worldbank.org/v2/country/WLD/indicator/EN.ATM.PM25.MC.M3?format=json&date=1990:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/EG.CFT.ACCS.ZS?format=json&date=1990:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SP.DYN.LE00.IN?format=json&date=1990:2024"
+    ],
+    "result": "Spec audit, not an urban-health solution: the catalog entry for SOC-20195 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free sustainable cities and health benchmark (SOC-20195-B1) and computes its 2019 baseline from public data. PM2.5 mean annual exposure was 32.87 ug/m3 in 2023 (2019 baseline 33.38, target at most 15.0) and clean cooking access was 75.42% in 2024 (2019 baseline 69.87%, target at least 90.0%), while life expectancy was 73.48 years in 2024 - so the problem remains open.",
+    "source_paper": {
+      "citation": "Vardoulakis & Kinney, \"Grand Challenges in Sustainable Cities and Health\", Front. Sustain. Cities 1:7 (2019), doi:10.3389/frsc.2019.00007",
+      "headline_challenges": [
+        "More than half the world's population lives in cities, heading for two-thirds by 2050, and urban dwellers face a double burden: infectious disease and malnutrition alongside an NCD epidemic of obesity, diabetes, cardiovascular illness and cancers linked to sedentary lifestyles, unhealthy diets and pollution",
+        "Outdoor particulate air pollution causes around 4.2m premature deaths a year worldwide and indoor air pollution from solid-fuel cooking around 2.9m, falling hardest on women and young children in low and middle-income countries",
+        "Slum dwellers, the socioeconomically deprived, migrants, children and the elderly are disproportionately exposed to pollution, heat, floods and lack of clean water and sanitation, creating health inequities across generations and socioeconomic strata",
+        "Cities need evidence on policies and interventions, not just on risk-factor associations: transport and land-use planning, built environment, green and blue infrastructure, urban food systems, sustainable energy and waste, and health equity are the challenge areas"
+      ],
+      "type": "Specialty grand-challenge editorial, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no named intervention with an effect size, no population beyond the world in general, no outcome measure, no baseline, no threshold, no time horizon, and no falsification criterion."
+    },
+    "title": "Grand Challenges in Sustainable Cities and Health"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_soc20195.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2019, 89 citations) in Geography › Urban Studies & Planning. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a narrative review of urban health challenges with no new data; a single-city air-quality pilot presented as a world result; a one-year dip in PM2.5 with no sustained pass; meeting only one co-primary while the other worsens or is unreported; or an air-quality gain achieved while life expectancy falls.",
+    "proposed_fix": "Formalize the problem as benchmark SOC-20195-B1 (Sustainable cities and health benchmark): population World (WLD aggregate); city-level claims must pre-specify the city and may not be generalised to the world; baseline year 2019; primary outcome(s) PM2.5 air pollution, mean annual exposure (micrograms per cubic meter), World Bank EN.ATM.PM25.MC.M3; Access to clean fuels and technologies for cooking (% of population), World Bank EG.CFT.ACCS.ZS; pass criteria: PM2.5 mean annual exposure at or below 15.0 ug/m3 (WHO 2021 air-quality guideline interim target 3, from 33.38 in 2019) AND access to clean fuels and technologies for cooking at or above 90.0% (from 69.87% in 2019), both sustained for two consecutive years, with the life-expectancy guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass. Intervention claims must meet: A pre-registered trial or a pre-registered quasi-experiment with a stated identification strategy for a named urban-health intervention (a low-emission zone, a clean-cooking programme, a transport-planning intervention, or a named housing or green-infrastructure policy), in a named population, showing a pre-specified effect on PM2.5 exposure or clean cooking access with the other co-primary reported and not significantly worsened, powered at 80% for the stated effect, with CONSORT-style reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Laboratory assays, publication counts, funding announcements and post-hoc analyses do not pass. Explicit non-passes: A narrative review of urban health challenges with no new data or pre-registered test; A single-city air-quality pilot presented as a world result; A one-year crossing with no sustained two-year pass; Meeting only one co-primary while the other worsens or is unreported; An air-quality gain achieved while life expectancy falls below its 2019 level; A laboratory sensor study with no population outcome"
+  },
+  "references": [
+    "https://doi.org/10.3389/frsc.2019.00007"
+  ]
+}
