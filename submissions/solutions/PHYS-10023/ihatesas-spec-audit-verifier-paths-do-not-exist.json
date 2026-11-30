@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-10023",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "Distinct from the merged audit of this entry (bundling and duplicate ids), this audit is about the verifier artefact: PHYS-10023 claims tier1_formal with the 'exact_numeric_verifier' adapter and verifier_repo 'verifiers/pending/phys-10023', a path that does not exist. A lint over the shard shows this is true of 1,784 of 1,787 Physical Sciences entries (99.83%), while the repository contains four verifier directories and registers three ids, so the verification claim attached to this entry and to almost every other physics entry is unsupported.",
+  "date": "2026-11-30",
+  "payload": {
+    "entries_in_shard": 1787,
+    "entries_with_nonexistent_verifier_path": 1784,
+    "share_of_shard": 0.9983,
+    "verifier_directories_in_repo": [
+      "chem-bio",
+      "cs-0001-matmul-rank",
+      "hlth-0001-nowcasting",
+      "phys-0001-qldpc"
+    ],
+    "registered_machine_verifiers": [
+      "CS-0001",
+      "PHYS-0001",
+      "HLTH-0001"
+    ],
+    "this_entry_verifier_path": "verifiers/pending/phys-10023",
+    "reproduce": "python3 phys_catalog_lint.py --json phys_catalog_lint_results.json (asserts every verification.verifier_repo path exists)"
+  },
+  "acknowledges": [
+    "PHYS-10023/ihatesas-four-questions-one-verifier"
+  ],
+  "spec_issue": {
+    "loophole": "This audit covers the verifier artefact rather than the statement's bundling (already audited in PHYS-10023/ihatesas-four-questions-one-verifier): the entry's verification block asserts a machine check that cannot be run. PHYS-10023 declares tier1_formal, adapter exact_numeric_verifier and verifier_repo 'verifiers/pending/phys-10023'; the path does not exist, and neither does any other 'pending' path. The consequence is not a missing convenience but a false claim with scoring effects. (1) The tier is unfalsifiable. A 'tier1_formal' label tells a contributor and a reviewer that an exact check exists, so a submission is written and judged as if a machine verdict were available; in fact check_submission only runs a verifier for ids in VERIFIER_MAP (CS-0001, PHYS-0001, HLTH-0001), and for every other id a solution is 'human review required', which the entry does not disclose. (2) It is the near-universal case: 1,784 of 1,787 Physical Sciences entries (99.83%) name a nonexistent path, and the shard's tier counts (1,009 tier1_formal) are therefore labels rather than capabilities. (3) It corrupts the incentive: an entry that advertises exact verification attracts claims that would otherwise be routed to tier2/tier3 review, and the anti-loophole pipeline has no gate to catch a submission whose 'verifier' was never run. (4) The CI does check that the path exists for submitted files but not for catalog entries, so the defect persists silently in the data that the site renders and the leaderboard weights.",
+    "proposed_fix": "Make the verifier claim a checked property of the catalog. (i) Add to scripts/validate_problems.py the assertion used by the attached lint: every entry's verification.verifier_repo must resolve to an existing file, with the sole exception of entries carrying the new status 'unverified' - and those must not claim a tier or an adapter. (ii) Derive tier and adapter from the registry rather than storing them independently: tier = tier1_formal only if the id is in VERIFIER_MAP and the script exits non-zero on a known-bad fixture; tier2/tier3 otherwise, with the adapter name taken from the registered verifier. (iii) Render the actual capability on the problem page ('machine verifier: verify.py, sha256 ...') instead of the string 'exact_numeric_verifier', and mark every unregistered entry 'review-based'. (iv) Require a verifier contribution PR (with a known-bad fixture that it must reject) before an entry can be promoted to tier1, and publish the promotion count as the metric for the pipeline. (v) Recompute the manifest's by_tier block from the registry so that 1,009 'tier1_formal' physics entries become the number that can actually be checked - at present, one."
+  },
+  "artifact_file": "artifacts/ihatesas-verifier-path-lint/phys_catalog_lint_results.json",
+  "proof_file": "artifacts/ihatesas-verifier-path-lint/phys_catalog_lint.py",
+  "references": [
+    "https://en.wikipedia.org/wiki/Dark_energy",
+    "https://arxiv.org/abs/1807.06209",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_physics#Cosmology_and_general_relativity"
+  ]
+}
