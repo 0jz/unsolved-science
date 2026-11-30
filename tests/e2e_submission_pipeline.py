@@ -130,7 +130,11 @@ def main() -> int:
         people = {c["handle"]: c for c in lb["contributors"]}
         check(people.get("e2e-alice", {}).get("points") == 150 + 150 + 20, "e2e-alice credited 320 pts (2 milestones + 1 dead end)")
         check(people.get("e2e-bob", {}).get("points") == 500 + 50, "e2e-bob credited 550 pts (solution + spec audit)")
-        check(lb["contributors"][0]["handle"] == "e2e-bob" and lb["contributors"][-1]["reference"] is True,
+        real = [c for c in lb["contributors"] if not c.get("reference")]
+        refs_last = all(c.get("reference") for c in lb["contributors"][len(real):])
+        check(refs_last and lb["contributors"][-1]["reference"] is True
+              and all(a["points"] >= b["points"] for a, b in zip(real, real[1:]))
+              and real.index(people["e2e-bob"]) < real.index(people["e2e-alice"]),
               "contributors ranked by points, reference entries listed last and marked")
         certs = [v["certificate"] for v in people["e2e-alice"]["verified_baselines"]]
         check(all(len(c["payload_sha256"]) == 64 and "signature" not in c and c["signature_scheme"].startswith("none") for c in certs),
