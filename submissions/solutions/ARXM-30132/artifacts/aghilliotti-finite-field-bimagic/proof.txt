@@ -1,0 +1,150 @@
+A finite-field construction for Taneja's nested bimagic hierarchy
+Unsolved Science ARXM-30132 · arXiv:1102.3052v2, Section 5
+
+For every prime power q>=4 there is a normal q^4 by q^4 square with all
+four levels in Taneja's table. The full square is bimagic. The aligned
+q^3 by q^3 subblocks are bimagic and share a common squared line sum.
+All aligned q^2 by q^2 subblocks are bimagic with a common ordinary line
+sum, and their squared line sums vary across the subblocks. The aligned
+q by q subblocks are magic with a common ordinary line sum. Here a line
+means one row, one column, or either principal diagonal of its block.
+Normal means that each integer from 1 to q^8 occurs once in the full
+square. This proves existence of the hierarchy observed in Section 5,
+including all three original bases 4, 5, and 7, without referring to
+any published numerical square's particular arrangement.
+
+1. The required four linear forms
+
+Work over the field F of q elements. We need an invertible 4x4 matrix A
+whose row forms f_i use coordinates (x0,x1,y0,y1). For a row (a,b,c,d),
+consider the four two-coordinate restrictions
+
+    (a,b), (c,d), (a+c,b+d), (a-c,b-d).
+
+In each of the four families, require that all four first coordinates
+are nonzero and all four restrictions are pairwise nonproportional.
+
+For q=4,5,7,8,9,11 the following rows provide certificates. Field elements
+in extension fields are labeled by their polynomial-basis coefficient
+vectors interpreted as base-p integers. The moduli for q=4,8,9 are,
+respectively, t^2+t+1 over F2, t^3+t+1 over F2, and t^2+1 over F3.
+
+ q    row 0          row 1          row 2          row 3
+ 4    (1,0,2,0)     (1,1,2,2)     (1,2,3,1)     (1,3,3,2)
+ 5    (1,0,2,0)     (1,1,2,2)     (1,2,3,1)     (1,3,3,4)
+ 7    (1,0,2,0)     (1,1,2,2)     (1,2,2,6)     (1,3,3,6)
+ 8    (1,0,2,0)     (1,1,2,2)     (1,2,2,3)     (1,3,3,2)
+ 9    (1,0,3,0)     (1,1,3,3)     (1,2,3,7)     (1,3,4,1)
+11    (1,0,2,0)     (1,1,2,2)     (1,2,2,5)     (1,3,3,4)
+
+The checker tests invertibility of each matrix by enumerating its F^4
+image. It checks each restriction determinant and the nonzero first
+coordinates directly. These six orders are all prime powers in [4,12].
+
+For q>=13 choose two different c-values outside {0,1,-1}. A row with
+parameter c has form (1,u,c,cv), where u,v are free. Its four restriction
+slopes, second coordinate divided by first, are
+
+    u, v, (u+cv)/(1+c), (u-cv)/(1-c).
+
+Each slope is a nonconstant linear form in (u,v). For each previously
+chosen row, matching any one of the four slopes rules out at most four
+affine lines in F^2. Choose the first three rows with the first c-value,
+requiring their (u,v) points to be noncollinear. Choosing the third row
+avoids at most eight slope lines and the line determined by the first
+two points. Choose the fourth row with the second c-value, avoiding at
+most twelve slope lines. At each step fewer than q lines are forbidden,
+so they cover fewer than q^2 points. The first three rows span the
+three-dimensional subspace with coordinate 3 equal to c times coordinate
+1. The fourth lies outside that subspace. Thus A is invertible.
+
+2. Constructing the square and analyzing its lines
+
+Write row and column indices in base q with least significant digits
+first. Represent digits as field elements, and let d:F-> {0,...,q-1} be
+the inverse labeling. In polynomial basis the integer digit complement
+q-1-d(w) is the label of h-w, where h has every base-p coefficient p-1.
+Therefore ordinary integer index reversal on the r low base-q digits is
+componentwise field negation plus a fixed translation. This is true in
+characteristic two as well.
+
+For a cell at row x and column y, use vectors
+
+    U=(x0,x1,y0,y1), V=(x2,x3,y2,y3),
+    a=A U, delta=A V, b=a+delta.
+
+The entry is 1 plus the base-q number with low four digits d(a_i) and
+high four digits d(b_i), in increasing index i=0,1,2,3. The map from
+(U,V) to (a,b) is invertible because U=A^-1 a and V=A^-1(b-a). The square
+is normal.
+
+In an aligned block of order q^r, a line is parameterized by r free field
+digits. Its direction corresponds to varying row digits, column digits,
+both with the same sign, or both with opposite signs. In the two-digit
+low part the four families of restrictions are exactly those in Section 1.
+Every one-digit restriction is nonzero, so on a line at any of the four
+levels all eight digit outputs are individually uniform. The ordinary
+entry sum on every such line therefore equals
+
+    S_1(L) = L (q^8+1)/2,  where L=q^r.
+
+At level r=2, delta is fixed throughout each block. The restrictions of
+digits from distinct indices i,j are nonproportional on each line and
+hence jointly uniform on F^2. The pair of digits with the same index i,
+namely a_i and b_i, has the distribution (w,w+delta_i) for uniform w.
+This distribution is constant on every line of the fixed block, so the
+first and second moments of the entry are constant on those lines.
+That establishes bimagic at level 2. Only the four same-index pairs
+can change their contributions between blocks. If S_2(delta) denotes
+that block's common squared line sum, then
+
+    S_2(0)-S_2(delta)
+      = q sum_{i=0}^3 q^(2i+4) sum_{w in F} (d(w)-d(w+delta_i))^2.
+
+This follows by expanding the squared entry and using that translation
+permutes the field digit labels. Consequently the maximum occurs only
+at delta=0. The q^4 possible higher-index vectors V are in bijection
+with delta, so the squared line sums vary across level-2 blocks.
+
+At level r=3, the two restrictions within each same-index pair now
+have equal nonzero low components, but their third coefficients differ
+by the corresponding nonzero first coefficient from the high part.
+Hence those restrictions are nonproportional. The other pairs were
+already nonproportional on the low two coordinates, and every pair
+remains nonproportional at r=4. Each pair of digits on every line in
+either level is jointly uniform. Thus each line has the first two
+moments of a uniformly drawn full eight-digit integer, and the squared
+sums are shared by all blocks at the same size:
+
+    S_2(L) = L (q^8+1)(2q^8+1)/6,  L=q^3 or q^4.
+
+This proves the hierarchy. For instance, at q=7 the common squared sum
+for L=343 is 3,799,632,717,121,143. At L=2401 the ordinary and squared
+sums are 6,920,644,801 and 26,597,429,019,848,001. The whole-square values
+agree with Taneja's later numerical audit and differ from the typos in
+the 2011 table.
+
+3. Verification and scope
+
+Run `python3 verify.py` for all six algebraic certificates. The optional
+`python3 verify.py --direct` uses NumPy with verified signed 64-bit
+bounds to generate and scan every entry of the original orders 256,
+625, and 2401, checking normality and every required row, column, and
+principal diagonal directly. The output is recorded in sums.csv. It
+checks the block assertions on newly constructed squares. The general
+proof above applies at arbitrary prime-power bases.
+
+Taneja's 2011 and later work supplies numerical constructions and
+extensions. The finite-field linear-digit method for multimagic squares
+is due to Derksen, Eggermont, and van den Essen. Here the additional
+feature is a paired digit construction controlling exactly where second
+moments are allowed to vary in the nested hierarchy.
+
+References
+
+- Inder Jeet Taneja, Bimagic Squares of Bimagic Squares and an Open Problem,
+  Section 5. https://arxiv.org/abs/1102.3052v2
+- Inder Jeet Taneja, Block-Wise Magic and Bimagic Squares: Bases 5, 7, 9 and 11.
+  https://numbers-magic.com/block-wise-magic-and-bimagic-squares/
+- Harm Derksen, Christian Eggermont, and Arno van den Essen, Multimagic
+  Squares. https://doi.org/10.1080/00029890.2007.11920461
