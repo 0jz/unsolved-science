@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20027",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "date": "2026-11-30",
+  "summary": "The retinal ML review frames validation around shortcut learning. Random image splits can leak patient or site identity while satisfying the catalog's generic two-stage review criterion.",
+  "references": [
+    "https://api.openalex.org/works/W7223089325",
+    "https://papers.ssrn.com/sol3/Delivery.cfm/7610500.pdf?abstractid=7610500&mirid=1"
+  ],
+  "spec_issue": {
+    "loophole": "The indexed public SSRN abstract describes fundus photography, OCT and OCT angiography across several neurological conditions and asks whether models recover the intended neurological signal. The PDF delivery request was blocked, so this audit is limited to the public record and abstract. The catalog pins no condition, label, modality or split. A random image split can place fellow eyes or longitudinal scans from one individual on both sides, and a model can exploit scanner or clinic signatures when disease prevalence differs by site.",
+    "proposed_fix": "Retain the review as provenance. For a single modality and adjudicated condition, require person-disjoint development splits and an external clinic/device test with cases and controls at each site. Freeze the label definition, image selection and patient-level aggregation. Evaluate a metadata-only shortcut baseline and report within-site discrimination and calibration with patient-clustered intervals. Require blinded review of label provenance and split leakage before accepting the result."
+  }
+}

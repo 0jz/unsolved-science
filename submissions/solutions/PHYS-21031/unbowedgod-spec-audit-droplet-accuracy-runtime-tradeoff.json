@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21031",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "date": "2026-11-30",
+  "summary": "The automotive-droplet source reports a concrete tradeoff between runtime and accuracy. The catalog's benchmark leaves it possible to score a faster but much less accurate surrogate.",
+  "references": [
+    "https://api.datacite.org/dois/10.13140/rg.2.1.4703.6647",
+    "https://pureportal.coventry.ac.uk/en/publications/modelling-of-heating-and-evaporation-of-automotive-fuel-droplets--2/"
+  ],
+  "spec_issue": {
+    "loophole": "DataCite registers the ResearchGate record as a conference paper. The Coventry record's abstract reports a 15-component/quasi-component diesel approximation with up to 2% temperature and 3% evaporation-time difference relative to the 98-component model, at roughly one-sixth the CPU time. It also reports about 50% evaporation-time underprediction with n-dodecane. The ResearchGate manuscript was unavailable here. PHYS-21031 pins no fuel composition, operating points, error bound or runtime harness, so a speed-only score could favor the high-error approximation.",
+    "proposed_fix": "Link the conference citation and construct a single diesel model-reduction task using held-out droplet sizes and operating points. Freeze the 98-component reference, properties, boundary conditions, numerical tolerances, hardware and timing method. Define the temperature and evaporation-time errors against its frozen outputs and require both to meet declared per-case limits before comparing runtime with the 15-component baseline. Use experimental data separately for claims of physical accuracy."
+  }
+}

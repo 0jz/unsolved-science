@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20699",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "date": "2026-11-30",
+  "summary": "The hand-recognition preprint separates pose, gestures and segmentation. The catalog accepts exact numerical evidence without choosing a task or defining a transferable score.",
+  "references": [
+    "https://www.preprints.org/manuscript/202505.1465"
+  ],
+  "spec_issue": {
+    "loophole": "Preprints.org marks v1 as an unreviewed review. Its abstract separates static gesture classification, dynamic gesture recognition, pose estimation and segmentation, and lists percentage of correct keypoints (PCK), intersection-over-union and sequence edit distance. FORM-20699 names none of those as its objective. A submission reporting an exact classification accuracy on easy static gestures could answer a different question from one reporting pose error under occlusion.",
+    "proposed_fix": "Retain v1 as a review source and replace the general exact_numeric_verifier stub with one held-out 2D pose benchmark. Publish the dataset version, person-disjoint split, occlusion labels, keypoint mapping and baseline predictions. Define PCK at a frozen fraction of the annotated hand-box diagonal and count missing keypoints as errors. Evaluate the primary occluded subset and report the unoccluded score separately. Gesture and segmentation results require their own task definitions."
+  }
+}
