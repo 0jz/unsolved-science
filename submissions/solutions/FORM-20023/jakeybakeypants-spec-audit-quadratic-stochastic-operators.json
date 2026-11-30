@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20023",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: FORM-20023 wraps Ganikhodzhaev, Mukhamedov & Rozikov's 2011 three-track survey ('Quadratic Stochastic Operators and Processes: Results and Open Problems', IDAQP, doi:10.1142/s0219025711004365; 271 OpenAlex / 180 Crossref cites) in an ungrounded tier1_formal exact_numeric_verifier stub (verifiers/pending/form-20023) specifying no discrete, continuous, or quantum QSO conjecture. Live Python 3.12 Fraction & float64 audits expose three loopholes: (1) Hardy-Weinberg genetic QSOs converge in exactly 1 step (V^2(x)==V(x), V(1/2,3/10,1/5)=(169/400,91/200,49/400)) and Volterra RPS leaves (1/3,1/3,1/3) fixed, hiding off-center non-ergodicity; (2) on Zakharevich's non-ergodic Volterra QSO from x0=(0.5,0.3,0.2), Cesaro averages swing L1=1.95901 between step 1000 and 200k; (3) IEEE-754 float64 underflows a coordinate to exact 0.0 at step 103, fabricating fake convergence to vertex (1,0,0). Formalizes FORM-20023-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20023.py",
+  "references": [
+    "https://doi.org/10.1142/s0219025711004365",
+    "https://openalex.org/W2081343974",
+    "https://api.crossref.org/works/10.1142/s0219025711004365",
+    "http://arxiv.org/abs/math/0608201v1",
+    "http://arxiv.org/abs/1401.3114v1"
+  ],
+  "spec_issue": {
+    "loophole": "FORM-20023 cites Ganikhodzhaev, Mukhamedov & Rozikov (2011, 'Quadratic Stochastic Operators and Processes: Results and Open Problems', doi:10.1142/s0219025711004365; 271 OpenAlex / 180 Crossref cites)—a three-part survey covering discrete QSOs, continuous-time quadratic processes, and quantum QSOs—under tier1_formal / exact_numeric_verifier (verifiers/pending/form-20023) without naming any operator class, simplex dimension, or conjecture. Three loopholes allow spurious verification: (1) Operator/seed cherry-picking: exact Fraction arithmetic shows Bernstein/Hardy-Weinberg QSOs are 1-step idempotent (V^2(x0)==V(x0) for x0=(1/2,3/10,1/5)) and Volterra RPS fixes (1/3,1/3,1/3) identically, concealing non-ergodic orbits elsewhere in S^2. (2) Short-horizon Cesaro illusion: Zakharevich's non-ergodic Volterra QSO from x0=(0.5,0.3,0.2) exhibits a 1.95901 L1 swing in Cesaro means between step 1000 ([0.01482,0.92993,0.05526]) and step 10000 ([0.88645,0.10803,0.00553]). (3) IEEE-754 float64 underflow trapping: standard float64 iteration underflows a coordinate to exact 0.0 at step 103 (while keeping simplex sum error <= 4.441e-16), falsely trapping the non-ergodic orbit on the invariant edge x3=0 and fabricating convergence toward (1,0,0) ([0.99432,0.0054,0.00028] at step 200k).",
+    "proposed_fix": "Decompose FORM-20023 by track (discrete QSOs, continuous quadratic processes, quantum QSOs) and formalize discrete-QSO benchmark FORM-20023-B1: (1) Pin a concrete open conjecture from Ganikhodzhaev et al. (e.g., classification of non-Volterra / product-measure QSOs on S^2..S^3 with non-convergent Cesaro averages or infinite omega-limit sets); (2) Prohibit naive float64 simplex iteration for boundary-spiraling QSOs, mandating exact rational (Fraction), log-coordinate (u_i = ln x_i), or Lean 4 formal proofs immune to step-103 underflow trapping; (3) Require off-barycenter interior initial conditions (min_i x_i > 0, x0 != barycenter) and multi-scale logarithmic-horizon checks."
+  }
+}
