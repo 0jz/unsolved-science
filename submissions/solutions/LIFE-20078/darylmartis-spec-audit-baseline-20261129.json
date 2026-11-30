@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20078",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: LIFE-20078 is unmeasurable as written; formalized as food security benchmark LIFE-20078-B1.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "There is no World Bank series for post-harvest or stored-grain losses or for phosphine resistance in stored-product insects, so undernourishment and food insecurity are outcome proxies for food security, not measures of stored-grain protection; a pass would show food-security progress, not proof that stored-grain protection caused it.",
+        "Moderate or severe food insecurity is measured from household survey experience scales and its series starts in 2014, so the baseline window is short; the series rose in every year from 2014 to 2021 before easing slightly.",
+        "Undernourishment is a modelled FAO estimate, not a direct measurement; both co-primary series are subject to World Bank / FAO revisions."
+      ],
+      "data_source": "World Bank Open Data API, country=WLD, 2014-2024, indicators SN.ITK.DEFC.ZS, SN.ITK.MSFI.ZS, AG.YLD.CREL.KG; last updated 2026-11-11 in the API response.",
+      "key_numbers": {
+        "benchmark_pass": "NOT MET: undernourishment was 8.10% in 2024 (2016 baseline 7.60%, target <= 5.0%) and moderate or severe food insecurity was 27.99% in 2024 (2016 baseline 22.42%, target <= 15.0%), so both co-primaries fail; cereal yield was 4229.28 kg/ha in 2023 vs 4018.41 in 2016, so the food-production guardrail holds so far.",
+        "cereal_yield_2016": 4018.41,
+        "cereal_yield_change_pct_rel_2016_to_latest": 5.25,
+        "cereal_yield_latest": 4229.28,
+        "food_insecurity_2016": 22.42,
+        "food_insecurity_change_pct_rel_2016_to_latest": 24.84,
+        "food_insecurity_change_pp_2016_to_latest": 5.57,
+        "food_insecurity_latest": 27.99,
+        "food_insecurity_latest_year": "2024",
+        "food_insecurity_target_pct": 15.0,
+        "undernourishment_2016": 7.6,
+        "undernourishment_change_pct_rel_2016_to_latest": 6.58,
+        "undernourishment_change_pp_2016_to_latest": 0.5,
+        "undernourishment_latest": 8.1,
+        "undernourishment_latest_year": "2024",
+        "undernourishment_target_pct": 5.0
+      }
+    },
+    "how_to_reproduce": "python3 baseline_audit_life20078.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_life20078.json, and exits 0 only if undernourishment and food insecurity have 2016 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions.",
+    "limitations": "This is a formalization and baseline audit only. It does not test any food-security intervention, does not run a trial, and does not claim a breakthrough in stored-grain protection, pest resistance, or food access. Lab confirmation / expert review is still required for any future intervention claim under tier3_hybrid_lab.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2016, 26 citations) in Agricultural Sciences › Pest Management & Entomology. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a narrative review of stored-grain pests with no new data; a laboratory phosphine-resistance assay with no field outcome; a single-country, single-season stored-grain result presented as a world result; a one-year improvement in undernourishment with no sustained pass; or a food-production gain achieved while food insecurity worsens.",
+    "loophole_free_spec": {
+      "baseline_year": 2016,
+      "co_primary_outcomes": [
+        "Prevalence of undernourishment (% of population), World Bank SN.ITK.DEFC.ZS",
+        "Prevalence of moderate or severe food insecurity in the population (%), World Bank SN.ITK.MSFI.ZS"
+      ],
+      "explicit_non_passes": [
+        "A laboratory phosphine-resistance assay with no field or population outcome",
+        "A single-country, single-season stored-grain result presented as a world result",
+        "A one-year crossing with no sustained two-year pass",
+        "Meeting only one co-primary while the other worsens or is unreported",
+        "A food-production gain achieved while food insecurity worsens",
+        "A narrative review with no new data or pre-registered test"
+      ],
+      "guardrail": "Cereal yield (World Bank AG.YLD.CREL.KG) must not fall below its 2016 level of 4018.41 kg per hectare in the pass years (it was 4229.28 in 2023).",
+      "id": "LIFE-20078-B1",
+      "integration_track": "The paper's stored-grain and phosphine-resistance tracks have no World Bank indicator series and are separate tracks with their own pre-registered protocols and measured outcomes (post-harvest loss, resistance frequency in field populations), not substitutes for the undernourishment and food-insecurity co-primaries. This benchmark shares the undernourishment indicator with HLTH-20161-B1 but differs in its co-primary pair (food insecurity instead of adult overweight) and its intervention track (stored-grain protection and food access instead of the dual burden of malnutrition).",
+      "name": "Food security benchmark",
+      "paper_year": 2016,
+      "pass_criteria_benchmark_only": "Prevalence of undernourishment at or below 5.0% (from 7.6% in 2016) AND prevalence of moderate or severe food insecurity at or below 15.0% (from 22.42% in 2016), both sustained for two consecutive years, with the cereal-yield guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass.",
+      "pass_criteria_intervention": "A pre-registered trial or a pre-registered quasi-experiment with a stated identification strategy for a named food-security intervention (a stored-grain protection programme, a pest-resistance management programme, or a named food-access policy), in a named population, showing a pre-specified effect on undernourishment or food insecurity with the other co-primary reported and not significantly worsened, powered at 80% for the stated effect, with CONSORT-style reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Laboratory assays, publication counts, funding announcements and post-hoc analyses do not pass.",
+      "population": "World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world",
+      "primary_outcome": "Prevalence of undernourishment (% of population), World Bank SN.ITK.DEFC.ZS"
+    },
+    "method": "Read the source paper, Indian J. Entomology 78 (special issue): 7-16 (2016), doi:10.5958/0974-8172.2016.00020.1: its account of the food-security Grand Challenge project on stored-grain protection, phosphine resistance, team integration and end-user involvement. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the undernourishment, food-insecurity and cereal-yield indicators the paper's food-security argument is about. No intervention was tested and none is claimed.",
+    "problem_id": "LIFE-20078",
+    "references": [
+      "https://doi.org/10.5958/0974-8172.2016.00020.1",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SN.ITK.DEFC.ZS?format=json&date=2014:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SN.ITK.MSFI.ZS?format=json&date=2014:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/AG.YLD.CREL.KG?format=json&date=2014:2024"
+    ],
+    "result": "Spec audit, not a food-security solution: the catalog entry for LIFE-20078 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free food security benchmark (LIFE-20078-B1) and computes its 2016 baseline from public data. Undernourishment was 8.10% in 2024 (2016 baseline 7.60%, target at most 5.0%) and moderate or severe food insecurity was 27.99% (2016 baseline 22.42%, target at most 15.0%), while cereal yield was 4,229.28 kg/ha in 2023 - so the problem remains open.",
+    "source_paper": {
+      "citation": "Walter et al., \"The grand challenge of food security - general lessons from a comprehensive approach to protecting stored grain from insect pests in Australia and India\", Indian J. Entomology 78 (special issue): 7-16 (2016), doi:10.5958/0974-8172.2016.00020.1",
+      "headline_challenges": [
+        "Food security is a grand challenge that must be met by protecting the grain already produced: stored grain is attacked by insects in Australia and India, and the key fumigant phosphine is losing efficacy as the pests evolve resistance",
+        "Solving the stored-grain problem requires a chain of research issues to be solved in order, with a well-integrated team overlapping in skills in each country, and end users included in all deliberations",
+        "Practical recommendations must reach the people who store grain: dissemination outlets and end-user involvement are as much part of the challenge as the entomology",
+        "The project is presented as a philosophical approach to Grand Challenge projects in general, not as a single experiment with a measured outcome"
+      ],
+      "type": "Grand-challenge lessons-learned paper, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no named intervention with an effect size, no population beyond the world in general, no outcome measure, no baseline, no threshold, no time horizon, and no falsification criterion."
+    },
+    "title": "The grand challenge of food security - general lessons from a comprehensive approach to protecting stored grain from insect pests in Australia and India"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_life20078.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2016, 26 citations) in Agricultural Sciences › Pest Management & Entomology. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a narrative review of stored-grain pests with no new data; a laboratory phosphine-resistance assay with no field outcome; a single-country, single-season stored-grain result presented as a world result; a one-year improvement in undernourishment with no sustained pass; or a food-production gain achieved while food insecurity worsens.",
+    "proposed_fix": "Formalize the problem as benchmark LIFE-20078-B1 (Food security benchmark): population World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world; baseline year 2016; primary outcome(s) Prevalence of undernourishment (% of population), World Bank SN.ITK.DEFC.ZS; Prevalence of moderate or severe food insecurity in the population (%), World Bank SN.ITK.MSFI.ZS; pass criteria: Prevalence of undernourishment at or below 5.0% (from 7.6% in 2016) AND prevalence of moderate or severe food insecurity at or below 15.0% (from 22.42% in 2016), both sustained for two consecutive years, with the cereal-yield guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass. Intervention claims must meet: A pre-registered trial or a pre-registered quasi-experiment with a stated identification strategy for a named food-security intervention (a stored-grain protection programme, a pest-resistance management programme, or a named food-access policy), in a named population, showing a pre-specified effect on undernourishment or food insecurity with the other co-primary reported and not significantly worsened, powered at 80% for the stated effect, with CONSORT-style reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Laboratory assays, publication counts, funding announcements and post-hoc analyses do not pass. Explicit non-passes: A laboratory phosphine-resistance assay with no field or population outcome; A single-country, single-season stored-grain result presented as a world result; A one-year crossing with no sustained two-year pass; Meeting only one co-primary while the other worsens or is unreported; A food-production gain achieved while food insecurity worsens; A narrative review with no new data or pre-registered test"
+  },
+  "references": [
+    "https://doi.org/10.5958/0974-8172.2016.00020.1"
+  ]
+}
