@@ -1,0 +1,122 @@
+name: Publish verified proofs to Zenodo
+
+# Packages a verified proof (or a full /verified snapshot) and deposits it on
+# Zenodo. Drafts are the default so a human can review before the DOI is minted.
+# GitHub releases skip cleanly when the ZENODO_TOKEN secret is not yet set.
+on:
+  workflow_dispatch:
+    inputs:
+      problem_id:
+        description: "Verified problem ID to package (e.g. PHYS-0005). Leave empty to package every /verified entry."
+        required: false
+        type: string
+      environment:
+        description: "Zenodo environment"
+        required: true
+        type: choice
+        options:
+          - sandbox
+          - production
+        default: sandbox
+      publish:
+        description: "Publish the deposition and mint a permanent DOI (unchecked = create a draft for 1-click review)"
+        required: false
+        type: boolean
+        default: false
+      dry_run:
+        description: "Build and validate the bundle locally with no network calls (does not need ZENODO_TOKEN)"
+        required: false
+        type: boolean
+        default: false
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zenodo-publish
+  cancel-in-progress: false
+
+jobs:
+  zenodo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HAS_ZENODO: ${{ secrets.ZENODO_TOKEN != '' }}
+      ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+    steps:
+      - name: Check whether a Zenodo deposit should run
+        id: gate
+        run: |
+          set -euo pipefail
+          EVENT="${{ github.event_name }}"
+          DRY="false"
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            DRY="true"
+          fi
+          if [ "$EVENT" = "release" ] && [ "${HAS_ZENODO}" != "true" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Zenodo skipped::Add the ZENODO_TOKEN repository secret (a Zenodo personal access token with deposit:write) to enable automatic Zenodo drafts when a GitHub release is published. This run succeeded without contacting Zenodo."
+            exit 0
+          fi
+          if [ "$DRY" != "true" ] && [ "${HAS_ZENODO}" != "true" ]; then
+            echo "::error title=Missing ZENODO_TOKEN::Add a repository secret named ZENODO_TOKEN (a Zenodo personal access token with deposit:write). To package a bundle without contacting Zenodo, re-run this workflow with dry_run=true."
+            exit 1
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repository
+        if: steps.gate.outputs.skip != 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        if: steps.gate.outputs.skip != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Package and deposit
+        if: steps.gate.outputs.skip != 'true'
+        id: deposit
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          OUT="${RUNNER_TEMP}/zenodo-out"
+          mkdir -p "$OUT"
+          ARGS=(--output-dir "$OUT" --commit "${GITHUB_SHA}")
+          if [ "${{ github.event_name }}" = "release" ]; then
+            ARGS+=(--all-verified-release --release-tag "${{ github.event.release.tag_name }}" --draft-only)
+          else
+            if [ -n "${{ inputs.problem_id }}" ]; then
+              ARGS+=(--problem-id "${{ inputs.problem_id }}")
+            else
+              ARGS+=(--all-verified-release)
+            fi
+            if [ "${{ inputs.environment }}" = "sandbox" ]; then
+              ARGS+=(--sandbox)
+            fi
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              ARGS+=(--dry-run)
+            elif [ "${{ inputs.publish }}" = "true" ]; then
+              ARGS+=(--publish)
+            else
+              ARGS+=(--draft-only)
+            fi
+          fi
+          echo "Packaging with: python scripts/zenodo_publish.py ${ARGS[*]}"
+          python scripts/zenodo_publish.py "${ARGS[@]}"
+          echo "output_dir=$OUT" >> "$GITHUB_OUTPUT"
+
+      - name: Upload bundle artifacts
+        if: steps.gate.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: zenodo-bundle
+          path: |
+            ${{ runner.temp }}/zenodo-out/*.zip
+            ${{ runner.temp }}/zenodo-out/metadata.json
+            ${{ runner.temp }}/zenodo-out/README.md
+            ${{ runner.temp }}/zenodo-out/zenodo-result.json
+          if-no-files-found: error

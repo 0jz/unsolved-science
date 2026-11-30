@@ -144,6 +144,18 @@ python -m http.server 8080 --directory web
 
 ---
 
+## Citing verified results (DOI)
+
+Machine-checked breakthroughs are listed at [unsolvedscience.org/verified](https://unsolvedscience.org/verified/), with a one-click BibTeX citation and a link to the proof on GitHub. To package a verified result (or a full `/verified` snapshot) for an official Zenodo DOI:
+
+```bash
+python scripts/zenodo_publish.py --problem-id PHYS-0005 --dry-run
+```
+
+The [Zenodo publish workflow](.github/workflows/zenodo-publish.yml) can then deposit the bundle as a **draft** (default, one-click review on Zenodo) or publish it once the `ZENODO_TOKEN` repository secret is set. GitHub releases are packaged automatically and skipped cleanly until that secret exists. `--publish` mints the permanent DOI.
+
+---
+
 ## Attribution & License
 
 - Scientific taxonomy derived from **SciNet: The Anatomy of Science v1.11.0** by Cristian Alamos & Lukas Althoff (Stanford University), licensed under **CC BY 4.0**.
