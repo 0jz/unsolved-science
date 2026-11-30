@@ -103,6 +103,22 @@ def find_duplicates(results: list[sl.Result], targets: set[str]) -> None:
                 seen.setdefault(r.payload_sha256, r.path)
 
 
+def apply_attribution_guard(results: list[sl.Result], pr_author: str | None) -> None:
+    """Require github_handle == pr_author (case-insensitive) on pull requests."""
+    author = (pr_author or "").strip()
+    if not author:
+        return
+    for r in results:
+        if not r.data or "github_handle" not in r.data:
+            continue
+        handle = str(r.data.get("github_handle") or "").strip()
+        if handle.lower() != author.lower():
+            r.fail(
+                f"attribution mismatch: github_handle '{handle}' does not match PR author '@{author}' "
+                "(submissions must use the PR author's own GitHub handle)"
+            )
+
+
 def apply_claim_guard(results: list[sl.Result]) -> None:
     """First-verified-wins guard (PR / explicit mode): compare each new file with the
     submissions already on main. Merged history is never re-judged."""
@@ -144,6 +160,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("files", nargs="*")
     ap.add_argument("--base", help="git ref to diff against (pull request mode)")
+    ap.add_argument("--pr-author", default=os.environ.get("PR_AUTHOR", ""),
+                    help="GitHub login of the PR author; enforces github_handle == pr_author (case-insensitive)")
     ap.add_argument("--json", help="write a machine-readable report here")
     args = ap.parse_args()
 
@@ -183,6 +201,7 @@ def main() -> int:
     ]
     find_duplicates(results, {r.path for r in results})
     if args.base or args.files:
+        apply_attribution_guard(results, args.pr_author)
         apply_claim_guard(results)
     notes += resolver.notes
 

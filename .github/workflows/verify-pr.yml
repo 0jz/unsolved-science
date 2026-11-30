@@ -34,7 +34,10 @@ jobs:
 
       - name: Verify contributor submissions changed in this PR (schema + catalog + real verifier run)
         if: github.event_name == 'pull_request'
-        run: python scripts/verify_submissions.py --base "origin/${{ github.base_ref }}"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login || '' }}
+        run: python scripts/verify_submissions.py --base "origin/${BASE_REF}"
 
       - name: Verify every submission in the repository
         if: github.event_name != 'pull_request'
@@ -67,6 +70,9 @@ jobs:
 
       - name: First-verified-wins claim guard tests (duplicate milestones, replications, spec audits)
         run: python tests/test_claim_guard.py
+
+      - name: Attribution guard tests (PR author match, unattributed fallback, 0 points)
+        run: python tests/test_attribution_guard.py
 
       - name: Soft claim / lease tests (parsing, expiry, collisions, TTL clamp)
         run: python tests/test_leases.py

@@ -75,7 +75,12 @@ SAFE_JSON = """
 {
   "problem_id": "MATH-10170",
   "contribution_type": "spec_audit",
-  "summary": "already known result"
+  "github_handle": "alice",
+  "summary": "already known result",
+  "spec_issue": {
+    "loophole": "distinct loophole description for test",
+    "proposed_fix": "fix description for test"
+  }
 }
 """
 
@@ -396,6 +401,8 @@ class _FakeClient:
         self.comments: dict[int, list[dict]] = {}
         self.merged: list[int] = []
         self.updated: list[int] = []
+        self.problem_submissions: dict[str, list[tuple[str, dict]]] = {}
+        self.author_merges_today: dict[str, int] = {}
         self.get_pr_calls = 0
         self.check_calls = 0
         self.file_calls = 0
@@ -431,6 +438,12 @@ class _FakeClient:
     def list_issue_comments(self, number: int) -> list[dict]:
         return list(self.comments.get(number, []))
 
+    def list_problem_submissions(self, problem_id: str) -> list[tuple[str, dict]]:
+        return list(self.problem_submissions.get(problem_id, []))
+
+    def count_author_merges_since(self, author_login: str, since_iso: str) -> int:
+        return int(self.author_merges_today.get(author_login.lower(), 0))
+
     def get_blob(self, blob_sha: str) -> str:
         return self.blobs[blob_sha]
 
@@ -455,9 +468,10 @@ def _list_pr(number: int, sha: str, **overrides) -> dict:
 
 
 def _ready_submission(client: _FakeClient, number: int, sha: str, *, lean: bool = False) -> None:
-    files = [_file(f"submissions/solutions/MATH-10170/alice-{number}.json", sha=f"blob-{number}")]
+    pid = f"MATH-{10170 + number}"
+    files = [_file(f"submissions/solutions/{pid}/alice-{number}.json", sha=f"blob-{number}")]
     if lean:
-        files.append(_file(f"submissions/solutions/MATH-10170/artifacts/p{number}.lean", sha=f"blob-lean-{number}"))
+        files.append(_file(f"submissions/solutions/{pid}/artifacts/p{number}.lean", sha=f"blob-lean-{number}"))
     client.files[number] = files
     checks = _green_checks()
     if lean:
@@ -465,9 +479,13 @@ def _ready_submission(client: _FakeClient, number: int, sha: str, *, lean: bool 
     elif any("artifacts" in (f["filename"]) for f in files):
         checks = _green_checks(_check("chem-bio-verify", id_=12))
     client.checks[sha] = checks
-    client.blobs[f"blob-{number}"] = SAFE_JSON
+    client.blobs[f"blob-{number}"] = (
+        f'{{"problem_id": "{pid}", "contribution_type": "spec_audit", '
+        f'"github_handle": "alice", "summary": "already known result", '
+        f'"spec_issue": {{"loophole": "unique loophole {number}", "proposed_fix": "fix {number}"}}}}'
+    )
     if lean:
-        client.blobs[f"blob-lean-{number}"] = "theorem t : True := by\n  trivial\n"
+        client.blobs[f"blob-lean-{number}"] = "theorem t : 1 + 1 = 2 := rfl\n"
     listed = _list_pr(number, sha)
     detailed = _pr(number=number, head={"sha": sha}, mergeable=True, mergeable_state="clean")
     client.prs[number] = detailed
@@ -652,6 +670,79 @@ class RateLimitGuardTests(unittest.TestCase):
         self.assertTrue(am.GitHubClient._is_rate_limit_response(429, "too many requests"))
         self.assertFalse(am.GitHubClient._is_rate_limit_response(403, "Resource not accessible by integration"))
         self.assertFalse(am.GitHubClient._is_rate_limit_response(502, "rate limit mentioned in a 502 is ignored"))
+
+
+class AttributionRateLimitAndClaimGuardTests(unittest.TestCase):
+    def test_mismatched_github_handle_is_rejected_ap3(self) -> None:
+        files = [_file("submissions/solutions/MATH-10170/terencetao-fake.json")]
+        spoofed = (
+            '{"problem_id": "MATH-10170", "contribution_type": "solution", '
+            '"github_handle": "TerenceTao", "summary": "spoofed handle"}'
+        )
+        decision = am.evaluate_eligibility(
+            _pr(user={"login": "mallory"}),
+            files,
+            _green_checks(),
+            [(files[0], spoofed)],
+        )
+        self.assertFalse(decision)
+        self.assertIn("attribution mismatch", decision.reason)
+
+    def test_case_insensitive_handle_match_passes(self) -> None:
+        files = [_file("submissions/solutions/MATH-10170/alice-ok.json")]
+        body = (
+            '{"problem_id": "MATH-10170", "contribution_type": "solution", '
+            '"github_handle": "Alice", "summary": "matching handle"}'
+        )
+        decision = am.evaluate_eligibility(
+            _pr(user={"login": "alice"}),
+            files,
+            _green_checks(),
+            [(files[0], body)],
+        )
+        self.assertTrue(decision, decision.reason)
+
+    def test_per_author_daily_rate_limit_blocks_excess_merges(self) -> None:
+        client = _FakeClient()
+        client.author_merges_today["alice"] = 1
+        _ready_submission(client, 1, "sha-1")
+        _ready_submission(client, 2, "sha-2")
+        results = am.process_queue(
+            client,
+            client.open_list,
+            dry_run=False,
+            limits=am.RunLimits(max_merges=10, max_inspect=10, max_per_author_day=2),
+            update_behind=False,
+        )
+        self.assertEqual([r.number for r in results if r.merged], [1])
+        self.assertFalse(results[1].merged)
+        self.assertIn("daily auto-merge limit", results[1].reason)
+
+    def test_concurrent_solution_prs_blocked_at_merge_time_ap6(self) -> None:
+        client = _FakeClient()
+        for num, author in ((101, "alice"), (102, "bob")):
+            sha = f"sha-{num}"
+            files = [_file(f"submissions/solutions/ARXC-30100/{author}-sol.json", sha=f"b-{num}")]
+            client.files[num] = files
+            client.checks[sha] = _green_checks()
+            client.blobs[f"b-{num}"] = (
+                f'{{"problem_id": "ARXC-30100", "contribution_type": "solution", '
+                f'"github_handle": "{author}", "summary": "solution claim {num}"}}'
+            )
+            listed = _list_pr(num, sha, user={"login": author})
+            detailed = _pr(number=num, head={"sha": sha}, user={"login": author}, mergeable=True, mergeable_state="clean")
+            client.prs[num] = detailed
+            client.open_list.append(listed)
+        results = am.process_queue(
+            client,
+            client.open_list,
+            dry_run=False,
+            limits=am.RunLimits(max_merges=10, max_inspect=10, max_per_author_day=20),
+            update_behind=False,
+        )
+        self.assertEqual([r.number for r in results if r.merged], [101])
+        self.assertFalse(results[1].merged)
+        self.assertIn("merge-time claim guard", results[1].reason)
 
 
 if __name__ == "__main__":

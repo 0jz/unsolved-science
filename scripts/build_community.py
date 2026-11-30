@@ -184,6 +184,25 @@ BADGES = [("solution", "Solver"), ("milestone", "Milestone Hunter"),
 
 
 
+UNATTRIBUTED_HANDLE = "unattributed"
+
+
+def effective_attribution(data: dict[str, Any]) -> tuple[str, bool]:
+    """Return (display_handle, attributed).
+
+    If `attribution_verified` is explicitly False or `pr_author` disagrees with
+    `github_handle` (case-insensitive), the submission is credited as
+    "unattributed" with 0 points and no GitHub profile/avatar link.
+    """
+    handle = str(data.get("github_handle") or "").strip()
+    if data.get("attribution_verified") is False:
+        return UNATTRIBUTED_HANDLE, False
+    pr_author = str(data.get("pr_author") or "").strip()
+    if pr_author and pr_author.lower() != handle.lower():
+        return UNATTRIBUTED_HANDLE, False
+    return handle or UNATTRIBUTED_HANDLE, bool(handle)
+
+
 def _resolve_named_file(sub_path: pathlib.Path, rel: str) -> pathlib.Path | None:
     if not rel:
         return None
@@ -253,6 +272,7 @@ def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
         except ValueError:
             sub_rel = str(path)
         rec = (report or {}).get("record_status") if report else None
+        attr_handle, attributed = effective_attribution(data)
         entry: dict[str, Any] = {
             "problem_id": pid,
             "title": prob.get("title") or pid,
@@ -261,7 +281,7 @@ def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
             "subfield": prob.get("subfield") or "",
             "contribution_type": data["contribution_type"],
             "kind": kind,
-            "handle": data["github_handle"],
+            "handle": attr_handle,
             "date": data.get("date") or "",
             "summary": (data.get("summary") or "").strip(),
             "submission_path": sub_rel,
@@ -269,7 +289,7 @@ def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
             "proof_path": art_rel,
             "proof_url": (BLOB_BASE + art_rel) if art_rel else None,
             "problem_path": f"/problems/#{pid}",
-            "handle_url": f"https://github.com/{data['github_handle']}",
+            "handle_url": f"https://github.com/{attr_handle}" if attributed else None,
         }
         if data.get("replication_of"):
             entry["replication_of"] = data["replication_of"]
@@ -304,13 +324,16 @@ def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
 
 
 def contributor_entries(valid: list[sl.Result], signer: Signer) -> list[dict[str, Any]]:
-    by_handle: dict[str, list[sl.Result]] = {}
+    by_handle: dict[str, list[tuple[sl.Result, bool]]] = {}
     for r in valid:
-        by_handle.setdefault(r.data["github_handle"].lower(), []).append(r)
+        attr_handle, attributed = effective_attribution(r.data)
+        by_handle.setdefault(attr_handle.lower(), []).append((r, attributed))
     out = []
     for key in sorted(by_handle):
-        rs = sorted(by_handle[key], key=lambda r: (r.data["date"], r.path))
-        handle = rs[-1].data["github_handle"]
+        pairs = sorted(by_handle[key], key=lambda pair: (pair[0].data["date"], pair[0].path))
+        rs = [pair[0] for pair in pairs]
+        is_unattributed = key == UNATTRIBUTED_HANDLE
+        handle = UNATTRIBUTED_HANDLE if is_unattributed else rs[-1].data["github_handle"]
         types = Counter(r.contribution_type for r in rs)
         models = Counter(m for r in rs for m in r.data["models_or_engines"])
         records = []
@@ -331,13 +354,13 @@ def contributor_entries(valid: list[sl.Result], signer: Signer) -> list[dict[str
                 "machine_verified": r.verifier_report is not None,
                 "certificate": signer.certificate(body),
             })
-        points = sum(sl.points_for(r.data) for r in rs)
-        badge = next((label for t, label in BADGES if types.get(t)), "Contributor")
+        points = 0 if is_unattributed else sum(sl.points_for(r.data) for r, attr in pairs if attr)
+        badge = "Unattributed" if is_unattributed else next((label for t, label in BADGES if types.get(t)), "Contributor")
         problems = sorted({r.data["problem_id"] for r in rs})
         agents = Counter(r.data["agent"] for r in rs if r.data.get("agent"))
         out.append({
             "handle": handle, "display_name": handle, "reference": False, "badge": badge,
-            "avatar_url": f"https://github.com/{handle}.png?size=80",
+            "avatar_url": None if is_unattributed else f"https://github.com/{handle}.png?size=80",
             "agents": [a for a, _ in sorted(agents.items(), key=lambda kv: (-kv[1], kv[0]))][:3],
             "last_active": rs[-1].data["date"],
             "bio": f"{len(rs)} merged contribution(s) across {len(problems)} problem(s): {', '.join(problems[:6])}.",
