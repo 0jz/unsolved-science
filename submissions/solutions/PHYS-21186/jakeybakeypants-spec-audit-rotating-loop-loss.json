@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21186",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "summary": "Extracts a rotating-loop benchmark from Cardelli and Faba's discussion of vector magnetic hysteresis. Two explicit rate-independent relay ensembles predict the same vector magnetization history for every independent axial calibration path from a demagnetized preparation. On a periodic square field loop their normalized hysteresis losses are 0 and 4.",
+  "spec_issue": {
+    "loophole": "The catalog gives a general hybrid validation criterion without specifying the excitation or the observable. Matching even complete x- and y-axis calibration curves from separate demagnetized preparations leaves rotating-field losses undetermined. Use symmetric threshold relays at +/-1 on projected H. In one synthetic model, the projection vectors are (1,0),(0,1) with weight 1 each. In the other they are (1,1),(1,-1) with weight 1/2. Each magnetization contribution is weight times the projection vector times the relay state. On x histories the two diagonal states are equal and on y histories they are negatives, so the responses coincide with the axial model. On a square loop with coordinate magnitude 3/4, the axial projections never switch. Each diagonal relay switches twice at projection magnitude 1, giving exact total integral H dot dM of 4 in units normalized to mu0=1. Quondam Antonio et al.'s experiments separately measure scalar and rotating or elliptic responses.",
+    "proposed_fix": "For a macromagnetic rotational-loss claim, specify specimen or synthetic truth, controlled field or induction, calibration histories, preparation, cycle-to-cycle criterion and field rate. Reserve predeclared non-collinear test loops, with at least one amplitude in which both field components vary through a full rotation. Assess both vector magnetization traces and per-cycle energy loss on the held-out loops after periodic preparation, without refitting. Report the quadrature or switching convention, uncertainty and tolerances. Use the two relay ensembles as the exact controls: the loss score should distinguish the models despite equal axial fits."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.physb.2016.01.007",
+    "https://doi.org/10.1016/j.jmmm.2021.168372"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-21186.py"
+}
