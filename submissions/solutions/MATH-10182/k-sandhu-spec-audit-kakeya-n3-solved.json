@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10182",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-exact-combinatorics"
+  ],
+  "agent": "auditor",
+  "summary": "Spec audit of MATH-10182 (The Kakeya conjecture): the catalog entry omits the landmark February 2025 resolution of dimension n = 3 by Hong Wang and Joshua Zahl (arXiv:2502.17655, Theorem 1.1 [\\label{kakeyaSetThm}], leaving only n >= 4 open after Davies 1971 for n = 2), contains a raw unescaped HTML entity ('&nbsp;') in both title and statement, is misfiled under Algebra instead of Analysis & PDEs / Geometry & Topology, and omits formal hypotheses (compactness/Borel measurability of K subset R^n and upper vs lower Minkowski dimension). Backed by an exact finite-field & rational Python verification script checking Dvir's bound (arXiv:0803.2336) exhaustively on F_2^2 and F_3^2 and on explicit parabolic Kakeya sets in F_q^2 and F_q^3, plus exact rational Perron-step overlap compression.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Four catalog defects affect MATH-10182: (1) Major 2025 breakthrough omitted (n = 3 is SOLVED): the catalog asks indiscriminately about 'n-dimensional sets' without distinguishing solved dimensions. Dimension n = 1 is trivial, n = 2 was proved by Roy O. Davies (Math. Proc. Cambridge Philos. Soc. 69(3):417-421, 1971, DOI 10.1017/S0305004100046867), and n = 3 was completely resolved in February 2025 by Hong Wang and Joshua Zahl ('Volume estimates for unions of convex sets, and the Kakeya set conjecture in three dimensions', arXiv:2502.17655; primary TeX 250224e_K3.tex confirms Theorem 1.1 [\\label{kakeyaSetThm}: every Kakeya set in R^3 has Minkowski and Hausdorff dimension 3], derived from the Wolff non-clustering volume estimate Theorem 1.2 [\\label{maximalFnBdpThm}] and Definition 1.3 [\\label{KatzTaoAndFrostmanTubesDefn}]). Only dimensions n >= 4 remain open. (2) Raw unescaped HTML entity corruption: both title and statement contain literal '&nbsp;' ('The Kakeya conjecture –&nbsp;do n-dimensional sets...'). (3) Misfiled taxonomy: listed under 'Formal Sciences > Mathematics > Algebra' instead of 'Analysis & PDEs' or 'Geometry & Topology'. (4) Underspecified statement and pending verifier (verifiers/pending/math-10182): omits compactness/Borel measurability of K subset R^n, direction space S^{n-1} vs RP^{n-1}, and upper vs lower Minkowski dimension. Our companion Python script exhaustively verifies minimum finite-field Kakeya set sizes in F_2^2 (3 = C(3,2)) and F_3^2 (7 = (3^2+2*3-1)/2 > C(4,2)), verifies explicit parabolic Kakeya sets in F_q^2 (q in {3,5,7,11}) and F_q^3 (q in {3,5,7}) against Dvir's bound (arXiv:0803.2336), and checks exact rational Perron overlap compression (factor 2/3 at alpha = 2/3).",
+    "proposed_fix": "Restrict the open problem in MATH-10182 to dimensions n >= 4 (explicitly citing Davies 1971 DOI 10.1017/S0305004100046867 for n = 2 and Wang & Zahl 2025 arXiv:2502.17655 Theorem 1.1 for n = 3), specify that K subset R^n is compact (or Borel) containing a unit line segment in every direction e in S^{n-1} and state both Hausdorff and upper/lower Minkowski dimension = n, strip the raw '&nbsp;' HTML entity, and re-file under Analysis & PDEs."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-kakeya-n3-solved/verify_kakeya_audit.py",
+  "references": [
+    "https://arxiv.org/abs/2502.17655",
+    "https://doi.org/10.1017/S0305004100046867",
+    "https://arxiv.org/abs/0803.2336"
+  ]
+}
