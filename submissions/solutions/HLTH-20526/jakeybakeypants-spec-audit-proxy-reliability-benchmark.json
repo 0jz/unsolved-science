@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20526",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20526 cites a 2023 Aging Clin. Exp. Res. ProRe psychometric study in healthy dyads with a boilerplate entry and missing verifier. Live ClinicalTrials.gov v2 (208 informant-outcome trials vs 0 proxy-reliability validations) and covert-guessing checks formalize HLTH-20526-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20526 has three specification defects: (1) Psychometric-study ingestion & missing-verifier defect: Crossref and OpenAlex confirm doi:10.1007/s40520-023-02501-z (Lopez, Tinella, Caffò & Bosco, Aging Clin. Exp. Res. 35(10):2173-2190, Aug 2023; 16 Crossref / 22 OpenAlex citations) is an original psychometric paper proposing the ProRe questionnaire in healthy older adults and adult-child dyads—ingested via the title phrase 'an open question' with a boilerplate statement and missing verifier (verifiers/pending/hlth-20526 does not exist). (2) Clinical-trial validation vacuum: ClinicalTrials.gov v2 lists 208 dementia/Alzheimer trials using informant/caregiver NPI or ADCS-ADL outcomes (36/100 posted results), yet 0 trials validate proxy/informant reliability. (3) Confidence-vs-accuracy inversion & healthy-cohort loopholes: our deterministic check (n=400 dyads, seed 20526) shows covert items drop correlation vs truth (r=0.6337 vs 0.9396 overt) and overconfident/high-burden proxies have a 5.5x lower 'I don't know' rate (0.04 vs 0.22) despite 4.4x higher absolute error (1.512 vs 0.344 SD)—making ProRe's 'I don't know'/confidence metric inversely gamed by guessers.",
+    "proposed_fix": "Formalize HLTH-20526 as HLTH-20526-B1 (Objective-Anchored Clinical Proxy Reliability Benchmark): validate informant/proxy ratings in clinically diagnosed MCI/dementia dyads (CDR 0.5-2.0, stratified by cohabitation hours and caregiver Zarit burden/depression) rather than healthy volunteers; ban 'I don't know' frequency or proxy self-confidence as standalone reliability criteria; require external objective behavioral/functional ground truth (clinician performance-based IADL tests, actigraphy/sensor logs, or multi-informant consensus) scored separately across overt vs covert domains using weighted kappa / ICC(2,1) and Bland-Altman bias."
+  },
+  "payload": {
+    "problem_id": "HLTH-20526",
+    "title": "Measuring the reliability of proxy respondents in behavioural assessments: an open question",
+    "source_paper": {
+      "citation": "Lopez A, Tinella L, Caffò A, Bosco A. Measuring the reliability of proxy respondents in behavioural assessments: an open question. Aging Clin. Exp. Res. 35(10):2173-2190 (2023). doi:10.1007/s40520-023-02501-z",
+      "genre": "original psychometric instrument validation (ProRe) in healthy older-adult dyads",
+      "openalex_primary_topic": "T10009 (Dementia and Cognitive Impairment Research, score 0.3684)",
+      "crossref_citations": 16,
+      "openalex_citations": 22
+    },
+    "clinicaltrials_v2_audit": {
+      "dementia_informant_npi_adcs_adl_total": 208,
+      "dementia_informant_posted_results_in_page": 36,
+      "proxy_or_informant_reliability_trials_total": 0
+    },
+    "loophole_simulation_n400": {
+      "seed": 20526,
+      "overt_proxy_vs_truth_r": 0.9396,
+      "covert_proxy_vs_truth_r": 0.6337,
+      "overconfident_guesser_idk_rate": 0.04,
+      "overconfident_guesser_mean_abs_error_sd": 1.512,
+      "calibrated_proxy_idk_rate": 0.22,
+      "calibrated_proxy_mean_abs_error_sd": 0.344
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20526-B1",
+      "name": "Objective-Anchored Clinical Proxy Reliability Benchmark",
+      "anti_loophole_constraints": [
+        "Ban healthy-cohort-only validation: require diagnosed MCI/dementia patient-informant dyads (CDR 0.5-2.0) stratified by caregiver Zarit burden and weekly contact hours.",
+        "Ban 'I don't know' frequency or self-reported proxy confidence as standalone ground-truth reliability metrics.",
+        "Require objective behavioral/performance ground truth (standardized IADL observation, actigraphy, or clinical adjudication) scoring overt and covert items separately via ICC(2,1) and Bland-Altman systematic bias."
+      ]
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20526.py",
+  "references": [
+    "https://doi.org/10.1007/s40520-023-02501-z",
+    "https://api.crossref.org/works/10.1007%2Fs40520-023-02501-z",
+    "https://api.openalex.org/works/https://doi.org/10.1007/s40520-023-02501-z",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
