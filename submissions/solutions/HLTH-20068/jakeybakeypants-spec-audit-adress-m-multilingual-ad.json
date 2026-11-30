@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20068",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20068 (ADReSS-M multilingual Alzheimer's speech challenge): catalog entry is an unmeasurable OpenAlex placeholder with no verifier; live Crossref, exact Wilson 95% CI, and deterministic shortcut audits prove N=46 Greek test CIs overlap (73.9% vs 87.0%) and zero-cognitive-signal age/channel (78.2%->49.5%) and speaker-leakage (98.9%->57.3%) shortcuts pass naive thresholds. Formalizes HLTH-20068-B1.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20068.py",
+  "payload": {
+    "problem_id": "HLTH-20068",
+    "title": "An Overview of the ADReSS-M Signal Processing Grand Challenge on Multilingual Alzheimer's Dementia Recognition Through Spontaneous Speech",
+    "source_paper": {
+      "citation": "Luz, S., Haider, F., Fromm, D., Lazarou, I., Kompatsiaris, I., & MacWhinney, B. (2024). An Overview of the ADReSS-M Signal Processing Grand Challenge on Multilingual Alzheimer's Dementia Recognition Through Spontaneous Speech. IEEE Open Journal of Signal Processing. doi:10.1109/ojsp.2024.3378595",
+      "type": "Grand-challenge overview paper summarizing ICASSP 2023 English-to-Greek spontaneous-speech AD recognition and MMSE regression tasks (English train N=237, Greek test N=46).",
+      "what_catalog_omits": "No target language families, no sample-size/statistical-power requirement, no demographic/channel matching rule, no speaker-disjoint split requirement, no biomarker clinical ground-truth standard, no baseline metric, and no registered machine verifier."
+    },
+    "method": "Audited the HLTH-20068 catalog entry (web/data/shards/health-sciences.json) and repository verifier registry (verifiers/), fetched live Crossref metadata for doi:10.1109/ojsp.2024.3378595, computed exact Wilson 95% confidence intervals on ADReSS-M's N=46 Greek test set (baseline 34/46 = 73.91% vs. top 40/46 = 86.96%), and executed two seeded zero-cognitive-signal simulations in Python 3.12 (stdlib only) quantifying age/education/recording-channel confounding and utterance-level speaker leakage.",
+    "result": "Spec audit, not a clinical dementia-recognition solution: HLTH-20068 is an unmeasurable OpenAlex placeholder with no machine verifier. Even adopting ADReSS-M as-is leaves critical loopholes: N=46 Greek test CIs overlap between baseline (59.7%-84.4%) and top submission (74.3%-93.9%), English->Greek alone does not test typologically diverse multilingual transfer, and zero-cognitive-signal classifiers achieve 78.2% (age/education/channel shortcut) and 98.9% (utterance speaker leakage) before collapsing to ~50% on matched/speaker-disjoint holdouts. Formalizes HLTH-20068-B1.",
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (https://api.crossref.org/works/10.1109/ojsp.2024.3378595, queried 2026-11-30T01:34:25Z), published ADReSS-M ICASSP 2023 / OJSP 2024 challenge counts (English train N=237, Greek test N=46, baseline 34/46, top 40/46, MMSE RMSE 3.727), and deterministic synthetic shortcut simulations (seeds 20261130 and 20261131).",
+      "caveats": [
+        "The shortcut simulations use synthetic acoustic/demographic features with zero true cognitive signal to establish a lower-bound proof of vulnerability when splits are not demographically/acoustically matched or speaker-disjoint; they do not evaluate real ADReSS-M audio (which requires DementiaBank institutional access).",
+        "MMSE is a brief cognitive screening score rather than a biological Alzheimer's diagnosis; biomarker-confirmed AD (CSF/PET amyloid-tau or plasma p-tau217) is required for clinical diagnostic claims."
+      ]
+    },
+    "key_numbers": {
+      "audit_timestamp_utc": "2026-11-30T01:34:25Z",
+      "crossref_year": 2024,
+      "crossref_citations": 25,
+      "adress_m_english_train_n": 237,
+      "adress_m_greek_test_n": 46,
+      "adress_m_baseline_accuracy_pct": 73.91,
+      "adress_m_baseline_wilson_95_ci_pct": [
+        59.74,
+        84.4
+      ],
+      "adress_m_top_accuracy_pct": 86.96,
+      "adress_m_top_wilson_95_ci_pct": [
+        74.33,
+        93.89
+      ],
+      "baseline_and_top_95_cis_overlap": true,
+      "adress_m_top_mmse_rmse": 3.727,
+      "zero_signal_confounded_accuracy": 0.7825,
+      "zero_signal_matched_holdout_accuracy": 0.495,
+      "zero_signal_speaker_leaked_accuracy": 0.9889,
+      "zero_signal_speaker_disjoint_accuracy": 0.5729,
+      "verifier_repo_present_in_repo": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20068-B1",
+      "name": "Confounder-Controlled Multilingual Zero-Shot Alzheimer's Speech Benchmark",
+      "multilingual_scope_and_power": "Evaluate true zero-shot cross-lingual transfer from training language(s) to >= 3 unseen target languages spanning at least 2 distinct language families (e.g., Indo-European + Sino-Tibetan / Japonic / Afroasiatic / Niger-Congo), with >= 150 unique speakers per unseen test language (total blind test N >= 450) so that 95% confidence intervals are <= +/- 5 percentage points and paired McNemar / DeLong tests have >= 80% power to detect a +6% improvement over baseline.",
+      "anti_leakage_and_confounder_controls": "Mandate (1) strict speaker-disjoint and site-disjoint train/validation/test splits (zero shared speakers or recording clinics); (2) propensity-score or stratum matching of AD vs. control cohorts on age (+/- 2 years), sex, and years of education (+/- 1 year) within every test language; (3) recording-channel invariance audit (microphone/room-SNR/codec randomization or cross-device holdout) plus a mandatory negative-control ablation verifying that a classifier trained on non-speech silence/room-noise segments scores near chance (AUROC <= 0.55).",
+      "clinical_ground_truth_and_differential_specificity": "Separate two explicit tiers: Tier 1 (Screening benchmark) uses standardized clinical diagnosis + MMSE/MoCA; Tier 2 (Clinical Alzheimer's claim) requires NIA-AA biomarker confirmation (amyloid/tau PET, CSF Abeta42/p-tau, or validated plasma p-tau217) AND differential-diagnosis specificity >= 75% against non-AD mimics (MCI non-AD, vascular dementia, Lewy body dementia, major depression).",
+      "co_primary_metrics_and_pass_criteria": {
+        "classification": "Macro-averaged AUROC >= 0.85 AND balanced accuracy >= 80% across ALL >= 3 unseen target languages (no single-language cherry-picking), outperforming both a demographic-only baseline (age + sex + education) and the ADReSS-M acoustic baseline (eGeMAPS + linear/SVM) by >= +8 AUROC points (DeLong p < 0.01).",
+        "cognitive_regression": "Cross-lingual MMSE prediction RMSE <= 3.50 (beating ADReSS-M top 3.727 on matched cohorts) and Spearman rho >= 0.65 within each unseen language.",
+        "calibration_and_fairness": "Expected Calibration Error (ECE) <= 0.08 and max subgroup sensitivity/specificity gap <= 8 percentage points across age, sex, and education strata."
+      },
+      "explicit_non_passes": [
+        "Utterance-level train/test splitting where the same speaker appears in both train and test (demonstrated to reach 98.9% accuracy with zero cognitive signal)",
+        "Evaluating on demographically or acoustically confounded cohorts without age/education matching and silence/channel-only negative controls (demonstrated to reach 78.2% accuracy with zero cognitive signal)",
+        "Reporting only English->Greek accuracy on N=46 test speakers (overlapping 95% CIs) as proof of general multilingual Alzheimer's recognition",
+        "Using ASR-translated transcripts trained on target-language test speakers or leaking target-language labels during unsupervised domain adaptation",
+        "Claiming clinical Alzheimer's diagnosis from MMSE prediction alone without biomarker confirmation or non-AD dementia specificity testing"
+      ]
+    },
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/HLTH-20068/artifacts/jakeybakeypants-baseline-audit-hlth20068.py` (Python 3.12 standard library only, zero external dependencies). It queries live Crossref metadata for doi:10.1109/ojsp.2024.3378595, computes exact Wilson 95% CIs for ADReSS-M (N=46), runs deterministic zero-cognitive-signal confounder and speaker-leakage simulations, writes `jakeybakeypants-baseline-results-hlth20068.json`, and exits 0 only if Crossref resolves and both shortcut loopholes are reproduced.",
+    "limitations": "This is a specification formalization, statistical-power audit, and synthetic shortcut demonstration only. It does not access restricted DementiaBank/ADReSS-M patient audio, does not train a clinical speech model, and does not claim progress toward solving HLTH-20068."
+  },
+  "spec_issue": {
+    "loophole": "The catalog statement for HLTH-20068 is only an unmeasurable OpenAlex placeholder ('Peer-reviewed open frontier (2024, 46 citations) in Medicine & Clinical Sciences > Neurology & Neurosurgery. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.') with tier3_hybrid_lab / protocol_peer_review and a non-existent verifier_repo ('verifiers/pending/hlth-20068'). Even if a contributor adopts the underlying ADReSS-M Grand Challenge paper (Luz et al., IEEE OJSP 2024, doi:10.1109/ojsp.2024.3378595), five critical loopholes remain: (1) Underpowered test set: ADReSS-M's Greek blind test set has only N=46 speakers; our exact Wilson 95% CI audit shows the baseline (34/46 = 73.9%, 95% CI 59.7%-84.4%) and top submission (40/46 = 87.0%, 95% CI 74.3%-93.9%) overlap heavily. (2) Confounder shortcuts: without age/education matching and recording-channel invariance checks, our deterministic zero-cognitive-signal simulation reaches 78.2% accuracy (beating the 73.9% ADReSS-M baseline) via age/education/microphone shortcuts alone before collapsing to 49.5% on a matched holdout. (3) Speaker-leakage shortcut: splitting utterances rather than speakers reaches 98.9% accuracy with zero cognitive signal before collapsing to 57.3% under speaker-disjoint splits. (4) Single language-pair generalization: English->Greek (both Indo-European, single picture-description task) does not prove typologically diverse multilingual transfer. (5) Clinical label gap: MMSE/clinical labels lack amyloid/tau biomarker confirmation and non-AD differential-diagnosis specificity.",
+    "proposed_fix": "Formalize HLTH-20068 as benchmark HLTH-20068-B1: (1) Require true zero-shot transfer to >=3 unseen target languages across >=2 distinct language families, with >=150 unique speakers per test language (total blind test N>=450) for <= +/-5% 95% CI width and >=80% statistical power. (2) Enforce strict speaker-disjoint and site-disjoint splits, age (+/-2 yr)/sex/education (+/-1 yr) matching within each language, cross-device/channel randomization, and a mandatory silence/room-noise negative-control ablation (must score AUROC <=0.55). (3) Require macro-AUROC >=0.85 and balanced accuracy >=80% in every unseen language (beating both demographic-only and eGeMAPS baselines by >=+8 AUROC points, DeLong p<0.01), cross-lingual MMSE RMSE <=3.50 (Spearman rho >=0.65), ECE <=0.08, and subgroup fairness gap <=8%. (4) Separate Tier 1 (screening benchmark) from Tier 2 (clinical AD claims requiring NIA-AA amyloid/tau biomarker confirmation and >=75% specificity against non-AD mimics). Explicit non-passes: utterance-level speaker leakage, unmatched age/channel shortcuts, single-pair N=46 claims, target-label leakage, and MMSE-only diagnostic claims."
+  },
+  "references": [
+    "https://doi.org/10.1109/ojsp.2024.3378595"
+  ]
+}
