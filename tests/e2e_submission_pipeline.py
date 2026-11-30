@@ -102,6 +102,9 @@ def main() -> int:
         put("submissions/solutions/MAT-0001/artifacts/e2e-bob-proof/notes.md", "temporary proof notes\n")
         put("submissions/solutions/MAT-0001/e2e-bob-electrolyte-claim.json",
             base("MAT-0001", "solution", "e2e-bob", proof_file="artifacts/e2e-bob-proof/notes.md"))
+        put("submissions/solutions/MAT-0001/artifacts/e2e-bob-lean/Proof.lean", "theorem e2e_ok : 1 + 1 = 2 := rfl\n")
+        put("submissions/solutions/MAT-0001/e2e-bob-lean-solution.json",
+            base("MAT-0001", "solution", "e2e-bob", proof_file="artifacts/e2e-bob-lean/Proof.lean"))
         cli_gy = run("tools/unsolved.py", "graveyard-add", "PHYS-0001", "--handle", "e2e-alice", "--model", "e2e-test-engine",
                      "--approach", "Temporary e2e approach: planar layout with constant rate",
                      "--reason", "Temporary e2e reason: blocked by the BPT bound k*d^2 = O(n) in 2D.",
@@ -119,8 +122,8 @@ def main() -> int:
 
         ok_run = run("scripts/verify_submissions.py")
         print(ok_run.stdout)
-        check(ok_run.returncode == 0, "verify_submissions.py passes on 5 valid submissions")
-        check(f"Summary: {base_passed + 5} passed, {base_failed} failed" in ok_run.stdout, "all 5 valid submissions counted")
+        check(ok_run.returncode == 0, "verify_submissions.py passes on 6 valid submissions")
+        check(f"Summary: {base_passed + 6} passed, {base_failed} failed" in ok_run.stdout, "all 6 valid submissions counted")
         check('"code_parameters": "[[18,2,3]]"' in ok_run.stdout and '"distance_status": "exact"' in ok_run.stdout,
               "PHYS-0001 verifier ran on the contributor payload and computed the exact distance")
         check('"record_status": "matches_best_known"' in ok_run.stdout, "CS-0001 verifier ran on the payload and compared to best known rank")
@@ -131,7 +134,9 @@ def main() -> int:
         lb = json.loads((DATA / "leaderboard.json").read_text())
         people = {c["handle"]: c for c in lb["contributors"]}
         check(people.get("e2e-alice", {}).get("points") == 150 + 150 + 20, "e2e-alice credited 320 pts (2 milestones + 1 dead end)")
-        check(people.get("e2e-bob", {}).get("points") == 500 + 50, "e2e-bob credited 550 pts (solution + spec audit)")
+        check(people.get("e2e-bob", {}).get("points") == 500 + 50, "e2e-bob credited 550 pts (machine-checked Lean solution + spec audit; unverified .md earns 0)")
+        check(people.get("e2e-bob", {}).get("solved_count") == 1 and people.get("e2e-bob", {}).get("claimed_unverified_count") == 1,
+              "e2e-bob has 1 verified solve and 1 unverified claim")
         real = [c for c in lb["contributors"] if not c.get("reference")]
         refs_last = all(c.get("reference") for c in lb["contributors"][len(real):])
         check(refs_last and lb["contributors"][-1]["reference"] is True
