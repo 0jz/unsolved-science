@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40049",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: PROT-40049 duplicates three other CASP overview entries (PROT-40011, PROT-40012, PROT-40020), suffers from post-CASP15 PDB leakage into AF3/Chai-1/Boltz-1 training cutoffs, and conflates solved monomers with open CASP16+ RNA, novel/covalent ligand, and stoichiometry-unknown assembly frontiers; formalized as PROT-40049-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40049.py",
+  "spec_issue": {
+    "loophole": "PROT-40049 wraps the CASP15 overview article (Kryshtafovych et al. Proteins 2023, doi:10.1002/prot.26617, 179 Crossref citations) with generic boilerplate ('Reproducible structural accuracy or ensemble benchmark (RMSD/lDDT/NMR) outperforming baseline on blind PDB/CASP split') and a pending verifier stub (verifiers/pending/prot-40049), creating four severe loopholes: (1) Four-way CASP catalog duplication: web/data/shards/life-sciences.json contains four separate open problems pointing to retrospective CASP assessment papers with word-for-word identical criteria — PROT-40049 (CASP15, doi:10.1002/prot.26617, 179 cites), PROT-40011 (CASP14, doi:10.1002/prot.26237, 563 cites), PROT-40012 (CASP13, doi:10.1002/prot.25823, 507 cites; also audited in PR #329), and PROT-40020 (CASP14 high-accuracy, doi:10.1002/prot.26171, 336 cites) — enabling 4x reward-hacking of a single folding pipeline. (2) Post-CASP15 training-cutoff leakage: CASP15 ran in 2022, and our live RCSB PDB Search v2 audit confirms 39,830 PDB entries were released between 2022-05-01 and 2024-12-31, including public CASP15 targets such as 8SMQ (released 2023-05-10) and 8OKH (released 2023-10-25). Evaluating modern foundation models (AlphaFold 3, doi:10.1038/s41586-024-07487-w, 19,151 cites; Chai-1; Boltz-1 with 2023-06-01+ PDB cutoffs) on CASP15 targets is not blind and leaks ground-truth coordinates and homologs. (3) Monomer/homodimer saturation masking open frontiers: Generic 'RMSD/lDDT on PDB/CASP' allows a solver to score high average lDDT on solved single-domain monomers and symmetric homodimers while failing completely on the actual post-CASP15/CASP16 open challenges: de novo RNA folding, covalent and novel small-molecule protein-ligand complexes, and stoichiometry-unknown hetero-oligomeric assemblies. (4) No sequence-identity, Tanimoto, or stoichiometry anti-leakage protocol is enforced.",
+    "proposed_fix": "Consolidate the 4-way CASP catalog duplication (linking PROT-40049 as the canonical post-CASP15 frontier benchmark while deprecating or redirecting PROT-40011/PROT-40012/PROT-40020 from monomer folding) and replace the generic boilerplate with benchmark specification PROT-40049-B1. PROT-40049-B1 mandates strictly prospective, leak-free evaluation on post-2025-01-01 PDB releases (34,268 total structures verified live via RCSB PDB Search v2, guaranteed after all published AF3/Chai-1/Boltz-1 training cutoffs) and CASP16+ rolling targets, enforcing <=30% protein sequence identity, <=80% RNA sequence identity, and <=0.4 Morgan-fingerprint Tanimoto ligand similarity to any training datum, across three non-saturated tracks: (1) Track A (De Novo RNA & Protein-RNA Complexes, drawn from 2,355 post-2025 RNA PDB releases): Require >= 60% of blind targets achieving lDDT-RNA >= 0.70 and TM-score >= 0.45 (outperforming AF3/Boltz-1 baseline by >= +0.08 lDDT-RNA, 95% bootstrap CI) with clashscore <= 10. (2) Track B (Novel & Covalent Protein-Ligand Complexes, drawn from 18,164 post-2025 protein + >=200 Da ligand PDB releases): Require blind pocket-uninformed co-folding achieving ligand RMSD <= 2.0 A AND PoseBusters physical validity >= 95% on >= 55% of novel-scaffold (Tanimoto <= 0.4) and covalent targets without holo-template leakage. (3) Track C (Stoichiometry-Unknown Multi-Chain Hetero-Oligomers, drawn from 3,798 post-2025 assemblies with >=4 distinct protein entities and >=6 chains): Predict both quaternary stoichiometry and 3D interface without ground-truth subunit counts, achieving DockQ >= 0.49 (medium/high quality) on >= 50% of interfaces and exact stoichiometry accuracy >= 70%. Require containerized execution, fixed seeds, and full PDB release-date/cutoff manifests."
+  },
+  "references": [
+    "https://doi.org/10.1002/prot.26617",
+    "https://doi.org/10.1002/prot.26237",
+    "https://doi.org/10.1002/prot.25823",
+    "https://doi.org/10.1002/prot.26171",
+    "https://doi.org/10.1038/s41586-024-07487-w",
+    "https://data.rcsb.org/rest/v1/core/entry/8OKH",
+    "https://data.rcsb.org/rest/v1/core/entry/8SMQ",
+    "https://search.rcsb.org/rcsbsearch/v2/query"
+  ],
+  "payload": {
+    "benchmark_id": "PROT-40049-B1",
+    "audit_status": "deduplicated_and_redefined_for_post_2025_casp16_frontiers",
+    "live_api_audit_artifact": "artifacts/jakeybakeypants-baseline-audit-prot40049-results.json",
+    "audit_utc_timestamp": "2026-11-30T03:33:19Z",
+    "catalog_duplication_cluster": [
+      {
+        "problem_id": "PROT-40049",
+        "round": "CASP15",
+        "doi": "10.1002/prot.26617",
+        "year": 2023,
+        "citations_crossref": 179
+      },
+      {
+        "problem_id": "PROT-40011",
+        "round": "CASP14",
+        "doi": "10.1002/prot.26237",
+        "year": 2021,
+        "citations_crossref": 563
+      },
+      {
+        "problem_id": "PROT-40012",
+        "round": "CASP13",
+        "doi": "10.1002/prot.25823",
+        "year": 2019,
+        "citations_crossref": 507,
+        "related_prior_audit": "PR #329"
+      },
+      {
+        "problem_id": "PROT-40020",
+        "round": "CASP14 (High-Accuracy)",
+        "doi": "10.1002/prot.26171",
+        "year": 2021,
+        "citations_crossref": 336
+      }
+    ],
+    "live_rcsb_pdb_audit": {
+      "casp15_era_pdb_releases_2022_05_to_2024_12": 39830,
+      "verified_public_casp15_pdb_examples": [
+        {
+          "pdb_id": "8SMQ",
+          "initial_release_date": "2023-05-10"
+        },
+        {
+          "pdb_id": "8OKH",
+          "initial_release_date": "2023-10-25"
+        }
+      ],
+      "post_2025_blind_pdb_total": 34268,
+      "post_2025_rna_structures": 2355,
+      "post_2025_protein_druglike_ligand_complexes": 18164,
+      "post_2025_large_hetero_oligomers": 3798
+    },
+    "proposed_tracks": {
+      "track_a_rna_and_protein_rna": {
+        "holdout_pool": "Post-2025-01-01 PDB RNA structures (N=2,355) & CASP16+ RNA targets",
+        "anti_leakage": "<=80% RNA sequence identity and strict post-training release date",
+        "thresholds": "lDDT-RNA >= 0.70 and TM-score >= 0.45 on >= 60% of targets (>= +0.08 lDDT-RNA over AF3/Boltz-1 baseline, clashscore <= 10)"
+      },
+      "track_b_novel_and_covalent_ligands": {
+        "holdout_pool": "Post-2025-01-01 protein + >=200 Da ligand complexes (N=18,164)",
+        "anti_leakage": "<=30% protein sequence identity, <=0.4 Morgan Tanimoto ligand similarity, pocket-uninformed co-folding",
+        "thresholds": "Ligand RMSD <= 2.0 A AND PoseBusters physical validity >= 95% on >= 55% of novel/covalent targets"
+      },
+      "track_c_stoichiometry_unknown_hetero_oligomers": {
+        "holdout_pool": "Post-2025-01-01 multi-chain hetero-oligomers (>=4 protein entities, >=6 chains; N=3,798)",
+        "anti_leakage": "Ground-truth subunit copy numbers withheld at inference; <=30% chain sequence identity",
+        "thresholds": "DockQ >= 0.49 on >= 50% of interfaces AND exact stoichiometry accuracy >= 70%"
+      }
+    }
+  }
+}
