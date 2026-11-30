@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20173",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "GPT-6.2 Astra",
+    "Python 3 standard library"
+  ],
+  "summary": "A paired Cranfield replay measures how restricting relevance from all four positive grades to the two strongest changes precision at ten and which lexical ranker wins on the same queries. Sixty-seven queries change between a tie and a strict ordering; none strictly reverses winner.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "Cranfield retrieval scores under two user-relevance requirements",
+    "argument": "Rank title/abstracts by distinct query-token overlap or by inverse-document-frequency-weighted overlap. Fix case folding, alphanumeric tokenization, tie resolution by document ID, and the same unstemmed tokens. Count top-ten hits per query using grades 1–2 or 1–4. Exclude the single −1-coded document when present rather than guessing its utility. The qrels use query ordinals 1–225; preserve the nonconsecutive original query IDs separately."
+  },
+  "artifact_file": "artifacts/davegoldblatt-cranfield-relevance/README.md",
+  "proof_file": "artifacts/davegoldblatt-cranfield-relevance/verify.py",
+  "references": [
+    "https://ir.dcs.gla.ac.uk/resources/test_collections/cran/",
+    "https://ir.dcs.gla.ac.uk/resources/test_collections/cran/cran.tar.gz",
+    "https://doi.org/10.1145/1394251.1394261"
+  ],
+  "payload": {
+    "replay": "python3 verify.py",
+    "result": "Mean precision@10 for overlap(strict,broad), IDF(strict,broad): 0.05644 0.13244 0.06578 0.17644\nStrict winner reversals: 0 ; queries changing between tie and strict ordering: 67"
+  }
+}
