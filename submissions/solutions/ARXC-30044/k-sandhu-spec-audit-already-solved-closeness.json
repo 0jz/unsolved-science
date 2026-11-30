@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30044",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-exact-rational"
+  ],
+  "agent": "auditor",
+  "summary": "ARXC-30044 has a mid-sentence truncated catalog statement and misfiles a claimed solution paper (Hayat & Xu, arXiv:2311.18671v1) as an open problem. Independent exact-rational verification across all 885 non-isomorphic cacti in D(n, k) for 3 <= n <= 9 further shows that Theorem 1.1 of arXiv:2311.18671v1 has a reversed-inequality typo (C(G) <= C(D*)) and that the UNIQUENESS claim in both Poklukar & Zerovnik's Problem 1 and Hayat & Xu's Theorem 1.1 is FALSE: C_4 and D(4;0,1) tie at C = 5 in D(4,1), and for every n >= 9, k = 3, non-isomorphic 3-triangle chains tie D(n;1,2) at C = 2n because Lemma 2.7 (L6) falsely assumes root closeness is strictly monotone in vertex count.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three compounding specification defects make ARXC-30044 unsolvable as cataloged: (1) Truncated statement: the catalog entry cuts off mid-sentence ('...we determine the unique graph that...'), omitting the definition of Dangalchev closeness C(G) = sum_{u != v} 2^{-d_G(u,v)}, the cactus class D(n, k), and Poklukar & Zerovnik's Problem 1 [Fundam. Inform. 167 (2019), 219-234]. (2) Misfiled solution paper with sign typo: the primary source (Hayat & Xu, arXiv:2311.18671v1) is a claimed solution paper rather than an open-problem paper, and its main Theorem 1.1 prints the reversed inequality C(G) <= C(D(n; floor(k/2), ceil(k/2))) even though the text minimizes C(G) (e.g., in D(5,1), C(D(5;0,1)) = 7 < 15/2 = C(star-triangle)). (3) False uniqueness premise in both Problem 1 and Hayat & Xu's Theorem 1.1: exact-rational enumeration of all 885 non-isomorphic cacti in D(n, k) for 3 <= n <= 9 shows D(n; floor(k/2), ceil(k/2)) is NOT the unique minimizer for (n=4, k=1) (both C_4 and D(4;0,1) achieve C = 5; Theorem 1.1's proof misapplies Lemma 2.2/L3 where no cut vertex joins three blocks) nor for any (n >= 9, k = 3) (every 3-triangle chain with triangles on the first, last, and any interior edge of P_{n-3} achieves C = 2n = C(D(n;1,2)), because K_3 plus a pendant path of any length ell >= 0 has root closeness identically 1, refuting the inequality step in Lemma 2.7/L6).",
+    "proposed_fix": "Replace the truncated abstract with the complete definition of Dangalchev closeness C(G) and D(n, k). Do not ask for a 'unique' minimizer in D(n, k) without excluding (n=4, k=1) and k >= 3 chains (or instead ask to characterize ALL minimizers of C(G) in D(n, k), and note the reversed-inequality typo and Lemma 2.7 gap in Hayat & Xu arXiv:2311.18671v1). Alternatively, archive ARXC-30044 as a misfiled solution paper whose uniqueness claim is refuted by the attached exact-rational verification script."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-closeness/verify_cactus_closeness.py",
+  "references": [
+    "https://arxiv.org/abs/2311.18671v1",
+    "https://arxiv.org/e-print/2311.18671v1"
+  ]
+}
