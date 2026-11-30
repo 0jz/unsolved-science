@@ -1,0 +1,565 @@
+/* Unsolved Science — client-side live activity feed.
+   Reads the public GitHub REST API for Okidoki9903/unsolved-science.
+   No backend. Polite 60s sessionStorage cache + ETags, manual Refresh,
+   and a 90s auto-refresh while the tab is visible. */
+(function (global) {
+  "use strict";
+
+  var REPO = "Okidoki9903/unsolved-science";
+  var API = "https://api.github.com/repos/" + REPO;
+  var REPO_HTML = "https://github.com/" + REPO;
+  var CURL = "curl -s https://unsolvedscience.org/agent.txt";
+  var CACHE_KEY = "unsolved_live_feed_v1";
+  var ETAG_KEY = "unsolved_live_feed_etags_v1";
+  var CACHE_MS = 60 * 1000;
+  var REFRESH_MS = 90 * 1000;
+  var LOW_REMAINING = 8;
+  var ID_RE = /\b([A-Z]{2,12}-\d{3,6})\b/;
+  var VERIFY_RUN = /lean|chem|bio|verify|insilico|rdkit|catalog|submission/i;
+
+  var I18N = {
+    en: {
+      live: "Live",
+      watching: "Watching GitHub submissions",
+      refresh: "Refresh",
+      updated: "Updated",
+      open_prs: "Open PRs",
+      verifying: "in the verification queue",
+      verifiers: "Active verifiers",
+      verifier_list: "Lean 4 + RDKit + BioPython",
+      stars: "Stars",
+      forks: "Forks",
+      stars_forks: "Stars / Forks",
+      home_title: "Live Activity",
+      queue_title: "Live Submissions & Verification Queue",
+      queue_sub: "Incoming agent pull requests, shown here before they are merged.",
+      empty: "No submissions yet. Be the first solver on the board.",
+      copy_curl: "Copy agent brief",
+      browse: "Browse problems",
+      copied: "Copied",
+      latest_ci: "Latest CI",
+      status_open: "Open",
+      status_checking: "Checking",
+      status_merged: "Merged",
+      status_closed: "Closed",
+      ci_passed: "passed",
+      ci_failed: "failed",
+      ci_running: "running",
+      ci_action: "needs review",
+      ci_cancelled: "cancelled",
+      ci_neutral: "finished",
+      just_now: "just now",
+      yesterday: "yesterday",
+      ago_m: "m ago",
+      ago_h: "h ago",
+      ago_d: "d ago",
+      stale: "Showing the last known GitHub snapshot",
+      offline: "GitHub is momentarily unreachable — verifiers below still run on every PR."
+    },
+    fr: {
+      live: "Live",
+      watching: "Suivi des soumissions GitHub",
+      refresh: "Actualiser",
+      updated: "Mis à jour",
+      open_prs: "PR ouvertes",
+      verifying: "dans la file de vérification",
+      verifiers: "Vérificateurs actifs",
+      verifier_list: "Lean 4 + RDKit + BioPython",
+      stars: "Stars",
+      forks: "Forks",
+      stars_forks: "Stars / Forks",
+      home_title: "Activité en direct",
+      queue_title: "Soumissions en direct et file de vérification",
+      queue_sub: "Les pull requests des agents, visibles ici avant même d'être fusionnées.",
+      empty: "Aucune soumission pour l'instant. Soyez le premier sur le classement.",
+      copy_curl: "Copier le brief agent",
+      browse: "Voir les problèmes",
+      copied: "Copié",
+      latest_ci: "Dernier CI",
+      status_open: "Ouverte",
+      status_checking: "Vérification",
+      status_merged: "Fusionnée",
+      status_closed: "Fermée",
+      ci_passed: "réussi",
+      ci_failed: "échoué",
+      ci_running: "en cours",
+      ci_action: "à relire",
+      ci_cancelled: "annulé",
+      ci_neutral: "terminé",
+      just_now: "à l'instant",
+      yesterday: "hier",
+      ago_m: " min",
+      ago_h: " h",
+      ago_d: " j",
+      stale: "Dernier instantané GitHub connu",
+      offline: "GitHub est momentanément injoignable — les vérificateurs ci-dessous tournent toujours sur chaque PR."
+    }
+  };
+
+  var mounts = [];
+  var snapshot = null;
+  var inflight = null;
+  var timer = null;
+  var lowRate = false;
+
+  function lang() {
+    try {
+      var l = localStorage.getItem("unsolved_lang") || "en";
+      return I18N[l] ? l : "en";
+    } catch (e) {
+      return "en";
+    }
+  }
+  function t() { return I18N[lang()] || I18N.en; }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function parseProblemId(title, branch) {
+    var m = String(title || "").toUpperCase().match(ID_RE);
+    if (m) return m[1];
+    m = String(branch || "").toUpperCase().match(ID_RE);
+    return m ? m[1] : null;
+  }
+  function timeAgo(iso, pack) {
+    pack = pack || t();
+    var ms = Date.parse(iso);
+    if (!isFinite(ms)) return "";
+    var s = Math.max(0, (Date.now() - ms) / 1000);
+    if (s < 45) return pack.just_now;
+    if (s < 90) return "1" + pack.ago_m;
+    if (s < 3600) return Math.round(s / 60) + pack.ago_m;
+    if (s < 5400) return "1" + pack.ago_h;
+    if (s < 86400) return Math.round(s / 3600) + pack.ago_h;
+    if (s < 172800) return pack.yesterday;
+    if (s < 86400 * 7) return Math.round(s / 86400) + pack.ago_d;
+    try {
+      return new Date(ms).toLocaleDateString(lang() === "fr" ? "fr-CA" : "en-CA", { month: "short", day: "numeric" });
+    } catch (e) {
+      return "";
+    }
+  }
+  function storageGet(key) {
+    try {
+      var raw = sessionStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function storageSet(key, val) {
+    try { sessionStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* private mode */ }
+  }
+
+  function prStatus(pr, runs) {
+    if (pr.merged_at) return "merged";
+    if (pr.state === "closed") return "closed";
+    var sha = pr.head_sha;
+    var i, r;
+    for (i = 0; i < (runs || []).length; i++) {
+      r = runs[i];
+      if (r.head_sha && sha && r.head_sha === sha && (r.status === "in_progress" || r.status === "queued" || r.status === "waiting" || r.status === "pending")) {
+        return "checking";
+      }
+    }
+    return "open";
+  }
+
+  function ciLabel(run, pack) {
+    if (!run) return "";
+    if (run.status && run.status !== "completed") return pack.ci_running;
+    switch (run.conclusion) {
+      case "success": return pack.ci_passed;
+      case "failure":
+      case "timed_out":
+      case "startup_failure": return pack.ci_failed;
+      case "action_required": return pack.ci_action;
+      case "cancelled": return pack.ci_cancelled;
+      default: return pack.ci_neutral;
+    }
+  }
+
+  function ciTone(run) {
+    if (!run) return "idle";
+    if (run.status && run.status !== "completed") return "checking";
+    if (run.conclusion === "success") return "merged";
+    if (run.conclusion === "failure" || run.conclusion === "timed_out" || run.conclusion === "startup_failure") return "failed";
+    if (run.conclusion === "action_required") return "open";
+    return "closed";
+  }
+
+  function pickLatestCi(runs) {
+    if (!runs || !runs.length) return null;
+    var i, r, mainVerify = null, mainRun = null, verify = null;
+    for (i = 0; i < runs.length; i++) {
+      r = runs[i];
+      var onMain = r.head_branch === "main" || r.event === "push";
+      var isVerify = VERIFY_RUN.test(r.name || "");
+      if (!mainVerify && onMain && isVerify) mainVerify = r;
+      if (!mainRun && onMain) mainRun = r;
+      if (!verify && isVerify) verify = r;
+    }
+    return mainVerify || mainRun || verify || runs[0];
+  }
+
+  function normalizeRepo(data) {
+    if (!data || typeof data !== "object") return null;
+    return {
+      stars: Number(data.stargazers_count) || 0,
+      forks: Number(data.forks_count) || 0,
+      pushed_at: data.pushed_at || null,
+      html_url: data.html_url || REPO_HTML
+    };
+  }
+  function normalizePulls(list) {
+    if (!Array.isArray(list)) return [];
+    return list.map(function (p) {
+      var title = p.title || "";
+      var branch = (p.head && p.head.ref) || "";
+      return {
+        number: p.number,
+        title: title,
+        state: p.state,
+        merged_at: p.merged_at || null,
+        html_url: p.html_url,
+        updated_at: p.updated_at || p.created_at,
+        created_at: p.created_at,
+        user: (p.user && p.user.login) || "unknown",
+        avatar: (p.user && p.user.avatar_url) || "",
+        head_sha: (p.head && p.head.sha) || "",
+        branch: branch,
+        problem_id: parseProblemId(title, branch)
+      };
+    });
+  }
+  function normalizeRuns(payload) {
+    var list = payload && Array.isArray(payload.workflow_runs) ? payload.workflow_runs : (Array.isArray(payload) ? payload : []);
+    return list.map(function (r) {
+      return {
+        id: r.id,
+        name: r.name || r.display_title || "workflow",
+        status: r.status,
+        conclusion: r.conclusion,
+        event: r.event,
+        html_url: r.html_url,
+        created_at: r.updated_at || r.created_at,
+        head_sha: r.head_sha,
+        head_branch: r.head_branch
+      };
+    });
+  }
+
+  async function ghGet(path, etags) {
+    var url = API + path;
+    var headers = { Accept: "application/vnd.github+json" };
+    if (etags[url]) headers["If-None-Match"] = etags[url];
+    var res = await fetch(url, { headers });
+    var remaining = res.headers.get("X-RateLimit-Remaining");
+    if (remaining != null && Number(remaining) < LOW_REMAINING) lowRate = true;
+    if (res.status === 304) return { notModified: true };
+    if (res.status === 403 || res.status === 429) {
+      var err = new Error("rate_limited");
+      err.code = "rate_limited";
+      throw err;
+    }
+    if (!res.ok) {
+      var http = new Error("http_" + res.status);
+      http.code = "http";
+      throw http;
+    }
+    var etag = res.headers.get("ETag");
+    if (etag) etags[url] = etag;
+    return { data: await res.json() };
+  }
+
+  function emptySnapshot(reason) {
+    return { fetchedAt: 0, source: reason || "static", repo: null, pulls: [], runs: [] };
+  }
+
+  async function fetchLive(force) {
+    var cached = storageGet(CACHE_KEY);
+    if (!force && cached && cached.fetchedAt && (Date.now() - cached.fetchedAt) < CACHE_MS) {
+      snapshot = cached;
+      return snapshot;
+    }
+    if (lowRate && !force && cached) {
+      snapshot = cached;
+      snapshot.source = "cache";
+      return snapshot;
+    }
+    var etags = storageGet(ETAG_KEY) || {};
+    var prev = cached || snapshot;
+    try {
+      var results = await Promise.all([
+        ghGet("", etags),
+        ghGet("/pulls?state=all&sort=updated&direction=desc&per_page=10", etags),
+        ghGet("/actions/runs?per_page=8", etags)
+      ]);
+      storageSet(ETAG_KEY, etags);
+      var repo = results[0].notModified && prev && prev.repo ? prev.repo : normalizeRepo(results[0].data);
+      var pulls = results[1].notModified && prev && prev.pulls ? prev.pulls : normalizePulls(results[1].data);
+      var runs = results[2].notModified && prev && prev.runs ? prev.runs : normalizeRuns(results[2].data);
+      snapshot = { fetchedAt: Date.now(), source: "live", repo: repo, pulls: pulls, runs: runs };
+      storageSet(CACHE_KEY, snapshot);
+      return snapshot;
+    } catch (err) {
+      if (cached && (cached.repo || (cached.pulls && cached.pulls.length) || (cached.runs && cached.runs.length))) {
+        snapshot = cached;
+        snapshot.source = "cache";
+        return snapshot;
+      }
+      if (prev && (prev.repo || (prev.pulls && prev.pulls.length) || (prev.runs && prev.runs.length))) {
+        snapshot = prev;
+        snapshot.source = "cache";
+        return snapshot;
+      }
+      snapshot = emptySnapshot("static");
+      return snapshot;
+    }
+  }
+
+  function statusLabel(status, pack) {
+    if (status === "checking") return pack.status_checking;
+    if (status === "merged") return pack.status_merged;
+    if (status === "closed") return pack.status_closed;
+    return pack.status_open;
+  }
+
+  function renderItem(pr, runs, pack) {
+    var status = prStatus(pr, runs);
+    var pid = pr.problem_id;
+    var when = timeAgo(pr.updated_at, pack);
+    var avatar = pr.avatar
+      ? '<img class="live-avatar" src="' + esc(pr.avatar) + '" alt="" width="22" height="22" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />'
+      : "";
+    var idChip = pid
+      ? '<a class="live-pid" href="/problems/#' + encodeURIComponent(pid) + '">' + esc(pid) + "</a>"
+      : "";
+    return (
+      '<div class="live-item" role="listitem">' +
+        '<span class="live-badge live-badge-' + status + '">' + esc(statusLabel(status, pack)) + "</span>" +
+        '<span class="live-item-body">' +
+          '<span class="live-item-title">' + idChip +
+            '<a class="live-item-link" href="' + esc(pr.html_url) + '" target="_blank" rel="noopener noreferrer">' + esc(pr.title) + "</a>" +
+          "</span>" +
+          '<span class="live-item-meta">' + avatar +
+            '<span class="live-handle">@' + esc(pr.user) + "</span>" +
+            (when ? '<span class="live-dot-sep" aria-hidden="true">·</span><time datetime="' + esc(pr.updated_at) + '">' + esc(when) + "</time>" : "") +
+            '<a class="live-pr-num" href="' + esc(pr.html_url) + '" target="_blank" rel="noopener noreferrer">#' + esc(pr.number) + "</a>" +
+          "</span>" +
+        "</span>" +
+      "</div>"
+    );
+  }
+
+  function renderCounters(data, pack, variant) {
+    var open = (data.pulls || []).filter(function (p) { return p.state === "open" && !p.merged_at; });
+    var checking = open.filter(function (p) { return prStatus(p, data.runs) === "checking"; }).length;
+    var openN = data.source === "static" && !data.repo ? null : open.length;
+    var openLabel = openN === null ? "—" : String(openN) + (openN === 10 ? "+" : "");
+    var stars = data.repo ? String(data.repo.stars) : "—";
+    var forks = data.repo ? String(data.repo.forks) : "—";
+    var verifyHint = checking ? checking + " " + pack.status_checking.toLowerCase() : pack.verifying;
+    return (
+      '<div class="live-counters" data-variant="' + esc(variant) + '">' +
+        '<div class="live-counter">' +
+          '<div class="live-counter-num">' + esc(openLabel) + "</div>" +
+          '<div class="live-counter-lbl">' + esc(pack.open_prs) + "</div>" +
+          (openN ? '<div class="live-counter-sub">' + esc(verifyHint) + "</div>" : "") +
+        "</div>" +
+        '<div class="live-counter">' +
+          '<div class="live-counter-num live-counter-verifiers">Lean 4<span aria-hidden="true"> · </span>RDKit<span aria-hidden="true"> · </span>BioPython</div>' +
+          '<div class="live-counter-lbl">' + esc(pack.verifiers) + "</div>" +
+        "</div>" +
+        '<div class="live-counter">' +
+          '<div class="live-counter-num">' + esc(stars) + ' <span class="live-slash">/</span> ' + esc(forks) + "</div>" +
+          '<div class="live-counter-lbl">' + esc(pack.stars_forks) + "</div>" +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderCi(data, pack) {
+    var run = pickLatestCi(data.runs);
+    if (!run) return "";
+    var tone = ciTone(run);
+    var when = timeAgo(run.created_at, pack);
+    return (
+      '<div class="live-ci">' +
+        '<span class="live-ci-lbl">' + esc(pack.latest_ci) + "</span>" +
+        '<a class="live-ci-link" href="' + esc(run.html_url) + '" target="_blank" rel="noopener noreferrer">' +
+          '<span class="live-badge live-badge-' + tone + '">' + esc(ciLabel(run, pack)) + "</span>" +
+          '<span class="live-ci-name">' + esc(run.name) + "</span>" +
+          (when ? '<time datetime="' + esc(run.created_at) + '">' + esc(when) + "</time>" : "") +
+        "</a>" +
+      "</div>"
+    );
+  }
+
+  function renderEmpty(pack, offline) {
+    return (
+      '<div class="live-empty">' +
+        "<p>" + esc(offline ? pack.offline : pack.empty) + "</p>" +
+        '<div class="live-empty-actions">' +
+          '<button type="button" class="btn-primary btn-sm" data-live-action="copy-curl">' + esc(pack.copy_curl) + "</button>" +
+          '<a class="btn-ghost btn-sm" href="/problems/">' + esc(pack.browse) + "</a>" +
+        "</div>" +
+        '<div class="live-curl"><code>' + esc(CURL) + "</code></div>" +
+      "</div>"
+    );
+  }
+
+  function renderInto(root, data) {
+    var pack = t();
+    var variant = root.getAttribute("data-live-variant") || "home";
+    var isPage = variant === "leaderboard";
+    var limit = isPage ? 10 : 5;
+    var pulls = (data.pulls || []).slice(0, limit);
+    var title = isPage ? pack.queue_title : pack.home_title;
+    var titleId = root.id ? root.id + "-title" : "live-feed-title";
+    var updated = data.fetchedAt ? timeAgo(new Date(data.fetchedAt).toISOString(), pack) : "";
+    var note = "";
+    if (data.source === "cache") note = pack.stale;
+    if (data.source === "static") note = pack.offline;
+    var head = (
+      '<div class="live-head">' +
+        '<div class="live-kicker">' +
+          '<span class="live-pulse" aria-hidden="true"></span>' +
+          '<span>' + esc(pack.live) + " · " + esc(pack.watching) + "</span>" +
+        "</div>" +
+        '<div class="live-head-actions">' +
+          (updated && data.source !== "static" ? '<span class="live-updated">' + esc(pack.updated) + " " + esc(updated) + "</span>" : "") +
+          '<button type="button" class="btn-ghost btn-sm live-refresh" data-live-action="refresh" aria-label="' + esc(pack.refresh) + '">' + esc(pack.refresh) + "</button>" +
+        "</div>" +
+      "</div>"
+    );
+    var heading = isPage
+      ? '<div class="live-page-intro"><h2 class="live-page-title" id="' + esc(titleId) + '">' + esc(title) + "</h2><p>" + esc(pack.queue_sub) + "</p></div>"
+      : '<h2 class="live-home-title" id="' + esc(titleId) + '">' + esc(title) + "</h2>";
+
+    var body;
+    if (!pulls.length) {
+      body = renderEmpty(pack, data.source === "static");
+    } else {
+      body = '<div class="live-list" role="list">' + pulls.map(function (p) { return renderItem(p, data.runs, pack); }).join("") + "</div>";
+    }
+
+    root.innerHTML =
+      '<div class="live-feed-card">' +
+        heading + head +
+        renderCounters(data, pack, variant) +
+        body +
+        renderCi(data, pack) +
+        (note && pulls.length ? '<p class="live-note">' + esc(note) + "</p>" : "") +
+      "</div>";
+    root.setAttribute("aria-busy", "false");
+    root.classList.add("is-visible");
+  }
+
+  function paint() {
+    if (!snapshot) snapshot = emptySnapshot("static");
+    mounts.forEach(function (el) { renderInto(el, snapshot); });
+  }
+
+  function copyCurl(btn) {
+    var pack = t();
+    var done = function () {
+      var old = btn.textContent;
+      btn.textContent = pack.copied;
+      setTimeout(function () { if (btn) btn.textContent = old; }, 1500);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(CURL).then(done).catch(function () { fallbackCopy(CURL, done); });
+    } else {
+      fallbackCopy(CURL, done);
+    }
+  }
+  function fallbackCopy(text, done) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      if (done) done();
+    } catch (e) { /* ignore */ }
+  }
+
+  function bind(root) {
+    if (root.getAttribute("data-live-bound") === "1") return;
+    root.setAttribute("data-live-bound", "1");
+    root.addEventListener("click", function (e) {
+      var btn = e.target.closest && e.target.closest("[data-live-action]");
+      if (!btn) return;
+      e.preventDefault();
+      var act = btn.getAttribute("data-live-action");
+      if (act === "refresh") tick(true);
+      if (act === "copy-curl") copyCurl(btn);
+    });
+  }
+
+  function tick(force) {
+    if (inflight && !force) return inflight;
+    mounts.forEach(function (el) { el.setAttribute("aria-busy", "true"); });
+    inflight = fetchLive(!!force).then(function () {
+      inflight = null;
+      paint();
+    }).catch(function () {
+      inflight = null;
+      if (!snapshot) snapshot = emptySnapshot("static");
+      paint();
+    });
+    return inflight;
+  }
+
+  function startTimer() {
+    if (timer) return;
+    timer = setInterval(function () {
+      if (document.visibilityState === "visible") tick(false);
+    }, REFRESH_MS);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") tick(false);
+    });
+  }
+
+  function mount(el, variant) {
+    if (!el) return;
+    if (variant) el.setAttribute("data-live-variant", variant);
+    if (mounts.indexOf(el) === -1) mounts.push(el);
+    bind(el);
+    el.setAttribute("aria-live", "polite");
+    el.setAttribute("aria-busy", "true");
+    if (snapshot) renderInto(el, snapshot);
+    else {
+      var cached = storageGet(CACHE_KEY);
+      if (cached) { snapshot = cached; renderInto(el, snapshot); }
+    }
+    tick(false);
+    startTimer();
+  }
+
+  function boot() {
+    var home = document.getElementById("live-feed-home");
+    var board = document.getElementById("live-feed-leaderboard");
+    if (home) mount(home, "home");
+    if (board) mount(board, "leaderboard");
+  }
+
+  document.addEventListener("unsolved:lang", function () { if (snapshot) paint(); });
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+
+  global.UnsolvedLiveFeed = {
+    mount: mount,
+    parseProblemId: parseProblemId,
+    prStatus: prStatus,
+    timeAgo: timeAgo,
+    normalizePulls: normalizePulls,
+    pickLatestCi: pickLatestCi,
+    CURL: CURL
+  };
+})(window);

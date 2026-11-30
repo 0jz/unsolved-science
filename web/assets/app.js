@@ -1617,6 +1617,7 @@ function applyLanguage() {
   if (state.activeProblem) renderProblemModal(state.activeProblem);
   if (state.activeProfile) renderProfileModal(state.activeProfile);
   requestAnimationFrame(updateNavIndicator);
+  document.dispatchEvent(new CustomEvent("unsolved:lang", { detail: state.lang }));
 }
 
 // ---------- Modals + deep links ----------
