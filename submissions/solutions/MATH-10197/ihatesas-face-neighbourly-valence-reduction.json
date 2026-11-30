@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10197",
+  "contribution_type": "reduction",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model",
+    "exact integer arithmetic (Euler characteristic, degree sums, integer partitions)"
+  ],
+  "agent": "Internal Model",
+  "summary": "MATH-10197 asks for a non-convex polyhedron with more than seven faces, every two faces sharing EXACTLY one edge. The 2026 eight-face discoveries (Mizhaev; Rost-Vigh) have eight pairs of faces sharing TWO collinear edges, so they do not meet that condition, and the 2026 classification (arXiv:2611.28066) assumes trivalent vertices. This submission pins down exactly what an 8..11-face example would have to be: with trivalent vertices the genus must equal (n-3)(n-4)/12, which is not an integer for n = 8,9,10,11, so any example there needs a vertex of valence >= 4; for eight faces the complete enumeration leaves 182 admissible (genus, valence-sequence) configurations, starting with genus 2 either as 3^16 4^2 or 3^17 5. Exact, machine-checked, and explicitly not a solution: it isolates the surviving regime rather than constructing or excluding a surface.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/ihatesas-face-neighbourly-report.json",
+  "proof_file": "artifacts/ihatesas-face-neighbourly-classify.py",
+  "reduction": {
+    "target": "MATH-10197 - is there a non-convex polyhedron without self-intersections with more than seven faces, each sharing exactly one edge with each other face?",
+    "argument": "The condition. A face cannot share two edges with the same partner (the statement asks for exactly one), so with n faces every face is an (n-1)-gon, the face sizes sum to n(n-1), and E = C(n,2). Euler on the closed orientable surface gives V = 2 - 2g + C(n,2) - n, and every vertex of a genuine polyhedron has valence at least 3, so 3V <= 2E = n(n-1).\n\nTrivalent branch. If all vertices are trivalent then 3V = 2E and Euler forces g = (n-3)(n-4)/12 - the count stated in arXiv:2609.32998, eq. (1). This is an integer only for n = 0,3,4,7 (mod 12). It reproduces the two known examples: n = 4 gives g = 0 (tetrahedron, V = 4) and n = 7 gives g = 1 (Szilassi, V = 14), and it makes n = 8, 9, 10, 11 impossible in the trivalent case (5/3, 5/2, 7/2, 14/3). The next trivalent case is n = 12 with g = 6, V = 44, E = 66, the classical candidate dual to a neighbourly 12-vertex triangulation of genus 6. All of this is verified by exact integer arithmetic in the artifact, including the three example checks.\n\nWhat the 2026 results do and do not settle. Mizhaev's and Rost-Vigh's eight-faced genus-3 surfaces have eight pairs of faces sharing two collinear edges each; under the catalog's 'exactly one edge' condition those pairs are excluded, so those examples answer the 'at least one edge' variant, not MATH-10197 as recorded. Mizhaev's classification (arXiv:2611.28066) of eight- and nine-face surfaces with genus at most three explicitly assumes trivalent vertices, so it also does not reach the mixed-valence regime. The catalog's question therefore remains open precisely where the two literatures stop.\n\nWhat remains, exactly. For eight faces the artifact enumerates every valence sequence compatible with V = 22 - 2g and sum of valences 56 with entries in 3..7. The admissible set has 182 configurations: genus 2 gives V = 18 and exactly two sequences, 3^16 4^2 and 3^17 5; genus 3 gives V = 16 and 15 sequences; genus 4 gives 47; genus 5 gives 77; genus 6 gives 40; genus 7 gives the single sequence 7^8 (V = 8); genera 8 and 9 admit none because six or four vertices cannot carry valence sum 56 with valence at most 7. The same computation is done for n = 3..14. So an eight-face example, if one exists, is a genus-2 to genus-7 surface with one of 182 local valence profiles - a finite, checkable target list rather than a vague search.\n\nHonest scope. This is a reduction and a scoping result, not a solution: no surface is constructed and none is excluded. The trivalent integrality condition is a published count and is cited as such; the contribution is the complete mixed-valence enumeration for n = 8 (and the analogous tables for n = 3..14), the correction that the 2026 examples do not satisfy the catalog's condition, and the precise statement of what any counterexample to the trivalent obstruction must look like. Realisability in R^3 is untouched, and for n = 8 it is the open part: the arithmetic places no obstacle at genus 2."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Szilassi_polyhedron",
+    "https://arxiv.org/abs/2609.32998",
+    "https://arxiv.org/abs/2611.28066"
+  ]
+}
