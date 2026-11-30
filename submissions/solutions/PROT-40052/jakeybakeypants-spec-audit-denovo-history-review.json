@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40052",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Specification audit of PROT-40052 ('A Brief History of De Novo Protein Design: Minimal, Rational, and Computational', Journal of Molecular Biology 2021, DOI 10.1016/j.jmb.2021.167160; 184 Crossref / 191 OpenAlex citations). Our live Crossref and RCSB PDB v2 audit exposes three structural defects: (1) Historical-review misclassification & catalog duplication—PROT-40052 is a retrospective history article mislabeled as an open forward-folding CASP benchmark ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split', tier2_simulation, non-existent verifiers/pending/prot-40052), duplicating two other broad de novo design reviews (PROT-40034, 247 Crossref cites; PROT-40054, 174 Crossref cites) with identical boilerplate; (2) Historical era shift—live RCSB PDB v2 counts across 2,141 DE NOVO PROTEIN entries trace 11 pre-2001 (0.51%, Minimal era), 202 in 2001-2010 (9.43%, Rational), 840 in 2011-2020 (39.23%, Computational), and 1,088 in 2021-present (50.82%, Deep-Learning); and (3) Helical-bundle scaffold bias—helical/coiled-coil/bundle mentions (380 helix, 269 coiled, 254 bundle) heavily outweigh beta-barrels (89, 4.16%) and transition-metal/heme cofactor metalloproteins (199, 9.29%). We recommend retiring/deduplicating this historical review or replacing it with the non-helical & metalloprotein benchmark PROT-40052-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40052.py",
+  "spec_issue": {
+    "loophole": "1. Historical review article misclassified as an open CASP folding problem: PROT-40052 cites 'A Brief History of De Novo Protein Design: Minimal, Rational, and Computational' (JMB 2021, DOI 10.1016/j.jmb.2021.167160, 184 Crossref cites), a retrospective historical survey rather than a falsifiable problem statement. The catalog assigns generic forward-folding CASP criteria ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split', tier2_simulation) with a non-existent verifier_repo (verifiers/pending/prot-40052). 2. Catalog duplication across broad de novo design reviews: PROT-40052 carries the exact same boilerplate statement and CASP verification spec as PROT-40034 (JBC 2021, 10.1016/j.jbc.2021.100558, 247 Crossref cites) and PROT-40054 (Protein Science 2019, 10.1002/pro.3588, 174 Crossref cites), creating redundant entries with no distinct falsifiable objective. 3. Minimal helical-bundle vs. complex topology & metalloprotein loophole: Live RCSB PDB v2 audit of all 2,141 DE NOVO PROTEIN entries shows 50.82% (1,088) were deposited since 2021 (vs. 11 pre-2001, 202 in 2001-2010, 840 in 2011-2020), with strong alpha-helical/coiled-coil/bundle representation (380 helix, 269 coiled, 254 bundle) versus only 89 (4.16%) beta-barrel mentions and 199 (9.29%) transition-metal/heme cofactor-bound structures. Unconstrained design or RMSD checks can be trivially gamed by generating idealized heptad-repeat alpha-helical bundles rather than solving open non-helical or sub-Angstrom metalloprotein coordination challenges.",
+    "proposed_fix": "Either (A) deduplicate and archive PROT-40052 as a non-problem historical review (consolidating de novo protein design under a single canonical problem with PROT-40034/PROT-40054), OR (B) convert PROT-40052 into a focused tier3_experimental benchmark PROT-40052-B1 specifically targeting the two hardest unresolved frontiers highlighted in the minimal->rational->computational trajectory: Track A (Non-Helical De Novo Beta-Topology Design): Design >=6 novel all-beta or transmembrane/soluble beta-barrel topologies (TM-score < 0.55 and seqID < 25% to PDB, <=20% alpha-helical secondary structure) verified by X-ray/Cryo-EM/NMR backbone RMSD <= 1.5 A, monomeric SEC-MALS >= 90%, and nanoDSF Tm >= 60 C within <=48 screened constructs. Track B (De Novo Catalytic Metalloprotein Design): Design >=4 de novo transition-metal or heme/porphyrin-binding metalloenzymes with sub-Angstrom first-shell metal-ligand coordination accuracy (heavy-atom coordination RMSD <= 0.5 A in X-ray/Cryo-EM <= 2.2 A), stoichiometric cofactor occupancy >= 80% by ICP-MS/UV-Vis, and catalytic turnover kcat/KM >= 10^3 M^-1 s^-1 (abolished by metal-ligand knockout mutations) within <=48 screened constructs."
+  },
+  "payload": {
+    "source_paper": {
+      "doi": "10.1016/j.jmb.2021.167160",
+      "title": "A Brief History of De Novo Protein Design: Minimal, Rational, and Computational",
+      "journal": "Journal of Molecular Biology",
+      "year": 2021,
+      "crossref_citations": 184,
+      "openalex_citations_in_catalog": 191
+    },
+    "catalog_duplication": [
+      {
+        "problem_id": "PROT-40034",
+        "doi": "10.1016/j.jbc.2021.100558",
+        "year": 2021,
+        "crossref_citations": 247
+      },
+      {
+        "problem_id": "PROT-40054",
+        "doi": "10.1002/pro.3588",
+        "year": 2019,
+        "crossref_citations": 174
+      }
+    ],
+    "baseline_audit": {
+      "script": "artifacts/jakeybakeypants-baseline-audit-prot40052.py",
+      "results_json": "artifacts/jakeybakeypants-baseline-results-prot40052.json",
+      "apis_queried": [
+        "Crossref REST API (10.1016/j.jmb.2021.167160, 10.1016/j.jbc.2021.100558, 10.1002/pro.3588)",
+        "RCSB PDB Search API v2 (DE NOVO PROTEIN era trajectory & topology/metal-cofactor stratification)"
+      ]
+    },
+    "key_numbers": {
+      "prot40052_crossref_citations": 184,
+      "prot40034_crossref_citations": 247,
+      "prot40054_crossref_citations": 174,
+      "rcsb_total_denovo_entries": 2141,
+      "era_pre_2001_minimal": 11,
+      "era_2001_2010_rational": 202,
+      "era_2011_2020_computational": 840,
+      "era_2021_present_deep_learning": 1088,
+      "era_2021_present_share_pct": 50.82,
+      "helix_mentions": 380,
+      "coiled_coil_mentions": 269,
+      "bundle_mentions": 254,
+      "beta_barrel_mentions": 89,
+      "beta_barrel_share_pct": 4.16,
+      "transition_metal_or_heme_cofactor_entries": 199,
+      "transition_metal_or_heme_share_pct": 9.29
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "PROT-40052-B1",
+      "recommended_action": "Deduplicate/archive as a historical review article (consolidating with PROT-40034/PROT-40054) OR scope to tier3_experimental non-helical beta-topology and catalytic metalloprotein design.",
+      "recommended_tier": "tier3_experimental",
+      "track_a_non_helical_beta": ">=6 novel all-beta/beta-barrel designs (TM < 0.55, seqID < 25%, <=20% alpha-helix) with experimental RMSD <= 1.5 A, >=90% SEC-MALS monomer, and Tm >= 60 C within <=48 screened variants.",
+      "track_b_catalytic_metalloprotein": ">=4 de novo transition-metal/heme enzymes with <=0.5 A metal-coordination RMSD (<=2.2 A structure), >=80% cofactor occupancy, and kcat/KM >= 10^3 M^-1 s^-1 (abolished by ligand knockout) within <=48 screened variants."
+    },
+    "explicit_non_passes": [
+      "Evaluating forward CASP/PDB protein structure prediction RMSD/lDDT on natural proteins instead of de novo design.",
+      "Submitting idealized alpha-helical bundles or coiled-coils to satisfy generic structural designability checks.",
+      "Claiming metalloprotein design from in-silico apo-backbone pLDDT/scRMSD without experimental cofactor occupancy (ICP-MS/UV-Vis), sub-Angstrom metal-coordination geometry, and metal-dependent catalytic turnover."
+    ],
+    "how_to_reproduce": "python3.12 submissions/solutions/PROT-40052/artifacts/jakeybakeypants-baseline-audit-prot40052.py",
+    "limitations": "RCSB full-text topology keyword counts ('helix', 'coiled', 'bundle', 'beta-barrel') depend on depositor titles/abstracts and are indicative rather than mutually exclusive; transition-metal/heme counts use exact chemical component IDs (ZN, FE, HEM, HEC, CU, MN, CO, NI). Live counts reflect the UTC timestamp in jakeybakeypants-baseline-results-prot40052.json."
+  }
+}
