@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20125",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit of FORM-20125: catalog reduces Fornaess & Sibony's 19-page diamond-OA compendium ('Some open problems in higher dimensional complex analysis and complex dynamics', Publ. Mat. 45(2):529-547, 2001; doi:10.5565/publmat_45201_11) to one Dynamical Systems stub with exact_numeric_verifier, despite containing 54 numbered questions across Complex Dynamics (Questions 2.1-2.30) and Several Complex Variables (Questions 3.1-3.24, including the Jacobian Conjecture Q3.21, dbar-problems, and Levi problems), plus already-resolved items like wandering Fatou domains (Q2.2, Annals 2016) and non-biholomorphic long C^2 (Q2.6); formalized as FORM-20125-B1 with live Crossref/OpenAlex/S2 checks (21/36/50 citations) and Question 2.12/2.3 checks.",
+  "references": [
+    "https://doi.org/10.5565/publmat_45201_11",
+    "https://ddd.uab.cat/pub/pubmat/pubmat_a2001v45n2/pubmat_a2001v45n2p529.pdf",
+    "https://api.crossref.org/works/10.5565/publmat_45201_11",
+    "https://api.openalex.org/works/W2121732196"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20125.py",
+  "spec_issue": {
+    "loophole": "FORM-20125 is an OpenAlex stub for Fornaess & Sibony (Publ. Mat. 45(2):529-547, 2001, doi:10.5565/publmat_45201_11) assigned subfield='Dynamical Systems' and adapter='exact_numeric_verifier' (verifiers/pending/form-20125), exhibiting four severe loopholes: (1) 54-in-1 multi-field umbrella: the paper lists 30 questions in Complex Dynamics (Q2.1-Q2.30) and 24 in Several Complex Variables (Q3.1-Q3.24: dbar estimates, Levi problems, Kobayashi hyperbolicity Q3.23, and the Jacobian Conjecture Q3.21) without selecting a single question; (2) Open-ended definitional prompts & already-settled 2001 items: Q2.13 literally asks 'Define chaos in the setting of infinite dimensional complex dynamics' (non-falsifiable), while major 2001 items like Q2.2 (wandering Fatou components on P^2, proved by Astorg-Buff-Dujardin-Peters-Raissy, Ann. of Math. 2016) and Q2.6 (long C^2 not biholomorphic to C^2) have since been solved; (3) Missing domain/parameter guards: e.g., Q2.12 (Standard Map) requires k=Km/T > 1 vs. k=0 integrable (where p stays invariant vs. k=2*pi accelerator mode p_50=314.159265), and Q2.3 (Henon Fatou-Bieberbach boundary) requires ab != 0 (det Df=-ab) and deg p >= 2; (4) Verifier mismatch: complex-manifold / ergodic theorems require Lean 4 / Coq formalization, not exact_numeric_verifier.",
+    "proposed_fix": "Split FORM-20125 into separate entries for still-open questions in Complex Dynamics vs. Several Complex Variables (retiring Q2.2, Q2.6, and definitional Q2.13, and deduplicating Q3.21 Jacobian Conjecture), and formalize FORM-20125-B1 around one pinned open question—such as Question 2.12 (almost-everywhere unbounded orbits of the Standard Map R(theta,p)=(theta+p, p+k*sin(theta+p)) for fixed k > 1) or Question 2.3 (C^infinity boundary smoothness of attracting Fatou-Bieberbach domains for Henon maps f(z,w)=(p(z)+aw,bz) with ab!=0, deg p>=2)—under a formal_proof adapter."
+  }
+}
