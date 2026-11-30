@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20060",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of LIFE-20060: live Crossref, OpenAlex, Frontiers, and World Bank verification shows the sole source (Rosa 2021, doi:10.3389/fanim.2021.650324) is an abstract-free, 7-reference Specialty Grand Challenge editorial in Frontiers in Animal Science misclassified under Agricultural Sciences > Crop Science & Agronomy (via OpenAlex T10616 Plant Science mapping), with no implemented verifier (verifiers/pending/life-20060 missing). Formalizes LIFE-20060 into cross-farm, animal-disjoint precision livestock monitoring benchmark LIFE-20060-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-life-20060.py",
+  "spec_issue": {
+    "loophole": "LIFE-20060 has four verified specification loopholes: (1) Specialty Grand Challenge editorial non-problem: its sole source (Guilherme J. M. Rosa 2021, Frontiers in Animal Science, doi:10.3389/fanim.2021.650324, OpenAlex W3128614464) has Frontiers citation_article_type='Specialty Grand Challenge', only 7 Crossref references, zero body subsections, and no abstract in Crossref or OpenAlex (has_abstract=false), offering a short field-launch overview rather than a falsifiable hypothesis; (2) Severe taxonomy misfiling: a livestock/animal-science editorial published in Frontiers in Animal Science is filed under Agricultural Sciences > Crop Science & Agronomy (scinet_subfield_id='agricultural-sciences__crop-science-agronomy') because OpenAlex maps T10616 ('Smart Agriculture and AI') under Plant Science; (3) Missing verifier and unbounded scope: tagged impact_rank='nobel' with verifiers/pending/life-20060 missing from the repository and zero species, sensor modality, or evaluation split specified; (4) Intra-farm frame-leakage & welfare-proxy loopholes: as global livestock output expands (World Bank AG.PRD.LVSK.XD rising from 89.91 in 2010 to 116.067 in 2023), precision-livestock CV/wearable models evaluated with random frame/window splits leak camera background, lighting, and individual-animal identity, failing completely when deployed on unseen barns or herds.",
+    "proposed_fix": "Reclassify LIFE-20060 out of Crop Science & Agronomy into Animal Science / Agricultural Data Science (downgrading impact_rank from 'nobel' to 'frontier') and formalize its core technical challenge as benchmark LIFE-20060-B1 (Cross-Farm, Animal-Disjoint Precision Livestock Monitoring & Early-Disease Detection Benchmark): evaluate multimodal sensor/vision models (accelerometry, RFID/UWB, thermal/RGB-D video, acoustic, or milk/feed telemetry) across >=3 independent commercial farms/herds (>=200 individually tracked animals, >=30 days continuous longitudinal recording) under strict leave-one-farm-out (LOFO) and animal-disjoint chronological splits, requiring: (i) individual-animal identification or behavior/lameness/estrus/respiratory-disease onset detection achieving macro-F1 >=0.85 and AUROC >=0.90 on unseen held-out farms; (ii) early clinical alert lead time >=24-48 h before veterinarian diagnosis with false-alarm rate <=0.05 alerts/animal-day; (iii) calibrated uncertainty (ECE <=0.05) and occlusion/low-light/dust robustness ablations; and (iv) verified animal-welfare and feed/emissions efficiency gain in a prospective intervention arm. Explicitly reject editorial summaries, random frame-level CV splits from single barns, synthetic-only simulations, and models evaluated without leave-one-farm-out generalization."
+  },
+  "references": [
+    "https://doi.org/10.3389/fanim.2021.650324",
+    "https://www.frontiersin.org/articles/10.3389/fanim.2021.650324/full",
+    "https://openalex.org/W3128614464",
+    "https://api.worldbank.org/v2/country/WLD/indicator/AG.PRD.LVSK.XD?format=json&date=2010:2023"
+  ]
+}
