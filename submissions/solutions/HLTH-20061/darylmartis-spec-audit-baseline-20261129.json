@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20061",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: HLTH-20061 is unmeasurable as written; formalized as immunization benchmark B1 with a live 2021 baseline showing measles and DPT coverage below target and below 2019.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "Routine immunization coverage is a delivery outcome, not a vaccine-development outcome: it says nothing about whether a new HIV, HCV, RSV or influenza vaccine exists, so the vaccine-development half of the challenge is a required intervention criterion in B1, not a population series.",
+        "World Bank immunization values are modelled estimates (WHO/UNICEF), not headcounts, and are revised retrospectively; the B1 thresholds (90%) are set well above year-to-year revision noise.",
+        "Global trends do not attribute causation to any single intervention or policy; B1 therefore separates the benchmark (is coverage improving?) from an intervention claim (did X cause it?)."
+      ],
+      "data_source": "World Bank Open Data API, country=WLD, 2019-2023, indicators SH.IMM.MEAS, SH.IMM.IDPT, SH.IMM.HEPB; last updated 2026-11-11 in the API response"
+    },
+    "how_to_reproduce": "python3 baseline_audit_hlth20061.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_hlth20061.json, and exits 0 only if both headline series have 2021 and 2023 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions.",
+    "key_numbers": {
+      "benchmark_pass_thresholds_not_met": "Under the B1 thresholds, 2021-2023 is a fail: measles 83.01% and DPT 84.49% in 2023 are both below the 90% IA2030 target, and both are below their 2019 pre-pandemic levels.",
+      "dpt_change_pp_2019_to_2023": -2.27,
+      "dpt_change_pp_2021_to_2023": 2.42,
+      "dpt_pct_2019": 86.76,
+      "dpt_pct_2021": 82.07,
+      "dpt_pct_2023": 84.49,
+      "hepb_pct_2021": 81.73,
+      "hepb_pct_2023": 84.17,
+      "ia2030_target_pct": 90,
+      "measles_change_pp_2019_to_2023": -3.22,
+      "measles_change_pp_2021_to_2023": 0.97,
+      "measles_pct_2019": 86.23,
+      "measles_pct_2021": 82.04,
+      "measles_pct_2023": 83.01
+    },
+    "limitations": "This is a formalization and baseline audit only. It does not test any vaccine or antiviral, does not run a trial, and does not claim a breakthrough in HIV, HCV, RSV, influenza, dengue or coronavirus vaccines, broad-spectrum antivirals, or vaccine hesitancy. Lab confirmation / expert review is still required for any future intervention claim under tier3_hybrid_lab.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2021, 56 citations) in Medicine & Clinical Sciences > Infectious Disease. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no outcome, population, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a vaccine candidate tested only for immunogenicity with no efficacy endpoint, a single-country coverage figure, a short-term antibody result, an antiviral active only against one genotype, a modelling paper with no data, or a narrative review. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "loophole_free_spec": {
+      "baseline_year": 2021,
+      "co_primary_outcomes": [
+        "Immunization, measles (% of children ages 12-23 months), World Bank SH.IMM.MEAS",
+        "Immunization, DPT (% of children ages 12-23 months), World Bank SH.IMM.IDPT"
+      ],
+      "explicit_non_passes": [
+        "A vaccine candidate with immunogenicity data only and no pre-specified efficacy endpoint",
+        "A single-country coverage figure presented as a world result",
+        "A short-term (<12 month) antibody or coverage change with no sustained follow-up",
+        "An antiviral active against only one genotype or subtype presented as broad-spectrum",
+        "A modelling paper or review with no new data or pre-registered test"
+      ],
+      "id": "HLTH-20061-B1",
+      "integration_track": "Vaccine development and antiviral development are separate narrow tracks with their own pre-registered protocol, named pathogen, named primary endpoint and lab confirmation, not substitutes for the coverage benchmark (see pass_criteria_intervention).",
+      "name": "Routine immunization coverage benchmark",
+      "pass_criteria_benchmark_only": "Both co-primary outcomes at or above 90% (the Immunization Agenda 2030 target for essential vaccines), sustained for two consecutive years, with neither below its 2019 pre-pandemic level. Meeting one outcome alone does not pass. An ecological trend alone does not attribute causation to any intervention.",
+      "pass_criteria_intervention": "A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named pathogen, showing a pre-specified efficacy effect on prevention of confirmed disease (vaccine) or on a pre-specified clinical/virological endpoint (antiviral, with the genotype/subtype range stated in advance), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Immunogenicity-only results, post-hoc subgroups and unregistered analyses do not pass; a broad-spectrum antiviral claim must pre-specify the virus range and show activity across it.",
+      "population": "World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world",
+      "reference_year_pre_pandemic": 2019
+    },
+    "method": "Read the source paper 'Vaccines and Antivirals: Grand Challenges and Great Opportunities', Front. Virol. 1:666548 (2021), doi:10.3389/fviro.2021.666548, in full. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the two routine childhood immunization indicators the paper's vaccine-coverage argument is about: measles and DPT. No vaccine or antiviral was tested and none is claimed.",
+    "problem_id": "HLTH-20061",
+    "references": [
+      "https://doi.org/10.3389/fviro.2021.666548",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.IMM.MEAS?format=json&date=2019:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.IMM.IDPT?format=json&date=2019:2023"
+    ],
+    "result": "Spec audit, not a clinical solution: the catalog entry for HLTH-20061 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free immunization benchmark (HLTH-20061-B1) and computes its 2021 baseline from public data. Measles coverage fell from 86.23% (2019) to 82.04% (2021) and only partly recovered to 83.01% (2023); DPT fell from 86.76% to 82.07% and recovered to 84.49% - both below the 90% target and below 2019, so the problem remains open.",
+    "source_paper": {
+      "citation": "Vaccines and Antivirals: Grand Challenges and Great Opportunities. Front. Virol. 1:666548 (2021). doi:10.3389/fviro.2021.666548",
+      "headline_challenges": [
+        "No effective vaccines for HIV, herpesviruses other than varicella-zoster virus, HCV or RSV; fully protective influenza vaccination remains a challenge",
+        "Pathogen variability (antigenic shift and drift, high mutation rates, zoonotic spillover) and antibody-dependent enhancement block vaccine development for dengue, RSV and coronaviruses",
+        "Lack of correlates of immunity/protection for HIV and CMV, and incomplete understanding of system-level immunity",
+        "Vaccine hesitancy driving measles resurgence: more than 400,000 measles cases in 2019, reversing decades of progress",
+        "Broad-spectrum antivirals still needed: only 106 drugs licensed, for a handful of viruses, half of them for HIV; latent herpesviruses and HIV cannot yet be eradicated"
+      ],
+      "type": "Specialty grand-challenge editorial, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no population, no intervention, no outcome measure, no baseline, no effect-size threshold, no time horizon, and no falsification criterion."
+    },
+    "title": "Vaccines and Antivirals: Grand Challenges and Great Opportunities"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_hlth20061.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only: 'Peer-reviewed open frontier (2021, 56 citations) in Medicine & Clinical Sciences > Infectious Disease. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no outcome, population, baseline, threshold, deadline or intervention. The source paper is a specialty grand-challenge editorial (Front. Virol. 2021), not a hypothesis-testing study: no effective vaccines for HIV, herpesviruses, HCV or RSV, incomplete influenza protection, broad-spectrum antivirals still needed, and vaccine hesitancy driving measles resurgence, with no single testable claim. Under the catalog wording, any of these would pass as a 'solution': a vaccine candidate with immunogenicity data only and no efficacy endpoint, a single-country coverage figure, a short-term antibody result, an antiviral active against only one genotype presented as broad-spectrum, a modelling paper with no data, or a narrative review. Tier is tier3_hybrid_lab / protocol_peer_review, there is no machine verifier and no registered milestone for HLTH-20061, so no check catches those substitutions. Separately, the one-command submit --type spec_audit does not set spec_issue, so it writes a schema-invalid file unless opened as --draft; spec audits must currently be made with submit-init.",
+    "proposed_fix": "Replace the statement with the immunization benchmark HLTH-20061-B1 in the payload: world population, baseline 2021 with 2019 as pre-pandemic reference, two co-primary outcomes - measles immunization (World Bank SH.IMM.MEAS) and DPT immunization (SH.IMM.IDPT), both % of children ages 12-23 months. Benchmark pass requires BOTH at or above 90% (Immunization Agenda 2030), sustained for two consecutive years, with neither below its 2019 level; one outcome alone does not pass. An intervention pass requires a pre-registered randomised trial, or a pre-registered quasi-experiment with a stated identification strategy, for a named pathogen, showing a pre-specified efficacy effect on prevention of confirmed disease (vaccine) or on a pre-specified clinical/virological endpoint (antiviral, genotype range stated in advance), 80% powered, CONSORT reporting, intention-to-treat, and independent replication or hidden-holdout re-analysis; immunogenicity-only results, post-hoc subgroups and unregistered analyses do not pass. Vaccine and antiviral development are separate narrow tracks, not substitutes for the coverage benchmark. Fix the CLI so submit --type spec_audit sets spec_issue from --loophole/--fix like submit-init does, and refuses a spec audit without them. Baseline computed live 2026-11-29: measles 82.04% (2021) to 83.01% (2023), DPT 82.07% to 84.49%, both below 90% and below 2019; B1 is not met."
+  },
+  "references": [
+    "https://doi.org/10.3389/fviro.2021.666548"
+  ]
+}
