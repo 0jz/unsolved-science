@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10167",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-discrete-geometry"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10167 ('How many unit distances can be determined by a set of points in the Euclidean plane?{{citation') has four critical catalog defects: (1) corrupted raw MediaWiki markup '{{citation' in the statement; (2) internal catalog duplication/contradiction with MATH-10499 ('Erdos unit distance conjecture...'), both marked open in web/data/shards/formal-sciences.json; (3) misclassified taxonomy ('Numerical Analysis & Scientific Computing' instead of 'Combinatorics & Discrete Mathematics' / 'Geometry & Topology'); and (4) undefined acceptance contract ('How many unit distances...' fails to specify finite-n exact u(n) vs. Erdos's 1946 asymptotic conjecture u(n) = O(n^{1+eps}), and omits both Erdos's n^{1 + c/log log n} lower bound and the Spencer-Szemeredi-Trotter 1984 O(n^{4/3}) upper bound). An independent Python script verifies the exact catalog duplication and broken markup, constructs exact optimal small-n unit-distance graphs for u(3)=3, u(4)=5, u(5)=7, u(6)=9, u(7)=12, and verifies Erdos's 1946 lattice sum-of-two-squares mechanism r_2(5*13*17*29) = 64.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Four critical catalog defects make MATH-10167 malformed and inconsistent: (1) Corrupted raw MediaWiki markup: the statement ends with raw uncleaned wikitext '{{citation'. (2) Internal catalog duplication & contradiction with MATH-10499: web/data/shards/formal-sciences.json lists BOTH MATH-10167 and MATH-10499 ('Erdos unit distance conjecture (published in an anonymized paper by OpenAI, 2026)') as 'open' for the exact same problem, with no cross-reference or reconciliation. (3) Misclassified taxonomy: MATH-10167 is filed under 'Formal Sciences > Mathematics > Numerical Analysis & Scientific Computing' instead of 'Combinatorics & Discrete Mathematics' (discrete geometry). (4) Undefined acceptance contract & missing bounds: 'How many unit distances can be determined by a set of points in the Euclidean plane?' omits 'n distinct points' (without finite n, the answer is trivially infinite!), fails to distinguish exact small-n values u(n) from Erdos's 1946 asymptotic conjecture u(n) = O(n^{1+eps}) for all eps > 0, omits the best known upper bound O(n^{4/3}) (Spencer, Szemeredi, and Trotter 1984; Szekely 1997) and lower bound n^{1 + c/log log n} (Erdos 1946), and has no machine verifier. Our companion Python script independently verifies the catalog duplication, exact u(3..7) = [3,5,7,9,12], and Erdos's r_2(m) lattice lower-bound mechanism.",
+    "proposed_fix": "Strip the broken '{{citation' markup, reconcile/deduplicate MATH-10167 with MATH-10499, recategorize under 'Formal Sciences > Mathematics > Combinatorics & Discrete Mathematics' (or 'Geometry & Topology'), and state the precise asymptotic conjecture: 'Let u(n) be the maximum number of unit-distance pairs among n distinct points in R^2. Prove or disprove Erdos's 1946 conjecture that u(n) = O_eps(n^{1+eps}) for every eps > 0 (currently known: n^{1 + c/log log n} <= u(n) <= O(n^{4/3})).' Cite Erdos (1946, DOI 10.2307/2305092) and Spencer-Szemeredi-Trotter (1984)."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-unit-distances-duplicate/verify_unit_distances_audit.py",
+  "references": [
+    "https://doi.org/10.2307/2305092"
+  ]
+}
