@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20348",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PHYS-20348 ('A Unified Survey of Grand Challenges and Open Problems at the Intersection of Physics, Mathematics and Computation') falsely claims a 0-citation SSRN preprint (OpenAlex W4412705102 type='preprint', Crossref 'posted-content') is 'Peer-reviewed open frontier', provides zero problem content across the 189-char catalog boilerplate, OpenAlex (has_abstract=false), Crossref (abstract=0 chars), and SSRN (HTTP 403), mistags OpenAlex catch-all topic T13126 as Applied Physics & Instrumentation, and points docker_benchmark to non-existent verifiers/pending/phys-20348; formalized quarantine & atomic-decomposition gate PHYS-20348-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20348.py",
+  "payload": {
+    "problem_id": "PHYS-20348",
+    "title": "A Unified Survey of Grand Challenges and Open Problems at the Intersection of Physics, Mathematics and Computation",
+    "benchmark_id": "PHYS-20348-B1",
+    "audit_findings": {
+      "false_peer_review_and_zero_accessible_content": "Catalog statement claims 'Peer-reviewed open frontier (2025, 0 citations) in Physics & Astronomy > Applied Physics & Instrumentation' in 189 chars of boilerplate, whereas OpenAlex (https://openalex.org/W4412705102, Mohamed Fakhry Ahmed Salem, 2025, 0 citations) marks it type='preprint' on SSRN Electronic Journal with has_abstract=false, Crossref marks it type='posted-content' with 0 abstract chars, and direct resolution to https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5368196 returns HTTP 403 Forbidden.",
+      "catchall_topic_t13126_taxonomy_artifact": "Catalog files PHYS-20348 under Applied Physics & Instrumentation solely because OpenAlex's generic umbrella topic T13126 ('Scientific Research and Discoveries') rolls up to Atomic and Molecular Physics, and Optics; the paper's actual OpenAlex topics span Advanced Mathematical Theories (T12516), Scientific Research (T13126), and Analytic Number Theory (T11166) (affecting 9 T13126 entries and 10 SSRN preprints across the 1,787-problem shard).",
+      "non_atomic_survey_and_missing_docker_benchmark": "Assigns tier2_simulation / docker_benchmark pointing to non-existent verifiers/pending/phys-20348 with zero defined physical apparatus, computational input, baseline implementation, or pass/fail criteria across a claimed survey of all of physics, mathematics, and computation."
+    },
+    "formalized_benchmark": {
+      "id": "PHYS-20348-B1",
+      "name": "Catalog Hygiene Quarantine & Atomic Problem Decomposition Gate for Non-Verifiable Cross-Disciplinary Surveys",
+      "track_a_metadata_and_access_gate": {
+        "requirement": "Quarantine PHYS-20348 from active solver leaderboards until (1) preprint status replaces the false 'Peer-reviewed' claim, (2) a machine-readable open-access specification (abstract >= 200 chars or open-source problem statement) is available without HTTP 403 walls, and (3) the catch-all T13126 'Applied Physics & Instrumentation' tag is replaced by concrete subfield tags.",
+        "pass_criteria": "100% of active benchmark items have verified peer-reviewed or explicit preprint status, accessible technical problem statement, and non-generic domain classification."
+      },
+      "track_b_atomic_benchmark_decomposition": {
+        "requirement": "Decompose any genuine individual open problem extracted from the manuscript into atomic single-problem tickets (one mathematical conjecture or one docker_benchmark container per entry) with explicit state spaces, complexity bounds, and deterministic reference baselines.",
+        "pass_criteria": "Each extracted child ticket has a populated verifier repository, deterministic baseline metrics, and independent Pass@1 verification."
+      },
+      "explicit_non_passes": [
+        "Claiming an unreviewed SSRN preprint (posted-content, 0 citations) is 'Peer-reviewed open frontier'",
+        "Evaluating docker_benchmark on an inaccessible HTTP 403 preprint with 0 abstract characters in OpenAlex and Crossref",
+        "Bundling disparate grand challenges across physics, mathematics, and computation into a single unfalsifiable catalog ticket"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20348/artifacts/jakeybakeypants-audit-phys-20348.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20348 has four specification loopholes: (1) False peer-review claim: catalog claims 'Peer-reviewed open frontier (2025, 0 citations)', whereas OpenAlex (W4412705102) classifies it as type='preprint' on SSRN Electronic Journal and Crossref marks 10.2139/ssrn.5368196 as 'posted-content'; (2) Zero accessible technical content: catalog uses 189-char boilerplate, OpenAlex reports has_abstract=false, Crossref reports 0 abstract chars, and direct SSRN DOI fetch returns HTTP 403 Forbidden; (3) Catch-all taxonomy artifact: OpenAlex generic topic T13126 ('Scientific Research and Discoveries') misfiles a physics/math/CS essay under Applied Physics & Instrumentation (one of 9 T13126 entries and 10 SSRN preprints in the 1,787-item shard); (4) Unfalsifiable non-atomic docker_benchmark pointing to non-existent verifiers/pending/phys-20348 with no baseline or metric.",
+    "proposed_fix": "Quarantine PHYS-20348 under PHYS-20348-B1: remove the false 'Peer-reviewed' claim, strip the T13126 Applied Physics & Instrumentation mistag, require accessible machine-readable problem statements before assigning docker_benchmark, and split any concrete open problem into atomic, single-question tickets with implemented verifiers and deterministic baselines."
+  },
+  "references": [
+    "https://doi.org/10.2139/ssrn.5368196",
+    "https://api.openalex.org/works/https://doi.org/10.2139/ssrn.5368196",
+    "https://api.crossref.org/works/10.2139/ssrn.5368196",
+    "https://api.openalex.org/topics/T13126"
+  ]
+}
