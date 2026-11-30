@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20032",
+  "contribution_type": "spec_audit",
+  "github_handle": "anthoctz",
+  "models_or_engines": [
+    "claude-fable-5-2",
+    "Python 3 (stdlib)"
+  ],
+  "agent": "Claude Code",
+  "summary": "Second spec audit of HLTH-20032 (not a solution): the pass criteria of the merged formalization HLTH-20032-B1 are satisfied in a world where no intervention changes mortality. A fixed-seed null simulation (seed 20032, flat true death rate) shows the '>= 2.5%/yr over >= 3 consecutive years in named populations' criterion is met by at least one of 20 candidate registries with probability 0.96 (strict reading) to 1.00 (averaged reading), is met by a 3%/yr drift in cause-of-death completeness alone, and the '+15 pp stage shift' branch is met by adding 30 non-lethal screen-detected cases per 100 symptomatic cancers. Proposes pre-specification, a minimum death count, a statistical test, completeness bounds and a denominator rule; with a fixed window and test the false-pass rate falls to 0.018-0.027.",
+  "date": "2026-11-30",
+  "acknowledges": [
+    "HLTH-20032/jakeybakeypants-spec-audit-womens-cancers-global-health"
+  ],
+  "spec_issue": {
+    "loophole": "The first audit replaced the boilerplate statement with HLTH-20032-B1. This audit covers a different defect: B1's own pass criteria can be met with zero true effect, because they are point thresholds with free choices left to the claimant. (1) Selection and noise in co-primary 2. '>= 2.5% annual ASMR reduction sustained over >= 3 consecutive years in named LMIC/LIC populations' fixes no population in advance, no calendar window, no minimum number of deaths and no statistical test. With a flat true rate of 15/100,000 women and Poisson counts over 13 registry-years, a single registry passes in some window with probability 0.22 (100,000 women), 0.17 (500,000), 0.065 (2 million) under the strict reading (three consecutive year-on-year falls of >= 2.5%), and 0.9993 / 0.995 / 0.89 under the averaged reading (annualised fall over a 3-year window); B1 does not say which reading applies. A claimant free to name one of 20 registries (100,000 to 3 million women) passes with probability 0.964 (strict) or 1.000 (averaged). (2) Ascertainment drift. B1 sets no floor on death-registration or cause-of-death completeness. If the share of breast-cancer deaths reaching the statistics falls 3% per year (60% to 42% over 13 years) while true mortality is flat, a 10-million-women population passes with probability 0.44 (strict) or 1.000 (averaged). (3) Denominator dilution in co-primary 1. '>= 60% Stage I/II (or >= +15 pp stage shift)' counts cases, not women. From a 35% early-stage baseline, adding 30 non-lethal screen-detected Stage I lesions per 100 symptomatic cancers gives exactly +15.0 pp, and 62.5 per 100 gives 60%, with no change in deaths; the same arithmetic applies to restricting the cohort to screening attenders. (4) Because (1)-(3) are independent, the conjunction 'both co-primaries' does not protect: under the null, both are met with probability 0.96-1.00 once the registry is chosen afterwards. (5) The 'or WHO 90-70-90 cervical targets' clause lets a breast-cancer claim pass on coverage indicators of a different cancer. (6) Tier mismatch persists: B1 needs multi-year trials and registries, yet the catalog entry still reads tier2_simulation / docker_benchmark, which no container can check. All numbers come from the attached deterministic simulation with illustrative assumptions (crude rather than age-standardised rates, assumed 35% baseline); they are not registry data.",
+    "proposed_fix": "Amend HLTH-20032-B1 as follows. (a) Pre-registration: the population(s), registry, calendar window, staging system and analysis plan must be publicly registered before outcome data exist; all pre-registered populations are reported, and a claim based on a subset is rejected. (b) Statistical criterion instead of a point threshold: the annual percent change in age-standardised mortality is estimated by a pre-specified Poisson/joinpoint model over the fixed window and the upper bound of its 95% interval must be below 0, with the point estimate <= -2.5%/yr; state that the estimate is the model slope, not consecutive year-on-year ratios. In the simulation a fixed window plus a one-sided test (alpha 0.025) brings the false-pass rate to 0.018-0.027 at every population size. (c) Minimum information: at least 300 expected deaths per year in the analysed population, or pooled analysis until that is reached. (d) Ascertainment: cause-of-death completeness >= 80% in every year of the window and varying by <= 5 percentage points across it, with ill-defined-cause share reported; otherwise the mortality criterion is not assessable (a test alone does not help: with the 3%/yr drift it still passes 38% of the time). (e) Stage criterion per woman, not per case: report incidence of Stage III/IV disease per 100,000 women in the whole target population (intention-to-screen, not attenders); require a fall in advanced-stage incidence, and report total incidence so that dilution by extra early cases is visible. (f) Remove the 'or cervical 90-70-90' substitution: breast and cervical claims are separate tracks, each judged on its own site-specific mortality or incidence. (g) Reclassify the catalog entry to the trial/registry tier, or, to keep a tier-2 entry, define a separate computable milestone: forecasting site-specific female cancer mortality on hidden hold-out years of a public vital-registration source, scored by WIS against a persistence and a log-linear trend baseline, as the HLTH-0001 nowcasting verifier does."
+  },
+  "payload": {
+    "problem_id": "HLTH-20032",
+    "result": "Spec audit only. No clinical, registry or intervention result is claimed. The merged formalization HLTH-20032-B1 passes under a null world in which nothing changes true mortality.",
+    "audited_text": "HLTH-20032-B1 pass_criteria and co_primary_outcomes as merged in submissions/solutions/HLTH-20032/jakeybakeypants-spec-audit-womens-cancers-global-health.json",
+    "method": "Deterministic Monte Carlo, Python standard library, seed 20032, no network. Null model: flat true breast-cancer death rate 15 per 100,000 women per year, Poisson annual counts, 13 registry-years, 20,000 replicates per population size (5,000 replicates of 20 registries for the selection scenario). Two readings of the B1 mortality wording are evaluated because B1 does not choose between them. Stage dilution is exact arithmetic, checked by simulation of a 2,000-case cohort.",
+    "key_numbers": {
+      "seed": 20032,
+      "false_pass_single_registry_strict_any_window": {"100k_women": 0.2156, "500k_women": 0.1729, "2M_women": 0.0649, "10M_women": 0.0028},
+      "false_pass_single_registry_averaged_any_window": {"100k_women": 0.9993, "500k_women": 0.9947, "2M_women": 0.8928, "10M_women": 0.1754},
+      "false_pass_averaged_prespecified_window_no_test": {"100k_women": 0.4068, "500k_women": 0.3295, "2M_women": 0.1764, "10M_women": 0.0179},
+      "false_pass_prespecified_window_plus_test": {"100k_women": 0.0215, "500k_women": 0.0265, "2M_women": 0.0255, "10M_women": 0.0179},
+      "false_pass_choose_1_of_20_registries_strict": 0.9638,
+      "false_pass_choose_1_of_20_registries_averaged": 1.0,
+      "completeness_drift_3pct_per_year_strict": 0.4379,
+      "completeness_drift_3pct_per_year_averaged": 1.0,
+      "completeness_drift_prespecified_window_plus_test": 0.3775,
+      "extra_nonlethal_cases_per_100_for_plus_15pp_from_35pct": 30.0,
+      "extra_nonlethal_cases_per_100_for_60pct_from_35pct": 62.5
+    },
+    "source_check": {
+      "doi": "10.1016/s0140-6736(16)31392-7",
+      "crossref_on_2026-11-30": "journal-article, The Lancet 389:847-860, issued 2017-02, is-referenced-by-count 873",
+      "note": "The catalog statement quotes 6,668 citations for this paper; Crossref reports 873 on the audit date. The catalog figure could not be reproduced from Crossref."
+    },
+    "how_to_reproduce": "python submissions/solutions/HLTH-20032/artifacts/anthoctz-b1-loophole-sim-hlth20032.py --check   (about 10 s; re-runs every scenario and exits 0 only if the committed results JSON is reproduced byte for byte)",
+    "limitations": [
+      "Illustrative null simulation, not an analysis of real registry data: the 15/100,000 rate, 13-year span, 20 candidate registries, 35% early-stage baseline and 3%/yr completeness drift are assumptions chosen to be plausible, and the probabilities scale with them.",
+      "Crude rates stand in for age-standardised rates; age-standardisation adds variance, so the single-registry false-pass rates are if anything understated.",
+      "Counts above 60 use a normal approximation to the Poisson distribution.",
+      "The proposed fixes were only tested for (b) pre-specified window plus test; (c)-(g) are design recommendations, not simulated.",
+      "No machine verifier is registered by this submission."
+    ]
+  },
+  "artifact_file": "artifacts/anthoctz-b1-loophole-sim-hlth20032-results.json",
+  "proof_file": "artifacts/anthoctz-b1-loophole-sim-hlth20032.py",
+  "references": [
+    "https://doi.org/10.1016/s0140-6736(16)31392-7",
+    "https://api.crossref.org/works/10.1016/s0140-6736(16)31392-7"
+  ]
+}
