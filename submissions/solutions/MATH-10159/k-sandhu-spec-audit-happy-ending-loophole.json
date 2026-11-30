@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10159",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-discrete-geometry"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10159 ('Solving the happy ending problem for arbitrary n{{citation') has four catalog defects: (1) corrupted raw MediaWiki markup '{{citation' in both title and statement; (2) missing general-position hypothesis loophole (without forbidding 3 collinear points, arbitrarily large collinear point sets contain zero strictly convex triangles or n-gons); (3) missing formal statement of the Erdos-Szekeres conjecture ES(n) = 2^{n-2} + 1, known exact values ES(3..6) = [3, 5, 9, 17], and major breakthroughs by Suk (J. Amer. Math. Soc. 30(4):1047-1053, 2017, arXiv:1604.08657, DOI 10.1090/jams/869, Theorem 1.1 / \\label{main}: ES(n) <= 2^{n + 6 n^{2/3} log n}) and Holmsen-Mojarrad-Pach-Tardos (2020); and (4) misclassified taxonomy ('Optimization & Operations Research' instead of 'Combinatorics & Discrete Mathematics' / 'Geometry & Topology'). An independent Python script verifies the collinearity loophole, explicit general-position integer witnesses of sizes 4 (no convex 4-gon) and 8 (no convex 5-gon), and the Erdos-Szekeres cups-and-caps recurrence C(k+l-4, k-2) + 1.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Four catalog defects make MATH-10159 underspecified and vulnerable to trivial loopholes: (1) Corrupted raw MediaWiki markup: both title and statement end with raw uncleaned wikitext '{{citation'. (2) Missing general-position hypothesis (critical loophole): the 8-word stub 'Solving the happy ending problem for arbitrary n{{citation' omits the mandatory requirement that the planar point set P subset R^2 be in general position (no three points collinear). Without general position, arbitrarily large collinear sets {(k, 0) : k = 0..M-1} contain zero strictly convex n-gons for any n >= 3. (3) Missing mathematical specification & state of the art: omits the definition of ES(n), the conjectured formula ES(n) = 2^{n-2} + 1 (known exact for n <= 6 via Szekeres-Peters 2006), and the major asymptotic upper-bound breakthroughs of Suk (arXiv:1604.08657; J. Amer. Math. Soc. 30(4):1047-1053, 2017, DOI 10.1090/jams/869, Theorem 1.1 / \\label{main}: ES(n) <= 2^{n + 6 n^{2/3} log n}) and Holmsen-Mojarrad-Pach-Tardos (arXiv:1703.07870, 2020: 2^{n + O(sqrt(n log n))}), with no machine verifier. (4) Misclassified taxonomy: filed under 'Optimization & Operations Research' instead of 'Combinatorics & Discrete Mathematics'. Our companion Python script independently verifies the collinearity loophole, explicit integer lower-bound witnesses for n=4 (4 pts) and n=5 (8 pts), and the cups-and-caps recurrence.",
+    "proposed_fix": "Strip the broken '{{citation' markup, recategorize MATH-10159 under 'Formal Sciences > Mathematics > Combinatorics & Discrete Mathematics' (or 'Geometry & Topology'), and replace the stub with the formal statement: 'Let ES(n) be the smallest integer such that every set of ES(n) points in R^2 in general position (no three collinear) contains n points in convex position. Prove or disprove the Erdos-Szekeres conjecture that ES(n) = 2^{n-2} + 1 for all n >= 3 (currently known exact for n <= 6, with upper bound 2^{n + O(sqrt(n log n))}).' Cite Suk (2017, DOI 10.1090/jams/869) and Holmsen-Mojarrad-Pach-Tardos (2020, arXiv:1703.07870)."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-happy-ending-loophole/verify_happy_ending_audit.py",
+  "references": [
+    "https://arxiv.org/abs/1604.08657",
+    "https://doi.org/10.1090/jams/869",
+    "https://arxiv.org/abs/1703.07870"
+  ]
+}
