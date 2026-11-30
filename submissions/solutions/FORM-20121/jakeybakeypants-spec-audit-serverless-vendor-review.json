@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20121",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit of FORM-20121: catalog classifies Manoj Kumar's 2019 cloud-vendor product comparison ('Serverless Architectures Review, Future Trend and the Solutions to Open Problems', Am. J. Softw. Eng. 6(1):1-10; doi:10.12691/ajse-6-1-1; diamond OA) as a tier1_formal Distributed & Parallel Computing problem with exact_numeric_verifier, despite being a side-by-side AWS/Azure/GCP/OpenWhisk marketing and architecture review whose 'open problems' (vendor lock-in, IDE tooling, 5-min Lambda timeout, cold-start sticky endpoints, lack of local storage) are qualitative engineering pain points for which the author already proposes heuristic fixes; formalized as FORM-20121-B1 with live Crossref/OpenAlex checks (11/36 citations) and a Section 4.2 cold-start vs. idle-cost check.",
+  "references": [
+    "https://doi.org/10.12691/ajse-6-1-1",
+    "https://pubs.sciepub.com/ajse/6/1/1/ajse-6-1-1.pdf",
+    "https://api.crossref.org/works/10.12691/ajse-6-1-1",
+    "https://api.openalex.org/works/W2921018138"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20121.py",
+  "spec_issue": {
+    "loophole": "FORM-20121 is an OpenAlex stub for Manoj Kumar (2019, Am. J. Softw. Eng. 6(1):1-10, doi:10.12691/ajse-6-1-1, diamond OA) assigned tier='tier1_formal' and adapter='exact_numeric_verifier' (verifiers/pending/form-20121), exhibiting four critical loopholes: (1) Non-mathematical vendor-comparison review: pp. 1-7 compare commercial FaaS offerings (AWS Lambda, Azure Functions, Google Cloud Functions, IBM OpenWhisk) across S3/DynamoDB/Cognito/Firebase, with zero theorems, algorithms, or formal models; (2) Qualitative engineering pain points already given heuristic fixes: Sections 3-4 list DevOps hurdles (vendor lock-in, IDE debugging, 5-min execution limit, cold starts, stateless storage, security awareness) alongside proposed industry workarounds (multi-cloud OSS tools, GUID session pre-warming, sticky endpoints, external DBs); (3) Tier/verifier impossibility: neither vendor lock-in nor IDE standardization can be proved in Lean 4 / Coq or checked by 'exact numeric verification with zero approximation'; (4) Unconstrained optimization loophole: even formalizing Section 4.2 (cold-start vs. sticky-endpoint keep-alive TTL tau), omitting arrival rate lam, cold penalty L_cold, and idle price c_idle lets tau=inf give 0 cold starts at zero extra cost, whereas at lam=0.01/s, L_cold=500ms, c_idle=$1e-5/s, tau=300s yields P(cold)=0.0498 and E[lat]=124.89ms vs. 600.00ms (tau=0) and 100.00ms (tau=inf, $0.001/req).",
+    "proposed_fix": "Retire FORM-20121 from tier1_formal / exact_numeric_verifier as a non-formal industry review paper; or, if replaced by a concrete systems benchmark (FORM-20121-B1), re-classify to an empirical systems tier with a pinned FaaS cold-start scheduling / TTL optimization formulation specifying arrival process, cold-start latency, memory keep-alive cost model, p99 SLA constraint, and a reproducible trace simulator."
+  }
+}
