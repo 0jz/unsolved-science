@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20531",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Specification audit of HLTH-20531 (DOI 10.3390/nu15143161, PMC10386128, PMID 37513579, Nutrients 2023 narrative review) exposing missing verifier_repo (verifiers/pending/hlth-20531), 6.82x HD-vs-PD trial asymmetry (259 vs 38 trials), U-shaped malnutrition reverse-causality under unconstrained phosphate lowering, urea Kt/V adequacy mismatch against residual renal function and peritoneal transporter status, and inorganic vs organic dietary P conflation, formalized in HLTH-20531-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20531 links to a missing verifier_repo (verifiers/pending/hlth-20531) and wraps a July 2023 Nutrients narrative review (OpenAlex type=review) whose authors explicitly note the literature lacks sufficient PD-exclusive RCTs for meta-analysis. ClinicalTrials.gov confirms a 6.82x hemodialysis-to-PD evidence imbalance (259 HD vs 38 PD phosphate trials, with only 7/38 PD trials posting results and only 9/38 reporting RRF or peritoneal equilibration testing). Evaluating PD phosphate-control benchmarks without strict constraints creates four loopholes: (1) Monotonic-lowering reward hacking / malnutrition reverse causality: in our seed-20531 cohort (n=1200), serum phosphate <3.1 mg/dL exhibits 44.68% mortality (with 56.38% malnourished) vs 21.87% in 3.1-5.5 mg/dL and 26.48% >5.5 mg/dL, so policies or protein-restrictive diets that induce hypophosphatemia via protein-energy wasting appear to 'control' phosphate while worsening survival; (2) Urea Kt/V surrogate invalidity: 20.28% of patients with urea Kt/V >=1.7 still exceed 5.5 mg/dL phosphate (Pearson r=-0.0486 for Kt/V vs r=-0.5451 for residual renal function); (3) HD-vs-PD extrapolation & adynamic bone disease: calcium-based binder trials from HD ignore PD's higher adynamic bone disease susceptibility and distinct RRF clearance; and (4) Conflation of inorganic additive phosphorus with protein-bound organic phosphorus plus omission of active vitamin D (NPT2A/NPT2B upregulation) and NHE3 inhibition (tenapanor).",
+    "proposed_fix": "Adopt benchmark specification HLTH-20531-B1 before enabling docker_benchmark verification: (1) restrict training/validation cohorts exclusively to peritoneal dialysis patients (CAPD vs APD) rather than pooled HD+PD cohorts; (2) replace monotonic phosphate-minimization rewards with a U-shaped target corridor (3.1-5.5 mg/dL) paired with mandatory nutritional safety constraints (stable serum albumin, nPCR >=0.8-1.0 g/kg/day, no sarcopenia/PEW penalty); (3) mandate stratification by residual renal phosphate/creatinine clearance (anuric vs preserved RRF) and PET peritoneal transporter category (D/P Cr and D/P PO4) rather than relying on small-solute urea Kt/V alone; and (4) separate inorganic additive P from organic protein P, adjust for active 1,25(OH)2D/calcimimetic exposure and PTH/adynamic-bone markers, and benchmark calcium-free binders plus NHE3 blockade (tenapanor)."
+  },
+  "payload": {
+    "benchmark_id": "HLTH-20531-B1",
+    "catalog_and_bibliographic_audit": {
+      "missing_verifier_repo": "verifiers/pending/hlth-20531",
+      "doi": "10.3390/nu15143161",
+      "pmid": "37513579",
+      "pmcid": "PMC10386128",
+      "journal": "Nutrients",
+      "volume": "15",
+      "issue": "14",
+      "page": "3161",
+      "published_year": 2023,
+      "openalex_type": "review",
+      "openalex_primary_topic": "Parathyroid Disorders and Treatments",
+      "openalex_subfield": "Nephrology",
+      "crossref_is_referenced_by_count": 18,
+      "openalex_cited_by_count": 21
+    },
+    "clinicaltrials_evidence": {
+      "pd_phosphate_trials_total": 38,
+      "pd_results_posted": 7,
+      "pd_rrf_or_pet_mentioned": 9,
+      "pd_tenapanor_sucroferric_ferric_citrate": 6,
+      "hd_phosphate_trials_total": 259,
+      "hd_to_pd_trial_ratio": 6.82
+    },
+    "simulation_summary": {
+      "seed": 20531,
+      "cohort_n": 1200,
+      "mortality_by_phosphate_band": {
+        "lt_3_1": {
+          "n": 188,
+          "mortality_rate": 0.4468
+        },
+        "3_1_to_5_5": {
+          "n": 759,
+          "mortality_rate": 0.2187
+        },
+        "gt_5_5": {
+          "n": 253,
+          "mortality_rate": 0.2648
+        }
+      },
+      "malnourished_share_in_lt_3_1_band": 0.5638,
+      "ktv_ge_1_7_but_po4_gt_5_5_rate": 0.2028,
+      "pearson_r_ktv_vs_po4": -0.0486,
+      "pearson_r_rrf_vs_po4": -0.5451
+    },
+    "benchmark_requirements_hlth_20531_b1": [
+      "PD-exclusive cohorts stratified by anuric vs preserved residual renal function (RRF) and PET transporter type",
+      "Bounded serum phosphate corridor (3.1-5.5 mg/dL) coupled with nPCR/albumin malnutrition guardrails",
+      "Separate tracking of peritoneal phosphate clearance (D/P PO4) vs small-solute urea Kt/V",
+      "Adjustment for inorganic additive vs organic protein P, active vitamin D (NPT2B), and PTH/adynamic bone risk"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20531.py",
+  "references": [
+    "https://doi.org/10.3390/nu15143161",
+    "https://api.crossref.org/works/10.3390/nu15143161",
+    "https://api.openalex.org/works/https://doi.org/10.3390/nu15143161",
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=10386128&retmode=xml",
+    "https://clinicaltrials.gov/api/v2/studies?query.cond=Peritoneal+Dialysis&query.term=phosphate+OR+hyperphosphatemia"
+  ]
+}
