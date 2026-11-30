@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30017",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30017 (arXiv:1912.04977v3, Advances and Open Problems in Federated Learning): exposes 59-author / 85-section mega-survey conflation, truncated 360-char statement, missing verifiers/pending/arxc-30017, and tier1_formal/exact_numeric_verifier mismatch via exact non-IID client-drift (176.46% loss inflation at K=100) and single-Byzantine FedAvg breakdown (1000.0 vs 0.005 median) calculations. Formalizes ARXC-30017-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30017.py",
+  "payload": {
+    "problem_id": "ARXC-30017",
+    "title": "Advances and Open Problems in Federated Learning",
+    "arxiv_metadata": {
+      "arxiv_id": "1912.04977v3",
+      "citation_date": "2019/12/10",
+      "author_count": 59,
+      "subjects": "Machine Learning (cs.LG); Cryptography and Security (cs.CR); Machine Learning (stat.ML)",
+      "abstract_char_count": 640
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 85,
+      "top_level_sections": [
+        "1 Introduction",
+        "2 Relaxing the Core FL Assumptions: Applications to Emerging Settings and Scenarios",
+        "3 Improving Efficiency and Effectiveness",
+        "4 Preserving the Privacy of User Data",
+        "5 Defending Against Attacks and Failures",
+        "6 Ensuring Fairness and Addressing Sources of Bias",
+        "7 Addressing System Challenges",
+        "8 Concluding Remarks"
+      ]
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Artificial Intelligence & Machine Learning",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30017",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 360,
+      "catalog_statement_truncated": true
+    },
+    "fl_loophole_metrics": {
+      "non_iid_true_opt_w": -0.8,
+      "non_iid_true_opt_loss": 0.9,
+      "fedavg_k20_loss_inflation_pct": 93.97,
+      "fedavg_k100_loss_inflation_pct": 176.46,
+      "byzantine_m10_linear_fedavg_shift": 1000.0,
+      "byzantine_m10_coord_median_shift": 0.005
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30017-B1",
+      "name": "Federated Learning Non-IID Drift, Differential Privacy & Byzantine Robustness Benchmark",
+      "scope_decomposition": "Decompose the 85-section Kairouz-McMahan et al. survey (Sections 2-7) into isolated, verifiable ML/security sub-benchmarks rather than one undifferentiated formal theorem.",
+      "co_primary_tracks": [
+        "1. Non-IID Client-Drift & Communication Efficiency (Section 3.1-3.2): evaluate multi-step local training (K >= 20 local steps) under heterogeneous local curvatures and label/feature skew, requiring convergence within <= 1% excess loss of w* (defeating the 93.97%-176.46% client-drift inflation of naive FedAvg) within a fixed server-round communication budget.",
+        "2. Byzantine-Robust & Backdoor-Resistant Aggregation (Section 5): evaluate against f >= 10% adaptive Byzantine / model-replacement clients (including single-client unbounded poison vectors) and require clean-accuracy drop <= 2% and attack success rate <= 5%, explicitly failing naive linear averaging (0% breakdown point).",
+        "3. User-Level Differential Privacy & Utility Tradeoff (Section 4): evaluate under formal (eps, delta)-DP accounting (e.g., eps <= 2.0, delta <= 1e-5) plus empirical gradient-inversion / membership-inference audits, alongside communication-compression cost."
+      ],
+      "explicit_non_passes": [
+        "Evaluating FL optimizers solely on IID client partitions or K=1 local steps where client drift is zero.",
+        "Reporting linear FedAvg robustness without adversarial Byzantine / backdoor attackers.",
+        "Claiming tier1_formal / exact_numeric_verifier resolution of a 59-author 85-section empirical survey."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30017 ('Advances and Open Problems in Federated Learning', arXiv:1912.04977v3 by Kairouz, McMahan et al., 59 authors) has four concrete specification loopholes verified live: (1) 85-section mega-survey conflation: live inspection of arXiv HTML reveals 85 section headings across 7 technical chapters (Decentralized/Cross-Silo FL, Non-IID Optimization & Personalization, Privacy/DP/SecAgg, Byzantine/Poisoning Attacks, Fairness/Bias, and Systems Challenges), yet the catalog treats the entire survey as a single undifferentiated problem. (2) Missing verifier and tier1_formal mismatch: verifier_repo='verifiers/pending/arxc-30017' does not exist in the repository, and tier1_formal / exact_numeric_verifier ('Formal proof in Lean 4 / Coq or exact algebraic/numeric verification with zero approximation') is inapplicable to empirical FL optimization, DP-utility tradeoffs, and systems engineering. (3) Truncated statement: catalog cuts off mid-sentence at 360 characters ('...and can mitigate many...') vs. the 640-char abstract. (4) IID/K=1 and benign-client evaluation loopholes: our exact solver shows non-IID FedAvg converges to w*=-0.8 (loss 0.9) at K=1, but drifts to -0.218384 at K=20 (+93.97% loss) and -0.002969 at K=100 (+176.46% loss); and with M=10 clients, a single Byzantine update (10000.0) shifts linear FedAvg from 0.0 to 1000.0 (vs. 0.005 for coordinate median).",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30017-B1 and update ARXC-30017: (1) Restore the full 640-character abstract and reclassify verification from tier1_formal / exact_numeric_verifier to docker_benchmark scoped to explicit sub-tracks (Sections 3, 4, 5, 6). (2) Implement verifiers/pending/arxc-30017 enforcing: non-IID multi-step (K >= 20) convergence within <= 1% of w* under capped communication rounds; Byzantine/backdoor resilience at f >= 10% adversarial clients (clean drop <= 2%, ASR <= 5%); and formal user-level (eps <= 2.0, delta <= 1e-5)-DP privacy accounting."
+  },
+  "references": [
+    "https://arxiv.org/abs/1912.04977v3",
+    "https://arxiv.org/html/1912.04977v3"
+  ]
+}
