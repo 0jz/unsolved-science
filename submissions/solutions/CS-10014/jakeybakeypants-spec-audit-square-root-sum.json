@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10014",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Specification audit of CS-10014 ('Can the square-root sum problem be solved in polynomial time in the Turing machine model?') exposing five loopholes: (1) severe subfield misfiling under Artificial Intelligence & Machine Learning instead of Computational Complexity, (2) missing verifier verifiers/pending/cs-10014 paired with an incompatible scalar exact_numeric_verifier adapter, (3) IEEE-754 float64 / fixed-precision floating-point failure on near-equal radical sums, (4) fixed-term-count n=O(1) trivialization (polynomial via bounded-degree algebraic elimination) vs. unbounded-n 2^{n+m} resultant degree explosion, and (5) unit-cost Real RAM vs. Turing-machine bit-complexity & Counting Hierarchy (PosSLP in P^{PP^{PP}}) barrier. Reproducible Python 3.12 script proves sqrt(10^16+1)+sqrt(10^16+2) > sqrt(10^16)+sqrt(10^16+3) exactly while float64 reports equal (gap 5.0000e-25), formalizing benchmark CS-10014-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-cs-10014.py",
+  "spec_issue": {
+    "loophole": "CS-10014 exhibits five compounding specification loopholes verified against the repository and live Crossref records: (1) Subfield misfiling: cataloged under 'Artificial Intelligence & Machine Learning' (computer-science__artificial-intelligence-machine-learning) rather than Computational Complexity & Algebraic Computation. (2) Missing verifier & adapter mismatch: verifiers/pending/cs-10014 does not exist on disk, and exact_numeric_verifier checks a scalar numeric output rather than a formal proof or bit-complexity Turing machine decision algorithm. (3) Floating-point / fixed-precision evasion: standard IEEE-754 float64 or fixed-digit decimal approximations fail silently on near-tie inputs—jakeybakeypants-audit-cs-10014.py proves via exact integer algebra (a+b-c-d=0, ab-cd=2) that sqrt(10^16+1)+sqrt(10^16+2) > sqrt(10^16)+sqrt(10^16+3) (gap 5.0000e-25) while float64 evaluates both sums as equal, and at 10^24 (80-bit ints, gap 5.0000e-37) even 30-digit Decimal reports equality. (4) Fixed-n vs. unbounded-n loophole: for any constant term count k=n+m=O(1), algebraic elimination solves SSR in polynomial time, whereas for unbounded k the Bezout/resultant degree explodes as 2^k (4,294,967,296 at k=32). (5) Real-RAM & Counting Hierarchy barriers: unit-cost Real RAM (cf. Blum-Cucker-Shub-Smale, DOI 10.1017/s0962492900002774, 74 citations) solves SSR in O(n) steps, while placing SSR outside P requires separating P from PosSLP / the Counting Hierarchy.",
+    "proposed_fix": "Adopt anti-loophole benchmark CS-10014-B1 and replace exact_numeric_verifier with a bit-complexity + formal proof verifier: (1) Reclassify subfield to Computational Complexity Theory. (2) Pin the exact Turing-machine decision problem SUM-OF-SQUARE-ROOTS (SSR): given positive integers a_1,...,a_n and b_1,...,b_m encoded in binary (total bit-length B = sum ceil(log2(a_i+1)) + sum ceil(log2(b_j+1)) with unbounded n, m), decide whether sum sqrt(a_i) <= sum sqrt(b_j) in worst-case Turing-machine time O(poly(B)). (3) Explicitly forbid fixed-precision floating-point heuristics (IEEE-754 / fixed-digit Decimal), constant-k algebraic elimination (k=n+m=O(1)), unit-cost Real-RAM / BSS sqrt-oracle models, and unproved Counting Hierarchy separations. (4) Require any candidate solver to pass CS-10014-B1 near-tie witnesses (correctly separating 10^16 and 10^24 pairs where float64/Decimal30 fail) and scale polynomially in B across unbounded n, m."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_computer_science#Polynomial_versus_nondeterministic-polynomial_time_for_specific_algorithmic_problems",
+    "https://doi.org/10.1017/s0962492900002774",
+    "https://doi.org/10.1017/mag.2017.131"
+  ]
+}
