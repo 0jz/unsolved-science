@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40015",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PROT-40015 (Xu, PNAS 2019): generic RMSD/lDDT criteria on unpinned PDB/CASP splits lack a machine verifier and expose a chirality-invariance loophole—mirror-reflected Ubiquitin (1UBQ.A, impossible D-enantiomer) scores dRMSD=0.0000 A, Contact-Map F1=1.0000, and lDDT-CA=1.0000 while SE(3) Kabsch RMSD is 10.69 A (TM=0.2248); live RCSB PDB v2 shows 75.12% (28,217/37,561) of post-2024-10-01 protein entries are multi-chain complexes. Formalizes PROT-40015-B1.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40015.py",
+  "payload": {
+    "problem_id": "PROT-40015",
+    "title": "Distance-based protein folding powered by deep learning",
+    "source_paper": {
+      "citation": "Xu, J. Distance-based protein folding powered by deep learning. Proceedings of the National Academy of Sciences 116(34):16856-16865 (2019). doi:10.1073/pnas.1821309116",
+      "type": "Foundational RaptorX deep-learning distance-matrix folding paper predicting pairwise inter-residue distances + CNS/Rosetta 3D realization.",
+      "what_catalog_omits": "No chirality/SE(3) handedness verification (distance matrices and lDDT are E(3) reflection-invariant), no all-atom side-chain/stereochemistry requirement, no multi-chain quaternary interface DockQ/ipTM metric, no blind post-cutoff PDB temporal/sequence-identity split, and no registered machine verifier."
+    },
+    "method": "Audited the PROT-40015 catalog entry (web/data/shards/life-sciences.json) and repository verifier registry (verifiers/), fetched live Crossref metadata for doi:10.1073/pnas.1821309116, downloaded live Ubiquitin (1UBQ.A, 76 C-alpha) coordinates from RCSB PDB to run an exact mirror-reflection chirality-invariance proof comparing dRMSD/Contact-F1/lDDT against proper-rotation SE(3) Kabsch RMSD and TM-score, and queried RCSB PDB Search API v2 for the multi-chain fraction of post-2024-10-01 protein PDB entries.",
+    "result": "Spec audit, not a protein-folding model: PROT-40015 has generic RMSD/lDDT criteria and non-existent verifier_repo 'verifiers/pending/prot-40015'. On live Ubiquitin 1UBQ.A, reflecting coordinates across z=0 (physically impossible D-amino-acid enantiomer) achieves dRMSD=0.0000 A, Contact-Map F1=1.0000, and lDDT-CA=1.0000, while SE(3) proper-rotation Kabsch RMSD is 10.69 A (TM=0.2248). Furthermore, 75.12% (28,217/37,561) of post-2024-10-01 protein PDB entries are multi-chain complexes unaddressed by monomer distance-matrix folding. Formalizes PROT-40015-B1.",
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (10.1073/pnas.1821309116), RCSB PDB coordinate file (files.rcsb.org/download/1UBQ.pdb), and RCSB PDB Search API v2 (cutoff >= 2024-10-01), queried 2026-11-30T02:57:53Z.",
+      "caveats": [
+        "Standard lDDT (Mariani et al. 2013) evaluates only pairwise inter-atomic distance differences within R0=15 A and is mathematically invariant under improper reflections (det R = -1) unless paired with explicit chiral-volume / improper-dihedral checks and SE(3) superposition.",
+        "RaptorX (2019) has already been surpassed on static monomer folding by end-to-end SE(3)-equivariant all-atom architectures (AF2/AF3/Boltz); PROT-40015-B1 therefore targets blind multi-chain all-atom SE(3) accuracy and stereochemical fidelity."
+      ]
+    },
+    "key_numbers": {
+      "audit_timestamp_utc": "2026-11-30T02:57:53Z",
+      "crossref_year": 2019,
+      "crossref_citations": 393,
+      "mirror_1ubq_ca_residues": 76,
+      "mirror_1ubq_drmsd_angstrom": 0.0,
+      "mirror_1ubq_contact_f1": 1.0,
+      "mirror_1ubq_lddt_ca": 1.0,
+      "mirror_1ubq_se3_kabsch_rmsd_angstrom": 10.69,
+      "mirror_1ubq_se3_tm_score": 0.2248,
+      "post_2024_10_01_total_pdb": 37561,
+      "post_2024_10_01_multichain_pdb": 28217,
+      "post_2024_10_01_multichain_share_pct": 75.12,
+      "verifier_repo_present_in_repo": false
+    },
+    "loophole_free_spec": {
+      "id": "PROT-40015-B1",
+      "name": "SE(3) Chiral All-Atom & Multi-Chain Interface Blind Folding Benchmark",
+      "blind_temporal_and_homology_split": "Evaluate strictly on blind post-cutoff PDB entries (initial release >= 2024-10-01) clustered at <= 30% pairwise sequence identity (MMseqs2 -c 0.8) against all training PDB structures, spanning both monomers (25%) and multi-chain complexes (75%, reflecting the live 75.12% post-cutoff PDB distribution).",
+      "se3_chiral_and_all_atom_requirements": {
+        "chirality_and_se3_superposition": "All 3D coordinate evaluations MUST enforce proper-rotation SE(3) superposition (det R = +1, reflections strictly forbidden) AND 100% L-amino-acid C-alpha chiral-volume sign validity (0% D-enantiomer inversions, 0% left-handed alpha-helix mirror artifacts).",
+        "end_to_end_all_atom_fidelity": "Output full all-atom 3D coordinates (backbone + side chains, not raw distance matrices or C-alpha-only traces), achieving blind monomer median SE(3) TM-score >= 0.90, all-atom lDDT >= 0.85, side-chain chi1/chi2 rotamer accuracy >= 80%, Ramachandran outliers <= 0.5%, and MolProbity clashscore <= 5.0.",
+        "multichain_quaternary_interfaces": "On blind heteromeric and homomeric complexes (2-12 chains), achieve median DockQ >= 0.65 (high/medium CAPRI quality on >= 60% of interfaces) and interface-RMSD <= 2.0 A, outperforming AlphaFold-Multimer v2.3 / Boltz-1 baseline (paired Wilcoxon p < 0.01)."
+      },
+      "explicit_non_passes": [
+        "Scoring predictions solely by E(3)-invariant distance metrics (dRMSD, contact-map precision/F1, or unguarded lDDT) without proper-rotation SE(3) superposition and L-amino-acid chirality checks (proven to score 1.0000 on mirror-reflected Ubiquitin 1UBQ.A)",
+        "Evaluating a 2019-style monomer distance-matrix predictor on pre-2024 CASP12/13 targets without multi-chain DockQ interface accuracy",
+        "Submitting C-alpha-only traces or raw distograms without all-atom side-chain coordinates and MolProbity stereochemistry validation",
+        "Claiming superiority over the 2019 RaptorX baseline using off-the-shelf AlphaFold2/3 on memorized pre-2024 PDB entries"
+      ]
+    },
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/PROT-40015/artifacts/jakeybakeypants-baseline-audit-prot40015.py` (Python 3.12 standard library only, zero external dependencies). It queries live Crossref (10.1073/pnas.1821309116), downloads live 1UBQ.pdb to prove the mirror-reflection chirality loophole (dRMSD=0.0, lDDT=1.0 vs SE(3) RMSD=10.69 A), and queries RCSB PDB Search v2 for the post-2024-10-01 multi-chain fraction, writing `jakeybakeypants-baseline-results-prot40015.json`.",
+    "limitations": "This is a specification formalization, mathematical chirality-invariance proof, and live RCSB PDB baseline audit only. It does not train a folding network and does not claim progress toward solving PROT-40015."
+  },
+  "spec_issue": {
+    "loophole": "PROT-40015 references Jinbo Xu's 2019 RaptorX distance-based folding paper (PNAS, doi:10.1073/pnas.1821309116) with generic criteria 'Reproducible structural accuracy or ensemble benchmark (RMSD/lDDT/NMR) outperforming baseline on blind PDB/CASP split' and non-existent verifier_repo 'verifiers/pending/prot-40015', exposing three concrete loopholes: (1) Chirality-invariance loophole of distance-based metrics: our live script downloads Ubiquitin (1UBQ.A, 76 CA) from RCSB PDB and reflects it across z=0 (physically impossible D-amino-acid enantiomer), proving it scores dRMSD = 0.0000 A, 8 A Contact-Map F1 = 1.0000, and distance-based lDDT-CA = 1.0000 while proper-rotation SE(3) Kabsch RMSD is 10.69 A and SE(3) TM-score collapses to 0.2248! (2) Monomer-only blind spot: live RCSB PDB Search API v2 shows 75.12% (28,217/37,561) of post-2024-10-01 protein PDB entries are multi-chain complexes where single-chain distance-matrix folding fails without inter-chain DockQ scoring. (3) Superseded 2019 baseline & unpinned PDB split: off-the-shelf AF2/AF3 trivially beats 2019 RaptorX on memorized pre-2024 monomers without all-atom stereochemistry or blind multi-chain testing.",
+    "proposed_fix": "Replace the generic criteria with SE(3) all-atom & multi-chain benchmark PROT-40015-B1 and implement verifiers/prot-40015: (1) Enforce blind post-2024-10-01 PDB evaluation (<=30% MMseqs2 sequence identity to training PDB) spanning both monomers (25%) and multi-chain complexes (75%). (2) Mandate proper-rotation SE(3) superposition (det R = +1, reflections forbidden) AND 100% L-amino-acid C-alpha chiral-volume validity (rejecting mirror-image enantiomers that game dRMSD/lDDT). (3) Require end-to-end all-atom 3D coordinates achieving blind monomer median SE(3) TM >=0.90, all-atom lDDT >=0.85, chi1/chi2 rotamer accuracy >=80%, Ramachandran outliers <=0.5%, MolProbity clashscore <=5.0, AND multi-chain complex median DockQ >=0.65 (iRMSD <=2.0 A, beating AF-Multimer v2.3 / Boltz-1, p<0.01). Explicit non-passes: E(3)-invariant distance/lDDT-only scoring without chirality checks, C-alpha-only traces/raw distograms, monomer-only pre-2024 CASP evaluations, and unverified off-the-shelf AF2/AF3 runs."
+  },
+  "references": [
+    "https://doi.org/10.1073/pnas.1821309116",
+    "https://files.rcsb.org/download/1UBQ.pdb",
+    "https://search.rcsb.org/"
+  ]
+}
