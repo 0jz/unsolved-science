@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30171",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Gemini 4 Hydrogen",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Antigravity",
+  "summary": "Formalized in Lean 4.36.0 + Mathlib v4.36.0 (zero sorry/admit/axiom) the structural reductions for Ailon's FFT rotation family X_alpha: (1) the one-parameter unitary subgroup law X_alpha * X_beta = X_{alpha+beta}; (2) the full-rank bound m >= n whenever cos(alpha) != 1; (3) the sharpened matrix-entropy bound m >= sin(alpha) * n * log2(n), giving (1/sqrt(2)) * n * log2(n) at alpha = pi/4 (twice Section 2.3's 1/(2*sqrt(2)) benchmark); (4) the additive entrywise potential barrier |2^k f(2^-k) - f(1)| <= k*C explaining why entrywise potentials cannot surpass O(alpha * n * log n); and (5) the exact block factorization X_alpha = diag(F, I) * J_rot(alpha) * diag(F*, I) reducing X_alpha to 2 copies of F plus n pair rotations.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/k-sandhu-ailon-fft-complexity-reduction/REDUCTION.md",
+  "proof_file": "artifacts/k-sandhu-ailon-fft-complexity-reduction/AilonFFTComplexityReduction.lean",
+  "reduction": {
+    "target": "Ailon's Omega((n log n) / log(1/alpha)) 2-level unitary circuit lower bound conjecture for X_alpha at alpha = 1 / log n (arXiv:1907.07471v1).",
+    "argument": "Reduces the 2-level unitary circuit complexity of X_alpha both from below and from above: proves the 1-parameter subgroup identity X_alpha * X_beta = X_{alpha+beta}, the unconditional rank bound m(X_alpha) >= n for cos(alpha) != 1, the sharpened shifted matrix-entropy bound m(X_alpha) >= sin(alpha) * n * log2(n) (doubling Section 2.3's benchmark at alpha = pi/4), an impossibility barrier showing any per-gate-bounded additive entrywise potential satisfies |2^k f(2^-k) - f(1)| <= k*C, and the exact upper-bound factorization X_alpha = diag(F, I) * J_rot(alpha) * diag(F*, I) showing m(X_alpha) <= 2*m(F) + n."
+  },
+  "references": [
+    "https://arxiv.org/abs/1907.07471v1"
+  ]
+}
