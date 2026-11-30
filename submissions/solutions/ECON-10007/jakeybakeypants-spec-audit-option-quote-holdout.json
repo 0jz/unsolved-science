@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ECON-10007",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "An option-pricing benchmark can erase all held-strike error by inverting each scored option’s own market quote into its volatility input.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": "From the historical Cboe Option EOD Summary demonstration file, use the 15:45 Eastern SPXW quote on 2023-08-25 at 21, 56, 112 and 159 calendar days. Accept only positive, uncrossed quotes within 10% of spot with relative full width at most 30%. Infer the forward as the median of strike plus discounted-back call-minus-put midpoint using paired strikes within 1% of contemporaneous spot, with a fixed 5% annualized continuous rate as a numerical control. Fit a flat volatility per maturity from the median implied volatility of its anchor call midpoints using the forward form of Black–Scholes. Score calls at strikes 2%–10% above spot. The deliberately invalid inversion uses the very midpoint it is scored against.",
+    "loophole_free_spec": {
+      "id": "ECON-10007-B1",
+      "scope": "Pricing interpolated and transferred SPXW European-style calls at the 15:45 Eastern quote snapshot from permitted same-time anchor and prior information, with no claim of future price forecasting.",
+      "datasets": "Archive SPXW Cboe Option EOD Summary historical NBBO and underlying 15:45 values for trading dates 2018–2025 and prior-day U.S. Treasury 3-month constant maturity rates (FRED DGS3MO). Use ACT/365 and convert the rate in percent to a continuous-discount benchmark by using r/100 in exp(−rT/100) as a declared approximation for both candidate and comparator. Pin date ranges, sample definition and checksums. A licensed reviewer can independently regenerate the benchmark, and public reproduction uses the sample diagnostic and aggregated error reports.",
+      "splits": "Use dates in 2018–2021 for model fitting and 2022 for validation. Lock code and transformations before 2023–2025 scoring. Each day use listed SPXW expiries with 14–365 calendar days. For the strike holdout reveal only anchor call and put pairs within 1% of spot and predict calls 2%–10% above spot. For the maturity holdout, sort eligible expiries by days, reveal anchors only at odd ranks and score even ranks bracketed by revealed expiries, including their near-the-money and 2%–10% OTM calls. Use a fixed per-date window and score independently in 14–45, 46–120 and 121–365 day groups; require 100 dates and 500 eligible targets per bucket in each applicable holdout, else suspend that cell and extend the archived period without altering definitions.",
+      "frozen_comparator": "Use the artifact’s median paired-parity forward and median anchor call implied volatility at observed maturities. For unobserved bracketed maturities interpolate log(forward/spot) and total implied variance (annualized volatility squared times ACT/365) linearly in days before pricing. Use official Cboe quote sizes to require both sides greater than zero and the same positive uncrossed maximum relative width 30% for candidate and comparator. Predeclare all missing-rate, nonstandard and incompatible quote exclusions without examining candidate errors.",
+      "co_primary_pass_criteria": [
+        "In each holdout and maturity bucket, mean |price − NBBO midpoint| divided by max(half-spread, 0.05 index points) no greater than 90% of the identical-sample flat-volatility comparator loss. Average contracts per date and dates equally.",
+        "In every same cell, mean distance outside the closed NBBO interval, normalized by the same denominator, no greater than 90% of comparator loss. Where the comparator has zero loss require exact zero, and publish in-spread fraction as a diagnostic."
+      ],
+      "guards": "Candidate outputs one finite nonnegative price per frozen eligible call. With the same discount and forward, enforce intrinsic and upper bounds, monotonicity in strike and nondecreasing adjacent strike slopes (discrete convexity) within date and expiry to tolerance 0.05 index points when converted back to a price difference. A historical result is retrospective; escrow a new model before independently collected new scoring quotes to show prospective replication. To claim that stochastic volatility is responsible, compare a preregistered constant-volatility nested ablation under the same inputs and require both co-primary improvements against that ablation too."
+    },
+    "explicit_non_passes": [
+      "Reusing scored bid, ask, midpoint, trade close, midpoint-implied volatility, option-derived Greeks or another representation from which any hidden target can be recovered.",
+      "Using a hidden maturity’s anchor quotes, option-specific tags that encode target prices, or data released after the permitted time.",
+      "Dropping contracts with adverse results, scoring only in-sample quotes or pooling maturity buckets so short quotes dominate.",
+      "Treating a lower same-snapshot pricing error as a prediction of returns, profitability, or a strategy recommendation."
+    ],
+    "limitations": "Cboe labels the free file a representative demonstration sample. The audit establishes a numerical leakage check on one date and 201 held-out calls. It does not test market-wide performance or show general maturity bias. The longer track needs separate licensed historical data and no model was trained on it.",
+    "key_numbers": {
+      "21": {
+        "calibration_call_put_pairs": 18,
+        "held_strike_calls": 53,
+        "near_atm_calibrated_volatility": 0.12927865,
+        "held_strike_flat_iv_midpoint_mae_index_points": 2.64546041,
+        "held_strike_own_midpoint_iv_mae_index_points": 0.0,
+        "held_strike_flat_iv_within_nbbo": 3,
+        "held_strike_own_midpoint_iv_within_nbbo": 53
+      },
+      "56": {
+        "calibration_call_put_pairs": 18,
+        "held_strike_calls": 64,
+        "near_atm_calibrated_volatility": 0.14092919,
+        "held_strike_flat_iv_midpoint_mae_index_points": 11.08903304,
+        "held_strike_own_midpoint_iv_mae_index_points": 0.0,
+        "held_strike_flat_iv_within_nbbo": 0,
+        "held_strike_own_midpoint_iv_within_nbbo": 64
+      },
+      "112": {
+        "calibration_call_put_pairs": 11,
+        "held_strike_calls": 42,
+        "near_atm_calibrated_volatility": 0.15034087,
+        "held_strike_flat_iv_midpoint_mae_index_points": 21.26658869,
+        "held_strike_own_midpoint_iv_mae_index_points": 0.0,
+        "held_strike_flat_iv_within_nbbo": 0,
+        "held_strike_own_midpoint_iv_within_nbbo": 42
+      },
+      "159": {
+        "calibration_call_put_pairs": 11,
+        "held_strike_calls": 42,
+        "near_atm_calibrated_volatility": 0.15509715,
+        "held_strike_flat_iv_midpoint_mae_index_points": 27.09466131,
+        "held_strike_own_midpoint_iv_mae_index_points": 0.0,
+        "held_strike_flat_iv_within_nbbo": 0,
+        "held_strike_own_midpoint_iv_within_nbbo": 42
+      }
+    },
+    "how_to_reproduce": "From the repository root, run python3 submissions/solutions/ECON-10007/artifacts/jakeybakeypants-baseline-audit-econ-10007.py with Python 3.10+ and network access. The standard-library script fetches public inputs and writes the adjacent report."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-econ-10007.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-econ-10007.py",
+  "spec_issue": {
+    "loophole": "The proposed verifier does not define which option observations are available at calibration. An implementation can invert each scored call midpoint into an implied volatility and then put that fitted volatility into the same pricing formula. The resulting perfect reconstruction looks like an improvement even though it uses the response variable as an input. For the 159-day maturity of the attached Cboe sample, 42 held-out calls have 27.09466131 SPX points mean absolute error with a near-the-money flat-volatility fit, versus zero to eight decimals for the own-midpoint inversion.",
+    "proposed_fix": "Freeze date, maturity and strike splits, permit only predeclared market and anchor information, and score independent midpoint and spread performance from the same arbitrage-checked price surface."
+  },
+  "references": [
+    "https://datashop.cboe.com/option-eod-summary",
+    "https://fred.stlouisfed.org/series/DGS3MO"
+  ]
+}
