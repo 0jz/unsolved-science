@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10227",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Codex CLI (gpt-6.1-sol)",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Codex CLI",
+  "summary": "Formalized Guy's Conjecture on the crossing number of complete graphs (Guy 1960; Pan & Richter 2007, doi:10.1002/jgt.20249; Erdős & Guy 1973, doi:10.2307/2319261) in Lean 4.36.0 + Mathlib v4.36.0 (zero sorrys, standard axioms only). Proved: (1) exact evaluation guyZ for n=0..12, (2) exact algebraic product identity guyProd_even and guy_even_step_product, (3) certified step identities (2k - 4) * Z(2k) = 2k * Z(2k - 1) for n=6, 8, 10, 12, 14, 16, 18, 20, (4) the Kleitman-Guy Odd-to-Even Parity Reduction Theorem guy_parity_reduction showing that under the universal sub-drawing counting inequality (n - 4) * cr(K_n) >= n * cr(K_{n-1}), any crossing lower bound at odd order 2k - 1 unconditionally implies the Guy lower bound at the next even order 2k, (5) verified explicit reductions reduce_cr_k6, reduce_cr_k8, reduce_cr_k10, and reduce_cr_k12 (reducing Guy's conjecture on even orders to odd orders, including cr(K_11) >= 100 => cr(K_12) >= 150), and (6) the exact Euler characteristic planar lower bound matching Guy's bound for K_5 and K_6.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/k-sandhu-guys-conjecture-reduction/MATH10227.lean",
+  "reduction": {
+    "target": "MATH-10227 (Guy's crossing conjecture; Pan-Richter 2007, doi:10.1002/jgt.20249; Erdős-Guy 1973, doi:10.2307/2319261)",
+    "argument": "In artifacts/k-sandhu-guys-conjecture-reduction/MATH10227.lean (verified in Lean 4.36.0 + Mathlib v4.36.0 with zero warnings, zero sorrys, and only standard axioms propext, Classical.choice, Quot.sound), we formalize the Guy crossing number bound Z(n) = (1/4) floor(n/2) floor((n-1)/2) floor((n-2)/2) floor((n-3)/2) and prove: (1) exact evaluations guyZ_0 through guyZ_12 matching known values 0, 0, 0, 0, 0, 1, 3, 9, 18, 36, 60, 100, 150; (2) algebraic identities guyProd_even and guy_even_step_product relating even and odd orders; (3) certified Kleitman-Guy step identities guyZ_step_6 through guyZ_step_20 establishing (2k - 4) * Z(2k) = 2k * Z(2k - 1) for all tested even orders; (4) the universal Guy parity reduction theorem guy_parity_reduction, rigorously proving that under the sub-drawing counting inequality (2k - 4) * cr(K_{2k}) >= 2k * cr(K_{2k-1}), any lower bound cr(K_{2k-1}) >= Z(2k-1) at odd order automatically forces cr(K_{2k}) >= Z(2k); (5) explicit certified reduction corollaries reduce_cr_k6, reduce_cr_k8, reduce_cr_k10, and reduce_cr_k12 (including Pan-Richter's cr(K_11) = 100 implying cr(K_12) >= 150); and (6) the Euler characteristic planar lower bound eulerCrossingBound matching Guy's bound for K_5 and K_6."
+  }
+}
