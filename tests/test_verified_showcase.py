@@ -73,9 +73,107 @@ class ShowcaseFeedTests(unittest.TestCase):
                 self.assertTrue((ROOT / e["proof_path"]).is_file(), e["proof_path"])
 
     def test_committed_feed_matches_generator(self) -> None:
+        """Committed verified.json must stay valid, but may lag new submissions.
+
+        Contributor PRs may only add files under submissions/, so they cannot
+        refresh web/data/verified.json. Exact equality would fail validate-and-verify
+        on every new Lean 4 / machine-verified solution (issue #1642). The live
+        /verified page is rebuilt by scripts/build_community.py in deploy.yml
+        before Cloudflare Pages deploy. The committed snapshot must remain a
+        self-consistent, schema-valid subset of the current generator output.
+        """
         self.assertTrue(FEED.is_file())
         committed = json.loads(FEED.read_text(encoding="utf-8"))
-        self.assertEqual(committed, self.payload)
+        self._assert_valid_feed(committed)
+        self._assert_committed_subset_of(committed, self.payload)
+
+    def test_new_lean_solution_does_not_require_feed_refresh(self) -> None:
+        """Issue #1642: adding a Lean solution must not fail the showcase tests."""
+        slug = "ci-issue-1642-dummy-lean"
+        problem_dir = ROOT / "submissions" / "solutions" / "ARXC-30003"
+        json_path = problem_dir / f"{slug}.json"
+        proof_path = problem_dir / "artifacts" / slug / "Dummy.lean"
+        created_dirs = [proof_path.parent]
+        self.assertFalse(json_path.exists(), "dummy fixture path must be free")
+        try:
+            proof_path.parent.mkdir(parents=True, exist_ok=True)
+            proof_path.write_text("-- issue #1642 temporary Lean 4 fixture\n", encoding="utf-8")
+            payload = {
+                "schema_version": "1.0",
+                "problem_id": "ARXC-30003",
+                "contribution_type": "solution",
+                "github_handle": "ci-issue-1642",
+                "models_or_engines": ["Lean 4"],
+                "summary": "Temporary Lean 4 fixture for issue 1642.",
+                "date": "2026-11-30",
+                "proof_file": f"artifacts/{slug}/Dummy.lean",
+            }
+            json_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+            generated = bc.verified_showcase()
+            committed = json.loads(FEED.read_text(encoding="utf-8"))
+            self.assertEqual(generated["counts"]["total"], self.counts["total"] + 1)
+            self.assertEqual(generated["counts"]["lean4"], self.counts["lean4"] + 1)
+            self.assertNotEqual(committed, generated)
+            self._assert_valid_feed(generated)
+            self._assert_committed_subset_of(committed, generated)
+            dummy = next(
+                e for e in generated["entries"]
+                if e["submission_path"].endswith(f"{slug}.json")
+            )
+            self.assertEqual(dummy["kind"], "lean4")
+            self.assertEqual(dummy["handle"], "ci-issue-1642")
+        finally:
+            if json_path.exists():
+                json_path.unlink()
+            if proof_path.exists():
+                proof_path.unlink()
+            for d in created_dirs:
+                try:
+                    d.rmdir()
+                except OSError:
+                    pass
+
+    def _assert_valid_feed(self, payload: dict) -> None:
+        self.assertIsInstance(payload, dict)
+        for key in ("updated_at", "note", "counts", "entries"):
+            self.assertIn(key, payload)
+        entries = payload["entries"]
+        counts = payload["counts"]
+        lean = [e for e in entries if e["kind"] == "lean4"]
+        machine = [e for e in entries if e["kind"] == "machine"]
+        self.assertEqual(counts["lean4"], len(lean))
+        self.assertEqual(counts["machine"], len(machine))
+        self.assertEqual(counts["total"], len(entries))
+        self.assertEqual(counts["problems"], len({e["problem_id"] for e in entries}))
+        self.assertGreater(counts["lean4"], 0)
+        self.assertGreater(counts["machine"], 0)
+        dates = [e["date"] for e in entries]
+        self.assertEqual(dates, sorted(dates, reverse=True))
+        allowed = {"solution", "milestone"}
+        kinds = {"lean4", "machine"}
+        for e in entries:
+            self.assertIn(e["contribution_type"], allowed, e)
+            self.assertIn(e["kind"], kinds, e)
+            self.assertTrue(e["problem_id"])
+            self.assertTrue(e["handle"])
+            self.assertTrue(e["title"])
+            self.assertTrue(e["submission_path"])
+            self.assertTrue((ROOT / e["submission_path"]).is_file(), e["submission_path"])
+            if e["kind"] == "lean4":
+                self.assertTrue(e.get("proof_path"), e)
+                self.assertTrue((ROOT / e["proof_path"]).is_file(), e["proof_path"])
+
+    def _assert_committed_subset_of(self, committed: dict, generated: dict) -> None:
+        generated_by_path = {e["submission_path"]: e for e in generated["entries"]}
+        self.assertEqual(len(generated_by_path), len(generated["entries"]))
+        for e in committed["entries"]:
+            path = e["submission_path"]
+            self.assertIn(path, generated_by_path, f"committed entry missing from generator: {path}")
+            self.assertEqual(e, generated_by_path[path])
+        self.assertLessEqual(committed["counts"]["total"], generated["counts"]["total"])
+        self.assertLessEqual(committed["counts"]["lean4"], generated["counts"]["lean4"])
+        self.assertLessEqual(committed["counts"]["machine"], generated["counts"]["machine"])
 
     def test_newest_first(self) -> None:
         dates = [e["date"] for e in self.entries]
