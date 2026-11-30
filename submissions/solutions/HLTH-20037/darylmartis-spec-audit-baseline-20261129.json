@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20037",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: HLTH-20037 is unmeasurable as written; formalized as maternal mortality and adolescent fertility benchmark with mental-health integration.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "Maternal mortality and adolescent fertility are population outcomes, not integration outcomes: they say nothing about whether maternal mental-health care is integrated into maternal and child health programmes, so integration is a required intervention criterion in B1, not a population series.",
+        "There is no global World Bank series for maternal depression prevalence, perinatal mental-health screening coverage, or mental-health integration in maternal care; B1 says so, and a mortality improvement alone must not be presented as integration.",
+        "Skilled birth attendance is null for the WLD aggregate in the World Bank API and is not used.",
+        "World Bank maternal-mortality values are modelled estimates, not headcounts, and are revised retrospectively; the B1 thresholds (25% relative reductions) are set well above year-to-year revision noise. Note the 2021 spike to 242 per 100,000 after a 2019 low of 207, before falling to 197 in 2023.",
+        "Global trends do not attribute causation to any single programme or intervention; B1 therefore separates the benchmark (are maternal mortality and adolescent fertility falling?) from an intervention claim (did X cause it?)."
+      ],
+      "data_source": "World Bank Open Data API, country=WLD, 2013-2023, indicators SH.STA.MMRT, SP.ADO.TFRT, SP.DYN.LE00.IN; last updated 2026-11-11 in the API response."
+    },
+    "how_to_reproduce": "python3 baseline_audit_hlth20037.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_hlth20037.json, and exits 0 only if the maternal-mortality series has 2013 and 2023 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions.",
+    "key_numbers": {
+      "adolescent_fertility_2013": 51.14,
+      "adolescent_fertility_2023": 39.06,
+      "adolescent_fertility_change_2013_to_2023": -12.08,
+      "adolescent_fertility_change_pct_rel_2013_to_2023": -23.62,
+      "adolescent_fertility_target_25pct_below_2013": 38.36,
+      "benchmark_pass": "NOT MET: maternal mortality fell only 16.17% relative (235.0 in 2013 to 197.0 in 2023), short of the 25% reduction to 176.25 required, and adolescent fertility fell only 23.62% relative (51.14 to 39.06), short of the 25% reduction to 38.36 required. Neither co-primary meets its threshold.",
+      "life_expectancy_2013": 71.53,
+      "life_expectancy_2023": 73.33,
+      "maternal_mortality_2013": 235,
+      "maternal_mortality_2023": 197,
+      "maternal_mortality_change_2013_to_2023": -38,
+      "maternal_mortality_change_pct_rel_2013_to_2023": -16.17,
+      "maternal_mortality_target_25pct_below_2013": 176.25
+    },
+    "limitations": "This is a formalization and baseline audit only. It does not test any maternal mental-health intervention, does not run a trial, and does not claim a breakthrough in maternal mental health or maternal and child health. Lab confirmation / expert review is still required for any future intervention claim under tier2_simulation.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2013, 430 citations) in Medicine & Clinical Sciences > Obstetrics & Gynecology. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no single testable hypothesis, population, intervention, outcome, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a screening tool validated only in one clinic, a single-country pilot presented as a world result, a trial powered only for a symptom score with no maternal or child outcome, a policy statement with no implementation, or a review of the four myths with no new data. The tier is tier2_simulation / docker_benchmark with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "loophole_free_spec": {
+      "baseline_year": 2013,
+      "co_primary_outcomes": [
+        "Maternal mortality ratio, modelled (per 100,000 live births), World Bank SH.STA.MMRT",
+        "Adolescent fertility rate (births per 1,000 women ages 15-19), World Bank SP.ADO.TFRT"
+      ],
+      "explicit_non_passes": [
+        "A screening tool validated only in one clinic with no population outcome",
+        "A single-country or single-clinic pilot presented as a world result",
+        "A trial powered only for a symptom score with no maternal or child health outcome",
+        "A policy statement or guideline with no implementation and no measured outcome",
+        "A review of the four myths with no new data or pre-registered test",
+        "A mental-health-only improvement with no maternal and child health outcome, or vice versa"
+      ],
+      "guardrail": "Life expectancy at birth (World Bank SP.DYN.LE00.IN) must not fall below its 2013 level of 71.53 years in the pass years.",
+      "id": "HLTH-20037-B1",
+      "integration_track": "The mental-health half has no global tracking series, so it is a required intervention criterion, not a population series: an intervention claim must integrate screening and treatment for maternal depression into routine maternal and child health care, delivered by trained non-specialist or lay providers with supervision as in the paper's cited trials, and report BOTH a validated maternal mental-health outcome and a maternal or child health outcome (see pass_criteria_intervention).",
+      "name": "Maternal mortality and adolescent fertility benchmark with maternal mental-health integration",
+      "paper_year": 2013,
+      "pass_criteria_benchmark_only": "Maternal mortality ratio (World Bank SH.STA.MMRT) down at least 25% relative to 2013 (to 176.25 or below) AND adolescent fertility rate (World Bank SP.ADO.TFRT) down at least 25% relative to 2013 (to 38.36 or below), both sustained for two consecutive years, with the life-expectancy guardrail met. A one-year dip does not pass, and meeting only one co-primary does not pass.",
+      "pass_criteria_intervention": "A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) integrating maternal mental-health screening and treatment into routine maternal and child health care, in a named population, showing a pre-specified effect on BOTH a validated maternal mental-health outcome and a maternal or child health outcome (maternal mortality, pre-term birth, low birthweight, undernutrition, or a pre-specified composite), powered at 80% for the stated effects, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Symptom-score-only trials, post-hoc subgroups and unregistered analyses do not pass.",
+      "population": "World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world"
+    },
+    "method": "Read the source paper 'Grand Challenges: Integrating Maternal Mental Health into Maternal and Child Health Programmes', PLoS Med 10(5): e1001442 (2013), doi:10.1371/journal.pmed.1001442, in full. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the maternal-mortality and adolescent-fertility indicators the paper's argument is about, with life expectancy as guardrail. No intervention was tested and none is claimed.",
+    "problem_id": "HLTH-20037",
+    "references": [
+      "https://doi.org/10.1371/journal.pmed.1001442",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.STA.MMRT?format=json&date=2013:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SP.ADO.TFRT?format=json&date=2013:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SP.DYN.LE00.IN?format=json&date=2013:2023"
+    ],
+    "result": "Spec audit, not a clinical solution: the catalog entry for HLTH-20037 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free maternal-health benchmark (HLTH-20037-B1) with two co-primary outcomes and a required mental-health integration track, and computes its 2013 baseline from public data. Maternal mortality fell only from 235 to 197 (2013 to 2023, -16.17%) and adolescent fertility only from 51.14 to 39.06 (-23.62%), both short of the 25% reductions required - so the problem remains open.",
+    "source_paper": {
+      "citation": "Rahman et al., Grand Challenges: Integrating Maternal Mental Health into Maternal and Child Health Programmes. PLoS Med 10(5): e1001442 (2013). doi:10.1371/journal.pmed.1001442",
+      "headline_challenges": [
+        "Perinatal depression affects about 10-15% of mothers in high-income countries and 18-25% in low- and middle-income countries",
+        "Maternal depression is linked to pre-term birth, low birthweight, undernutrition in the first year of life, higher rates of diarrhoeal disease, and early cessation of breastfeeding",
+        "Suicide, strongly associated with depression, is a leading cause of mortality in women of child-bearing age; suicidality occurs in up to 20% of mothers in LMICs",
+        "Four myths block integration: that maternal depression is rare, not relevant to maternal and child health programmes, treatable only by specialists, and impossible to integrate",
+        "Non-specialist and lay-health-worker trials and a South African stepped-care case study show integration is feasible: 90% of women attending antenatal care were offered screening with 95% uptake"
+      ],
+      "type": "Grand-challenge argument / review paper, second in a five-part series on integrating mental health, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no named intervention to be tested at scale, no population, no outcome measure, no baseline, no effect-size threshold, no time horizon, and no falsification criterion."
+    },
+    "title": "Grand Challenges: Integrating Maternal Mental Health into Maternal and Child Health Programmes"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_hlth20037.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2013, 430 citations) in Medicine & Clinical Sciences > Obstetrics & Gynecology. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no single testable hypothesis, population, intervention, outcome, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a screening tool validated only in one clinic, a single-country pilot presented as a world result, a trial powered only for a symptom score with no maternal or child outcome, a policy statement with no implementation, or a review of the four myths with no new data. The tier is tier2_simulation / docker_benchmark with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "proposed_fix": "Formalize the problem as benchmark HLTH-20037-B1 (Maternal mortality and adolescent fertility benchmark with maternal mental-health integration): population World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world; baseline year 2013; primary outcome(s) Maternal mortality ratio, modelled (per 100,000 live births), World Bank SH.STA.MMRT; Adolescent fertility rate (births per 1,000 women ages 15-19), World Bank SP.ADO.TFRT; pass criteria: Maternal mortality ratio (World Bank SH.STA.MMRT) down at least 25% relative to 2013 (to 176.25 or below) AND adolescent fertility rate (World Bank SP.ADO.TFRT) down at least 25% relative to 2013 (to 38.36 or below), both sustained for two consecutive years, with the life-expectancy guardrail met. A one-year dip does not pass, and meeting only one co-primary does not pass. Intervention claims must meet: A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) integrating maternal mental-health screening and treatment into routine maternal and child health care, in a named population, showing a pre-specified effect on BOTH a validated maternal mental-health outcome and a maternal or child health outcome (maternal mortality, pre-term birth, low birthweight, undernutrition, or a pre-specified composite), powered at 80% for the stated effects, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Symptom-score-only trials, post-hoc subgroups and unregistered analyses do not pass. Explicit non-passes: A screening tool validated only in one clinic with no population outcome; A single-country or single-clinic pilot presented as a world result; A trial powered only for a symptom score with no maternal or child health outcome; A policy statement or guideline with no implementation and no measured outcome; A review of the four myths with no new data or pre-registered test; A mental-health-only improvement with no maternal and child health outcome, or vice versa"
+  },
+  "references": [
+    "https://doi.org/10.1371/journal.pmed.1001442"
+  ]
+}
