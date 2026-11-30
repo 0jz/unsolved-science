@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20017",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20017 points to Taylor & Humphrey (2009, CMAME, DOI 10.1016/j.cma.2009.02.004; 131 Crossref / 177 OpenAlex citations) using generic boilerplate while referencing a nonexistent protocol_peer_review verifier (verifiers/pending/phys-20017) with zero vascular geometry, Windkessel outlet BC, hyperelastic wall law, or WSS/displacement benchmark. Our exact Laplace and Womersley Bessel checks on human infrarenal aorta parameters (r0=10 mm, alpha=15.1155) expose two modeling loopholes: (1) rigid-wall approximations ignore +8.8883% radial distension and overestimate systolic WSS by +29.1053%, and (2) quasi-steady Poiseuille underestimates exact pulsatile Womersley WSS amplitude by 75.3298% (4.0535x ratio). Formalizes anti-loophole benchmark PHYS-20017-B1.",
+  "references": [
+    "https://doi.org/10.1016/j.cma.2009.02.004",
+    "https://openalex.org/W2010669003"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20017.py",
+  "payload": {
+    "benchmark_id": "PHYS-20017-B1",
+    "loophole": "Catalog entry PHYS-20017 wraps a 2009 computational vascular biomechanics overview in generic OpenAlex boilerplate and references a nonexistent tier3_hybrid_lab verifier (verifiers/pending/phys-20017) with no arterial geometry, Windkessel/RCR outlet BC, or anisotropic hyperelastic wall constitutive model. Substituting rigid-wall or quasi-steady Poiseuille shortcuts causes severe Wall Shear Stress errors: +8.8883% systolic radial distension makes rigid-wall tau_w ~ 1/r^3 overestimate WSS by +29.1053%, while neglecting pulsatile Womersley inertia (alpha = 15.1155) makes Poiseuille underestimate oscillatory WSS by 75.3298% (4.0535x ratio).",
+    "proposed_fix": "PHYS-20017-B1: Replace the overview stub with a two-stage benchmark on a patient-specific compliant aorta/bifurcation geometry (coupled 3D Navier-Stokes + anisotropic Holzapfel-Gasser-Ogden FSI with 3-element Windkessel RCR outlets and physiological inflow waveform) requiring: (1) time-averaged WSS (TAWSS), oscillatory shear index (OSI), and cyclic radial distension within <= 10% of 4D-flow MRI / in-vitro mock-loop measurements, and (2) mandatory FSI-vs-rigid ablation and Womersley-resolved boundary-layer mesh convergence.",
+    "key_numbers": {
+      "crossref_citations": 131,
+      "openalex_citations": 177,
+      "radial_distension_pct": 8.8883,
+      "rigid_wall_wss_overestimate_pct": 29.1053,
+      "womersley_alpha": 15.1155,
+      "womersley_low_alpha_sanity": 1.0,
+      "womersley_over_poiseuille_wss_ratio": 4.0535,
+      "poiseuille_oscillatory_wss_underestimate_pct": 75.3298
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20017/artifacts/jakeybakeypants-audit-phys-20017.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20017 cites a 2009 CMAME overview of computational vascular biomechanics with generic boilerplate and points to a nonexistent protocol_peer_review verifier (verifiers/pending/phys-20017) with zero geometry, Windkessel BC, or constitutive wall specification. Rigid-wall and quasi-steady Poiseuille shortcuts distort Wall Shear Stress by +29.1053% (from ignoring +8.8883% radial distension) and -75.3298% (from ignoring alpha=15.1155 Womersley inertia, a 4.0535x discrepancy).",
+    "proposed_fix": "Formalize benchmark PHYS-20017-B1: specify a compliant patient-specific vascular FSI benchmark with anisotropic HGO arterial wall, 3-element Windkessel RCR outlets, mandatory FSI-vs-rigid ablation, and 4D-flow MRI validation on TAWSS, OSI, and cyclic distension within <= 10%."
+  }
+}
