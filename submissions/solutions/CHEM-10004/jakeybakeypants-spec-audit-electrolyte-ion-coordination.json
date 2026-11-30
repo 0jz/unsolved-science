@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10004",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10004 is misfiled under Catalysis with a truncated title and poses an unbounded qualitative 'How do...' question without target electrolytes, transport observables, or a verifier; formalized into anti-loophole benchmark CHEM-10004-B1 grounded in live Crossref, PubChem, and Debye-Bjerrum breakdown calculations.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10004.py",
+  "payload": {
+    "problem_id": "CHEM-10004",
+    "title": "How do ions dynamically coordinate and evolve in bulk, interfacial, and confined environments...",
+    "benchmark_id": "CHEM-10004-B1",
+    "audit_findings": {
+      "taxonomy_misfiling": "Catalog files CHEM-10004 under subfield 'Catalysis' (chemistry__catalysis) with a truncated title ('...'), whereas Wikipedia classifies it under Physical Chemistry and ultra-concentrated / solid-state ion transport belongs to Electrochemistry / Physical & Theoretical Chemistry.",
+      "crossref_literature_resolved": [
+        {
+          "doi": "10.1126/science.aab1595",
+          "title": "“Water-in-salt” electrolyte enables high-voltage aqueous lithium-ion chemistries",
+          "journal": "Science",
+          "year": 2015,
+          "citations": 3803
+        },
+        {
+          "doi": "10.1038/nenergy.2016.141",
+          "title": "A solid future for battery development",
+          "journal": "Nature Energy",
+          "year": 2016,
+          "citations": 4002
+        },
+        {
+          "doi": "10.1021/acs.chemrev.9b00531",
+          "title": "New Concepts in Electrolytes",
+          "journal": "Chemical Reviews",
+          "year": 2020,
+          "citations": 953
+        }
+      ],
+      "pubchem_species_audited": [
+        {
+          "label": "LiTFSI",
+          "cid": 3816071,
+          "formula": "C2F6LiNO4S2",
+          "molecular_weight": 287.1
+        },
+        {
+          "label": "LiPF6",
+          "cid": 23688915,
+          "formula": "F6LiP",
+          "molecular_weight": 151.9
+        },
+        {
+          "label": "EC",
+          "cid": 7303,
+          "formula": "C3H4O3",
+          "molecular_weight": 88.06
+        },
+        {
+          "label": "DMC",
+          "cid": 12021,
+          "formula": "C3H6O3",
+          "molecular_weight": 90.08
+        }
+      ],
+      "continuum_breakdown_summary": {
+        "dilute_aqueous_0.01M": {
+          "debye_length_nm": 3.0401,
+          "bjerrum_length_nm": 0.7149,
+          "mean_ion_spacing_nm": 4.3625,
+          "coupling_ratio_bjerrum_over_spacing": 0.164
+        },
+        "water_in_salt_5.1M_approx_21m": {
+          "debye_length_nm": 0.1346,
+          "bjerrum_length_nm": 0.7149,
+          "mean_ion_spacing_nm": 0.546,
+          "coupling_ratio_bjerrum_over_spacing": 1.309,
+          "debye_below_Li_O_shell": true
+        },
+        "superconcentrated_carbonate_4.0M": {
+          "debye_length_nm": 0.0768,
+          "bjerrum_length_nm": 2.8023,
+          "mean_ion_spacing_nm": 0.5921,
+          "coupling_ratio_bjerrum_over_spacing": 4.733,
+          "debye_below_Li_O_shell": true
+        }
+      }
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10004-B1",
+      "name": "Correlated Onsager Transport & Operando Solvation Benchmark for Ultra-Concentrated and Solid-State Electrolytes",
+      "target_systems": [
+        "21 mol/kg LiTFSI aqueous water-in-salt electrolyte (298 K)",
+        "4.0 M LiFSI/LiPF6 in carbonate/ether superconcentrated liquid electrolyte",
+        "Garnet LLZO (Li7La3Zr2O12) or thiophosphate LGPS (Li10GeP2S12) solid-state interface"
+      ],
+      "track_a_correlated_transport_simulation": {
+        "requirement": "Reproducible polarizable or machine-learned ab initio molecular dynamics (>= 50 ns aggregate sampling) computing full Onsager transport matrix L_ij (not Nernst-Einstein proxy), true electrophoretic transference number t_+, Haven ratio H_R, and first-shell coordination residence times.",
+        "pass_criteria": "Predict ionic conductivity sigma within <= 25% of experimental EIS, true electrophoretic t_+ within +/- 0.05 of PFG-NMR/electrophoretic NMR benchmarks, and coordination shell ratios (SSIP/CIP/AGG) matching Raman/XAS/NMR spectra."
+      },
+      "track_b_operando_interfacial_characterization": {
+        "requirement": "Time-resolved operando spectroscopy or scattering (XAS, cryo-EM/EELS, SFG, or eNMR) resolving interfacial coordination and space-charge / SEI evolution under polarization.",
+        "pass_criteria": "Quantitative time-series of coordination fractions and interfacial resistance R_int across >= 3 bias potentials or current densities with full uncertainty propagation."
+      },
+      "explicit_non_passes": [
+        "Dilute-solution Debye-Huckel or Nernst-Einstein approximations (already invalid where Debye length 0.0768–0.1346 nm falls below the 0.195 nm Li+-O bond distance)",
+        "Qualitative MD snapshot descriptions or PubChem isolated-molecule descriptor lookups without Onsager L_ij cross-correlations",
+        "Narrative literature reviews of water-in-salt or solid-state battery papers"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10004/artifacts/jakeybakeypants-audit-chem-10004.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10004 has three specification loopholes: (1) Taxonomy misfiling & truncated title: the catalog files it under subfield 'Catalysis' (chemistry__catalysis) with a truncated title ('...'), whereas Wikipedia lists it under Physical Chemistry and ultra-concentrated / solid-state electrolyte dynamics belong in Electrochemistry / Physical & Theoretical Chemistry; (2) Unbounded qualitative 'How do...' essay prompt: the statement specifies no target electrolyte chemistry, temperature/concentration regime, transport observable (ionic conductivity, true Onsager transference number, coordination residence time), or error tolerance, letting any narrative review of water-in-salt (Suo et al. 2015, DOI:10.1126/science.aab1595, 3803 citations) or solid-state interfaces (Janek & Zeier 2016, DOI:10.1038/nenergy.2016.141, 4002 citations) claim completion; (3) Missing verifier & continuum breakdown: verifiers/pending/chem-10004 does not exist, PubChem only provides static isolated-molecule descriptors for LiTFSI/LiPF6/EC/DMC, and our deterministic calculation confirms continuum Debye length shrinks to 0.1346 nm in 5.1 M water-in-salt and 0.0768 nm in 4.0 M carbonate (below the 0.195 nm Li+-O coordination distance), invalidating Nernst-Einstein proxies.",
+    "proposed_fix": "Restore the full title, reclassify CHEM-10004 under Electrochemistry / Physical & Theoretical Chemistry, and replace the open-ended prompt with anti-loophole benchmark CHEM-10004-B1: require reproducible polarizable/ML-AIMD computation of the full Onsager L_ij transport matrix, true electrophoretic transference number t_+ (+/- 0.05 vs eNMR/PFG-NMR), ionic conductivity (<= 25% vs EIS), and SSIP/CIP/AGG residence-time distributions across canonical superconcentrated (21 m LiTFSI, 4 M carbonate) and solid-state (LLZO/LGPS) systems, explicitly rejecting Nernst-Einstein/Debye-Huckel proxies and narrative reviews."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Physical_chemistry_problems",
+    "https://doi.org/10.1126/science.aab1595",
+    "https://doi.org/10.1038/nenergy.2016.141",
+    "https://doi.org/10.1021/acs.chemrev.9b00531",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/3816071"
+  ]
+}
