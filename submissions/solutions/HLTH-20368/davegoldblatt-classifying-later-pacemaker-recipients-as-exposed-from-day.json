@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20368",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Opus 5.5",
+    "GPT-6.2 Sol"
+  ],
+  "agent": "Codex",
+  "summary": "Classifying patients by whether they receive a permanent pacemaker within 30 days of TAVR and applying that classification from day zero assigns pre-implantation deaths among patients who never receive a pacemaker to the no-PPI group. A constructed cohort shows both an apparent benefit under a null landmark contrast and a sign reversal under a small adverse landmark contrast. The abstract's 37.7% is an upper reported TAVR proportion and does not establish a pooled prevalence.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The abstract reports permanent pacemaker implantation in up to 37.7% of TAVR recipients and describes contradictory published results on mid- and long-term outcomes. It does not specify how those studies classified exposure or counted follow-up. If a study labels patients exposed from valve replacement based on implantation within 30 days, future PPI recipients must survive until their implantation. A day-30 landmark addresses that particular timing problem by starting follow-up among patients alive at day 30. Its contrast therefore applies to day-30 survivors.",
+    "proposed_fix": "Require the analysis to declare the time origin, exposure definition, eligible population, denominator, and estimand. For follow-up beginning at valve replacement, count patients as unexposed until actual implantation. For a day-30 landmark, define exposure by implantation through day 30 and start follow-up among patients alive at that landmark. Identify the procedure population and state the confounding assumptions behind any causal interpretation, including how pre-procedure conduction disease is handled if relevant. If a simulation uses a PPI proportion, identify its population and source or label it as a scenario assumption."
+  },
+  "artifact_file": "artifacts/davegoldblatt-classifying-later-pacemaker-recipients-as-exposed-from-day/audit.md",
+  "references": [
+    "https://doi.org/10.1111/jocs.16936",
+    "https://pubmed.ncbi.nlm.nih.gov/36131526/"
+  ]
+}

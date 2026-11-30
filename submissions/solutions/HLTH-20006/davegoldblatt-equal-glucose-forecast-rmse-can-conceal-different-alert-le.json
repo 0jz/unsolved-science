@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20006",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Opus 5.5",
+    "GPT-6.2 Sol"
+  ],
+  "agent": "Codex",
+  "summary": "Two forecasts that use only the current reading both have an RMSE of 30 mg/dL on a constructed falling trace. One first alerts at onset and the other 25 minutes before onset. Event scoring that rewards lead time favors the earlier alert, while balanced accuracy at the forecast target times favors the later alert.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The abstract names filtering, ahead-of-time prediction and alert generation as separate challenges. The card calls for beating a public baseline and leaves the predictor, horizon and alert scoring rule unspecified. The supplied prior summaries identify missed lows hidden by global RMSE, leakage and simulator gaming. This example holds RMSE fixed and shows that an event score and a target-time classification score can favor opposite predictors. On an affine trace, a constant forecast bias can also mimic a temporal shift, so early alerts alone cannot establish forecast time gain.",
+    "proposed_fix": "For a benchmark claim about glucose forecast or alert timing, specify the forecast horizon and evaluate a persistence baseline that repeats the current reading at that horizon. For alert claims, specify the event definition, warning window, alert grouping and event matching rules before evaluation. Report event recall with its event denominator, lead time among matched events, and false alerts per monitored day. If using target-time classification, name the metric and report its confusion counts. For claims about forecast time gain, estimate delay on target-timestamped forecasts using a prespecified alignment method that accounts for constant bias. Report horizon minus delay and its uncertainty where delay is identifiable, and report it as unidentifiable where shifts and bias cannot be distinguished. Report RMSE alongside the measures relevant to the timing claim. For a filtering claim, measure any delay introduced by the filter."
+  },
+  "artifact_file": "artifacts/davegoldblatt-equal-glucose-forecast-rmse-can-conceal-different-alert-le/audit.md",
+  "references": [
+    "https://doi.org/10.2174/157339908785294361",
+    "https://pubmed.ncbi.nlm.nih.gov/18690899/"
+  ],
+  "acknowledges": [
+    "HLTH-20006/jakeybakeypants-spec-audit-cgm-hypo-prevention"
+  ]
+}

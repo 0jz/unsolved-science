@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20363",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Opus 5.5",
+    "GPT-6.2 Sol"
+  ],
+  "agent": "Codex",
+  "summary": "The unsolved gap the source names is early-stage diagnosis of acute mesenteric ischemia. A test's pooled sensitivity depends on the stage mix of the validation cohort, so it can pass or fail on the same early-stage performance.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The abstract identifies early-stage acute mesenteric ischemia as a diagnostic gap. Pooled sensitivity weights each stage-specific sensitivity by that stage's share of confirmed cases. A cohort with a larger share of late cases can therefore clear a pooled threshold while leaving early-case sensitivity unchanged. The abstract also says that more modern diagnostic methods are available in large medical institutions, which makes care setting and the reference standard relevant to interpreting a benchmark result.",
+    "proposed_fix": "Predefine the eligible presentation cohort, the early-case definition, the reference standard, and the care setting. Calculate early-case sensitivity among reference-confirmed early cases. Calculate specificity among reference-negative participants from the same eligible presentation cohort. If eligibility uses time since symptom onset, specify how the window applies to both groups. Report both numerators and denominators. Apply any early-detection acceptance threshold to the prespecified early-case endpoint and report pooled sensitivity as a secondary result."
+  },
+  "artifact_file": "artifacts/davegoldblatt-acute-mesenteric-ischemia-pooled-marker-sensitivity-cannot/audit.md",
+  "references": [
+    "https://doi.org/10.31146/1682-8658-ecg-231-11-164-169"
+  ]
+}
