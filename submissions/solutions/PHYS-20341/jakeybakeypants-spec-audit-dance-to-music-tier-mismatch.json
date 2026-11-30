@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20341",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PHYS-20341 ('Dance-to-Music Generation: A Short Survey and Open Problems') is misfiled in Physical Sciences (OpenAlex assigns Arts & Humanities / Music & Computer Graphics), misassigns tier1_formal / exact_numeric_verifier (Lean 4/Coq) to an empirical multimodal ML audio survey, links to a closed ResearchGate upload (is_oa=false, no abstract, Crossref HTTP 404), and ignores Beat-Hit-Score reward-hacking (99.81% BHS for a 12 Hz click train); formalized into PHYS-20341-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20341.py",
+  "payload": {
+    "problem_id": "PHYS-20341",
+    "title": "Dance-to-Music Generation: A Short Survey and Open Problems",
+    "benchmark_id": "PHYS-20341-B1",
+    "audit_findings": {
+      "absurd_tier1_formal_mismatch": "Catalog assigns tier1_formal / exact_numeric_verifier ('Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation') pointing to unimplemented verifiers/pending/phys-20341 for an empirical multimodal dance-to-music audio generation survey.",
+      "domain_misfiling_and_closed_survey_source": "Catalog files PHYS-20341 under Physical Sciences > Engineering > Computer & Software Engineering, whereas OpenAlex (W7162569322, Serkan Sulun, 2026) classifies its topics under Music (Arts and Humanities), Computer Graphics (Computer Science), and Performing Arts—and reports is_oa=false, oa_url=null, no abstract, and Crossref HTTP 404 for https://doi.org/10.13140/rg.2.2.27570.77768.",
+      "beat_hit_score_reward_hacking": {
+        "blind_120BPM_2Hz_BHS_pct": 20.16,
+        "unconditioned_8Hz_click_BHS_pct": 80.62,
+        "unconditioned_8Hz_precision_pct": 17.9,
+        "unconditioned_12Hz_click_BHS_pct": 99.81,
+        "unconditioned_12Hz_precision_pct": 17.74,
+        "unconditioned_12Hz_F1_pct": 30.08
+      },
+      "canonical_benchmark_anchor": {
+        "aist_plus_plus_openalex": "https://openalex.org/W3204221554",
+        "aist_plus_plus_doi": "https://doi.org/10.1109/iccv48922.2021.01315",
+        "aist_plus_plus_citations": 1104
+      }
+    },
+    "formalized_benchmark": {
+      "id": "PHYS-20341-B1",
+      "name": "Anti-Reward-Hacking Bidirectional Beat-F1, Audio Fidelity (FAD) & Tempo-Rubato Dance-to-Music Benchmark",
+      "track_a_bidirectional_rhythmic_and_audio_fidelity": {
+        "requirement": "Reclassify to tier2_simulation (docker_benchmark, fixed seed) and evaluate out-of-sample 3D skeletal/video dance-to-music synthesis on AIST++ (DOI:10.1109/iccv48922.2021.01315) plus variable-tempo / rubato held-out choreographies using simultaneous bidirectional metrics.",
+        "pass_criteria": "Achieve bidirectional Beat-Alignment F1 >= 80% (preventing high-frequency click-train reward hacking where 12 Hz clicks hit 99.81% unidirectional BHS at 17.74% precision), Frechet Audio Distance FAD_VGGish <= 2.5, Beats-Coverage & Beats-Hit parity >= 85%, and significant degradation (delta F1 >= 25%) when input dance motion is time-shuffled or tempo-scaled."
+      },
+      "track_b_human_perceptual_evaluation": {
+        "requirement": "Blinded ABX human/musician MOS study (N >= 50 raters) comparing generated accompaniment against ground-truth and tempo-desynchronized controls.",
+        "pass_criteria": "Achieve MOS >= 4.0/5.0 on rhythmic synchronization and musicality, outperforming motion-desynchronized controls at p < 0.001."
+      },
+      "explicit_non_passes": [
+        "Lean 4 / Coq formal-proof requirements (tier1_formal) for an empirical audio-synthesis survey",
+        "Unidirectional Beat-Hit-Score (BHS) evaluations gameable to 80.62%–99.81% by 8–12 Hz unconditioned click trains",
+        "Closed ResearchGate multi-problem survey citations without executable audio-generation baselines"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20341/artifacts/jakeybakeypants-audit-phys-20341.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20341 has four specification loopholes: (1) Absurd verification tier mismatch: assigns tier1_formal / exact_numeric_verifier ('Formal proof Lean 4/Coq or exact algebraic/numeric verification') pointing to unimplemented verifiers/pending/phys-20341 for a dance-to-music generation survey; (2) Domain misfiling & closed ResearchGate survey source: filed under Physical Sciences > Engineering while OpenAlex (W7162569322) places it in Music (Arts & Humanities) and Computer Graphics, with is_oa=false, no abstract, Crossref HTTP 404, and generic 164-char boilerplate; (3) Unidirectional Beat-Hit-Score reward-hacking loophole: our deterministic simulation shows an unconditioned 12 Hz click train scores 99.81% unidirectional BHS (80.62% at 8 Hz) at only 17.74% precision (30.08% F1); (4) Missing benchmark dataset reference (cf. AIST++ DOI:10.1109/iccv48922.2021.01315, 1,104 citations).",
+    "proposed_fix": "Reclassify PHYS-20341 out of Physical Sciences / tier1_formal into Computer Science (Multimodal Audio ML) / tier2_simulation (docker_benchmark), split the survey into concrete tasks, and formalize PHYS-20341-B1: evaluate on AIST++ and variable-tempo choreographies requiring bidirectional Beat-F1 >= 80%, FAD_VGGish <= 2.5, >= 25% sensitivity to motion-shuffling controls, and blinded human MOS >= 4.0/5.0, explicitly rejecting unidirectional BHS-only metrics."
+  },
+  "references": [
+    "https://doi.org/10.13140/rg.2.2.27570.77768",
+    "https://api.openalex.org/works/https://doi.org/10.13140/rg.2.2.27570.77768",
+    "https://doi.org/10.1109/iccv48922.2021.01315"
+  ]
+}
