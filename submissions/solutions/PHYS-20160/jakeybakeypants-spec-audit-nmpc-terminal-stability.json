@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20160",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20160 (Chen Hong, Control and Decision 2001): exposes 25-year-old CNKI-paywalled review boilerplate with no DOI (0 Crossref matches), mismatched tier1_formal/exact_numeric_verifier (verifiers/pending/phys-20160), and finite-horizon NMPC instability without terminal Lyapunov penalties (||x_35||=79.91 vs 0.0134 at N=2), formalizing PHYS-20160-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20160.py",
+  "payload": {
+    "problem_id": "PHYS-20160",
+    "title": "Nonlinear Model Predictive Control: The State and Open Problems",
+    "formalized_benchmark_id": "PHYS-20160-B1",
+    "source_paper": {
+      "openalex_id": "https://openalex.org/W2380503381",
+      "author": "Chen Hong",
+      "journal": "Kongzhi yu juece (Control and Decision)",
+      "publication_year": 2001,
+      "doi": null,
+      "crossref_exact_matches": 0,
+      "landing_page_url": "https://oversea.cnki.net/kcms/detail/detail.aspx?dbcode=CJFD&filename=KZYC200104000",
+      "openalex_cited_by_count": 7,
+      "openalex_oa_status": "closed"
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20160-B1",
+      "target_task": "Reproducible constrained Nonlinear MPC + Moving Horizon Estimation (MHE) closed-loop benchmark verifying recursive feasibility, terminal Lyapunov stability, and real-time SQP/RTI latency under bounded disturbances.",
+      "required_guarantees": [
+        "Closed-loop exponential/ISS stability & recursive feasibility: prove or verify across >= 100 closed-loop steps that constrained NMPC (with terminal Lyapunov penalty V_f(x_N) and terminal invariant set X_f) converges to ||x|| <= 0.02 without constraint violation.",
+        "Joint output-feedback NMPC + MHE coupling: test noisy/partial state observations rather than assuming exact full-state feedback.",
+        "Real-time computation budget: certify per-step solver latency and optimality gap against exact global receding-horizon solution."
+      ],
+      "explicit_non_passes": [
+        "Unconstrained or zero-terminal-penalty short-horizon NMPC (at N=2, 3, 5 on constrained unstable plant, P_f=0 blows up to ||x_35|| = 79.905, 49.038, and 9.688 while DARE terminal P_f stabilizes to 0.0134, 0.0028, and 0.0256)",
+        "Open-loop 1-step horizon evaluation claiming stability without closed-loop receding-horizon rollout",
+        "2001 CNKI survey summaries ignoring mature quasi-infinite-horizon NMPC (Chen & Allgöwer 1998) and tube/economic NMPC advances"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20160-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20160/artifacts/jakeybakeypants-audit-phys-20160.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20160 has four specification loopholes: (1) Its 164-character boilerplate statement omits Chen Hong (Kongzhi yu Juece / Control and Decision, 2001, OpenAlex W2380503381), whose entry has doi=null (0 exact Crossref matches), sits behind a CNKI paywall (oa_status='closed'), and summarizes 2001 NMPC/MHE open problems (stability, robustness, MHE) without selecting a concrete post-2001 target; (2) Catalog verification assigns tier1_formal / exact_numeric_verifier ('Lean 4 / Coq or exact algebraic/numeric verification with zero approximation') to unimplemented verifiers/pending/phys-20160 for a constrained nonlinear optimal-control problem; (3) Our live 35-step receding-horizon NMPC rollout on a constrained 2-state unstable nonlinear plant (|u|<=1.5, x0=(0.6,0)) proves short-horizon NMPC without a terminal Lyapunov penalty (P_f=0) destabilizes across N=2, 3, 5 (||x_35|| = 79.90531, 49.03789, 9.68753), whereas adding the DARE terminal matrix P_f=[[22.1291, 15.8455], [15.8455, 16.8099]] stabilizes all three horizons (0.01341, 0.00282, 0.02558); (4) Note also that un-symmetrized DARE fixed-point iteration accumulates floating-point asymmetry along unstable open-loop eigenvalues (1.2075^200), requiring explicit symmetrization.",
+    "proposed_fix": "Reclassify PHYS-20160 verification from tier1_formal/exact_numeric_verifier to tier2_simulation/docker_benchmark, attach the CNKI/Control-and-Decision metadata, and formalize PHYS-20160-B1: evaluate coupled NMPC + MHE controllers on constrained unstable nonlinear benchmarks across short/medium horizons (N in {2,3,5,10}), certifying recursive feasibility, terminal Lyapunov stability (||x_35|| <= 0.02), and real-time per-step solver bounds."
+  },
+  "references": [
+    "https://openalex.org/W2380503381",
+    "https://api.openalex.org/works/W2380503381",
+    "https://oversea.cnki.net/kcms/detail/detail.aspx?dbcode=CJFD&filename=KZYC200104000"
+  ]
+}
