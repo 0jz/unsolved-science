@@ -1,0 +1,206 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20148",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "A ratio of resident-airline emissions to foreign accommodation arrivals falls for Spain and Portugal while resident-airline emissions rise.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": "Download Eurostat annual air emissions accounts for resident NACE H51 air transport operators and annual counts of nonresident arrivals and nights at I55.1–I55.3 accommodation establishments. Compute both intentionally mismatched intensity proxies, report changes during the pandemic and recovery, and keep source-level observations and observation status. Within-country comparisons, especially Spain and Portugal, illustrate the flaw directly. No trip-level carbon evidence is attached.",
+    "loophole_free_spec": {
+      "id": "SOC-20148-B1",
+      "scope": "An audited destination-tourism carbon-accounting benchmark for nonresident overnight trips in six European countries, limited to trip transport and paid accommodation.",
+      "dataset_and_boundary": "Archive a probability-sampled panel of inbound nonresident overnight trips, weighted to independently audited national inbound overnight-trip totals, matched to round-trip origin-to-destination route segments, local transport and accommodation nights. Include transport by all modes, all legs, and accommodation energy. Weight per passenger and freeze occupancy, allocation and emission-factor conventions before scoring. Deduplicate trip IDs so a multi-hotel trip contributes one denominator unit. Publish anonymized aggregate trip counts, matched-mode counts, total fuel and energy by boundary component, independent verifier access to the source records, and the vintage of European Environment Agency air/transport factors plus the national electricity factors used for accommodation. Report direct aviation CO₂ as included and non-CO₂ effects separately.",
+      "splits": "Use DE, FR, IT and NL in 2015–2016 for developing the measurement protocol. Use 2017–2019 as reference and 2022–2024 as a fixed recovery-period holdout, scoring those countries as one panel and ES, PT separately as the geographic transfer panel. Publish 2020–2021 as disruption-period diagnostics. Freeze source and intervention rules before comparing outcome estimates.",
+      "co_primary_metrics": [
+        "Trip-weighted absolute transport-plus-accommodation CO₂ must be at least 5% lower in the recovery period than in the reference period in both panels, using arithmetic mean annual tonnes.",
+        "CO₂ per completed trip must be at least 5% lower in both panels, calculated as summed weighted trip emissions divided by summed weighted complete trips within each three-year window."
+      ],
+      "guards": "For each panel require reporting population-weight coverage of at least 90% of independently estimated trips and at least 90% of instrumented trip legs, complete source counts and fixed loss accounting. Require average annual weighted trip volume at least 90% of the reference. Both reduction thresholds must hold for the upper end of a one-sided 95% design-based confidence interval and across predeclared sensitivity scenarios for occupancy and emission factors. Missing material categories make the cell unscorable. A causal intervention claim requires an independent counterfactual design and expert review in addition to these accounting tests. Treat the reductions as proposed operational thresholds."
+    },
+    "explicit_non_passes": [
+      "Dividing resident airline-sector CO₂ by accommodation arrivals or nights and treating it as measured tourism emissions per trip.",
+      "Passing only an intensity reduction while total cohort emissions rise, or letting lower trip volume alone establish success.",
+      "Omitting foreign-carrier legs, surface routes, accommodation, or failed sample matches from one comparison window.",
+      "Calling sector-level changes or pandemic disruption the causal effect of a tourism policy without an identification design."
+    ],
+    "limitations": "The Eurostat series are population-mismatched national summaries intentionally used as a negative control. A harmonized trip panel and an auditable cohort footprint are prerequisites for the proposed measurement track. The boundary does not cover food, entertainment or all indirect emissions.",
+    "key_numbers": {
+      "2019_2020": {
+        "pooled": {
+          "airline_co2_pct": -55.585381,
+          "accommodation_arrivals_pct": -73.475826,
+          "accommodation_nights_pct": -71.954547,
+          "mismatched_kg_per_arrival_pct": 67.449585,
+          "mismatched_kg_per_night_pct": 58.366563
+        },
+        "countries": {
+          "DE": {
+            "airline_co2_pct": -56.777748,
+            "accommodation_arrivals_pct": -68.53361,
+            "accommodation_nights_pct": -64.44969,
+            "mismatched_kg_per_arrival_pct": 37.360059,
+            "mismatched_kg_per_night_pct": 21.580521
+          },
+          "ES": {
+            "airline_co2_pct": -63.764412,
+            "accommodation_arrivals_pct": -80.228239,
+            "accommodation_nights_pct": -79.638721,
+            "mismatched_kg_per_arrival_pct": 83.269397,
+            "mismatched_kg_per_night_pct": 77.963225
+          },
+          "FR": {
+            "airline_co2_pct": -51.542171,
+            "accommodation_arrivals_pct": -69.866427,
+            "accommodation_nights_pct": -66.840483,
+            "mismatched_kg_per_arrival_pct": 60.810101,
+            "mismatched_kg_per_night_pct": 46.135507
+          },
+          "IT": {
+            "airline_co2_pct": -66.071654,
+            "accommodation_arrivals_pct": -74.601053,
+            "accommodation_nights_pct": -70.342241,
+            "mismatched_kg_per_arrival_pct": 33.581706,
+            "mismatched_kg_per_night_pct": 14.399561
+          },
+          "NL": {
+            "airline_co2_pct": -44.141765,
+            "accommodation_arrivals_pct": -63.906674,
+            "accommodation_nights_pct": -58.700903,
+            "mismatched_kg_per_arrival_pct": 54.760564,
+            "mismatched_kg_per_night_pct": 35.252923
+          },
+          "PT": {
+            "airline_co2_pct": -60.002211,
+            "accommodation_arrivals_pct": -76.145126,
+            "accommodation_nights_pct": -74.062203,
+            "mismatched_kg_per_arrival_pct": 67.671352,
+            "mismatched_kg_per_night_pct": 54.206579
+          }
+        }
+      },
+      "2019_2024": {
+        "pooled": {
+          "airline_co2_pct": -11.269264,
+          "accommodation_arrivals_pct": 9.274235,
+          "accommodation_nights_pct": 8.770062,
+          "mismatched_kg_per_arrival_pct": -18.799948,
+          "mismatched_kg_per_night_pct": -18.423567
+        },
+        "countries": {
+          "DE": {
+            "airline_co2_pct": -14.229754,
+            "accommodation_arrivals_pct": -5.126079,
+            "accommodation_nights_pct": -5.005791,
+            "mismatched_kg_per_arrival_pct": -9.59555,
+            "mismatched_kg_per_night_pct": -9.710027
+          },
+          "ES": {
+            "airline_co2_pct": 6.468113,
+            "accommodation_arrivals_pct": 14.676736,
+            "accommodation_nights_pct": 7.73623,
+            "mismatched_kg_per_arrival_pct": -7.158054,
+            "mismatched_kg_per_night_pct": -1.177057
+          },
+          "FR": {
+            "airline_co2_pct": -10.686415,
+            "accommodation_arrivals_pct": 5.83851,
+            "accommodation_nights_pct": 3.395909,
+            "mismatched_kg_per_arrival_pct": -15.613338,
+            "mismatched_kg_per_night_pct": -13.619808
+          },
+          "IT": {
+            "airline_co2_pct": -20.846792,
+            "accommodation_arrivals_pct": 13.753331,
+            "accommodation_nights_pct": 15.084453,
+            "mismatched_kg_per_arrival_pct": -30.4168,
+            "mismatched_kg_per_night_pct": -31.221633
+          },
+          "NL": {
+            "airline_co2_pct": -23.539611,
+            "accommodation_arrivals_pct": 5.583102,
+            "accommodation_nights_pct": 18.862563,
+            "mismatched_kg_per_arrival_pct": -27.58274,
+            "mismatched_kg_per_night_pct": -35.673279
+          },
+          "PT": {
+            "airline_co2_pct": 4.954085,
+            "accommodation_arrivals_pct": 19.298565,
+            "accommodation_nights_pct": 15.632422,
+            "mismatched_kg_per_arrival_pct": -12.024017,
+            "mismatched_kg_per_night_pct": -9.234726
+          }
+        }
+      },
+      "2020_2024": {
+        "pooled": {
+          "airline_co2_pct": 99.778221,
+          "accommodation_arrivals_pct": 311.979787,
+          "accommodation_nights_pct": 287.834931,
+          "mismatched_kg_per_arrival_pct": -51.507761,
+          "mismatched_kg_per_night_pct": -48.488853
+        },
+        "countries": {
+          "DE": {
+            "airline_co2_pct": 98.44002,
+            "accommodation_arrivals_pct": 201.508752,
+            "accommodation_nights_pct": 167.210635,
+            "mismatched_kg_per_arrival_pct": -34.184325,
+            "mismatched_kg_per_night_pct": -25.736481
+          },
+          "ES": {
+            "airline_co2_pct": 193.821954,
+            "accommodation_arrivals_pct": 480.002626,
+            "accommodation_nights_pct": 429.123106,
+            "mismatched_kg_per_arrival_pct": -49.341272,
+            "mismatched_kg_per_night_pct": -44.47002
+          },
+          "FR": {
+            "airline_co2_pct": 84.311981,
+            "accommodation_arrivals_pct": 251.231198,
+            "accommodation_nights_pct": 211.813672,
+            "mismatched_kg_per_arrival_pct": -47.524029,
+            "mismatched_kg_per_night_pct": -40.890346
+          },
+          "IT": {
+            "airline_co2_pct": 133.295214,
+            "accommodation_arrivals_pct": 347.866337,
+            "accommodation_nights_pct": 288.041636,
+            "mismatched_kg_per_arrival_pct": -47.909634,
+            "mismatched_kg_per_night_pct": -39.878819
+          },
+          "NL": {
+            "airline_co2_pct": 36.88293,
+            "accommodation_arrivals_pct": 192.528047,
+            "accommodation_nights_pct": 187.809112,
+            "mismatched_kg_per_arrival_pct": -53.206904,
+            "mismatched_kg_per_night_pct": -52.439682
+          },
+          "PT": {
+            "airline_co2_pct": 162.399715,
+            "accommodation_arrivals_pct": 400.101434,
+            "accommodation_nights_pct": 345.806647,
+            "mismatched_kg_per_arrival_pct": -47.530701,
+            "mismatched_kg_per_night_pct": -41.140466
+          }
+        }
+      }
+    },
+    "how_to_reproduce": "From the repository root, run python3 submissions/solutions/SOC-20148/artifacts/jakeybakeypants-baseline-audit-soc-20148.py with Python 3.10+ and network access. The standard-library script fetches the public data and writes the adjacent JSON. Compare input fingerprints and record source revisions. Use the operating system's current CA bundle via SSL_CERT_FILE if the Python distribution has an older TLS trust bundle."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-soc-20148.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-soc-20148.py",
+  "spec_issue": {
+    "loophole": "The catalog leaves the system boundary and required outcomes unspecified. Dividing resident air transport operators’ CO₂ by nonresident arrivals at local accommodation mixes two different populations. It can report apparent decarbonization even while the numerator rises: Spain shows −7.16% on that ratio and +6.47% in absolute sector CO₂ from 2019 to 2024, and Portugal shows −12.02% and +4.95%. The ratio is neither actual tourist-trip intensity nor evidence of absolute reductions.",
+    "proposed_fix": "Require co-primary absolute and activity-normalized emissions on the same prespecified cohort of tourist trips. Include coverage and service-volume checks, use matched mode and itinerary accounting, and review a fixed recovery-period comparison."
+  },
+  "references": [
+    "https://doi.org/10.3390/su13041966",
+    "https://ec.europa.eu/eurostat/web/tourism/information-data",
+    "https://ec.europa.eu/eurostat/cache/metadata/en/env_ac_ainah_r2_simsae_mt.htm",
+    "https://tourism-dashboard.ec.europa.eu/faqs?lng=en"
+  ]
+}
