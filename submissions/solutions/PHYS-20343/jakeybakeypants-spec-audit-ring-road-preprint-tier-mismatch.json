@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20343",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PHYS-20343 ('Does the order of drivers matter?A counterexample and an open problem for mixed drivers on a ring road') falsely labels an unreviewed SSRN preprint (Kia Keng Giam, 2026; OpenAlex type='preprint', Crossref 'posted-content') as 'Peer-reviewed open frontier' using 174-char boilerplate, assigns tier1_formal / exact_numeric_verifier to an unimplemented verifier (verifiers/pending/phys-20343), and omits the nonlinear OVM ODE formulation and ordering objective (verified via RK4 showing headway_spread=0.7022 clustered vs 0.7761 alternating despite identical linear eigenvalue Re=0.009205); formalized into PHYS-20343-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20343.py",
+  "payload": {
+    "problem_id": "PHYS-20343",
+    "title": "Does the order of drivers matter?A counterexample and an open problem for mixed drivers on a ring road",
+    "benchmark_id": "PHYS-20343-B1",
+    "audit_findings": {
+      "false_peer_review_claim_and_boilerplate": "Catalog statement asserts 'Peer-reviewed open frontier (2026, 0 citations) in Engineering > Transportation Engineering' with 174-char boilerplate, whereas OpenAlex (https://openalex.org/W7223230486, Kia Keng Giam, SSRN Electronic Journal, 2026) classifies it as type='preprint' (openalex_has_abstract=false) and Crossref classifies https://doi.org/10.2139/ssrn.7657184 as type='posted-content' with container-title=[].",
+      "missing_nonlinear_problem_spec_and_verifier": "Catalog assigns tier1_formal / exact_numeric_verifier pointing to non-existent verifiers/pending/phys-20343 without specifying the car-following ODE, optimal velocity function V(h), driver reaction-rate multiset, initial perturbation, or whether the target is the paper's already-solved linear counterexample versus its unsolved nonlinear driver-ordering open problem.",
+      "deterministic_ring_road_verification": {
+        "N_cars": 22,
+        "homogeneous_alpha_crit": 1.959493,
+        "harmonic_mean_counterexample_H": 2.3792,
+        "harmonic_mean_margin_above_crit_pct": 21.42,
+        "counterexample_unstable_eigenvalue": "0.002403 + 0.274894j",
+        "mixed_11x1p2_11x3p0_linear_max_eigenvalue": "0.009205 + 0.533404j",
+        "rk4_clustered_T500_velocity_spread": 0.6498,
+        "rk4_clustered_T500_headway_spread": 0.7022,
+        "rk4_alternating_T500_velocity_spread": 0.6866,
+        "rk4_alternating_T500_headway_spread": 0.7761
+      },
+      "canonical_ring_road_anchor": {
+        "sugiyama_openalex": "https://openalex.org/W2008102069",
+        "sugiyama_doi": "https://doi.org/10.1088/1367-2630/10/3/033001",
+        "sugiyama_citations": 905
+      }
+    },
+    "formalized_benchmark": {
+      "id": "PHYS-20343-B1",
+      "name": "Nonlinear Heterogeneous Ring-Road Ordering & Subcritical Jam-Amplitude Benchmark",
+      "track_a_symbolic_and_spectral_certificate": {
+        "requirement": "Separate the solved linear counterexample (exact root certificate on N=22 showing permutation invariance and harmonic-mean insufficiency with H > 1.2 * alpha_crit and Re(lambda) > 0) from the open nonlinear ordering problem.",
+        "pass_criteria": "Machine-checkable Lean 4 / polynomial root certificate for the linear permutation-invariance identity and unstable eigenvalue."
+      },
+      "track_b_nonlinear_permutation_optimization": {
+        "requirement": "Reclassify the open nonlinear problem to tier2_simulation (docker_benchmark, fixed RK4/ODE tolerances dt <= 0.01, T >= 1000) for explicit N=22 OVM/IDM ring-road car-following dynamics anchored to Sugiyama et al. (DOI:10.1088/1367-2630/10/3/033001) with fixed driver multiset {alpha_1, ..., alpha_N} and localized perturbation ensembles.",
+        "pass_criteria": "Prove or certify across all cyclic equivalence classes (or Branch-and-Bound / MILP relaxation) the permutation minimizing saturated stop-and-go headway_spread and velocity_spread (e.g., differentiating clustered vs alternating orderings of identical linear spectra) AND characterize the critical subcritical bifurcation threshold separating order-invariant linear stability from order-dependent nonlinear limit cycles."
+      },
+      "explicit_non_passes": [
+        "Claiming an unreviewed SSRN preprint (posted-content) is 'Peer-reviewed open frontier'",
+        "Resubmitting the paper's already-proved linear harmonic-mean counterexample as solving the open nonlinear ordering problem",
+        "Evaluating driver ordering solely via linearized eigenvalues (which are mathematically permutation-invariant)"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20343/artifacts/jakeybakeypants-audit-phys-20343.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20343 has four specification loopholes: (1) False peer-review claim: catalog statement labels it 'Peer-reviewed open frontier (2026, 0 citations)' using 174-char boilerplate, whereas OpenAlex (W7223230486) marks it type='preprint' on SSRN Electronic Journal and Crossref marks DOI 10.2139/ssrn.7657184 as 'posted-content'; (2) Missing nonlinear ODE specification & unimplemented verifier: assigns tier1_formal / exact_numeric_verifier pointing to verifiers/pending/phys-20343 without stating V(h), driver multiset, or distinguishing the already-proved linear counterexample from the unsolved nonlinear ordering problem; (3) Linear-spectrum triviality loophole: our exact characteristic polynomial verification confirms Re(lambda)=0.009205+0.533404j is identical for clustered ([1.2]*11+[3.0]*11) and alternating ([1.2,3.0]*11) permutations, plus 21 alert (20.0) + 1 sluggish (0.122) has H=2.3792 (+21.42% over alpha_crit=1.959493) yet Re(lambda)=+0.002403; (4) Missing nonlinear RK4 observables: RK4 at T=500 yields velocity_spread=0.6498 / headway_spread=0.7022 (clustered) vs 0.6866 / 0.7761 (alternating).",
+    "proposed_fix": "Correct metadata to preprint status, split PHYS-20343 into Track A (exact linear counterexample certificate) and Track B (tier2_simulation nonlinear ODE ordering benchmark PHYS-20343-B1 anchored to Sugiyama et al. DOI:10.1088/1367-2630/10/3/033001), specify exact OVM equations V(h), dt <= 0.01, T >= 1000, and require cyclic-permutation optimization of nonlinear jam velocity_spread / headway_spread."
+  },
+  "references": [
+    "https://doi.org/10.2139/ssrn.7657184",
+    "https://api.openalex.org/works/https://doi.org/10.2139/ssrn.7657184",
+    "https://doi.org/10.1088/1367-2630/10/3/033001"
+  ]
+}
