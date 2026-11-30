@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30031",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30031 (arXiv:2503.07545v1, Queueing, Predictions, and LLMs): exposes Databases & IR misclassification (vs. cs.AI/cs.DS), truncated 362-char statement omitting LLMs and KV-cache constraints, missing verifiers/pending/arxc-30031, and tier1_formal mismatch via corrupted-prediction SJF (7.0x flow blowup) and 5.0x dynamic KV-cache overflow calculations. Formalizes ARXC-30031-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30031.py",
+  "payload": {
+    "problem_id": "ARXC-30031",
+    "title": "Queueing, Predictions, and LLMs: Challenges and Open Problems",
+    "arxiv_metadata": {
+      "arxiv_id": "2503.07545v1",
+      "citation_date": "2025/03/10",
+      "author_count": 2,
+      "subjects": "Artificial Intelligence (cs.AI); Data Structures and Algorithms (cs.DS)",
+      "abstract_char_count": 1363
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 28
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Databases & Information Retrieval",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30031",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 362,
+      "catalog_statement_truncated": true
+    },
+    "queueing_llm_loophole_metrics": {
+      "oracle_sjf_mean_flow": 15.7143,
+      "corrupted_pred_sjf_mean_flow": 110.0,
+      "corrupted_over_oracle_ratio": 7.0,
+      "round_robin_mean_flow": 16.6667,
+      "kv_b10_initial_blocks": 100,
+      "kv_b10_peak_blocks": 500,
+      "kv_b10_overflow_ratio": 5.0
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30031-B1",
+      "name": "Consistency-Robustness Queueing with Predictions & KV-Cache Constrained LLM Serving Benchmark",
+      "scope_decomposition": "Split ARXC-30031 into two explicit tracks: (M1) Theoretical Learning-Augmented Queueing (Section 2: formal consistency-robustness tradeoffs under adversarial prediction errors and prediction-compute overhead); (M2) Dynamic KV-Cache Constrained LLM Serving Scheduler (Sections 3-6: TTFT, TPOT, p99 latency, and preemption overhead).",
+      "evaluation_requirements": [
+        "1. Track M1 (Consistency & Adversarial Robustness, Section 2): require simultaneous bounds under exact predictions (consistency <= 1.05x oracle SJF) AND under worst-case prediction corruption (robustness <= 1.25x Round-Robin / oblivious baselines, blocking naive Predicted-SJF's 7.0x flow blowup) plus explicit prediction-cost accounting.",
+        "2. Track M2 (Dynamic KV-Cache LLM Serving, Sections 3-4): model linear token-by-token KV-cache growth (p + t_gen) under hard GPU memory cap M_kv (preventing static-size admission illusions where B=10 initial prompts fit 100 blocks yet peak at 500 blocks, 5.0x overflow), explicitly charging preemption/recomputation latency.",
+        "3. Tail-latency & starvation bounds: require p99 TTFT, p99 TPOT, and bounded slowdown across heavy-tailed output-length traces rather than mean latency alone."
+      ],
+      "explicit_non_passes": [
+        "Evaluating learning-augmented schedulers only under zero prediction error (consistency-only).",
+        "Simulating LLM serving with static/constant job sizes or unbounded memory (M_kv = infinity).",
+        "Claiming tier1_formal resolution against non-existent verifiers/pending/arxc-30031."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30031 ('Queueing, Predictions, and LLMs: Challenges and Open Problems', arXiv:2503.07545v1 by Mitzenmacher and Shahout) has four concrete specification loopholes verified live: (1) Taxonomic misclassification: catalog files ARXC-30031 under Computer Science / Databases & Information Retrieval (computer-science__databases-information-retrieval), whereas arXiv subjects are Artificial Intelligence (cs.AI) and Data Structures and Algorithms (cs.DS). (2) Truncated statement hiding LLM serving scope: catalog truncates at 362 chars ('...typically aiming...') vs. the 1,363-char abstract, cutting off before Large Language Models, KV-cache limits, and preemption appear. (3) Missing verifier and tier1_formal mismatch: verifier_repo='verifiers/pending/arxc-30031' does not exist, and a single exact_numeric_verifier conflates theoretical Section 2 queueing bounds with empirical Sections 3-6 LLM serving systems. (4) Prediction-corruption and static-KV loopholes: on a 21-job heavy-tailed batch, one corrupted prediction blasts naive Predicted-SJF mean flow from 15.7143 to 110.0 (7.0x blowup vs. 1.0606x for Round-Robin); and under M_kv=100 KV blocks (prompt 10, output 40), static admission fits B=10 requests (100 blocks) that explode to 500 blocks (5.0x overflow) mid-generation.",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30031-B1 and update ARXC-30031: (1) Reclassify subfield from Databases & Information Retrieval to Algorithms & Theory / Artificial Intelligence (cs.AI / cs.DS) and restore the full 1,363-character abstract. (2) Split into Milestone M1 (Lean 4 / formal proofs of simultaneous consistency-robustness bounds under corrupted predictions and prediction cost) and Milestone M2 (docker_benchmark LLM serving simulator enforcing dynamic per-token KV-cache caps, preemption/recomputation latency, and p99 TTFT/TPOT tail bounds)."
+  },
+  "references": [
+    "https://arxiv.org/abs/2503.07545v1",
+    "https://arxiv.org/html/2503.07545v1"
+  ]
+}
