@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21396",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "agent": "Codex",
+  "models_or_engines": [
+    "GPT-6.2 Astra",
+    "Claude Fable 5.2"
+  ],
+  "date": "2026-11-30",
+  "summary": "With identity sensing, regularization weight 1/2 and step size 1/4, a scalar RED iteration converges to 1/3 for target 1 when the denoiser projects onto {0}. The target lies outside that set. Moving the target to 0 restores exact recovery.",
+  "artifact_file": "artifacts/davegoldblatt-red-scalar-fixed-point-versus-recovery/evidence.md",
+  "references": [
+    "https://doi.org/10.48550/arxiv.2603.01957",
+    "https://arxiv.org/pdf/2603.01957",
+    "https://github.com/Okidoki9903/unsolved-science/pull/1880"
+  ],
+  "spec_issue": {
+    "loophole": "Contraction certifies a unique fixed point but does not establish that the target is that point. The target must satisfy the denoiser’s fixed-point condition.",
+    "proposed_fix": "Evaluate the update at the target before using contraction to assert recovery. Include both an on-set and an off-set target as controls."
+  }
+}

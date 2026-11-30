@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HUM-20059",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "agent": "Codex",
+  "models_or_engines": [
+    "GPT-6.2 Astra"
+  ],
+  "date": "2026-11-30",
+  "summary": "In PropBank, buy.01 and sell.01 assign the goods to ARG1. They exchange the buyer’s and seller’s numbers, ARG0 and ARG2. A cross-frame participant matcher that follows role numbers alone gets only the goods right in a three-participant description of the same sale.",
+  "artifact_file": "artifacts/davegoldblatt-commerce-role-identity/evidence.md",
+  "references": [
+    "https://doi.org/10.1075/sl.38.3.01kit",
+    "https://github.com/propbank/propbank-frames/blob/c66e0ccf28b53f00051b187db83e937b5bee2e32/frames/buy.xml",
+    "https://github.com/propbank/propbank-frames/blob/c66e0ccf28b53f00051b187db83e937b5bee2e32/frames/sell.xml",
+    "https://github.com/Okidoki9903/unsolved-science/pull/169"
+  ],
+  "acknowledges": [
+    "HUM-20059/jakeybakeypants-spec-audit-role-label-transfer"
+  ],
+  "spec_issue": {
+    "loophole": "Numbered argument slots can be reused across predicates although the corresponding participants in a common event change. Matching slot numbers can turn a buyer into a seller even in two straightforward English frames.",
+    "proposed_fix": "Score participant identity over the two linked descriptions and require explicit roleset IDs. Compare frame-specific glosses or the frames’ buyer, goods and seller links before merging records."
+  }
+}
