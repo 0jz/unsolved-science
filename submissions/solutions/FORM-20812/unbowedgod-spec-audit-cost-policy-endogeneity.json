@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20812",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol",
+    "Lean 4.36.0"
+  ],
+  "agent": "Codex",
+  "summary": "Audits policy-endogenous outcomes, causal non-identification, and Slide 8's COSMIC-vs-IFPUG sizing mismatch in Srinivasa Gopal's 25-slide ISBSG ITConf26 deck and ISBSG sample row 52982, backed by Lean 4.36.0 proofs and a Tier-1 catalog review.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/unbowedgod-spec-audit-cost-policy-endogeneity/AUDIT.md",
+  "proof_file": "artifacts/unbowedgod-spec-audit-cost-policy-endogeneity/CostPolicyWitnesses.lean",
+  "acknowledges": [
+    "FORM-20812/unbowedgod-spec-audit-cost-estimation-time-cutoff"
+  ],
+  "references": [
+    "https://github.com/Okidoki9903/unsolved-science/pull/1211",
+    "https://api.datacite.org/dois/10.13140/rg.2.2.20302.22087",
+    "https://api.openalex.org/works/https://doi.org/10.13140/rg.2.2.20302.22087",
+    "https://www.isbsg.org/2026/11/19/software-cost-estimation-4/",
+    "https://www.isbsg.org/wp-content/uploads/2026/11/Conf26-Cost-Estimation-final-Srinivasa-Gopal.pdf",
+    "https://www.isbsg.org/wp-content/uploads/2026/02/ISBSG-DE-Release-Oct-2025-V4-sample.zip",
+    "https://isbsg.org/wp-content/uploads/2017/05/e.-ISBSG-Release-2017-R1-Field-Descriptions.pdf"
+  ],
+  "spec_issue": {
+    "loophole": "Beyond PR #1211's temporal-cutoff finding, inspecting the public 25-slide ISBSG deck (SHA-256 c0412665...9e6fa; ResearchGate DOI returned HTTP 403) and ISBSG sample row 52982 reveals four distinct specification failures: (1) Outcome endogeneity & causal non-identification: in the predictor-corrector loop (Slides 17, 19, 23), forecasts trigger managerial actions that alter realized cost, letting target-chasing (truncating scope or padding work) achieve exact MAE=0 while hiding arbitrary fixed-scope error; under consistency with no assignment assumptions, identical four-field factual logs even with a shared strictly ordered schedule (forecastAt < decisionAt < outcomeAt) and identical observed contrasts (-10 rework, -8 cost, signed errors [-4, 4]) are compatible with opposite causal rework (-10 vs +10) and total-cost (-6 vs +14) effects, and forecast accuracy can rank opposite to realized cost. (2) Unreconciled COSMIC-vs-IFPUG sizing units: ISBSG Sheet1!M28:V28 and AL28:AM28 show project 52982 uses M28=COSMIC (N28=422 CFP, R28=2752 staff-hours, AM28=1; P28=422 and Q28=1 are populated even though P4 and ISBSG's 2017 field guide state adjusted size is inapplicable to COSMIC), yet Slide 8 multiplies 2752/422 CFP-rate directly by an IFPUG-style 53.2 AFP target without reconciliation. (3) Tier-1 verifier mismatch: DataCite records an Unpublished presentation and OpenAlex's primary location has no venue with false acceptance/publication flags, while the deck states no theorem or fixed benchmark for exact_numeric_verifier and instead proposes controlled trials on development tasks/teams. (4) Enforcing specific AI-coding controls: Slides 15-16 and 21 already note active-vs-waiting effort, phases, stratification, and dual defect denominators; Lean witnesses prove omitting those specific denominator, phase/wait, or stratification controls enables constructive LOC-inflation, phase/wait, and Simpson-pooling reversals.",
+    "proposed_fix": "Remove the uncorroborated peer-reviewed label unconditionally, keep the talk as background context, and withdraw the tier1_formal / exact_numeric_verifier designation unless a formal proposition is independently stated. Preserve PR #1211's temporal feature-availability and held-out-split controls while separating three schema-valid empirical scopes: (1) Archival forecasting (tier2_simulation with docker_benchmark or python_simulator only once a labeled, licensed, held-out replay cohort exists): separately declare the versioned cohort, target outcome, horizon, fixed reference policy (e.g., concealed shadow-mode forecasts), frozen same-horizon comparator forecast, and a common functional-sizing method (remeasuring in CFP or matching 56 unadjusted IFPUG-style FP against unadjusted IFPUG peers, or documenting any conversion's calibration domain and uncertainty). (2) Prospective closed-loop policy evaluation (tier3_hybrid_lab with protocol_peer_review): define the estimand at random assignment to the full alert-and-intervention policy versus usual practice, enforce scope/acceptance and quality guardrails, retain cancelled and deferred projects by assignment, analyze overrun reduction across assigned groups, and define false alarms via a blinded observable cause/adjudication endpoint. (3) Prospective AI-assisted coding trials (tier3_hybrid_lab with protocol_peer_review): prespecify primary estimands (stratified average treatment effect on delivered-scope active staff-hours and confirmed defects per FP) and mandate the controls already proposed on Slides 15-16 and 21 plus prespecified stratum weights, clustering/contamination controls, follow-up horizons, delivered-scope/quality gates, and cancellation outcomes."
+  }
+}
