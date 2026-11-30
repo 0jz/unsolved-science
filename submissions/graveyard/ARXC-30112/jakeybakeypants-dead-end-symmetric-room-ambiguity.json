@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30112",
+  "contribution_type": "dead_end",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": ["Claude", "Python 3.12 stdlib"],
+  "category": "failed_attempt",
+  "date": "2026-11-30",
+  "approach": "The entry is a survey of global LiDAR localization with no single precise statement. As a proxy for the perceptual-aliasing challenge I simulated an ideal 360-beam 2D scanner in an empty square room (half-side 5 m) and checked whether a single scan can distinguish the true pose from its three 90-degree-rotation equivalents, at four true positions, with noise sigma 0.02 m. Script: artifacts/jakeybakeypants-deadend-arxc-30112.py",
+  "reason": "A single scan cannot disambiguate. At every tested position, from the center to (2.0, 1.0), the scan RMS difference to each symmetric-equivalent pose was about 1e-15 m, so 4 pose hypotheses are indistinguishable at sigma 0.02 m. The aliasing is exact and independent of noise or sensor quality, so no amount of scan matching resolves it. Hypotheses with the same heading at rotated positions do differ (RMS 0.556 to 3.291 m off-center, 0.000 at the center), so the ambiguity is about the symmetry orbit, not about position error. Resolving it needs asymmetric landmarks or motion history. This is a trivial symmetry fact and says nothing about the survey's open problems. Do not retry symmetric-room ambiguity counts."
+}
