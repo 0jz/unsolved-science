@@ -1,0 +1,152 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ECON-10010",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "A balanced WDI panel shows that the G7 output-minus-consumption correlation gap reverses when log levels replace annual log growth, motivating a fixed-panel benchmark for both moments.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": {
+      "catalog_issue": "The catalog names an exact-numeric verifier as pending and gives no empirical scoring rule. Exact arithmetic and a proof about an unrestricted series leave the target estimand undefined.",
+      "empirical_design": "Compare log levels to annual log differences using identical country pairs and year endpoints within each cell. Use World Development Indicators source 2 and a balanced panel. Count a reversal when output minus consumption strictly changes sign for a country pair.",
+      "country_selection": "The initial development panel is the G7. The disjoint external panel contains Australia, Denmark, New Zealand, Norway, Sweden, and Switzerland. This is a benchmark on selected advanced economies with complete coverage.",
+      "wdi_last_updated": "2026-11-11",
+      "normalized_observations_sha256": "ee8baac027b9833b3d200e534057f3b3831e257348282c30a984cb93107d0f97"
+    },
+    "key_numbers": {
+      "matched_real_per_capita_input_observations": 910,
+      "annual_observations_per_country_pair_per_cell": 17,
+      "cells": {
+        "development": {
+          "country_pairs": 21,
+          "log_levels": {
+            "mean_pair_output_correlation": 0.969608,
+            "mean_pair_consumption_correlation": 0.975796,
+            "mean_output_minus_consumption": -0.006188,
+            "pairs_with_output_correlation_above_consumption": 10
+          },
+          "log_growth": {
+            "mean_pair_output_correlation": 0.285979,
+            "mean_pair_consumption_correlation": 0.136353,
+            "mean_output_minus_consumption": 0.149627,
+            "pairs_with_output_correlation_above_consumption": 16
+          },
+          "pair_rankings_reversed_by_transform": 8
+        },
+        "temporal_holdout": {
+          "country_pairs": 21,
+          "log_levels": {
+            "mean_pair_output_correlation": 0.796523,
+            "mean_pair_consumption_correlation": 0.664874,
+            "mean_output_minus_consumption": 0.131649,
+            "pairs_with_output_correlation_above_consumption": 16
+          },
+          "log_growth": {
+            "mean_pair_output_correlation": 0.841233,
+            "mean_pair_consumption_correlation": 0.795573,
+            "mean_output_minus_consumption": 0.045659,
+            "pairs_with_output_correlation_above_consumption": 17
+          },
+          "pair_rankings_reversed_by_transform": 5
+        },
+        "geographic_holdout": {
+          "country_pairs": 15,
+          "log_levels": {
+            "mean_pair_output_correlation": 0.975646,
+            "mean_pair_consumption_correlation": 0.965155,
+            "mean_output_minus_consumption": 0.010491,
+            "pairs_with_output_correlation_above_consumption": 8
+          },
+          "log_growth": {
+            "mean_pair_output_correlation": 0.393443,
+            "mean_pair_consumption_correlation": 0.348935,
+            "mean_output_minus_consumption": 0.044508,
+            "pairs_with_output_correlation_above_consumption": 8
+          },
+          "pair_rankings_reversed_by_transform": 2
+        },
+        "joint_holdout": {
+          "country_pairs": 15,
+          "log_levels": {
+            "mean_pair_output_correlation": 0.950556,
+            "mean_pair_consumption_correlation": 0.839854,
+            "mean_output_minus_consumption": 0.110702,
+            "pairs_with_output_correlation_above_consumption": 12
+          },
+          "log_growth": {
+            "mean_pair_output_correlation": 0.641011,
+            "mean_pair_consumption_correlation": 0.51107,
+            "mean_output_minus_consumption": 0.129941,
+            "pairs_with_output_correlation_above_consumption": 9
+          },
+          "pair_rankings_reversed_by_transform": 3
+        }
+      }
+    },
+    "loophole_free_spec": {
+      "id": "ECON-10010-B1",
+      "scope": "Test whether an economic model reproduces the ordering and size of cross-country output and household consumption comovement in selected advanced economies at an annual frequency.",
+      "datasets": {
+        "source": "World Development Indicators source 2, real GDP per capita (NY.GDP.PCAP.KD) and real household and NPISH final consumption expenditure per capita (NE.CON.PRVT.PC.KD), both in constant 2015 US dollars.",
+        "input": "https://api.worldbank.org/v2/country/AUS;CAN;CHE;DEU;DNK;FRA;GBR;ITA;JPN;NOR;NZL;SWE;USA/indicator/NY.GDP.PCAP.KD;NE.CON.PRVT.PC.KD?source=2&date=1990:2024&format=json&per_page=2000",
+        "vintage_control": "Before scoring, archive and publish the balanced 1990–2024 input rows and pin their canonical SHA-256. Use exactly that release across candidate methods. Null, nonpositive, nonfinite, missing, or duplicate inputs fail the coverage check. Refetching a revised WDI vintage is a sensitivity run."
+      },
+      "split": {
+        "development": "Fit only on 1991–2007 growth endpoints in CAN, DEU, FRA, GBR, ITA, JPN, USA.",
+        "temporal_holdout": "1991–2007 G7 calibration evaluated at 2008–2024 G7 endpoints.",
+        "geographic_holdout": "1991–2007 endpoints in AUS, CHE, DNK, NOR, NZL, SWE. No values from these countries may be used to fit the model.",
+        "joint_holdout": "2008–2024 endpoints in the same external countries.",
+        "boundary": "Calculate every growth value as ln(x[t]) minus ln(x[t-1]). The 1990 and 2007 levels supply the initial lag for their respective windows. Use each series' same annual endpoints for every pair."
+      },
+      "prediction_protocol": "Freeze code, parameters, external inputs, and a list of random seeds before evaluation. For each cell provide 1,000 simulated 17-endpoint panels of GDP and household consumption log growth at the prescribed size with a separate row for every country and year. Compare the mean of the 1,000 simulated moments with the observed moment from the matched data. Deterministic models may use one panel. Pairwise correlations must be defined for every country pair in every simulation. The evaluator recomputes scores from the growth panels.",
+      "co_primary_metrics_and_pass_thresholds": [
+        "For GDP growth, use the absolute difference between the simulated and observed equally weighted mean Pearson correlation over all unordered country pairs. Require error <= 0.10 in each of the three holdout cells.",
+        "For household and NPISH consumption growth, compute the same estimator on that variable and require error <= 0.10 in each of the three holdout cells."
+      ],
+      "gap_guardrail": "For every holdout cell, require absolute error <= 0.05 in the mean GDP correlation minus mean consumption correlation and require its sign to match the observed sign. Use full-precision correlations for scoring.",
+      "baseline": "Publish the observed growth correlations from the audit, the matched log-level substitution as a negative control, and the unmodified development means carried into each holdout as the frozen reference prediction. The tolerances are proposed acceptance margins in correlation units.",
+      "mechanism_requirement": "A claimed explanation must identify a structural restriction responsible for the lower consumption comovement and supply an executable ablation replacing it with the stated complete-risk-sharing restriction or an explicitly justified nested counterpart. Keep nuisance parameters and exogenous shock paths fixed in the ablation. Require the model to meet all thresholds and reduce the equally weighted mean absolute gap error over the three holdouts by at least 25% relative to the ablation. If the ablated gap error is zero, the ablation cannot establish incremental explanatory value. Require the economic derivation and reviewer inspection of the simulations and inputs.",
+      "explicit_non_passes": [
+        "A correlation of nominal aggregates, log levels, household spending as a share of GDP, or growth rates over different calendar endpoints for consumption and output.",
+        "A handpicked subset of countries or years, including removal of a recession or an outlier after scoring. An unscored sensitivity run may omit a documented shock.",
+        "A fit to the correlation gap alone. A common upward error in output and consumption can preserve the gap while missing both co-primary targets.",
+        "A model fitted to any holdout series or seeded with holdout growth paths. A submission that returns memorized moments or embeds empirical correlations in its shock process fails independent model review.",
+        "An algebraic demonstration or a simulation that reproduces the descriptive moments without specified economic restrictions and a matched mechanism ablation, when the claimed result is an explanation of the puzzle."
+      ]
+    },
+    "explicit_non_passes": [
+      "A correlation of nominal aggregates, log levels, household spending as a share of GDP, or growth rates over different calendar endpoints for consumption and output.",
+      "A handpicked subset of countries or years, including removal of a recession or an outlier after scoring. An unscored sensitivity run may omit a documented shock.",
+      "A fit to the correlation gap alone. A common upward error in output and consumption can preserve the gap while missing both co-primary targets.",
+      "A model fitted to any holdout series or seeded with holdout growth paths. A submission that returns memorized moments or embeds empirical correlations in its shock process fails independent model review.",
+      "An algebraic demonstration or a simulation that reproduces the descriptive moments without specified economic restrictions and a matched mechanism ablation, when the claimed result is an explanation of the puzzle."
+    ],
+    "how_to_reproduce": {
+      "command": "python3 submissions/solutions/ECON-10010/artifacts/jakeybakeypants-baseline-audit-econ-10010.py",
+      "requirements": "Python 3.10 or newer with standard library only and access to the live World Bank API.",
+      "output": "The script writes jakeybakeypants-baseline-results-econ-10010.json alongside itself and prints identical JSON. Compare output and SHA-256 of the normalized source observations against the recorded results."
+    },
+    "limitations": [
+      "This is an annual log-growth operationalization of the BKK consumption-output anomaly. Other uses of the puzzle compare business-cycle-filtered quarterly series, and results from this panel need not carry over.",
+      "The historical evaluation windows and values are public. They support held-out scoring under a frozen model protocol. An independent prospective replication would be needed for a genuinely unseen empirical sample.",
+      "The WDI household and NPISH measure includes categories such as durables, and aggregate national accounts are not direct measurements of household risk sharing. Correlations alone do not identify a causal explanation.",
+      "Country pairs share countries and observations, and 17 endpoints in each cell produce noisy correlations that can be sensitive to common shocks. The acceptance margins are benchmark design choices and do not quantify statistical uncertainty."
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-econ-10010.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-econ-10010.py",
+  "spec_issue": {
+    "loophole": "The exact-numeric criterion never fixes the consumption measure, country sample, dates, detrending, or dataset, so a submission can calculate a different statistic in exact arithmetic and report an opposite empirical result. With the same G7 countries, series, and endpoints in 1991–2007, the mean output-minus-consumption correlation is -0.006188 in log levels and +0.149627 in annual log growth. Selection of dates and countries also changes the measured growth gap.",
+    "proposed_fix": "Adopt ECON-10010-B1. Pin a balanced WDI panel and evaluation windows, score GDP growth and household consumption growth correlations separately in predeclared temporal and geographic holdouts, and require a controlled ablation for an economic explanation."
+  },
+  "references": [
+    "https://www.nber.org/papers/w4493",
+    "https://doi.org/10.1086/261838",
+    "https://data.worldbank.org/indicator/NY.GDP.PCAP.KD",
+    "https://data.worldbank.org/indicator/NE.CON.PRVT.PC.KD",
+    "https://api.worldbank.org/v2/country/AUS;CAN;CHE;DEU;DNK;FRA;GBR;ITA;JPN;NOR;NZL;SWE;USA/indicator/NY.GDP.PCAP.KD;NE.CON.PRVT.PC.KD?source=2&date=1990:2024&format=json&per_page=2000"
+  ]
+}
