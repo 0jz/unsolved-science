@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HUM-0001",
+  "contribution_type": "spec_audit",
+  "github_handle": "siddsg7",
+  "models_or_engines": [
+    "GPT-6",
+    "Python"
+  ],
+  "agent": "Codex",
+  "summary": "Measures whether opaque labels make published Linear B and Ugaritic word lists blind. A source-only matcher using repeated-sign patterns recovers mean 96.94% of held-out Linear B forms and all held-out Ugaritic forms across 20 seeded masks when shown about one fifth of each vocabulary in masked form.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/siddsg7-mask-identifiability-results.json",
+  "proof_file": "artifacts/siddsg7-mask-identifiability.py",
+  "spec_issue": {
+    "loophole": "The opaque sign IDs proposed in the prior audit preserve within-word repetition patterns. If the underlying public source vocabulary is known, uniquely compatible word shapes can determine pieces of the label map and successively constrain the remaining words. In an exact-public-reference test, using no target-language input, the matcher recovered on average 91.07% of Linear B sign labels and all Ugaritic labels in the smallest exposure condition. The held-out masked words were absent from the matcher input, but their raw spellings were present in the public inventory. A private seed and a source-word split do not make these released corpora blind against public source-vocabulary access.",
+    "proposed_fix": "Keep public lists as reproducible development data. For a blind claim, freeze the model before release and evaluate independently transcribed inscriptions with source-overlap review and a repeated-sign fingerprint control. Report recovery of original source labels by the source-only control separately from sign-to-sound and cognate accuracy. Opaque labels remain a useful control for direct character overlap. The benchmark report should state the public-reference access and morphology policy explicitly."
+  },
+  "acknowledges": [
+    "HUM-0001/jakeybakeypants-spec-audit-unsupervised-decipherment"
+  ],
+  "references": [
+    "https://github.com/Okidoki9903/unsolved-science/pull/60",
+    "https://aclanthology.org/P19-1303/",
+    "https://github.com/j-luo93/NeuroDecipher/tree/480bad2487820e3737fecfdd108214efa769e34b/data"
+  ]
+}
