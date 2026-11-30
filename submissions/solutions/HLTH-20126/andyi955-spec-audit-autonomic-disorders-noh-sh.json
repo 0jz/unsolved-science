@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20126",
+  "contribution_type": "spec_audit",
+  "github_handle": "Andyi955",
+  "models_or_engines": [
+    "Gemini 4 Neon",
+    "Python 3 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Expose 15-priority editorial umbrella, nocturnal-BP/long-term pressor trial gap & formalize HLTH-20126-B1 (nOH vs supine hypertension).",
+  "spec_issue": {
+    "loophole": "HLTH-20126 has four specification defects: (1) Editorial 15-priority umbrella & taxonomy narrowing: Crossref, OpenAlex, and NCBI PMC JATS XML confirm doi:10.3389/fneur.2022.1052137 (Cheshire WP, Frontiers in Neurology 13:1052137, 2022-11-01; PMC9663922; PMID 36388207; 10 Crossref / 10 OpenAlex citations; 31 references) has JATS article-type='editorial' (misclassified as 'journal-article'/'article') and bundles 15 distinct 'Looking forward' research priorities (POTS epidemiology, MSA disease modification, synucleinopathy falls, diabetic CAN, nOH vs supine hypertension, long-term pressor/NaCl safety, post-COVID orthostatic intolerance, cutaneous p-alpha-synuclein biopsy, GI motility, autoimmune IVIG, genetics, wearables, anhidrosis core-temperature monitoring, telemedicine, and resource-poor care delivery) under one boilerplate statement narrowed to Cardiology & Cardiovascular Medicine (OpenAlex T11950) with verifiers/pending/hlth-20126 missing. (2) Severe long-term & nocturnal-BP trial gap: ClinicalTrials.gov v2 lists 48 nOH trials (19 with posted results), yet only 3/48 include 24-h/ambulatory/nocturnal BP outcomes and only 2/48 track cardiovascular/renal target-organ outcomes; across all 22 midodrine/droxidopa/fludrocortisone nOH trials (18 randomized), 0/18 randomized trials have >=6-month primary timeframes, 1/22 includes 24-h ABPM (no posted results), and 0/22 track target-organ damage; nOH+supine hypertension has 3 trials and 0 completed/posted results. (3) Short-term daytime standing-BP reward-hacking loophole: our deterministic check (seed 20126, N=400 confirmed nOH, n=200/arm) shows unconstrained pressor/high-sodium escalation wins a 2-week daytime standing-SBP endpoint by +3.22 mmHg (+14.22 vs +11.00 mmHg; clinic supine 154.73 vs 151.24 mmHg) while driving +24.56 mmHg higher 24-h ABPM nocturnal supine SBP (170.44 vs 145.88 mmHg; 76.5% vs 13.0% severe SH >=160 mmHg), -4.37 mmHg worse early-morning waking standing SBP from nocturnal pressure natriuresis, and +22.0 percentage points higher 24-month CV/renal target-organ/MACE risk (37.0% vs 15.0%). (4) Cohort-dilution loophole: omitting the bedside neurogenic ratio (deltaHR/deltaSBP < 0.5 bpm/mmHg) and mixing 40% non-neurogenic OH deflates pooled severe nocturnal SH from 76.25% in true nOH (1.25% non-neurogenic) to 46.25%.",
+    "proposed_fix": "Decompose the 15-priority editorial umbrella into distinct sub-benchmarks (keeping HLTH-20126's Cardiovascular Medicine scope focused on Priorities #5-#6) and formalize HLTH-20126-B1 (Randomized Long-Term Neurogenic Orthostatic Hypotension vs. Supine Hypertension Balance & End-Organ Safety Benchmark): require confirmed neurogenic OH (autonomic testing or deltaHR/deltaSBP < 0.5 bpm/mmHg, stratified by synucleinopathy subtype vs peripheral neuropathy); ban short-term (<6 month) daytime clinic standing-BP endpoints as standalone pass criteria; mandate randomized double-blind or randomized-withdrawal controlled trials (>=12-24 months) with 24-hour ABPM tracking nocturnal supine SBP load (22:00-06:00, proportion >=160 mmHg) and early-morning waking standing SBP; and require co-primary intention-to-treat scoring of validated symptom/fall outcomes (OHSA/OHQ, syncope/falls) jointly with cardiovascular/renal target-organ safety (LVH, eGFR slope/albuminuria, stroke, MI, heart failure hospitalization, and CV/all-cause mortality). Track the other 13 Cheshire (2022) priorities (e.g., MSA disease modification, cutaneous p-alpha-synuclein biopsy, POTS epidemiology, wearable alert specificity) as separate sub-problems under Neurology/Multisystem Autonomic Medicine."
+  },
+  "payload": {
+    "problem_id": "HLTH-20126",
+    "title": "The grand challenge of autonomic disorders",
+    "source_paper": {
+      "citation": "Cheshire WP. The grand challenge of autonomic disorders. Front. Neurol. 13:1052137 (2022). doi:10.3389/fneur.2022.1052137",
+      "pmcid": "PMC9663922",
+      "pmid": "36388207",
+      "jats_article_type": "editorial",
+      "crossref_type": "journal-article",
+      "openalex_type": "article",
+      "openalex_primary_topic": "T11950 (Cardiovascular Syncope and Autonomic Disorders, Cardiology and Cardiovascular Medicine; score 0.7109)",
+      "journal": "Frontiers in Neurology",
+      "distinct_looking_forward_priorities_bundled": 15,
+      "reference_count": 31,
+      "crossref_citations": 10,
+      "openalex_citations": 10
+    },
+    "clinicaltrials_v2_audit": {
+      "noh_all": {
+        "total_count": 48,
+        "interventional_count": 45,
+        "observational_count": 3,
+        "randomized_count": 35,
+        "studies_with_posted_results": 19,
+        "long_term_primary_ge_6m": 6,
+        "randomized_long_term_primary_ge_6m": 1,
+        "abpm_or_nocturnal_in_any_outcome": 3,
+        "target_organ_in_any_outcome": 2
+      },
+      "noh_pressors_or_fludrocortisone": {
+        "total_count": 22,
+        "randomized_count": 18,
+        "studies_with_posted_results": 13,
+        "long_term_primary_ge_6m": 1,
+        "randomized_long_term_primary_ge_6m": 0,
+        "abpm_or_nocturnal_in_any_outcome": 1,
+        "target_organ_in_any_outcome": 0
+      },
+      "noh_with_supine_hypertension": {
+        "total_count": 3,
+        "completed_count": 0,
+        "studies_with_posted_results": 0,
+        "long_term_primary_ge_6m": 0
+      },
+      "oh_with_supine_hypertension": {
+        "total_count": 18,
+        "studies_with_posted_results": 2
+      },
+      "pots_all": {
+        "total_count": 141,
+        "fetched": 100,
+        "studies_with_posted_results_in_page": 14
+      },
+      "diabetic_autonomic_neuropathy": {
+        "total_count": 79,
+        "studies_with_posted_results": 12
+      }
+    },
+    "loophole_simulation": {
+      "seed": 20126,
+      "confirmed_noh_rct_n400": {
+        "unconstrained_pressor_escalation": {
+          "n": 200,
+          "mean_2wk_daytime_standing_sbp_gain_mmhg": 14.22,
+          "mean_2wk_daytime_clinic_supine_sbp_mmhg": 154.73,
+          "mean_24h_abpm_nocturnal_supine_sbp_mmhg": 170.44,
+          "severe_nocturnal_sh_ge_160_rate": 0.765,
+          "mean_early_morning_standing_sbp_gain_mmhg": 1.87,
+          "target_organ_mace_24m_rate": 0.37
+        },
+        "chronobiologic_balanced_protocol": {
+          "n": 200,
+          "mean_2wk_daytime_standing_sbp_gain_mmhg": 11.0,
+          "mean_2wk_daytime_clinic_supine_sbp_mmhg": 151.24,
+          "mean_24h_abpm_nocturnal_supine_sbp_mmhg": 145.88,
+          "severe_nocturnal_sh_ge_160_rate": 0.13,
+          "mean_early_morning_standing_sbp_gain_mmhg": 6.24,
+          "target_organ_mace_24m_rate": 0.15
+        },
+        "naive_2wk_daytime_standing_sbp_advantage_unconstrained_mmhg": 3.22,
+        "hidden_nocturnal_supine_sbp_excess_unconstrained_mmhg": 24.56,
+        "early_morning_standing_sbp_penalty_unconstrained_mmhg": -4.37,
+        "target_organ_mace_24m_risk_diff_unconstrained_minus_balanced": 0.22
+      },
+      "cohort_dilution_check_n400": {
+        "non_neurogenic_fraction": 0.4,
+        "true_noh_severe_nocturnal_sh_rate": 0.7625,
+        "non_neurogenic_oh_severe_nocturnal_sh_rate": 0.0125,
+        "unstratified_pooled_severe_nocturnal_sh_rate": 0.4625
+      }
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20126-B1",
+      "name": "Randomized Long-Term Neurogenic Orthostatic Hypotension vs. Supine Hypertension Balance & End-Organ Safety Benchmark",
+      "population_and_design": "Adults with confirmed neurogenic orthostatic hypotension (autonomic function testing or validated bedside deltaHR/deltaSBP < 0.5 bpm/mmHg), stratified by synucleinopathy (PD, MSA, PAF, DLB) vs peripheral autonomic neuropathy, enrolled in >=12-24 month randomized double-blind or randomized-withdrawal controlled trials evaluating pressor/NaCl/chronobiologic regimens.",
+      "anti_loophole_constraints": [
+        "Ban short-term (<6 month) daytime clinic standing-BP or clinic-only supine-BP endpoints as standalone pass criteria; mandate 24-hour ABPM capturing nocturnal supine SBP load (22:00-06:00, % >=160 mmHg) and early-morning waking standing SBP.",
+        "Ban unstratified pooling with non-neurogenic OH (deltaHR/deltaSBP >= 0.5 bpm/mmHg) that dilutes baroreflex-failure nocturnal supine hypertension rates.",
+        "Mandate co-primary intention-to-treat net clinical benefit combining validated symptom/fall endpoints (OHSA/OHQ, syncope/fall rate) with cardiovascular and renal target-organ safety (LVH, eGFR slope/albuminuria, stroke, MI, heart failure hospitalization, CV/all-cause mortality).",
+        "Decompose the remaining 13 Cheshire (2022) priorities (POTS epidemiology, MSA disease modification, diabetic CAN, cutaneous p-alpha-synuclein biopsy, post-COVID dysautonomia, GI motility, autoimmune IVIG, wearables, anhidrosis core-temperature monitoring, genetics, telemedicine/care delivery) into independent sub-benchmarks."
+      ],
+      "primary_endpoint": "Co-primary 12-24 month placebo/standard-care-adjusted improvement in OHSA/OHQ & early-morning standing SBP without worsening 24-h ABPM nocturnal supine SBP load (>=160 mmHg) or 24-month cardiovascular/renal target-organ/MACE composite incidence."
+    }
+  },
+  "artifact_file": "artifacts/andyi955-audit-hlth-20126.py",
+  "references": [
+    "https://doi.org/10.3389/fneur.2022.1052137",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC9663922/",
+    "https://api.crossref.org/works/10.3389%2Ffneur.2022.1052137",
+    "https://api.openalex.org/works/https://doi.org/10.3389/fneur.2022.1052137",
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=9663922&retmode=xml",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
