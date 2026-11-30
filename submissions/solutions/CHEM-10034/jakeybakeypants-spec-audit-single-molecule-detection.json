@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10034",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10034 omits analyte mass/concentration floor, biological-matrix background load, false-positive rate, and 'without amplification' disambiguation, allowing spiked-buffer nanopore (3,151 citations) or iSCAT (872 citations) precedents to claim 'Yes' even though a 10 nm sensor at 1 fM faces a 14.68–122.35 h diffusion wait and 7.2e10 serum-albumin collisions per target hit; formalized into CHEM-10034-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10034.py",
+  "payload": {
+    "problem_id": "CHEM-10034",
+    "title": "Can single-molecule detection be routinely achieved for non-fluorescent analytes in complex biological matrices without amplification?",
+    "benchmark_id": "CHEM-10034-B1",
+    "audit_findings": {
+      "missing_concentration_mass_and_matrix_criteria": "The prompt defines no analyte molecular-weight class (< 500 Da small-molecule metabolites vs >= 40 kDa proteins), no target bulk concentration (nM vs fM), no biofluid interferent tolerance (undiluted human serum/plasma/lysate vs diluted buffer), no false-positive specificity ceiling, and no distinction between enzymatic/chemical target amplification (PCR/ELISA) and physical transducer gain (SERS/nanopore).",
+      "crossref_literature_resolved": [
+        {
+          "doi": "10.1073/pnas.93.24.13770",
+          "title": "Characterization of individual polynucleotide molecules using a membrane channel",
+          "journal": "Proceedings of the National Academy of Sciences",
+          "year": 1996,
+          "citations": 3151
+        },
+        {
+          "doi": "10.1126/science.275.5303.1102",
+          "title": "Probing Single Molecules and Single Nanoparticles by Surface-Enhanced Raman Scattering",
+          "journal": "Science",
+          "year": 1997,
+          "citations": 9659
+        },
+        {
+          "doi": "10.1126/science.aar5839",
+          "title": "Quantitative mass imaging of single biological macromolecules",
+          "journal": "Science",
+          "year": 2018,
+          "citations": 872
+        }
+      ],
+      "pubchem_small_analytes_audited": [
+        {
+          "label": "glucose",
+          "cid": 5793,
+          "molecular_weight_Da": 180.16
+        },
+        {
+          "label": "cortisol",
+          "cid": 5754,
+          "molecular_weight_Da": 362.5
+        },
+        {
+          "label": "urea",
+          "cid": 1176,
+          "molecular_weight_Da": 60.056
+        },
+        {
+          "label": "creatinine",
+          "cid": 588,
+          "molecular_weight_Da": 113.12
+        }
+      ],
+      "smoluchowski_10nm_sensor_audit": {
+        "serum_albumin_collision_rate_Hz": 1362000.0,
+        "1uM_small_mol_wait_s": 0.0001,
+        "1uM_hsa_interferents_per_hit": 72.0,
+        "1pM_small_mol_wait_s": 52.8566,
+        "1pM_hsa_interferents_per_hit": 72000000.0,
+        "1fM_small_mol_wait_hours": 14.6824,
+        "1fM_protein_wait_hours": 122.3532,
+        "1fM_hsa_interferents_per_hit": 72000000000.0
+      },
+      "verification_gap": "Assigned tier3_hybrid_lab / protocol_peer_review with unimplemented verifiers/pending/chem-10034."
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10034-B1",
+      "name": "Undiluted-Biofluid, Sub-500-Da & Multiplexed-Array Single-Molecule Detection Benchmark (Zero Target Amplification)",
+      "track_a_undiluted_serum_single_molecule_sensitivity": {
+        "requirement": "Detect single-molecule binding/translocation events of unlabeled, non-fluorescent small-molecule analytes (< 500 Da, e.g., cortisol/creatinine/metabolite panel) spiked at <= 10 pM (or <= 100 fM for proteins) directly in >= 50% whole human serum or cell lysate (zero PCR/rolling-circle/enzymatic amplification, zero sample dilution > 2x, and zero fluorescent labeling).",
+        "pass_criteria": "Achieve single-molecule event signal-to-noise SNR >= 5, false-positive rate <= 1% against matched analyte-depleted serum blanks (requiring > 1e8:1 interferent rejection vs 1.36 MHz albumin collisions), and assay turnaround <= 15 min via parallelized sensor arrays (> 10^4 independent capture sites beating single-pore Smoluchowski limits) with CV <= 15% across >= 5 clinical matrix donors."
+      },
+      "track_b_label_free_molecular_identification": {
+        "requirement": "Discriminate target analyte from >= 5 structural analogs/isomers in the same biofluid matrix using intrinsic molecular signatures (mass, vibrational Raman fingerprint, or dwell/conductance spectrum) rather than affinity-only capture.",
+        "pass_criteria": "Achieve >= 95% single-event classification accuracy (ROC-AUC >= 0.98) across blind spiked serum samples."
+      },
+      "explicit_non_passes": [
+        "Binary 'Yes' citations to clean-buffer nanopore DNA/polynucleotide translocation (DOI:10.1073/pnas.93.24.13770) or 40+ kDa protein iSCAT mass photometry (DOI:10.1126/science.aar5839) in low-salt buffer",
+        "High-concentration (>= 1 uM) spiked experiments where wait time is 0.1 ms and albumin interference is 72:1",
+        "Single-molecule SERS claims (DOI:10.1126/science.275.5303.1102) relying on fluorescent/resonant dyes or unverified hotspot statistics in clean water without whole-serum antifouling validation"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10034/artifacts/jakeybakeypants-audit-chem-10034.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10034 has three specification loopholes: (1) Undefined concentration, analyte mass, matrix, and amplification rules: asking whether single-molecule detection can be 'routinely achieved for non-fluorescent analytes in complex biological matrices without amplification' omits analyte mass (< 500 Da vs > 40 kDa), bulk concentration, serum dilution, false-positive rate, and transducer-gain vs target-amplification rules—allowing clean-buffer nanopore (Kasianowicz et al. 1996, DOI:10.1073/pnas.93.24.13770, 3,151 citations), SERS (Nie & Emory 1997, DOI:10.1126/science.275.5303.1102, 9,659 citations), or iSCAT protein (Young et al. 2018, DOI:10.1126/science.aar5839, 872 citations) citations to claim 'Yes'; (2) Smoluchowski diffusion & 10^10x interferent wall: our live transport audit shows a 10 nm sensor at 1 fM faces a 14.68 h (small molecule) to 122.35 h (protein) diffusion wait alongside 1.362 MHz serum-albumin collisions (7.2e10 interferents per target hit, vs 72:1 at 1 uM); (3) Missing verifier: verifiers/pending/chem-10034 is unimplemented.",
+    "proposed_fix": "Formalize CHEM-10034 into anti-loophole benchmark CHEM-10034-B1: require amplification-free, label-free single-molecule detection of < 500 Da analytes at <= 10 pM (<= 100 fM proteins) directly in >= 50% human serum/lysate within <= 15 min via parallelized > 10^4-site arrays, achieving SNR >= 5, <= 1% false-positive rate vs depleted serum blanks, CV <= 15% across >= 5 donors, and >= 95% structural-analog discrimination, explicitly rejecting clean-buffer and uM-spiked demos."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Analytical_chemistry_problems",
+    "https://doi.org/10.1073/pnas.93.24.13770",
+    "https://doi.org/10.1126/science.275.5303.1102",
+    "https://doi.org/10.1126/science.aar5839",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/5754"
+  ]
+}
