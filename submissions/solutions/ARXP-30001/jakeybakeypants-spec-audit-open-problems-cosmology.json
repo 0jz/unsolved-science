@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXP-30001",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit of ARXP-30001 formalizing ARXP-30001-B1: exposes a 267-char 2003 TAUP conference essay abstract (P. J. E. Peebles, astro-ph/0311435v1) spanning 6 broad open cosmology themes with zero numeric targets, an absent pending verifier (verifiers/pending/arxp-30001), and unpinned FLRW/H0 degeneracies (3.413% low-z dL spread, 0.87344 H0 rescaling at z=1.0) plus a 122.87-order-of-magnitude QFT-vs-Lambda discrepancy.",
+  "spec_issue": {
+    "loophole": "ARXP-30001 copies verbatim the 267-character meta-abstract of P. J. E. Peebles' five-page TAUP 2003 review essay ('Open Problems in Cosmology', astro-ph/0311435v1; Nucl. Phys. B Proc. Suppl. 2005, doi:10.1016/j.nuclphysbps.2004.11.001, 8 Crossref cites) and pairs it with tier1_formal / exact_numeric_verifier ('zero approximation') while verifiers/pending/arxp-30001 does not exist. Four concrete loopholes result: (1) Zero falsifiable targets: numeric_tokens_in_statement=[], leaving six heterogeneous essay sections (cosmological PPN gravity tests, tightening evidence for Lambda, vacuum-energy physics, cosmic coincidences, dark-sector microphysics, and early-universe/inflation B-modes) completely unspecified. (2) Unparameterized observational-cosmology mismatch: an empirical essay on Omega_m = 0.25 +/- 0.1 and astrophysical systematics cannot be 'proved with zero approximation' in Lean/Coq without isolating a mathematically well-posed theoretical or likelihood sub-problem. (3) Single-probe FLRW degeneracy loophole: our live Python 3.12 FLRW quadrature confirms flat LCDM (Omega_m=0.25, Omega_Lambda=0.75) vs open CDM (Omega_m=0.25, Omega_Lambda=0) differ in dimensionless luminosity distance H0*dL/c by only 3.413% at z=0.1 (0.107882 vs 0.104321) vs 14.49% at z=1.0 (1.591518 vs 1.390097), and an unpinned H0 rescaling of 0.87344 exactly cancels the z=1.0 dL gap unless orthogonal probes (e.g., H0*t0 = 1.013794 vs 0.826435 vs 0.666666 for EdS, plus CMB spatial-curvature bounds) are jointly enforced. (4) Vacuum-energy scale gap: exact CODATA calculation gives rho_Pl / rho_Lambda = 10^122.87 (5.154849e+96 vs 6.902905e-27 kg/m^3 at H0=70 km/s/Mpc, Omega_Lambda=0.75), so any vague claim addressing 'vacuum energy' could assert resolution without predicting a concrete observable.",
+    "proposed_fix": "Decompose Peebles (2003) into discrete falsifiable benchmarks and formalize ARXP-30001-B1 as an exact parameterized cosmological-gravity consistency test (Peebles Sec. 2.1, cosmological PPN analogue) with an implemented verifier (verifiers/arxp-30001): (1) Specify the exact Robertson-Walker background + linear scalar/tensor perturbation parameterization (e.g., mu(a,k), Sigma(a,k) or slip eta(a,k) = Phi/Psi) with GR recovery at mu=Sigma=eta=1. (2) Require joint multi-probe chi^2 / posterior consistency across fixed benchmark datasets (SNe Ia z-m, CMB acoustic scale theta_*, BAO, weak lensing, and H0*t0) with an explicit nuisance/priors protocol so H0 rescaling or single-probe degeneracies cannot pass. (3) Reclassify verification tier/adapter from exact_numeric_verifier ('zero approximation') to a joint Bayesian/likelihood benchmark or restrict exact_numeric_verifier to closed-form algebraic identities/bounds (e.g., exact FLRW integral bounds or symmetry-protected vacuum-energy cancellation theorems). (4) Explicitly exclude review essays, single-probe fits, and unpinned-H0 luminosity-distance claims."
+  },
+  "references": [
+    "http://arxiv.org/abs/astro-ph/0311435v1",
+    "https://doi.org/10.1016/j.nuclphysbps.2004.11.001"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxp-30001.py"
+}
