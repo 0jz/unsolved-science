@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20034",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: HLTH-20034 is boilerplate-only and vulnerable to AUROC-only/alert-fatigue loopholes; formalized into decision-curve & prospective cluster-randomized CDS benchmark HLTH-20034-B1 with live Crossref + prevalence-shift simulation audit.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20034.py",
+  "payload": {
+    "problem_id": "HLTH-20034",
+    "title": "Grand challenges in clinical decision support",
+    "result": "Spec audit, not a clinical decision support (CDS) intervention: HLTH-20034 contains only generic boilerplate ('Peer-reviewed open frontier (2007, 645 citations) in Medicine & Clinical Sciences > Internal Medicine & General Practice') and no implemented verifier (verifiers/pending/hlth-20034). This submission formalizes HLTH-20034 into a loophole-free two-track benchmark (HLTH-20034-B1: calibration/decision-curve offline gate + prospective cluster-randomized clinical utility trial) and demonstrates via deterministic simulation why AUROC-only evaluation fails catastrophically under prevalence shift and alert fatigue.",
+    "method": "Audited the HLTH-20034 catalog entry and verified live Crossref metadata for Sittig et al. (2007/2008, doi:10.1016/j.jbi.2007.09.003) and Vickers & Elkin (2006, doi:10.1177/0272989X06295361). Implemented a zero-dependency Python 3.12 fixed-seed simulation (seed=20070903, N=2000 encounters per cohort) comparing an identical high-AUROC (~0.90-0.93) CDS classifier across (1) a 25% prevalence retrospective development cohort, (2) a 1.5% prevalence live clinical deployment with uncalibrated prior/logit drift, and (3) the same deployment after prior-odds Bayesian recalibration.",
+    "source_paper": {
+      "citation": "Sittig DF, Wright A, Osheroff JA, Middleton B, Teich JM, Ash JS, Campbell E, Bates DW. Grand challenges in clinical decision support. J. Biomed. Inform. 41(2):387-392 (2008; online 2007). doi:10.1016/j.jbi.2007.09.003",
+      "type": "Expert consensus grand-challenges agenda listing 10 socio-technical CDS challenges (e.g. human-computer interface, alert prioritization, dissemination, knowledge management), not a single quantitative benchmark",
+      "what_it_does_not_contain": "No single clinical target condition, patient population, EHR workflow endpoint, calibration/net-benefit threshold, alert-override ceiling, or prospective trial falsification criterion."
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (10.1016/j.jbi.2007.09.003 and 10.1177/0272989X06295361) queried 2026-11-30 + deterministic fixed-seed Python 3.12 clinical alert-fatigue simulation (seed=20070903, N=2000 encounters/cohort, action threshold p_t=0.20).",
+      "artifact_results_file": "artifacts/jakeybakeypants-baseline-audit-hlth20034-results.json",
+      "caveats": [
+        "The simulation illustrates mathematical properties of AUROC invariance, calibration drift, false-alert burden, and Decision-Curve Net Benefit (Vickers & Elkin 2006); it does not substitute for real multi-site EHR data or prospective clinical trials.",
+        "Real-world alert override rates also reflect workflow timing, clinician cognitive load, and clinical-actionability gaps beyond statistical PPV alone — making human-factors and prospective patient-outcome evaluation mandatory."
+      ]
+    },
+    "key_numbers": {
+      "n_encounters_per_cohort": 2000,
+      "decision_threshold_pt": 0.2,
+      "dev_cohort_prevalence": 0.27,
+      "dev_cohort_auroc": 0.8951,
+      "dev_cohort_ece": 0.0209,
+      "dev_cohort_override_rate_pct": 43.91,
+      "dev_cohort_net_benefit": 0.18338,
+      "uncalibrated_deploy_prevalence": 0.015,
+      "uncalibrated_deploy_auroc": 0.9308,
+      "uncalibrated_deploy_ece": 0.156,
+      "uncalibrated_deploy_alerts_fired": 576,
+      "uncalibrated_deploy_override_rate_pct": 95.31,
+      "uncalibrated_deploy_net_benefit": -0.05513,
+      "recalibrated_deploy_auroc": 0.9308,
+      "recalibrated_deploy_ece": 0.0029,
+      "recalibrated_deploy_alerts_fired": 23,
+      "recalibrated_deploy_override_rate_pct": 60.87,
+      "recalibrated_deploy_net_benefit": 0.00275,
+      "crossref_sittig2008_cites": 465,
+      "crossref_vickers2006_cites": 6415,
+      "benchmark_pass": "NOT MET: HLTH-20034 lacks any quantitative clinical utility specification or verifier, and our deterministic simulation proves that an uncalibrated CDS model with AUROC=0.931 triggers a 95.3% false-alert/override rate and net negative clinical utility (Net Benefit = -0.05513 < 0) under realistic 1.5% prevalence deployment."
+    },
+    "loophole": "HLTH-20034 contains only boilerplate ('Peer-reviewed open frontier (2007, 645 citations) in Medicine & Clinical Sciences > Internal Medicine & General Practice. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.') with spec_audit=community_audit_needed and an unimplemented docker_benchmark verifier (verifiers/pending/hlth-20034). Because it defines no clinical condition, EHR workflow, calibration/net-benefit floor, alert-fatigue cap, or prospective outcome, any of these would reward-hack a 'solution': (1) reporting retrospective single-center AUROC alone — our deterministic N=2000 simulation shows an uncalibrated model with AUROC=0.931 triggers 95.3% false alerts/overrides and strictly negative Decision-Curve Net Benefit (-0.05513, worse than no CDS); (2) optimizing alert click/acknowledgement rates without measuring clinician-action adherence or patient outcomes; (3) evaluating only on artificially balanced/enriched case-control datasets without temporal or external-site prevalence shift; (4) deploying an LLM or rule-based CDS prototype in a static vignette benchmark with no live EHR integration, latency, or safety-harm audit.",
+    "loophole_free_spec": {
+      "id": "HLTH-20034-B1",
+      "name": "Two-stage calibration, decision-curve & prospective randomized CDS benchmark",
+      "stage1_offline_generalization_and_utility_gate": {
+        "purpose": "Mandatory pre-deployment filter (necessary, explicitly NOT sufficient for a full clinical CDS solution).",
+        "data_splits": "External multi-site AND temporal holdout EHR validation (TRIPOD+AI compliant) preserving true deployment prevalence (no case-control oversampling in test metrics).",
+        "quantitative_thresholds": [
+          "Calibration: Expected Calibration Error ECE <= 0.02 (or calibration slope in [0.90, 1.10], intercept in [-0.10, 0.10]) on external temporal holdout without leaking test labels.",
+          "Clinical utility: Strictly positive Decision-Curve Net Benefit NB(p_t) > max(0, NB_treat_all(p_t)) across the pre-specified clinical action threshold band (with 95% bootstrap CI excluding 0), beating the existing standard-of-care score.",
+          "Alert-burden guardrail: Report alert volume per 100 patient-days, Number Needed to Alert (NNA = 1/PPV), and projected false-alert rate <= 70% at the chosen operating point, plus subgroup equity checks (age, sex, race/ethnicity) with worst-group calibration drift <= 0.03."
+        ]
+      },
+      "stage2_prospective_clinical_utility_trial": {
+        "design": "Pre-registered prospective cluster-randomized (or stepped-wedge randomized) pragmatic clinical trial integrated into live EHR workflow (CONSORT-AI / SPIRIT-AI compliant), powered at >= 80% with intention-to-treat analysis.",
+        "co_primary_endpoints": [
+          "Statistically and clinically significant improvement in a pre-specified patient-centered clinical outcome (e.g. mortality, ICU transfer, adverse drug event rate, or guideline-concordant time-to-treatment) vs usual care.",
+          "Sustained workflow safety & adoption: clinician alert-override rate below pre-specified ceiling (or demonstrated reduction in inappropriate overrides), zero net increase in clinician EHR time/burnout, and monitored unintended-harm/missed-case safety audit over >= 6 months post-deployment to rule out alert-fatigue decay."
+        ]
+      },
+      "explicit_non_passes": [
+        "Retrospective AUROC/F1 benchmarks without external/temporal calibration (ECE) and Decision-Curve Net Benefit at true deployment prevalence",
+        "Static clinical-vignette or USMLE-style QA scores presented as EHR clinical decision support",
+        "Alert click-through or model-usage engagement metrics without a measured patient or guideline-care outcome",
+        "Unrecalibrated models showing negative Net Benefit or >90% false-alert/override rates under realistic prevalence",
+        "Unrandomized before-after single-ward pilots without secular-trend control or post-deployment alert-fatigue monitoring"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/HLTH-20034/artifacts/jakeybakeypants-baseline-audit-hlth20034.py (zero external dependencies; Python 3.12 stdlib only). Queries Crossref REST API live for Sittig et al. (2008) and Vickers & Elkin (2006), runs the fixed-seed (seed=20070903, N=2000) clinical prevalence-shift and recalibration simulation, writes jakeybakeypants-baseline-audit-hlth20034-results.json, and exits 0 only if Crossref resolves and the simulation confirms the >90% override / negative-NB failure mode and recalibration recovery.",
+    "limitations": "This is a specification audit and synthetic calibration/alert-fatigue baseline only. It does not deploy a clinical decision support tool, analyze patient-level EHR records, or claim any clinical outcome improvement.",
+    "references": [
+      "https://doi.org/10.1016/j.jbi.2007.09.003",
+      "https://doi.org/10.1177/0272989X06295361"
+    ]
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20034 contains only boilerplate ('Peer-reviewed open frontier (2007, 645 citations) in Medicine & Clinical Sciences > Internal Medicine & General Practice. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.') with spec_audit=community_audit_needed and an unimplemented docker_benchmark verifier (verifiers/pending/hlth-20034). It names no clinical condition, EHR workflow, calibration/net-benefit floor, alert-fatigue cap, or prospective outcome. Our deterministic N=2000 simulation (seed=20070903) demonstrates the core reward-hacking loophole: an uncalibrated CDS model deployed at realistic 1.5% prevalence retains AUROC=0.931 (higher than its 0.895 development AUROC) yet suffers ECE=0.156, fires 576 alerts with a 95.3% false-alert/override rate, and produces strictly negative Decision-Curve Net Benefit (-0.05513, worse than turning off CDS). Without anti-loophole gates, retrospective AUROC-only scores, static clinical vignettes, balanced case-control benchmarks, or click-through engagement pilots could falsely claim a solution.",
+    "proposed_fix": "Formalize HLTH-20034 as two-stage benchmark HLTH-20034-B1: (1) Stage 1 Offline Generalization & Clinical Utility Gate (TRIPOD+AI compliant, necessary but NOT sufficient): external multi-site and temporal holdout evaluation at true deployment prevalence requiring ECE <= 0.02 (calibration slope in [0.90, 1.10]), strictly positive Decision-Curve Net Benefit NB(p_t) > max(0, NB_treat_all(p_t)) with 95% bootstrap CI > 0 beating standard-of-care scores, explicit Number Needed to Alert / false-alert rate <= 70%, and subgroup calibration drift <= 0.03; (2) Stage 2 Prospective Clinical Utility Trial (required for solution): pre-registered cluster-randomized or stepped-wedge pragmatic EHR trial (CONSORT-AI/SPIRIT-AI, >= 80% power, intention-to-treat) showing statistically and clinically significant improvement in a pre-specified patient-centered outcome alongside >= 6-month post-deployment monitoring of alert-override rates, clinician time burden, and unintended harms. Explicitly reject AUROC-only retrospective papers, static vignette QA scores, click-only engagement metrics, and unrandomized single-ward before-after pilots."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.jbi.2007.09.003",
+    "https://doi.org/10.1177/0272989X06295361"
+  ]
+}
