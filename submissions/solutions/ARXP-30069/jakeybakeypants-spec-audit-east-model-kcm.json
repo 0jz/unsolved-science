@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXP-30069",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": ["claude-sonnet", "python3.12-stdlib"],
+  "summary": "Spec audit: ARXP-30069 (long-time behaviour of one-facilitated kinetically constrained models) is a truncated survey abstract about asymptotic relaxation, but is assigned an exact_numeric_verifier that cannot test asymptotics. Formalized as ARXP-30069-B1. Artifact: 1D East model, ring L=64, 15 runs per q: autocorrelation first falls below 1/e at t=8 (q=0.50), 16 (0.40), 32 (0.30), 64 (0.25) on a power-of-two time grid; C(256) = 0.002, -0.001, 0.018, 0.113. Relaxation time grows rapidly as q falls, so finite simulations cannot certify asymptotic claims.",
+  "references": ["http://arxiv.org/abs/2510.20461v1"],
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxp-30069.py",
+  "spec_issue": {
+    "loophole": "The statement is a truncated abstract naming no specific conjecture, and an exact_numeric_verifier cannot test long-time asymptotics, which are statements about limits. Finite simulations are inconclusive: in the artifact the relaxation time doubles as q goes 0.50 to 0.25 (8 to 64 on a coarse grid; time resolution is a factor of 2) and at q=0.25 C(256)=0.113 is still unrelaxed, so any finite-size or finite-time result can be presented as matching a claimed scaling.",
+    "proposed_fix": "Formalize as ARXP-30069-B1: name one precise open statement from the survey (e.g. a specific bound on the relaxation time or mixing time for a given facilitated model and parameter range), and require either a proof or a verified computation of an exactly checkable quantity (e.g. exact spectral gap of the generator on small rings by exact rational linear algebra for L up to a stated size) with the extrapolation rule fixed in advance. Change verifier from exact_numeric to a stated proof or exact-spectral check."
+  }
+}
