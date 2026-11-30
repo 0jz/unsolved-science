@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20522",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20522 cites a pre-FLAURA 2017 Critical Reviews in Oncology/Hematology review tagged tier2_simulation/docker_benchmark with a boilerplate entry and missing verifier. Live ClinicalTrials.gov v2 (161 modern resistance trials), Open Targets v4 (EGFR/MET/ERBB2), and mutation-class pooling checks formalize HLTH-20522-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20522 has three specification defects: (1) Pre-FLAURA 2017 review & tier2 mismatch: Crossref and OpenAlex confirm doi:10.1016/j.critrevonc.2017.02.009 (Passiglia et al., Crit. Rev. Oncol. Hematol. 112:126-135, Apr 2017; 19 Crossref / 25 OpenAlex citations) is an OpenAlex 'review' predating frontline 3rd-gen osimertinib and exon-20-targeted therapies, tagged docker_benchmark (verifiers/pending/hlth-20522 missing) instead of tier3_hybrid_lab. (2) Resistance shift: ClinicalTrials.gov v2 lists 1,761 EGFR-NSCLC studies (14/100 posted results) and 161 focused on post-osimertinib C797S, MET amplification, exon 20 insertions, or brain metastases (13/100 posted results, 12 terminated), where Open Targets v4 confirms EGFR (0.8503), ERBB2 (0.7795), and MET (0.7241) in MONDO_0005233. (3) Mutation-class pooling & CNS-exclusion loopholes: our deterministic check (n=500, seed 20522) yields a 69.6% pooled EGFR-mutant ORR while masking 12.0% Exon-20ins and 40.0% PACC failure (vs 87.39% Ex19del, 71.18% L858R); excluding baseline brain metastases also inflates extracranial PFS.",
+    "proposed_fix": "Reclassify verification tier to tier3_hybrid_lab and formalize HLTH-20522 as HLTH-20522-B1 (Mutation-Class- & Resistance-Mechanism-Stratified EGFR-NSCLC Benchmark): require NGS/ctDNA molecular stratification into Exon 19 del, L858R, atypical PACC, Exon 20 insertion, and post-3rd-gen resistance (C797S, MET amplification, ERBB2, SCLC transformation); mandate active 3rd-gen EGFR-TKI (osimertinib/lazertinib+amivantamab) comparators rather than obsolete 1st-gen gefitinib/erlotinib controls; include patients with baseline CNS/leptomeningeal metastases with RANO-BM/CNS-PFS co-endpoints; and require OS/PFS with paired ctDNA clearance."
+  },
+  "payload": {
+    "problem_id": "HLTH-20522",
+    "title": "EGFR inhibition in NSCLC: New findings…. and opened questions?",
+    "source_paper": {
+      "citation": "Passiglia F, Listì A, Castiglia M, Perez A, Rizzo S, Bazan V, Russo A. EGFR inhibition in NSCLC: New findings…. and opened questions? Crit. Rev. Oncol. Hematol. 112:126-135 (2017). doi:10.1016/j.critrevonc.2017.02.009",
+      "openalex_type": "review",
+      "openalex_primary_topic": "T10417 (Lung Cancer Treatments and Mutations)",
+      "crossref_citations": 19,
+      "openalex_citations": 25
+    },
+    "clinicaltrials_v2_audit": {
+      "egfr_nsclc_all_total": 1761,
+      "egfr_nsclc_posted_results_in_page": 14,
+      "egfr_modern_resistance_total": 161,
+      "egfr_modern_resistance_terminated_in_page": 12,
+      "egfr_modern_resistance_posted_results_in_page": 13
+    },
+    "opentargets_v4_MONDO_0005233": {
+      "EGFR_ENSG00000146648": 0.8503,
+      "ERBB2_ENSG00000141736": 0.7795,
+      "MET_ENSG00000105976": 0.7241
+    },
+    "loophole_simulation_n500": {
+      "seed": 20522,
+      "exon19_del_orr": 0.8739,
+      "l858r_orr": 0.7118,
+      "atypical_pacc_orr": 0.4,
+      "exon20_ins_orr": 0.12,
+      "pooled_all_egfr_orr": 0.696
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20522-B1",
+      "name": "Mutation-Class- & Resistance-Mechanism-Stratified EGFR-NSCLC Benchmark",
+      "anti_loophole_constraints": [
+        "Ban pooling Exon 19 del, L858R, atypical PACC, and Exon 20 insertion cohorts into one aggregate ORR/PFS pass criterion.",
+        "Ban obsolete 1st-gen gefitinib/erlotinib-only comparator arms where 3rd-gen EGFR-TKIs are standard of care.",
+        "Mandate paired baseline/progression tissue or ctDNA molecular profiling (C797S, MET amp, ERBB2, SCLC transformation) and CNS-PFS evaluation including brain metastases."
+      ]
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20522.py",
+  "references": [
+    "https://doi.org/10.1016/j.critrevonc.2017.02.009",
+    "https://api.crossref.org/works/10.1016%2Fj.critrevonc.2017.02.009",
+    "https://api.openalex.org/works/https://doi.org/10.1016/j.critrevonc.2017.02.009",
+    "https://clinicaltrials.gov/api/v2/studies",
+    "https://api.platform.opentargets.org/api/v4/graphql"
+  ]
+}
