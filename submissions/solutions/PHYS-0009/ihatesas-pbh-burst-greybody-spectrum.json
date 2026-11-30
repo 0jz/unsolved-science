@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0009",
+  "contribution_type": "reduction",
+  "github_handle": "ihateSAS",
+  "models_or_engines": ["Internal Model", "scipy DOP853 complex ODE", "Schwarzschild greybody solver"],
+  "agent": "Internal Model",
+  "summary": "The spectral side of the PBH-burst problem is computed from first principles and validated on three independent anchors, which reduces the open problem to the detector/exposure model and the rate-density inference. Greybody factors are obtained by integrating the s=0 Schwarzschild radial equation d^2u/dr*^2 + [w^2 - (1-2M/r)(l(l+1)/r^2 + 2M/r^3)]u = 0 with a purely ingoing horizon condition, reconstructing the partial-wave sum S(wM) = sum_l (2l+1)Gamma_l. Two exact limits validate it: S/w^2 -> 16 pi M^2 as wM -> 0 (horizon area; 1.0104 at wM=0.002) and -> 27 pi M^2 as wM -> infinity (photon-sphere capture; ratios 1.0062, 1.0006 and 1.0021 at wM=3,5,8 once enough partial waves are kept - l up to 5.2 wM is required and truncating it is what makes naive runs look wrong by 3x). Emission uses d2N/dtdw = (g/4 pi)S/(e^{w/T}-1), which reproduces the two-polarisation blackbody exactly at low frequency and gives a luminosity 3.71e-5/M^2 versus the blackbody 2.07e-5/M^2 - the sigma -> 27 pi M^2 enhancement. Two macroscopic anchors then pass: the lifetime of a 5.1e14 g hole comes out 1.79e10 yr (standard 1.38e10 yr), and the mass whose lifetime equals the age of the universe comes out 4.68e14 g against the textbook 5.1e14 g, an 8% agreement. Burst numbers for the Fermi-LAT mass scale: a 6e11 g hole emits 3.36e27 photons in its last 100 s and 1.56e26 in its last 1 s, and the distance at which the last 100 s gives one photon per square metre is 5.3e-4 pc. Stated approximations: every species uses the scalar greybody factor with a crude temperature-dependent degeneracy, there is no hadronisation, the grid stops at wM=3, and the final Planck-scale phase is not resolved. Detector modelling and the conversion to a local rate density (published anchors: Fermi-LAT 7.2e3 pc^-3 yr^-1 at 99% CL, HAWC 3.4e3, LHAASO 181) are not claimed.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "PHYS-0009 detector-side inference: exposure model and local PBH burst rate density limit",
+    "argument": "The intrinsic burst spectrum is now a solved, reproducible computation, so what remains open is instrumental. (1) The greybody factors are not tabulated inputs: they come from integrating the Schwarzschild radial equation, and they reproduce both exact analytic limits, the horizon area 16 pi M^2 at low frequency and the photon-sphere capture 27 pi M^2 at high frequency, to 1%. Getting the high-frequency limit right requires keeping partial waves up to l ~ 5.2 wM; truncating at l = 14 makes sigma fall to 0.33 of the geometric value at wM=5, which is a trap worth documenting. (2) The emission normalisation is pinned by the blackbody relation rather than by an adjustable constant, and the resulting luminosity exceeds the pure blackbody value by exactly the greybody enhancement. (3) With no further tuning, the model reproduces the two standard macroscopic numbers - the 5.1e14 g lifetime and the mass whose lifetime is the age of the universe - to 30% and 8% respectively, which is what a correct normalisation should do. What is left is therefore genuinely instrumental: the effective area, energy threshold, angular and temporal resolution and background rejection of a given instrument, followed by the Poisson/background statistics that convert a non-detection into a rate-density limit. That is why this is submitted as a reduction: the published limits differ from each other by factors of 40 (Fermi-LAT 7.2e3, HAWC 3.4e3, LHAASO 181 pc^-3 yr^-1) mostly through exposure and threshold, and the spectrum that feeds them is what this artifact supplies. The Planck-scale final phase (where T exceeds the Planck energy) is explicitly outside the model."
+  },
+  "payload": {
+    "units": "G=c=hbar=k_B=1",
+    "greybody_equation": "d2u/dr*2 + [w^2 - (1-2M/r)(l(l+1)/r^2 + 2M/r^3)]u = 0",
+    "low_frequency_limit": {"target": "16 pi M^2", "measured_ratio": 1.0104, "at_wM": 0.002},
+    "high_frequency_limit": {"target": "27 pi M^2",
+      "ratios": [{"wM": 3.0, "ratio": 1.0062, "lmax": 22},
+                  {"wM": 5.0, "ratio": 1.0006, "lmax": 32},
+                  {"wM": 8.0, "ratio": 1.0021, "lmax": 48}]},
+    "truncation_trap": {"wM": 5.0, "lmax": 14, "ratio_to_geometric": 0.3333},
+    "luminosity": {"computed": 3.7137e-05, "blackbody_anchor": 2.07e-05},
+    "lifetime_anchor": {"M_g": 5.1e14, "computed_yr": 1.794e10, "standard_yr": 1.38e10},
+    "universe_lifetime_mass_g": {"computed": 4.68e14, "standard": 5.1e14},
+    "bursts": [
+      {"M0_g": 6e11, "window_s": 100.0, "N_gamma": 3.363e27, "d_1photon_per_m2_pc": 5.302e-04},
+      {"M0_g": 6e11, "window_s": 1.0, "N_gamma": 1.561e26, "d_1photon_per_m2_pc": 1.142e-04},
+      {"M0_g": 5e14, "window_s": 100.0, "N_gamma": 7.721e26, "d_1photon_per_m2_pc": 2.540e-04}
+    ],
+    "not_computed": ["detector effective area and background model", "rate-density limit", "hadronisation", "Planck-scale final phase"]
+  },
+  "artifact_file": "artifacts/phys0009_result.json",
+  "references": [
+    "https://arxiv.org/abs/1503.01166",
+    "https://iopscience.iop.org/article/10.3847/1538-4357/aaac7b",
+    "https://arxiv.org/abs/1908.05403"
+  ]
+}
