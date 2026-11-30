@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20621",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "Restricting clinical-subtype analyses to unique subtypes leaves at most 32 of 51 patients across three subtypes, so at least one subtype has 10 or fewer patients against 266 markers. Two different classifiers can then score identically on the analysed set yet disagree on every mixed patient who has a hyperkeratotic component. The healthy-control contrast likewise cannot tell an allergic-contact signature from an atopic-comorbidity signature.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The commentary reports 37% mixed clinical phenotypes, with analyses limited to unique subtypes, and about 30% unspecified aetiology. It also reports that most patients with allergic or irritant contact dermatitis had atopic comorbidities, while the comparator was healthy controls. A benchmark built on the unique-subtype labels would have no scoring rule for more than a third of the cohort. It would also read 'no discriminating biomarker' between aetiological subtypes as a negative result, although the commentary itself offers limited subgroup size as a possible reason. Aetiological subgroup sizes are not given, so that null is inconclusive; it is not shown to be either a true negative or underpowered.",
+    "proposed_fix": "Accept a subtype signature only if the protocol (a) defines labels for mixed and unclassified patients (multi-label or explicit abstention) and scores the whole enrolled cohort, (b) reports per-subgroup sample sizes and treats null contrasts from subgroups this small as inconclusive, and (c) for any aetiology-specific claim, includes a comparator matched on atopic comorbidity or stratifies by it. Accept an unsupervised molecular clustering only if cluster assignment is fixed before any comparison with clinical labels."
+  },
+  "artifact_file": "artifacts/davegoldblatt-hand-eczema-plasma-signatures-unique-subtype-scoring-leave/audit.md",
+  "references": [
+    "https://doi.org/10.1111/jdv.20023",
+    "https://pubmed.ncbi.nlm.nih.gov/38794928/"
+  ]
+}

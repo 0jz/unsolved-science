@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20658",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "In a strategy-randomised trial, only women diagnosed by one-step but not by two-step testing can be managed differently, so any outcome effect is multiplied by that discordant fraction. 'No difference in complications' at arm level is therefore compatible with both zero and substantial benefit in exactly the women the strategies disagree on.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The commentary cites one randomised trial that found no difference in perinatal and maternal complications between the strategies despite markedly higher GDM prevalence with one-step testing, and leaves the strategy question open. It gives no discordant fraction and no confidence bound. A card that scores 'equivalence of strategies' from arm-level outcome rates may be unable to distinguish a world where treating the additionally diagnosed women does nothing from one where it halves their risk. Under the constructed inputs below, the two worlds differ by only 0.8 percentage points at arm level.",
+    "proposed_fix": "Accept an equivalence or superiority claim between testing strategies only if it reports (a) the discordant fraction d, meaning the share of screened women whose diagnosis differs between strategies, and (b) the arm-level confidence interval divided by d as the implied bound on the effect in discordant women, compared against a prespecified margin for that subgroup. Because each woman in a strategy-randomised trial receives only one test, d is not observed directly. It is estimated as the between-arm difference in diagnosed prevalence, which equals the discordant share only if one strategy's positives are nested in the other's and is otherwise a lower bound on it. The submission must state that assumption, and the assumption that the strategy affects outcomes only through the diagnosis of discordant women. If the scaled interval includes the margin, the result is classified as inconclusive for the discordant subgroup, not as evidence of no benefit."
+  },
+  "artifact_file": "artifacts/davegoldblatt-one-step-vs-two-step-gdm-testing-an-arm-level-null/audit.md",
+  "references": [
+    "https://doi.org/10.3390/jcm11237197",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC9741290/"
+  ]
+}

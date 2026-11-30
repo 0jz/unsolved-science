@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20532",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "Reconstructing counts from the study table shows three D-hemostasis percentages are crude fractions of all treated patients (13/16, 15/25, 62/86) and are not reproducible from the immediate-responder count, while two others cannot be fractions of all treated patients: Meng's 50% is impossible with N = 25 under any rounding, and Cahyadi's 51% is impossible with N = 52 under round-to-nearest. Both fit the immediate-responder count (11/22, 26/51), which is one arithmetically compatible reading and not a confirmed one. If that reading holds, the all-treated values are 44% and 50%, so cross-study comparison or pooling of the column as printed is not like-for-like.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The table's Hemostasis column gives an I (immediate) and a D value per study; the excerpt does not define D or its denominator, and D is read here as hemostasis maintained to the stated follow-up day. Meng 2019 (N = 25, I 88%, D 50%): no count out of 25 gives 50% (12/25 = 48%, 13/25 = 52%) under rounding or truncation, while 11/22 on the 22 immediate responders does. Cahyadi 2017 (N = 52, I 98%, D 51%): 26/52 = 50.0% and 27/52 = 51.9%, so 51% is not reachable from 52 under round-to-nearest (it would be under truncation), while 26/51 = 50.98% on the 51 immediate responders is. In contrast Sulz 2014 (13/16 = 81.25%), Hagel 2017 (15/25 = 60%) and Pittayanon 2018 (62/86 = 72.1%) match the full N and do not match their responder counts (13/15, 15/24 and 61/84 give 87%, 62.5% and 73%). The responder denominator is one compatible reading for Meng and Cahyadi; other denominators, such as patients with complete follow-up, are not excluded by the table. Further entries are not crude proportions of N at all: Holster's D of 49.7% with N = 16 needs a denominator of at least 143, and the immediate values of Smith (85%, N = 63) and Yau (93%, N = 19) are unattainable from their N. The source itself notes highly variable rebleeding rates; an unstated and non-uniform denominator is one mechanical contributor, separate from the follow-up-window and trial-registry points in the prior submission.",
+    "proposed_fix": "Accept a durable-hemostasis or rebleeding figure into a benchmark baseline only with numerator, denominator and denominator definition (all treated, or immediate responders). Recompute every study on the all-treated basis before ranking or pooling, and report the responder-conditional figure separately. Exclude or flag percentages that cannot be reproduced from any stated count (actuarial estimates, application-level or subgroup denominators) until the primary report is checked."
+  },
+  "artifact_file": "artifacts/davegoldblatt-d-hemostasis-percentages-in-the-study-table-cannot-all-be/audit.md",
+  "references": [
+    "https://doi.org/10.3390/medicina59010143",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC9863809/"
+  ]
+}

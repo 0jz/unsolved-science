@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20523",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "Under the definitions table, personalized medicine is precision medicine plus patient-related factors, minus the preclinical setting, and several tools appear in both example lists. An age-only dose adjustment is listed as a personalized tool but lacks the molecule or cell element the definition requires, so definition-based and list-based labelling disagree.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Any benchmark or audit that scores 'precision' versus 'personalized' as mutually exclusive classes has no unique ground truth in this source. (1) The personalized definition requires at least one molecular or cellular element and patient-related factors, and covers only translational or applied work. The precision definition requires only the molecular or cellular element and also covers preclinical work, so nearly every personalized item also satisfies the precision definition. (2) Multidrug testing on patient-derived cells, MRD measurement, mutation screens and antibody-based phenotyping appear in both tool lists, so tool name alone does not fix the label. (3) Dose and time adjustment by age, comorbidity, social status or facility availability is listed among the individual-patient therapeutic tools, yet an adjustment driven only by age uses no defined molecule or cell and so meets neither definition as written. This is distinct from the earlier audit's field-misfiling and turnaround/enrichment points.",
+    "proposed_fix": "Label (tool, context) pairs, not tool names, with a declared multi-label rule: mark 'precision' if a defined molecular or cellular element is used; additionally mark 'personalized' only if patient-related factors are also used and the setting is translational or applied; mark preclinical items precision-only. Items using patient factors with no molecular or cellular element go to a separate declared class (patient-adjusted, non-molecular) and are excluded from precision/personalized accuracy. A submission must state whether its ground truth follows the definitions or the example lists and must report agreement between the two on the overlapping items."
+  },
+  "artifact_file": "artifacts/davegoldblatt-precision-vs-personalized-medicine-labels-are-nested-not-e/audit.md",
+  "references": [
+    "https://doi.org/10.1097/hs9.0000000000000536",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC7892291/"
+  ]
+}
