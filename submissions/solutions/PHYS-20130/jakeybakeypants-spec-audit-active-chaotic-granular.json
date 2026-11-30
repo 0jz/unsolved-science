@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20130",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20130 (Ottino & Khakhar, Chaos 2002): exposes 24-year-old paywalled review boilerplate, 3-way open-issue ambiguity (dynamical systems, 3D tumblers, wet slurries), missing verifier (verifiers/pending/phys-20130), and passive-Lyapunov mixing loopholes (28x segregation intensity jump at fixed lambda=0.6192), formalizing PHYS-20130-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20130.py",
+  "payload": {
+    "problem_id": "PHYS-20130",
+    "title": "Open problems in active chaotic flows: Competition between chaos and order in granular materials",
+    "formalized_benchmark_id": "PHYS-20130-B1",
+    "source_paper": {
+      "doi": "10.1063/1.1468247",
+      "authors": [
+        "J. M. Ottino",
+        "D. V. Khakhar"
+      ],
+      "journal": "Chaos: An Interdisciplinary Journal of Nonlinear Science",
+      "volume": "12",
+      "issue": "2",
+      "pages": "400-407",
+      "published": "2002-06-01",
+      "openalex_id": "https://openalex.org/W2007119534",
+      "crossref_cited_by_count": 12,
+      "openalex_cited_by_count": 12,
+      "openalex_oa_status": "closed"
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20130-B1",
+      "target_task": "3D Discrete Element Method (DEM) and continuum flowing-layer advection-diffusion-segregation benchmark for bidisperse granular mixing vs axial/radial de-mixing in a rotating drum/tumbler across size ratios (d_L/d_S in [1.2, 2.5]), density ratios (rho_H/rho_L in [1.0, 2.5]), and fill levels.",
+      "required_guarantees": [
+        "Active coupling: predict equilibrium Danckwerts segregation intensity I_seg and Lacey mixing index from coupled chaotic advection + collisional diffusion + percolation/buoyancy drift, NOT passive Lagrangian Lyapunov exponents alone.",
+        "True 3D axial banding & core segregation: capture both radial segregation and axial band coarsening in 3D tumblers rather than quasi-2D cross-sections only.",
+        "Quantitative validation against 3D DEM ground truth (or benchmark MRI/optical tumbler data) within <= 10% error on steady-state I_seg and segregation transition Péclet threshold."
+      ],
+      "explicit_non_passes": [
+        "Passive chaotic-advection Lyapunov/stretching metrics (lambda_max = 0.6192 remains constant while Danckwerts I_seg jumps 28x from 0.0027 to 0.0757 as v_seg rises from 0 to 0.08)",
+        "Quasi-2D-only simulations claiming to solve the paper's 3D tumbler or wet-slurry open issues",
+        "Qualitative essays on Ottino & Khakhar (2002) without a concrete DEM/continuum Péclet-segregation benchmark"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20130-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20130/artifacts/jakeybakeypants-audit-phys-20130.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20130 has four specification loopholes: (1) Its 169-character catalog statement is generic boilerplate for a paywalled 2002 review by Ottino & Khakhar (Chaos 12(2):400-407, DOI 10.1063/1.1468247, oa_status='closed') that bundles three distinct open issues in its abstract: dynamical-systems theory for segregating chaotic maps, 3D granular systems, and wet granular slurries; (2) verifiers/pending/phys-20130 does not exist under tier2_simulation/docker_benchmark, with no tumbler geometry, particle size/density ratio, or mixing/segregation metric specified; (3) Taxonomy files it under Engineering > Chemical & Process Engineering without linking its core granular-DEM / continuum advection-diffusion-segregation physics; (4) Our live 1,600-particle Standard-Map chaotic advection + collisional diffusion + segregation-drift audit demonstrates that passive chaotic-mixing metrics are non-predictive: at fixed chaotic Lyapunov exponent lambda_max=0.6192 (K=2.8), raising segregation drift v_seg from 0.0 to 0.08 causes Danckwerts segregation intensity I_seg to surge 28x (0.0027 -> 0.0757) and species COM separation to jump 11x (0.0131 -> 0.145).",
+    "proposed_fix": "Split or scope PHYS-20130 to a concrete 3D granular segregation benchmark PHYS-20130-B1: evaluate continuum flowing-layer advection-diffusion-segregation solvers against 3D DEM ground truth in a rotating cylindrical tumbler across size ratios d_L/d_S in [1.2, 2.5] and density ratios rho_H/rho_L in [1.0, 2.5], requiring prediction of both radial core segregation and axial banding (steady-state Danckwerts I_seg within <= 10% error) rather than passive Lyapunov exponents or quasi-2D projections."
+  },
+  "references": [
+    "https://doi.org/10.1063/1.1468247",
+    "https://api.crossref.org/works/10.1063/1.1468247",
+    "https://api.openalex.org/works/https://doi.org/10.1063/1.1468247"
+  ]
+}
