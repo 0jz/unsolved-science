@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20022",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: FORM-20022 wraps Camastra & Staiano's 2016 survey ('Intrinsic dimension estimation: Advances and open problems', Inf. Sci., doi:10.1016/j.ins.2015.08.029; 273 OpenAlex / 171 Crossref cites) under Computer Vision with an inapplicable tier1_formal exact_numeric_verifier stub (verifiers/pending/form-20022). Live Python 3.12 benchmarks across three synthetic manifolds (seed 20022) prove single-manifold cherry-picking is gameable: (1) on a 1D trig curve in R^10 (ID=1), 95%-PCA estimates ID=10 (10x error) while MacKay-Ghahramani MLE gets 1.009; (2) on a 12D hypercube (N=600, ID=12), MacKay-Ghahramani underestimates to 9.457 (-2.54) while TWO-NN gets 12.127; (3) on a 2D plane in R^20 with sigma=0.05 ambient noise (ID=2), TWO-NN blows up 7.5x to 14.951 and Levina-Bickel to 11.846. Formalizes FORM-20022-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20022.py",
+  "references": [
+    "https://doi.org/10.1016/j.ins.2015.08.029",
+    "https://openalex.org/W2467203645",
+    "https://api.crossref.org/works/10.1016/j.ins.2015.08.029",
+    "http://arxiv.org/abs/2106.04018v2",
+    "http://arxiv.org/abs/1203.3483v1"
+  ],
+  "spec_issue": {
+    "loophole": "FORM-20022 cites Camastra & Staiano (2016, 'Intrinsic dimension estimation: Advances and open problems', Information Sciences, doi:10.1016/j.ins.2015.08.029; 273 OpenAlex / 171 Crossref citations)—a manifold-learning review—under Computer Vision and tier1_formal / exact_numeric_verifier (verifiers/pending/form-20022) without specifying manifolds, ambient dimensions, noise levels, or error metrics. Our live deterministic Python 3.12 audit (seed 20022) exposes how every major estimator passes on one regime while failing another: (1) Linear-vs-curved loophole: on a 1D trigonometric curve in R^10 (N=400, true ID=1), 95%-variance PCA reports ID=10 (10x error), whereas k-NN MLE gets 1.16 (Levina-Bickel) / 1.009 (MacKay-Ghahramani) and TWO-NN gets 1.369. (2) High-ID boundary bias: on a 12D unit hypercube (N=600, true ID=12), MacKay-Ghahramani drops to 9.457 and Levina-Bickel to 10.496, while TWO-NN reaches 12.127. (3) Ambient-noise blow-up: on a 2D plane in R^20 with sigma=0.05 Gaussian noise (N=500, true ID=2), fine-scale estimators explode—TWO-NN reaches 14.951 (7.5x error), Levina-Bickel 11.846, MacKay-Ghahramani 9.644, and 95%-PCA 5.",
+    "proposed_fix": "Reclassify FORM-20022 from tier1_formal / exact_numeric_verifier to tier2_simulation (docker_benchmark) under Geometric/Topological Data Analysis and formalize anti-loophole benchmark FORM-20022-B1: evaluate ID estimators jointly across a mandatory 4-regime manifold suite—(a) high-curvature nonlinear embeddings (e.g., 1D/2D trig/Swiss-roll in R^10..R^30), (b) high intrinsic dimension (ID=10..20, finite N<=1000 boundary regime), (c) noisy manifolds (ambient Gaussian sigma in [0.01, 0.10] requiring multi-scale plateau or noise-deconvolved estimation), and (d) multi-manifold mixtures—scoring worst-case relative error (<=15% across all regimes) rather than clean-subspace averages."
+  }
+}
