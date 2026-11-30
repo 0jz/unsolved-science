@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40055",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: PROT-40055 wraps a 2022 Nature News journalism feature (Ewen Callaway, doi:10.1038/d41586-022-00997-5) in generic CASP folding boilerplate; live Crossref/RCSB PDB/AlphaFold DB audit exposes static-crystal modality skew (79.5% X-ray vs 5.6% NMR & 0.14% cryo-ET) and formalizes PROT-40055-B1 around conformational ensembles and missense thermodynamics.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40055.py",
+  "spec_issue": {
+    "loophole": "PROT-40055 points to Ewen Callaway's 2022 Nature News Feature ('What's next for AlphaFold and the AI protein-folding revolution', doi:10.1038/d41586-022-00997-5, 148 Crossref citations) — the sole d41586 science-journalism news article in life-sciences.json — rather than a technical research paper, dataset, or mathematical problem statement. Wrapping a popular-science news article in copy-pasted boilerplate ('Reproducible structural accuracy or ensemble benchmark (RMSD/lDDT/NMR) outperforming baseline on blind PDB/CASP split') and a pending verifier stub (verifiers/pending/prot-40055) creates four concrete loopholes: (1) Non-scientific source stub: A news article has no defined target task, metric, or falsifiable hypothesis; any generic folding script can claim compliance. (2) Post-2022 obsolescence of static complex claims: Several 'what's next' questions discussed in April 2022 (such as static protein-protein and protein-ligand co-folding) were substantially addressed by AlphaFold 3 (doi:10.1038/s41586-024-07487-w, 19,151 Crossref citations), leaving the boilerplate uncalibrated against 2024+ baselines. (3) Static crystal modality skew: Our live RCSB PDB Search v2 audit of all 263,841 PDB entries shows 79.50% (209,760) are static X-ray crystals, while only 5.60% (14,778) are solution NMR ensembles and just 0.14% (371) are subtomogram-averaging cryo-ET structures; evaluating 'RMSD/lDDT on PDB/CASP' overwhelmingly rewards static crystal memorization while ignoring conformational ensembles and native cellular states. (4) Single-conformer collapse on dynamic/disordered proteins: Our live AlphaFold DB audit shows canonical dynamic/disordered human proteins TP53 (P04637, pLDDT 75.06) and alpha-synuclein SNCA (P37840, pLDDT 75.19) are represented by single static structures that cannot capture Boltzmann conformational distributions, fold-switching, or missense stability shifts (ddG).",
+    "proposed_fix": "Replace the news-feature stub and generic CASP RMSD/lDDT boilerplate with benchmark specification PROT-40055-B1, scoping PROT-40055 strictly to the genuinely unsolved post-AlphaFold-3 frontiers highlighted in the field: Boltzmann conformational ensemble generation and mutation-induced conformational/thermodynamic shifts. PROT-40055-B1 enforces two anti-loophole tracks with strict <=30% sequence-identity and post-2025 temporal splits: (1) Track A (Experimental Conformational Ensembles & Fold-Switchers): Evaluate generative ensemble models against experimental solution NMR observables (chemical shifts, NOE distance restraints, residual dipolar couplings, and S^2 order parameters) and Protein Ensemble Database (PED) / multi-state cryo-EM benchmarks across >= 40 blind dynamic, intrinsically disordered, and fold-switching proteins. Require reproducing experimental radius-of-gyration (Rg) within <= 10% relative error, matching NMR chemical-shift / J-coupling observables with reduced chi^2 <= 1.5, and recovering both alternative states (TM-score >= 0.70 to each experimental state) on >= 60% of fold-switching targets without MSA subsampling leakage or ground-truth state hints. (2) Track B (Missense Folding Stability & Conformational Shift Prediction): Evaluate zero-shot or physics-coupled models on experimental Mega-scale cDNA proteolysis and ProThermDB ddG datasets (<=30% sequence identity to training sets, including destabilizing, stabilizing, and epistatic double mutants), requiring Spearman rho >= 0.75, RMSE <= 1.0 kcal/mol, and sign-classification MCC >= 0.60 across both destabilizing and stabilizing mutations (preventing single-class destabilizing bias). Require containerized execution, fixed random seeds, and explicit baseline comparisons against AlphaFold 3 / BioEmu / MD baselines."
+  },
+  "references": [
+    "https://doi.org/10.1038/d41586-022-00997-5",
+    "https://doi.org/10.1038/s41586-021-03819-2",
+    "https://doi.org/10.1038/s41586-024-07487-w",
+    "https://search.rcsb.org/rcsbsearch/v2/query",
+    "https://alphafold.ebi.ac.uk/api/prediction/P04637",
+    "https://alphafold.ebi.ac.uk/api/prediction/P37840"
+  ],
+  "payload": {
+    "benchmark_id": "PROT-40055-B1",
+    "audit_status": "redefined_from_nature_news_journalism_stub",
+    "live_api_audit_artifact": "artifacts/jakeybakeypants-baseline-audit-prot40055-results.json",
+    "audit_utc_timestamp": "2026-11-30T03:36:58Z",
+    "source_verification": {
+      "doi": "10.1038/d41586-022-00997-5",
+      "author": "Ewen Callaway",
+      "publication_type": "Nature News Feature (journalism)",
+      "year": 2022,
+      "citations_crossref": 148,
+      "alphafold2_citations_crossref": 47853,
+      "alphafold3_citations_crossref": 19151
+    },
+    "rcsb_pdb_modality_skew": {
+      "total_entries": 263841,
+      "xray_diffraction_count": 209760,
+      "xray_diffraction_pct": 79.5,
+      "electron_microscopy_count": 38285,
+      "electron_microscopy_pct": 14.51,
+      "solution_nmr_count": 14778,
+      "solution_nmr_pct": 5.6,
+      "subtomogram_averaging_cryo_et_count": 371,
+      "subtomogram_averaging_cryo_et_pct": 0.1406
+    },
+    "alphafold_db_static_conformer_examples": {
+      "TP53_P04637_mean_plddt": 75.06,
+      "SNCA_P37840_mean_plddt": 75.19
+    },
+    "proposed_tracks": {
+      "track_a_boltzmann_ensembles_and_fold_switchers": {
+        "targets": ">= 40 blind dynamic, IDP, and fold-switching proteins (<=30% sequence identity, post-2025 holdout)",
+        "experimental_observables": [
+          "Solution NMR chemical shifts, NOEs, RDCs, and S^2 order parameters",
+          "PED / SAXS radius of gyration (Rg) and multi-state cryo-EM maps"
+        ],
+        "thresholds": "Rg error <= 10%, NMR observable reduced chi^2 <= 1.5, and >= 60% fold-switcher dual-state recovery (TM-score >= 0.70 to each state)"
+      },
+      "track_b_missense_thermodynamic_stability_ddg": {
+        "targets": "Sequence-clustered (<=30% identity) Mega-scale cDNA proteolysis & ProThermDB single + epistatic double mutants",
+        "anti_loophole": "Balanced evaluation on both destabilizing and stabilizing mutations to prevent destabilizing-class gaming",
+        "thresholds": "Spearman rho >= 0.75, RMSE <= 1.0 kcal/mol, and sign-classification MCC >= 0.60"
+      }
+    }
+  }
+}
