@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30052",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30052 (arXiv:2004.07352v1, Ownership at Large -- Open Problems and Challenges in Ownership Management): exposes proprietary Facebook Ownesty dataset unavailability, tier1_formal/exact_numeric_verifier mismatch, truncated 354-char statement, and missing verifiers/pending/arxc-30052 via exact recency/bot load-skew (18.0x overload, Gini 0.8535) and departed-owner churn (250/1000 stale) calculations. Formalizes ARXC-30052-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30052.py",
+  "payload": {
+    "problem_id": "ARXC-30052",
+    "title": "Ownership at Large -- Open Problems and Challenges in Ownership Management",
+    "arxiv_metadata": {
+      "arxiv_id": "2004.07352v1",
+      "citation_date": "2020/04/15",
+      "author_count": 13,
+      "subjects": "Software Engineering (cs.SE); Information Retrieval (cs.IR); Machine Learning (cs.LG)",
+      "abstract_char_count": 1302,
+      "mentions_proprietary_ownesty": true
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 21
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Software Engineering",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30052",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 354,
+      "catalog_statement_truncated": true
+    },
+    "ownership_loophole_metrics": {
+      "hub90_max_load_N1000_K20": 900,
+      "hub90_over_balanced_ratio": 18.0,
+      "hub90_gini_inequality": 0.8535,
+      "churn15pct_stale_per_1000": 150,
+      "churn25pct_stale_per_1000": 250
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30052-B1",
+      "name": "Public Multi-Repo Chronological Asset-Ownership, Load-Balanced & Churn-Aware Benchmark",
+      "public_corpus_grounding": "Replace unavailable proprietary Facebook Ownesty internal monorepo/warehouse logs with a frozen, open-source multi-repository benchmark (spanning code, SQL/data pipelines, and IaC configs across >= 10 large Apache/Linux/CNCF repositories) under strict chronological train-before-T0 / test-after-T0 splits.",
+      "co_primary_evaluation": [
+        "1. Chronological Top-k & Dependency-Aware Ownership Recall@3 (Sections 3.1-3.2): score on newly created or reorganized assets (zero random file-split co-commit leakage) across heterogeneous asset types, requiring Recall@3 >= 0.80 against chronological baselines.",
+        "2. Organizational Load Balance & Bot Exclusion (Section 3.3): enforce automated bot/codemod filtering AND bounded per-engineer load (Gini <= 0.30, max/balanced load <= 2.5x), blocking recency/bot-hub heuristics (which reach 18.0x overload and Gini = 0.8535).",
+        "3. Active-Roster Churn Compliance (Section 2.3 & 3.3): require 0.0% recommendations to departed/inactive owners (defeating static historical recommenders that yield 150-250 stale assignments per 1,000 assets under 15%-25% churn), plus counterfactual explanation faithfulness (Sec 3.4)."
+      ],
+      "explicit_non_passes": [
+        "Reporting results on inaccessible proprietary Facebook Ownesty enterprise data.",
+        "Evaluating ownership recommenders via random file-level splits or unconstrained raw commit counts vulnerable to bot/lead concentration (Gini > 0.50) and departed-owner leakage.",
+        "Submitting Lean 4 / exact_numeric_verifier proofs against non-existent verifiers/pending/arxc-30052."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30052 ('Ownership at Large -- Open Problems and Challenges in Ownership Management', arXiv:2004.07352v1 by Ahlgren et al., Facebook, 2020) has four concrete specification loopholes verified live: (1) Proprietary dataset / tier1_formal mismatch: live HTML inspection shows 21 headings describing Facebook's internal Ownesty ML recommender over millions of proprietary assets and org charts, with zero public data, code, or formal theorem, yet the catalog assigns tier1_formal / exact_numeric_verifier with missing verifier_repo='verifiers/pending/arxc-30052'. (2) Truncated statement: catalog cuts off at 354 characters ('...suggest more...') vs. the 1,302-char abstract, omitting Facebook's Ownesty system and all four open challenges (3.1 Asset Heterogeneity, 3.2 Dependency Awareness, 3.3 Workflow/Organizational Aspects, 3.4 Understandable Recommendations). (3) Bot/recency load-skew loophole: across N=1,000 assets and K=20 engineers, assigning 90% of assets via a single bot/lead hub creates 18.0x overload (900 vs. 50 balanced) and Gini=0.8535 while still scoring well on naive commit-prediction accuracy. (4) Owner-churn stale-assignment loophole: 15%-25% quarterly churn produces 150-250 dead/unactionable owner recommendations per 1,000 assets under static commit-history baselines.",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30052-B1 and update ARXC-30052: (1) Restore the full 1,302-character abstract and reclassify verification from tier1_formal / exact_numeric_verifier to docker_benchmark grounded in frozen public multi-repo histories (code, data schemas, IaC configs). (2) Implement verifiers/pending/arxc-30052 enforcing strict chronological splits, active-roster gating (0% departed-owner predictions), organizational load-balance caps (Gini <= 0.30, max/balanced <= 2.5x), and Recall@3 >= 0.80."
+  },
+  "references": [
+    "https://arxiv.org/abs/2004.07352v1",
+    "https://arxiv.org/html/2004.07352v1"
+  ]
+}
