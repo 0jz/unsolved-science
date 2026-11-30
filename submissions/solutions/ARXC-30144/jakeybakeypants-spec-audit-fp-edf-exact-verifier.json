@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30144",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": [
+    "Claude",
+    "python3.12 stdlib"
+  ],
+  "summary": "ARXC-30144 statement is a truncated arXiv abstract (2410.14381v2) with no concrete open problem; the catalog gives tier1_formal exact_numeric_verifier but no instance, objective, or deadline model. Formalized as ARXC-30144-B1: given integer periods, deadlines, priorities and weights, output integer execution times maximizing sum w_i C_i that pass an exact schedulability test (FP response-time analysis or EDF), checked in exact rational arithmetic. Script artifacts/jakeybakeypants-audit-arxc-30144.py exhaustively solves periods (5,8,20,40), D=T: both RM fixed-priority and EDF optimum is C=(1,1,1,25) with U=1, objective 28 (equal weights) and 39 (weights 8,4,2,1); on this instance FP matches EDF.",
+  "references": [
+    "http://arxiv.org/abs/2410.14381v2"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30144.py",
+  "spec_issue": {
+    "loophole": "No instance family, objective, deadline model (implicit/constrained/arbitrary), priority assignment or execution-time domain (integer/real, lower bounds) is fixed, so a result on a trivial instance or with approximate floating-point utilization tests could pass the exact_numeric_verifier tier; the lower bound C_i>=1 also drives the optimum to extremes.",
+    "proposed_fix": "ARXC-30144-B1: fix integer task sets, exact Fraction arithmetic, explicit lower/upper bounds on C_i, a named schedulability test (FP RTA or EDF demand-bound), and require the claimed optimum to be certified by exhaustive or exact-LP/ILP check. Reference instance: T=(5,8,20,40) gives C=(1,1,1,25), U=1 for FP and EDF."
+  }
+}
