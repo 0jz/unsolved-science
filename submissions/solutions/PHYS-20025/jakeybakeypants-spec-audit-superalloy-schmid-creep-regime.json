@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20025",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20025 points to a 2009 Materials Science and Technology review on monocrystalline Ni-base superalloy deformation (DOI 10.1179/174328408x361436; 109 Crossref / 136 OpenAlex citations) using generic boilerplate while referencing a nonexistent protocol_peer_review verifier (verifiers/pending/phys-20025) with zero alloy composition, crystal orientation, stress-temperature regime, or creep-rupture metric. Our exact FCC/L1_2 Schmid-factor and Norton-Arrhenius checks expose two loopholes: (1) isotropic or [001]-only specs miss a 1.50x octahedral Schmid drop to [111] (0.408248 -> 0.272166, while cube slip jumps 0.0 -> 0.471405) and a 2.00x {111}<112> tension-compression asymmetry that flips between [001] and [011], and (2) single-regime climb-creep extrapolation (1050 C/150 MPa to 750 C/750 MPa) underpredicts <112>-shearing creep rate by 62.3189x. Formalizes anti-loophole benchmark PHYS-20025-B1.",
+  "references": [
+    "https://doi.org/10.1179/174328408x361436",
+    "https://openalex.org/W2092812814"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20025.py",
+  "payload": {
+    "benchmark_id": "PHYS-20025-B1",
+    "loophole": "Catalog entry PHYS-20025 wraps a 2009 overview of monocrystalline Ni-base superalloy deformation in generic OpenAlex boilerplate and references a nonexistent tier3_hybrid_lab verifier (verifiers/pending/phys-20025) with no alloy chemistry (e.g. CMSX-4, gamma' volume fraction, lattice misfit delta), loading orientation ([001]/[011]/[111]), or creep-mechanism regime. Isotropic or single-regime creep models fail catastrophically: octahedral {111}<110> Schmid factors drop 1.50x from [001] to [111] (0.408248 vs. 0.272166), {111}<112> twinning shear exhibits exact 2.0x tension-compression asymmetry (0.235702 vs. 0.471405), and extrapolating high-T climb (1050 C/150 MPa) to low-T shearing (750 C/750 MPa) underpredicts creep rate by 62.3189x.",
+    "proposed_fix": "PHYS-20025-B1: Replace the review stub with a two-stage crystal-plasticity + TEM/creep benchmark on a reference single-crystal superalloy (e.g. CMSX-4 with defined gamma' fraction ~70% and misfit delta < 0) requiring simultaneous out-of-sample prediction across: (1) multi-orientation [001]/[011]/[111] tension and compression (capturing Schmid/non-Schmid T-C asymmetry and cube-slip activation), (2) both high-T/low-stress rafting (1050 C / 150 MPa) and intermediate-T/high-stress <112>-ribbon shearing (750 C / 750 MPa) creep curves within <= 15% on rupture life and minimum creep rate, and (3) quantitative TEM/SEM rafting and dislocation-density confirmation.",
+    "key_numbers": {
+      "crossref_citations": 109,
+      "openalex_citations": 136,
+      "oct_001": 0.408248,
+      "oct_111": 0.272166,
+      "cube_111": 0.471405,
+      "twin_001_tension": 0.235702,
+      "twin_001_compression": 0.471405,
+      "oct_001_over_111_ratio": 1.5,
+      "twin_001_tc_asymmetry_ratio": 2.0,
+      "extrapolated_climb_rate_750C_750MPa": 8.02324690298218e-08,
+      "actual_shearing_rate_750C_750MPa": 5e-06,
+      "creep_extrapolation_mismatch_factor": 62.3189
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20025/artifacts/jakeybakeypants-audit-phys-20025.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20025 cites a 2009 review on single-crystal Ni-base superalloy deformation with generic boilerplate and references a nonexistent protocol_peer_review verifier (verifiers/pending/phys-20025) with no alloy system, orientation set, or creep-mechanism split. Single-orientation or single-regime Norton specs miss a 1.50x [001]-to-[111] octahedral Schmid drop, a 2.0x {111}<112> tension-compression asymmetry, and a 62.3189x climb-to-shearing creep-rate extrapolation error.",
+    "proposed_fix": "Formalize benchmark PHYS-20025-B1: test anisotropic crystal-plasticity/dislocation models jointly across [001]/[011]/[111] tension-compression and both 1050 C rafting and 750 C <112>-shearing regimes with <= 15% creep-rate/rupture error and TEM rafting validation."
+  }
+}
