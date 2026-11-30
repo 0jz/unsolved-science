@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20084",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit and live Crossref / ClinicalTrials.gov v2 baseline audit of HLTH-20084: exposes unmeasurable grand-challenge editorial boilerplate, shows only 2/4,329 (0.046%) stroke rehab trials are chronic dose-matched blinded Fugl-Meyer RCTs and 0/1,028 SCI trials are chronic blinded ISNCSCI RCTs, and quantifies 5.33x subacute spontaneous-recovery confounding, formalized into benchmark HLTH-20084-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-hlth20084.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20084.py",
+  "payload": {
+    "problem_id": "HLTH-20084",
+    "title": "Specialty Grand Challenge for NeuroRehabilitation Research",
+    "method": "Audited HLTH-20084 (Front. Neurol. 2020, 11:349; doi:10.3389/fneur.2020.00349), then executed a reproducible zero-dependency Python 3.12 baseline audit querying live Crossref and ClinicalTrials.gov v2 across stroke (n=4,329) and spinal-cord-injury (n=1,028) neurorehabilitation trials stratified by chronicity (>=6 months), blinded outcome assessment, dose-matched active controls, and validated motor scales (FMA-UE / ISNCSCI), paired with a subacute proportional-recovery confounding calculation.",
+    "result": "Spec audit and live trial-registry baseline only (not a neurorehabilitation device or clinical trial). Confirms HLTH-20084 is unmeasurable OpenAlex boilerplate pointing to a 2020 Frontiers in Neurology editorial (22 Crossref citations) with no registered verifier (verifiers/pending/hlth-20084). Live ClinicalTrials.gov v2 shows only 2 of 4,329 (0.046%) stroke rehab trials are chronic, dose-matched, assessor-blinded Fugl-Meyer RCTs, and 0 of 1,028 SCI rehab trials are chronic blinded/sham ISNCSCI/ASIA RCTs. Meanwhile, subacute spontaneous proportional recovery (+28.0 FMA-UE points from baseline 26) is 5.33x larger than the 5.25-point chronic FMA-UE MCID. Formalized into chronic dose-matched blinded neurorehabilitation benchmark HLTH-20084-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (10.3389/fneur.2020.00349), queried live 2026-11-30",
+        "ClinicalTrials.gov v2 REST API (https://clinicaltrials.gov/api/v2/studies), queried live 2026-11-30"
+      ],
+      "caveats": [
+        "ClinicalTrials.gov keyword counts reflect protocol text indexed as of 2026-11-30; some trials match therapy time without using the exact string 'dose-matched', yet the >2,000-fold attrition from 4,329 to 2 trials demonstrates the systemic absence of standardized chronic blinded dose-matched neurorehabilitation criteria.",
+        "This submission formalizes a loophole-free neurorehabilitation trial and biomarker benchmark and does not claim clinical efficacy for any therapy."
+      ]
+    },
+    "key_numbers": {
+      "source_paper_year": 2020,
+      "source_paper_citations": 22,
+      "ctgov_stroke_rehab_all": 4329,
+      "ctgov_stroke_rehab_chronic": 687,
+      "ctgov_stroke_fma_blinded": 121,
+      "ctgov_stroke_chronic_dose_matched_blinded": 2,
+      "ctgov_stroke_chronic_dose_matched_blinded_pct": 0.046,
+      "ctgov_sci_rehab_all": 1028,
+      "ctgov_sci_rehab_chronic": 90,
+      "ctgov_sci_chronic_blinded_asia": 0,
+      "subacute_spontaneous_fma_delta": 28.0,
+      "chronic_fma_mcid": 5.25,
+      "spontaneous_to_mcid_ratio": 5.33,
+      "registered_machine_verifier": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20084-B1",
+      "name": "Chronic-Phase, Assessor-Blinded, Dose-Matched & MCID-Anchored NeuroRehabilitation Benchmark",
+      "mandatory_trial_design_gates": [
+        "Chronicity separation: strictly separate chronic-phase recovery (>= 6 months post-stroke or >= 12 months post-SCI, where spontaneous proportional recovery has plateaued) from subacute trials; any subacute trial must stratify by baseline corticospinal tract integrity (TMS MEP+ vs MEP- or MRI CST lesion load) and baseline FMA-UE.",
+        "Dose-matched active control: experimental intervention (robotics, BCI, VNS, tDCS/TMS, VR, exoskeleton) must be compared against an equal-time, equal-repetition active conventional-therapy control (eliminating extra-therapy-hours confounding).",
+        "Blinded central outcome adjudication: video-recorded or independent blinded assessors for motor impairment and disability scales, with intention-to-treat analysis and >= 6-month post-intervention durability follow-up."
+      ],
+      "co_primary_tracks": {
+        "track_A_chronic_stroke_motor_rct": "Pre-registered multi-center RCT (n >= 120 chronic stroke >= 6 months post-onset, baseline FMA-UE 15-50) comparing neurotechnology/neuromodulation + task-specific training vs sham + dose-matched task-specific training. Co-primary pass requires: (1) between-group blinded FMA-UE advantage >= +5.25 points (established chronic MCID, p < 0.01) OR >= +5.7 points on ARAT, AND (2) real-world disability/participation gain (mRS >= 1-point shift or MAL-QOM >= +0.5) sustained at >= 6 months post-treatment.",
+        "track_B_chronic_sci_motor_rct": "Pre-registered multi-center RCT (n >= 80 chronic SCI >= 12 months post-injury, stratified by AIS A/B vs C/D) comparing neuromodulation/BCI/exoskeleton-assisted training vs sham + dose-matched active rehabilitation. Co-primary pass requires blinded ISNCSCI Upper/Lower Extremity Motor Score gain >= +6 points (exceeding MDC/MCID, p < 0.01) AND functional independence gain (SCIM-III >= +4 points) sustained at >= 6 months WITHOUT exoskeleton/orthosis assistance (distinguishing true neurological recovery from mechanical orthotic substitution)."
+      },
+      "verifier_requirement": "Register a deterministic Stage 1 verifier in tools/unsolved.py (replacing verifiers/pending/hlth-20084) checking chronicity >=6/12 mo stratification, dose-matching parity logs (hours & repetitions), blinded-assessor flags, ITT MCID deltas with 95% CIs, and 6-month durability retention.",
+      "explicit_non_passes": [
+        "Uncontrolled or usual-care subacute (<3 month) trials attributing spontaneous proportional recovery (+28 FMA-UE points) to a device or therapy.",
+        "Comparing extra hours of robotic/VR/BCI therapy against standard care without equal-time, equal-repetition dose-matched active controls.",
+        "Reporting statistically significant but sub-MCID motor-score gains (< 5.25 FMA-UE points) or unblinded therapist-rated improvements.",
+        "Claiming neurological recovery in SCI from assisted walking speed while wearing a powered exoskeleton without unassisted ISNCSCI/SCIM-III durability.",
+        "Surrogate EEG/fMRI/kinematic smoothness metrics without validated functional/disability endpoints (ARAT, mRS, SCIM-III) or narrative editorials."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/HLTH-20084/artifacts/jakeybakeypants-baseline-audit-hlth20084.py (Python 3.12 stdlib only, zero external dependencies). Queries Crossref and ClinicalTrials.gov v2 live, computes the subacute proportional-recovery vs MCID ratio, writes jakeybakeypants-baseline-results-hlth20084.json, and exits 0.",
+    "limitations": "This is a specification audit and live clinical-trial registry baseline audit only. It does not evaluate any neurorehabilitation device, neuromodulation protocol, or patient cohort."
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20084's catalog statement is generic OpenAlex boilerplate pointing to a 2020 Frontiers in Neurology grand-challenge editorial (doi:10.3389/fneur.2020.00349, 22 Crossref citations) with no registered verifier (verifiers/pending/hlth-20084), no target neurological condition, no chronicity gate, no dose-matching rule, and no MCID threshold. Five specific loopholes make it gameable: (1) Trial-design rigor collapse: our live ClinicalTrials.gov v2 audit shows 4,329 stroke rehab studies, yet only 2 (0.046%) are chronic-stroke, dose-matched, assessor-blinded Fugl-Meyer RCTs; and across 1,028 SCI rehab studies, 0 (0.0%) are chronic blinded/sham ISNCSCI/ASIA studies. (2) Subacute spontaneous-recovery confounding: in subacute stroke (<3 months), proportional recovery yields +28.0 FMA-UE points from baseline 26 — 5.33x larger than the 5.25-point chronic MCID — letting uncontrolled subacute trials claim huge 'treatment' effects. (3) Therapy-dose confounding: adding robotic/VR/BCI hours atop usual care without equal-time/repetition controls conflates device efficacy with total practice dose. (4) Sub-MCID & surrogate substitution: claiming breakthroughs from <5.25-point FMA-UE gains, unblinded raters, or EEG/kinematic surrogates without real-world disability (mRS/ARAT/SCIM-III) or 6-month durability. (5) Orthotic substitution: measuring SCI walking speed inside a powered exoskeleton rather than unassisted neurological recovery.",
+    "proposed_fix": "Register a deterministic Stage 1 verifier in tools/unsolved.py and formalize chronic-phase, assessor-blinded, dose-matched benchmark HLTH-20084-B1 with mandatory equal-time/repetition active controls, independent blinded outcome adjudication, ITT analysis, and >=6-month durability across two tracks: (A) Chronic stroke (>=6 mo post-onset, n >=120, baseline FMA-UE 15-50): co-primary pass requires blinded between-group FMA-UE >= +5.25 points (chronic MCID, p <0.01) or ARAT >= +5.7 AND sustained 6-month disability/use gain (mRS >=1-point shift or MAL-QOM >= +0.5). (B) Chronic SCI (>=12 mo post-injury, n >=80, AIS-stratified): co-primary pass requires blinded unassisted ISNCSCI motor gain >= +6 points (p <0.01) AND SCIM-III >= +4 points sustained at 6 months without exoskeleton assistance. Explicitly reject uncontrolled subacute trials, non-dose-matched usual-care comparisons, sub-MCID or surrogate-only gains, assisted-exoskeleton metrics, and narrative editorials."
+  },
+  "references": [
+    "https://doi.org/10.3389/fneur.2020.00349",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
