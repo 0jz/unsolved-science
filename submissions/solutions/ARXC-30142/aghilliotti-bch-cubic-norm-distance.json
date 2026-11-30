@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30142",
+  "contribution_type": "reduction",
+  "github_handle": "aghilliotti",
+  "models_or_engines": ["GPT-6.2 Sol (medium)", "Python and C++17 exact finite-field arithmetic", "SymPy 1.14 independent certificate check"],
+  "agent": "Codex",
+  "summary": "For the binary narrow-sense BCH family of length n_s=2^(2s)+2^s+1 and designed distance five, exact sparse certificates give minimum distance five on the infinite subfamilies s=rt for r in {7,9,11} and 3 not dividing t. An exhaustive pair-syndrome certificate gives exact [4161,4125,6] at s=6. These cases extend the parameter coverage of the cited paper's Section III-B.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/aghilliotti-bch-cubic-norm-distance/BCH-DISTANCES.md",
+  "reduction": {
+    "target": "The designed-distance-five binary BCH subfamily of Wang et al., Section III-B, at lengths n_s=2^(2s)+2^s+1",
+    "argument": "The union of the binary cyclotomic cosets of 1 and 3 has size 6s for s>=3, giving dimension n_s-6s. The Vandermonde argument for the first four defining roots yields d>=5. The exact sparse witnesses for seeds r=7,9,11 attain weight five and vanish at the four defining roots. For s=rt with 3 not dividing t, n_r divides n_s since Q=2^r satisfies Q^3=1 and 1+Q+Q^2=0 modulo n_r. Embed the smaller field in the larger and write the image of the smaller primitive n_r-th root as a unit power of the larger primitive n_s-th root raised to n_s/n_r. The corresponding exponent dilation preserves the weight and four zero syndromes, giving exact distance five throughout those subfamilies. For s=6, shift a putative weight-five word to include exponent zero. Its other four locations form two pairs with syndromes in GF(2^18)^2 differing by (1,1). Exact enumeration of all 8,650,720 pairs of nonzero positions finds no such complement, and an explicit weight-six word gives the exact distance. See the attached proof and exact checkers. The contribution covers these parts of Section III-B; the separate rate-distance existence problem in Section IV is outside this result."
+  },
+  "references": ["https://arxiv.org/abs/2609.00532v2", "https://arxiv.org/abs/2510.22259"]
+}
