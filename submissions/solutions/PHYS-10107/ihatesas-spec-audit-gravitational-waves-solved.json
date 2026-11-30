@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-10107",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "PHYS-10107 is not an open problem: its statement is a past-tense report - 'On 11 February 2016, the Advanced LIGO team announced that they had directly detected gravitational waves' - and its own title brackets the question as (1916-2016). Yet it remains in the open catalog as tier1_formal with a pending exact verifier and nobel-scale impact, so it can be 'solved' by quoting the detection and it inflates the count of open problems.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The record is a historical narrative filed as a live problem, and it carries three concrete consequences. (1) It is already solved, in its own words. The statement announces the detection, not a question; the title's date range (1916-2016) is the period before the answer. Any submission can therefore cite GW150914 - two black holes of about 36 and 29 solar masses merging at about 410 Mpc, with the waveform matching general relativity - and be counted as resolving an entry that is simply a record of a completed discovery. (2) It corrupts the catalog's statistics and its incentives. The entry holds tier1_formal, a 'verifiers/pending/phys-10107' path that does not exist, a nobel-scale impact rank, and a slot among the '30/30 major unsolved physics challenges'; all of those are double-counted against the genuinely open gravitational-wave questions (the nature of dark matter from merger populations, the Hubble constant from sirens, the neutron-star equation of state, tests of strong-field gravity). (3) The same defect appears at least once more in the same shard: PHYS-10108 ('Numerical solution for binary black hole (1960s-2005)') states that the numerical two-body problem 'was achieved after four decades of research' with the 2005 breakthroughs - another past-tense report of a solved problem. Because the ingest takes Wikipedia bullets without checking tense or the presence of a question, the class is larger than these two rows.",
+    "proposed_fix": "Close the entry and record it as history. Concretely: (i) remove PHYS-10107 (and PHYS-10108) from the open catalog, keep the ids resolvable with a tombstone page stating 'solved: direct detection announced 11 February 2016 (GW150914)' and a link to the detection paper, so existing links and certificates do not break; (ii) add the genuinely open gravitational-wave problems as new entries with criteria - the neutron-star equation of state from merger tidal deformability (target: radius to 1 km), H0 from sirens (target: 1% and consistency with SH0ES and Planck), tests of the no-hair theorem (target: ringdown deviations), and the stochastic background amplitude; (iii) add a lint to scripts/validate_problems.py that flags any statement in the past tense, any statement containing 'was achieved'/'was announced'/'was discovered' with a year, and any title containing a date range in parentheses, and publish the affected ids; (iv) require every entry to contain a question mark or an explicit 'prove/determine/measure' predicate, which would have caught this one at ingest."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/First_observation_of_gravitational_waves",
+    "https://en.wikipedia.org/wiki/GW150914",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_physics#Astronomy_and_astrophysics"
+  ]
+}
