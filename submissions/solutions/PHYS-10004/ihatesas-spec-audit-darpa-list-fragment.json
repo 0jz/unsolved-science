@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-10004",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "PHYS-10004 is a truncated list sentence, not a problem: the title ends mid-phrase at 'Physics problems included' and the statement is the fragment that follows, four unrelated research directions with no target. It is filed under Condensed Matter Physics (it is a 2008 DARPA announcement) and still carries tier1_formal with an exact_numeric_verifier.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The record is an ingest artifact. Title: 'United States DARPA issued 23 mathematical challenges in 2008. Physics problems included'. Statement: 'advancing techniques in modelling fluid dynamics and soft matter, developing mathematics for quantum computing, applying quantum field theory and action principles to biology, and finding a relation between the geometric Langlands program and quantum physics.' There is no verb with a subject, no object that can be true or false, and no success condition, so nothing can pass and nothing can fail: review is arbitrary by construction. Three consequences. (1) Unfalsifiable credit. 'Advancing techniques in modelling ... soft matter' is satisfied by any paper in the field, so a contributor can attach an arbitrary preprint and a maintainer has no clause to reject it; equally, a genuine advance cannot be recognised as the resolution. (2) Field and tier are wrong. The record is a policy announcement, classified here as Condensed Matter Physics with tier1_formal and adapter exact_numeric_verifier, although none of the four directions has an exact numeric target (three are programmes, one is a conjectural correspondence). This corrupts field-level statistics and the tier1 count. (3) It is a bundle of four unrelated directions, each of which is itself too broad to be one problem, so even after splitting the text must be rewritten from the primary source rather than the list bullet. The same defect class is visible one id away: PHYS-10030's statement ends with the literal string '{{cite journal', i.e. unparsed wiki markup, which no lint currently catches.",
+    "proposed_fix": "Remove PHYS-10004 from the solvable catalog and, if the content is wanted, re-enter it as up to four separately stated problems written from the primary DARPA announcement, each with a fixed field, a measurable target and a criterion. Suggested rewrites: (a) 'Construct a provably stable, convergent scheme for the 3D incompressible Navier-Stokes equations at high Reynolds number with a stated error bound in a stated norm at Re >= 10^6' (Fluid Dynamics, tier2, benchmark); (b) 'Provide a machine-checked semantics for a quantum programming language with a proved soundness theorem for its compiler' (Quantum Information, tier1, Lean 4); (c) 'Derive a quantitative, falsifiable prediction of a biological observable from an action principle, with the prediction checked against held-out data' (Biophysics, tier3); (d) 'Construct an explicit functor between a category arising in the geometric Langlands programme and a category of quantum field theories, with the functor's properties proved' (Mathematical Physics, tier1). Add a lint to scripts/validate_problems.py that rejects: statements that do not parse as a sentence with a finite verb; titles ending in a word like 'included'/'following'/'such as'; unparsed markup ('{{', '}}', '[[', '<ref'); and statements whose only content is a list of gerunds. Run the lint over all 6,677 entries and publish the affected ids so the count of real problems is honest."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_physics#Mathematical_lists",
+    "https://en.wikipedia.org/wiki/DARPA"
+  ]
+}
