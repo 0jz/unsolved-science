@@ -301,8 +301,22 @@ class PrStateAndEligibilityTests(unittest.TestCase):
         self.assertFalse(am.evaluate_pr_state(_pr(state="closed")))
         self.assertFalse(am.evaluate_pr_state(_pr(mergeable=False, mergeable_state="dirty")))
         self.assertFalse(am.evaluate_pr_state(_pr(mergeable=True, mergeable_state="behind")))
-        self.assertFalse(am.evaluate_pr_state(_pr(mergeable=None, mergeable_state="unknown")))
         self.assertFalse(am.evaluate_pr_state(_pr(base={"ref": "dev"})))
+
+    def test_list_payload_without_mergeable_is_not_skipped(self) -> None:
+        """GET /pulls (list) never includes mergeable / mergeable_state."""
+        listed = _pr()
+        listed.pop("mergeable", None)
+        listed.pop("mergeable_state", None)
+        self.assertTrue(am.evaluate_pr_state(listed), "omitted mergeable must not skip")
+        self.assertTrue(am.cheap_list_skip(listed) is None)
+
+        pending = _pr(mergeable=None, mergeable_state="unknown")
+        self.assertTrue(am.evaluate_pr_state(pending), "unknown mergeable must not skip")
+        self.assertTrue(am.needs_mergeability_refresh(listed))
+        self.assertTrue(am.needs_mergeability_refresh(pending))
+        self.assertFalse(am.needs_mergeability_refresh(_pr(mergeable=True, mergeable_state="clean")))
+        self.assertFalse(am.needs_mergeability_refresh(_pr(mergeable=False, mergeable_state="dirty")))
 
     def test_full_eligibility_for_safe_lean_pr(self) -> None:
         files = [
@@ -364,6 +378,173 @@ class ChemBioPathTests(unittest.TestCase):
         self.assertTrue(am.requires_chem_bio_check([
             _file("submissions/solutions/CHEM-10008/bundle.repro.json"),
         ]))
+
+
+
+class _FakeClient:
+    """Minimal GitHub client stub for queue / select_prs / process_pr tests."""
+
+    def __init__(self) -> None:
+        self.prs: dict[int, dict] = {}
+        self.open_list: list[dict] = []
+        self.sha_index: dict[str, list[dict]] = {}
+        self.files: dict[int, list[dict]] = {}
+        self.checks: dict[str, list[dict]] = {}
+        self.blobs: dict[str, str] = {}
+        self.comments: dict[int, list[dict]] = {}
+        self.merged: list[int] = []
+        self.updated: list[int] = []
+        self.get_pr_calls = 0
+        self.check_calls = 0
+        self.file_calls = 0
+        self.merge_calls = 0
+
+    def get_pr(self, number: int) -> dict:
+        self.get_pr_calls += 1
+        return self.prs[number]
+
+    def list_open_prs(self) -> list[dict]:
+        return list(self.open_list)
+
+    def prs_for_sha(self, sha: str) -> list[dict]:
+        return list(self.sha_index.get(sha, []))
+
+    def list_files(self, number: int) -> list[dict]:
+        self.file_calls += 1
+        return list(self.files.get(number, []))
+
+    def list_check_runs(self, sha: str) -> list[dict]:
+        self.check_calls += 1
+        return list(self.checks.get(sha, []))
+
+    def list_issue_comments(self, number: int) -> list[dict]:
+        return list(self.comments.get(number, []))
+
+    def get_blob(self, blob_sha: str) -> str:
+        return self.blobs[blob_sha]
+
+    def post_comment(self, number: int, body: str) -> None:
+        self.comments.setdefault(number, []).append({"body": body, "user": {"login": "github-actions[bot]"}})
+
+    def squash_merge(self, number: int, *, sha: str, title: str) -> dict:
+        self.merge_calls += 1
+        self.merged.append(number)
+        return {"merged": True, "sha": sha}
+
+    def update_branch(self, number: int, sha: str) -> None:
+        self.updated.append(number)
+
+
+def _list_pr(number: int, sha: str, **overrides) -> dict:
+    data = _pr(number=number, head={"sha": sha})
+    data.pop("mergeable", None)
+    data.pop("mergeable_state", None)
+    data.update(overrides)
+    return data
+
+
+def _ready_submission(client: _FakeClient, number: int, sha: str, *, lean: bool = False) -> None:
+    files = [_file(f"submissions/solutions/MATH-10170/alice-{number}.json", sha=f"blob-{number}")]
+    if lean:
+        files.append(_file(f"submissions/solutions/MATH-10170/artifacts/p{number}.lean", sha=f"blob-lean-{number}"))
+    client.files[number] = files
+    checks = _green_checks()
+    if lean:
+        checks = _green_checks(_check("lean-verify", id_=11), _check("chem-bio-verify", id_=12))
+    elif any("artifacts" in (f["filename"]) for f in files):
+        checks = _green_checks(_check("chem-bio-verify", id_=12))
+    client.checks[sha] = checks
+    client.blobs[f"blob-{number}"] = SAFE_JSON
+    if lean:
+        client.blobs[f"blob-lean-{number}"] = "theorem t : True := by\n  trivial\n"
+    listed = _list_pr(number, sha)
+    detailed = _pr(number=number, head={"sha": sha}, mergeable=True, mergeable_state="clean")
+    client.prs[number] = detailed
+    client.open_list.append(listed)
+    client.sha_index.setdefault(sha, []).append(listed)
+
+
+class SelectAndBudgetTests(unittest.TestCase):
+    def test_targeted_sha_lookup_does_not_sweep(self) -> None:
+        client = _FakeClient()
+        _ready_submission(client, 10, "aaa")
+        _ready_submission(client, 11, "bbb")
+        prs, targeted = am.select_prs(client, sha="aaa", numbers=[])
+        self.assertTrue(targeted)
+        self.assertEqual([p["number"] for p in prs], [10])
+        self.assertEqual(client.get_pr_calls, 0)
+
+    def test_missing_sha_does_not_fall_back_to_full_sweep(self) -> None:
+        client = _FakeClient()
+        _ready_submission(client, 10, "aaa")
+        prs, targeted = am.select_prs(client, sha="missing", numbers=[])
+        self.assertTrue(targeted)
+        self.assertEqual(prs, [])
+
+    def test_sweep_stops_at_max_merges_and_max_inspect(self) -> None:
+        client = _FakeClient()
+        for i in range(1, 8):
+            _ready_submission(client, i, f"sha-{i}")
+        # Two additional red PRs at the front should consume inspect budget,
+        # not merge budget, and must not trigger file/blob fetches.
+        red = _list_pr(99, "sha-red")
+        client.open_list.insert(0, red)
+        client.checks["sha-red"] = [_check("validate-and-verify", conclusion="failure", id_=1)]
+        red2 = _list_pr(98, "sha-red2")
+        client.open_list.insert(1, red2)
+        client.checks["sha-red2"] = [_check("validate-and-verify", status="in_progress", conclusion="", id_=2)]
+
+        results = am.process_queue(
+            client,
+            client.open_list,
+            dry_run=False,
+            limits=am.RunLimits(max_merges=2, max_inspect=5),
+            update_behind=False,
+        )
+        merged = [r.number for r in results if r.merged]
+        self.assertEqual(merged, [1, 2])
+        self.assertEqual(client.merge_calls, 2)
+        # inspect budget: 2 red + 2 merged = 4, plus we may inspect the next
+        # green one and stop at max-merges before/at 5. Either way, not all 9.
+        self.assertLessEqual(client.check_calls, 5)
+        self.assertGreaterEqual(client.check_calls, 4)
+        self.assertEqual(client.file_calls, 2)
+        self.assertNotIn(99, [r.number for r in results if r.merged])
+
+    def test_list_payload_pr_is_merged_after_refresh(self) -> None:
+        client = _FakeClient()
+        _ready_submission(client, 42, "deadbeef")
+        listed = client.open_list[0]
+        self.assertNotIn("mergeable", listed)
+        results = am.process_queue(
+            client,
+            [listed],
+            dry_run=False,
+            limits=None,
+            update_behind=False,
+        )
+        self.assertEqual(len(results), 1)
+        self.assertTrue(results[0].merged, results[0].reason)
+        self.assertGreaterEqual(client.get_pr_calls, 1)
+        self.assertEqual(client.merged, [42])
+
+    def test_red_checks_are_skipped_without_fetching_files(self) -> None:
+        client = _FakeClient()
+        listed = _list_pr(7, "ccc")
+        client.checks["ccc"] = [_check("validate-and-verify", conclusion="failure", id_=1)]
+        client.files[7] = [_file("submissions/solutions/MATH-10170/alice.json")]
+        results = am.process_queue(
+            client,
+            [listed],
+            dry_run=False,
+            limits=am.RunLimits(max_merges=25, max_inspect=60),
+            update_behind=False,
+        )
+        self.assertFalse(results[0].merged)
+        self.assertIn("validate-and-verify", results[0].reason)
+        self.assertEqual(client.file_calls, 0)
+        self.assertEqual(client.merge_calls, 0)
+        self.assertEqual(client.get_pr_calls, 0)
 
 
 if __name__ == "__main__":

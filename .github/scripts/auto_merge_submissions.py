@@ -66,6 +66,23 @@ CHEM_BIO_NAMES = frozenset({"repro.json"})
 MAX_BLOB_BYTES = 2 * 1024 * 1024
 TRANSIENT_MERGE_RETRIES = 3
 RETRY_SLEEP_SECONDS = 3
+MERGEABILITY_RETRY_SECONDS = 2
+DEFAULT_MAX_MERGES_PER_RUN = 25
+DEFAULT_MAX_INSPECT_PER_RUN = 60
+# List payloads and freshly opened PRs omit mergeable / use "unknown".
+UNCOMPUTED_MERGE_STATES = frozenset({"", "unknown", "checking"})
+OUT_OF_DATE_HINTS = (
+    "was not up-to-date",
+    "was not up to date",
+    "not up-to-date",
+    "not up to date",
+    "required status check is expected",
+    "required status checks have not succeeded",
+    "base branch was modified",
+    "must be up to date",
+    "head branch must be up to date",
+    "update your branch",
+)
 
 # Dangerous Python constructs. Matches both "import subprocess" and "os.system(".
 PYTHON_DANGER_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
@@ -128,25 +145,70 @@ def allowed_submission_path(path: str) -> bool:
 
 
 def evaluate_pr_state(pr: dict[str, Any]) -> Decision:
-    if pr.get("state") != "open":
+    """Judge PR metadata. A missing/None `mergeable` field is NOT a skip:
+
+    `GET /repos/{owner}/{repo}/pulls` (the list endpoint) never includes
+    `mergeable` or `mergeable_state`. Those exist only on
+    `GET /pulls/{number}`. Even that single-PR endpoint may return
+    `mergeable: null` / `mergeable_state: unknown` while GitHub computes
+    conflicts. In that case the caller should refresh once, then let
+    `PUT /pulls/{number}/merge` be the source of truth.
+    """
+    if pr.get("state") not in (None, "open"):
+        # List payloads are open by construction; a missing state is tolerated.
         return Decision(False, "pr is not open")
     if pr.get("draft") or pr.get("isDraft"):
         return Decision(False, "pr is a draft")
     if pr.get("locked"):
         return Decision(False, "pr is locked")
     base = pr.get("base") or {}
-    if (base.get("ref") or "") != "main":
+    if base and (base.get("ref") or "") not in ("", "main"):
         return Decision(False, f"base branch is {base.get('ref')!r}, not main")
     if pr.get("mergeable") is False:
         return Decision(False, "pr has merge conflicts")
-    if pr.get("mergeable") is None:
-        return Decision(False, "mergeability is not yet computed")
     state = (pr.get("mergeable_state") or "").lower()
     if state in {"dirty", "invalid"}:
         return Decision(False, f"mergeable_state is {state}")
     if state == "behind":
         return Decision(False, "pr is behind main")
+    # mergeable True, or None / missing (list payload or still computing).
     return Decision(True, "pr state is mergeable")
+
+
+def cheap_list_skip(pr: dict[str, Any]) -> str | None:
+    """Reject reasons visible on the list endpoint (no extra API call)."""
+    if pr.get("draft") or pr.get("isDraft"):
+        return "pr is a draft"
+    if pr.get("state") not in (None, "open"):
+        return "pr is not open"
+    if pr.get("locked"):
+        return "pr is locked"
+    base = pr.get("base") or {}
+    if base and (base.get("ref") or "") not in ("", "main"):
+        return f"base branch is {base.get('ref')!r}, not main"
+    return None
+
+
+def needs_mergeability_refresh(pr: dict[str, Any]) -> bool:
+    """True when mergeable was omitted (list payload) or is still computing."""
+    if pr.get("mergeable") is False:
+        return False
+    state = (pr.get("mergeable_state") or "").lower()
+    if state == "behind" or state in {"dirty", "invalid"}:
+        return False
+    if "mergeable" not in pr or pr.get("mergeable") is None:
+        return True
+    return state in UNCOMPUTED_MERGE_STATES
+
+
+def prefilter_validate_check(check_runs: Iterable[dict[str, Any]]) -> Decision:
+    """Cheap gate using only head.sha check runs: validate-and-verify must be green.
+
+    Failed / in-progress / cancelled checks also fail this gate so we do not
+    spend file/blob requests on red PRs. Lean / chem-bio requirements are
+    applied later once the file list is known.
+    """
+    return evaluate_checks(check_runs, has_lean=False, requires_chembio=False)
 
 
 def evaluate_files(files: Iterable[dict[str, Any]]) -> Decision:
@@ -581,26 +643,82 @@ def evaluate_eligibility(
     return Decision(True, "eligible")
 
 
-def process_pr(client: GitHubClient, pr: dict[str, Any], *, dry_run: bool) -> MergeResult:
+def refresh_mergeability(client: GitHubClient, pr: dict[str, Any], *, wait_seconds: float = MERGEABILITY_RETRY_SECONDS) -> dict[str, Any]:
+    """Fetch GET /pulls/{number} when the list payload omitted mergeable.
+
+    If the single-PR endpoint still returns mergeable=None, wait briefly and
+    retry once. A still-unknown result is returned as-is so the caller can
+    let PUT /merge decide (it returns 405/409 on a real conflict).
+    """
+    if not needs_mergeability_refresh(pr):
+        return pr
+    number = int(pr["number"])
+    detailed = client.get_pr(number)
+    if not needs_mergeability_refresh(detailed):
+        return detailed
+    if wait_seconds > 0:
+        time.sleep(wait_seconds)
+        detailed = client.get_pr(number)
+    return detailed
+
+
+def merge_blocked_reason(exc: GitHubError) -> str | None:
+    body = (exc.body or "").lower() + " " + str(exc).lower()
+    if exc.status == 405 and ("review" in body or "approving" in body):
+        return (
+            "blocked by required reviews: GITHUB_TOKEN cannot satisfy a required "
+            "approval on main"
+        )
+    if exc.status in {405, 409} and any(hint in body for hint in OUT_OF_DATE_HINTS):
+        return (
+            "blocked because the branch is out of date with main (required status "
+            "checks have strict: true). Flip strict to false for submissions-only "
+            "PRs, or this script would have to update-branch + re-run CI on every PR."
+        )
+    return None
+
+
+def process_pr(
+    client: GitHubClient,
+    pr: dict[str, Any],
+    *,
+    dry_run: bool,
+    check_runs: list[dict[str, Any]] | None = None,
+    update_behind: bool = False,
+) -> MergeResult:
     number = int(pr["number"])
     sha = ((pr.get("head") or {}).get("sha")) or ""
+    # Do not require mergeable here: list payloads omit it. Conflicts / behind
+    # are re-checked after a targeted GET /pulls/{number} later, just before merge.
+    cheap = cheap_list_skip(pr)
+    if cheap:
+        return MergeResult(number, False, cheap, sha)
     state = evaluate_pr_state(pr)
-    if not state and state.reason == "pr is behind main" and sha and not dry_run:
-        print(f"PR #{number}: behind main — requesting branch update", flush=True)
-        client.update_branch(number, sha)
-        return MergeResult(number, False, "pr is behind main (update requested)", sha)
+    if not state and state.reason == "pr is behind main":
+        if update_behind and sha and not dry_run:
+            print(f"PR #{number}: behind main — requesting branch update", flush=True)
+            client.update_branch(number, sha)
+            return MergeResult(number, False, "pr is behind main (update requested)", sha)
+        return MergeResult(number, False, state.reason, sha)
     if not state:
         return MergeResult(number, False, state.reason, sha)
+
+    if not sha:
+        return MergeResult(number, False, "missing head sha", sha)
+
+    if check_runs is None:
+        check_runs = client.list_check_runs(sha)
+    pre = prefilter_validate_check(check_runs)
+    if not pre:
+        return MergeResult(number, False, pre.reason, sha)
 
     files = client.list_files(number)
     paths = evaluate_files(files)
     if not paths:
         return MergeResult(number, False, paths.reason, sha)
 
-    if not sha:
-        return MergeResult(number, False, "missing head sha", sha)
     checks = evaluate_checks(
-        client.list_check_runs(sha),
+        check_runs,
         has_lean=has_lean_files(files),
         requires_chembio=requires_chem_bio_check(files),
     )
@@ -613,6 +731,18 @@ def process_pr(client: GitHubClient, pr: dict[str, Any], *, dry_run: bool) -> Me
     safety = evaluate_file_contents(contents)
     if not safety:
         return MergeResult(number, False, safety.reason, sha)
+
+    pr = refresh_mergeability(client, pr)
+    sha = ((pr.get("head") or {}).get("sha")) or sha
+    state = evaluate_pr_state(pr)
+    if not state and state.reason == "pr is behind main":
+        if update_behind and sha and not dry_run:
+            print(f"PR #{number}: behind main — requesting branch update", flush=True)
+            client.update_branch(number, sha)
+            return MergeResult(number, False, "pr is behind main (update requested)", sha)
+        return MergeResult(number, False, state.reason, sha)
+    if not state:
+        return MergeResult(number, False, state.reason, sha)
 
     title = squash_title(pr)
     if dry_run:
@@ -633,49 +763,125 @@ def process_pr(client: GitHubClient, pr: dict[str, Any], *, dry_run: bool) -> Me
             last_error = f"merge returned merged=false: {result}"
         except GitHubError as exc:
             last_error = str(exc)
+            blocked = merge_blocked_reason(exc)
+            if blocked:
+                return MergeResult(number, False, blocked, current_sha)
             body = (exc.body or "").lower()
-            if exc.status == 405 and ("review" in body or "approving" in body):
-                return MergeResult(
-                    number,
-                    False,
-                    "blocked by required reviews: GITHUB_TOKEN cannot satisfy the 1-approval "
-                    "branch protection rule. Add a repository ruleset bypass for the GitHub "
-                    "Actions app (id 15368) and drop the classic required-review rule.",
-                    current_sha,
-                )
-            if exc.status not in {409, 405} and "base branch was modified" not in body:
+            # Only retry genuine transient SHA / "base moved mid-request" races.
+            transient = exc.status == 409 or "base branch was modified" in body
+            if not transient or attempt == TRANSIENT_MERGE_RETRIES:
                 return MergeResult(number, False, last_error, current_sha)
-            # Transient: base moved or SHA changed. Refetch and retry only if still eligible.
-            if attempt == TRANSIENT_MERGE_RETRIES:
-                break
             time.sleep(RETRY_SLEEP_SECONDS * attempt)
             pr = client.get_pr(number)
             current_sha = ((pr.get("head") or {}).get("sha")) or current_sha
             state = evaluate_pr_state(pr)
             if not state:
-                if state.reason == "pr is behind main":
+                if state.reason == "pr is behind main" and update_behind:
                     client.update_branch(number, current_sha)
+                    return MergeResult(number, False, "pr is behind main (update requested)", current_sha)
                 return MergeResult(number, False, state.reason, current_sha)
-            retry_checks = evaluate_checks(
-                client.list_check_runs(current_sha),
-                has_lean=has_lean_files(files),
-                requires_chembio=requires_chem_bio_check(files),
-            )
-            if not retry_checks:
-                return MergeResult(number, False, retry_checks.reason, current_sha)
     return MergeResult(number, False, last_error, current_sha)
 
 
-def select_prs(client: GitHubClient, *, sha: str | None, numbers: list[int]) -> list[dict[str, Any]]:
+def select_prs(client: GitHubClient, *, sha: str | None, numbers: list[int]) -> tuple[list[dict[str, Any]], bool]:
+    """Return (prs, targeted).
+
+    targeted=True for --pr / --sha (workflow_run): inspect only those PRs.
+    If a head SHA has no open PR, return an empty list — do NOT fall back to
+    a 1,000+ PR sweep (the scheduled job covers that).
+    """
     if numbers:
-        return [client.get_pr(n) for n in numbers]
+        return [client.get_pr(n) for n in numbers], True
     if sha:
-        found = [pr for pr in client.prs_for_sha(sha) if pr.get("state") == "open"]
+        found = [pr for pr in client.prs_for_sha(sha) if pr.get("state") in (None, "open")]
         if found:
-            # The commit-pulls endpoint may omit some fields (mergeable, draft).
-            return [client.get_pr(int(pr["number"])) for pr in found]
-        print(f"No open PR found for sha {sha}; falling back to a full open-PR sweep", flush=True)
-    return client.list_open_prs()
+            # commits/{sha}/pulls may omit mergeable; process_pr refreshes later.
+            return found, True
+        print(f"No open PR found for sha {sha}; not falling back to a full sweep", flush=True)
+        return [], True
+    return client.list_open_prs(), False
+
+
+@dataclass
+class RunLimits:
+    max_merges: int = DEFAULT_MAX_MERGES_PER_RUN
+    max_inspect: int = DEFAULT_MAX_INSPECT_PER_RUN
+
+
+def env_int(name: str, default: int) -> int:
+    raw = (os.environ.get(name) or "").strip()
+    if not raw:
+        return default
+    try:
+        return max(1, int(raw))
+    except ValueError:
+        return default
+
+
+def process_queue(
+    client: GitHubClient,
+    prs: list[dict[str, Any]],
+    *,
+    dry_run: bool,
+    limits: RunLimits | None,
+    update_behind: bool,
+) -> list[MergeResult]:
+    """Walk PRs, prefiltering on check-runs(head.sha) before any get_pr/files/blobs.
+
+    `limits` caps how many PRs we inspect (check-run lookup) and how many we
+    merge, so a 1,000+ backlog cannot exhaust the GITHUB_TOKEN rate limit.
+    Targeted workflow_run jobs pass limits=None.
+    """
+    results: list[MergeResult] = []
+    merged = 0
+    inspected = 0
+    for pr in prs:
+        if limits and merged >= limits.max_merges:
+            remaining = len(prs) - (len(results))
+            # remaining is approximate (includes already-walked); compute leftover.
+            leftover = len(prs) - prs.index(pr)
+            print(
+                f"reached max-merges={limits.max_merges}; "
+                f"{leftover} PR(s) left for the next sweep",
+                flush=True,
+            )
+            break
+        if limits and inspected >= limits.max_inspect:
+            leftover = len(prs) - prs.index(pr)
+            print(
+                f"reached max-inspect={limits.max_inspect}; "
+                f"{leftover} PR(s) left for the next sweep",
+                flush=True,
+            )
+            break
+
+        number = int(pr.get("number") or 0)
+        sha = ((pr.get("head") or {}).get("sha")) or ""
+        cheap = cheap_list_skip(pr)
+        if cheap:
+            results.append(MergeResult(number, False, cheap, sha))
+            continue
+
+        inspected += 1
+        try:
+            check_runs = client.list_check_runs(sha) if sha else []
+            pre = prefilter_validate_check(check_runs) if sha else Decision(False, "missing head sha")
+            if not pre:
+                results.append(MergeResult(number, False, pre.reason, sha))
+                continue
+            result = process_pr(
+                client,
+                pr,
+                dry_run=dry_run,
+                check_runs=check_runs,
+                update_behind=update_behind,
+            )
+        except GitHubError as exc:
+            result = MergeResult(number, False, str(exc), sha)
+        results.append(result)
+        if result.merged:
+            merged += 1
+    return results
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -685,6 +891,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--pr", action="append", type=int, default=[], help="specific PR number (repeatable)")
     parser.add_argument("--dry-run", action="store_true", help="evaluate only; do not merge or comment")
     parser.add_argument("--token", default="", help="override token (default: GITHUB_TOKEN env)")
+    parser.add_argument(
+        "--max-merges",
+        type=int,
+        default=None,
+        help=f"max squash-merges per run (default {DEFAULT_MAX_MERGES_PER_RUN}, or MAX_MERGES_PER_RUN)",
+    )
+    parser.add_argument(
+        "--max-inspect",
+        type=int,
+        default=None,
+        help=f"max check-run inspections per sweep (default {DEFAULT_MAX_INSPECT_PER_RUN}, or MAX_INSPECT_PER_RUN)",
+    )
     args = parser.parse_args(argv)
 
     token = args.token or os.environ.get("GITHUB_TOKEN") or os.environ.get("AUTO_MERGE_TOKEN") or ""
@@ -694,26 +912,36 @@ def main(argv: list[str] | None = None) -> int:
 
     client = GitHubClient(token, args.repo)
     try:
-        prs = select_prs(client, sha=args.sha or None, numbers=args.pr)
+        prs, targeted = select_prs(client, sha=args.sha or None, numbers=args.pr)
     except GitHubError as exc:
         print(f"error listing PRs: {exc}", file=sys.stderr)
         return 1
 
-    merged = 0
-    skipped = 0
-    for pr in prs:
-        if pr.get("draft"):
-            skipped += 1
-            continue
-        try:
-            result = process_pr(client, pr, dry_run=args.dry_run)
-        except GitHubError as exc:
-            result = MergeResult(int(pr.get("number") or 0), False, str(exc))
+    limits = None
+    if not targeted:
+        limits = RunLimits(
+            max_merges=args.max_merges or env_int("MAX_MERGES_PER_RUN", DEFAULT_MAX_MERGES_PER_RUN),
+            max_inspect=args.max_inspect or env_int("MAX_INSPECT_PER_RUN", DEFAULT_MAX_INSPECT_PER_RUN),
+        )
+        print(
+            f"sweeping {len(prs)} open PR(s) with max-merges={limits.max_merges} "
+            f"max-inspect={limits.max_inspect}",
+            flush=True,
+        )
+
+    results = process_queue(
+        client,
+        prs,
+        dry_run=args.dry_run,
+        limits=limits,
+        update_behind=targeted and not args.dry_run,
+    )
+    merged = sum(1 for r in results if r.merged)
+    skipped = sum(1 for r in results if not r.merged)
+    for result in results:
         if result.merged:
-            merged += 1
             print(f"PR #{result.number}: MERGED {result.sha[:12]}".strip(), flush=True)
         else:
-            skipped += 1
             print(f"PR #{result.number}: skip — {result.reason}", flush=True)
     print(f"done: merged={merged} skipped={skipped}", flush=True)
     return 0

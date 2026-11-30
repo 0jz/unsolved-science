@@ -48,6 +48,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           WORKFLOW_HEAD_SHA: ${{ github.event.workflow_run.head_sha || '' }}
+          MAX_MERGES_PER_RUN: "25"
+          MAX_INSPECT_PER_RUN: "60"
         run: |
           extra=()
           if [ -n "$WORKFLOW_HEAD_SHA" ]; then
