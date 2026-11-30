@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20038",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20038 points to a 2022 Future Generation Computer Systems review on IoT/sensor pedestrian safety (DOI 10.1016/j.future.2022.03.036; 63 Crossref / 86 OpenAlex citations) using generic boilerplate with zero sensing modality, occlusion geometry, end-to-end latency cap, or false-alert budget under tier1_formal exact_numeric_verifier. Our exact kinematic and Bayesian checks expose two safety loopholes: (1) omitting latency for a 50 km/h vehicle ignores 30.56 m pre-brake travel under cloud+human reaction (2.2 s -> 44.6011 m dry / 55.1352 m wet, 3.1755x ideal braking 14.0455 m vs. 16.8233 m edge AEB), and (2) recall-only specs miss base-rate alert fatigue (at p=1e-3, 99% recall / 5% FPR yields PPV = 1.9435%, 98.0565% nuisance alerts). Formalizes anti-loophole benchmark PHYS-20038-B1.",
+  "references": [
+    "https://doi.org/10.1016/j.future.2022.03.036",
+    "https://openalex.org/W4225847518"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20038.py",
+  "payload": {
+    "benchmark_id": "PHYS-20038-B1",
+    "loophole": "Catalog entry PHYS-20038 wraps a 2022 survey of IoT pedestrian safety in generic OpenAlex boilerplate with zero crosswalk/occlusion geometry, V2P/sensor-fusion latency ceiling, or false-alert cap under an unsatisfiable tier1_formal exact_numeric_verifier. Without end-to-end p99 latency accounting and precision/alert-rate constraints, cloud-offloaded alerts (2.2 s total delay) expand 50 km/h dry stopping distance 3.1755x (14.0455 m to 44.6011 m; 55.1352 m on wet asphalt), while 5%-FPR detectors suffer 98.0565% nuisance alerts at a 1e-3 conflict base rate.",
+    "proposed_fix": "PHYS-20038-B1: Replace the review stub with a realistic occluded-crosswalk V2P/roadside-sensor benchmark (multi-weather dry/wet/night traces with parked-vehicle NLoS occlusions and packet loss) requiring: (1) hard end-to-end p99 detection-to-actuation latency <= 150 ms (edge/MEC, no unbounded cloud round-trip), (2) collision-mitigation recall >= 99% at Time-to-Collision TTC >= 2.0 s under wet friction mu = 0.40, and (3) strict false-alert budget (FPR <= 1e-4 / <= 0.1 nuisance alerts per driving hour).",
+    "key_numbers": {
+      "crossref_citations": 63,
+      "openalex_citations": 86,
+      "v_ms": 13.8889,
+      "d_brake_dry_m": 14.0455,
+      "d_brake_wet_m": 24.5797,
+      "d_stop_dry_edge_0_2s_m": 16.8233,
+      "d_stop_dry_cloud_2_2s_m": 44.6011,
+      "d_stop_wet_cloud_2_2s_m": 55.1352,
+      "cloud_vs_ideal_dry_ratio": 3.1755,
+      "ppv_at_fpr_5pct_pct": 1.9435,
+      "nuisance_alert_share_pct": 98.0565
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20038/artifacts/jakeybakeypants-audit-phys-20038.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20038 cites a 2022 FGCS review on IoT/sensor pedestrian safety with generic boilerplate and zero sensor modality, latency ceiling, or false-alert budget under tier1_formal exact_numeric_verifier. Unpinned latency and recall-only scoring overlook a 3.1755x stopping-distance expansion (14.0455 m to 44.6011 m dry / 55.1352 m wet at 2.2 s delay) and 98.0565% nuisance alerts at 5% FPR.",
+    "proposed_fix": "Formalize benchmark PHYS-20038-B1: evaluate occluded NLoS V2P/sensor-fusion pipelines on dry/wet urban crosswalk traces with hard p99 latency <= 150 ms, >= 99% recall at TTC >= 2.0 s, and FPR <= 1e-4."
+  }
+}
