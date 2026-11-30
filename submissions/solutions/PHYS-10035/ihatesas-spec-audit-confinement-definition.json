@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-10035",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "PHYS-10035 states confinement as 'color-charged particles cannot be separated from their parent hadron without producing new hadrons'. That is string breaking plus pair production, which holds in any theory with light colored constituents and says nothing about the static potential, so it does not separate confinement from the Higgs phase and is satisfied trivially. The quenched/dynamical and pure-QCD/full-QCD choices are also unstated.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The definition is operational-but-empty. In any theory containing light color-charged degrees of freedom, pulling two sources apart above the pair-production threshold creates a new pair and leaves two color-singlets; this is true in the Higgs phase as well, where the static potential is screened (Yukawa-like, no flux tube, no area law) and where 'hadrons' are not confined at all. So a submission that models string breaking, or that computes the pair-production threshold 2m_q/sigma, satisfies the sentence while leaving the actual conjecture untouched. Four further gaps. (1) Target function not fixed. Confinement has inequivalent precise forms: an area law for the Wilson loop with sigma > 0; the absence of color-charged states from the physical Hilbert space; a positive mass gap with only singlet asymptotic states; and a linearly rising static potential. They are not equivalent in every theory, and only some are known in 4D SU(3). (2) Regime not fixed. The area law is a theorem in the strong-coupling (small beta) expansion and in 2D; the open content is the continuum/large-beta crossover in 4D SU(3), so a submission restricted to strong coupling adds nothing but is not excluded by the statement. (3) Quenching not fixed. Quenched SU(3) with static sources is a different theory from QCD; the string tension there is well measured on the lattice and proving things about it is not proving confinement in QCD. (4) 'Exact numeric verifier' cannot apply: a lattice measurement of sigma is an extrapolation with a continuum limit and a finite lattice spacing, so no exact numeric check exists for the conjecture; the adapter guarantees that either every honest submission fails or a finite-lattice value is presented as exact.",
+    "proposed_fix": "Replace the statement with an atomic, formulation-fixed target and give two admissible routes. Statement: 'In 4D SU(3) pure Yang-Mills theory on the lattice with the Wilson action, prove that for every beta in (0, beta_c) the rectangular Wilson loop obeys an area law <W(R,T)> <= C exp(-sigma R T) with sigma > 0 independent of R,T, and prove that the continuum limit of sigma is strictly positive.' Accept either (a) a Lean 4 formalization with a sorry-free proof, imported against the pinned Mathlib/lattice-gauge library, or (b) an analytic proof with a stated gap assumption. Require the submission to state which of the four equivalent formulations it proves and to include a proved-equivalence lemma or an explicit non-claim for the others. Exclude and list as non-passes: string-breaking/hadronization arguments; strong-coupling expansion alone; quenched results presented as QCD; 2D or 3D analogues; lattice measurements of sigma without a proof; and any claim resting on 'the potential grows without bound' without an area-law statement for the loop. Add a mass-gap subproblem, since that is the Clay form, and mark it as a separate conjunct so neither half can be claimed for the pair."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Color_confinement",
+    "https://www.claymath.org/millennium/yang-mills-the-mills/",
+    "https://en.wikipedia.org/wiki/Lattice_gauge_theory",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_physics#High-energy/particle_physics"
+  ]
+}
