@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20125",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit and live Crossref/Ensembl/GTEx v8/Open Targets v4 baseline audit of LIFE-20125: flags near-duplicate catalog entry LIFE-20136, exposes 560x Liver-vs-Whole-Blood ADME expression gap (146.61 vs 0.261 TPM) and extreme DILI target sparsity (106 targets) vs 503.3-disease pleiotropy, formalized into prospective hepatotoxicity/DILI benchmark LIFE-20125-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-life20125.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-life20125.py",
+  "payload": {
+    "problem_id": "LIFE-20125",
+    "near_duplicate_catalog_id": "LIFE-20136",
+    "title": "Frontiers in Toxicogenomics in the Twenty-First Century—the Grand Challenge: To Understand How the Genome and Epigenome Interact with the Toxic Environment at the Single-Cell, Whole-Organism, and Multi-Generational Level",
+    "method": "Audited LIFE-20125 (doi:10.3389/fgene.2017.00173) and its near-duplicate catalog sibling LIFE-20136 (doi:10.3389/fgene.2011.00012), then executed a reproducible zero-dependency Python 3.12 baseline audit querying live Crossref, Ensembl REST, GTEx v8 Portal, and Open Targets Platform v4 APIs across six canonical ADME/toxicogenomics genes (CYP2D6, CYP3A4, CYP2C19, UGT1A1, TPMT, DPYD) to quantify liver-vs-extrahepatic expression specificity and drug-toxicity pleiotropy.",
+    "result": "Spec audit and live empirical baseline only (not a toxicogenomics predictor or lab protocol). Confirms LIFE-20125 is a near-duplicate of LIFE-20136 with unmeasurable OpenAlex boilerplate and no registered verifier (verifiers/pending/life-20125). Live GTEx v8 shows hepatic Phase I/II enzymes (CYP2D6, CYP3A4, CYP2C19, UGT1A1) average 146.61 TPM in Liver vs 0.261 TPM in Whole Blood (CYP3A4 335.30 vs 0.050 TPM, 6,705.9x), whereas TPMT (4.61 TPM) and DPYD (20.11 TPM) are broadly expressed in blood. Open Targets v4 shows high background pleiotropy (mean 503.3 associated diseases/gene) contrasted with extreme DILI sparsity (MONDO_0005359: 106 total targets; EFO_0011052: 160 targets). Formalized into prospective hepatotoxicity/DILI benchmark LIFE-20125-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (10.3389/fgene.2017.00173 and 10.3389/fgene.2011.00012), queried live 2026-11-30",
+        "Ensembl REST API (https://rest.ensembl.org/lookup/symbol/homo_sapiens), queried live 2026-11-30",
+        "GTEx v8 Portal REST API (https://gtexportal.org/api/v2/expression/medianGeneExpression), queried live 2026-11-30",
+        "Open Targets Platform v4 GraphQL API (https://api.platform.opentargets.org/api/v4/graphql), queried live 2026-11-30"
+      ],
+      "caveats": [
+        "GTEx v8 median TPM values reflect bulk baseline post-mortem non-diseased tissues and do not capture drug-induced nuclear-receptor (PXR/CAR/AhR) transcriptional induction or single-cell hepatocyte zonation.",
+        "Open Targets v4 DILI/hepatotoxicity target counts reflect curated GWAS/literature evidence and under-represent idiosyncratic HLA-mediated and dose-dependent metabolic toxicity.",
+        "This submission formalizes a loophole-free toxicogenomics benchmark and does not claim a new hepatotoxicity model or experimental assay."
+      ]
+    },
+    "key_numbers": {
+      "life_20125_year": 2017,
+      "life_20125_citations": 6,
+      "near_duplicate_life_20136_year": 2011,
+      "near_duplicate_life_20136_citations": 4,
+      "dili_total_targets": 106,
+      "hepatotoxicity_total_targets": 160,
+      "cyp_ugt_mean_liver_tpm": 146.61,
+      "cyp_ugt_mean_whole_blood_tpm": 0.261,
+      "cyp3a4_liver_tpm": 335.297,
+      "cyp3a4_whole_blood_tpm": 0.05,
+      "cyp3a4_liver_to_blood_ratio": 6705.9,
+      "cyp2d6_liver_tpm": 215.32,
+      "cyp2d6_whole_blood_tpm": 0.994,
+      "tpmt_whole_blood_tpm": 4.609,
+      "dpyd_whole_blood_tpm": 20.106,
+      "mean_adme_gene_associated_diseases": 503.3,
+      "registered_machine_verifier": false
+    },
+    "loophole_free_spec": {
+      "id": "LIFE-20125-B1",
+      "name": "Prospective Hepatotoxicity / Drug-Induced Liver Injury (DILI) Multi-Scale Toxicogenomics Benchmark",
+      "catalog_deduplication": "Merge or cross-link near-duplicate LIFE-20136 (2011 Frontiers in Genetics editorial, doi:10.3389/fgene.2011.00012) into LIFE-20125 (2017 updated editorial, doi:10.3389/fgene.2017.00173) so identical submissions cannot double-claim points across two entries.",
+      "dataset_and_tissue_scope": "SHA-256-pinned multi-compound hepatotoxicity manifest uniting FDA DILIrank (Most-DILI-Concern vs No-DILI-Concern) with paired primary human hepatocyte (PHH) / 3D liver spheroid dose-response transcriptomics & epigenomics (Open TG-GATEs / ToxMatrix / LINCS-PHH), strictly separated by Bemis-Murcko generic chemical scaffold (max ECFP4 Tanimoto < 0.40) and temporal FDA-approval split (withheld post-freeze compounds).",
+      "dose_and_exposure_standardization": "All in-vitro transcriptomic/epigenomic profiles anchored to clinically relevant human unbound C_max multiples (1x, 10x, 30x C_max_u) with cytotoxicity viability guardrails (>80% viability at transcriptional readout) to prevent non-specific cell-death signatures from masquerading as mechanistic toxicogenomics.",
+      "co_primary_pass_criteria": [
+        "Stage 1 (In-silico scaffold-split DILI prediction): AUROC >= 0.85 AND AUPRC >= 0.80 AND balanced sensitivity >= 0.80 at >= 0.80 specificity on the frozen scaffold-disjoint + temporal-holdout FDA DILIrank test set (bootstrap 95% CI lower bound on AUROC >= 0.82), beating QSAR-only (ECFP4/physicochemical) and single-dose cytotoxicity baselines (paired DeLong p < 0.01).",
+        "Stage 1b (Target-organ fidelity & mechanistic attribution): Transcriptomic/epigenomic predictor must be trained/evaluated on primary human hepatocytes or 3D liver spheroids expressing physiological hepatic ADME levels (CYP3A4/CYP2D6/UGT1A1), and recover known mechanistic stress pathways (oxidative/Nrf2, ER/UPR, bile-salt/BSEP, mitochondrial) without relying on non-specific necrotic cell-death genes.",
+        "Stage 2 (Prospective lab confirmation): Blinded prospective validation on >= 10 withheld compounds (including >= 3 known false-negative/idiosyncratic hepatotoxins and >= 3 matched non-hepatotoxic structural analogs) in primary human hepatocyte 3D spheroids across >= 3 donors with pre-registered pass thresholds."
+      ],
+      "separate_tracks_not_substitutes": "Multi-generational epigenetic inheritance (F0 -> F3 germline transmission) must be evaluated as a separate pre-registered animal-model track with strict F3-generation proof (ruling out direct F1/F2 in-utero exposure) and cannot be conflated with acute hepatic DILI.",
+      "verifier_requirement": "Register a deterministic Stage 1 verifier in tools/unsolved.py (replacing verifiers/pending/life-20125) checking SHA-256 manifest alignment, Bemis-Murcko/Tanimoto < 0.40 scaffold disjointness, temporal holdout integrity, AUROC/AUPRC/sensitivity-at-specificity with bootstrap CIs, and DeLong significance over QSAR/cytotoxicity baselines.",
+      "explicit_non_passes": [
+        "Evaluating toxicogenomic signatures in whole blood, PBMCs, or immortalized CYP-deficient cell lines (e.g. HepG2/HeLa where CYP3A4/CYP2D6/UGT1A1 are orders of magnitude below human liver) and claiming human hepatotoxicity prediction.",
+        "Measuring gene expression at supra-physiological cytotoxic doses (>100x C_max_u or <80% cell viability) where generic apoptosis/necrosis signatures trivially separate toxic compounds.",
+        "Using random compound splits without Bemis-Murcko scaffold disjointness and temporal holdout, or leaking FDA DILIrank labels via structural analogs.",
+        "Claiming multi-generational epigenetic toxicity using only F1 or F2 offspring (which experience direct gestational/germ-cell exposure rather than true transgenerational F3 inheritance).",
+        "Submitting a narrative review, pathway-enrichment list, or unvalidated differential-expression table without prospective scaffold-disjoint DILI evaluation."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/LIFE-20125/artifacts/jakeybakeypants-baseline-audit-life20125.py (Python 3.12 stdlib only, zero external dependencies). Queries Crossref, Ensembl REST, GTEx v8, and Open Targets Platform v4 live, prints the ADME Liver-vs-Blood TPM and DILI pleiotropy table, writes jakeybakeypants-baseline-results-life20125.json, and exits 0.",
+    "limitations": "This is a specification audit and live public-database baseline audit only. It does not train a DILI classifier, run hepatocyte experiments, or claim a solution to LIFE-20125."
+  },
+  "spec_issue": {
+    "loophole": "LIFE-20125 has five compounding anti-loophole failures: (1) Unmeasurable editorial boilerplate & catalog near-duplicate: its statement is generic OpenAlex boilerplate pointing to a 2017 Frontiers in Genetics grand-challenge editorial (doi:10.3389/fgene.2017.00173, 6 Crossref citations) that is a near-duplicate of LIFE-20136 (doi:10.3389/fgene.2011.00012, 4 citations, identical boilerplate/topic T10433), with no named toxicant, organ, assay, threshold, or registered verifier (verifiers/pending/life-20125). (2) Tissue-surrogate loophole: our live GTEx v8 audit shows canonical hepatic Phase I/II ADME enzymes (CYP2D6, CYP3A4, CYP2C19, UGT1A1) average 146.61 TPM in Liver vs 0.261 TPM in Whole Blood (CYP3A4 335.30 vs 0.050 TPM, 6,705.9x), whereas TPMT (4.61 TPM) and DPYD (20.11 TPM) are broadly expressed in blood; without specifying target-organ primary hepatocytes, blood/PBMC or CYP-deficient cell-line assays trivially pass. (3) Extreme toxicity-label sparsity vs pleiotropy: Open Targets v4 holds only 106 total targets for DILI (MONDO_0005359) and 160 for hepatotoxicity (EFO_0011052) despite ADME genes averaging 503.3 associated diseases each, making uncalibrated gene-overlap claims meaningless. (4) Cytotoxicity & dose-scaling loophole: supra-physiological doses (>100x C_max_u) produce generic cell-death signatures that inflate accuracy without mechanistic signal. (5) Conflation of acute single-cell/organ toxicity with transgenerational (F3) epigenetic inheritance.",
+    "proposed_fix": "Deduplicate/cross-link LIFE-20136 into LIFE-20125, register a deterministic Stage 1 verifier in tools/unsolved.py, and formalize benchmark LIFE-20125-B1 for prospective human hepatotoxicity/DILI: (1) Pin a SHA-256 manifest pairing FDA DILIrank labels with primary human hepatocyte (PHH) / 3D liver spheroid transcriptomic & epigenomic profiles anchored to unbound human C_max multiples (1x, 10x, 30x C_max_u) at >80% cell viability, split by Bemis-Murcko scaffold (max ECFP4 Tanimoto < 0.40) and post-freeze temporal holdout. (2) Stage 1 pass: AUROC >= 0.85 (95% CI lower bound >= 0.82), AUPRC >= 0.80, and sensitivity >= 0.80 at >= 0.80 specificity on the frozen scaffold+temporal holdout, beating QSAR-only and cytotoxicity baselines (paired DeLong p < 0.01) while recovering mechanistic stress pathways (Nrf2/UPR/BSEP/mitochondrial). (3) Stage 2 pass: blinded prospective validation in >=3-donor PHH 3D spheroids on >=10 withheld compounds including >=3 structural-analog non-hepatotoxic controls. (4) Separate transgenerational epigenetic inheritance into a distinct F3-only animal-model track, and explicitly reject blood/CYP-deficient cell-line surrogates, necrotic-dose signatures, random splits, and narrative reviews."
+  },
+  "references": [
+    "https://doi.org/10.3389/fgene.2017.00173",
+    "https://doi.org/10.3389/fgene.2011.00012",
+    "https://gtexportal.org/api/v2/expression/medianGeneExpression",
+    "https://api.platform.opentargets.org/api/v4/graphql",
+    "https://rest.ensembl.org/lookup/symbol/homo_sapiens"
+  ]
+}
