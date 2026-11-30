@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20138",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20138 (Wu, IEEE AP Mag 2014): exposes '[Open Problems in CEM]' column-tag false-positive ingestion of a solved/advocacy BOR-PMCHWT paper ('indeed accurate... no need for any preconditioning'), paywalled closed-OA source, missing verifier (verifiers/pending/phys-20138), and 1e4x low-frequency / 8.3e7x plasmonic Mie loopholes, formalizing PHYS-20138-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20138.py",
+  "payload": {
+    "problem_id": "PHYS-20138",
+    "title": "Accurate PMCHWT Solutions for Scattering from Arbitrarily-Shaped Penetrable Bodies of Revolution [Open Problems in CEM]",
+    "formalized_benchmark_id": "PHYS-20138-B1",
+    "source_paper": {
+      "doi": "10.1109/map.2014.6971972",
+      "author": "Te-Kao Wu",
+      "journal": "IEEE Antennas and Propagation Magazine",
+      "volume": "56",
+      "issue": "5",
+      "pages": "315-320",
+      "published": "2014-10",
+      "openalex_id": "https://openalex.org/W2318623496",
+      "crossref_cited_by_count": 8,
+      "openalex_cited_by_count": 10,
+      "openalex_oa_status": "closed"
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20138-B1",
+      "target_task": "Reproducible penetrable-body surface integral equation (BOR-PMCHWT / RWG-PMCHWT / Muller) benchmark verified against exact 3D Mie scattering across low-contrast (eps_r=1.05), high-contrast (eps_r=36.0), and plasmonic negative-permittivity (eps_r=-2.0+0.2j) scatterers from ka=0.01 to ka=5.0.",
+      "required_guarantees": [
+        "Broadband low-frequency stability: maintain <= 1% error in Q_ext and Q_back down to ka=0.01 (despite 10,000x loop-star scaling ratio (ka)^-2) and <= 2% error across ka=5.0.",
+        "Multi-contrast & plasmonic fidelity: simultaneously pass low-contrast bio-cell (eps_r=1.05), high-contrast dielectric (eps_r=36.0, 36x block imbalance), and Frohlich plasmonic resonance (eps_r=-2.0+0.2j) against exact Bohren-Huffman Mie references.",
+        "Report both MoM matrix condition number kappa(Z) and unpreconditioned vs preconditioned Krylov iteration counts."
+      ],
+      "explicit_non_passes": [
+        "Treating the '[Open Problems in CEM]' column tag as an unsolved theorem when Wu (2014) explicitly reports BOR-PMCHWT as already accurate and well-conditioned",
+        "Benchmarking only moderate-contrast mid-frequency spheres (ka ~ 1-2, eps_r ~ 4), hiding the 40,000x low-frequency loop-star blow-up (ka=0.01 vs 2.0) and 8.32e7x plasmonic Q_ext contrast at ka=0.1",
+        "Omitting near-tip/nonsmooth BOR geometries or negative-permittivity optical regimes"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20138-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20138/artifacts/jakeybakeypants-audit-phys-20138.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20138 has four specification loopholes: (1) False-positive column-tag ingestion: '[Open Problems in CEM]' is an IEEE Antennas and Propagation Magazine section header, and Te-Kao Wu's paper (56(5):315-320, Oct 2014, DOI 10.1109/map.2014.6971972, oa_status='closed') explicitly claims in its abstract that Wu's BOR-PMCHWT procedure is 'indeed accurate' and 'well conditioned... There is no need for any preconditioning' — i.e., a method-advocacy/solved paper, not an open research problem; (2) Its 170-character catalog statement is generic boilerplate omitting all BOR-PMCHWT physics, permittivity regimes, and frequency bands, while verifiers/pending/phys-20138 is unimplemented; (3) No analytical Mie ground truth or geometry/mesh tolerance is defined; (4) Our live Bohren-Huffman 3D Mie benchmark across ka in [0.01, 5.0] exposes huge dynamic-range traps: unscaled EFIE/PMCHWT loop-star scaling spans 40,000x between ka=2.0 (0.25) and ka=0.01 (10,000), high-contrast eps_r=36 introduces 36x block imbalance, and plasmonic resonance (eps_r=-2.0+0.2j) amplifies Q_ext 83,181,143x over low-contrast bio-cells (5.939 vs 7.14e-8) at ka=0.1.",
+    "proposed_fix": "Flag PHYS-20138 as an '[Open Problems in CEM]' column-tag false positive (solved method-advocacy paper) and formalize verification benchmark PHYS-20138-B1: evaluate penetrable BOR/3D PMCHWT & Muller SIE solvers against exact Bohren-Huffman Mie Q_ext and Q_back across ka in {0.01, 0.1, 0.5, 2.0, 5.0} and eps_r in {1.05, 36.0, -2.0+0.2j} (<= 1-2% relative error), explicitly reporting matrix condition number kappa(Z) and Krylov convergence."
+  },
+  "references": [
+    "https://doi.org/10.1109/map.2014.6971972",
+    "https://api.crossref.org/works/10.1109/map.2014.6971972",
+    "https://api.openalex.org/works/https://doi.org/10.1109/map.2014.6971972"
+  ]
+}
