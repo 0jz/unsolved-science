@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21249",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "summary": "Shows exactly why a nominally salt-free viscosity sweep under the cited screening equation identifies the ratio of residual salt to charge fraction rather than its two factors. Two synthetic parameterizations agree over the entire concentration sweep and predict fourth powers of the paired viscosity ratio of 8/27 and 1/8 under an added-salt holdout.",
+  "spec_issue": {
+    "loophole": "Matsumoto's section 3.1 reports fitting residual salt with charge fraction fixed, using Eq. (9) for the semidilute unentangled regime. The catalog's generic simulation criterion leaves open whether submissions may infer both from the same sweep. Writing added salt as a, residual salt as r, charge fraction as f, and monomer concentration as c, the model is V(c,a)=K*N*sqrt(c)*[1+2(a+r)/(f*c)]^(-3/4). At a=0 and fixed prefactor, the entire curve depends on r and f only through q=r/f. Synthetic pairs (f,r)=(1/2,1/4) and (1/4,1/8) therefore agree at every c. At c=1 and a=1/4 in normalized concentration units, the fourth powers of the two predictions for V(c,a)/V(c,0) are 8/27 and 1/8. The prefactor cancels in that paired comparison.",
+    "proposed_fix": "For a joint-identification claim in the semidilute unentangled screening regime, declare which charge and residual-salt parameters are independently measured or held fixed. If both are fitted, include a known added-salt protocol over the same concentration range and with a shared prefactor, and hold out another dose or concentration for prediction. The nominal sweep determines q under the specified scaling law, then u=[V(c,0)/V(c,a)]^(4/3)-1 determines f=2a/[u*(c+2q)] and r=q*f when a>0 and parameters are constant across protocols. Limit this claim to the range where the screening expression and fixed-prefactor assumptions are supported. Use the rational pair as a regression control for ties on nominal data and discrimination with the added dose."
+  },
+  "references": [
+    "https://doi.org/10.1007/s13367-024-00115-z"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-21249.py"
+}
