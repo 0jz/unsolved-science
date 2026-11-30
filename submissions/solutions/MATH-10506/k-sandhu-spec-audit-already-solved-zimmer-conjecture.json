@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10506",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-exact-algebra"
+  ],
+  "agent": "auditor",
+  "summary": "MATH-10506 is a Wikipedia 'Problems solved since 1995' ingestion error with broken raw MediaWiki markup ('.{{cite arXiv') in both its title and statement, misfiled under Applied Mathematics (it is Smooth Ergodic Theory / Lie Groups / Dynamical Systems), and literally citing Brown, Fisher & Hurtado-Salazar (2017) who proved Zimmer's conjecture for SL(m, Z) (arXiv:1710.02735; Invent. Math. 221:1001-1060, 2020, DOI 10.1007/s00222-020-00962-x, Theorems 1 & 2) and for cocompact higher-rank split lattices (arXiv:1608.04995; Ann. of Math. 196(3):891-940, 2022). An independent Python script verifies the exact sharpness of Theorem 1's critical dimensions (SL(m, Z) acting on RP^{m-1} and volume-preservingly on T^m with exact Fibonacci matrix powers and Lyapunov exponent log(phi^2) > 0 for m=3,4,5) and the integral Heisenberg subgroup commutator [E_{12}(a), E_{23}(b)] = E_{13}(ab) used in Section 1.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Four catalog defects make MATH-10506 invalid as an open problem: (1) Already solved / Wikipedia 'Problems solved since 1995' ingestion error: the entry's own title and sole statement read 'Zimmer's conjecture (Aaron Brown, David Fisher, and Sebastian Hurtado-Salazar, 2017).{{cite arXiv'. Brown, Fisher & Hurtado proved Zimmer's conjecture for actions of finite-index subgroups of SL(m, Z) (arXiv:1710.02735; Invent. Math. 221:1001-1060, 2020, DOI 10.1007/s00222-020-00962-x, Theorem 1 / \\label{main1}: every C^2 action on a closed manifold M with dim(M) <= m - 2, or volume-preserving C^2 action with dim(M) <= m - 1, has finite image, deduced from uniform subexponential derivative growth in Theorem 2 / \\label{main2}) and for cocompact lattices in higher-rank split simple Lie groups (arXiv:1608.04995; Ann. of Math. 196(3):891-940, 2022). (2) Broken raw MediaWiki markup: both title and statement end with truncated wikitext '.{{cite arXiv'. (3) Missing mathematical specification: no definitions of higher-rank lattices, Diff^2(M), or critical dimensions are provided. (4) Taxonomy misfiling: cataloged under Applied Mathematics instead of Dynamical Systems / Geometry & Topology. Our companion Python script verifies the sharpness of Theorem 1's dimensions at RP^{m-1} and T^m and the H_3(Z) Heisenberg commutator identity.",
+    "proposed_fix": "Mark MATH-10506 as already solved/retired (for SL(m, Z) and cocompact split lattices) with citations to Brown, Fisher & Hurtado (arXiv:1710.02735, DOI 10.1007/s00222-020-00962-x; arXiv:1608.04995), strip the broken '.{{cite arXiv' markup, and reclassify its taxonomy to Dynamical Systems / Geometry & Topology. If an open follow-up is desired, state explicitly the remaining C^0 (homeomorphism) or non-split nonuniform lattice cases of Zimmer's program."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-zimmer-conjecture/verify_zimmer_thresholds.py",
+  "references": [
+    "https://arxiv.org/abs/1710.02735",
+    "https://doi.org/10.1007/s00222-020-00962-x",
+    "https://arxiv.org/abs/1608.04995"
+  ]
+}
