@@ -1,0 +1,56 @@
+name: Auto-merge safe submissions
+
+# Runs from the default branch only. Never checks out or executes pull-request
+# (especially fork) code: the script inspects metadata, file lists, blobs, and
+# check runs via the GitHub REST API.
+on:
+  workflow_run:
+    workflows:
+      - "Verify submissions & catalog"
+      - "Lean 4 formal verification"
+      - "Chemistry & biology in-silico verification"
+    types: [completed]
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auto-merge-submissions
+  cancel-in-progress: false
+
+jobs:
+  auto-merge:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      actions: read
+    steps:
+      - name: Checkout trusted default branch only
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Evaluate and squash-merge eligible submission PRs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          WORKFLOW_HEAD_SHA: ${{ github.event.workflow_run.head_sha || '' }}
+        run: |
+          extra=()
+          if [ -n "$WORKFLOW_HEAD_SHA" ]; then
+            extra+=(--sha "$WORKFLOW_HEAD_SHA")
+          fi
+          python .github/scripts/auto_merge_submissions.py --repo "$GITHUB_REPOSITORY" "${extra[@]}"
