@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20048",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20048 points to a 2019/2020 Ad Hoc Networks survey on peer-to-peer energy sharing in mobile networks (DOI 10.1016/j.adhoc.2019.102029; 49 Crossref / 61 OpenAlex citations) using generic boilerplate while referencing a nonexistent docker_benchmark container (verifiers/pending/phys-20048) with zero WPT physics modality, conversion-efficiency curve, mobility trace, or donor-battery cost. Our exact Friis and cascade checks expose two physical loopholes: (1) unpinned far-field 2.4 GHz RF WPT suffers 9,407.04x loss at 0.5 m (0.01063% DC) and 150,512.68x loss at 2.0 m (0.000664% DC), and (2) even 65% near-field Qi coupling with 90% battery efficiency (eta_hop=0.585) retains only 11.7118% energy across 4 P2P hops. Formalizes anti-loophole benchmark PHYS-20048-B1.",
+  "references": [
+    "https://doi.org/10.1016/j.adhoc.2019.102029",
+    "https://openalex.org/W2982032973"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20048.py",
+  "payload": {
+    "benchmark_id": "PHYS-20048-B1",
+    "loophole": "Catalog entry PHYS-20048 wraps a 2019/2020 survey of P2P energy sharing in mobile networks in generic OpenAlex boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20048) with zero transfer physics (near-field Qi vs. far-field RF vs. tethered USB-C), nonlinear RF-DC rectifier curve, or Li-ion cycle degradation cost. Idealized lossless-transfer models ignore a 150,512.68x loss in 2.4 GHz RF WPT at 2.0 m (0.000664% DC) and an 88.29% energy collapse over 4 inductive+battery P2P hops (11.7118% retained).",
+    "proposed_fix": "PHYS-20048-B1: Publish a concrete fixed-seed urban crowd-charging / P2P energy-sharing benchmark container (real pedestrian contact-duration traces, physical near-field Qi coil-misalignment efficiency <= 0.65 + battery round-trip eta_batt = 0.90, and explicit Li-ion cycle degradation cost per Wh) evaluating: (1) net total network lifetime / blackout-free node fraction after subtracting all conversion and cycle-wear losses, (2) donor individual-rationality and SoC-floor guarantees (SoC >= 20%), and (3) comparison against a greedy 1-hop baseline.",
+    "key_numbers": {
+      "crossref_citations": 49,
+      "openalex_citations": 61,
+      "rf_0_5m_dc_pct": 0.01063,
+      "rf_0_5m_loss_factor": 9407.04,
+      "rf_2_0m_dc_pct": 0.000664,
+      "rf_2_0m_loss_factor": 150512.68,
+      "inductive_hop_eff": 0.585,
+      "inductive_2hop_retained_pct": 34.2225,
+      "inductive_4hop_retained_pct": 11.7118
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20048/artifacts/jakeybakeypants-audit-phys-20048.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20048 cites a 2019/2020 Ad Hoc Networks survey on P2P mobile energy sharing with generic boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20048) with zero WPT physics model, rectifier efficiency, or battery wear penalty. Ignoring physical conversion losses overlooks 150,512.68x loss at 2.0 m in 2.4 GHz RF WPT and 88.29% loss across 4 inductive P2P hops (11.7118% retained).",
+    "proposed_fix": "Formalize benchmark PHYS-20048-B1: simulate urban crowd-charging on empirical pedestrian contact traces with physical Qi/RF coupling + battery round-trip losses and Li-ion cycle wear, scoring net blackout reduction under strict donor SoC floors."
+  }
+}
