@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10022",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10022 has a truncated title, conflates already-demonstrated ambient self-repair with undefined 'true evolutionary behavior', ignores the Eyring ambient-healing vs creep mutual exclusion, and has a pending verifier; formalized into CHEM-10022-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10022.py",
+  "payload": {
+    "problem_id": "CHEM-10022",
+    "title": "Can dynamic covalent chemistry be harnessed to create adaptive materials that exhibit true...",
+    "benchmark_id": "CHEM-10022-B1",
+    "audit_findings": {
+      "truncated_title_and_concept_conflation": "Catalog title is truncated ('exhibit true...'), and the prompt fuses two distinct hurdles: (1) ambient self-healing (already demonstrated in vitrimers/self-healing copolymers, Urban et al. 2018 DOI:10.1126/science.aat2975) and (2) 'true evolutionary behavior' (heritable variation + non-equilibrium selection under fuel dissipation, never defined).",
+      "crossref_literature_resolved": [
+        {
+          "doi": "10.1126/science.1212648",
+          "title": "Silica-Like Malleable Materials from Permanent Organic Networks",
+          "journal": "Science",
+          "year": 2011,
+          "citations": 3695
+        },
+        {
+          "doi": "10.1039/b616752g",
+          "title": "From supramolecular chemistry towards constitutional dynamic chemistry and adaptive chemistry",
+          "journal": "Chem. Soc. Rev.",
+          "year": 2007,
+          "citations": 1857
+        },
+        {
+          "doi": "10.1126/science.aat2975",
+          "title": "Key-and-lock commodity self-healing copolymers",
+          "journal": "Science",
+          "year": 2018,
+          "citations": 398
+        }
+      ],
+      "pubchem_dcc_motifs_audited": [
+        {
+          "label": "cystamine_disulfide",
+          "cid": 2915,
+          "formula": "C4H12N2S2",
+          "molecular_weight": 152.3
+        },
+        {
+          "label": "phenylboronic_acid",
+          "cid": 66827,
+          "formula": "C6H7BO2",
+          "molecular_weight": 121.93
+        },
+        {
+          "label": "maleimide",
+          "cid": 10935,
+          "formula": "C4H3NO2",
+          "molecular_weight": 97.07
+        },
+        {
+          "label": "furfuryl_alcohol",
+          "cid": 7361,
+          "formula": "C5H6O2",
+          "molecular_weight": 98.1
+        }
+      ],
+      "eyring_creep_vs_healing_exclusion": {
+        "dG_85kJ_tau_298K_s": 125.3,
+        "dG_95kJ_tau_298K_hours": 1.9666,
+        "dG_105kJ_tau_298K_days": 4.628,
+        "dG_115kJ_tau_298K_days": 261.428,
+        "dG_115kJ_tau_423K_s": 17.794
+      },
+      "verification_gap": "Assigned tier3_hybrid_lab / protocol_peer_review with unimplemented verifiers/pending/chem-10022."
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10022-B1",
+      "name": "Creep-Decoupled Ambient Self-Healing & Non-Equilibrium Evolutionary Selection Benchmark for Dynamic Covalent Materials",
+      "track_a_creep_decoupled_ambient_self_repair": {
+        "requirement": "Demonstrate an ambient (298 K, zero external heating/UV/solvent) self-healing dynamic covalent polymer network (modulus >= 10 MPa) using dual-mechanism gating or mechanochemically activated exchange to break the single-barrier Eyring creep-vs-healing tradeoff.",
+        "pass_criteria": "Recover >= 85% fracture toughness and tensile strength within <= 24 h at 298 K across >= 5 cut-heal cycles while maintaining tensile creep strain <= 2% over 7 days at 0.25 * yield stress at 298 K."
+      },
+      "track_b_non_equilibrium_evolutionary_selection": {
+        "requirement": "Demonstrate genuinely non-equilibrium dissipative dynamic covalent evolution (continuous chemical fuel consumption, sequence/crosslink heritability, mutation/variation, and competitive selection) rather than passive Le Chatelier equilibrium sorting.",
+        "pass_criteria": "Show >= 5 generations of heritable crosslink-motif enrichment (> 5x fitness ratio over random-sequence control) under steady-state chemical fuel flow that decays when fuel is exhausted, verified by LC-MS/NMR lineage tracking."
+      },
+      "explicit_non_passes": [
+        "Binary 'Yes' answers citing high-temperature vitrimers (Montarnal et al. 2011, DOI:10.1126/science.1212648) or passive Boltzmann dynamic combinatorial libraries (Lehn 2007, DOI:10.1039/b616752g)",
+        "Low-barrier (dG_ex <= 95 kJ/mol) soft gels/elastomers that heal at 298 K solely by flowing/creeping under gravity or static load",
+        "Thermodynamic template-binding shifts mislabeled as 'evolutionary behavior' without dissipative energy turnover and heritable replication"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10022/artifacts/jakeybakeypants-audit-chem-10022.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10022 has three specification loopholes: (1) Truncated title & undefined 'true evolutionary behavior': the title is truncated ('exhibit true...') and fuses already-demonstrated ambient self-healing (Urban et al. 2018, DOI:10.1126/science.aat2975, 398 citations) with undefined 'true evolutionary behavior', allowing passive thermodynamic dynamic combinatorial libraries (Lehn 2007, DOI:10.1039/b616752g, 1,857 citations) or high-temperature vitrimers (Montarnal et al. 2011, DOI:10.1126/science.1212648, 3,695 citations) to claim a trivial 'Yes'; (2) Single-barrier Eyring creep-vs-healing contradiction: our live Eyring calculation at 298.15 K proves fast exchange (dG_ex = 85–95 kJ/mol, tau = 125.3 s to 1.97 h) heals within 24 h only by creeping under load, whereas creep-resistant networks (105–115 kJ/mol, tau = 4.63 to 261.4 days) cannot heal at 298 K; (3) Missing verifier: verifiers/pending/chem-10022 is unimplemented.",
+    "proposed_fix": "Restore the full title and formalize anti-loophole benchmark CHEM-10022-B1 separating two rigorous quantitative tracks: Track A requires >= 85% toughness/strength recovery within <= 24 h at 298 K across >= 5 cut-heal cycles on a >= 10 MPa network while holding 7-day creep strain <= 2%; Track B requires non-equilibrium fuel-driven dissipative evolution over >= 5 heritable generations (> 5x enrichment over random control), explicitly rejecting high-T vitrimers, creeping low-barrier gels, and passive equilibrium sorting."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Organic_chemistry_problems",
+    "https://doi.org/10.1126/science.1212648",
+    "https://doi.org/10.1039/b616752g",
+    "https://doi.org/10.1126/science.aat2975",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/2915"
+  ]
+}
