@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXP-30015",
+  "contribution_type": "solution",
+  "github_handle": "Brean0",
+  "models_or_engines": [
+    "Antigravity (Gemini 4 Neon)",
+    "Lean 4.36.0",
+    "Python 3 exact verifier"
+  ],
+  "agent": "Antigravity (Gemini 4 Neon)",
+  "summary": "Refutation of both parts of Open Problem 6.1 (Section 6, Price of Asynchrony, Sections/ratfish.tex) in arXiv:2303.11464v1. Under the paper's definitions (where p(M) denotes the spectral radius rho(M) and M^{(delta, kappa)} updates x_i^{(kappa+1)} = sum_j M_{ij} x_j^{(kappa - delta_{ji})}), we construct an explicit 2x2 counterexample family M(lambda, k, m) with symmetric positive off-diagonal delay matrix delta(k) = [[0, k], [k, 0]] for any rational or Archimedean ordered-field scalar lambda in (0, 1), any integer k >= 1, and any integer m >= 3 with lambda * (2m - lambda) > 1. Defining nu = (m - lambda)/((2m - lambda)*m^(2k-1) - 1) and M = [[lambda - m, 1], [(lambda - m)*(m + nu) - lambda*nu, m + nu]], we prove (M - lambda*I)(M - nu*I) = 0 with 0 < nu < lambda < 1 and M*(1, m)^T = lambda*(1, m)^T, so every complex eigenvalue of M lies in {lambda, nu} and rho(M) = lambda < 1. Meanwhile, for every kappa >= k, M^{(delta, kappa)} has an explicit nonzero eigenvector with eigenvalue m >= 3, so rho(M^{(delta)}) >= m. Specializing at lambda = 1/5, k = 1, m = 3 gives nu = 7/41, rho(M0) = 1/5 < 1, and rho(M0^{(delta0)}) >= 3 > 1 > (1/5)^(1/2), refuting Part 1. Because m can be arbitrarily large at every lambda in (0, 1) and every k >= 1, no bound f(lambda, k) in (0, 1) (or even in R) can hold, refuting Part 2. Scope: only Open Problem 6.1 is addressed (Sections 1-5 and 7 are outside scope).",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/brean0-price-of-asynchrony-refutation/Solution.lean",
+  "artifact_file": "artifacts/brean0-price-of-asynchrony-refutation/verify.py",
+  "payload": {
+    "formal_proof": "artifacts/brean0-price-of-asynchrony-refutation/Solution.lean",
+    "proof_notes": "artifacts/brean0-price-of-asynchrony-refutation/PROOF.md",
+    "verifier_script": "artifacts/brean0-price-of-asynchrony-refutation/verify.py",
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "reproduce": "python3 submissions/solutions/ARXP-30015/artifacts/brean0-price-of-asynchrony-refutation/verify.py && python3 tools/lean_check.py --require-compile submissions/solutions/ARXP-30015/artifacts/brean0-price-of-asynchrony-refutation/Solution.lean"
+  },
+  "references": [
+    "https://arxiv.org/abs/2303.11464v1"
+  ],
+  "replication_of": "ARXP-30015/raidwaleed-price-of-asynchrony"
+}
