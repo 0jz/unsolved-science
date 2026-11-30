@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-10030",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "PHYS-10030 is an existence question with a historical clause and unparsed wiki markup ('{{cite journal' appears verbatim in the statement), yet it is filed as tier1 with an exact numeric verifier. It specifies neither the charge unit, nor the flux bound, nor what counts as a detection, so a single unconfirmed candidate event or a GUT construction with no abundance calculation would pass.",
+  "date": "2026-11-30",
+  "payload": {
+    "dirac_charge_in_e": 68.5,
+    "dirac_quantisation": "g_D/e = 2*pi/e^2 = 1/(2*alpha) = 68.5 with alpha = 1/137.036, so any monopole carries a multiple of 68.5 e and the Dirac string is unobservable at that value",
+    "parker_bound_cm2_sr_s": 1e-15,
+    "tightened_parker_bound_cm2_sr_s": 1e-16,
+    "computed": "g_D/e = 1/(2*alpha) = 68.518; flux bounds are order 1e-15 to 1e-16 per cm^2 sr s from the Parker bound and induction searches"
+  },
+  "spec_issue": {
+    "loophole": "The record is a two-part existence question ('did they exist in some past epoch? do any remain today?') carrying a parenthetical about Dirac quantisation, plus unparsed markup: the statement string ends with '{{cite journal', which is a template fragment copied from Wikipedia and never parsed. It has no operational success condition, and four distinct kinds of submission can be read as passing. (1) Single-event detection. Nothing specifies what a detection is: a candidate track or induction signal in a cosmic-ray or induction experiment would satisfy 'do any remain today?' as written, with no requirement on the persistent-current threshold, the number of independent events, the background estimate, or the charge measurement in units of g_D = 68.5e. (2) Theory-only. A grand-unified construction that predicts monopoles passes the 'did they exist' clause without any statement about their mass, their cosmological abundance, or whether inflation dilutes them below the Parker bound (F <~ 1e-15 to 1e-16 cm^-2 sr^-1 s^-1). The monopole problem is precisely the abundance problem, and it is not mentioned. (3) Charge-quantisation argument. Dirac's argument is already a theorem and is true; a submission that restates it adds nothing but is not excluded, because the entry never separates 'explain charge quantisation' from 'find a monopole'. (4) Tier is impossible: 'exact algebraic/numeric verification with zero approximation' cannot decide an empirical existence question, and the 'pending' verifier path does not exist.",
+    "proposed_fix": "Replace with three separately scored atomic problems, each with operational criteria. (A) Detection ('do any remain today?'): a monopole detection must report at least one event with an induction signal consistent with a multiple of the Dirac charge g_D = 68.5e, a measured charge with stated uncertainty, an estimated background from the same apparatus, a flux with confidence interval, and either >= 2 independent events or a background probability below 1e-4; a single unconfirmed candidate is a non-pass. (B) Abundance ('why so few?'): a theory of monopole production must compute the monopole mass, the freeze-out or annihilation abundance, the dilution factor from inflation or a phase transition, and demonstrate that the predicted flux lies below the current Parker bound (state the bound used, 1e-15 or tighter), or predict a flux within reach of a named experiment with its exposure. (C) Formal: state Dirac quantisation as a Lean 4 theorem (charge quantisation from a U(1) bundle over S^2) and machine-check it, and mark it as already known so that it earns no solution credit. Remove the tier1/exact_numeric_verifier tag in favour of tier2 for (A) and (B), strip the '{{cite journal' fragment, and add a lint that rejects unparsed wiki template syntax ('{{', '}}', '[[', '<ref') in any statement field."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Magnetic_monopole",
+    "https://en.wikipedia.org/wiki/Dirac_string",
+    "https://pdg.lbl.gov/",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_physics#High-energy/particle_physics"
+  ]
+}
