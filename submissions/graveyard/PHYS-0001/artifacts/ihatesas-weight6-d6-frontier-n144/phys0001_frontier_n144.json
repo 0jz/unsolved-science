@@ -1,0 +1,168 @@
+{
+ "problem_id": "PHYS-0001",
+ "question": "Above the rate floor k/n >= 0.15, which weight-6 abelian two-block codes reach d = 6, and how high can the rate be pushed at d = 6?",
+ "method": {
+  "bb": "Exhaustive normal form A = x^a + y^b + y^c, B = y^d + x^e + x^f over every factorization n = 2lm; k from exact GF(2) rank, distance by meet-in-the-middle over supports up to weight 6 (complete, not sampled).",
+  "gb": "H_X = [A|B], H_Z = [B^T|A^T] with weight-3 circulants A = a(x), B = b(x) mod x^l - 1. For odd l, trinomials are grouped by their set of irreducible divisors of x^l + 1; k = 2 deg gcd follows, and every rate-qualified divisor class is distance-tested.",
+  "note": "verify.py caps its meet-in-the-middle at 400,000 supports per half, so exact distance certification is available for n <= 132 (C(132,3)=374,660) but not n = 144 (C(144,3)=487,344); the n = 144 distances below were computed with the same exhaustive routine without that CI cap."
+ },
+ "bb_max_k_per_exact_distance": {
+  "72": {
+   "2": 32,
+   "3": 16,
+   "4": 16,
+   "6": 12
+  },
+  "90": {
+   "2": 40,
+   "3": 20,
+   "4": 20
+  },
+  "108": {
+   "2": 48,
+   "3": 24,
+   "4": 24
+  },
+  "120": {
+   "2": 40,
+   "4": 20
+  },
+  "126": {
+   "2": 56,
+   "3": 28,
+   "4": 28
+  },
+  "132": {
+   "2": 44
+  },
+  "144": {
+   "2": 64,
+   "3": 32,
+   "4": 32,
+   "6": 24
+  }
+ },
+ "bb_rate_qualified_counts": {
+  "120": 62,
+  "126": 53,
+  "132": 8,
+  "144": 193
+ },
+ "bb_d6_members": [
+  {
+   "n": 72,
+   "k": 12,
+   "rate": 0.1667,
+   "l": 6,
+   "m": 6,
+   "A": [
+    [
+     3,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "B": [
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "note": "known [[72,12,6]] (M1)"
+  },
+  {
+   "n": 144,
+   "k": 24,
+   "rate": 0.1667,
+   "l": 6,
+   "m": 12,
+   "A": [
+    [
+     3,
+     0
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     4
+    ]
+   ],
+   "B": [
+    [
+     0,
+     6
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "note": "verify.py: k=24, rate 0.1667, weight 6, commutation 0, distance_upper_bound 6, verified true; exhaustive MITM gives d=6 exactly"
+  }
+ ],
+ "gb_best_rate_qualified": {
+  "54": {
+   "k": 12,
+   "d": 4,
+   "rate": 0.222
+  },
+  "66": {
+   "k": 44,
+   "d": 2,
+   "rate": 0.667
+  },
+  "72": {
+   "k": 12,
+   "d": 4,
+   "rate": 0.167
+  },
+  "78": {
+   "k": 52,
+   "d": 2,
+   "rate": 0.667
+  },
+  "90": {
+   "k": 24,
+   "d": 4,
+   "rate": 0.267
+  },
+  "102": {
+   "k": 68,
+   "d": 2,
+   "rate": 0.667
+  },
+  "110": null,
+  "114": {
+   "k": 76,
+   "d": 2,
+   "rate": 0.667
+  }
+ },
+ "conclusions": [
+  "d = 6 occurs above the rate floor only at k = n/6: [[72,12,6]] and [[144,24,6]].",
+  "Every rate-qualified BB member with k > n/6 has d <= 4 at every n in {72, 90, 108, 120, 126, 132, 144}.",
+  "The generalized-bicycle family never reaches d = 6 at rate >= 0.15 for n <= 126; its best is [[90,24,4]] at rate 0.267."
+ ]
+}

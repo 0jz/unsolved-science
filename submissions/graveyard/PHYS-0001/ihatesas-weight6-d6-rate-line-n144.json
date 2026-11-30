@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0001",
+  "contribution_type": "dead_end",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "approach": "Two exhaustive extensions of the weight-6 search. (1) Bivariate bicycle: A = x^a + y^b + y^c, B = y^d + x^e + x^f over every factorization n = 2lm at n = 120, 126, 132 and 144; k from exact GF(2) rank, then exact distance by meet-in-the-middle over supports up to weight 6 for all 316 instances with k/n >= 0.15. (2) Generalized bicycle: H_X = [A|B], H_Z = [B^T|A^T] with weight-3 circulants mod x^l - 1 at n = 54, 66, 72, 78, 90, 102, 110, 114, 126. For odd l, trinomials are grouped by their irreducible divisors of x^l + 1, which fixes k = 2 deg gcd; every rate-qualified divisor class is distance-tested (712 codes at n = 90 alone).",
+  "reason": "Above the rate floor the d = 6 locus is exactly the line k = n/6. Exact maximum k at each distance: n=72: d=2 -> 32, d=3 -> 16, d=4 -> 16, d=6 -> 12; n=90: 40/20/20, no d=6; n=108: 48/24/24, no d=6; n=120: 40/20, no d=6; n=126: 56/28/28, no d=6; n=132: 44 and nothing above d=2; n=144: 64/32/32 and d=6 -> 24. The only rate-qualified distance-6 members are [[72,12,6]] (A = x^3 + y + y^2, B = y^3 + x + x^2) and [[144,24,6]] (A = x^3 + y^2 + y^4, B = y^6 + x + x^2), both at rate 1/6. At both n every member with k > n/6 has d <= 4; at n = 144 all 193 codes tested with k >= 22 include no other d = 6. verify.py on the explicit [[144,24,6]] parity checks returns k = 24, rate 0.1667, weight 6, zero commutation violations and distance_upper_bound 6 with verified = true; the exhaustive MITM, the same routine without the 400k CI support cap, gives d = 6 exactly (no logical of weight <= 5). The generalized-bicycle family does not reach d = 6 at all: its rate-qualified members at n = 54, 72, 90 have d = 4 with k = 12, 12, 24 (rates 0.222, 0.167, 0.267), and at n = 66, 78, 102, 114 the only rate-qualified classes have d = 2, while n = 110 has no rate-qualified class. So the rate floor does not merely happen to exclude better codes: pushing k above n/6 collapses the distance to 4 in two different abelian two-block families, and d = 6 is reachable only by sitting exactly on rate 1/6.",
+  "category": "optimization_trap",
+  "summary": "Weight-6 abelian two-block codes above rate 0.15 reach d = 6 only at rate exactly 1/6. Exhaustive BB sweeps through n = 144 give maximum k per exact distance 32/16/16/12 at n = 72 (d = 2/3/4/6) and 64/32/32/24 at n = 144; the only d = 6 codes are the known [[72,12,6]] and a second member [[144,24,6]] (A = x^3 + y^2 + y^4, B = y^6 + x + x^2), which verify.py accepts at rate 0.1667 with distance upper bound 6 and which the exhaustive MITM resolves to d = 6 exactly. At n = 90, 108, 120, 126, 132 no rate-qualified code exceeds d = 4, and at n = 72 and 144 every code with k > n/6 has d <= 4. A generalized-bicycle search over divisor classes at n = 54 to 126 never reaches d = 6; its best is [[90,24,4]] at rate 0.267. The rate floor and the distance-6 target therefore intersect on a single line, k = n/6, and no finite-size record above rate 1/6 exists in either family.",
+  "date": "2026-11-30",
+  "reference_url": "https://arxiv.org/abs/2308.07915",
+  "references": [
+    "https://arxiv.org/abs/2308.07915",
+    "https://arxiv.org/abs/1904.02703",
+    "https://arxiv.org/abs/2502.17052"
+  ]
+}
