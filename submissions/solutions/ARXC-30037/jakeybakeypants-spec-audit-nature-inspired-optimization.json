@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30037",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30037 (arXiv:2003.03776v1, Nature-Inspired Optimization Algorithms: Challenges and Open Problems): exposes Robotics misclassification (vs. cs.NE/cs.LG/math.OC), 5-problem survey conflation, truncated 361-char statement, and missing verifiers/pending/arxc-30037 via exact center-bias shrink (0.0 unshifted vs 1595.0 shifted d=100) and NFL budget-scaling calculations. Formalizes ARXC-30037-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30037.py",
+  "payload": {
+    "problem_id": "ARXC-30037",
+    "title": "Nature-Inspired Optimization Algorithms: Challenges and Open Problems",
+    "arxiv_metadata": {
+      "arxiv_id": "2003.03776v1",
+      "citation_date": "2020/03/08",
+      "author_count": 1,
+      "subjects": "Neural and Evolutionary Computing (cs.NE); Machine Learning (cs.LG); Optimization and Control (math.OC)",
+      "abstract_char_count": 938
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 15,
+      "sec4_open_problem_count": 5,
+      "sec4_open_problems": [
+        "4.1 Mathematical Framework",
+        "4.2 Parameter Tuning",
+        "4.3 Role of Benchmarking and No-Free-Lunch Theorem",
+        "4.4 Performance Measures",
+        "4.5 Algorithm Scalability"
+      ]
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Robotics",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30037",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 361,
+      "catalog_statement_truncated": true
+    },
+    "opt_loophole_metrics": {
+      "d30_unshifted_rastrigin_shrink": 0.0,
+      "d30_shifted_rastrigin_shrink": 478.5,
+      "d100_unshifted_rastrigin_shrink": 0.0,
+      "d100_shifted_rastrigin_shrink": 1595.0,
+      "d100_shifted_sphere_shrink": 845.0,
+      "nfl_k1000_n10_hit_fraction": 0.9765625,
+      "nfl_k1000_n30_hit_fraction": 9.3e-07
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30037-B1",
+      "name": "Shift-Invariant, Fixed-Budget & Dimension-Scaled Black-Box Optimization Benchmark",
+      "scope_decomposition": "Separate theoretical convergence/NFL proofs (Sections 4.1, 4.3) from empirical black-box benchmarking and parameter-tuning protocols (Sections 4.2, 4.4, 4.5).",
+      "evaluation_requirements": [
+        "1. Randomized shift & orthogonal rotation invariance (Section 4.3): evaluate every black-box benchmark function f(R*(x - x*)) across held-out random shifts x* and orthogonal rotations R so center-biased origin-shrinking heuristics cannot score 0.0 (failing when shifted loss hits 478.5-1595.0).",
+        "2. Strict function-evaluation budget & dimension scaling (Sections 4.4-4.5): cap evaluations at N_eval = 1000 * d across d in {10, 30, 100} and report anytime ECDF / ERT (Expected Running Time) against modern non-metaheuristic baselines (CMA-ES, L-BFGS-B, Nelder-Mead) on restricted problem classes (explicitly bounded away from universal NFL claims).",
+        "3. Fixed cross-problem parameter budget (Section 4.2): prohibit per-function hyperparameter cherry-picking by requiring one fixed hyperparameter schedule (or charging all tuning evaluations inside N_eval)."
+      ],
+      "explicit_non_passes": [
+        "Testing only unshifted origin-centered functions (x* = 0) vulnerable to trivial contraction toward 0.",
+        "Claiming universal superiority across all functions in violation of the No-Free-Lunch theorem.",
+        "Submitting Lean 4 / exact_numeric_verifier proofs against non-existent verifiers/pending/arxc-30037 without an executable BBOB-style evaluation suite."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30037 ('Nature-Inspired Optimization Algorithms: Challenges and Open Problems', arXiv:2003.03776v1 by Xin-She Yang, 2020) has four concrete specification loopholes verified live: (1) Extreme taxonomic misclassification: catalog files ARXC-30037 under Computer Science / Robotics (computer-science__robotics), whereas arXiv subjects are Neural and Evolutionary Computing (cs.NE), Machine Learning (cs.LG), and Optimization and Control (math.OC). (2) 5-problem review conflation and tier1_formal mismatch: live HTML inspection shows 15 headings highlighting 5 broad open areas (4.1 Mathematical Framework, 4.2 Parameter Tuning, 4.3 Benchmarking & NFL, 4.4 Performance Measures, 4.5 Scalability), yet the catalog tags it tier1_formal / exact_numeric_verifier with missing verifier_repo='verifiers/pending/arxc-30037'. (3) Truncated statement: catalog cuts off at 361 characters ('...due to their...') vs. the 938-char abstract, hiding all 5 open problems. (4) Center-bias and NFL loopholes: a 50-step shrink-to-origin heuristic hits 0.0 Rastrigin loss in d=30..100 at x*=0 while stalling at 478.5 (d=30) and 1595.0 (d=100) when shifted, and fixed k=1000 evaluation under NFL drops hit fraction from 0.9765625 (n=10) to 9.3e-7 (n=30).",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30037-B1 and update ARXC-30037: (1) Reclassify subfield from Robotics to Optimization / Evolutionary Computing (cs.NE / cs.LG / math.OC), restore the full 938-character abstract, and reclassify verification from exact_numeric_verifier to docker_benchmark (BBOB-style shifted/rotated suite) plus optional Lean 4 proofs for Section 4.1 convergence theorems. (2) Enforce randomized shift/rotation invariance, fixed evaluation budgets N_eval = 1000*d across d in {10, 30, 100} (charging tuning calls), and CMA-ES/L-BFGS-B baselines."
+  },
+  "references": [
+    "https://arxiv.org/abs/2003.03776v1",
+    "https://arxiv.org/html/2003.03776v1"
+  ]
+}
