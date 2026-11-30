@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20146",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20146 (Xu et al., China Communications 2021): exposes paywalled review boilerplate, multi-issue ambient-backscatter ambiguity, unimplemented verifier (verifiers/pending/phys-20146), and linear-EH/ideal-SIC loopholes (45.79x rate overclaim at d_TR=10m and 12.6 Mbps phantom rate on dead tags), formalizing PHYS-20146-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20146.py",
+  "payload": {
+    "problem_id": "PHYS-20146",
+    "title": "Potential transmission choice for Internet of Things (IoT): Wireless and batteryless communications and open problems",
+    "formalized_benchmark_id": "PHYS-20146-B1",
+    "source_paper": {
+      "doi": "10.23919/jcc.2021.02.016",
+      "authors": [
+        "Zhan Xu",
+        "Guanjie Hu",
+        "Minzheng Jia",
+        "Lan Dong"
+      ],
+      "journal": "China Communications",
+      "volume": "18",
+      "issue": "2",
+      "pages": "241-249",
+      "published": "2021-02",
+      "openalex_id": "https://openalex.org/W3131810941",
+      "crossref_cited_by_count": 7,
+      "openalex_cited_by_count": 8,
+      "openalex_oa_status": "closed",
+      "crossref_references_count": 0
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20146-B1",
+      "target_task": "Physical-layer + MAC benchmark for batteryless ambient backscatter IoT networks operating under realistic nonlinear RF rectifier sensitivity (-18 dBm cold-start floor), two-hop Friis path loss, residual direct-link self-interference (-40 dB SIC), and multi-tag collision.",
+      "required_guarantees": [
+        "Nonlinear RF energy-harvesting model: enforce hard rectifier turn-on sensitivity (P_in >= -18 dBm) and saturation limits rather than linear P_DC = eta * P_RF down to sub-microwatt regimes.",
+        "Explicit direct-link self-interference (SI) budget: model residual carrier leakage (-40 dB SIC or better) against the 2-hop backscattered signal (which suffers 28.6-64.1 dB direct-to-backscatter SIR^-1).",
+        "End-to-end goodput & outage validation across d_ST in [1, 12] m, d_TR in [1, 10] m, and >= 10 concurrent batteryless tags."
+      ],
+      "explicit_non_passes": [
+        "Linear energy-harvesting assumptions claiming 3.5-12.6 Mbps throughput at d_ST = 5-12 m where tag Rx power (-24.0 to -31.6 dBm) lies below the -18 dBm CMOS rectifier cold-start floor (actual rate = 0 kbps)",
+        "Ideal zero-SI receiver assumptions ignoring 48.6 dB direct-to-backscatter ratio at (d_ST=2m, d_TR=10m), inflating achievable rate 45.79x (8,592.5 kbps vs 187.6 kbps at -40 dB SIC)",
+        "Qualitative review summaries of Xu et al. (2021) without link-budget, rectifier, and MAC verification"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20146-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20146/artifacts/jakeybakeypants-audit-phys-20146.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20146 has four specification loopholes: (1) Its 176-character boilerplate statement omits Xu et al. (China Communications 18(2):241-249, 2021, DOI 10.23919/jcc.2021.02.016, oa_status='closed', 0 Crossref references indexed), ambient batteryless backscatter physics, and which open problem (rectifier turn-on floor, direct-link SI cancellation, range, or multi-tag MAC) is targeted; (2) verifiers/pending/phys-20146 does not exist under tier2_simulation/docker_benchmark, with no carrier frequency, path-loss model, rectifier curve, or SI cancellation residual defined; (3) Our live 2.4 GHz Friis two-hop link-budget audit (30 dBm ambient AP, d_SR=15 m, -18 dBm cold-start floor, -40 dB SIC) exposes a massive linear-EH loophole: for d_ST >= 5 m, tag Rx power drops to -24.03 dBm (5m) and -31.64 dBm (12m) — below turn-on (0.0 kbps actual) — while naive linear-EH ideal-SIC models claim 3,548-12,589 kbps; (4) Even for an awake tag at d_ST=2m, d_TR=10m, direct-to-backscatter ratio reaches 48.57 dB, causing ideal-SIC rates (8,592.5 kbps) to overclaim -40 dB SIC rates (187.6 kbps) by 45.79x.",
+    "proposed_fix": "Replace the boilerplate with benchmark PHYS-20146-B1: evaluate ambient/bistatic batteryless backscatter schemes at 2.4 GHz (30 dBm source) under explicit CMOS rectifier cold-start sensitivity (P_in >= -18 dBm), saturation, two-hop Friis loss, -40 dB residual direct-link SIC, and >= 10-tag MAC contention across d_ST in [1, 12] m and d_TR in [1, 10] m."
+  },
+  "references": [
+    "https://doi.org/10.23919/jcc.2021.02.016",
+    "https://api.crossref.org/works/10.23919/jcc.2021.02.016",
+    "https://api.openalex.org/works/https://doi.org/10.23919/jcc.2021.02.016"
+  ]
+}
