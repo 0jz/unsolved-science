@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20015",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: FORM-20015 wraps Bedau et al.'s 2000 14-problem Artificial Life manifesto (Artificial Life, doi:10.1162/106454600300103683; 377 OpenAlex / 203 Crossref cites) in a single inapplicable tier1_formal exact_numeric_verifier stub (verifiers/pending/form-20015). Live Python 3.12 audits expose two quantitative loopholes: (1) unnormalized Open-Ended Evolution novelty counts reward zero-selection neutral drift (8678 unique genomes, 4303 post-g100, 660 majority flips, fitness 17.25/32) over adaptive static OneMax (7479, 3405, 38, fitness 28.717) and moving-target evolution (8048, 3874, 60, fitness 27.7); (2) on 128-cell Elementary Cellular Automata, pure i.i.d. noise (H1=1.0, LZ76=1.0459) and chaotic Rule 30 (H1=1.0, LZ76=1.0635) outscore Turing-complete Rule 110 (H1=0.9889, LZ76=0.9404) unless temporal excess predictability (0.0189 bits vs <=0.0002) is enforced. Formalizes FORM-20015-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20015.py",
+  "references": [
+    "https://doi.org/10.1162/106454600300103683",
+    "https://openalex.org/W2125673923",
+    "https://api.crossref.org/works/10.1162/106454600300103683",
+    "http://arxiv.org/abs/1909.04430v1"
+  ],
+  "spec_issue": {
+    "loophole": "FORM-20015 points to Bedau et al. (2000, 'Open Problems in Artificial Life', doi:10.1162/106454600300103683; 377 OpenAlex / 203 Crossref citations)—a 14-problem field manifesto spanning wet-lab abiogenesis, protocells, open-ended evolution, multicellularity, and artificial-life metrics—while attaching an inapplicable tier1_formal / exact_numeric_verifier stub (verifiers/pending/form-20015). Three loopholes make the spec trivially gameable: (1) 14-problem anthology conflation: no specific challenge, system, or metric is selected, letting any toy simulation claim a pass. (2) Neutral-drift OEE gaming: in our 60-agent, 32-bit, 200-generation audit (seed 20015), unnormalized novelty/turnover counts score zero-selection neutral drift (8678 total unique genomes, 4303 post-g100, 660 post-g50 majority flips, mean fitness 17.25/32) strictly higher than both static OneMax (7479 unique, 3405 post-g100, 38 flips, fitness 28.717) and moving-target adaptive evolution (8048 unique, 3874 post-g100, 60 flips, fitness 27.7). (3) Entropy/LZ complexity gaming in Cellular Automata: across 128-cell, 160-step ECA runs, uniform i.i.d. noise (Shannon H1=1.0 bits, LZ76=1.0459) and chaotic Rule 30 (H1=1.0, LZ76=1.0635) beat universal Rule 110 (H1=0.9889, LZ76=0.9404) because raw entropy/compressibility cannot distinguish randomness from persistent structure.",
+    "proposed_fix": "Decompose FORM-20015 out of the single tier1_formal exact_numeric_verifier stub and formalize computational sub-benchmark FORM-20015-B1 (Open-Ended Evolutionary Activity & Structured Emergent Dynamics, tier2_simulation / docker_benchmark): (1) Split wet-lab origin-of-life challenges from computational ALife benchmarks; (2) For Open-Ended Evolution, require Bedau-Packard neutral-shadow normalization (comparing adaptive lineage persistence and ongoing fitness tracking under non-stationary targets against a fitness-shuffled neutral shadow with matched mutation rate, rejecting pure neutral drift with zero excess adaptive activity); (3) For emergent CA/spatial complexity, score dual structure-plus-novelty criteria—requiring non-zero spatio-temporal excess predictability (H_1 - H_cond > 0) alongside non-trivial LZ76 complexity—so both fixed points (Rule 254) and white noise / chaotic scrambling (Rule 30, i.i.d. noise) fail."
+  }
+}
