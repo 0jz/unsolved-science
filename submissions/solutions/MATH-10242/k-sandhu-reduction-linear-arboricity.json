@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10242",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Claude Code CLI (sonnet)",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Claude Code CLI",
+  "date": "2026-11-30",
+  "summary": "Machine-checked Lean 4.36.0 formalization and exact structural reduction for the Linear Arboricity Conjecture (Akiyama, Exoo, and Harary, 1981; MATH-10242). Proves five exact theorem groups in standalone Lean 4.36.0 + Mathlib v4.36.0 (zero sorry, standard axioms only): (1) hasLinearForestCover_iff_partition & hasLinearForestCover_of_hom: covering E(G) by k linear forests is equivalent to edge-disjoint partitioning into k linear forests, and linear-forest covers pull back along injective graph homomorphisms; (2) linearForestCover_ge_half_deg, acyclic_sum_deg_le, & regular_linearForestCover_sharp: every graph satisfies Delta(G) <= 2k, every acyclic graph on n >= 1 vertices has sum_v deg(v) <= 2(n - 1), and every d-regular graph (d >= 1, n >= 2) requires k >= ceil((d + 1) / 2), proving the conjectured bound cannot be improved for any regular graph; (3) exists_regular_embedding & lac_iff_regular: iterated deficiency-reducing doubling embeds any graph with Delta(G) <= d into a d-regular graph, establishing the exact equivalence reducing the full Linear Arboricity Conjecture to d-regular graphs; (4) star_hasLinearForestCover & cycle_hasLinearForestCover: exact decompositions for all stars K_{1,m} (ceil(m / 2) forests) and all cycles C_n (n >= 3, 2 forests); and (5) completeGraph_even_hasLinearForestCover & completeGraph_odd_hasLinearForestCover: exact decompositions for all K_{2m} (m Walecki zig-zag Hamilton paths) and K_{2m - 1} (m forests).",
+  "proof_file": "artifacts/k-sandhu-reduction-linear-arboricity/LinearArboricityReduction.lean",
+  "reduction": {
+    "target": "The Linear Arboricity Conjecture restricted to d-regular finite simple graphs (where the conjectured bound ceil((d+1)/2) is proved to be a mandatory lower bound)",
+    "argument": "We formalize linear forests (acyclic simple graphs with max degree <= 2), linear forest covers, and edge-disjoint linear forest partitions, proving their equivalence (hasLinearForestCover_iff_partition) and pullback under injective graph homomorphisms (hasLinearForestCover_of_hom). For any finite acyclic graph on n >= 1 vertices, exists_deg_one_of_acyclic and acyclic_sum_deg_le prove sum_v deg(v) <= 2(n - 1), from which regular_linearForestCover_sharp deduces that every d-regular graph (d >= 1, n >= 2) requires at least ceil((d+1)/2) = (d+2)/2 linear forests. Next, doubleStep and exists_regular_embedding prove by induction on maximum degree deficiency that every finite simple graph G with Delta(G) <= d embeds into a d-regular finite simple graph H, yielding lac_iff_regular: LinearArboricityConjecture <-> LinearArboricityRegular. Finally, we prove exact linear-forest decompositions for all stars K_{1,m}, all cycles C_n (n >= 3), and all complete graphs K_{2m} and K_{2m-1} (via the Walecki modular zig-zag bijection on ZMod (2m))."
+  },
+  "references": [
+    "https://doi.org/10.1002/net.3230110108"
+  ]
+}
