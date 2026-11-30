@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20134",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: LIFE-20134 is an unmeasurable grand-challenge editorial; formalized as an ESKAPE WGS-to-MIC and clinical-outcome benchmark (LIFE-20134-B1) with a live NCBI BioSample antibiogram, ChEMBL MIC, and Crossref baseline audit.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "payload": {
+    "problem_id": "LIFE-20134",
+    "title": "Grand challenge of antibiotics resistance: A global, multidisciplinary effort is needed",
+    "source_paper": {
+      "citation": "Xie J. Grand challenge of antibiotics resistance: A global, multidisciplinary effort is needed. Frontiers in Antibiotics 1:984076 (2022). doi:10.3389/frabi.2022.984076",
+      "type": "Specialty grand-challenge editorial surveying antimicrobial resistance (AMR) as a global multidisciplinary challenge, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single falsifiable hypothesis, no pathogen panel (e.g., ESKAPE), no antibiotic/breakpoint standard (CLSI/EUCAST), no dataset or phylogenetic holdout protocol, no MIC error tolerance (Essential/Categorical Agreement, VME/ME), and no clinical outcome or falsification criterion."
+    },
+    "method": "Verified primary source metadata for Xie (2022, doi:10.3389/frabi.2022.984076) via Crossref, audited LIFE-20134 in web/data/shards/life-sciences.json for missing verifiable criteria, and executed a zero-dependency Python 3.12 baseline audit querying live NCBI E-utilities (BioSample total vs. antibiogram-linked isolates) and EBI ChEMBL REST API (standard_type=MIC bioactivity counts) across all 6 WHO-priority ESKAPE pathogens (Enterococcus faecium, Staphylococcus aureus, Klebsiella pneumoniae, Acinetobacter baumannii, Pseudomonas aeruginosa, Enterobacter cloacae).",
+    "result": "Spec audit, not an AMR solution: LIFE-20134 is a broad editorial with an unmeasurable placeholder statement, so any narrow in-vitro MIC anecdote, clonal-outbreak gene lookup, or policy essay could falsely claim to solve it. Our live baseline audit exposes two structural gaps: across all 6 ESKAPE pathogens in NCBI BioSample, only 6,833 of 774,374 sequenced isolates (0.882%) carry linked phenotypic antibiograms (K. pneumoniae: 2,528/236,119 = 1.071%; E. faecium: 156/62,160 = 0.251%), while ChEMBL MIC bioactivity records have a 25.55x pathogen sampling skew (S. aureus=160,956 vs. E. cloacae=6,299 and A. baumannii=17,649). This audit formalizes LIFE-20134 into a loophole-free ESKAPE WGS-to-MIC and clinical-outcome benchmark (LIFE-20134-B1).",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2022, 7 citations) in Biomedical Sciences > Virology & Medical Microbiology. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names zero falsifiable hypothesis, pathogen panel, antibiotic class, CLSI/EUCAST breakpoint standard, phylogenetic split, MIC accuracy metric (Essential Agreement / Very Major Error), or clinical outcome, and verifiers/pending/life-20134 does not exist. Under this wording, any of the following could falsely claim a 'solution': (1) a WGS-to-AMR classifier evaluated on random isolate splits that leak clonal lineages/STs from the same hospital outbreak; (2) an aggregate accuracy score dominated by abundant S. aureus isolates while failing on WHO-critical carbapenem-resistant Gram-negatives (CRKP, CRAB, CRPA); (3) a presence/absence resistance-gene lookup that misses porin/efflux/regulatory MIC shifts; (4) an unvalidated in-vitro compound screen with no cytotoxicity/PK or in-vivo efficacy; or (5) a stewardship policy essay with no quantitative test.",
+    "loophole_free_spec": {
+      "id": "LIFE-20134-B1",
+      "name": "ESKAPE Phylogeny-Disjoint WGS-to-MIC & Clinical AMR Benchmark",
+      "paper_year": 2022,
+      "pathogen_panel": "All 6 ESKAPE pathogens (Enterococcus faecium, Staphylococcus aureus, Klebsiella pneumoniae, Acinetobacter baumannii, Pseudomonas aeruginosa, Enterobacter cloacae), evaluated per-species and per-drug-class (carbapenems, 3rd/4th-gen cephalosporins, fluoroquinolones, aminoglycosides, glycopeptides/oxazolidinones) against standardized broth microdilution MICs interpreted with version-locked CLSI/EUCAST breakpoints.",
+      "validation_design": "Multi-geography clinical isolate datasets (e.g., NCBI Pathogen Detection antibiogram cohorts, PATRIC/BV-BRC, WHO GLASS-linked collections; >= 200 phenotyped isolates per ESKAPE species) evaluated under strict phylogeny-disjoint AND hospital/country-held-out splits (zero MLST/cgMLST clonal-complex overlap and zero geographic-site overlap between training and external test sets).",
+      "co_primary_outcomes": [
+        "Co-primary 1 (FDA/CLSI-grade quantitative MIC accuracy): Essential Agreement (EA, predicted MIC within +/- 1 two-fold dilution of reference broth microdilution) >= 90.0% AND Categorical Agreement (CA, S/I/R) >= 90.0% independently for EACH of the 6 ESKAPE pathogens on locked phylogeny- and site-disjoint external test sets (no pooled-species averaging).",
+        "Co-primary 2 (Clinical safety error ceilings): Very Major Error rate (VME, false-susceptible on true resistant isolates) <= 1.5% AND Major Error rate (ME, false-resistant on true susceptible isolates) <= 3.0% for every ESKAPE pathogen and priority last-line drug class (carbapenems, vancomycin, colistin/ceftazidime-avibactam), outperforming known-AMR-gene catalog rules (e.g., AMRFinderPlus/CARD) on non-enzymatic/porin/efflux resistance."
+      ],
+      "guardrail": "Must report per-species and per-drug confusion matrices, verify zero clonal/MLST leakage via core-genome SNP distance >= 100 SNPs between train and test isolates, and benchmark turnaround time (< 4 hours from sample/reads) if claiming clinical diagnostic utility.",
+      "pass_criteria_benchmark_only": "Both co-primary outcomes met simultaneously across all 6 ESKAPE pathogens on locked phylogeny- and site-disjoint external clinical isolate cohorts with pre-registered analysis code and all guardrails satisfied.",
+      "pass_criteria_therapeutic_or_stewardship": "Any novel antimicrobial therapeutic or stewardship intervention claim (track LIFE-20134-I1) requires: for therapeutics, in-vitro MIC90 against >= 100 clinical MDR ESKAPE isolates, cytotoxicity/selectivity index >= 20, resistance-frequency assay (< 1e-8), and in-vivo efficacy in a validated infection model (followed by pre-registered Phase 2/3 non-inferiority/superiority RCT); for diagnostics/stewardship, a pre-registered multi-center RCT/cluster-RCT showing reduced time-to-appropriate-therapy and 30-day mortality or length of stay.",
+      "explicit_non_passes": [
+        "Random train/test splits of bacterial isolates that leak clonal outbreaks or identical MLST sequence types",
+        "Pooled multi-species accuracy dominated by S. aureus while failing on CRKP, CRAB, or CRPA",
+        "Presence/absence AMR gene catalogs with no quantitative broth-microdilution MIC Essential Agreement or VME <= 1.5% verification",
+        "In-vitro disk-diffusion or single-strain lab hits without MDR clinical-isolate panels, toxicity, or resistance-frequency data",
+        "Narrative AMR policy or stewardship editorials with no pre-registered empirical evaluation"
+      ]
+    },
+    "baseline_audit": {
+      "data_source": "Live zero-dependency Python 3.12 queries (2026-11-30 UTC) against Crossref REST API (doi:10.3389/frabi.2022.984076), NCBI E-utilities BioSample (total vs. antibiogram[filter] counts), and EBI ChEMBL REST API (standard_type=MIC activity counts) across all 6 ESKAPE pathogens.",
+      "caveats": [
+        "NCBI BioSample antibiogram[filter] captures isolates submitted with structured NCBI antibiogram metadata; additional phenotyped isolates exist in BV-BRC/PATRIC or literature supplements, but the 0.882% linkage rate across 774,374 ESKAPE BioSamples still demonstrates severe public genotype-to-phenotype scarcity.",
+        "ChEMBL MIC counts reflect medicinal-chemistry bioactivity records (many against reference lab strains rather than clinical MDR isolates); the 25.55x skew (S. aureus vs. E. cloacae) illustrates why per-species reporting is mandatory.",
+        "API counts reflect live NCBI, ChEMBL, and Crossref releases at audit time (2026-11-30 UTC)."
+      ]
+    },
+    "key_numbers": {
+      "n_eskape_pathogens_audited": 6,
+      "eskape_total_ncbi_biosamples": 774374,
+      "eskape_biosamples_with_antibiogram": 6833,
+      "eskape_pct_biosamples_with_antibiogram": 0.882,
+      "k_pneumoniae_biosamples": 236119,
+      "k_pneumoniae_antibiogram_linked": 2528,
+      "k_pneumoniae_pct_antibiogram": 1.071,
+      "chembl_mic_total_eskape": 285983,
+      "chembl_mic_s_aureus": 160956,
+      "chembl_mic_a_baumannii": 17649,
+      "chembl_mic_max_to_min_skew_ratio": 25.55,
+      "median_pct_antibiogram_across_eskape": 0.937,
+      "source_paper_year": 2022,
+      "source_paper_crossref_citations": 6,
+      "benchmark_pass": "NOT MET (baseline audit only): Across all 6 ESKAPE pathogens in NCBI BioSample, only 6,833 of 774,374 sequenced isolates (0.88%) have linked phenotypic antibiograms (K. pneumoniae: 2,528/236,119, 1.07%), while ChEMBL MIC bioactivity records exhibit a 25.55x pathogen skew (S. aureus=160,956 vs. A. baumannii=17,649). Without per-pathogen CLSI/EUCAST essential-agreement MIC benchmarks, phylogeny-disjoint holdouts, and clinical outcome validation, LIFE-20134 remains unmeasurable as written."
+    },
+    "how_to_reproduce": "Run `python3 submissions/solutions/LIFE-20134/artifacts/jakeybakeypants-baseline-audit-life20134.py` (Python 3.12 standard library only, zero third-party dependencies). It queries Crossref, NCBI BioSample, and ChEMBL REST APIs live across all 6 ESKAPE pathogens, prints the summary table, writes `jakeybakeypants-baseline-results-life20134.json` next to the script, and exits 0 only if all queries succeed.",
+    "limitations": "This is a specification audit and public AMR-surveillance data-gap baseline only. It does not train a WGS-to-MIC predictor, screen novel antibiotics, or run a clinical stewardship trial. Future solutions require locked phylogeny-disjoint clinical isolate benchmarks and tier3_hybrid_lab / protocol_peer_review confirmation.",
+    "references": [
+      "https://doi.org/10.3389/frabi.2022.984076",
+      "https://www.ncbi.nlm.nih.gov/pathogens/",
+      "https://www.ebi.ac.uk/chembl/"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-life20134.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-life20134.py",
+  "spec_issue": {
+    "loophole": "The catalog statement for LIFE-20134 ('Peer-reviewed open frontier (2022, 7 citations) in Biomedical Sciences > Virology & Medical Microbiology. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.') is a specialty grand-challenge editorial (Xie 2022, Front. Antibiot., doi:10.3389/frabi.2022.984076) naming zero falsifiable hypothesis, pathogen panel, CLSI/EUCAST breakpoint standard, phylogenetic holdout protocol, MIC accuracy/error threshold, or clinical endpoint, and verifiers/pending/life-20134 does not exist. Under this wording, random-split WGS classifiers leaking clonal outbreaks, pooled accuracy scores dominated by S. aureus while failing on carbapenem-resistant Gram-negatives, simple AMR-gene catalogs, single-strain in-vitro hits, or stewardship essays could falsely claim a 'solution'. Live NCBI BioSample and ChEMBL audits confirm that only 6,833/774,374 ESKAPE BioSamples (0.882%) carry linked antibiograms and ChEMBL MIC records have a 25.55x pathogen skew.",
+    "proposed_fix": "Formalize LIFE-20134 as phylogeny-disjoint ESKAPE WGS-to-MIC and clinical AMR benchmark LIFE-20134-B1: (1) Scope: all 6 ESKAPE pathogens (E. faecium, S. aureus, K. pneumoniae, A. baumannii, P. aeruginosa, E. cloacae) evaluated per-species and per-drug-class against broth microdilution MICs with version-locked CLSI/EUCAST breakpoints across multi-geography clinical isolate cohorts (>= 200 phenotyped isolates/species) under strict phylogeny-disjoint (zero MLST/cgMLST overlap, >= 100 core SNPs) and site-disjoint external holdout. (2) Co-primary 1: Essential Agreement (within +/-1 two-fold dilution) >= 90.0% AND Categorical Agreement >= 90.0% independently for EACH of the 6 ESKAPE pathogens (no pooled averaging). (3) Co-primary 2: Very Major Error (false-susceptible) <= 1.5% AND Major Error <= 3.0% per pathogen and priority last-line drug class, outperforming known-AMR-gene catalog rules on non-enzymatic/porin/efflux resistance. (4) Therapeutic/stewardship track (LIFE-20134-I1) requires MDR clinical-isolate MIC90 (>= 100 isolates), selectivity index >= 20, resistance frequency < 1e-8, and in-vivo/RCT validation (or cluster-RCT for stewardship). Explicit non-passes: clonal-leaking random splits, pooled S. aureus-dominated accuracy, presence/absence-only gene catalogs, single-strain in-vitro hits, and narrative policy essays."
+  },
+  "references": [
+    "https://doi.org/10.3389/frabi.2022.984076",
+    "https://www.ncbi.nlm.nih.gov/pathogens/",
+    "https://www.ebi.ac.uk/chembl/"
+  ]
+}
