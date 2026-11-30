@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40024",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PROT-40024 misclassifies ER-stress UPR cell signaling under CASP/PDB 3D-folding RMSD criteria and lacks physiological ER-stress & pancreatic-safety gates; formalized as PROT-40024-B1 with live Crossref/Ensembl/Open Targets v4/ClinicalTrials.gov v2 audit.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40024.py",
+  "payload": {
+    "problem_id": "PROT-40024",
+    "title": "The Unfolded Protein Response: Detecting and Responding to Fluctuations in the Protein-Folding Capacity of the Endoplasmic Reticulum",
+    "result": "Spec audit, not a UPR modulator or protein-folding model: PROT-40024 is a keyword-collision misclassification — because its source review (Karagoz, Acosta-Alvear & Walter 2019) contains 'Protein-Folding' in the title, the catalog filed an intracellular ER-stress cell-signaling pathway under Bioinformatics & Computational Biology with copy-pasted PDB/CASP/PED 3D-folding RMSD/lDDT criteria and no implemented verifier (verifiers/pending/prot-40024). This submission formalizes PROT-40024 into a physiologically relevant, pancreatic-safety-gated UPR signaling & proteostasis benchmark (PROT-40024-B1) grounded in a live Crossref, Ensembl, Open Targets v4, and ClinicalTrials.gov v2 audit.",
+    "method": "Audited PROT-40024 and verified live Crossref metadata for Karagoz, Acosta-Alvear & Walter (2019, CSH Perspect. Biol.), Hetz, Zhang & Kaufman (2020, NRMBC), and Sidrauski et al. (2013, eLife, ISRIB). Implemented a zero-dependency Python 3.12 script querying live Ensembl REST and Open Targets v4 across the five core UPR sensors/effectors (ERN1/IRE1a, EIF2AK3/PERK, ATF6, XBP1, HSPA5/BiP) and ClinicalTrials.gov API v2 across 19 interventional UPR/ER-stress clinical trials.",
+    "source_paper": {
+      "citation": "Karagoz GE, Acosta-Alvear D, Walter P. The Unfolded Protein Response: Detecting and Responding to Fluctuations in the Protein-Folding Capacity of the Endoplasmic Reticulum. Cold Spring Harb. Perspect. Biol. 11(9):a033886 (2019). doi:10.1101/cshperspect.a033886",
+      "type": "Cell-biology / ER-proteostasis signaling review (NOT a computational 3D protein-folding paper)",
+      "what_it_does_not_contain": "No CASP/PDB 3D coordinate folding task, no quantitative threshold for adaptive vs terminal UPR switching, and no clinical safety-window specification."
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (3 DOIs), Ensembl REST API (GRCh38), Open Targets Platform v4 GraphQL API, and ClinicalTrials.gov REST API v2 (19 interventional UPR/ER-stress trials), queried 2026-11-30.",
+      "artifact_results_file": "artifacts/jakeybakeypants-baseline-audit-prot40024-results.json",
+      "caveats": [
+        "0/5 core UPR sensors/effectors (ERN1, EIF2AK3, ATF6, XBP1, HSPA5) have an approved drug in Open Targets v4 despite 656-1,717 associated diseases per gene.",
+        "Human Mendelian genetics in Open Targets v4 directly expose the organ-toxicity barrier: EIF2AK3 (PERK) loss causes Wolcott-Rallison syndrome (neonatal pancreatic beta-cell destruction & insulin-dependent diabetes), ERN1 top disease is diabetes mellitus, ATF6 loss causes retinal achromatopsia, and XBP1 carries 4 curated safety liabilities.",
+        "Across 19 interventional UPR/ER-stress clinical trials on ClinicalTrials.gov v2, only 2 have reached Phase III and 2 were terminated."
+      ]
+    },
+    "key_numbers": {
+      "upr_genes_audited": 5,
+      "core_upr_genes_with_approved_drugs": 0,
+      "ern1_ire1a_diseases": 656,
+      "eif2ak3_perk_diseases": 1112,
+      "atf6_diseases": 923,
+      "xbp1_diseases": 880,
+      "xbp1_safety_liabilities": 4,
+      "hspa5_bip_diseases": 1717,
+      "ctgov_interventional_upr_trials": 19,
+      "ctgov_phase3_upr_trials": 2,
+      "ctgov_terminated_upr_trials": 2,
+      "crossref_karagoz2019_cites": 307,
+      "crossref_hetz2020_cites": 2772,
+      "crossref_sidrauski2013_isrib_cites": 728,
+      "benchmark_pass": "NOT MET: PROT-40024's CASP/PDB RMSD criteria are invalid for an ER-stress signaling pathway, 0/5 core UPR targets have approved drugs, and direct PERK/IRE1 blockade carries severe pancreatic/secretory toxicity liabilities."
+    },
+    "loophole": "PROT-40024 suffers from four major loopholes: (1) Complete modality/taxonomy mismatch — a cell-biology ER-stress signaling review (Karagoz & Walter 2019) was auto-classified under Bioinformatics & Computational Biology with copy-pasted PDB/CASP/PED RMSD/lDDT criteria and no verifier (verifiers/pending/prot-40024), so a 3D monomer folding benchmark could claim a win without touching ER proteostasis; (2) Acute chemical-toxin ER-stress loophole — rescuing cells from acute supraphysiological tunicamycin, thapsigargin, or DTT hammers (which globally abolish N-glycosylation or ER Ca2+) does not predict efficacy under chronic physiological secretory or misfolded-protein stress; (3) Branch-selectivity & reporter-only loophole — suppressing a single CHOP/XBP1s luciferase reporter without verifying functional secretory proteostasis (folded client secretion & ERAD clearance); (4) Pancreatic/secretory toxicity loophole — as EIF2AK3/Wolcott-Rallison syndrome and ERN1/diabetes genetics in Open Targets v4 prove, systemic PERK/IRE1 blockade causes severe pancreatic beta-cell and exocrine toxicity unless a dedicated secretory-organ safety window is enforced.",
+    "loophole_free_spec": {
+      "id": "PROT-40024-B1",
+      "name": "Physiological ER-proteostasis & branch-selective UPR modulation benchmark (with secretory-organ safety)",
+      "taxonomy_and_criteria_fix": "Reclassify from Bioinformatics & Computational Biology to Cell Biology / Proteostasis (tier3_hybrid_lab / protocol_peer_review) and remove inapplicable CASP/PDB RMSD/lDDT criteria.",
+      "track_a_mechanistic_branch_dynamics": "Quantitative, time-resolved predictive model + experimental validation separating adaptive UPR (chaperone/ERAD expansion, XBP1s/ATF6) from terminal pro-apoptotic UPR (RIDD/CHOP/DR5) under physiological misfolded-client load (e.g. mutant proinsulin, alpha-1-antitrypsin Z, or rhodopsin P23H — NOT tunicamycin/thapsigargin/DTT alone), predicting cell-fate bifurcation on held-out secretory stress intensities with AUROC >= 0.85 and calibrated probabilities (ECE <= 0.05).",
+      "track_b_therapeutic_upr_modulation": "Branch-selective pharmacological or genetic UPR modulator demonstrating (i) >= 50% rescue of functional folded-client secretion or proteotoxic neurodegeneration/fibrosis pathology in >= 2 chronic physiological in-vivo models, AND (ii) mandatory pancreatic/secretory-organ safety window (>= 10-fold therapeutic index with preserved glucose tolerance, fasting insulin/C-peptide, exocrine amylase/lipase, and pancreatic islet/acinar histology over >= 28 days of dosing, guarding against PERK/Wolcott-Rallison-like toxicity).",
+      "explicit_non_passes": [
+        "3D protein-folding PDB/CASP RMSD/lDDT benchmarks submitted against this ER-stress signaling problem",
+        "Rescue of acute tunicamycin, thapsigargin, or DTT chemical toxicity without chronic physiological misfolded-protein stress validation",
+        "Single-reporter (CHOP/BiP/XBP1s luciferase) modulation without functional client-folding/secretion and cell-viability readouts",
+        "In-vivo PERK/IRE1/ATF6 modulators lacking >= 28-day pancreatic endocrine/exocrine and metabolic safety evaluation"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PROT-40024/artifacts/jakeybakeypants-baseline-audit-prot40024.py (zero external dependencies; Python 3.12 stdlib only). Queries Crossref (3 DOIs), Ensembl REST, Open Targets v4 (ERN1, EIF2AK3, ATF6, XBP1, HSPA5), and ClinicalTrials.gov v2 (19 interventional UPR/ER-stress trials) live, writes jakeybakeypants-baseline-audit-prot40024-results.json, and exits 0 only if all four APIs resolve live.",
+    "limitations": "This is a specification audit and public-database baseline only. It does not design a UPR modulator, perform ER-stress cell assays, or claim any therapeutic breakthrough.",
+    "references": [
+      "https://doi.org/10.1101/cshperspect.a033886",
+      "https://doi.org/10.1038/s41580-020-0250-z",
+      "https://doi.org/10.7554/eLife.00498",
+      "https://api.platform.opentargets.org/api/v4/graphql",
+      "https://clinicaltrials.gov/api/v2/studies?query.term=unfolded+protein+response&pageSize=30"
+    ]
+  },
+  "spec_issue": {
+    "loophole": "PROT-40024 suffers from a keyword-collision modality mismatch plus three translational loopholes: (1) Its source review (Karagoz, Acosta-Alvear & Walter 2019) is an intracellular ER-stress cell-signaling review on the Unfolded Protein Response (UPR), yet the catalog misclassified it under Bioinformatics & Computational Biology with copy-pasted PDB/CASP/PED 3D-folding RMSD/lDDT criteria and no verifier (verifiers/pending/prot-40024); (2) Acute chemical ER-stress hammers (tunicamycin/thapsigargin/DTT) fail to model chronic physiological misfolded-client load; (3) Reporter-only XBP1s/CHOP readouts omit functional client folding/secretion; (4) Our live Ensembl + Open Targets v4 + ClinicalTrials.gov v2 audit shows 0/5 core UPR sensors/effectors (ERN1, EIF2AK3, ATF6, XBP1, HSPA5) have approved drugs, human genetics link EIF2AK3 directly to Wolcott-Rallison syndrome (pancreatic beta-cell destruction/diabetes), ERN1 to diabetes, ATF6 to retinal achromatopsia, and XBP1 to 4 curated safety liabilities, while only 2/19 interventional UPR trials reach Phase III.",
+    "proposed_fix": "Reclassify PROT-40024 to Cell Biology / Proteostasis (tier3_hybrid_lab), remove inapplicable CASP/PDB RMSD criteria, and formalize two-track benchmark PROT-40024-B1: (1) Track A (Adaptive vs Terminal UPR Bifurcation): quantitative time-resolved model + experimental validation under physiological misfolded-client stress (e.g. mutant proinsulin, alpha-1-antitrypsin Z, rhodopsin P23H — not tunicamycin/thapsigargin/DTT alone) predicting cell-fate bifurcation on held-out stress regimes (AUROC >= 0.85, ECE <= 0.05); (2) Track B (Branch-Selective UPR Modulation): >=50% functional client-secretion or proteotoxic pathology rescue across >=2 chronic physiological in-vivo models paired with a mandatory >=28-day pancreatic endocrine/exocrine safety window (>=10x therapeutic index, preserved glucose tolerance, insulin, amylase/lipase, and islet histology). Explicitly reject CASP/PDB folding submissions, acute chemical-toxin-only rescue, reporter-only screens, and pancreatic-safety-free PERK/IRE1 modulators."
+  },
+  "references": [
+    "https://doi.org/10.1101/cshperspect.a033886",
+    "https://doi.org/10.1038/s41580-020-0250-z",
+    "https://doi.org/10.7554/eLife.00498",
+    "https://api.platform.opentargets.org/api/v4/graphql",
+    "https://clinicaltrials.gov/api/v2/studies?query.term=unfolded+protein+response&pageSize=30"
+  ]
+}
