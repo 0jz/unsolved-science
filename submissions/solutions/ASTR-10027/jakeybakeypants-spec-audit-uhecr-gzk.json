@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10027",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live Crossref + OpenAlex baseline audit of ASTR-10027 (Oh-My-God particle & UHECRs above the GZK cutoff): exposes the GZK 'cutoff' vs local-horizon misconception (proton Delta-resonance mfp 1.58 Mpc, energy-loss length 7.89 Mpc at 5.545e19 eV threshold—allowing local <=50-100 Mpc sources), 26x Z=1 proton vs Z=26 Fe Hillas rigidity & magnetic-deflection ambiguity (1.067e12 vs 4.105e10 T*m at 3.2e20 eV), omitted <X_max> mass-composition & Auger/TA dipole-anisotropy observables, 1.56x trans-GZK flux sensitivity to 15% energy-scale systematics, and missing verifiers/pending/astr-10027 under tier1_formal, formalized into benchmark ASTR-10027-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10027.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10027.py",
+  "payload": {
+    "problem_id": "ASTR-10027",
+    "title": "The Oh-My-God particle and other ultra-high-energy cosmic rays",
+    "method": "Audited the ASTR-10027 catalog entry and local verifier path, then ran a zero-dependency Python 3.12 script querying live Crossref REST API and OpenAlex REST API metadata for 5 canonical UHECR papers (Greisen 1966, Bird et al. 1995 Oh-My-God, Kotera & Olinto 2011, Pierre Auger 2017 dipole, Telescope Array 2023 Amaterasu), and computing GZK photopion thresholds, Delta-resonance attenuation lengths, Hillas rigidities (Z=1 vs Z=26), and energy-scale systematic flux shifts.",
+    "result": "Spec audit and live empirical baseline only (not a UHECR source-catalog solution). Confirms verifiers/pending/astr-10027 does not exist and demonstrates that GZK suppression (5.545e19 eV on 2x-mean CMB Wien photons; 1.109e20 eV on mean 6.344e-4 eV CMB) imposes a local propagation horizon (Delta-resonance mfp 1.58 Mpc, proton loss length 7.89 Mpc) rather than an absolute energy ceiling, while Z=26 Fe reduces the 3.2e20 eV Hillas BR requirement 26x (from 1.067e12 to 4.105e10 T*m) at the cost of 26x larger magnetic deflection and photodisintegration, and a 15% Auger/TA energy-scale offset shifts trans-GZK flux by 1.56x. Formalized into benchmark ASTR-10027-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "OpenAlex REST API (https://api.openalex.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "Crossref and OpenAlex citation counts reflect live snapshots as of 2026-11-30.",
+        "Delta-resonance mfp (1.58 Mpc) and loss length (7.89 Mpc) represent peak-resonance analytic scales at E >> 1e20 eV; full Monte Carlo propagation (CRPropa/SimProp) integrates over the Planck CMB + EBL spectrum and nuclear photodisintegration chains.",
+        "This submission formalizes an anti-loophole UHECR benchmark (ASTR-10027-B1)."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "mean_cmb_photon_ev": 0.00063437,
+      "gzk_threshold_mean_cmb_ev": 1.109e+20,
+      "gzk_threshold_wien2x_ev": 5.545e+19,
+      "delta_resonance_mfp_mpc": 1.58,
+      "proton_gzk_energy_loss_length_mpc": 7.89,
+      "omg_3_2e20_proton_gamma": 341100000000.0,
+      "amaterasu_2_44e20_proton_gamma": 260100000000.0,
+      "omg_hillas_br_proton_z1_t_m": 1067000000000.0,
+      "omg_hillas_br_iron_z26_t_m": 41050000000.0,
+      "flux_shift_from_15pct_energy_scale_offset": 1.56,
+      "greisen_1966_crossref_cites": 2426,
+      "bird_1995_crossref_cites": 456,
+      "kotera_olinto_2011_crossref_cites": 388,
+      "auger_2017_dipole_crossref_cites": 316,
+      "ta_2023_amaterasu_crossref_cites": 80
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10027-B1",
+      "required_observables": [
+        "Replace 'exceeds the GZK cutoff' framing with explicit distance-horizon propagation bounds (lambda_loss ~ 7.89 Mpc at E ~ 3e20 eV) testing both local astrophysical accelerators (<= 50-100 Mpc: starburst galaxies, Cen A / M87-type radio galaxies, magnetars, TDEs) and cosmological propagation (CRPropa/SimProp over CMB + EBL).",
+        "Require joint multi-observable fit rather than Hillas-diagram energetics alone: (1) Auger + TA combined energy spectrum (including ankle and GZK suppression), (2) shower-maximum depth <X_max> and sigma(X_max) constraining mass composition (proton vs CNO/Si/Fe, separating 1.067e12 vs 4.105e10 T*m Hillas regimes), and (3) arrival-direction anisotropies (Auger 2017 >8 EeV dipole, starburst/AGN correlations, and Amaterasu 2.44e20 eV local-void arrival geometry).",
+        "Propagate +/- 14% Auger-TA calorimetric energy-scale systematic uncertainty (1.56x trans-GZK flux shift) and enforce upper limits on secondary cosmogenic GZK photon and EeV neutrino fluxes (IceCube / Auger limits) to rule out top-down exotic-decay loopholes."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10027/artifacts/jakeybakeypants-audit-astr-10027.py",
+    "limitations": "Specification and live literature/GZK-horizon baseline audit only; does not run full 3D CRPropa Monte Carlo propagation over extragalactic magnetic fields."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10027 exhibits five specification loopholes: (1) GZK 'cutoff' misconception: implies energies above 5e19 eV are forbidden from any source, whereas GZK is a local distance horizon (Delta-resonance mfp 1.58 Mpc, proton loss length 7.89 Mpc at 5.545e19-1.109e20 eV threshold) that local <=50-100 Mpc accelerators naturally satisfy. (2) Proton vs heavy-nucleus Hillas & deflection degeneracy: Z=26 Fe reduces the 3.2e20 eV Hillas BR requirement 26x (4.105e10 vs 1.067e12 T*m) while increasing IGMF deflection 26x and swapping photopion loss for nuclear photodisintegration—yet no mass-composition <X_max> constraint is specified. (3) Missing anisotropy & multimessenger bounds: omits Auger >8 EeV dipole anisotropy, Amaterasu local-void arrival constraints, and cosmogenic photon/neutrino limits that exclude top-down decay models. (4) Unaccounted Auger-vs-TA energy-scale offset: a 15% systematic energy calibration shift changes trans-GZK integral flux by 1.56x. (5) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10027 demands a Lean 4 / Coq proof for relativistic plasma acceleration and extragalactic CR propagation.",
+    "proposed_fix": "Adopt benchmark ASTR-10027-B1: (1) Replace tier1_formal with CRPropa/SimProp propagation + source-population verification jointly matching Auger+TA spectrum (with +/-14% energy-scale margin), <X_max>/sigma(X_max) mass composition, >8 EeV dipole and hotspot anisotropies, and IceCube/Auger cosmogenic neutrino/photon upper limits."
+  },
+  "references": [
+    "https://doi.org/10.1103/PhysRevLett.16.748",
+    "https://doi.org/10.1086/175344",
+    "https://doi.org/10.1146/annurev-astro-081710-102620",
+    "https://doi.org/10.1126/science.aan4338",
+    "https://doi.org/10.1126/science.abo5095"
+  ]
+}
