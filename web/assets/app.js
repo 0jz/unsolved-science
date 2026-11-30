@@ -1390,6 +1390,7 @@ const UI_EXTRA = {
     vf_count_lean4: "Lean 4 proofs", vf_count_machine: "Verified results", vf_count_problems: "Problems",
     vf_proof: "Proof", vf_artifact: "Artifact", vf_submission: "Submission", vf_problem: "Problem",
     vf_solution: "Solution", vf_milestone: "Milestone", vf_empty: "Nothing in this filter.",
+    vf_cite: "Cite (BibTeX)", vf_open_proof: "Open Proof", vf_reproduce: "Reproduce", vf_copied: "Copied!",
     vf_showing: (n, total) => n === total ? `${total} verified results` : `Showing ${n} of ${total}`,
     explore_kicker: "Explore", explore_title: "Four ways in.",
     ex_map_t: "Science Map", ex_map_d: "Fly through every subfield of science as an interactive star chart.",
@@ -1437,6 +1438,7 @@ const UI_EXTRA = {
     vf_count_lean4: "Preuves Lean 4", vf_count_machine: "Résultats vérifiés", vf_count_problems: "Problèmes",
     vf_proof: "Preuve", vf_artifact: "Artefact", vf_submission: "Soumission", vf_problem: "Problème",
     vf_solution: "Solution", vf_milestone: "Jalon", vf_empty: "Aucune entrée pour ce filtre.",
+    vf_cite: "Citer (BibTeX)", vf_open_proof: "Ouvrir la preuve", vf_reproduce: "Reproduire", vf_copied: "Copié !",
     vf_showing: (n, total) => n === total ? `${total} résultats vérifiés` : `${n} sur ${total}`,
     explore_kicker: "Explorer", explore_title: "Quatre portes d'entrée.",
     ex_map_t: "Carte des sciences", ex_map_d: "Survole chaque sous-champ de la science comme une carte du ciel interactive.",
@@ -1812,9 +1814,52 @@ function vfBadge(e, u) {
 }
 function vfProofHref(e) { return e.proof_url || e.submission_url || e.problem_path; }
 function vfProofLabel(e, u) {
-  if (e.kind === "lean4" && e.proof_url) return u.vf_proof;
-  if (e.proof_url) return u.vf_artifact;
-  return u.vf_submission;
+  if (e.kind === "lean4" && e.proof_url) return u.vf_open_proof || u.vf_proof;
+  if (e.proof_url) return u.vf_reproduce || u.vf_artifact;
+  return u.vf_reproduce || u.vf_submission;
+}
+function vfBibtexEscape(s) {
+  return String(s || "").replace(/\\/g, "\\\\").replace(/[{}]/g, "\\$&").replace(/\s+/g, " ").trim();
+}
+function vfBibtexKey(e) {
+  const year = String(e.date || "").slice(0, 4) || "2026";
+  const handle = String(e.handle || "anonymous").replace(/[^A-Za-z0-9_-]/g, "");
+  const id = String(e.problem_id || "unknown").replace(/[^A-Za-z0-9_-]/g, "");
+  return `unsolvedscience_${id}_${handle}_${year}`;
+}
+function vfBibtex(e) {
+  const year = String(e.date || "").slice(0, 4) || "2026";
+  const id = e.problem_id || "unknown";
+  const title = vfBibtexEscape(`${id}: ${e.title || id}`);
+  const author = vfBibtexEscape(e.handle || "anonymous");
+  const page = "https://unsolvedscience.org/verified/";
+  const submission = e.submission_url || e.proof_url || page;
+  const kind = e.kind === "lean4" ? "Lean 4 formal proof" : "Machine-verified result";
+  return [
+    `@misc{${vfBibtexKey(e)},`,
+    `  author       = {{${author}}},`,
+    `  title        = {{${title}}},`,
+    `  year         = {${year}},`,
+    `  howpublished = {{Unsolved Science}},`,
+    `  url          = {${page}},`,
+    `  note         = {${kind}. Contributor: @${author}. GitHub: ${submission}}`,
+    `}`
+  ].join("\n");
+}
+function citeVerified(btn, text) {
+  const label = btn.textContent;
+  const copied = (ui() && ui().vf_copied) || "Copied!";
+  const done = () => {
+    btn.classList.remove("burst"); void btn.offsetWidth; btn.classList.add("burst");
+    setTimeout(() => btn.classList.remove("burst"), 600);
+    btn.textContent = copied;
+    setTimeout(() => { btn.textContent = label; }, 1500);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => copyText(btn, text));
+  } else {
+    copyText(btn, text);
+  }
 }
 function renderVfRow(e, u, compact) {
   const title = e.title || e.problem_id;
@@ -1840,7 +1885,8 @@ function renderVfRow(e, u, compact) {
       </div>
     </div>
     <div class="vf-links">
-      <a href="${esc(vfProofHref(e))}"${e.proof_url || e.submission_url ? ' target="_blank" rel="noopener"' : ""}>${esc(vfProofLabel(e, u))} ↗</a>
+      <button type="button" class="vf-cite" onclick='citeVerified(this, ${JSON.stringify(vfBibtex(e))})'>${esc(u.vf_cite)}</button>
+      <a class="vf-reproduce" href="${esc(vfProofHref(e))}"${e.proof_url || e.submission_url ? ' target="_blank" rel="noopener"' : ""}>${esc(vfProofLabel(e, u))} ↗</a>
       <a href="${esc(e.problem_path)}">${esc(u.vf_problem)} →</a>
     </div>
   </li>`;
