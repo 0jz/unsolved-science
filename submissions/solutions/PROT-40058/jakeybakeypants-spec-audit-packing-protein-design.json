@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40058",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PROT-40058 ('Perturbing the energy landscape for improved packing during computational protein design', Maguire et al., Proteins 2020, doi:10.1002/prot.26030, 187 live Crossref citations). Live Crossref, RCSB PDB v2, and a deterministic packing reward-hacking simulation (N=500 designs) expose four major loopholes in the boilerplate CASP/PDB folding criteria: (1) blind CASP monomer folding RMSD/lDDT does not evaluate side-chain core packing or computational sequence design; (2) single-force-field energy minimization rewards hydrophobic surface stuffing and buried unsatisfied H-bonds — in our simulation, an unpenalized REU optimizer achieves a superficially better -3.456 REU/res while inflating surface hydrophobicity to 43.8% and buried unsats to 4.05/protein (0.0% orthogonal pass rate vs. 80.2% for an orthogonal-gated packer at -3.100 REU/res, 17.9% surface hydrophobicity, 0.66 BUNS); (3) fixed-backbone native sequence recovery (%) is superseded by ProteinMPNN (2,466 citations); and (4) 5,740 post-2024 <=1.5 A PDB structures (out of 28,469 total) plus 174 post-2024 de novo design PDBs and Tsuboyama et al. (2023, 449 citations) mega-scale folding stability data enable a rigorous post-2024 benchmark (PROT-40058-B1).",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-prot40058-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40058.py",
+  "payload": {
+    "audit_verdict": "BOILERPLATE_FOLDING_MISMATCH_AND_PACKING_REWARD_HACKING_LOOPHOLES",
+    "key_numbers": {
+      "source_doi": "10.1002/prot.26030",
+      "source_year": 2020,
+      "source_crossref_citations": 187,
+      "proteinmpnn_2022_citations": 2466,
+      "tsuboyama_2023_megascale_citations": 449,
+      "rcsb_highres_le_1p5A_all_pdb": 28469,
+      "rcsb_highres_le_1p5A_post_2024_pdb": 5740,
+      "rcsb_denovo_design_all_pdb": 435,
+      "rcsb_denovo_design_post_2024_pdb": 174,
+      "sim_unpenalized_reu_per_res": -3.456,
+      "sim_unpenalized_surface_hyd_pct": 43.8,
+      "sim_unpenalized_buns": 4.05,
+      "sim_unpenalized_pass_rate_pct": 0.0,
+      "sim_gated_reu_per_res": -3.1,
+      "sim_gated_surface_hyd_pct": 17.9,
+      "sim_gated_buns": 0.66,
+      "sim_gated_pass_rate_pct": 80.2
+    },
+    "baseline_audit": {
+      "method": "Zero-dependency Python 3.12 script querying live Crossref REST API (Maguire et al. 2020 source; Dauparas et al. 2022 ProteinMPNN; Tsuboyama et al. 2023 mega-scale stability), RCSB PDB v2 Search API (<=1.5 A high-resolution crystal structures and de novo protein design structures, all vs. post-2024), plus a deterministic seed=42 packing reward-hacking simulation (N=500 designs).",
+      "findings": [
+        "Metric mismatch: PROT-40058 evaluates computational side-chain packing and sequence design (Rosetta FastDesign), not blind CASP monomer folding; boilerplate RMSD/lDDT criteria on CASP splits do not test core packing density, cavity volume, or sequence designability.",
+        "Force-field reward-hacking loophole: In our N=500 simulation, an unpenalized single-force-field optimizer achieves a lower raw score (-3.456 vs. -3.100 REU/res) by inflating surface hydrophobicity (43.8% vs. 17.9%) and buried unsatisfied H-bonds (4.05 vs. 0.66/protein), collapsing orthogonal biophysical pass rate to 0.0% vs. 80.2%.",
+        "Prospective high-res & experimental stability availability: RCSB PDB holds 5,740 post-2024 <=1.5 A crystal structures (28,469 total) and 174 post-2024 de novo design structures (435 total), enabling leak-free flexible-backbone packing and stability benchmarks alongside ProteinMPNN (2,466 citations) and Tsuboyama et al. (2023, 449 citations) experimental Delta-G measurements."
+      ]
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "PROT-40058-B1",
+      "evaluation_tracks": [
+        "Track 1 (Post-2024 <=1.5 A high-resolution flexible-backbone packing): Repack and redesign homology-reduced (<=30% seq-id to pre-2024 PDB) post-2024 <=1.5 A backbones (sampled from 5,740 available entries), scoring core packing density (PackStat / cavity volume), MolProbity clashscore <= 10, buried unsatisfied polar atoms <= 1/100 res, surface hydrophobic patch fraction <= 25%, and orthogonal structure-predictor self-consistency (scRMSD <= 1.5 A, pLDDT >= 85).",
+        "Track 2 (Experimental thermostability & Delta-Delta-G prediction): Evaluate zero-shot packing-stability correlation (Spearman rho >= 0.65) on held-out Tsuboyama et al. (2023) cDNA-display proteolysis folding stability splits (<=30% seq-id).",
+        "Track 3 (Modern baseline comparator): Must match or outperform ProteinMPNN + FastRelax on identical compute budgets across both orthogonal scRMSD pass rate and experimental stability correlation."
+      ],
+      "primary_metrics": [
+        "Orthogonal biophysical pass rate (scRMSD <= 1.5 A, MolProbity clashscore <= 10, BUNS <= 1/100 res, surface hydrophobic fraction <= 25%) exceeding ProteinMPNN baseline on post-2024 <=1.5 A holdouts.",
+        "Side-chain chi1/chi2 rotamer recovery and core cavity volume reduction without increasing surface hydrophobicity.",
+        "Spearman rho >= 0.65 on homology-split experimental folding stability (Delta-G / Delta-Tm)."
+      ]
+    },
+    "explicit_non_passes": [
+      "Blind CASP monomer structure-prediction RMSD/lDDT submissions that perform no sequence design or side-chain packing.",
+      "Single-force-field energy minimization (e.g., Rosetta REU only) without orthogonal scRMSD, surface-hydrophobicity, and buried-unsatisfied H-bond gates.",
+      "Fixed-backbone native sequence recovery (%) reported on pre-2024 crystal backbones without orthogonal foldability or solubility checks.",
+      "Claims outperforming 2019 Rosetta FastDesign without benchmarking against modern inverse-folding baselines (ProteinMPNN / LigandMPNN)."
+    ],
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/PROT-40058/artifacts/jakeybakeypants-baseline-audit-prot40058.py` from repo root (Python 3.12 stdlib only, live Crossref + RCSB PDB v2 APIs + deterministic seed=42 simulation). Regenerates `jakeybakeypants-baseline-audit-prot40058-results.json` and exits 0.",
+    "limitations": [
+      "The N=500 packing simulation uses synthetic biophysical distributions to illustrate single-force-field reward hacking; full verifier runs require atomic coordinates and orthogonal AlphaFold2/ESMFold + MolProbity evaluation.",
+      "Crossref and RCSB PDB counts reflect live archive state as of 2026-11-30."
+    ]
+  },
+  "spec_issue": {
+    "loophole": "PROT-40058 ('Perturbing the energy landscape for improved packing during computational protein design', Maguire et al., Proteins 2020, doi:10.1002/prot.26030, 187 citations) has boilerplate CASP/PDB folding criteria ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split') and a pending verifier ('verifiers/pending/prot-40058') that create four severe loopholes: (1) Domain mismatch: the paper addresses side-chain rotamer packing and sequence design (Rosetta FastDesign), not blind CASP monomer folding; (2) Force-field reward hacking: optimizing a single energy function (REU) without solubility/geometry gates rewards surface hydrophobic stuffing and buried unsatisfied H-bonds — in our deterministic N=500 simulation, an unpenalized optimizer achieves a superficially better -3.456 REU/res but inflates surface hydrophobicity to 43.8% and buried unsats to 4.05/protein (0.0% orthogonal pass rate vs. 80.2% for an orthogonal-gated packer at -3.100 REU/res, 17.9% surface hydrophobicity, 0.66 BUNS); (3) Superseded fixed-backbone sequence recovery: native % identity on pre-2024 backbones is trivially inflated and superseded by ProteinMPNN (Dauparas et al. 2022, 2,466 citations); and (4) Missing experimental stability validation despite Tsuboyama et al. (2023, 449 citations) mega-scale folding stability data.",
+    "proposed_fix": "Replace the boilerplate CASP folding criteria with anti-loophole computational packing & design benchmark PROT-40058-B1: (1) Post-2024 <=1.5 A high-resolution crystal holdouts (sampled from 5,740 post-2024 <=1.5 A PDB entries at <=30% seq-id to pre-2024 PDB) plus post-2024 de novo backbones (174 entries) requiring simultaneous orthogonal self-consistency (scRMSD <= 1.5 A, pLDDT >= 85), MolProbity clashscore <= 10, buried unsatisfied H-bonds <= 1/100 residues, and surface hydrophobic fraction <= 25%; (2) Homology-reduced experimental folding stability validation (Spearman rho >= 0.65 on Tsuboyama et al. 2023 cDNA-display proteolysis Delta-G splits); and (3) Mandatory comparison against ProteinMPNN + FastRelax on identical compute budgets. Disqualify CASP monomer folding submissions, REU-only energy claims, and fixed-backbone sequence-recovery-only scores."
+  },
+  "references": [
+    "https://doi.org/10.1002/prot.26030",
+    "https://doi.org/10.1126/science.add2187",
+    "https://doi.org/10.1038/s41586-023-06328-6",
+    "https://search.rcsb.org/rcsbsearch/v2/query"
+  ]
+}
