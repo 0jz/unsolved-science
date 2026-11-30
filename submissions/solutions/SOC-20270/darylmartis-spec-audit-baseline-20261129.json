@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20270",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: SOC-20270 is unmeasurable as written; formalized as adult-literacy and digital-access benchmark SOC-20270-B1.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "problem_id": "SOC-20270",
+    "title": "Towards a digital learning ecology to address the grand challenge in adult literacy",
+    "source_paper": {
+      "citation": "Towards a digital learning ecology to address the grand challenge in adult literacy. Interactive Learning Environments 31(1) (2020). doi:10.1080/10494820.2020.1789668",
+      "type": "Digital-learning framework paper, not a hypothesis-testing study",
+      "headline_challenges": [
+        "The adult learning ecology has expanded to include digital access, requiring new theory for low-literate learners who may not have benefited from educational technology",
+        "The Digital Learning Ecology (DLE) framework identifies three dimensions - context, design and motivation - drawing on cognitive learning, multimedia design and language learning ecology",
+        "A mobile learning solution based on DLE, built for the Barbara Bush Foundation XPRIZE Adult Literacy competition, showed significant learning gains in internal and external (XPRIZE) evaluations",
+        "Many low-literate adults in the study demonstrated low digital literacy, indicating a need for more accessible interfaces with enhanced signifiers",
+        "Scaling the approach to communities in non-formal and formal settings, and adapting it for learners with specific learning disabilities, remained future work"
+      ],
+      "what_it_does_not_contain": "No population-level outcome measure, no baseline, no effect-size threshold, no time horizon, and no falsification criterion for the grand challenge itself. A single app's learning gains in a competition cohort are not a world-level literacy result."
+    },
+    "method": "Read the source paper abstract and catalog entry for SOC-20270 in full. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the adult-literacy and Internet-use indicators the paper's argument is about, with youth literacy as guardrail and mobile subscriptions as context. No app, intervention or learning programme was tested and none is claimed.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2020, 32 citations) in Education > Educational Technology. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no single testable hypothesis, population, intervention, outcome, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a literacy app with downloads or engagement but no measured literacy gain, a learning gain in school-age children presented as adult literacy, a single-country or single-cohort pilot presented as a world result, an Internet-access gain presented as a literacy gain, or a review of digital-learning opportunities with no new data. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "loophole_free_spec": {
+      "id": "SOC-20270-B1",
+      "name": "Adult literacy and digital access benchmark",
+      "population": "World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world",
+      "baseline_year": 2020,
+      "paper_year": 2020,
+      "co_primary_outcomes": [
+        "Adult literacy rate, population 15+ (%), World Bank SE.ADT.LITR.ZS",
+        "Individuals using the Internet (% of population), World Bank IT.NET.USER.ZS"
+      ],
+      "pass_criteria_benchmark_only": "Adult literacy rate (World Bank SE.ADT.LITR.ZS) at or above 95% AND individuals using the Internet (World Bank IT.NET.USER.ZS) at or above 90%, both sustained for two consecutive years, with the youth-literacy guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass.",
+      "guardrail": "Youth literacy rate, population 15-24 (World Bank SE.ADT.1524.LT.ZS) must not fall below its 2020 level of 92.64% in the pass years; it was 93.11% in 2024.",
+      "pass_criteria_intervention": "A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named digital learning intervention for low-literate adults, in a named population, showing a pre-specified effect on a validated literacy assessment (not app downloads, engagement or time-on-task alone), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis, plus reporting of digital-literacy and access outcomes for the same participants. Post-hoc subgroups and unregistered analyses do not pass.",
+      "explicit_non_passes": [
+        "A literacy app with downloads, engagement or time-on-task but no measured literacy gain",
+        "A learning gain in school-age children presented as an adult-literacy result",
+        "A single-country or single-cohort pilot presented as a world result",
+        "An Internet-access gain presented as a literacy gain with no literacy outcome",
+        "A review of digital-learning opportunities with no new data or pre-registered test",
+        "An unregistered post-hoc analysis, or a result with no validated literacy assessment"
+      ],
+      "integration_track": "Digital-learning interventions are separate narrow tracks with their own pre-registered protocol, named intervention, named adult population, named literacy endpoint and evaluation design, not substitutes for the population benchmark (see pass_criteria_intervention)."
+    },
+    "baseline_audit": {
+      "data_source": "World Bank Open Data API, country=WLD, 2020-2024, indicators SE.ADT.LITR.ZS, IT.NET.USER.ZS, SE.ADT.1524.LT.ZS, IT.CEL.SETS.P2; last updated 2026-11-11 in the API response.",
+      "caveats": [
+        "Internet use is an access proxy, not digital literacy: rising Internet use says nothing about whether low-literate adults can use digital tools or gain literacy, so a validated literacy outcome is a required intervention criterion in B1, not a population series.",
+        "No World Bank series measures digital literacy or adult literacy gains from digital interventions; B1 says so, and access gains must not be presented as literacy gains.",
+        "Literacy rates are UNESCO estimates reported through the World Bank; they move slowly and are not an evaluation of any single app or programme.",
+        "The catalog lists the paper as 2020 while the journal issue is dated 2023; 2020 is used as baseline because it is the catalog publication year and the series has 2020 values.",
+        "Global trends do not attribute causation to any single app, programme or policy; B1 therefore separates the benchmark (are literacy and access reaching the thresholds?) from an intervention claim (did X improve literacy?)."
+      ]
+    },
+    "key_numbers": {
+      "adult_literacy_2020": 86.98,
+      "adult_literacy_2024": 87.74,
+      "adult_literacy_change_2020_to_2024": 0.76,
+      "adult_literacy_change_pct_rel_2020_to_2024": 0.87,
+      "adult_literacy_target_pct": 95.0,
+      "internet_users_2020": 60.1,
+      "internet_users_2024": 71.2,
+      "internet_users_change_2020_to_2024": 11.1,
+      "internet_users_change_pct_rel_2020_to_2024": 18.47,
+      "internet_users_target_pct": 90.0,
+      "youth_literacy_2020": 92.64,
+      "youth_literacy_2024": 93.11,
+      "mobile_subscriptions_2020": 104.8,
+      "mobile_subscriptions_2024": 110.4,
+      "benchmark_pass": "NOT MET: Adult literacy reached 87.74% in 2024, below the 95% target (from 86.98% in 2020), and Internet use reached 71.2%, below the 90% target (from 60.1% in 2020). Neither co-primary meets its threshold, so no sustained two-year pass can be assessed."
+    },
+    "result": "Spec audit, not a literacy solution: the catalog entry for SOC-20270 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free adult-literacy and digital-access benchmark (SOC-20270-B1) with two co-primary outcomes, and computes its 2020 baseline from public data. Adult literacy reached only 87.74% in 2024 (target 95%) and Internet use only 71.2% (target 90%), so the problem remains open - and access alone would not prove a literacy gain in any case.",
+    "how_to_reproduce": "python3 baseline_audit_soc20270.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_soc20270.json, and exits 0 only if the adult-literacy series has 2020 and 2024 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions.",
+    "limitations": "This is a formalization and baseline audit only. It does not test any digital learning app, intervention or learning programme, does not run a trial, and does not claim a breakthrough in adult literacy or in any learning outcome. Lab confirmation / expert review is still required for any future intervention claim under tier3_hybrid_lab.",
+    "references": [
+      "https://doi.org/10.1080/10494820.2020.1789668",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SE.ADT.LITR.ZS?format=json&date=2020:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/IT.NET.USER.ZS?format=json&date=2020:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SE.ADT.1524.LT.ZS?format=json&date=2020:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/IT.CEL.SETS.P2?format=json&date=2020:2024"
+    ]
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_soc20270.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2020, 32 citations) in Education > Educational Technology. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no single testable hypothesis, population, intervention, outcome, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a literacy app with downloads or engagement but no measured literacy gain, a learning gain in school-age children presented as adult literacy, a single-country or single-cohort pilot presented as a world result, an Internet-access gain presented as a literacy gain, or a review of digital-learning opportunities with no new data. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "proposed_fix": "Formalize the problem as benchmark SOC-20270-B1 (Adult literacy and digital access benchmark): population World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world; baseline year 2020; primary outcome(s) Adult literacy rate, population 15+ (%), World Bank SE.ADT.LITR.ZS; Individuals using the Internet (% of population), World Bank IT.NET.USER.ZS; pass criteria: Adult literacy rate (World Bank SE.ADT.LITR.ZS) at or above 95% AND individuals using the Internet (World Bank IT.NET.USER.ZS) at or above 90%, both sustained for two consecutive years, with the youth-literacy guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass. Intervention claims must meet: A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named digital learning intervention for low-literate adults, in a named population, showing a pre-specified effect on a validated literacy assessment (not app downloads, engagement or time-on-task alone), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis, plus reporting of digital-literacy and access outcomes for the same participants. Post-hoc subgroups and unregistered analyses do not pass. Explicit non-passes: A literacy app with downloads, engagement or time-on-task but no measured literacy gain; A learning gain in school-age children presented as an adult-literacy result; A single-country or single-cohort pilot presented as a world result; An Internet-access gain presented as a literacy gain with no literacy outcome; A review of digital-learning opportunities with no new data or pre-registered test; An unregistered post-hoc analysis, or a result with no validated literacy assessment"
+  },
+  "references": [
+    "https://doi.org/10.1080/10494820.2020.1789668"
+  ]
+}
