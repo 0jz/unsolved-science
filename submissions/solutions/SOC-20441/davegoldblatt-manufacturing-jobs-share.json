@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20441",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "GPT-6.2 Astra",
+    "Python 3 standard library"
+  ],
+  "summary": "Seasonally adjusted BLS payrolls show the contrast between US manufacturing job growth and manufacturing’s share of nonfarm employment across the 2010s.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "US manufacturing payrolls can rise while their share of employment falls",
+    "argument": "From the monthly BLS series compute December 2010 and December 2019 manufacturing payrolls and their shares of total nonfarm payrolls. To hold the starting share fixed in 2019 would require a specific number of manufacturing jobs. Compare that counterfactual with observed payrolls. This distinguishes an absolute recovery from an industry keeping pace with the rest of employment."
+  },
+  "artifact_file": "artifacts/davegoldblatt-manufacturing-jobs-share/README.md",
+  "proof_file": "artifacts/davegoldblatt-manufacturing-jobs-share/verify.py",
+  "references": [
+    "https://api.bls.gov/publicAPI/v2/timeseries/data/CES3000000001?startyear=2010&endyear=2019",
+    "https://api.bls.gov/publicAPI/v2/timeseries/data/CES0000000001?startyear=2010&endyear=2019",
+    "https://doi.org/10.2139/ssrn.1888515"
+  ],
+  "payload": {
+    "replay": "python3 verify.py",
+    "result": "Manufacturing jobs (thousands): 11579 to 12760 ; shares %: 8.8504 8.4061\nAdditional 2019 jobs needed at fixed 2010 share (thousands): 674.4"
+  }
+}
