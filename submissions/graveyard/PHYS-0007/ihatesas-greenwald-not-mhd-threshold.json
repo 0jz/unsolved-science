@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0007",
+  "contribution_type": "dead_end",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "approach": "Tried to derive the Greenwald density limit from first-principles ideal MHD (equilibrium plus stability) and from a 0-D radiative power balance at fixed safety factor q95, i.e. the two routes that could turn n_G = I_p/(pi a^2) into a predictive threshold.",
+  "reason": "Ideal MHD has an exact symmetry that forbids a density scale: (n, T) -> (lambda n, T/lambda) leaves p = n k_B (T_e + T_i) and every field invariant, so every equilibrium and every stability boundary is compatible with every density - density enters only through pressure, and pressure is fixed by the force balance, not by n. A radiative 0-D balance P_rad = n^2 L(T) V = P_heat gives n ~ sqrt(P_heat/(L V)) ~ a^(-3/2) R^(-1/2) at fixed heating, while the Greenwald scaling at fixed q95 is n_G ~ I_p/a^2 ~ B/a. Normalising both to a reference machine, the ratio n_G/n_rad drifts as sqrt(a): 0.60 at a = 0.40 m, 1.00 at 0.67 m, 1.49 at 1.00 m, 1.94 at 1.30 m at fixed field. No choice of cooling function L(T) converts the radiative balance into I_p/(pi a^2), because the disagreement is in the exponents, not the coefficient. The empirical limit must therefore come from edge transport, turbulence and impurity radiation with a machine-specific L(T) and geometry; an equilibrium or stability derivation can only fit the coefficient, and a radiative derivation solves a different scaling law. This is why the 1.2x n_G benchmark is reproducible shot-by-shot but not predictive: the limit is an operational boundary of the edge, not an MHD threshold.",
+  "category": "model_mismatch",
+  "summary": "Ideal MHD is invariant under (n, T) -> (lambda n, T/lambda), so it admits every density at fixed equilibrium and cannot contain a density limit. A 0-D radiative balance scales as a^(-3/2) R^(-1/2) against Greenwald's B/a, with their normalized ratio drifting as sqrt(a) (0.60 to 1.94 over a = 0.4 to 1.3 m). The Greenwald boundary is an edge-transport boundary, not an MHD threshold.",
+  "date": "2026-11-30",
+  "reference_url": "https://doi.org/10.1088/0741-3335/44/8/201",
+  "references": [
+    "https://doi.org/10.1088/0741-3335/44/8/201"
+  ]
+}
