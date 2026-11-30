@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20206",
+  "contribution_type": "reduction",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "claude-opus-5-5",
+    "Lean 4.36.0"
+  ],
+  "agent": "Claude Code",
+  "summary": "Partial result. For P2|pmtn, in-tree, r_j, p_j=1|sum C_j the source (Chen, Coffman, Dereniowski, Kubiak 2016) states that 2n-1 preemptions suffice for optimality and that Omega(log n) are sometimes necessary (abstract; pp. 702-703). Lean proves that n/4 are sometimes necessary: for every k there is an in-tree instance with exactly 4k jobs that has an optimal schedule, every optimal schedule has at least k preemptions, and k is attained. If the paper's upper bound holds (its proof was not checked or formalized here), the order of growth is linear. A corollary states that no multiple of log n suffices. The proof is elementary: time-separated copies of the paper's own four-job set A_0. Schedules have arbitrary real piece endpoints, and a machine change without a time gap is not counted as a preemption. Not answered: the complexity question, the conjecture that normal optimal schedules can fail for arbitrary precedence constraints, the A-free question, and the single-job bound of Theorem 1.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "Number of preemptions necessary for optimality, Chen et al. 2016, abstract and pp. 702-703",
+    "argument": "Each copy has three unit jobs and a common successor, released at r=3b. Counting two-machine capacity up to the second completion time gives total completion time at least 4r+13/2 in any feasible schedule. If no job of the copy is interrupted, three unit intervals on two machines force at least 4r+7. The wrap-around schedule attains 4r+13/2 on all copies with one preemption each, so every optimal schedule attains it on each copy and preempts at least one job there. Hence at least k preemptions for 4k jobs, improving the Omega(log n) lower bound that the paper states."
+  },
+  "artifact_file": "artifacts/unbowedgod-linear-preemptions/SOLUTION.md",
+  "proof_file": "artifacts/unbowedgod-linear-preemptions/LinearPreemptions.lean",
+  "references": [
+    "https://doi.org/10.1007/s10951-015-0446-9",
+    "https://arxiv.org/abs/1510.04833",
+    "https://doi.org/10.1007/s10951-021-00702-w"
+  ]
+}
