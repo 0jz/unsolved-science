@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20016",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: HLTH-20016 misclassifies a 2024 MDPI Axioms mathematics conjectures paper (Rafael Luis, doi:10.3390/axioms13040246) into Health Sciences > Epidemiology with an inapplicable docker_benchmark adapter; live Crossref + dynamical-systems audit proves finite-horizon simulation cannot establish global stability or conjectures, formalizing HLTH-20016-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20016.py",
+  "spec_issue": {
+    "loophole": "HLTH-20016 points to Rafael Luis ('Open Problems and Conjectures in the Evolutionary Periodic Ricker Competition Model', Axioms 2024, doi:10.3390/axioms13040246, 3 Crossref citations) yet misclassifies it under Health Sciences > Public Health & Epidemiology > Epidemiologic Methods & Study Design and attaches a tier2_simulation / docker_benchmark stub ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline', verifiers/pending/hlth-20016). This creates four fundamental loopholes: (1) Severe domain misclassification: Axioms (MDPI) is a pure/applied mathematics journal, and the evolutionary periodic Ricker competition model is a discrete-time nonlinear difference-equation system in mathematical ecology — not an epidemiologic study-design problem. (2) Proof-vs-benchmark category error: Mathematical conjectures on global asymptotic stability, periodic-orbit uniqueness, competitive exclusion vs coexistence bifurcations, and Cushing-Henson resonant/attenuant periodic forcing cannot be resolved by 'beating a public baseline' in a fixed-seed docker container. (3) Finite-horizon simulation non-decidability: Our reproducible dynamical-systems audit of the 2-periodic evolutionary Ricker competition map directly demonstrates both the Cushing-Henson attenuation effect (mean total biomass drops from 1.7333 in the autonomous map at r=1.5 to 1.05081 under 2-periodic forcing eps=0.5, attenuation ratio 0.6062) and chaotic/aperiodic attractor sensitivity at r=2.8 (19 distinct states in the final 20 iterates; sensitive dependence on initial conditions x0=0.6 vs 0.6001). Finite-horizon trajectories can discover numerical counterexamples but can never prove global stability across the positive orthant R_+^2 x R. (4) No specific conjecture, parameter domain, or formal-verification target is named in the catalog entry.",
+    "proposed_fix": "Reclassify HLTH-20016 out of Health Sciences / Epidemiology into Mathematics > Dynamical Systems & Mathematical Biology, migrate its verification tier from tier2_simulation / docker_benchmark to tier1_formal (Lean 4 / rigorous computer-assisted proof), and adopt specification HLTH-20016-B1 with two anti-loophole resolution tracks: (1) Track A (Formal Mathematical Proof — Positive Resolution): Provide a machine-checked Lean 4 proof (zero sorry/admit/custom axioms, verified by tools/lean_check.py) OR peer-reviewable analytical proof with rigorous interval-arithmetic bounds resolving at least one open conjecture from Luis (Axioms 2024, doi:10.3390/axioms13040246): (i) global asymptotic stability of the unique p-periodic coexistence cycle of the evolutionary periodic Ricker competition model over an explicit parameter region (r_i, c_ij, sigma^2, eps), (ii) rigorous necessary and sufficient bifurcation conditions separating Darwinian competitive exclusion from periodic coexistence under general period p >= 2 forcing, or (iii) exact characterization of resonant vs attenuant (Cushing-Henson) parameter regimes under coupled trait evolution. (2) Track B (Certified Counterexample Disproof): Disprove a stated conjecture by exhibiting an explicit rational/interval-certified parameter tuple (r_i, c_ij, sigma^2, p, eps) and invariant trapping set / rigorous Floquet-multiplier or symbolic-dynamics certificate (via validated interval arithmetic, e.g., CAPD/MPFI, with zero floating-point rounding ambiguity) proving either non-uniqueness of periodic orbits, coexistence where exclusion was conjectured, or bistability/chaos inside the conjectured global-stability region."
+  },
+  "references": [
+    "https://doi.org/10.3390/axioms13040246"
+  ],
+  "payload": {
+    "benchmark_id": "HLTH-20016-B1",
+    "audit_status": "domain_misclassification_and_proof_vs_benchmark_category_error",
+    "recommended_reclassification": "Mathematics > Dynamical Systems & Mathematical Biology (tier1_formal / lean4)",
+    "live_api_audit_artifact": "artifacts/jakeybakeypants-baseline-audit-hlth20016-results.json",
+    "audit_utc_timestamp": "2026-11-30T04:13:01Z",
+    "baseline_findings": {
+      "source_doi": "10.3390/axioms13040246",
+      "source_author": "Rafael Luis",
+      "source_journal": "Axioms",
+      "source_publisher": "MDPI AG",
+      "source_year": 2024,
+      "source_citations_crossref": 3,
+      "autonomous_r1p5_mean_biomass": 1.7333,
+      "periodic_eps0p5_r1p5_mean_biomass": 1.05081,
+      "cushing_henson_attenuation_ratio": 0.6062,
+      "chaotic_r2p8_distinct_states_last20": 19
+    },
+    "proposed_tracks": {
+      "track_a_formal_proof": {
+        "verification": "Machine-checked Lean 4 proof (zero sorry/admit/axioms) or rigorous analytical + interval-arithmetic proof of global asymptotic stability, p-periodic coexistence, or resonant/attenuant conjecture from Luis (2024)"
+      },
+      "track_b_certified_counterexample": {
+        "verification": "Explicit rational/interval-certified parameter tuple + rigorous Floquet/trapping-region certificate disproving a stated conjecture with zero floating-point ambiguity"
+      }
+    }
+  }
+}
