@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "STAT-10003",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "date": "2026-11-30",
+  "summary": "Spec audit: STAT-10003 says techniques for combining dependent p-values are 'still being developed', but dependence-robust combination has exact guarantees (Cauchy combination, Liu & Xie 2020; harmonic mean p-value; Brown's method for known correlation) and no target is stated. A 40,000-replication simulation with m=10 equicorrelated one-sided z-tests at alpha=0.05 quantifies the cost of ignoring dependence: Fisher's type-I error rises from 0.049 at rho=0 to 0.129 (rho=0.2), 0.179 (0.5), 0.199 (0.8) and 0.204 (0.95), while the Cauchy combination stays 0.049-0.066 across the same grid. Proposed restating the entry as a specific power-optimal combination question under a named dependence model, with those baselines and this type-I calibration as the target.",
+  "spec_issue": {
+    "loophole": "The entry is a remark rather than a problem: 'Though independent p-values can be combined using Fisher's method, techniques are still being developed to handle the case of dependent p-values.' It states no question, no dependence model and no target, so no submission can pass or fail it. It is also outdated: combination valid under arbitrary dependence is settled - the Cauchy combination test has a closed-form null distribution for any dependence structure (Liu & Xie 2020), the harmonic mean p-value is robust to dependence, and Brown's method handles known correlations - and the classical failure mode is quantifiable. In a 40,000-replication simulation with m=10 equicorrelated one-sided z-tests at alpha=0.05, Fisher's type-I error grows from 0.049 (rho=0) to 0.129 (rho=0.2), 0.179 (rho=0.5), 0.199 (rho=0.8) and 0.204 (rho=0.95), while the Cauchy combination remains 0.049-0.066 over the whole grid. The entry never states which property is at issue (validity, power, or estimation of the effective number of tests) and its tier/adapter pair points at no verifier.",
+    "proposed_fix": "Restate as a specific open question with a guarantee: find the most powerful combination rule at level alpha under a stated dependence model (equicorrelation rho, block correlation, or unknown Sigma estimated from data), with the Cauchy and harmonic-mean rules as arbitrary-dependence baselines and Fisher as the independence-only comparator. Fix the alternative (effect sizes and m) so that power is well defined, and use the simulated type-I table above as the calibration target. Add a verifier that runs the simulation, or drop the adapter."
+  },
+  "proof_file": "artifacts/ihatesas-dependent-p-values-already-have-robust-tests/stat10003_dependence.py"
+}
