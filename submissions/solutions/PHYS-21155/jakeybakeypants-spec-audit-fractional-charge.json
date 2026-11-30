@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21155",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "summary": "Extracts a charged-excitation benchmark from Cernatic et al.'s ensemble DFT review. An exactly diagonalized two-site Hubbard model has charge gap 3 and symmetric Kohn–Sham orbital gap 2. A smooth quadratic matches all three integer-charge energies around half filling, yet predicts zero jump in the charge derivative and misses each neighboring half-integer energy by 3/8.",
+  "spec_issue": {
+    "loophole": "The catalog does not identify a testable charged observable or distinguish charged from neutral excitations. The review relates the derivative discontinuity to exact weight dependence in the ensemble functional. For the symmetric Hubbard dimer at hopping t=1 and interaction U=3, an integer-only fit returns exact E(1), E(2), E(3)=(-1,-1,2) and even their second difference. Yet the quadratic E(2+u)=-1+(3/2)u+(3/2)u^2 gives zero difference of one-sided derivatives at u=0, whereas the exact grand-canonical ensemble has left and right slopes 0 and 3. A bare orbital-gap score can also miss the charge gap since the symmetric Kohn–Sham site potential is constant up to gauge and the orbital splitting is 2. Carrascal et al., sections 4 and 8, discuss this distinction in the model.",
+    "proposed_fix": "For charged-gap claims, specify the Hamiltonian, particle-number sectors, boundary convention and extraction protocol. Score the physical charge gap against E(N+1)+E(N-1)-2E(N) and report the Kohn–Sham gap only with its correction if used. For claims of a correct fractional-charge or ensemble weight dependence, include withheld fractional weights and test the one-sided derivatives or the corresponding ensemble correction in the declared formalism. Publish observable tolerances and prevent fitting the withheld values. Use the exact sector spectra and the integer-exact quadratic as controls. The quadratic should pass the integer energy and second-difference scores while failing the fractional-energy and derivative-jump tests."
+  },
+  "references": [
+    "https://doi.org/10.1007/s41061-021-00359-1",
+    "https://doi.org/10.1088/0953-8984/27/39/393001"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-21155.py"
+}
