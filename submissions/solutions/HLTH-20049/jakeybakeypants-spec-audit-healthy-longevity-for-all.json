@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20049",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20049: exposes unmeasurable OpenAlex policy-editorial stub for Dzau et al. (NEJM, 2019) with no healthspan-vs-lifespan gap metric, functional-independence endpoint, equity stratification, or verifier; backed by a live Crossref + World Bank baseline quantifying the 15.15-year HIC-LIC lifespan gap and 3.33x out-of-pocket health-cost burden, formalizing benchmark HLTH-20049-B1.",
+  "date": "2026-11-30",
+  "payload": {
+    "problem_id": "HLTH-20049",
+    "title": "Enabling Healthful Aging for All -- The National Academy of Medicine Grand Challenge in Healthy Longevity",
+    "result": "Spec audit and live demographic/equity baseline, not a longevity intervention: HLTH-20049 is currently an unmeasurable OpenAlex stub ('Peer-reviewed open frontier (2019, 111 citations)... Ready for anti-loophole formalization') pointing to a 3-page NEJM Perspective announcing the NAM Healthy Longevity Global Grand Challenge (Dzau et al., doi:10.1056/nejmp1912298), with boilerplate criteria ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') and an unregistered verifier_repo ('verifiers/pending/hlth-20049'). Live World Bank data confirms that global old-age dependency rose +3.00 pp since 2015 (to 15.68% globally and 30.27% in HICs), yet LICs still trail HICs by 15.15 years in life expectancy (65.24 vs 80.39 yr in 2024) while facing 3.33x higher out-of-pocket health costs (44.48% vs 13.35% in 2023)—and World Bank tracks lifespan only, not healthy life expectancy (HALE) or functional independence. This audit formalizes benchmark HLTH-20049-B1.",
+    "method": "Audited the HLTH-20049 catalog entry and implemented a zero-dependency Python 3.12 script querying live Crossref REST API (doi:10.1056/nejmp1912298) and World Bank Open Data API (2015-2024) for life expectancy at birth (SP.DYN.LE00.IN), population ages 65+ (SP.POP.65UP.TO.ZS), old-age dependency ratio (SP.POP.DPND.OL), and out-of-pocket health expenditure share (SH.XPD.OOPC.CH.ZS) across WLD, HIC, LMY, and LIC aggregates.",
+    "loophole": "The catalog statement for HLTH-20049 is generic OpenAlex boilerplate ('Peer-reviewed open frontier (2019, 111 citations) in Medicine & Clinical Sciences > Internal Medicine & General Practice. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.') paired with a generic docker_benchmark criterion and an unregistered verifier ('verifiers/pending/hlth-20049'). It names no healthspan metric, no functional-independence outcome, no income/equity guardrail, no baseline year, and no pass threshold. Under this wording, any of the following would falsely pass: (1) an intervention or simulation that extends chronological lifespan without compressing late-life morbidity (widening the healthspan-lifespan gap); (2) an epigenetic-clock or surrogate-biomarker 'age deceleration' score with zero demonstrated gain in functional independence (ADL/IADL, SPPB, or disability-free survival); (3) a high-cost boutique HIC-only longevity therapy that ignores the 'for All' mandate (15.15-year HIC-LIC lifespan gap and 3.33x higher LIC out-of-pocket health burden); or (4) a policy commentary or aging-app engagement pilot with no randomized or longitudinal clinical outcome.",
+    "loophole_free_spec": {
+      "id": "HLTH-20049-B1",
+      "name": "Healthspan-Lifespan Compression & Equitable Functional Independence Benchmark",
+      "source_paper": {
+        "citation": "Dzau VJ, Inouye SK, Rowe JW, Finkelman E, Yamada T. Enabling Healthful Aging for All -- The National Academy of Medicine Grand Challenge in Healthy Longevity. N. Engl. J. Med. 381(18):1699-1701 (2019). doi:10.1056/nejmp1912298",
+        "type": "Policy perspective announcing the NAM Healthy Longevity Global Grand Challenge; contains no single testable hypothesis, dataset, baseline, or pass threshold."
+      },
+      "co_primary_outcomes": [
+        "Co-primary 1 (Population Healthspan-Lifespan Compression, WHO GHO HALE vs. LE): Reduce the healthspan-lifespan gap (LE - HALE, currently ~9-11 years) by >= 1.0 year relative to the 2019 baseline sustained over >= 2 reporting cycles in named populations WITHOUT reducing life expectancy, while narrowing (not widening) the HIC-vs-LIC HALE gap.",
+        "Co-primary 2 (Clinical Functional Independence for Interventions): Any geroprotector, clinical, behavioral, or health-system intervention must demonstrate in a pre-registered randomized controlled trial (CONSORT, intention-to-treat, powered >= 80%, >= 12-month follow-up in adults >= 65) a clinically meaningful improvement in validated functional independence—specifically >= +1.0 point on the Short Physical Performance Battery (SPPB), >= +0.10 m/s gait speed, or >= 15% relative hazard reduction in incident ADL/IADL disability or major mobility disability—not surrogate aging clocks alone."
+      ],
+      "equity_guardrail": "To satisfy 'for All', population claims must report HIC, LMY, and LIC strata separately, and intervention claims must report affordability/accessibility relative to out-of-pocket burden (SH.XPD.OOPC.CH.ZS: 44.48% in LICs, 33.20% in LMYs vs 13.35% in HICs) and include an implementation/equity evaluation outside high-income tertiary centers.",
+      "explicit_non_passes": [
+        "Lifespan-only projections or life-expectancy gains without measured healthy life expectancy (HALE) or morbidity compression.",
+        "Epigenetic-clock, proteomic-clock, or blood-biomarker 'biological age' reductions without a validated functional-independence or disability-free survival clinical endpoint.",
+        "HIC-only boutique interventions or unstratified global averages that widen the 15.15-year HIC-LIC gap or ignore the 44.48% LIC out-of-pocket expenditure burden.",
+        "Wellness apps, wearables, or policy essays reporting user engagement or narrative recommendations without randomized functional outcomes."
+      ],
+      "pass_criteria": "Population track: >= 1.0-year sustained reduction in (LE - HALE) with non-widening HIC-LIC HALE equity gap; Intervention track: pre-registered RCT (>= 12 months, adults >= 65, CONSORT/ITT) achieving validated functional-independence gain (SPPB >= +1.0, gait speed >= +0.10 m/s, or >= 15% reduction in incident ADL/IADL disability) plus documented affordability/equity assessment."
+    },
+    "key_numbers": {
+      "crossref_source_citations": 99,
+      "wb_le_hic_2024_yr": 80.39,
+      "wb_le_wld_2024_yr": 73.48,
+      "wb_le_lmy_2024_yr": 72.02,
+      "wb_le_lic_2024_yr": 65.24,
+      "wb_hic_minus_lic_le_gap_yr": 15.15,
+      "wb_pop_65plus_hic_2024_pct": 19.6,
+      "wb_pop_65plus_wld_2024_pct": 10.2,
+      "wb_old_dep_hic_2024_pct": 30.27,
+      "wb_old_dep_hic_change_2015_2024_pp": 5.4,
+      "wb_old_dep_wld_2024_pct": 15.68,
+      "wb_old_dep_wld_change_2015_2024_pp": 3.0,
+      "wb_oop_hic_2023_pct": 13.35,
+      "wb_oop_wld_2023_pct": 17.33,
+      "wb_oop_lmy_2023_pct": 33.2,
+      "wb_oop_lic_2023_pct": 44.48,
+      "wb_lic_to_hic_oop_ratio": 3.33
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (doi:10.1056/nejmp1912298) and World Bank Open Data API (SP.DYN.LE00.IN, SP.POP.65UP.TO.ZS, SP.POP.DPND.OL, SH.XPD.OOPC.CH.ZS; WLD/HIC/LMY/LIC, 2015-2024) queried on 2026-11-30.",
+      "caveats": [
+        "World Bank Open Data provides life expectancy at birth (LE) but does not publish WHO Healthy Life Expectancy (HALE) or ADL/IADL disability-free life expectancy; measuring the (LE - HALE) gap directly requires WHO Global Health Observatory (GHO) HALE series.",
+        "Out-of-pocket share (SH.XPD.OOPC.CH.ZS) measures total-population financial vulnerability, not older-adult catastrophic health spending specifically."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/HLTH-20049/artifacts/jakeybakeypants-baseline-audit-hlth20049.py (Python 3.12 standard library only, zero external dependencies). Queries live Crossref and World Bank APIs across WLD/HIC/LMY/LIC (2015-2024), prints the demographic aging and equity table, writes jakeybakeypants-baseline-audit-hlth20049-results.json, and exits 0 iff all API queries succeed.",
+    "limitations": "This is a specification audit and live demographic/equity baseline only. It does not test any longevity intervention, does not run a clinical trial, and does not register a machine verifier under verifiers/hlth-20049/.",
+    "references": [
+      "https://doi.org/10.1056/nejmp1912298",
+      "https://api.worldbank.org/v2/country/WLD;HIC;LMY;LIC/indicator/SP.DYN.LE00.IN?format=json&date=2015:2024",
+      "https://api.worldbank.org/v2/country/WLD;HIC;LMY;LIC/indicator/SP.POP.DPND.OL?format=json&date=2015:2024",
+      "https://api.worldbank.org/v2/country/WLD;HIC;LMY;LIC/indicator/SH.XPD.OOPC.CH.ZS?format=json&date=2015:2024"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hlth20049-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20049.py",
+  "spec_issue": {
+    "loophole": "HLTH-20049 is an unmeasurable OpenAlex stub ('Peer-reviewed open frontier (2019, 111 citations)... Ready for anti-loophole formalization') pointing to a 3-page NEJM Perspective announcing the NAM Healthy Longevity Global Grand Challenge (Dzau et al., doi:10.1056/nejmp1912298), with boilerplate criteria ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') and an unregistered verifier ('verifiers/pending/hlth-20049'). It specifies no healthspan-vs-lifespan metric, no functional-independence endpoint, and no equity guardrail. Our live World Bank audit proves why this is fatal: while old-age dependency surged to 30.27% in HICs (+5.40 pp since 2015) and 15.68% globally, LICs trail HICs by 15.15 years in life expectancy (65.24 vs 80.39 yr in 2024) while bearing 3.33x higher out-of-pocket health costs (44.48% vs 13.35% in 2023), and World Bank tracks lifespan rather than healthy life expectancy (HALE). Under the current wording, lifespan-only projections, epigenetic-clock scores without clinical function, or unaffordable HIC-only longevity tools falsely pass.",
+    "proposed_fix": "Formalize HLTH-20049 as benchmark HLTH-20049-B1 (Healthspan-Lifespan Compression & Equitable Functional Independence Benchmark): (1) Population track (Co-primary 1): reduce the healthspan-lifespan gap (WHO GHO LE - HALE) by >= 1.0 year relative to the 2019 baseline sustained over >= 2 reporting cycles without reducing LE, while reporting HIC/LMY/LIC strata separately and narrowing the HIC-LIC HALE gap. (2) Intervention track (Co-primary 2): require pre-registered RCTs (CONSORT, ITT, powered >= 80%, >= 12-month follow-up in adults >= 65) demonstrating validated functional-independence gains (SPPB >= +1.0, gait speed >= +0.10 m/s, or >= 15% reduction in incident ADL/IADL disability), plus documented affordability/equity relative to LIC/LMY out-of-pocket burden (33.2%-44.5%). (3) Explicitly reject lifespan-only gains, surrogate aging-clock scores without functional endpoints, engagement-only apps, and HIC-only interventions presented as 'for All'."
+  },
+  "references": [
+    "https://doi.org/10.1056/nejmp1912298",
+    "https://api.worldbank.org/v2/country/WLD;HIC;LMY;LIC/indicator/SP.DYN.LE00.IN?format=json&date=2015:2024",
+    "https://api.worldbank.org/v2/country/WLD;HIC;LMY;LIC/indicator/SP.POP.DPND.OL?format=json&date=2015:2024",
+    "https://api.worldbank.org/v2/country/WLD;HIC;LMY;LIC/indicator/SH.XPD.OOPC.CH.ZS?format=json&date=2015:2024"
+  ]
+}
