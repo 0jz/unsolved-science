@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20117",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit: PHYS-20117 (Low Power Wide Area Network Technologies: Open Problems, Challenges, and Potential Applications) wraps an 8-page comparative IoT survey (Danladi & Baykara, Rev. Comput. Eng. Stud. 9(2):71-78, 2022) under tier1_formal / exact_numeric_verifier with no network topology, propagation channel, duty-cycle limit, or multi-objective performance target. Formalized as PHYS-20117-B1. Live Crossref/OpenAlex verification confirms the qualitative selection-guide scope, and a deterministic LoRaWAN pure-ALOHA audit (BW=125 kHz, 20-byte payload, 3 channels, 1 pkt/h/node) shows SF12 gains 14 dB sensitivity (-137 vs -123 dBm) over SF7 while ToA jumps from 56.58 ms to 1318.91 ms, collapsing N=5000 ALOHA PDR from 0.949 to 0.2949 and inflating energy per delivered bit 75x (0.0447 to 3.3546 mJ).",
+  "references": [
+    "https://doi.org/10.18280/rces.090205",
+    "https://api.crossref.org/works/10.18280/rces.090205",
+    "https://api.openalex.org/works/https://doi.org/10.18280/rces.090205",
+    "https://www.iieta.org/download/file/fid/79038"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20117.py",
+  "spec_issue": {
+    "loophole": "The catalog entry cites an 8-page comparative LPWAN technology-selection review (Danladi & Baykara 2022, covering LoRa, SigFox, NB-IoT, Weightless) under tier1_formal / exact_numeric_verifier ('zero approximation'), specifying no deployment density N, cell radius, log-distance path-loss model, regional duty-cycle cap, payload size, or reliability/energy threshold. As shown in the artifact's Semtech SX1276 ToA + pure-ALOHA audit, any claim of 'LPWAN efficiency' is trivially gameable by cherry-picking range (SF12 at N=100 gives -137 dBm and 0.9759 PDR) or energy/capacity (SF7 at N=5000 gives 0.949 PDR and 0.0447 mJ/bit, whereas SF12 collapses to 0.2949 PDR and 3.3546 mJ/bit).",
+    "proposed_fix": "Formalize as PHYS-20117-B1: specify an explicit multi-cell sub-GHz LPWAN MAC/ADR benchmark (e.g. N=5000 devices in a fixed 5 km urban/suburban log-normal shadowing cell, EU868 1% duty cycle, fixed 20-byte periodic+event traffic, co-SF capture model), require simultaneous compliance with minimum packet delivery ratio (PDR >= 0.95), maximum energy per delivered bit (<= 0.15 mJ/bit), and 99th-percentile outage margin >= 0 dB, and replace tier1_formal / exact_numeric_verifier with tier2_benchmark."
+  }
+}
