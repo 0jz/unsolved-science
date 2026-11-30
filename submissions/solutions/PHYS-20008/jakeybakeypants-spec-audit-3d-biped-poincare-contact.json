@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20008",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20008 points to Grizzle et al. (2014, Automatica, DOI 10.1016/j.automatica.2014.04.021; 293 Crossref / 392 OpenAlex citations) using generic boilerplate while pointing to a missing docker_benchmark container (verifiers/pending/phys-20008) with zero robot model, public baseline, or 3D stability metric. Our deterministic 3D-LIPM Poincare check (z_c=0.90 m, T_s=0.45 s) shows that 2D sagittal-only evaluation misses the unstable lateral eigenvalue lambda=4.417976 (amplifying a 1 mm lateral perturbation to 0.841564 m in 5 steps vs. 9.77e-07 m under closed-loop DCM feedback) and omits unilateral contact / friction-cone bounds (mu >= 0.133333). Formalizes anti-loophole benchmark PHYS-20008-B1.",
+  "references": [
+    "https://doi.org/10.1016/j.automatica.2014.04.021",
+    "https://openalex.org/W2047174209"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20008.py",
+  "payload": {
+    "benchmark_id": "PHYS-20008-B1",
+    "loophole": "Catalog entry PHYS-20008 assigns tier2_simulation/docker_benchmark ('beating the public baseline') to generic OpenAlex boilerplate for a 2014 3D bipedal walking survey, while verifiers/pending/phys-20008 does not exist and no URDF/HZD model, ground-contact physics, or baseline container is defined. Without explicit 3D lateral Poincare spectral-radius bounds and unilateral friction-cone constraints (F_z > 0, sqrt(F_x^2 + F_y^2) <= mu * F_z), sagittal-plane or soft-contact controllers can pass forward-speed checks while having an unstable lateral Poincare eigenvalue (lambda = 4.417976, growing a 1 mm perturbation to 0.841564 m in 5 steps).",
+    "proposed_fix": "PHYS-20008-B1: Publish a concrete fixed-seed 3D underactuated biped simulation benchmark (explicit multi-body URDF with point/narrow feet, actuator torque/velocity limits, and rigid Coulomb friction mu <= 0.6) requiring: (1) 3D periodic gait orbital stability with lateral Poincare spectral radius rho(DP) <= 0.85, (2) survival under >= 15 N*s lateral impulse perturbations across 50 steps without bilateral ground forces (F_z >= 0 everywhere), and (3) Pareto reporting of Cost of Transport (CoT) vs. disturbance rejection.",
+    "key_numbers": {
+      "crossref_citations": 293,
+      "openalex_citations": 392,
+      "omega_0_rad_s": 3.301515,
+      "open_loop_unstable_eigenvalue": 4.417976,
+      "open_loop_stable_eigenvalue": 0.226348,
+      "perturbation_1mm_5steps_open_m": 0.841564,
+      "closed_loop_eigenvalue": 0.25,
+      "perturbation_1mm_5steps_closed_m": 9.77e-07,
+      "min_friction_mu_lateral": 0.133333
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20008/artifacts/jakeybakeypants-audit-phys-20008.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20008 cites a 2014 Automatica survey on 3D bipedal walking with generic boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20008) with no robot model, baseline score, or 3D contact/stability constraints. Sagittal-only or unconstrained-contact benchmarks miss lateral Poincare instability (eigenvalue 4.417976, growing a 1 mm perturbation to 0.841564 m in 5 steps) and friction-cone violations.",
+    "proposed_fix": "Formalize benchmark PHYS-20008-B1: fix an underactuated 3D rigid-body biped model with Coulomb friction and torque bounds, enforcing lateral Poincare spectral radius rho(DP) <= 0.85, unilateral contact (F_z >= 0), and multi-step lateral-impulse survival alongside Cost of Transport."
+  }
+}
