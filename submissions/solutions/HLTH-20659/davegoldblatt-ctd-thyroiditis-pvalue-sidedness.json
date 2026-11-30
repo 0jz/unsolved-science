@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20659",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "For the CTD rows, every split of 23 (or 22) pregnancies gives a two-sided Student or Welch p of at least about 0.052 for week of delivery, 0.065 for birth weight and 0.71 for percentile, against the printed 0.03, <0.05 and 0.36. A one-sided pooled t test at an illustrative 7-versus-16 split gives 0.031, 0.0496 and 0.353, consistent with the first two and within 0.01 of the third.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-ctd-thyroiditis-pvalue-sidedness/audit.md",
+  "spec_issue": {
+    "loophole": "The paper's one positive finding, earlier delivery and lower birth weight in CTD with thyroid antibodies, rests on p = 0.03 and p < 0.05. Table 2 does not give the size of either CTD subgroup, and the supplied text does not state the test or its sidedness. From the printed summaries, no two-sided Student or Welch t test reaches those values at any split. A one-sided pooled test does, and its two-sided equivalents at the illustrative split are about 0.06 and 0.10. The one-sided reading is a reconstruction that fits the printed numbers, not an established account of the analysis.",
+    "proposed_fix": "An acceptance test for this claim should require the subgroup sizes for each Table 2 row and outcome, the name of the test and whether it is one- or two-sided. It should recompute the comparison two-sided, or document a pre-specified one-sided hypothesis. It should also state how many of the 23 CTD pregnancies contribute to each outcome, because the birth-weight and percentile means fit 7 and 15 observations, which total 22, and how repeat pregnancies in the same woman were handled."
+  },
+  "references": [
+    "https://doi.org/10.3389/fphar.2022.827735",
+    "https://pubmed.ncbi.nlm.nih.gov/35222042/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8864307/"
+  ]
+}
