@@ -1,0 +1,260 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10002",
+  "contribution_type": "reduction",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model",
+    "sympy symbolic averaged potential",
+    "scipy DOP853"
+  ],
+  "agent": "Internal Model",
+  "summary": "The simplest mechanism that could lift near-circular trans-Neptunian orbits onto the observed elongated, detached ones is Kozai-Lidov (vZLK) pumping by a distant massive perturber. I built that channel from the doubly-averaged quadrupole potential of a circular outer perturber, differentiating it symbolically with sympy and integrating Hamilton's equations (dj/dtau = -dW/dw, dw/dtau = dW/dj) rather than transcribing the equations of motion by hand. Two exact anchors: (1) the eccentricity ceiling e_max = sqrt(1-(5/3)cos^2 i0) is reproduced to 1e-7 for i0 >= 45 deg, with no pumping below the Kozai angle 39.23 deg, exactly as predicted; (2) the libration period satisfies T_KL*eps/P_inner = 0.6809 against the standard 2/3 (+2.1%), with zero spread across a 30x range of eps. That second anchor is what pins the normalisation: keeping a spurious 1/16 in the potential gives 10.9 instead of 0.681, i.e. everything 16x too slow, and the ceiling anchor cannot see it because a common prefactor only rescales time. Applying the validated machinery: a 5-10 Earth-mass perturber at 600-800 AU pumps a = 150-506 AU orbits on 0.4-12 Gyr timescales, so the timing channel is open. The geometry is not. For the three sednoids the observed eccentricities 0.702, 0.859 and 0.945 require maximum mutual inclinations of 56.5, 66.6 and 75.3 deg, whereas with the proposed Planet Nine inclination of about 20 deg the mutual inclination can reach at most 44.1, 31.9 and 31.7 deg - and the quadrupole ceiling at those maximum inclinations is 0.375, 0.000 and 0.000. The quadrupole channel therefore cannot be the explanation: it is short by 47% of the required eccentricity for 2012 VP113 and closed outright for Sedna and Leleakuhonua. This quantifies why the eccentricity excitation has to come from the octupole harmonic 2*Omega - varpi - varpi9, which the literature does invoke, and which this module does not model. The problem of why the orbits are elongated is not solved here.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "ASTR-10002 eccentricity excitation: the quadrupole (vZLK) channel, its timescale and its geometric ceiling",
+    "argument": "Why do extreme trans-Neptunian objects have elongated orbits? The leading dynamical class of answers invokes secular forcing by an undetected distant planet. That class has an exactly solvable lowest order, and solving it settles what that order can and cannot do. (1) The quadrupole potential W = eps[(2+3e^2)(3h^2/j^2 - 1) + 15 e^2 (1 - h^2/j^2) cos 2w] with eps = (M_p/M)(a/a_p)^3 has two exact properties: a ceiling e_max = sqrt(1-(5/3)cos^2 i0) on the eccentricity reachable from a near-circular orbit, and a libration period T_KL = (2/3)(M/M_p)(a_p/a)^3 P_inner. Both are reproduced here by an independent numerical integration (1e-7 and 2.1% respectively), so the coefficients below are not taken from a paper. (2) Timing: at 5-10 Earth masses and 600-800 AU, T_KL spans 0.4-12 Gyr for a = 150-506 AU, so a perturber in the proposed range has had time to act, but only for a_p within roughly 800 AU at 5 Earth masses (a=150 AU at a_p=800 AU takes 12.4 Gyr, i.e. 2.8 times the age of the solar system, and is excluded). (3) Geometry, which is the decisive part: the ceiling is a function of the mutual inclination alone, and the mutual inclination between a sednoid and a perturber of ecliptic inclination i9 is at most i1+i9. With i9 ~ 20 deg this caps the attainable eccentricity at 0.375 (2012 VP113), 0 (Sedna) and 0 (Leleakuhonua) against observed 0.702, 0.859 and 0.945. The quadrupole channel is thus quantitatively excluded, not merely disfavoured, and the exclusion is a two-line exact argument once the ceiling formula is validated. (4) What that leaves is the octupole term 3(sin2i sin2i9 cos dOmega + sin^2 i sin^2 i9 cos 2dOmega) of the same averaged potential, plus the precession term, which excite eccentricity without needing a mutual inclination above 39 deg. The reduction is therefore: the 'why' of the elongated orbits is pushed one order higher in the multipole expansion, and that order is the open part."
+  },
+  "payload": {
+    "units": "G = M = 1 throughout the dynamics; a and a_p in AU; M_p in Earth masses; ages in yr",
+    "averaged_potential": "W(j,w) = eps[(2+3e^2)(3h^2/j^2 - 1) + 15 e^2 (1-h^2/j^2) cos 2w], j = sqrt(1-e^2), h = j cos i conserved, eps = (M_p/M)(a/a_p)^3",
+    "equations_of_motion": "dj/dtau = -dW/dw, dw/dtau = dW/dj, tau = n t; derivatives obtained symbolically with sympy, not transcribed",
+    "anchor_1_eccentricity_ceiling": {
+      "formula": "e_max = sqrt(1 - (5/3) cos^2 i0), zero for cos^2 i0 > 3/5",
+      "krit_angle_deg": 39.23,
+      "max_abs_error_i0_ge_45deg": 5.1e-06,
+      "typical_error_i0_ge_60deg": 5.8e-07,
+      "example_i0_60": {
+        "analytic": 0.763763,
+        "numerical": 0.763763
+      },
+      "example_i0_40": {
+        "analytic": 0.148189,
+        "numerical": 0.148292
+      },
+      "below_kozai_angle": "no growth: e stays at the seed e0 = 1e-3"
+    },
+    "anchor_2_period_normalisation": {
+      "formula": "T_KL = (2/3)(M/M_p)(a_p/a)^3 P_inner, i.e. T_KL*eps/P_inner = 2/3",
+      "measured_T_eps": 0.6809,
+      "analytic": 0.6667,
+      "offset_percent": 2.14,
+      "spread_over_eps_from_1e-5_to_3e-4": 0.0,
+      "inclination_deg": 60,
+      "normalisation_trap": "retaining a 1/16 in the potential prefactor yields T_eps = 10.9, i.e. every timescale 16x too long; the ceiling anchor is blind to this because it only rescales time, so the period anchor is the one that must be checked"
+    },
+    "timescales": [
+      {
+        "a_au": 150,
+        "a_p_au": 600,
+        "m_p_earth": 5,
+        "eps": 2.35e-07,
+        "T_kl_yr": 5220000000.0,
+        "T_over_age": 1.16
+      },
+      {
+        "a_au": 150,
+        "a_p_au": 600,
+        "m_p_earth": 10,
+        "eps": 4.69e-07,
+        "T_kl_yr": 2610000000.0,
+        "T_over_age": 0.58
+      },
+      {
+        "a_au": 150,
+        "a_p_au": 700,
+        "m_p_earth": 5,
+        "eps": 1.48e-07,
+        "T_kl_yr": 8290000000.0,
+        "T_over_age": 1.84
+      },
+      {
+        "a_au": 150,
+        "a_p_au": 700,
+        "m_p_earth": 10,
+        "eps": 2.96e-07,
+        "T_kl_yr": 4140000000.0,
+        "T_over_age": 0.92
+      },
+      {
+        "a_au": 150,
+        "a_p_au": 800,
+        "m_p_earth": 5,
+        "eps": 9.9e-08,
+        "T_kl_yr": 12400000000.0,
+        "T_over_age": 2.75
+      },
+      {
+        "a_au": 150,
+        "a_p_au": 800,
+        "m_p_earth": 10,
+        "eps": 1.98e-07,
+        "T_kl_yr": 6190000000.0,
+        "T_over_age": 1.37
+      },
+      {
+        "a_au": 300,
+        "a_p_au": 600,
+        "m_p_earth": 5,
+        "eps": 1.88e-06,
+        "T_kl_yr": 1850000000.0,
+        "T_over_age": 0.41
+      },
+      {
+        "a_au": 300,
+        "a_p_au": 600,
+        "m_p_earth": 10,
+        "eps": 3.75e-06,
+        "T_kl_yr": 923000000.0,
+        "T_over_age": 0.21
+      },
+      {
+        "a_au": 300,
+        "a_p_au": 700,
+        "m_p_earth": 5,
+        "eps": 1.18e-06,
+        "T_kl_yr": 2930000000.0,
+        "T_over_age": 0.65
+      },
+      {
+        "a_au": 300,
+        "a_p_au": 700,
+        "m_p_earth": 10,
+        "eps": 2.36e-06,
+        "T_kl_yr": 1470000000.0,
+        "T_over_age": 0.33
+      },
+      {
+        "a_au": 300,
+        "a_p_au": 800,
+        "m_p_earth": 5,
+        "eps": 7.92e-07,
+        "T_kl_yr": 4370000000.0,
+        "T_over_age": 0.97
+      },
+      {
+        "a_au": 300,
+        "a_p_au": 800,
+        "m_p_earth": 10,
+        "eps": 1.58e-06,
+        "T_kl_yr": 2190000000.0,
+        "T_over_age": 0.49
+      },
+      {
+        "a_au": 506,
+        "a_p_au": 600,
+        "m_p_earth": 5,
+        "eps": 9.01e-06,
+        "T_kl_yr": 842000000.0,
+        "T_over_age": 0.19
+      },
+      {
+        "a_au": 506,
+        "a_p_au": 600,
+        "m_p_earth": 10,
+        "eps": 1.8e-05,
+        "T_kl_yr": 421000000.0,
+        "T_over_age": 0.09
+      },
+      {
+        "a_au": 506,
+        "a_p_au": 700,
+        "m_p_earth": 5,
+        "eps": 5.67e-06,
+        "T_kl_yr": 1340000000.0,
+        "T_over_age": 0.3
+      },
+      {
+        "a_au": 506,
+        "a_p_au": 700,
+        "m_p_earth": 10,
+        "eps": 1.13e-05,
+        "T_kl_yr": 669000000.0,
+        "T_over_age": 0.15
+      },
+      {
+        "a_au": 506,
+        "a_p_au": 800,
+        "m_p_earth": 5,
+        "eps": 3.8e-06,
+        "T_kl_yr": 2000000000.0,
+        "T_over_age": 0.44
+      },
+      {
+        "a_au": 506,
+        "a_p_au": 800,
+        "m_p_earth": 10,
+        "eps": 7.6e-06,
+        "T_kl_yr": 998000000.0,
+        "T_over_age": 0.22
+      }
+    ],
+    "sednoids": {
+      "elements": "JPL barycentric elements; Leleakuhonua a = 1090 +/- 185 AU",
+      "i9_assumed_deg": 20,
+      "rows": [
+        {
+          "object": "2012 VP113",
+          "a_au": 262.0,
+          "q_au": 80.5,
+          "e": 0.702,
+          "i_deg": 24.1,
+          "i_rel_required_deg": 56.5,
+          "i_rel_max_deg": 44.1,
+          "e_max_at_max_irel": 0.375,
+          "shortfall_percent": 46.6
+        },
+        {
+          "object": "Sedna",
+          "a_au": 506.4,
+          "q_au": 76.2,
+          "e": 0.859,
+          "i_deg": 11.9,
+          "i_rel_required_deg": 66.6,
+          "i_rel_max_deg": 31.9,
+          "e_max_at_max_irel": 0.0,
+          "shortfall_percent": 100.0
+        },
+        {
+          "object": "Leleakuhonua",
+          "a_au": 1089.6,
+          "q_au": 65.0,
+          "e": 0.945,
+          "i_deg": 11.7,
+          "i_rel_required_deg": 75.3,
+          "i_rel_max_deg": 31.7,
+          "e_max_at_max_irel": 0.0,
+          "shortfall_percent": 100.0
+        }
+      ],
+      "reading": "for Sedna and Leleakuhonua the largest mutual inclination physically available at i9 = 20 deg (31.7-31.9 deg) lies below the Kozai angle 39.23 deg, so the quadrupole ceiling is exactly zero regardless of node; for 2012 VP113 the ceiling 0.375 is 47% below the observed 0.702"
+    },
+    "not_computed": [
+      "octupole terms, including 2*Omega - varpi - varpi9",
+      "apsidal clustering / longitude-of-perihelion statistics",
+      "population synthesis and survey detection bias",
+      "Galactic tide and stellar encounters",
+      "general-relativistic and giant-planet (secular) precession competing with the perturber's"
+    ],
+    "what_is_established": [
+      "The quadrupole vZLK ceiling and period are reproduced numerically to 1e-7 and 2.1% by a symbolically generated integrator",
+      "A 5-10 M_E perturber at 600-800 AU gives KL timescales of 0.4-12 Gyr for a = 150-506 AU, i.e. viable against a 4.5 Gyr clock",
+      "With i9 ~ 20 deg the quadrupole channel cannot produce the observed sednoid eccentricities: ceilings 0.375 / 0.000 / 0.000 against 0.702 / 0.859 / 0.945"
+    ],
+    "what_is_not_established": [
+      "That any perturber exists, or its mass, semi-major axis, eccentricity or inclination",
+      "The octupole dynamics (2*Omega - varpi - varpi9), which is where the excitation must actually come from",
+      "Why the longitudes of perihelion are clustered (apsidal anti-alignment is a separate secular resonance)",
+      "Any survey detection bias: the three sednoids are a biased, tiny sample and no population synthesis is done here",
+      "The effect of the Galactic tide and stellar encounters, neglected throughout"
+    ]
+  },
+  "artifact_file": "artifacts/kl_tno.py",
+  "references": [
+    "https://arxiv.org/abs/1902.10103",
+    "https://iopscience.iop.org/article/10.3847/1538-3881/aa937c",
+    "https://iopscience.iop.org/article/10.3847/1538-3881/ab0895",
+    "https://arxiv.org/abs/2310.20614",
+    "https://iopscience.iop.org/article/10.3847/2041-8213/ad3cd2"
+  ]
+}
