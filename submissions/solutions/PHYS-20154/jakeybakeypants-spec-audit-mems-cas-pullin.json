@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20154",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20154 (Kyurkchiev et al., Symmetry 2024): exposes CAS software-tooling upgrade intent ('sole purpose being the professional upgrading of... licensed versions of CAS'), Statistical Mechanics & tier1_formal misfiling (verifiers/pending/phys-20154), and MEMS Taylor-truncation pull-in loopholes (83.5% force error at x=0.85), formalizing PHYS-20154-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20154.py",
+  "payload": {
+    "problem_id": "PHYS-20154",
+    "title": "Nonlinear Dynamics of a New Class of Micro-Electromechanical Oscillators—Open Problems",
+    "formalized_benchmark_id": "PHYS-20154-B1",
+    "source_paper": {
+      "doi": "10.3390/sym16020253",
+      "authors": [
+        "Nikolay Kyurkchiev",
+        "Tsvetelin Zaevski",
+        "Anton Iliev",
+        "Vesselin Kyurkchiev",
+        "Asen Rahnev"
+      ],
+      "journal": "Symmetry",
+      "volume": "16",
+      "issue": "2",
+      "article_number": "253",
+      "published": "2024-02-19",
+      "openalex_id": "https://openalex.org/W4391941902",
+      "crossref_cited_by_count": 5,
+      "openalex_cited_by_count": 7,
+      "openalex_oa_status": "gold",
+      "openalex_oa_url": "https://www.mdpi.com/2073-8994/16/2/253/pdf"
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20154-B1",
+      "target_task": "Exact rational-force MEMS electrostatic pull-in, Melnikov chaos threshold, and dynamic-escape basin benchmark (without polynomial Taylor truncation) for damped AC-driven MEMS resonators.",
+      "required_guarantees": [
+        "Rational electrostatic singularity preservation: retain exact (1 - x)^(-2) (or 1/(1-x)^2 - 1/(1+x)^2) electrostatic forcing rather than finite-degree Taylor polynomials.",
+        "Dynamic pull-in & Melnikov validation: accurately predict dynamic pull-in collapse time (within <= 1%) and critical AC voltage amplitude A_crit(omega) across static-safe DC biases beta < 4/27.",
+        "If benchmarking Melnikov symbolic/numeric integration for large truncation orders N, measure wall-clock scaling and residual error vs exact rational-force quadrature."
+      ],
+      "explicit_non_passes": [
+        "Treating CAS software-module scalability wishes ('upgrading... subsequent licensed versions of CAS') as a standalone open physics theorem",
+        "Low-order Taylor truncations (N=3, 5, 9, 15) claiming electrostatic MEMS accuracy near pull-in (underestimates force at x=0.85 by 83.52%, 71.66%, 49.22%, and 25.25%, and N=5 falsely predicts bounded x_max=0.9018 where exact rational MEMS collapses at t=9.185s)",
+        "Lean 4 / Coq formal-proof framing under Statistical Mechanics & Thermodynamics for a MEMS nonlinear-dynamics simulator problem"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20154-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20154/artifacts/jakeybakeypants-audit-phys-20154.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20154 has four specification loopholes: (1) Its abstract explicitly states the paper's 'sole purpose being the professional upgrading of the specialized modules... in subsequent licensed versions of CAS' (posing CAS scalability wishes for large truncation indices n, m, N in Kyurkchiev et al., Symmetry 16(2):253, 2024, DOI 10.3390/sym16020253, gold OA), rather than a falsifiable open physical law; (2) Catalog misfiles MEMS chaos/oscillators under Statistical Mechanics & Thermodynamics and assigns tier1_formal / exact_numeric_verifier to unimplemented verifiers/pending/phys-20154; (3) Our live audit of the singular electrostatic force (1-x)^(-2) shows finite Taylor truncations severely fail near pull-in: at x=0.85, force is underestimated by 83.52% (N=3), 71.66% (N=5), 49.22% (N=9), and 25.25% (N=15); (4) Live RK4 integration at beta=0.11 (< static 4/27), A=0.45, omega=0.95 shows exact rational MEMS collapses via dynamic pull-in at t=9.185s, whereas N=5 Taylor surrogate falsely predicts bounded oscillations (max_x=0.9018) and N=3 delays collapse by 76% (16.195s).",
+    "proposed_fix": "Reclassify PHYS-20154 from Statistical Mechanics / tier1_formal to MEMS Nonlinear Dynamics & Chaos (tier2_simulation / docker_benchmark), note the CAS-module tooling origin, and formalize benchmark PHYS-20154-B1: evaluate rational-force electrostatic MEMS Melnikov chaos and dynamic pull-in boundaries (beta < 4/27, AC drive) against exact (1-x)^(-2) time-domain integration rather than truncated Taylor surrogates."
+  },
+  "references": [
+    "https://doi.org/10.3390/sym16020253",
+    "https://www.mdpi.com/2073-8994/16/2/253/pdf",
+    "https://api.crossref.org/works/10.3390/sym16020253",
+    "https://api.openalex.org/works/https://doi.org/10.3390/sym16020253"
+  ]
+}
