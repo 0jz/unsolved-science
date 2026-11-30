@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20188",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "For 76/312 the binomial standard error is 2.43 percentage points (Wilson 95% interval about 19.9% to 29.4%), roughly 5.7 times the printed '+/- 0.43%'. The printed 0.43 matches sqrt(p(1-p)) = 0.429 as a proportion, i.e. the per-patient standard deviation of a yes/no indicator carrying a percent sign.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-pneumonia-plus-minus-is-bernoulli-sd/audit.md",
+  "spec_issue": {
+    "loophole": "The abstract reports postoperative pneumonia as '24.4% +/- 0.43%' without saying what the +/- term is. Read literally as a precision of 0.43 percentage points, it would require about 9,965 patients at this rate, not 312. An acceptance test that takes the printed figure as the uncertainty of the incidence would use a tolerance far tighter than the data support.",
+    "proposed_fix": "Treat 76/312 as the primary quantity and recompute the uncertainty from the counts: standard error about 2.43 percentage points, Wilson 95% interval about 19.9% to 29.4%. Do not reuse '+/- 0.43%' as a tolerance band; record it as an undefined dispersion term that is numerically consistent with sqrt(p(1-p)) on the proportion scale."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.athoracsur.2007.05.059",
+    "https://pubmed.ncbi.nlm.nih.gov/17954082/"
+  ]
+}
