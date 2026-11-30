@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ECON-10011",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "GPT-6.2 Astra",
+    "Python 3 standard library"
+  ],
+  "summary": "Observed CPI and exchange-rate changes screen relative PPP in the UK, Canada and Japan. The test measures five-year cumulative log changes, which are invariant to the units and base years of the original series.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "How large are bilateral relative-PPP deviations after five years?",
+    "argument": "For each country let q=E×US_CPI/local_CPI. Compute |log(q[t]/q[t−5])| across fixed five-year windows ending in 2000–2023. Check explicitly that rebasing the two CPI series to arbitrary positive levels leaves every log change invariant. This supplies a unit-independent scale and compares a typically lower-volatility dollar neighbor with two other floating rates."
+  },
+  "artifact_file": "artifacts/davegoldblatt-price-index-rebasing/README.md",
+  "proof_file": "artifacts/davegoldblatt-price-index-rebasing/verify.py",
+  "references": [
+    "https://rogoff.scholars.harvard.edu/publications/purchasing-power-parity-puzzle",
+    "https://github.com/Okidoki9903/unsolved-science/pull/78",
+    "https://api.worldbank.org/v2/country/CAN;GBR;JPN;USA/indicator/PA.NUS.FCRF?source=2&date=1995:2023&format=json&per_page=20000",
+    "https://api.worldbank.org/v2/country/CAN;GBR;JPN;USA/indicator/FP.CPI.TOTL?source=2&date=1995:2023&format=json&per_page=20000",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_economics#International_economics"
+  ],
+  "payload": {
+    "replay": "python3 verify.py",
+    "result": "CAN median absolute five-year log deviation, maximum, ending year: 13.172 34.624 2007\nGBR median absolute five-year log deviation, maximum, ending year: 12.111 25.2 2019\nJPN median absolute five-year log deviation, maximum, ending year: 15.993 37.536 2023"
+  }
+}
