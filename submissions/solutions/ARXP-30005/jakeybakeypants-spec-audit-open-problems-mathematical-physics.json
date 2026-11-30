@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXP-30005",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit of ARXP-30005 formalizing ARXP-30005-B1: exposes severe subfield misclassification (filed under Statistical Mechanics & Thermodynamics despite math.HO/gr-qc/physics.hist-ph content in Physica Scripta), a 357-char truncated abstract (46.30% of 771 chars ending in '...'), zero numeric targets, an absent verifier (verifiers/pending/arxp-30005), and coordinate/Ricci-scalar singularity loopholes in classical GR.",
+  "spec_issue": {
+    "loophole": "ARXP-30005 truncates the 771-character abstract of Alan A. Coley (2017, 'Open problems in mathematical physics', arXiv:1710.02105v1, Physica Scripta 2017, doi:10.1088/1402-4896/aa83c1, 13 Crossref cites) to 357 characters (46.30%) ending mid-sentence in '...' ('cosmology and the quantum...'), while assigning tier1_formal / exact_numeric_verifier with missing verifiers/pending/arxp-30005. Four concrete loopholes result: (1) Severe subfield misclassification: filed under Statistical Mechanics & Thermodynamics (physics-astronomy__statistical-mechanics-thermodynamics), whereas arXiv classifies it under math.HO, gr-qc, and physics.hist-ph (explicitly spanning classical GR, cosmology, and quantum theory). (2) Umbrella list with zero falsifiable targets: Coley's paper lists dozens of heterogeneous open questions inspired by '42 fundamental questions', and numeric_tokens_in_statement=[] specifies none of them. (3) Coordinate vs. curvature-invariant singularity loophole in classical GR: our live Python 3.12 scan of Schwarzschild (M=1) shows coordinate metric component g_rr diverges at the event horizon r=2.0M (g_rr = 20001.0 at r=2.0001M, singular at r=2.0M) while Ricci scalar R = 0.0 everywhere from r=2.0001M down to r=0.01M—whereas the gauge-invariant Kretschmann scalar K = 48*M^2/r^6 equals exactly 0.75 at r=2.0M and blows up to 4.8e13 at r=0.01M (6.4e13x ratio). Without specifying gauge-invariant curvature scalars and geodesic incompleteness, coordinate-chart or Ricci-only checks misclassify horizons and singularities. (4) Historical/philosophical survey mismatch with tier1_formal 'zero approximation' criteria.",
+    "proposed_fix": "Decompose Coley's 2017 survey into discrete problems, reclassify ARXP-30005 to General Relativity & Mathematical Physics (gr-qc / math-ph), and formalize ARXP-30005-B1 as a single well-posed classical-GR mathematical theorem with an implemented verifier (verifiers/arxp-30005): (1) Pin one exact GR/cosmology problem from Coley (2017) (e.g., weak/strong cosmic censorship for asymptotically flat Einstein-vacuum initial data, or cosmological averaging backreaction bounds). (2) Require Lean 4 / Coq formalization or exact symbolic verification specifying the Lorentzian manifold (M, g), Einstein field equations, maximal Cauchy development, gauge-invariant Kretschmann curvature invariants R_{abcd}R^{abcd}, and causal geodesic completeness. (3) Explicitly exclude survey discussions, coordinate-singularity artifacts (like Schwarzschild r=2M in (t,r) coordinates), and Ricci-scalar-only vacuum checks."
+  },
+  "references": [
+    "http://arxiv.org/abs/1710.02105v1",
+    "https://doi.org/10.1088/1402-4896/aa83c1"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxp-30005.py"
+}
