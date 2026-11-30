@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXB-30009",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The catalog asks why motif-avoidant attractors are rare without specifying whether to count attractors or networks. An exact 26-variable asynchronous Boolean network has one motif-avoidant attractor out of 4,097, yet the only network in the test contains one. The two denominators give opposite verdicts at an illustrative 0.1% cutoff.",
+  "date": "2026-11-30",
+  "payload": {
+    "repro_filename": "verify_arxb_30009.py",
+    "suggested_artifact_path": "submissions/solutions/ARXB-30009/artifacts/jakeybakeypants-spec-audit-arxb-30009-rarity-denominator-ambiguity/verify_arxb_30009.py",
+    "repro_code": "from fractions import Fraction\nfrom itertools import product\n\n\ndef count(active):\n    states = set(range(4))\n    edges = {}\n    for s in states:\n        target = 3 if active and s in (0, 3) else 0\n        edges[s] = {(s & ~b) | (target & b) for b in (1, 2)} - {s}\n    reach = {}\n    for s in states:\n        seen, todo = {s}, [s]\n        while todo:\n            for t in edges[todo.pop()] - seen:\n                seen.add(t)\n                todo.append(t)\n        reach[s] = seen\n    sccs = {frozenset(t for t in reach[s] if s in reach[t]) for s in states}\n    terminal = {c for c in sccs if all(edges[s] <= c for s in c)}\n    traps = set()\n    for pattern in product((-1, 0, 1), repeat=2):\n        cube = frozenset(s for s in states if all(v == -1 or ((s >> i) & 1) == v for i, v in enumerate(pattern)))\n        if all(edges[s] <= cube for s in cube):\n            traps.add(cube)\n    minimal = {c for c in traps if not any(d < c for d in traps)}\n    return len(terminal), sum(not any(a <= c for c in minimal) for a in terminal)\n\n\ndef main():\n    active, inactive = count(True), count(False)\n    assert (active, inactive) == ((2, 1), (1, 0))\n    # Each of k independent copy pairs has two closed matched states.\n    # Mismatched pairs have exits and no return, hence are transient.\n    # Only the all-zero matched fiber uses the active core. Minimal\n    # trap subcubes inside each closed fiber are exactly its core minima.\n    for k in (2, 6, 12):\n        total = active[0] + (2**k - 1) * inactive[0]\n        avoidant = active[1] + (2**k - 1) * inactive[1]\n        by_attractor = Fraction(avoidant, total)\n        by_network = Fraction(int(avoidant > 0), 1)\n        print(f'{2 + 2*k} bits: {by_attractor} of attractors ({float(100 * by_attractor):.6f}%); {by_network}/1 of networks (100%)')\n    assert by_attractor == Fraction(1, 4097)\n    assert by_attractor < Fraction(1, 1000) < by_network\n    print('An illustrative 0.1% cutoff gives opposite verdicts for the same network.')\n\n\nif __name__ == '__main__':\n    main()\n"
+  },
+  "spec_issue": {
+    "loophole": "The supplied catalog entry does not specify whether rarity refers to the fraction of attractors that avoid minimal trap subcubes or the fraction of networks containing at least one such attractor. In the reproduction's family of 2+2k-variable networks, exactly one of the 2^k+1 attractors is motif-avoidant, but every member of the family contains one. At k=12, the rates are 0.024408% and 100%, respectively. Thus a vanishing attractor fraction does not establish that the phenomenon occurs in few networks. This is an ambiguity in the catalog entry, not evidence that a deployed verifier accepts either statistic or that the source paper conflates them.",
+    "proposed_fix": "State the primary estimand explicitly: network prevalence, the mean within-network attractor fraction, or the fraction pooled across attractors. Specify the network ensemble or sampling weights, any conditioning or graph-class restrictions, and a quantitative or asymptotic target. Require separate numerators and denominators for any secondary estimands."
+  },
+  "references": [
+    "https://arxiv.org/abs/2410.03976v1"
+  ]
+}
