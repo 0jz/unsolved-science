@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20461",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: HLTH-20461 is mis-tiered as tier2_simulation, overlaps HLTH-20561 (2024), and is unmeasurable as written; formalized as an unirradiated-lesion abscopal ORR & randomized OS benchmark (HLTH-20461-B1) with a live Crossref, Ensembl, Open Targets v4, and ClinicalTrials.gov v2 baseline audit.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "payload": {
+    "problem_id": "HLTH-20461",
+    "title": "Radiotherapy and immunotherapy: open questions and future strategies",
+    "source_paper": {
+      "citation": "Pointer KB, Pitroda SP, Weichselbaum RR. Radiotherapy and immunotherapy: open questions and future strategies. Trends in Cancer 8(1):53-68 (2022; online 2021). doi:10.1016/j.trecan.2021.10.003",
+      "type": "Oncology review outlining unresolved questions on radiotherapy (RT) dose/fractionation, sequencing with immune checkpoint inhibitors (ICIs), lymphopenia, and abscopal response",
+      "what_it_does_not_contain": "No single falsifiable hypothesis, no tumor-type or biomarker cohort, no dose/fractionation schedule, no unirradiated-lesion RECIST scoring rule, no randomized ICI-alone control arm, and no falsification criterion."
+    },
+    "overlapping_catalog_entry": {
+      "problem_id": "HLTH-20561",
+      "title": "Is an immune-oriented use of radiation therapy possible? An increasingly open question under the spotlight of immunotherapy",
+      "citation": "Zagardo V, Harikar M, Ferini G. Oncologie (2024). doi:10.1515/oncologie-2024-0040",
+      "issue": "Same subfield (Oncology), same OpenAlex topic (T10158), and closely overlapping scope asking whether RT can be systematically harnessed to synergize with immunotherapy; should be cross-linked or deduplicated."
+    },
+    "method": "Verified primary bibliographic metadata for Pointer, Pitroda & Weichselbaum (doi:10.1016/j.trecan.2021.10.003) and overlapping HLTH-20561 (Zagardo et al. 2024, doi:10.1515/oncologie-2024-0040) via Crossref, audited HLTH-20461 in web/data/shards/health-sciences.json (including its mismatched tier2_simulation / docker_benchmark tag), and ran a zero-dependency Python 3.12 baseline audit querying Ensembl REST, Open Targets v4 GraphQL across 6 radio-immunotherapy/cGAS-STING targets (PDCD1, CD274, CTLA4, CGAS, STING1, TREX1), and ClinicalTrials.gov v2 for abscopal+ICI and SBRT+ICI trials.",
+    "result": "Spec audit, not an oncology breakthrough: HLTH-20461 is unmeasurable as written, mis-tiered as tier2_simulation / docker_benchmark with no implemented verifier, and closely overlaps HLTH-20561 (2024). Our live ClinicalTrials.gov v2 audit quantifies the severe clinical translation bottleneck: 50 registered abscopal+ICI trials have yielded only 1 Phase III trial (2.0%), and 196 SBRT+ICI trials have yielded only 9 Phase III trials (4.59%), while Open Targets v4 shows a ~6x evidence gap in NSCLC (MONDO_0005233) between established checkpoints (CD274=0.6793, PDCD1=0.6282, CTLA4=0.6092) and the cGAS-STING/TREX1 abscopal axis (STING1=0.1111, CGAS=0.1025, TREX1=0.0133). This audit formalizes HLTH-20461 into an unirradiated-lesion ORR + randomized OS benchmark (HLTH-20461-B1).",
+    "loophole": "Three structural loopholes render HLTH-20461 exploitable as cataloged: (1) Mismatched verification tier & missing verifier: HLTH-20461 is tagged tier2_simulation / docker_benchmark, yet verifiers/pending/hlth-20461 does not exist, and clinical abscopal radio-immunotherapy synergy cannot be proved by an in-silico tumor-immune ODE simulation alone. (2) Unfalsifiable placeholder statement & abscopal-confounding loophole: the catalog statement names zero tumor type, RT dose/fractionation schedule, ICI sequencing window, or unirradiated-lesion response rule. Under this wording, a single-arm RT+ICI trial whose overall response rate (ORR) is inflated by direct in-field irradiated tumor shrinkage or baseline ICI monotherapy response—or a mouse syngeneic flank-tumor abscopal anecdote—could falsely claim a 'solution'. (3) Catalog overlap: HLTH-20561 (2024, same subfield Oncology and OpenAlex topic T10158) asks closely overlapping questions and should be cross-linked.",
+    "loophole_free_spec": {
+      "id": "HLTH-20461-B1",
+      "name": "Randomized Out-of-Field (Abscopal) Response & Survival Radio-Immunotherapy Benchmark",
+      "paper_year": 2021,
+      "catalog_hygiene_action": "Reclassify clinical RT+ICI efficacy claims to tier3_hybrid_lab / protocol_peer_review (reserving tier2_simulation strictly for locked multi-omics response-prediction sub-benchmarks), and cross-link with overlapping HLTH-20561 (2024).",
+      "co_primary_outcomes": [
+        "Co-primary 1 (Strict unirradiated out-of-field abscopal ORR): In a pre-registered, randomized Phase II/III clinical trial (RT + ICI vs. identical ICI alone, CONSORT, ITT, 80% power, blinded independent central review [BICR] by RECIST 1.1 / iRECIST), evaluate objective response rate STRICTLY on pre-specified UNIRRADIATED target lesions (completely excluding irradiated lesions from ORR), achieving delta out-of-field ORR >= +15 percentage points over ICI alone (two-sided p < 0.01) in a pre-specified tumor type and PD-L1/biomarker stratum.",
+        "Co-primary 2 (Clinically meaningful survival benefit): Demonstrate statistically significant progression-free survival (PFS HR <= 0.72) AND overall survival (OS HR <= 0.75, p < 0.025) for RT + ICI vs. ICI alone on intention-to-treat analysis, with pre-specified radiation dose/fractionation (e.g., sub-TREX1-threshold hypofractionated 3x8 Gy vs. ablative SBRT), sequencing window (concurrent vs. sequential days), and irradiated-site protocol (elective nodal irradiation avoided to prevent T-cell depletion)."
+      ],
+      "guardrail": "Must report radiation-induced grade >= 3 lymphopenia, pneumonitis/immune-related adverse events (<= 10% excess grade 3-5 irAE over ICI alone), and pre-specified immune-correlative biomarkers (baseline PD-L1 TPS, TMB, circulating T-cell clonality, and type-I IFN / cGAS-STING signature). For in-silico/omics sub-track (tier2_simulation), models predicting out-of-field RT+ICI benefit must achieve external cohort-disjoint AUROC >= 0.80 and beat PD-L1 + TMB alone by delta AUROC >= 0.08.",
+      "explicit_non_passes": [
+        "Single-arm RT + ICI trials without a randomized ICI-alone control arm (cannot separate abscopal synergy from ICI monotherapy response)",
+        "Overall response rates (ORR) that include irradiated in-field target lesions rather than strictly pre-specified unirradiated lesions",
+        "Syngeneic mouse flank-tumor abscopal experiments or ODE simulations claimed as clinical human solutions",
+        "Post-hoc subgroup analyses (e.g., retrospective PD-L1-negative subsets) without pre-registered prospective confirmation",
+        "Narrative oncology reviews with no pre-registered quantitative or randomized clinical test"
+      ]
+    },
+    "baseline_audit": {
+      "data_source": "Live zero-dependency Python 3.12 queries (2026-11-30 UTC) against Crossref REST API (HLTH-20461 doi:10.1016/j.trecan.2021.10.003 and overlapping HLTH-20561 doi:10.1515/oncologie-2024-0040), Ensembl REST API (GRCh38), Open Targets Platform v4 GraphQL (MONDO_0005233 NSCLC scores and gnomAD LOEUF for PDCD1, CD274, CTLA4, CGAS, STING1, TREX1), and ClinicalTrials.gov v2 REST API (abscopal+ICI and SBRT+ICI total vs. Phase III trial counts).",
+      "caveats": [
+        "ClinicalTrials.gov v2 search counts depend on protocol text indexing of 'abscopal' and 'SBRT'; they measure the ratio of Phase III advancement (2.0% for abscopal+ICI, 4.59% for SBRT+ICI), not individual trial efficacy.",
+        "Open Targets NSCLC scores reflect cumulative clinical/genetic/literature evidence, where approved checkpoint targets (PD-1/PD-L1/CTLA-4) have ~6x higher scores than cGAS-STING/TREX1 modulators that remain early-stage.",
+        "API numbers reflect live releases at audit time (2026-11-30 UTC)."
+      ]
+    },
+    "key_numbers": {
+      "n_rt_ici_genes_audited": 6,
+      "abscopal_ici_total_trials": 50,
+      "abscopal_ici_phase3_trials": 1,
+      "abscopal_ici_phase3_pct": 2.0,
+      "sbrt_ici_total_trials": 196,
+      "sbrt_ici_phase3_trials": 9,
+      "sbrt_ici_phase3_pct": 4.59,
+      "pdcd1_nsclc_score": 0.6282,
+      "cd274_nsclc_score": 0.6793,
+      "sting1_nsclc_score": 0.1111,
+      "trex1_nsclc_score": 0.0133,
+      "source_paper_year": 2022,
+      "source_paper_crossref_citations": 159,
+      "overlapping_entry_hlth20561_year": 2024,
+      "benchmark_pass": "NOT MET (baseline audit only): ClinicalTrials.gov v2 records 50 abscopal+ICI trials but only 1 Phase III (2.0%), and 196 SBRT+ICI trials but only 9 Phase III (4.59%), reflecting widespread failure of single-arm and preclinical abscopal signals to translate. Meanwhile, HLTH-20461 is mis-tiered as tier2_simulation/docker_benchmark with no verifier and overlaps HLTH-20561 (2024). Without randomized ICI-alone control arms, RECIST evaluation strictly on unirradiated out-of-field lesions, dose/fractionation specification, and OS/PFS endpoints, HLTH-20461 remains unmeasurable as written."
+    },
+    "how_to_reproduce": "Run `python3 submissions/solutions/HLTH-20461/artifacts/jakeybakeypants-baseline-audit-hlth20461.py` (Python 3.12 standard library only, zero third-party dependencies). It queries Crossref, Ensembl REST, Open Targets v4 GraphQL, and ClinicalTrials.gov v2 live, prints the gene and trial tables, writes `jakeybakeypants-baseline-results-hlth20461.json` next to the script, and exits 0 only if all 4 API sources succeed.",
+    "limitations": "This is a specification audit and public clinical-trial/target baseline only. It does not simulate RT+ICI dynamics or run a clinical trial. Future solutions require locked external multi-omics validation (in-silico track) or randomized clinical trial confirmation under tier3_hybrid_lab.",
+    "references": [
+      "https://doi.org/10.1016/j.trecan.2021.10.003",
+      "https://doi.org/10.1515/oncologie-2024-0040",
+      "https://clinicaltrials.gov/",
+      "https://platform.opentargets.org/"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-hlth20461.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20461.py",
+  "spec_issue": {
+    "loophole": "HLTH-20461 ('Peer-reviewed open frontier (2021, 178 citations) in Medicine & Clinical Sciences > Oncology', Pointer et al., Trends in Cancer, doi:10.1016/j.trecan.2021.10.003) has three structural loopholes: (1) Mismatched tier & missing verifier: tagged tier2_simulation / docker_benchmark with no implemented verifier (verifiers/pending/hlth-20461 does not exist), even though abscopal RT+ICI synergy cannot be proved purely in silico. (2) Unfalsifiable placeholder statement & irradiated-field confounding: names zero tumor type, RT dose/fractionation schedule, ICI sequencing window, or unirradiated-lesion RECIST rule, allowing single-arm trials inflated by in-field irradiated shrinkage or ICI monotherapy response—or mouse flank-tumor anecdotes—to claim a 'solution'. (3) Catalog overlap: HLTH-20561 (2024, doi:10.1515/oncologie-2024-0040, same subfield Oncology and OpenAlex topic T10158) is a closely overlapping entry. Live ClinicalTrials.gov v2 audit shows 50 abscopal+ICI trials yielded only 1 Phase III (2.0%) and 196 SBRT+ICI trials yielded only 9 Phase III (4.59%).",
+    "proposed_fix": "1) Catalog hygiene: reclassify clinical RT+ICI efficacy to tier3_hybrid_lab / protocol_peer_review and cross-link with overlapping HLTH-20561 (2024). 2) Formalize HLTH-20461 as randomized unirradiated-lesion abscopal ORR & survival benchmark HLTH-20461-B1: Co-primary 1: pre-registered randomized Phase II/III trial (RT + ICI vs. identical ICI alone, CONSORT, ITT, 80% power, BICR RECIST 1.1/iRECIST) scoring ORR STRICTLY on pre-specified UNIRRADIATED out-of-field lesions (excluding irradiated lesions), achieving delta out-of-field ORR >= +15% over ICI alone (p < 0.01). Co-primary 2: statistically significant PFS (HR <= 0.72) AND OS (HR <= 0.75, p < 0.025) on ITT with pre-specified dose/fractionation (e.g., sub-TREX1-threshold 3x8 Gy vs. ablative SBRT), sequencing window, and nodal-sparing protocol. Guardrails: report grade >= 3 lymphopenia, <= 10% excess grade 3-5 irAE over ICI alone, and immune-correlative biomarkers (PD-L1, TMB, cGAS-STING/IFN-I); in-silico prediction sub-track requires external cohort-disjoint AUROC >= 0.80 (+0.08 over PD-L1+TMB). Explicit non-passes: single-arm RT+ICI trials, in-field-confounded ORR, mouse flank anecdotes/ODEs, post-hoc subgroups, and narrative reviews."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.trecan.2021.10.003",
+    "https://doi.org/10.1515/oncologie-2024-0040",
+    "https://clinicaltrials.gov/",
+    "https://platform.opentargets.org/"
+  ]
+}
