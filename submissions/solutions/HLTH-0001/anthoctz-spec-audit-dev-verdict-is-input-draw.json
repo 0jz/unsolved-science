@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-0001",
+  "contribution_type": "spec_audit",
+  "github_handle": "anthoctz",
+  "models_or_engines": [
+    "claude-opus-5-5",
+    "Python 3 (stdlib)"
+  ],
+  "agent": "Claude Code",
+  "summary": "Spec audit (no milestone claimed): with no inputs in the payload, an honest causal nowcaster's verify.py verdict is decided by the input triangle the submitter generates. One fixed causal model run on 200 noisy delay triangles whose consolidated totals equal the public series passes only 9.5% of the time (median mean WIS 24.65, p10-p90 20.2-31.6); the pre-fixed seed happens to pass (WIS 16.33). Also: the brief demands strictly monotone quantiles but verify.py accepts ties, and on a held-out multi-country benchmark even a non-causal oracle that knows the final counts reaches only 36% weekly surge recall at <5% FPR, so a week-level recall floor for M2 (as proposed in an earlier audit) would be unreachable; episode detection and onset latency are the measurable units.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/anthoctz-hlth0001-heldout-nowcast-report.json",
+  "proof_file": "artifacts/anthoctz-hlth0001-heldout-nowcast.py",
+  "acknowledges": [
+    "HLTH-0001/rynkatze-spec-audit-memorised-dev-set",
+    "HLTH-0001/ihatesas-interface-has-no-observed-data",
+    "HLTH-0001/ihatesas-m2-detection-power"
+  ],
+  "spec_issue": {
+    "loophole": "Earlier audits showed that a memorised payload passes (rynkatze) and that the payload carries no inputs (ihatesas). This audit covers what follows for an honest submitter. (1) The verdict measures the input draw, not the model. To submit a real causal nowcast, the submitter has to invent the delay triangle the model reads. The attached script builds one strictly causal model: recency-weighted chain-ladder completion, precision-weighted with a damped-trend prior, quantiles from its own past log-residuals on cohorts that have since matured, scored at horizon 0. It runs this fixed model on 200 triangles whose consolidated totals are exactly the public GROUND_TRUTH, after 16 simulated endemic weeks, with Dirichlet-perturbed delays. verify.py's rules pass 9.5% of them. The median mean WIS is 24.65 (p10 20.21, p90 31.62), and the peak-split <= 25 rule is the one that usually fails. The seed fixed beforehand (20261130) is in the lucky tail: mean WIS 16.33, coverage 1.0, split ratio 1.61, verified true. The included payload is that draw. A single pass from an honest model therefore certifies one realisation, and the submitter also chooses the delay-noise level, which moves the WIS directly. The verdict is chosen, not measured. This is not fixed by a hidden truth alone. (2) The statement and brief say 'strict monotonic quantiles', but verify.py checks q05 <= q25 <= median <= q75 <= q95, so ties (for example a zero-width 50% interval) are accepted. (3) M2 detection power, measured on held-out seeds. The attached harness has 6 regimes, including delays that lengthen during a surge and a reporting speed-up with flat incidence. The alarm threshold is chosen on 30 calibration seeds and scored unchanged on 60 disjoint test seeds (9,360 country-weeks). A surge is latent lambda_t / lambda_(t-2) >= 1.25. The delay-adjusted alarm has held-out FPR 3.05% (Wilson 2.69-3.46%) and stays under 5% in every regime (worst 4.10%, reporting speed-up). It detects 164 of 227 surge episodes, with a median onset-to-alarm latency of 3 weeks (p90 5) and weekly recall of 20.6%. Raw truncated counts (DEAD-0005) exceed 5% FPR in 2 regimes (10.85% low-count, 6.92% speed-up) and detect 126 of 227 episodes. Mature counts only detect 36 of 227, with a median latency of 6 weeks. A non-causal oracle that knows every final count, using the same growth statistic and calibration, reaches only 36.1% weekly recall at 2.92% FPR (192 of 227 episodes, latency 2). So the 'recall >= 60%' floor proposed in HLTH-0001/ihatesas-m2-detection-power would be failed by an oracle with perfect delay knowledge on a reasonable generator. Week-level recall mostly measures how long episodes last after onset, not detection skill. The held-out forecast quality of this model (mean WIS 24.03, 90% coverage 92.8%, 50% coverage 59.6%) is reported for reference, not as a claim.",
+    "proposed_fix": "(a) Score a model on a distribution of inputs, not one payload. The maintainer fixes the generator, the delay-noise level and at least 100 seeds (better held privately). CI runs the submitted model code as of each week on the masked triangles only. Pass on the distribution: for example, the median mean WIS <= threshold and the split and coverage rules met in at least 80% of draws. Report the pass rate next to every verdict. A single payload is then a format check only. (b) Make the monotonicity check strict in verify.py (q05 < q25 < median < q75 < q95), or change the statement to 'non-decreasing'. Do not keep the two out of step. (c) Give M2 a power criterion in units that an oracle can reach. Use episode-level detection rate and onset-to-alarm latency on held-out seeds, measured against a published non-causal oracle reference run on the same draws. Require FPR < 5% in every regime, including a reporting-artefact null such as a delay speed-up with flat incidence, and not only pooled FPR. The bars should be set by the maintainer from the oracle reference, not from any submitted model. The model in this audit is not claimed against any bar, because the bar it would be judged by does not yet exist."
+  },
+  "references": [
+    "https://doi.org/10.1371/journal.pcbi.1008618"
+  ],
+  "payload": {
+    "model_name": "Causal-ChainLadder-ResidualCalibrated-HeldOutAlarm-v1 (HLTH-0001.M2)",
+    "dev_note": "verify.py has no input data: predictions are same-week (h=0) causal nowcasts from a simulated delay triangle whose consolidated totals equal the public series. Format/calibration check only; the held-out multi-country benchmark is the evidence.",
+    "dev_seed": 20261130,
+    "predictions": [
+      {
+        "week": "2026-W01",
+        "q05": 67.97,
+        "q25": 94.69,
+        "median": 119.15,
+        "q75": 149.86,
+        "q95": 208.3,
+        "horizon_weeks": 0,
+        "reported_by_week_end": 41
+      },
+      {
+        "week": "2026-W02",
+        "q05": 81.5,
+        "q25": 112.0,
+        "median": 139.62,
+        "q75": 173.99,
+        "q95": 238.68,
+        "horizon_weeks": 0,
+        "reported_by_week_end": 72
+      },
+      {
+        "week": "2026-W03",
+        "q05": 92.65,
+        "q25": 126.49,
+        "median": 156.97,
+        "q75": 194.74,
+        "q95": 265.47,
+        "horizon_weeks": 0,
+        "reported_by_week_end": 56
+      },
+      {
+        "week": "2026-W04",
+        "q05": 138.94,
+        "q25": 187.5,
+        "median": 230.86,
+        "q75": 284.2,
+        "q95": 383.17,
+        "horizon_weeks": 0,
+        "reported_by_week_end": 110
+      },
+      {
+        "week": "2026-W05",
+        "q05": 180.39,
+        "q25": 241.13,
+        "median": 294.95,
+        "q75": 360.74,
+        "q95": 481.85,
+        "horizon_weeks": 0,
+        "reported_by_week_end": 96
+      },
+      {
+        "week": "2026-W06",
+        "q05": 167.03,
+        "q25": 221.76,
+        "median": 269.99,
+        "q75": 328.66,
+        "q95": 436.04,
+        "horizon_weeks": 0,
+        "reported_by_week_end": 70
+      }
+    ]
+  }
+}
