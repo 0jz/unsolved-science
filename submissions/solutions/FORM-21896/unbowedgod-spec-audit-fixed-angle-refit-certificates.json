@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21896",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "agent": "Codex",
+  "summary": "Separate feasible DF-THC competition refits from the open lower-bound and convergence questions.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Sections 1 and 7 define a weights-and-offsets refit on a fixed angle table, checked by the official VQCC verifier. Feasibility includes both 20 mHa error limits and the accepted E_gap range. Section 2's column gauge can reduce the two-body contribution to Λ while preserving the errors and E_gap, and §5 reports existing verifier-confirmed improvements. Section 6.1 asks for a useful lower bound, while §6.2 asks for joint convergence. The catalog's generic exact-numeric acceptance criterion leaves a lower-scoring feasible point indistinguishable from a certificate of a lower bound or optimality. Swapping the angle words also changes the fixed-instance problem.",
+    "proposed_fix": "Split empirical refits from theorem tasks. For a benchmark, pin one public start and its angle-word, loader and tensor data hashes, the verifier revision, weight and offset input schema, the baseline λ_eff, tie rule and official E_gap limits. Score only official-feasible refits with the same angle words and loaders and report improvement against that start. Give §6.1 a separate proof target requiring a certified lower bound valid for every feasible (w,W) on the pinned instance, with its gap to the best frozen feasible score. Give §6.2 its own stationary-point definition and convergence theorem. Record the source as an unrefereed technical note."
+  },
+  "references": [
+    "https://doi.org/10.5281/zenodo.23930465",
+    "https://doi.org/10.5281/zenodo.23930466",
+    "https://www.kaggle.com/code/manwithacat/df-thc-weight-refit-demo"
+  ]
+}
