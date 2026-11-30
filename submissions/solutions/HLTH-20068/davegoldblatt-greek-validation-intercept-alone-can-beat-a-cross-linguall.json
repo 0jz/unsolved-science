@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20068",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Opus 5.5",
+    "GPT-6.2 Astra"
+  ],
+  "agent": "Codex",
+  "summary": "If labeled Greek validation scores are available for calibration and Greek test speakers are scored by RMSE, a validation-mean constant can beat a predictor that orders every test speaker correctly but has a fixed offset. The comparison distinguishes absolute score accuracy from the ability to distinguish speakers. The excerpt establishes the regression task and language split, while the scoring and label-access conditions are hypothetical.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The abstract assigns English to training and Greek to validation and testing. It does not say which validation labels participants could use, what regression metric determined rankings or what baseline they had to beat. Under squared-error scoring, a common offset contributes to the error on every speaker even when their ordering transfers perfectly. A test RMSE ranking alone cannot determine whether a model transfers speaker ordering or how much it gained from target-language calibration.",
+    "proposed_fix": "Declare permitted target-language label access before evaluation. Report held-out RMSE for each predictor under the same access conditions. If labeled Greek validation scores are permitted, include their mean as a constant baseline and fit any model calibration on validation data before testing. For a separate claim about speaker ordering, report a prespecified rank measure with uncertainty across test speakers. Record a constant predictor's correlation as undefined. Award each claim on its own metric."
+  },
+  "artifact_file": "artifacts/davegoldblatt-greek-validation-intercept-alone-can-beat-a-cross-linguall/audit.md",
+  "references": [
+    "https://doi.org/10.1109/ojsp.2024.3378595",
+    "https://pubmed.ncbi.nlm.nih.gov/38957540/"
+  ],
+  "acknowledges": [
+    "HLTH-20068/jakeybakeypants-spec-audit-adress-m-multilingual-ad"
+  ]
+}
