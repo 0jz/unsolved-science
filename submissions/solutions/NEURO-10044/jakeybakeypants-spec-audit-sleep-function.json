@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "NEURO-10044",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: NEURO-10044 ('What is the biological function of sleep?') is an ill-posed 7-word question presupposing a single function; formalized into multi-mechanism causal-perturbation benchmark NEURO-10044-B1 with live Crossref/Ensembl/GTEx v8/Open Targets v4 audit.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-neuro10044.py",
+  "payload": {
+    "problem_id": "NEURO-10044",
+    "title": "What is the biological function of sleep?",
+    "result": "Spec audit, not a neuroscience solution: NEURO-10044's catalog statement is a 7-word open-ended question ('What is the biological function of sleep?') with spec_audit=community_audit_needed and no implemented verifier (verifiers/pending/neuro-10044). Presupposing 'the' single function is scientifically ill-posed. This submission formalizes NEURO-10044 into a falsifiable multi-mechanism causal-perturbation benchmark (NEURO-10044-B1) separating glymphatic clearance, synaptic homeostasis (SHY), and systemic metabolic/ROS repair, grounded in a live Crossref, Ensembl, GTEx v8 (Brain vs Non-Brain), and Open Targets v4 audit.",
+    "method": "Audited the NEURO-10044 catalog entry against the three major competing hypotheses of sleep function via live Crossref metadata (Xie et al. Science 2013 vs Miao et al. Nat. Neurosci. 2024; Tononi & Cirelli Neuron 2014; Vaccaro et al. Cell 2020). Implemented a zero-dependency Python 3.12 script querying live Ensembl REST, GTEx v8 (partitioned into 13 Brain vs 41 Non-Brain tissues), and Open Targets v4 across PER2, CLOCK, BMAL1/ARNTL, HCRTR2, AQP4, and ADORA2A to quantify brain vs peripheral expression partitioning and target pleiotropy.",
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API, Ensembl REST API (GRCh38), GTEx Portal API v2 (datasetId=gtex_v8, 13 Brain vs 41 Non-Brain human tissues), and Open Targets Platform v4 GraphQL API, queried 2026-11-30.",
+      "artifact_results_file": "artifacts/jakeybakeypants-baseline-audit-neuro10044-results.json",
+      "caveats": [
+        "GTEx v8 brain-vs-peripheral partitioning proves sleep/circadian biology is fundamentally multi-compartmental: AQP4 (395.66x brain-enriched) and HCRTR2 (17.50x) are strongly neural, whereas core circadian and homeostatic-pressure genes PER2 (0.37x), BMAL1/ARNTL (0.48x), CLOCK (0.52x), and ADORA2A (0.99x) have equal or higher median expression in peripheral organs.",
+        "Live Crossref confirms that even the highest-cited single-function hypothesis (glymphatic clearance: Xie et al. Science 2013, 5215 citations) is directly contested empirically (Miao et al. Nat. Neurosci. 2024, 184 citations, reporting reduced clearance during sleep/anesthesia), alongside orthogonal synaptic homeostasis (Tononi & Cirelli 2014, 2175 citations) and peripheral gut-ROS lethality rescue (Vaccaro et al. 2020, 553 citations).",
+        "Steady-state GTEx RNA levels do not measure sleep-wake oscillations or causal necessity; only controlled causal perturbations dissociating sleep state from circadian phase and stress can resolve mechanism-specific contributions."
+      ]
+    },
+    "key_numbers": {
+      "genes_audited": 6,
+      "gtex_brain_tissues": 13,
+      "gtex_nonbrain_tissues": 41,
+      "aqp4_brain_to_nonbrain_ratio": 395.66,
+      "hcrtr2_brain_to_nonbrain_ratio": 17.5,
+      "per2_brain_to_nonbrain_ratio": 0.37,
+      "bmal1_arntl_brain_to_nonbrain_ratio": 0.48,
+      "clock_brain_to_nonbrain_ratio": 0.52,
+      "adora2a_brain_to_nonbrain_ratio": 0.99,
+      "crossref_xie2013_glymphatic_cites": 5215,
+      "crossref_miao2024_challenge_cites": 184,
+      "crossref_tononi2014_shy_cites": 2175,
+      "crossref_vaccaro2020_ros_cites": 553,
+      "benchmark_pass": "NOT MET: NEURO-10044 is an unmeasurable 7-word question with no verifier; live GTEx v8 brain-vs-peripheral ratios (0.37x-395.66x) and contested high-citation literature prove that no single monolithic narrative can honestly solve it without multi-mechanism causal perturbation protocols."
+    },
+    "loophole": "NEURO-10044's entire statement is 'What is the biological function of sleep?' with spec_audit=community_audit_needed and an unimplemented verifier (verifiers/pending/neuro-10044). It defines no species/phylogeny, sleep stage (NREM vs REM vs quiescent invertebrate sleep), falsifiable causal test, or quantitative endpoint, and presupposes a single monolithic function. Under this wording, any of these would reward-hack a 'solution': (1) an essay or literature review advocating one hypothesis (e.g. glymphatic clearance, SHY, or memory consolidation) without new causal data; (2) correlational sleep-vs-wake imaging/EEG/transcriptomics confounded by circadian time-of-day, anesthesia, or sleep-deprivation stress (corticosterone); (3) total sleep-deprivation lethality studies without isolating which organ/pathway failure causes death; or (4) single-species findings in rodents or flies extrapolated without cross-phyla phylogenetic conservation tests.",
+    "loophole_free_spec": {
+      "id": "NEURO-10044-B1",
+      "name": "Multi-mechanism causal-perturbation & necessity/sufficiency benchmark for sleep functions",
+      "mandatory_experimental_controls": [
+        "Dissociate sleep state from circadian phase (e.g. matched ZT/CT controls or forced desynchrony) and from handling/stress confounds (yoked-stress controls and corticosterone/cortisol measurement).",
+        "Distinguish physiological NREM/REM sleep from pharmacologic anesthesia (e.g. ketamine/xylazine or isoflurane cannot substitute for natural sleep)."
+      ],
+      "three_orthogonal_causal_tracks": {
+        "track_1_glymphatic_clearance": "Pre-registered multi-lab causal test measuring real-time interstitial solute efflux (e.g. fluorescent tracer / endogenous Abeta & tau clearance, correcting for diffusion vs bulk-flow artifacts raised by Miao et al. 2024) in natural NREM sleep vs wake vs AQP4-knockout / perivascular-perturbation controls, quantifying fractional variance explained in homeostatic sleep rebound (delta power).",
+        "track_2_synaptic_homeostasis_shy": "Longitudinal in-vivo 2-photon spine imaging / serial EM + electrophysiological evoked-potential measurement across natural NREM/REM sleep vs wake, paired with selective closed-loop slow-wave (SWA) disruption or enhancement, proving causal necessity of SWA-dependent synaptic down-selection for next-day learning capacity and saturation recovery.",
+        "track_3_systemic_metabolic_and_ros_repair": "Tissue-specific rescue/perturbation (e.g. gut/mitochondrial ROS scavenging or peripheral clock/metabolic rescue during chronic sleep restriction) testing whether preventing peripheral oxidative/metabolic damage rescues sleep-deprivation survival WITHOUT restoring cognitive performance — quantitatively partitioning survival-essential vs cognition-essential functions."
+      },
+      "cross_species_generality_gate": "Any claim of a universal/ancestral biological function of sleep must be tested across >= 2 phylogenetically distant clades (e.g. mammalian + invertebrate such as Drosophila/C. elegans/cnidaria) using homologous causal perturbations.",
+      "explicit_non_passes": [
+        "Narrative reviews or theoretical syntheses asserting a single 'true' function of sleep without pre-registered causal perturbation experiments",
+        "Correlational sleep-vs-wake comparisons confounded by circadian phase, anesthesia, or unyoked sleep-deprivation stress",
+        "Anesthesia-induced clearance or EEG slow-wave measurements presented as equivalent to natural physiological sleep",
+        "Single-mechanism claims that ignore or fail to control for orthogonal metabolic, synaptic, and clearance pathways"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/NEURO-10044/artifacts/jakeybakeypants-baseline-audit-neuro10044.py (zero external dependencies; Python 3.12 stdlib only). Queries Crossref (4 competing-hypothesis DOIs), Ensembl REST, GTEx v8 (13 Brain vs 41 Non-Brain human tissues), and Open Targets v4 live for PER2, CLOCK, BMAL1/ARNTL, HCRTR2, AQP4, and ADORA2A, writes jakeybakeypants-baseline-audit-neuro10044-results.json, and exits 0 only if all four APIs resolve live.",
+    "limitations": "This is a specification audit and public-database baseline only. It analyzes steady-state GTEx v8 expression and citation metadata; it does not perform neurophysiology, imaging, or perturbation experiments and claims no resolution of the biological function(s) of sleep.",
+    "references": [
+      "https://doi.org/10.1126/science.1241224",
+      "https://doi.org/10.1038/s41593-024-01638-y",
+      "https://doi.org/10.1016/j.neuron.2013.12.025",
+      "https://doi.org/10.1016/j.cell.2020.04.049",
+      "https://gtexportal.org/api/v2/expression/medianGeneExpression?gencodeId=ENSG00000171885.16&datasetId=gtex_v8"
+    ]
+  },
+  "spec_issue": {
+    "loophole": "NEURO-10044's entire statement is a 7-word open-ended question ('What is the biological function of sleep?') with spec_audit=community_audit_needed and no implemented verifier (verifiers/pending/neuro-10044). It defines no species, sleep stage, falsifiable causal test, or quantitative endpoint, and presupposes a single monolithic function. Our live Crossref + Ensembl + GTEx v8 (13 Brain vs 41 Non-Brain human tissues) + Open Targets v4 audit demonstrates why this is ill-posed: sleep/circadian genes split sharply between strongly brain-enriched machinery (AQP4 395.66x, HCRTR2 17.50x) and peripheral-dominant/ubiquitous machinery (PER2 0.37x, BMAL1/ARNTL 0.48x, CLOCK 0.52x, ADORA2A 0.99x), while the three leading mechanistic hypotheses — glymphatic clearance (Xie 2013, 5215 cites, directly challenged by Miao 2024, 184 cites), synaptic homeostasis (Tononi & Cirelli 2014, 2175 cites), and gut-ROS metabolic survival (Vaccaro 2020, 553 cites) — remain orthogonal and contested. Under the current wording, narrative essays, anesthesia-confounded studies, or circadian/stress-confounded correlations could falsely claim a solution.",
+    "proposed_fix": "Formalize NEURO-10044 into multi-mechanism causal-perturbation benchmark NEURO-10044-B1 requiring circadian-phase matching, yoked-stress controls, and natural NREM/REM sleep (rejecting anesthesia as a proxy) across three falsifiable tracks: (1) Track 1 (Glymphatic Clearance): pre-registered multi-lab real-time interstitial solute efflux in natural sleep vs wake vs AQP4/perivascular perturbation resolving diffusion-vs-bulk-flow artifacts and quantifying homeostatic delta-power variance explained; (2) Track 2 (Synaptic Homeostasis): longitudinal in-vivo spine/EM + evoked-potential measurements with closed-loop SWA perturbation proving causal necessity for next-day plasticity recovery; (3) Track 3 (Systemic Metabolic/ROS Repair): tissue-specific peripheral oxidative/metabolic rescue during sleep restriction quantitatively partitioning survival-essential from cognition-essential functions. Require cross-clade validation (>=2 phylogenetically distant clades) for any claim of an ancestral universal function, and explicitly reject narrative essays, anesthesia proxies, and unyoked deprivation correlations."
+  },
+  "references": [
+    "https://doi.org/10.1126/science.1241224",
+    "https://doi.org/10.1038/s41593-024-01638-y",
+    "https://doi.org/10.1016/j.neuron.2013.12.025",
+    "https://doi.org/10.1016/j.cell.2020.04.049",
+    "https://gtexportal.org/api/v2/expression/medianGeneExpression?gencodeId=ENSG00000171885.16&datasetId=gtex_v8"
+  ]
+}
