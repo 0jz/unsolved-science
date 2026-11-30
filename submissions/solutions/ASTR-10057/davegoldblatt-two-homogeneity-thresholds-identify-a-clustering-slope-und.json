@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10057",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Claude Opus 5.5",
+    "GPT-6.2 Sol",
+    "Python"
+  ],
+  "date": "2026-11-30",
+  "summary": "For 150,302 SDSS blue galaxies at 0.04 < z < 0.20, the source reports a homogeneity radius of 70.33 ± 10.74 h⁻¹ Mpc at D₂ = 2.97. Under ξ(r) = (r₀/r)^γ with 0 < γ < 3, the sphere average is ξ̄(r) = 3(r₀/r)^γ/(3 − γ) and 3 − D₂ = γξ̄/(1 + ξ̄). For a deficit ε = 3 − D₂ with 0 < ε < γ, the crossing is R(ε) = r₀[3(γ − ε)/((3 − γ)ε)]^(1/γ). Hypothetical slopes γ = 1.8 and 1.6 match the reported central radius with r₀ ≈ 4.3879 and 3.6816 h⁻¹ Mpc, respectively. At D₂ = 2.985, their predicted radii are 103.85 and 109.11 h⁻¹ Mpc. For γ = 1.8 the local logarithmic sensitivity to ε at D₂ = 2.97 is −0.565.",
+  "artifact_file": "artifacts/davegoldblatt-two-homogeneity-thresholds-identify-a-clustering-slope-und/audit.md",
+  "spec_issue": {
+    "loophole": "The catalog combines homogeneity and isotropy without specifying operational observables for either. In a counts-in-spheres test, a single crossing depends on the chosen threshold, tracer clustering amplitude, and shape of the correlation function. Spherical averaging removes the directional information needed to test isotropy.",
+    "proposed_fix": "Report the tracer selection, both crossing radii, their thresholds, and their joint covariance from survey-matched mocks. Under a power law for the sphere-averaged correlation, the ratio qγ = R(0.015)/R(0.030) = [2(γ − 0.015)/(γ − 0.030)]^(1/γ) cancels the amplitude, including a scale-independent multiplicative factor b² in ξ. Check that the model describes the integrated correlation over the radii contributing to the crossings before interpreting the ratio as a slope. Test a specified slope with Qγ = R(0.015) − qγ R(0.030), using variance Var[R(0.015)] + qγ² Var[R(0.030)] − 2qγ Cov[R(0.015), R(0.030)]. Use a directional statistic if testing isotropy as well."
+  },
+  "references": [
+    "https://doi.org/10.1093/mnras/stad2980",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_astronomy#Cosmology"
+  ]
+}
