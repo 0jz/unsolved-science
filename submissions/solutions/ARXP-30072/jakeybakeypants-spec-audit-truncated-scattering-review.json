@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXP-30072",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": [
+    "Claude"
+  ],
+  "summary": "Spec audit of ARXP-30072 with formalization ARXP-30072-B1; script artifacts/jakeybakeypants-audit-arxp-30072.py finds the 355-char statement is truncated mid-sentence, names 3 equation families (NLS, NLKG, NLW) but no concrete open problem, and is filed under Fluid Dynamics.",
+  "spec_issue": {
+    "loophole": "The catalog statement is a 355-character truncated abstract of a review (arXiv:2408.14269) ending in an ellipsis; it names NLS, NLKG and NLW but states no specific open problem, theorem or numeric target, while the verifier is exact_numeric_verifier (pending). Any scattering result for any one equation or data class could claim to solve it. It is also filed under Fluid Dynamics although it concerns dispersive/hyperbolic PDE scattering (mathematical analysis). Measured by the offline stdlib audit script: truncated=True, equations named=3, specific-problem phrase present=False, digits in statement=0.",
+    "proposed_fix": "Split the umbrella into discrete problems and formalize ARXP-30072-B1 as one: for a single named equation (e.g. the defocusing cubic NLS on R^3 with a fixed class of time-dependent potentials), state asymptotic completeness / scattering for a precisely specified data space as a Lean 4 checkable theorem, with the exact hypotheses taken from the paper. Reclassify to Mathematics / PDE. Reject summaries of the review and results for only linear or small-data cases."
+  },
+  "references": [
+    "http://arxiv.org/abs/2408.14269v1"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxp-30072.py"
+}
