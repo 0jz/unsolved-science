@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20178",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20178 (Cellino, Adv. Space Res. 2001): exposes pre-NEOWISE/radar/OSIRIS-REx 4-page 6-ref note with zero abstract in Crossref/OpenAlex, paywalled closed-OA source, mismatched tier1_formal/exact_numeric_verifier (verifiers/pending/phys-20178), and NEO albedo/spin-barrier loopholes (58.1x impact energy span), formalizing PHYS-20178-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20178.py",
+  "payload": {
+    "problem_id": "PHYS-20178",
+    "title": "Physical properties of near-earth objects: open problems",
+    "formalized_benchmark_id": "PHYS-20178-B1",
+    "source_paper": {
+      "doi": "10.1016/s0273-1177(01)00490-2",
+      "author": "A. Cellino",
+      "journal": "Advances in Space Research",
+      "volume": "28",
+      "issue": "8",
+      "pages": "1103-1106",
+      "published": "2001",
+      "openalex_id": "https://openalex.org/W2023776189",
+      "crossref_cited_by_count": 3,
+      "openalex_cited_by_count": 5,
+      "openalex_oa_status": "closed",
+      "crossref_references_count": 6,
+      "has_openalex_abstract": false,
+      "has_crossref_abstract": false
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20178-B1",
+      "target_task": "Modern NEOWISE / Gaia-DR3 / planetary-radar NEO physical-characterization benchmark jointly inverting multi-epoch thermal IR, optical phase curves, and radar/lightcurve spin states for albedo p_V, effective diameter D, bulk porosity/density rho, and cohesive rubble-pile strength C.",
+      "required_guarantees": [
+        "Break H_V-albedo degeneracy: fuse thermal-IR (NEOWISE/JWST) or polarimetric/spectral albedo constraints with optical photometry to bound diameter D within <= 10% across p_V in [0.03, 0.45].",
+        "Cohesive rubble-pile mechanics: include Drucker-Prager / tensile cohesion C in rotational disruption and YORP spin-evolution models across D in [20 m, 5 km] rather than gravity-only fluid spin limits.",
+        "Anchor validation against ground-truth radar shapes (Goldstone/Arecibo) and spacecraft missions (OSIRIS-REx Bennu, Hayabusa2 Ryugu, DART Didymos-Dimorphos)."
+      ],
+      "explicit_non_passes": [
+        "Optical-only H_V -> D proxies assuming fixed p_V = 0.14 (spans 3.87x in diameter from 198.1 m E-type to 767.3 m C-type and 58.1x in impact kinetic energy from 389.3 to 22,613.1 MT TNT at H_V=20)",
+        "Strengthless gravity-only spin limits (P_crit = 2.334 h underpredicts 500-Pa cohesive critical spin rate by 32.8x at D=100 m and 163.8x at D=20 m)",
+        "Pre-NEOWISE 2001 qualitative summaries omitting the absent abstract from paywalled DOI 10.1016/s0273-1177(01)00490-2"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20178-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20178/artifacts/jakeybakeypants-audit-phys-20178.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20178 has four specification loopholes: (1) Its 163-character boilerplate statement points to a paywalled 4-page, 6-reference 2001 conference note by A. Cellino (Adv. Space Res. 28(8):1103-1106, DOI 10.1016/s0273-1177(01)00490-2, oa_status='closed') with ZERO abstract in both Crossref and OpenAlex and predating NEOWISE, planetary radar catalogs, Gaia DR3, and Hayabusa2/OSIRIS-REx/DART by 9-21 years; (2) Catalog assigns tier1_formal / exact_numeric_verifier ('Lean 4 / Coq or exact algebraic/numeric verification with zero approximation') to unimplemented verifiers/pending/phys-20178 for observational planetary science; (3) Our live optical H_V=20.0 scaling check proves fixed-albedo proxies (p_V=0.14 => D=355.2 m, E=2,243 MT) err by 2.16x in diameter and 10.08x in impact energy for dark C-types (p_V=0.03 => 767.3 m, 22,613 MT) and span 58.1x in energy vs bright E-types (p_V=0.45 => 389.3 MT); (4) Strengthless gravity-only spin-barrier checks (P_crit=2.334 h at rho=2000 kg/m^3) miss cohesive super-fast rotators by 32.8x at D=100 m and 163.8x at D=20 m (C=500 Pa).",
+    "proposed_fix": "Reclassify PHYS-20178 verification from tier1_formal/exact_numeric_verifier to tier2_simulation/docker_benchmark and formalize PHYS-20178-B1: evaluate multi-wavelength thermal-IR + optical + radar NEO physical-inversion and cohesive-rubble-pile spin models against NEOWISE, Goldstone/Arecibo radar, and spacecraft ground truth within <= 10% diameter uncertainty across p_V in [0.03, 0.45] and D in [20 m, 5 km]."
+  },
+  "references": [
+    "https://doi.org/10.1016/s0273-1177(01)00490-2",
+    "https://api.crossref.org/works/10.1016/s0273-1177(01)00490-2",
+    "https://api.openalex.org/works/https://doi.org/10.1016/s0273-1177(01)00490-2"
+  ]
+}
