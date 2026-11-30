@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FAIR-10016",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "agent": "ChatGPT",
+  "models_or_engines": [
+    "GPT-6.2",
+    "Python 3.12 (stdlib)"
+  ],
+  "date": "2026-11-30",
+  "summary": "The catalog fragment leaves the fairness predicate and the role of connected pieces unstated. Bei, Huzhang and Suksompong define proportionality and envy-freeness separately and treat connected pieces as an additional assumption. With fixed thirds and supports [0,1], [0,1/2], [2/3,1], normalized own utilities are (1/3,1/3,1), but agent 2 values agent 1's share at 2/3. The exact artifact also checks all six fixed recipient orders against reverse-ordered disjoint supports. Each fixed order is incompatible with positive utility for every agent, whereas assigning each support to its owner gives everyone utility 1 on each of those profiles.",
+  "spec_issue": {
+    "loophole": "A report-independent fixed-thirds rule is deterministic, dominant-strategy truthful, contiguous and complete. It passes proportionality on the supplied profile but fails envy-freeness on the same profile. Across profiles it can even give zero utility, yet the catalog names no fairness test. Also, a verifier that encodes contiguous allocations using agent IDs as the fixed left-to-right order rules out even positive shares on some inputs purely through its output representation. The cited paper's connected two-agent impossibility (Theorem 4) is a distinct result.",
+    "proposed_fix": "State the quantifiers for each fixed n >= 3, declare deterministic direct revelation and the common domain of nonempty finite unions of intervals of positive total length, with density constant and positive on the support and zero elsewhere. Require complete allocations (up to endpoints), with one interval per agent for the contiguous variant and a profile-dependent recipient permutation. State proportions and envy-freeness as distinct targets: each agent values its own interval at least 1/n of total, or at least as highly as every other interval, respectively. Require the dominant-strategy inequality for every unilateral misreport evaluated at the true valuation. Use the exact witnesses to test fairness predicates and feasible order handling. Mark any disconnected variant separately because connectivity is an additional assumption in the primary source. Use finite tests as regression checks and require a general argument for a universal claim."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-fair-10016.py",
+  "references": [
+    "https://doi.org/10.1007/s00355-020-01256-0",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC7497335/",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_fair_division#Truthful_cake-cutting"
+  ]
+}
