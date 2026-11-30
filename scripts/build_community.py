@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build web/data/leaderboard.json, web/data/verified.json, web/data/empirical_track.json, and merge dead ends into web/data/graveyard.json.
+"""Build web/data/leaderboard.json, web/data/verified.json, web/data/empirical_track.json, web/data/benchmark.json, and merge dead ends into web/data/graveyard.json.
 
 Data-driven and deterministic (same repository state -> byte-identical output):
   * Reference/baseline entries (clearly marked "reference": true):
@@ -18,6 +18,8 @@ Data-driven and deterministic (same repository state -> byte-identical output):
   * Verified showcase (web/data/verified.json): merged solutions and milestones that
     are either a Lean 4 proof (proof_file ending in .lean) or accepted by a registered
     machine verifier. Spec audits, reductions and dead ends are excluded on purpose.
+  * Model benchmark (web/data/benchmark.json): per-model totals from the optional,
+    self-reported `model` field. Counts only; models under the threshold become "other".
 
 Certificates are content-addressed: payload_sha256 = SHA-256 of the canonical
 certificate body (which embeds the SHA-256 of the submission and of the verifier).
@@ -47,6 +49,8 @@ GRAVEYARD_PATH = WEB_DATA / "graveyard.json"
 LEADERBOARD_PATH = WEB_DATA / "leaderboard.json"
 VERIFIED_PATH = WEB_DATA / "verified.json"
 EMPIRICAL_PATH = WEB_DATA / "empirical_track.json"
+BENCHMARK_PATH = WEB_DATA / "benchmark.json"
+BENCHMARK_MIN_SUBMISSIONS = 3  # models with fewer declared submissions are grouped as "other"
 FLAGSHIP_PATH = WEB_DATA / "shards" / "flagship.json"
 BLOB_BASE = "https://github.com/Okidoki9903/unsolved-science/blob/main/"
 SHOWCASE_TYPES = {"solution", "milestone"}
@@ -372,6 +376,91 @@ def graveyard_entries(valid: list[sl.Result]) -> list[dict[str, Any]]:
 
 
 
+def model_benchmark(valid: list[sl.Result], min_submissions: int = BENCHMARK_MIN_SUBMISSIONS) -> dict[str, Any]:
+    """Aggregated per-model benchmark from the optional, self-reported `model` field.
+
+    Privacy by construction: rows carry only counts. No handle, problem id, path or date
+    of any single submission is emitted, and models with fewer than `min_submissions`
+    declared submissions are folded into one "other" row so a rare model cannot be traced
+    back to one contribution. The field is never copied anywhere else in web/data.
+
+      submissions   merged contributions declaring this model (all types, dead ends included)
+      verified      of those, the ones that qualify for /verified (Lean 4 proof or accepted by a registered verifier)
+      graveyard     of those, documented dead ends
+      success_rate  verified / submissions
+    """
+    groups: dict[str, dict[str, Any]] = {}
+    undeclared = 0
+    dates: list[str] = []
+    for r in valid:
+        decl = sl.declared_model(r.data)
+        if decl is None:
+            undeclared += 1
+            continue
+        name, provider = decl
+        g = groups.setdefault(sl.normalize_model(name), {
+            "spellings": Counter(), "providers": Counter(), "submissions": 0, "verified": 0, "graveyard": 0,
+            "solutions": 0, "milestones": 0,
+        })
+        g["spellings"][name] += 1
+        if provider:
+            g["providers"][provider.casefold()] += 1
+        g["submissions"] += 1
+        if classify_verified(ROOT / r.path, r.data, r.verifier_report):
+            g["verified"] += 1
+        if r.contribution_type == "dead_end":
+            g["graveyard"] += 1
+        elif r.contribution_type == "solution":
+            g["solutions"] += 1
+        elif r.contribution_type == "milestone":
+            g["milestones"] += 1
+        if r.data.get("date"):
+            dates.append(r.data["date"])
+
+    def top(counter: Counter) -> str:
+        return sorted(counter.items(), key=lambda kv: (-kv[1], kv[0]))[0][0] if counter else ""
+
+    def row(label: str, provider: str, items: list[dict[str, Any]], **extra: Any) -> dict[str, Any]:
+        n = sum(g["submissions"] for g in items)
+        v = sum(g["verified"] for g in items)
+        out = {"model": label, "provider": provider, "submissions": n, "verified": v,
+               "solutions": sum(g["solutions"] for g in items), "milestones": sum(g["milestones"] for g in items),
+               "graveyard": sum(g["graveyard"] for g in items),
+               "success_rate": round(v / n, 4) if n else 0.0}
+        out.update(extra)
+        return out
+
+    rows, small = [], []
+    for key in sorted(groups):
+        g = groups[key]
+        if g["submissions"] >= min_submissions:
+            rows.append(row(top(g["spellings"]), top(g["providers"]), [g]))
+        else:
+            small.append(g)
+    rows.sort(key=lambda x: (-x["verified"], -x["success_rate"], -x["submissions"], x["model"].casefold()))
+    if small:
+        rows.append(row("other", "", small, grouped=True, models_grouped=len(small)))
+    declared = sum(g["submissions"] for g in groups.values())
+    return {
+        "updated_at": max(dates) if dates else SEED_DATE,
+        "note": (
+            "Self-reported and aggregated. Contributors may declare the model that produced a submission "
+            "(optional 'model' field). It is never shown next to a proof, on /verified or on profiles: only these totals are published. "
+            f"Models with fewer than {min_submissions} declared submissions are grouped as 'other'. "
+            "Verified = Lean 4 proof or accepted by a registered verifier (same rule as /verified)."
+        ),
+        "min_submissions": min_submissions,
+        "counts": {
+            "declared_submissions": declared,
+            "undeclared_submissions": undeclared,
+            "models": len(groups),
+            "models_listed": sum(1 for x in rows if not x.get("grouped")),
+            "verified": sum(g["verified"] for g in groups.values()),
+        },
+        "models": rows,
+    }
+
+
 STATUS_RANK = {
     "experimentally_confirmed": 4,
     "experimentally_refuted": 3,
@@ -648,6 +737,8 @@ def main() -> int:
     vf_changed = write_if_changed(VERIFIED_PATH, verified)
     empirical = empirical_track(valid)
     em_changed = write_if_changed(EMPIRICAL_PATH, empirical)
+    benchmark = model_benchmark(valid)
+    bm_changed = write_if_changed(BENCHMARK_PATH, benchmark)
     print(f"Leaderboard: {len(people)} contributor(s) + {len(refs)} reference entries "
           f"({'updated' if lb_changed else 'unchanged'}); graveyard: {len(curated)} curated + "
           f"{len(generated)} from submissions ({'updated' if gy_changed else 'unchanged'}); "
@@ -658,6 +749,8 @@ def main() -> int:
           f"{empirical['counts']['predictions']} prediction(s), "
           f"{empirical['counts']['confirmations']} confirmation(s) "
           f"({'updated' if em_changed else 'unchanged'}); "
+          f"model benchmark: {benchmark['counts']['declared_submissions']} declared submission(s), "
+          f"{benchmark['counts']['models']} model(s) ({'updated' if bm_changed else 'unchanged'}); "
           f"certificates {'Ed25519-signed' if signer.enabled else 'unsigned (SHA-256 only)'}; "
           f"{len(results) - len(valid)} invalid submission(s) skipped")
     return 1 if args.strict and len(valid) != len(results) else 0

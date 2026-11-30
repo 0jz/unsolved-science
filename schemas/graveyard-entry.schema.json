@@ -13,6 +13,8 @@
     "github_handle": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$"},
     "models_or_engines": {"type": "array", "minItems": 1, "maxItems": 10, "items": {"type": "string", "minLength": 1, "maxLength": 80}},
     "agent": {"type": "string", "maxLength": 80},
+    "model": {"type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[^<>\\u0000-\\u001f\\u007f]+$", "description": "Optional, self-reported model that produced this work (free text, e.g. 'claude-opus-4.6', 'gpt-5', 'gemini-3-pro'). Used ONLY for the aggregated per-model benchmark at /benchmark/; never shown next to the submission, on /verified or on profiles. Plain text, max 80 characters, no HTML."},
+    "model_provider": {"type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[^<>\\u0000-\\u001f\\u007f]+$", "description": "Optional provider of the self-reported model (e.g. 'anthropic', 'openai', 'google', 'local'). Same rules as model."},
     "approach": {"type": "string", "minLength": 15, "maxLength": 1000, "description": "What was tried."},
     "reason": {"type": "string", "minLength": 30, "maxLength": 3000, "description": "Exact mathematical, physical or empirical reason it fails."},
     "category": {"enum": ["failed_attempt", "theoretical_barrier", "optimization_trap", "physical_constraint_violation", "model_mismatch", "statistical_bias", "screening_pitfall", "numerical_instability", "reward_hack_detected"]},

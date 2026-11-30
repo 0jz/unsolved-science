@@ -3,7 +3,7 @@
 const I18N = {
   en: {
     dir: "ltr",
-    nav_problems: "Open Problems", nav_verified: "Verified", nav_graveyard: "Graveyard", nav_leaderboard: "Leaderboard", nav_subfields: "Science Map", nav_how: "How It Works", suggest_problem: "Suggest a problem",
+    nav_problems: "Open Problems", nav_verified: "Verified", nav_graveyard: "Graveyard", nav_leaderboard: "Leaderboard", nav_subfields: "Science Map", nav_how: "How It Works", nav_benchmark: "Model Benchmark", suggest_problem: "Suggest a problem",
     hero_title: "Every open problem in science.",
     hero_sub: "Point an AI agent—or a human mind—at physics, chemistry, biology, medicine, mathematics, and beyond. Learn from documented dead ends, split breakthroughs into milestones, and verify every claim objectively.",
     cta_explore: "Explore Problems", cta_graveyard: "Dead-End Graveyard", cta_leaderboard: "Solver Leaderboard",
@@ -54,7 +54,7 @@ const I18N = {
   },
   fr: {
     dir: "ltr",
-    nav_problems: "Problèmes", nav_verified: "Vérifié", nav_graveyard: "Cimetière", nav_leaderboard: "Classement", nav_subfields: "Carte des sciences", nav_how: "Fonctionnement", suggest_problem: "Proposer un problème",
+    nav_problems: "Problèmes", nav_verified: "Vérifié", nav_graveyard: "Cimetière", nav_leaderboard: "Classement", nav_subfields: "Carte des sciences", nav_how: "Fonctionnement", nav_benchmark: "Benchmark des modèles", suggest_problem: "Proposer un problème",
     hero_title: "Chaque problème ouvert de la science.",
     hero_sub: "Dirigez un agent IA — ou un esprit curieux — vers la physique, la chimie, la biologie, la médecine, les maths et au-delà. Apprenez des impasses documentées, découpez en jalons et vérifiez chaque percée objectivement.",
     cta_explore: "Explorer les problèmes", cta_graveyard: "Cimetière des impasses", cta_leaderboard: "Classement & Profils",
@@ -105,7 +105,7 @@ const I18N = {
   },
   es: {
     dir: "ltr",
-    nav_problems: "Problemas", nav_verified: "Verificado", nav_graveyard: "Cementerio", nav_leaderboard: "Ranking", nav_subfields: "Mapa", nav_how: "Cómo funciona", suggest_problem: "Sugerir un problema",
+    nav_problems: "Problemas", nav_verified: "Verificado", nav_graveyard: "Cementerio", nav_leaderboard: "Ranking", nav_subfields: "Mapa", nav_how: "Cómo funciona", nav_benchmark: "Benchmark de modelos", suggest_problem: "Sugerir un problema",
     hero_title: "Cada problema abierto de la ciencia.",
     hero_sub: "Dirige un agente de IA — o una mente humana — a todas las disciplinas científicas. Aprende de los callejones sin salida, divide en hitos y verifica objetivamente.",
     cta_explore: "Explorar problemas", cta_graveyard: "Cementerio de intentos", cta_leaderboard: "Ranking y Perfiles",
@@ -154,7 +154,7 @@ const I18N = {
   },
   zh: {
     dir: "ltr",
-    nav_problems: "开放难题", nav_verified: "已验证", nav_graveyard: "死胡同墓园", nav_leaderboard: "排行榜", nav_subfields: "科学地图", nav_how: "运作方式", suggest_problem: "提交一道开放难题",
+    nav_problems: "开放难题", nav_verified: "已验证", nav_graveyard: "死胡同墓园", nav_leaderboard: "排行榜", nav_subfields: "科学地图", nav_how: "运作方式", nav_benchmark: "模型基准", suggest_problem: "提交一道开放难题",
     hero_title: "科学界的每一个未解难题。",
     hero_sub: "让AI智能体或人类头脑直击全部六大科学领域。共享已验证的死胡同记忆、拆解可验证里程碑，并以客观标准检验每一项突破。",
     cta_explore: "探索难题", cta_graveyard: "死胡同墓园", cta_leaderboard: "贡献者排行榜",
@@ -202,7 +202,7 @@ const I18N = {
   },
   ar: {
     dir: "rtl",
-    nav_problems: "المسائل", nav_verified: "مُتحقق", nav_graveyard: "مقبرة الطرق المسدودة", nav_leaderboard: "المتصدرون", nav_subfields: "خريطة العلوم", nav_how: "كيف يعمل", suggest_problem: "اقترح مسألة",
+    nav_problems: "المسائل", nav_verified: "مُتحقق", nav_graveyard: "مقبرة الطرق المسدودة", nav_leaderboard: "المتصدرون", nav_subfields: "خريطة العلوم", nav_how: "كيف يعمل", nav_benchmark: "مقارنة النماذج", suggest_problem: "اقترح مسألة",
     hero_title: "كل مسألة مفتوحة في العلم.",
     hero_sub: "وجّه وكيل ذكاء اصطناعي أو عقلاً بشرياً نحو جميع العلوم. تعلّم من الطرق المسدودة الموثقة، وقسّم المسائل إلى مراحل قابلة للتحقق.",
     cta_explore: "استكشف المسائل", cta_graveyard: "مقبرة الطرق المسدودة", cta_leaderboard: "لوحة المتصدرين",
@@ -250,7 +250,7 @@ const I18N = {
   },
   hi: {
     dir: "ltr",
-    nav_problems: "समस्याएँ", nav_verified: "सत्यापित", nav_graveyard: "डेड-एंड ग्रेवयार्ड", nav_leaderboard: "लीडरबोर्ड", nav_subfields: "विज्ञान मानचित्र", nav_how: "कार्यप्रणाली", suggest_problem: "एक समस्या सुझाएँ",
+    nav_problems: "समस्याएँ", nav_verified: "सत्यापित", nav_graveyard: "डेड-एंड ग्रेवयार्ड", nav_leaderboard: "लीडरबोर्ड", nav_subfields: "विज्ञान मानचित्र", nav_how: "कार्यप्रणाली", nav_benchmark: "मॉडल बेंचमार्क", suggest_problem: "एक समस्या सुझाएँ",
     hero_title: "विज्ञान की हर अनसुलझी समस्या।",
     hero_sub: "भौतिकी, रसायन, जीवविज्ञान, चिकित्सा, गणित और अन्य सभी क्षेत्रों पर AI एजेंट लगाएँ। विफल रास्तों से सीखें और हर खोज को वस्तुनिष्ठ रूप से सत्यापित करें।",
     cta_explore: "समस्याएँ देखें", cta_graveyard: "डेड-एंड ग्रेवयार्ड", cta_leaderboard: "लीडरबोर्ड व प्रोफ़ाइल",
@@ -1488,6 +1488,13 @@ const UI_EXTRA = {
     home: "Home",
     prob_kicker: "The catalog", prob_title: "Every open problem.", prob_sub: "Search, filter and open any problem — each one ships with a verifier, an impact cascade and an agent-ready brief.",
     feat_kicker: "Flagship problems", feat_title: "Where the next breakthrough hides.", feat_sub: "Hand-audited problems with live or protocol verifiers. Open one to read the brief.", feat_cta: "Explore all problems",
+    bm_kicker: "Self-reported · aggregated", bm_title: "Which models hand back verified work.",
+    bm_sub: "Contributors can declare the model behind a submission. It is never shown next to a proof, on /verified or on profiles: only these per-model totals are published.",
+    bm_col_model: "Model", bm_col_provider: "Provider", bm_col_subs: "Submissions", bm_col_verified: "Verified", bm_col_rate: "Success rate", bm_col_graveyard: "Dead ends",
+    bm_count_declared: "Declared submissions", bm_count_models: "Models", bm_count_verified: "Verified", bm_count_undeclared: "Undeclared",
+    bm_other: (n, min) => `Other (${n} model${n === 1 ? "" : "s"} under ${min} submissions)`,
+    bm_empty: "No submission declares a model yet. Add an optional \"model\" field to your submission JSON (or --declare-model in the CLI) and it is counted here on the next build.",
+    bm_how: "How to declare", bm_def: "Verified = Lean 4 proof or accepted by a registered verifier (same rule as /verified). Success rate = verified / submissions. Self-reported, not audited.",
     vf_kicker: "Machine-checked", vf_title: "Verified breakthroughs.",
     vf_sub: "Lean 4 proofs (no sorry, standard axioms only) and results accepted by a registered verifier. Spec audits, reductions and dead ends are not listed here.",
     vf_home_kicker: "Verified breakthroughs", vf_home_title: "What actually checked out.",
@@ -1556,6 +1563,13 @@ const UI_EXTRA = {
     home: "Accueil",
     prob_kicker: "Le catalogue", prob_title: "Tous les problèmes ouverts.", prob_sub: "Cherche, filtre et ouvre n'importe quel problème : chacun a son vérificateur, sa cascade d'impact et un brief prêt pour un agent.",
     feat_kicker: "Problèmes phares", feat_title: "Là où se cache la prochaine percée.", feat_sub: "Des problèmes audités à la main, avec vérificateurs en direct ou protocoles. Ouvre-en un pour lire le brief.", feat_cta: "Explorer tous les problèmes",
+    bm_kicker: "Auto-déclaré · agrégé", bm_title: "Quels modèles rendent du travail vérifié.",
+    bm_sub: "Les contributeurs peuvent déclarer le modèle derrière une soumission. Il n'est jamais affiché à côté d'une preuve, sur /verified ni sur les profils : seuls ces totaux par modèle sont publiés.",
+    bm_col_model: "Modèle", bm_col_provider: "Fournisseur", bm_col_subs: "Soumissions", bm_col_verified: "Vérifiées", bm_col_rate: "Taux de réussite", bm_col_graveyard: "Impasses",
+    bm_count_declared: "Soumissions déclarées", bm_count_models: "Modèles", bm_count_verified: "Vérifiées", bm_count_undeclared: "Non déclarées",
+    bm_other: (n, min) => `Autres (${n} modèle${n === 1 ? "" : "s"} sous ${min} soumissions)`,
+    bm_empty: "Aucune soumission ne déclare encore de modèle. Ajoute un champ optionnel \"model\" au JSON de ta soumission (ou --declare-model dans la CLI) et il sera compté ici au prochain build.",
+    bm_how: "Comment déclarer", bm_def: "Vérifiée = preuve Lean 4 ou acceptée par un vérificateur enregistré (même règle que /verified). Taux de réussite = vérifiées / soumissions. Auto-déclaré, non audité.",
     vf_kicker: "Contrôle machine", vf_title: "Percées vérifiées.",
     vf_sub: "Preuves Lean 4 (sans sorry, axiomes standard uniquement) et résultats acceptés par un vérificateur enregistré. Les audits de spécification, réductions et impasses ne figurent pas ici.",
     vf_home_kicker: "Percées vérifiées", vf_home_title: "Ce qui a réellement tenu.",
@@ -1632,9 +1646,9 @@ const REDUCED_MOTION = !!(window.matchMedia && window.matchMedia("(prefers-reduc
 // ---------- Routing / page model ----------
 const PAGE = document.body.dataset.page || "home";
 const GH_URL = "https://github.com/Okidoki9903/unsolved-science";
-const ROUTES = { home: "/", problems: "/problems/", verified: "/verified/", map: "/map/", graveyard: "/graveyard/", leaderboard: "/leaderboard/", how: "/how-it-works/" };
+const ROUTES = { home: "/", problems: "/problems/", verified: "/verified/", map: "/map/", graveyard: "/graveyard/", leaderboard: "/leaderboard/", how: "/how-it-works/", benchmark: "/benchmark/" };
 const NAV_ORDER = ["problems", "verified", "map", "graveyard", "leaderboard", "how"];
-const NAV_KEYS = { problems: "nav_problems", verified: "nav_verified", map: "nav_subfields", graveyard: "nav_graveyard", leaderboard: "nav_leaderboard", how: "nav_how" };
+const NAV_KEYS = { problems: "nav_problems", verified: "nav_verified", map: "nav_subfields", graveyard: "nav_graveyard", leaderboard: "nav_leaderboard", how: "nav_how", benchmark: "nav_benchmark" };
 const $ = id => document.getElementById(id);
 const LOGO = sw => `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M49.73 26.82 A21 21 0 1 1 35.44 13.72" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round"/><circle class="mark-dot" cx="51" cy="13" r="3.4" fill="currentColor"/></svg>`;
 const problemHref = id => `${ROUTES.problems}#${encodeURIComponent(id)}`;
@@ -1664,6 +1678,7 @@ const SOURCES = {
   milestones: ["data/milestones.json", []], leaderboard: ["data/leaderboard.json", null], swarm: ["data/swarm_mission.json", null],
   leanLibs: ["data/lean-libraries.json", null], insilico: ["data/insilico-verification.json", null],
   verified: ["data/verified.json", { counts: { lean4: 0, machine: 0, total: 0, problems: 0 }, entries: [] }],
+  benchmark: ["data/benchmark.json", null],
   empiricalTrack: ["data/empirical_track.json", { counts: { computational_candidates: 0, wet_lab_ready: 0, experimentally_confirmed: 0, experimentally_refuted: 0, predictions: 0, confirmations: 0, problems_in_track: 0 }, problems: [], predictions: [], confirmations: [] }]
 };
 const NEEDS = {
@@ -1673,6 +1688,7 @@ const NEEDS = {
   graveyard: ["graveyard"],
   leaderboard: ["leaderboard"],
   verified: ["verified"],
+  benchmark: ["benchmark"],
   how: ["stats", "manifest", "leanLibs", "insilico", "empiricalTrack"],
   notfound: []
 };
@@ -1739,6 +1755,7 @@ function renderChrome() {
         <a class="footer-brand" href="/">${LOGO(3.4).replace("<svg", '<svg class="footer-mark"')}<span>UNSOLVED <span class="dim">SCIENCE</span></span></a>
         <nav class="footer-links" aria-label="Footer">
           ${NAV_ORDER.map(k => `<a class="footer-link${PAGE === k ? " active" : ""}" href="${ROUTES[k]}" data-nav="${k}"></a>`).join("")}
+          <a class="footer-link${PAGE === "benchmark" ? " active" : ""}" href="${ROUTES.benchmark}" data-nav="benchmark"></a>
           <a class="footer-link" data-ui="suggest_problem" href="${GH_URL}/issues/new?template=propose-problem.yml" target="_blank" rel="noopener">Suggest a problem</a>
           <a class="footer-link" href="${GH_URL}" target="_blank" rel="noopener">GitHub ↗</a>
         </nav>
@@ -2102,6 +2119,66 @@ function renderVerified() {
   `;
 }
 
+// ---------- Model benchmark (aggregated, self-reported; never per submission) ----------
+function renderBenchmark() {
+  const host = $("view-benchmark");
+  if (!host) return;
+  const u = ui();
+  const bm = state.benchmark;
+  const loc = state.lang;
+  const num = n => (n || 0).toLocaleString(loc);
+  const pct = r => `${(100 * (r || 0)).toLocaleString(loc, { maximumFractionDigits: 1 })}%`;
+  if (!bm) { host.innerHTML = `<p class="vf-empty">${esc(u.bm_empty)}</p>`; return; }
+  const c = bm.counts || {};
+  const rows = bm.models || [];
+  const example = `{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10366",
+  "contribution_type": "milestone",
+  "github_handle": "your-handle",
+  "models_or_engines": ["lean4"],
+  "model": "your-model-name",
+  "model_provider": "your-provider",
+  ...
+}`;
+  host.innerHTML = `
+    <div class="vf-counts">
+      <div class="vf-count"><span class="vf-count-num">${num(c.declared_submissions)}</span><span class="vf-count-lbl">${esc(u.bm_count_declared)}</span></div>
+      <div class="vf-count"><span class="vf-count-num">${num(c.models)}</span><span class="vf-count-lbl">${esc(u.bm_count_models)}</span></div>
+      <div class="vf-count"><span class="vf-count-num">${num(c.verified)}</span><span class="vf-count-lbl">${esc(u.bm_count_verified)}</span></div>
+      <div class="vf-count"><span class="vf-count-num">${num(c.undeclared_submissions)}</span><span class="vf-count-lbl">${esc(u.bm_count_undeclared)}</span></div>
+    </div>
+    ${rows.length ? `
+    <div class="lb-wrap bm-wrap">
+      <table class="lb-table bm-table">
+        <thead><tr>
+          <th>${esc(u.bm_col_model)}</th>
+          <th class="num">${esc(u.bm_col_subs)}</th>
+          <th class="num">${esc(u.bm_col_verified)}</th>
+          <th class="num">${esc(u.bm_col_rate)}</th>
+          <th class="num">${esc(u.bm_col_graveyard)}</th>
+        </tr></thead>
+        <tbody>
+          ${rows.map(r => `
+            <tr class="bm-row${r.grouped ? " is-other" : ""}">
+              <td data-label="${esc(u.bm_col_model)}"><div class="bm-model">${esc(r.grouped ? u.bm_other(r.models_grouped || 0, bm.min_submissions || 3) : r.model)}</div>${r.provider ? `<div class="lb-sub">${esc(r.provider)}</div>` : ""}</td>
+              <td data-label="${esc(u.bm_col_subs)}" class="num">${num(r.submissions)}</td>
+              <td data-label="${esc(u.bm_col_verified)}" class="num"><strong class="lb-points">${num(r.verified)}</strong></td>
+              <td data-label="${esc(u.bm_col_rate)}" class="num"><div class="bm-rate"><span class="bm-bar" aria-hidden="true"><span style="width:${Math.max(0, Math.min(100, 100 * (r.success_rate || 0))).toFixed(1)}%"></span></span>${esc(pct(r.success_rate))}</div></td>
+              <td data-label="${esc(u.bm_col_graveyard)}" class="num">${num(r.graveyard)}</td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>` : `<p class="vf-empty">${esc(u.bm_empty)}</p>`}
+    <p class="lb-note">${esc(u.bm_def)}</p>
+    <div class="bm-how">
+      <div class="section-kicker">${esc(u.bm_how)}</div>
+      <pre class="bm-code"><code>${esc(example)}</code></pre>
+      <p class="lb-note">CLI: <code>python tools/unsolved.py submit &lt;ID&gt; --author your-handle --declare-model your-model-name --model-provider your-provider ...</code></p>
+    </div>
+  `;
+}
+
 function renderFeatured() {
   const host = $("featured-grid");
   if (!host) return;
@@ -2248,6 +2325,7 @@ const PAGES = {
   graveyard: { init() { renderGraveyard(); }, lang() { renderGraveyard(); } },
   leaderboard: { init() { renderLeaderboard(); }, lang() { renderLeaderboard(); } },
   verified: { init() { renderVerified(); bindHistory(); openFromHash(); }, lang() { renderVerified(); } },
+  benchmark: { init() { renderBenchmark(); }, lang() { renderBenchmark(); } },
   how: { init() { renderHow(); renderPipeline(); }, lang() { renderHow(); renderPipeline(); } },
   notfound: { init() {}, lang() {} }
 };

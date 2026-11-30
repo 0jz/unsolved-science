@@ -456,6 +456,46 @@ def run_verifier(script: pathlib.Path, payload: Any) -> tuple[int, dict[str, Any
     return proc.returncode, report, (proc.stderr or proc.stdout)[-800:]
 
 
+# Optional self-reported model ("model" / "model_provider"). Aggregated only (web/data/benchmark.json);
+# never copied onto individual proofs, /verified entries, the graveyard or solver profiles.
+MODEL_FIELDS = ("model", "model_provider")
+_MODEL_HTML_RE = re.compile(r"[<>]|&(?:#[0-9]+|#x[0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);|javascript:", re.IGNORECASE)
+
+
+def model_field_errors(data: dict[str, Any]) -> list[str]:
+    """Extra checks on the optional self-reported model fields (schema covers type and length)."""
+    errs: list[str] = []
+    for key in MODEL_FIELDS:
+        if key not in data:
+            continue
+        value = data[key]
+        if not isinstance(value, str):
+            errs.append(f"{key} must be a plain string")
+            continue
+        if not value.strip():
+            errs.append(f"{key} must not be blank (omit the field instead)")
+        elif _MODEL_HTML_RE.search(value):
+            errs.append(f"{key} must be plain text (no HTML, entities or URL schemes)")
+    if "model_provider" in data and "model" not in data:
+        errs.append("model_provider needs a model")
+    return errs
+
+
+def normalize_model(value: str) -> str:
+    """Grouping key for the aggregated benchmark: case-folded, whitespace collapsed."""
+    return " ".join(str(value).split()).casefold()
+
+
+def declared_model(data: dict[str, Any]) -> tuple[str, str] | None:
+    """(model, provider) as declared and cleaned, or None when the submission declares no model."""
+    model = data.get("model")
+    if not isinstance(model, str) or not model.strip():
+        return None
+    provider = data.get("model_provider")
+    provider = " ".join(provider.split()) if isinstance(provider, str) else ""
+    return " ".join(model.split()), provider
+
+
 def _walk_strings(obj: Any, prefix: str = "") -> list[tuple[str, str]]:
     if isinstance(obj, str):
         return [(prefix or "$", obj)]
@@ -555,6 +595,8 @@ def check_submission(
     schema_name = "graveyard-entry.schema.json" if area == "graveyard" else "submission.schema.json"
     for e in validate_schema(data, load_schema(schema_name)):
         res.fail(f"schema ({schema_name}): {e}")
+    for e in model_field_errors(data):
+        res.fail(e)
     if not res.ok:
         return res
 
