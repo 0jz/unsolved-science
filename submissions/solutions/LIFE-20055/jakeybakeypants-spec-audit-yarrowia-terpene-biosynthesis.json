@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20055",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of LIFE-20055: live Crossref, OpenAlex, NCBI PubMed, and UniProtKB audits show the sole source (Worland et al. 2020, doi:10.1016/j.copbio.2020.02.020, PMID 32299032) is a 57-reference Review article in Current Opinion in Biotechnology with no implemented verifier (verifiers/pending/life-20055 missing), and only 672/6,568 (10.23%) Yarrowia lipolytica UniProt entries are Swiss-Prot reviewed (all 5 core MVA/ACL enzymes remain TrEMBL unreviewed). Formalizes LIFE-20055 into fed-batch bioreactor terpene TRY + strain-stability benchmark LIFE-20055-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-life-20055.py",
+  "spec_issue": {
+    "loophole": "LIFE-20055 has four verified specification loopholes: (1) Review-article non-problem: its sole source (Worland et al. 2020, Current Opinion in Biotechnology, doi:10.1016/j.copbio.2020.02.020, PMID 32299032, OpenAlex W3016638481) is a 57-reference Review (OpenAlex type='review', PubMed PublicationType=['Journal Article', ..., 'Review'], has_abstract=false in Crossref and OpenAlex) outlining three broad bioprocess challenges rather than a falsifiable problem; (2) Unbounded scope and missing verifier: verifiers/pending/life-20055 does not exist in the repository and the statement specifies no target terpene, carbon feedstock, bioreactor scale, TRY (titer/rate/yield) floor, or genetic-stability criterion; (3) Curated metabolic-model & annotation blindspot: our live UniProtKB audit of Yarrowia lipolytica (taxid 4952) shows only 672/6,568 entries (10.23%) are reviewed Swiss-Prot and all 5 core mevalonate/acetyl-CoA precursor enzymes (HMG1 Q6C704, ERG13 Q6BZW0, ERG20 Q6C6W3, ACL2 Q6C7Y1, ACL1 Q6C3H5) remain unreviewed TrEMBL, undermining uncalibrated FBA/GSMM flux claims; (4) Shake-flask & biphasic extraction loopholes: small-volume dodecane-overlay shake-flask titers with rich YPD media or transient multi-copy plasmids routinely collapse under industrial fed-batch conditions due to intermediate toxicity (IPP/DMAPP/FPP), dimorphic mycelium-yeast switching, and plasmid/cassette loss.",
+    "proposed_fix": "Reclassify LIFE-20055 into Industrial Biotechnology / Metabolic Engineering and formalize its industrial bottlenecks as benchmark LIFE-20055-B1 (Fed-Batch Yarrowia lipolytica Terpene TRY & Genetic-Stability Benchmark): evaluate any engineered strain on a defined complex terpene (mono-, sesqui-, di-, or triterpenoid) in >=1 L controlled fed-batch bioreactors (defined minimal/non-sugar or waste-carbon medium, >=3 biological replicates, dissolved-oxygen/pH control, >=72 h fermentation), reporting: (i) GC-MS/LC-MS-quantified product titer (>=5 g/L for C10-C15 or >=1 g/L for functionalized C20-C30 terpenoids), volumetric productivity, and carbon yield (% of theoretical pathway maximum) with mass-balance closure >=90%; (ii) 13C-metabolic flux analysis (13C-MFA) or experimentally constrained GSMM validation across cytosolic/peroxisomal/ER compartments; (iii) toxic-intermediate (HMG-CoA/IPP/FPP) and dimorphic morphology monitoring; and (iv) >=50-generation serial-passage genetic stability retaining >=85% of initial titer without antibiotic selection. Explicitly reject review summaries, rich-media shake-flask-only titers, uncalibrated FBA without 13C/uptake constraints, and antibiotic-dependent episomal plasmid strains."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.copbio.2020.02.020",
+    "https://pubmed.ncbi.nlm.nih.gov/32299032/",
+    "https://openalex.org/W3016638481",
+    "https://rest.uniprot.org/uniprotkb/search?query=taxonomy_id:4952&format=json&size=1",
+    "https://www.uniprot.org/uniprotkb/Q6C704",
+    "https://www.uniprot.org/uniprotkb/Q6C6W3"
+  ]
+}
