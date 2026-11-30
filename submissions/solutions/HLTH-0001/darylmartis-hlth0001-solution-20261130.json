@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-0001",
+  "contribution_type": "solution",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Full solution for HLTH-0001 epidemic nowcasting: a strictly causal EW chain-ladder NegBin nowcaster (PR #38's, unchanged) with a new interval-based surge alarm -- alarm iff the nowcast's own lower 90% bound exceeds the trailing baseline mean (q05 > 1.0x baseline), a ~5% one-sided test on the nowcast interval itself, with no effect-size requirement. Pre-registered protocol (rounds 1-2 failed their bars and were not submitted): 8 fresh seeds 20261221-20261228, two generators (our 3-country sharp-outbreak triangles and PR #38's 5-country smooth-wave triangles). Pooled results pass every pre-registered bar: WIS 12.06 (bar 25), coverage 94.7% (bar 80%), FPR 2.41% (bar <5%, 1 of 16 seeds breaching), surge recall 0.681 (bar 0.60), FPR below PR #38's fixed threshold (2.41% vs 3.97%). Honest limits, stated in the artifacts: per-generator recall on smooth waves is 0.521 (below 0.60; the bar was pooled), pooled recall is below the fixed threshold's 0.746 (this alarm trades recall for FPR), and the dev payload (WIS 8.43, coverage 1.0) is a format check only -- the claim rests on the fresh-seed evaluation, hidden holdout pending.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "references": [
+    "https://github.com/Okidoki9903/unsolved-science/pull/38",
+    "https://github.com/Okidoki9903/unsolved-science/pull/1874",
+    "https://github.com/Okidoki9903/unsolved-science/pull/13"
+  ],
+  "payload": {
+    "model_name": "Causal-EW-ChainLadder-NegBin-v3 (interval surge alarm, 1.0x)",
+    "predictions": [
+      {
+        "week": "2026-W01",
+        "q05": 86.73,
+        "q25": 108.84,
+        "median": 124.21,
+        "q75": 139.58,
+        "q95": 161.69
+      },
+      {
+        "week": "2026-W02",
+        "q05": 104.57,
+        "q25": 129.36,
+        "median": 146.59,
+        "q75": 163.82,
+        "q95": 188.61
+      },
+      {
+        "week": "2026-W03",
+        "q05": 136.8,
+        "q25": 164.74,
+        "median": 184.17,
+        "q75": 203.6,
+        "q95": 231.55
+      },
+      {
+        "week": "2026-W04",
+        "q05": 182.54,
+        "q25": 221.64,
+        "median": 248.81,
+        "q75": 275.99,
+        "q95": 315.09
+      },
+      {
+        "week": "2026-W05",
+        "q05": 237.99,
+        "q25": 286.08,
+        "median": 319.5,
+        "q75": 352.92,
+        "q95": 401.01
+      },
+      {
+        "week": "2026-W06",
+        "q05": 223.38,
+        "q25": 263.64,
+        "median": 291.63,
+        "q75": 319.62,
+        "q95": 359.89
+      }
+    ]
+  },
+  "proof_file": "artifacts/darylmartis-hlth0001-solution-20261130/solve_hlth0001_v3.py"
+}
