@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20419",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: HLTH-20419 is boilerplate-only and vulnerable to competing-risk Kaplan-Meier inflation and age-truncated endpoints; formalized as competing-risks MACE + cardiovascular-mortality benchmark HLTH-20419-B1 with live multi-API & survival audit.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20419.py",
+  "payload": {
+    "problem_id": "HLTH-20419",
+    "title": "Heart ischemic disease and longevity: unsolved problems",
+    "result": "Spec audit, not a cardiovascular or longevity intervention: HLTH-20419 contains only generic boilerplate ('Peer-reviewed open frontier (2015, 0 citations) in Public Health & Epidemiology > Health Systems, Services & Policy') and no implemented verifier (verifiers/pending/hlth-20419). This submission formalizes HLTH-20419 into a loophole-free competing-risks MACE and cardiovascular-mortality benchmark (HLTH-20419-B1) grounded in a live OpenAlex, Crossref, World Bank, Ensembl, and Open Targets v4 audit plus a deterministic octogenarian competing-risks survival simulation.",
+    "method": "Audited HLTH-20419 and source record OpenAlex W1914498174. Implemented a zero-dependency Python 3.12 script querying live World Bank demographic/NCD indicators (2015-2024), Ensembl REST + Open Targets v4 across six canonical CAD/longevity genes (PCSK9, LDLR, APOB, LPA, CDKN2A, APOE), and Crossref metadata for Fine & Gray (1999) and Wolbers et al. (2009), alongside a deterministic N=2000 octogenarian survival simulation (seed=20150101, 10-year horizon) comparing naive 1-Kaplan-Meier against the exact Aalen-Johansen Cumulative Incidence Function (CIF).",
+    "source_paper": {
+      "citation": "Heart ischemic disease and longevity: unsolved problems (2015). OpenAlex W1914498174 (no DOI).",
+      "type": "Unindexed/low-citation conceptual overview lacking a testable quantitative protocol",
+      "what_it_does_not_contain": "No defined older-adult age stratum (e.g. >=75 or >=80 years), no competing-risks estimator (Fine-Gray / Aalen-Johansen), no MACE or cardiovascular-mortality threshold, no net-clinical-benefit safety margin, and no falsification criterion."
+    },
+    "baseline_audit": {
+      "data_source": "Live OpenAlex (W1914498174), Crossref (10.1080/01621459.1999.10474144, 10.1097/EDE.0b013e3181a39056), World Bank WLD (SP.DYN.LE00.IN, SP.POP.65UP.TO.ZS, SH.DYN.NCOM.ZS, 2015-2024), Ensembl REST, and Open Targets v4 GraphQL, queried 2026-11-30 + deterministic N=2000 octogenarian competing-risks simulation.",
+      "artifact_results_file": "artifacts/jakeybakeypants-baseline-audit-hlth20419-results.json",
+      "caveats": [
+        "Standard World Bank NCD mortality (SH.DYN.NCOM.ZS: 18.86% in 2015 to 18.29% in 2021) explicitly truncates at age 70, completely omitting the rapidly growing 75+/octogenarian/centenarian cohort even as global 65+ population share rose from 8.26% (2015) to 10.20% (2024).",
+        "In our deterministic N=2000 octogenarian simulation (lambda_CVD=0.05/yr, lambda_nonCVD=0.09/yr, 10-year horizon), naive 1-Kaplan-Meier estimates 39.60% 10-year CVD risk vs the true Aalen-Johansen CIF of 26.85% (+12.75 percentage points / +47.5% relative overestimation), proving that ignoring competing non-CVD death severely biases risk scores and apparent absolute risk reductions.",
+        "Open Targets v4 confirms heavy competing-risk pleiotropy across canonical CAD/longevity loci: CDKN2A (2650 diseases led by cancer/melanoma) and APOE (2836 diseases coupling CAD and neurodegeneration) lack approved drugs, and residual-risk target LPA (567 diseases) also lacks an approved outcome therapy (only PCSK9 carries approved AB modality)."
+      ]
+    },
+    "key_numbers": {
+      "world_bank_life_expectancy_2015": 71.97,
+      "world_bank_life_expectancy_2024": 73.48,
+      "world_bank_pop_65plus_pct_2015": 8.26,
+      "world_bank_pop_65plus_pct_2024": 10.2,
+      "world_bank_ncd_mortality_30_70_2015": 18.86,
+      "world_bank_ncd_mortality_30_70_2021": 18.29,
+      "sim_n_octogenarians": 2000,
+      "sim_aalen_johansen_10yr_cvd_cif_pct": 26.85,
+      "sim_naive_km_10yr_cvd_risk_pct": 39.6,
+      "sim_naive_km_absolute_bias_pct_pts": 12.75,
+      "sim_naive_km_relative_overestimation_pct": 47.49,
+      "opentargets_pcsk9_diseases": 926,
+      "opentargets_lpa_diseases": 567,
+      "opentargets_cdkn2a_diseases": 2650,
+      "opentargets_apoe_diseases": 2836,
+      "crossref_fine_gray_1999_cites": 13784,
+      "crossref_wolbers_2009_cites": 571,
+      "benchmark_pass": "NOT MET: HLTH-20419 has no quantitative specification or verifier, standard NCD mortality indicators truncate at age 70, and naive Kaplan-Meier survival analysis inflates 10-year octogenarian CVD risk by +47.5% relative (+12.75 pp) under realistic competing non-CVD mortality."
+    },
+    "loophole": "HLTH-20419 contains only boilerplate ('Peer-reviewed open frontier (2015, 0 citations) in Public Health & Epidemiology > Health Systems, Services & Policy. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.') with spec_audit=community_audit_needed and an unimplemented docker_benchmark verifier (verifiers/pending/hlth-20419). It specifies no older-adult age stratum, competing-risks survival framework, MACE/mortality endpoint, or frailty/polypharmacy safety bound. Under this wording, any of these would reward-hack a 'solution': (1) evaluating 10-year ischemic-heart-disease risk in adults >=75-80 years using naive 1-Kaplan-Meier or standard Cox models without competing-risks adjustment — our N=2000 octogenarian simulation proves naive 1-KM overestimates 10-year CVD risk by +47.5% relative (39.60% vs true Aalen-Johansen CIF 26.85%); (2) extrapolating middle-aged (<70) lipid-lowering or revascularization hazard ratios (or age-truncated World Bank 30-70 NCD mortality) to octogenarians/centenarians; (3) reporting LDL-C or Lp(a) biomarker reduction alone without adjudicated MACE, cardiovascular mortality, and all-cause mortality; or (4) ignoring competing bleeding, cognitive/frailty, or polypharmacy harms in older adults.",
+    "loophole_free_spec": {
+      "id": "HLTH-20419-B1",
+      "name": "Competing-risks ischemic heart disease & longevity benchmark (>=75 / >=80 years)",
+      "track_a_prognostic_risk_model": {
+        "population": "External multi-center or national-registry cohort explicitly stratified for older adults (age >= 75 and >= 80 years; middle-aged-only <70 cohorts do not pass).",
+        "competing_risks_estimator": "Mandatory Aalen-Johansen Cumulative Incidence Function (CIF) and Fine-Gray subdistribution hazard (or cause-specific hazard pair explicitly modeling non-CVD death as a competing event; naive 1-KM treating non-CVD death as non-informative censoring is rejected).",
+        "pass_criteria": "External temporal/geographic holdout achieving competing-risks Uno/Wolbers C-index >= 0.72 (beating SCORE2-OP / PCE baseline by >= 0.02), competing-risks calibration slope in [0.90, 1.10] with integrated Brier score improvement, and strictly positive competing-risks Decision-Curve Net Benefit across clinical treatment thresholds."
+      },
+      "track_b_intervention_and_longevity_trial": {
+        "design": "Pre-registered randomized controlled trial (or target-trial emulation with explicit inverse-probability weighting and negative-control outcomes) enrolling older adults >= 75 years with ischemic heart disease or high residual risk (e.g. elevated Lp(a)), powered at >= 80% with adjudicated endpoints and >= 3-year median follow-up.",
+        "co_primary_endpoints": [
+          "Statistically significant reduction in 3-point or 4-point MACE (CV death, non-fatal MI, non-fatal stroke, urgent revascularization) estimated via competing-risks CIF / Fine-Gray subdistribution HR (not LDL-C/biomarker reduction alone).",
+          "Co-primary net clinical benefit & longevity guardrail: non-inferiority or superiority on all-cause mortality AND disability-free survival (no net increase in major bleeding, injurious falls, or severe frailty progression)."
+        ]
+      },
+      "explicit_non_passes": [
+        "Naive 1-Kaplan-Meier or single-cause Cox models treating non-CVD death in older adults as non-informative censoring",
+        "Age-truncated (<70 years) cardiovascular risk models or NCD mortality statistics extrapolated to octogenarians/centenarians",
+        "Surrogate biomarker reductions (LDL-C, Lp(a), hs-CRP) presented as longevity or MACE solutions without clinical event endpoints",
+        "Interventions lowering non-fatal MI while increasing competing major bleeding or worsening all-cause / disability-free survival"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/HLTH-20419/artifacts/jakeybakeypants-baseline-audit-hlth20419.py (zero external dependencies; Python 3.12 stdlib only). Queries OpenAlex W1914498174, Crossref (Fine & Gray 1999; Wolbers et al. 2009), World Bank WLD (2015-2024), Ensembl REST, and Open Targets v4 live for PCSK9, LDLR, APOB, LPA, CDKN2A, and APOE, runs the deterministic N=2000 octogenarian competing-risks simulation (seed=20150101), writes jakeybakeypants-baseline-audit-hlth20419-results.json, and exits 0 only if all APIs resolve and >25% naive-KM overestimation is confirmed.",
+    "limitations": "This is a specification audit, public-database baseline, and synthetic competing-risks survival demonstration only. It does not analyze individual-patient EHR/registry data or test any cardiovascular or longevity intervention.",
+    "references": [
+      "https://openalex.org/W1914498174",
+      "https://doi.org/10.1080/01621459.1999.10474144",
+      "https://doi.org/10.1097/EDE.0b013e3181a39056",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SP.POP.65UP.TO.ZS?format=json&date=2015:2024",
+      "https://api.platform.opentargets.org/api/v4/graphql"
+    ]
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20419 contains only boilerplate ('Peer-reviewed open frontier (2015, 0 citations) in Public Health & Epidemiology > Health Systems, Services & Policy. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.') with spec_audit=community_audit_needed and no implemented verifier (verifiers/pending/hlth-20419). It specifies no older-adult age stratum, competing-risks survival estimator, MACE/mortality endpoint, or frailty/safety guardrail. Our live multi-API audit (OpenAlex W1914498174, World Bank 2015-2024, Ensembl, Open Targets v4) and deterministic N=2000 octogenarian simulation expose four concrete loopholes: (1) standard NCD mortality indicators (World Bank SH.DYN.NCOM.ZS: 18.29% in 2021) truncate at age 70 despite global 65+ share rising from 8.26% to 10.20%; (2) naive 1-Kaplan-Meier censoring competing non-CVD deaths inflates 10-year octogenarian CVD risk from the true Aalen-Johansen CIF of 26.85% to 39.60% (+12.75 pp / +47.5% relative bias); (3) canonical CAD/longevity loci show heavy competing-disease pleiotropy (CDKN2A: 2650 diseases led by cancer; APOE: 2836 diseases coupling CAD and neurodegeneration) while residual-risk target LPA lacks approved outcome drugs; (4) lipid/biomarker-only claims ignore competing bleeding, frailty, and all-cause survival.",
+    "proposed_fix": "Formalize HLTH-20419 as two-track competing-risks benchmark HLTH-20419-B1 explicitly targeting older adults (>=75 and >=80 years): (1) Track A (Competing-Risks Prognostic Model): require external multi-center/temporal validation using Aalen-Johansen CIF and Fine-Gray subdistribution hazard (explicitly modeling non-CVD death as a competing risk), achieving competing-risks C-index >= 0.72 (beating SCORE2-OP/PCE by >= 0.02), calibration slope in [0.90, 1.10], and strictly positive competing-risks Decision-Curve Net Benefit; (2) Track B (Intervention & Longevity Trial): require a pre-registered RCT (or target-trial emulation with negative controls, >=80% power, >=3-year follow-up) in adults >=75 years demonstrating competing-risks MACE reduction (CV death, MI, stroke, urgent revascularization) AND co-primary non-inferiority/superiority on all-cause mortality and disability-free survival without excess major bleeding or frailty harm. Explicitly reject naive 1-KM estimators, age-truncated (<70) extrapolations, and lipid/biomarker-only surrogates."
+  },
+  "references": [
+    "https://openalex.org/W1914498174",
+    "https://doi.org/10.1080/01621459.1999.10474144",
+    "https://doi.org/10.1097/EDE.0b013e3181a39056",
+    "https://api.worldbank.org/v2/country/WLD/indicator/SP.POP.65UP.TO.ZS?format=json&date=2015:2024",
+    "https://api.platform.opentargets.org/api/v4/graphql"
+  ]
+}
