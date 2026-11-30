@@ -3,11 +3,13 @@
 
 A file PASSES only if all of these hold:
   1. static scan (comments and string literals stripped): no `sorry`, no `admit`, no `axiom`
-     declarations, no `unsafe` / `implemented_by` / `extern` / `debug.skipKernelTC` / `#exit`
-     escape hatches, no elaboration-time execution or metaprogramming (`run_cmd`, `#eval`,
+     or `opaque` declarations, no `unsafe` / `implemented_by` / `extern` / `debug.skipKernelTC` /
+     `#exit` escape hatches, no elaboration-time execution or metaprogramming (`run_cmd`, `#eval`,
      `initialize`, `builtin_initialize`, `macro`, `elab`, `syntax`, `IO.Process`, `IO.FS`,
-     `open ... IO`, or check-disabling `set_option`), and imports limited to Lean core,
-     Std, Batteries, Mathlib, Aesop, Qq, Plausible;
+     `open ... IO`, or check-disabling `set_option`), no syntactically vacuous or tautological
+     statements (`True`, `¬False`, `False → ...`, `P → P`, `x = x`, `0 = 0`, or a `False` / `¬True` /
+     `0 = 1` hypothesis), at least one `theorem`/`lemma` declaration, and imports limited to Lean
+     core, Std, Batteries, Mathlib, Aesop, Qq, Plausible;
   2. Lean compiles it to an inert `.olean` with exit code 0 (toolchain from formal/lean-toolchain,
      Mathlib from formal/). With `--sandbox` (used in CI), compilation runs inside a network-isolated,
      read-only Docker container with no secrets and read-only toolchain/Mathlib mounts;
@@ -91,6 +93,34 @@ FORBIDDEN = [
      "`open ... IO` (IO namespace import)"),
     (re.compile(r"(?<![\w.'])set_option[ \t]+(?:debug\.[\w.]+|warn\.sorry\b|sorryAsError\b|warningAsError[ \t]+false\b|kernel\.[\w.]+|compiler\.[\w.]+|checkBinderAnnotations\b|tactic\.skipAssignedInstances\b|[Ee]lab\.async\b|linter\.all[ \t]+false\b)"),
      "check-disabling `set_option`"),
+    (re.compile(r"(?m)^[ \t]*(?:@\[[^\]]*\][ \t]*)?(?:(?:private|protected|noncomputable|unsafe|partial|scoped)[ \t]+)*opaque(?![\w'])"),
+     "`opaque` declaration (hides the definition: a theorem about an opaque constant says nothing checkable)"),
+]
+
+# Unified opaque/vacuity/tautology gate (merged with PR #2439 rather than duplicating it).
+# Rejects syntactically vacuous hypotheses, bare `True` conclusions (including
+# `theorem audit_trivial : True := trivial`), and trivial syntactic tautologies.
+_FALSE_PROP = r"(?:False|¬[ \t]*True|0[ \t]*=[ \t]*1|1[ \t]*=[ \t]*0|\([ \t]*0[ \t]*:[ \t]*\w+[ \t]*\)[ \t]*=[ \t]*1)"
+_THM_HDR = (
+    r"(?m)^[ \t]*(?:@\[[^\]]*\][ \t]*)?(?:(?:private|protected|noncomputable)[ \t]+)*"
+    r"(?:theorem|lemma)[ \t]+[^\s:({\[]+(?:\s*[({\[][^(){}\[\]]*[)}\]])*\s*:"
+)
+_THEOREM_DECL_RE = re.compile(
+    r"(?m)^[ \t]*(?:@\[[^\]]*\][ \t]*)?(?:(?:private|protected|noncomputable)[ \t]+)*(?:theorem|lemma)[ \t]+([^\s:({\[]+)"
+)
+VACUOUS = [
+    (re.compile(r"[(\[{][ \t]*(?:[^():\[\]{}\n]+:)?[ \t]*(?:Fact[ \t]+)?\(?" + _FALSE_PROP + r"\)?[ \t]*[)\]}]"),
+     "vacuous hypothesis (a binder of type `False`, `¬True` or `0 = 1` makes any statement provable)"),
+    (re.compile(_THM_HDR + r"\s*(?:(?:∀[^\n:=]*,|[^\n:=]+→)\s*)*\(?True(?:\s*∧\s*True)*\)?\s*:="),
+     "vacuous conclusion (a theorem whose statement is `True` proves nothing)"),
+    (re.compile(_THM_HDR + r"\s*(?:¬|Not\s+)\s*\(?False\)?\s*:="),
+     "tautological conclusion (`¬ False` proves nothing)"),
+    (re.compile(_THM_HDR + r"\s*\(?False\)?\s*→"),
+     "vacuous implication (`False → ...` proves anything trivially)"),
+    (re.compile(_THM_HDR + r"\s*([A-Za-z_][\w']*)\s*(?:→|↔|=)\s*\1\s*:="),
+     "tautological identity (`P → P`, `P ↔ P`, or `x = x` proves nothing)"),
+    (re.compile(_THM_HDR + r"\s*(\d+)\s*=\s*\1\s*:="),
+     "tautological numeric identity (`n = n` proves nothing)"),
 ]
 
 AUDIT = """-- Unsolved Science out-of-band axiom audit over the inert exported `.olean`.
@@ -196,12 +226,14 @@ def static_scan(path: pathlib.Path, res: LeanResult, audit_only: bool = False) -
         return None
     code = strip_comments_and_strings(src)
     src_sha256 = hashlib.sha256(src.replace("\r\n", "\n").encode("utf-8")).hexdigest()
-    for rx, label in ([] if audit_only else FORBIDDEN):
+    for rx, label in ([] if audit_only else FORBIDDEN + VACUOUS):
         if "`macro`" in label and src_sha256 in GRANDFATHERED_MACRO_SHA256:
             continue
         hits = [code.count("\n", 0, m.start()) + 1 for m in rx.finditer(code)]
         if hits:
             res.fail(f"forbidden {label} at line(s) {', '.join(map(str, hits[:8]))}")
+    if not audit_only and not _THEOREM_DECL_RE.search(code):
+        res.fail("Lean proof contains no `theorem` or `lemma` declaration")
     for mod in imports_of(code):
         if mod.split(".")[0] not in ALLOWED_IMPORT_ROOTS:
             res.fail(f"import `{mod}` not allowed (allowed roots: {', '.join(sorted(ALLOWED_IMPORT_ROOTS))})")

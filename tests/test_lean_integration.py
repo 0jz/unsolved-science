@@ -117,6 +117,8 @@ class StaticGate(unittest.TestCase):
             "RunCmd", "Eval", "Initialize", "BuiltinInitialize", "Macro", "Elab", "Syntax",
             "Extern", "ImplementedBy", "Unsafe", "IOProcess", "IOFS", "OpenIO",
             "SetOptionDisableCheck",
+            "Opaque", "VacuousHypothesis", "VacuousConclusion", "AuditTrivial",
+            "TautologySelf", "TautologyRefl", "FalseImplies",
         ):
             r = self.scan(ROOT / f"formal/selftest/should_fail/{name}.lean")
             self.assertFalse(r.ok, name)
@@ -155,13 +157,57 @@ class StaticGate(unittest.TestCase):
         finally:
             tmp.unlink(missing_ok=True)
 
-    def test_all_existing_lean_files_pass_static(self) -> None:
+    def test_audit_ap1_trivial_proof_rejected_end_to_end(self) -> None:
+        """Regression test for audit #4 / AP-1: `theorem audit_trivial : True := trivial` must fail."""
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            p = pathlib.Path(td) / "Trivial.lean"
+            p.write_text("theorem audit_trivial : True := trivial\n", encoding="utf-8")
+            res = sl.Result(path="submissions/solutions/MATH-10362/audit-trivial.json")
+            os.environ["UNSOLVED_LEAN_STATIC_ONLY"] = "1"
+            try:
+                sl._check_lean_proof(p, res, "MATH-10362", {"id": "MATH-10362", "title": "Riemann hypothesis"})
+            finally:
+                os.environ.pop("UNSOLVED_LEAN_STATIC_ONLY", None)
+            self.assertFalse(res.ok, "trivial True proof must be rejected")
+            self.assertTrue(any("vacuous" in e.lower() for e in res.errors), res.errors)
+
+    def test_empty_lean_file_without_theorems_rejected(self) -> None:
+        tmp = ROOT / "formal" / "selftest" / "_tmp_no_thm.lean"
+        try:
+            tmp.write_text("def helper (n : Nat) : Nat := n + 1\n", encoding="utf-8")
+            r = self.scan(tmp)
+            self.assertFalse(r.ok)
+            self.assertTrue(any("no `theorem` or `lemma`" in e for e in r.errors), r.errors)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+    def test_catalog_objects_enforced_when_pinned(self) -> None:
+        import tempfile
+        prob = {
+            "id": "MATH-99999",
+            "title": "Riemann Zeta Non-Trivial Zeros",
+            "formal_statement": "theorem riemann_hypothesis : ∀ s : Complex, riemannZeta s = 0 → s.re = 1 / 2",
+        }
+        with tempfile.TemporaryDirectory() as td:
+            p = pathlib.Path(td) / "Unrelated.lean"
+            p.write_text("theorem unrelated (n : Nat) : n + 1 = 1 + n := Nat.add_comm n 1\n", encoding="utf-8")
+            res = sl.Result(path="submissions/solutions/MATH-99999/test-unrelated.json")
+            os.environ["UNSOLVED_LEAN_STATIC_ONLY"] = "1"
+            try:
+                sl._check_lean_proof(p, res, "MATH-99999", prob)
+            finally:
+                os.environ.pop("UNSOLVED_LEAN_STATIC_ONLY", None)
+            self.assertFalse(res.ok, "proof missing pinned catalog objects must fail")
+            self.assertTrue(any("riemannZeta" in e for e in res.errors), res.errors)
+
+    def test_all_existing_lean_files_pass_static_and_vacuity_gate(self) -> None:
         bad = []
         for f in lean_check.all_lean():
             r = self.scan(f)
             if not r.ok:
                 bad.append((r.path, r.errors))
-        self.assertEqual(bad, [], f"existing Lean files failed static gate: {bad[:5]}")
+        self.assertEqual(bad, [], f"existing Lean files failed static/vacuity gate: {bad[:5]}")
 
     def test_comments_and_strings_ignored(self) -> None:
         code = lean_check.strip_comments_and_strings('-- sorry\n/- admit /- nested sorry -/ -/\ndef s := "sorry"\ntheorem h\' : True := trivial\n')
