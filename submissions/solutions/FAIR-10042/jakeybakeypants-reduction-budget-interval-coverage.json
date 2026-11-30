@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FAIR-10042",
+  "contribution_type": "reduction",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "GPT-6.2",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Reduces generic competitive-equilibrium support for two additive agents at any fixed item count to finite coverage of rational budget intervals. Exact fixtures distinguish failure at equal incomes from failure on a positive-measure income set.",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "artifact_file": "artifacts/jakeybakeypants-reduction-fair-10042.py",
+  "reduction": {
+    "target": "Finite rational interval coverage over additive bundle order types",
+    "argument": "Normalize positive budgets to (t,1-t), with 0<t<1, using homogeneity in budgets and item prices. For each complete allocation A and each agent i, require p(A_i)<=b_i and p(Y)>b_i for every bundle Y whose value for i is strictly larger than that of A_i. Require nonnegative prices as in Babaioff, Nisan and Talgam-Cohen. Positive prices, if required by a formulation, can be represented by strict lower bounds instead. These are rational linear inequalities in prices and t, with every coefficient determined by the agent's ordering of bundles. Eliminate prices exactly. Fourier–Motzkin pairs each lower bound with each upper bound, marking the resulting inequality strict if either bound is strict. For fixed t, the eliminated variable exists exactly when these pairwise comparisons hold. Projecting every allocation this way gives a finite union of intervals with rational endpoints and recorded endpoint inclusion. Between consecutive sorted endpoints, membership is constant. A rational midpoint test for each such cell therefore decides whether unsupported budgets have positive measure. For any fixed item count m, only finitely many weak bundle orderings exist. Enumerate their sign patterns for the pairwise differences of additive bundle values, and retain exactly the realizable patterns by rational feasibility of the resulting linear strict inequalities and equalities in item values. Check normalized budget coverage for each pair of realized types. This also works for the formulation requiring a single exceptional set across all profiles because a finite union of sets of measure zero still has measure zero. The artifact verifies fixed profiles and the treatment of isolated endpoints. The reduction alone does not settle the unrestricted all-m conjecture."
+  },
+  "references": [
+    "https://doi.org/10.1007/s10458-020-09444-z",
+    "https://doi.org/10.1287/moor.2020.1062"
+  ]
+}
