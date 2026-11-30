@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10007",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10007 has a truncated title and asks an unparameterized binary 'Can...?' question already answered experimentally for Pt/Pd atom trapping, with a missing verifier (verifiers/pending/chem-10007) and parameter-sensitive entropy crossover; formalized into anti-loophole benchmark CHEM-10007-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10007.py",
+  "payload": {
+    "problem_id": "CHEM-10007",
+    "title": "Can configurational entropy thermodynamically drive the dynamic equilibrium between sintered...",
+    "benchmark_id": "CHEM-10007-B1",
+    "audit_findings": {
+      "truncated_title_and_binary_prompt": "Catalog title is truncated ('...'), and the statement poses a binary 'Can configurational entropy thermodynamically drive...' question without specifying metal/support pair, loading x, temperature range, reactive gas chemical potential (p_O2 / p_CO), or dispersed single-atom fraction threshold.",
+      "already_demonstrated_in_literature": [
+        {
+          "doi": "10.1126/science.aaf8800",
+          "title": "Thermally stable single-atom platinum-on-ceria catalysts via atom trapping",
+          "journal": "Science",
+          "year": 2016,
+          "citations": 2071
+        },
+        {
+          "doi": "10.1038/s41565-018-0197-9",
+          "title": "Direct observation of noble metal nanoparticles transforming to thermally stable single atoms",
+          "journal": "Nature Nanotechnology",
+          "year": 2018,
+          "citations": 1101
+        }
+      ],
+      "pubchem_species_audited": [
+        {
+          "label": "Pt",
+          "cid": 23939,
+          "formula": "Pt",
+          "molecular_weight": 195.08
+        },
+        {
+          "label": "Pd",
+          "cid": 23938,
+          "formula": "Pd",
+          "molecular_weight": 106.42
+        },
+        {
+          "label": "CeO2",
+          "cid": 73963,
+          "formula": "CeO2",
+          "molecular_weight": 172.115
+        },
+        {
+          "label": "CO",
+          "cid": 281,
+          "formula": "CO",
+          "molecular_weight": 28.01
+        }
+      ],
+      "langmuir_mclean_phase_sensitivity_x_0.01": {
+        "dH_0.50eV_500C": {
+          "dispersed_metal_pct": 5.5019,
+          "T_crossover_100pct_K": 1262.7
+        },
+        "dH_0.50eV_800C": {
+          "dispersed_metal_pct": 44.6614,
+          "T_crossover_100pct_K": 1262.7
+        },
+        "dH_0.50eV_1000C": {
+          "dispersed_metal_pct": 100.0,
+          "T_crossover_100pct_K": 1262.7
+        },
+        "dH_1.50eV_800C": {
+          "dispersed_metal_pct": 0.0009,
+          "T_crossover_100pct_K": 3788.1
+        },
+        "dH_1.50eV_1000C": {
+          "dispersed_metal_pct": 0.0115,
+          "T_crossover_100pct_K": 3788.1
+        }
+      },
+      "verification_gap": "Assigned tier2_simulation / docker_benchmark with unimplemented verifiers/pending/chem-10007 and no reference ab initio / grand-canonical benchmark dataset."
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10007-B1",
+      "name": "Grand-Canonical Chemical-Potential & Configurational-Entropy Phase Diagram for Sintered vs. Single-Atom Catalysts",
+      "target_systems": [
+        "Pt/CeO2(111) and Pt/CeO2 step-edge traps (773–1173 K, p_O2 = 1e-6 to 0.21 atm)",
+        "Pd/N-doped carbon or Pd/Al2O3 (773–1273 K, reducing vs. oxidizing gas)",
+        "Au or Ni on reducible/non-reducible oxide supports (loading 0.1–2.0 wt%)"
+      ],
+      "track_a_ab_initio_grand_canonical_phase_diagram": {
+        "requirement": "Reproducible DFT + vibrational/configurational free-energy + grand-canonical Monte Carlo (GCMC) phase diagram computing chemical-potential-dependent transition boundaries T_redisp(loading, p_gas) separating sintered nanoparticle, dimer/cluster, and single-atom regimes.",
+        "pass_criteria": "Predict equilibrium single-atom fraction f_SA(T, p_gas, wt%) and crossover temperatures T_redisp within <= 75 K (and <= 0.15 eV/atom formation energy MAE) against experimental in-situ ETEM / XAS benchmarks across >= 3 metal-support pairs."
+      },
+      "track_b_reversible_in_situ_equilibrium_verification": {
+        "requirement": "Reversible high-temperature cycling experiment (in-situ XAS EXAFS coordination number + CO-DRIFTS + HAADF-STEM) proving thermodynamic reversibility rather than irreversible kinetic trapping.",
+        "pass_criteria": "Demonstrate reproducible hysteresis-free convergence of M-M coordination number (N_M-M) and single-atom fraction f_SA from both pre-sintered nanoparticle and pre-dispersed initial states at identical (T, p_gas)."
+      },
+      "explicit_non_passes": [
+        "Binary 'Yes' answers citing Jones et al. (2016, DOI:10.1126/science.aaf8800) or Wei et al. (2018, DOI:10.1038/s41565-018-0197-9) without quantitative (T, p_gas, loading) phase predictions",
+        "Unparameterized ideal lattice-gas entropy formulas where choice of arbitrary dH_disp toggles dispersed fraction between 0.01% and 100%",
+        "One-way kinetic sintering or atom-trapping observations without reversible equilibrium convergence from both initial states"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10007/artifacts/jakeybakeypants-audit-chem-10007.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10007 has three specification loopholes: (1) Truncated title & unparameterized binary prompt: the title is truncated ('...') and the statement asks a yes/no question ('Can configurational entropy thermodynamically drive...') with no metal-support pair, loading, temperature range, gas chemical potential (p_O2/p_CO), or equilibrium threshold; (2) Already settled qualitatively in literature: Crossref confirms thermally driven nanoparticle-to-single-atom redispersion is experimentally established (Jones et al. 2016, DOI:10.1126/science.aaf8800, 2,071 citations; Wei et al. 2018, DOI:10.1038/s41565-018-0197-9, 1,101 citations), enabling a trivial 'Yes' claim; (3) Toy-model degeneracy & missing verifier: verifiers/pending/chem-10007 is unimplemented, and our live Langmuir-McLean calculation (x=0.01) shows 1000 C dispersed metal fraction swings from 100.0% (dH_disp=0.50 eV, crossover 1262.7 K) to 0.0115% (dH_disp=1.50 eV, crossover 3788.1 K), making any uncalibrated model indeterminate.",
+    "proposed_fix": "Restore the full catalog title and replace the binary yes/no prompt with anti-loophole benchmark CHEM-10007-B1: require reproducible DFT+GCMC grand-canonical phase diagrams predicting equilibrium single-atom fraction f_SA(T, p_gas, wt%) and crossover temperatures T_redisp within <= 75 K across >= 3 metal-support pairs (e.g., Pt/CeO2, Pd/N-C, Pd/Al2O3), paired with reversible in-situ XAS/CO-DRIFTS cycling from both pre-sintered and pre-dispersed states, explicitly rejecting binary citations and uncalibrated lattice-gas toy formulas."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Physical_chemistry_problems",
+    "https://doi.org/10.1126/science.aaf8800",
+    "https://doi.org/10.1038/s41565-018-0197-9",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/23939"
+  ]
+}
