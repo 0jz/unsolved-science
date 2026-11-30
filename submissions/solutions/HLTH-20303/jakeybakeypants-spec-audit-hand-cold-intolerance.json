@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20303",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20303 ('Cold Intolerance in the Hand - An Unsolved Problem', Br. J. Hand Ther. 1999, doi:10.1177/175899839900400104, 5 live Crossref citations). Live Crossref and ClinicalTrials.gov v2 queries expose four major loopholes in the boilerplate tier2_simulation/docker_benchmark criteria: (1) tier/adapter mismatch — 'docker_benchmark' with pending verifier 'verifiers/pending/hlth-20303' has no human neurovascular dataset or baseline, letting toy digital heat-transfer PDEs claim victory; (2) psychometric & objective-endpoint scarcity — of 56 ClinicalTrials.gov trials mentioning 'cold intolerance' and 'hand' (35 randomized), only 17 (30.4%) explicitly use the validated Cold Intolerance Symptom Severity (CISS; Irwin et al. 1997, 197 citations) scale or objective cold-stress thermography/laser Doppler rewarming; (3) etiological confounding — pooling post-traumatic nerve-injury/replantation cold intolerance with vasospastic Raynaud's phenomenon (90 separate CT.gov trials) or HAVS invalidates translational claims; and (4) seasonal/ambient-temperature and placebo confounding in unblinded short-follow-up studies. Formalizes anti-loophole clinical benchmark HLTH-20303-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hlth20303-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20303.py",
+  "payload": {
+    "audit_verdict": "SIMULATION_TIER_MISMATCH_AND_NEUROVASCULAR_ENDPOINT_LOOPHOLES",
+    "key_numbers": {
+      "source_doi": "10.1177/175899839900400104",
+      "source_year": 1999,
+      "source_crossref_citations": 5,
+      "irwin_1997_ciss_citations": 197,
+      "ctgov_hand_cold_intolerance_all_trials": 56,
+      "ctgov_hand_cold_intolerance_randomized": 35,
+      "ctgov_hand_cold_intolerance_ciss_or_obj": 17,
+      "ctgov_raynaud_phenomenon_all_trials": 90
+    },
+    "baseline_audit": {
+      "method": "Zero-dependency Python 3.12 script querying live Crossref REST API (1999 Br. J. Hand Ther. source; Irwin et al. 1997 CISS questionnaire) and ClinicalTrials.gov v2 API (hand cold intolerance all/randomized/CISS-or-objective-endpoint trials vs. Raynaud's phenomenon trials).",
+      "findings": [
+        "Validated-endpoint gap: Only 17 of 56 (30.4%) ClinicalTrials.gov hand cold-intolerance trials explicitly incorporate validated CISS or objective cold-stress thermography / laser Doppler rewarming endpoints.",
+        "Etiological heterogeneity risk: Raynaud's phenomenon has 90 separate CT.gov trials (1.6x more than hand cold intolerance); vasodilator efficacy in vasospastic Raynaud's cannot be extrapolated to neuropathic post-traumatic nerve-injury cold intolerance.",
+        "Tier mismatch: Assigning tier2_simulation/docker_benchmark to a clinical hand-rehabilitation and small-fiber neurovascular disorder without human datasets allows toy heat-transfer models to pass."
+      ]
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "HLTH-20303-B1",
+      "evaluation_tracks": [
+        "Track 1 (Diagnostic & prognostic stratification): Prospective multi-center cohorts of strictly stratified etiologies (post-traumatic upper-limb nerve repair / digital replantation vs. HAVS vs. Raynaud's) predicting persistent pathologic cold intolerance (CISS >= 30/100 at >= 12 months post-injury), requiring external-center AUROC >= 0.80.",
+        "Track 2 (Blinded sham/placebo-controlled clinical intervention): Randomized double-blind trials (e.g., neuromodulation, perivascular sympathectomy, botulinum toxin A, or behavioral thermal conditioning) evaluated over >= 6 months spanning winter/cold-exposure seasons, requiring BOTH clinically meaningful CISS reduction (>= 15 points on 0-100 scale, 95% CI excluding 0 vs. sham/placebo) AND objective improvement in standardized cold-stress infrared thermography / laser Doppler rewarming time or QST cold-pain threshold.",
+        "Track 3 (Environmental & functional controls): Mandatory ambient-temperature logging, contralateral uninjured-hand internal control, and validated hand-function score (DASH / QuickDASH)."
+      ],
+      "primary_metrics": [
+        "Clinically meaningful CISS reduction (>= 15 points vs. sham/placebo at >= 6 months, 95% CI excluding 0) in a strictly etiology-stratified cohort.",
+        "Concordant objective neurovascular/sensory improvement (standardized cold-stress rewarming time or QST cold-pain threshold) controlled against contralateral hand.",
+        "Functional hand-disability improvement (QuickDASH MCID >= 10 points) across verified cold-season exposure."
+      ]
+    },
+    "explicit_non_passes": [
+      "Toy digital heat-transfer PDE / fixed-seed Docker simulations lacking human clinical CISS and cold-stress thermography validation.",
+      "Unblinded or non-sham-controlled case series measuring only ad-hoc subjective cold-pain recall without CISS or objective rewarming/QST endpoints.",
+      "Summer-only or <3-month follow-up studies confounded by seasonal ambient-temperature shifts.",
+      "Vasodilator trials in primary/secondary Raynaud's phenomenon presented as solutions to post-traumatic nerve-injury cold intolerance."
+    ],
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/HLTH-20303/artifacts/jakeybakeypants-baseline-audit-hlth20303.py` from repo root (Python 3.12 stdlib only, live Crossref + ClinicalTrials.gov v2 APIs). Regenerates `jakeybakeypants-baseline-audit-hlth20303-results.json` and exits 0.",
+    "limitations": [
+      "Live Crossref and ClinicalTrials.gov v2 counts reflect database state as of 2026-11-30.",
+      "ClinicalTrials.gov keyword counts rely on public protocol metadata and may include trials where cold intolerance is a secondary symptom."
+    ]
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20303 ('Cold Intolerance in the Hand - An Unsolved Problem', Br. J. Hand Ther. 1999, doi:10.1177/175899839900400104, 5 live Crossref citations) is mis-specified with boilerplate tier2_simulation/docker_benchmark criteria and pending verifier 'verifiers/pending/hlth-20303' with four major loopholes: (1) Tier & dataset mismatch: no human neurovascular or psychometric dataset exists in the verifier, allowing toy digital heat-transfer simulations to pass; (2) Validated-endpoint scarcity: of 56 ClinicalTrials.gov hand cold-intolerance trials (35 randomized), only 17 (30.4%) explicitly use the validated Cold Intolerance Symptom Severity (CISS; Irwin et al. 1997, 197 citations) scale or objective cold-stress thermography/laser Doppler rewarming; (3) Etiological confounding: pooling neuropathic post-traumatic nerve-injury/replantation cold intolerance with vasospastic Raynaud's phenomenon (90 separate CT.gov trials) or HAVS invalidates treatment efficacy claims; and (4) Seasonal ambient-temperature and placebo confounding in unblinded short-follow-up studies.",
+    "proposed_fix": "Upgrade HLTH-20303 to clinical neurovascular & rehabilitation benchmark HLTH-20303-B1: (1) Strict etiological stratification separating post-traumatic nerve-injury/replantation cold intolerance from HAVS and Raynaud's phenomenon; (2) Double-blind sham/placebo-controlled RCTs spanning >= 6 months including cold-season exposure with co-primary endpoints: >= 15-point CISS reduction (0-100 scale, 95% CI excluding 0) AND objective improvement in standardized cold-stress infrared thermography / laser Doppler rewarming or QST cold-pain threshold controlled against the contralateral hand, plus QuickDASH functional gain; and (3) Explicitly disqualify toy Docker heat-transfer simulations, unblinded summer-only recall studies, and Raynaud-only vasodilator trials."
+  },
+  "references": [
+    "https://doi.org/10.1177/175899839900400104",
+    "https://doi.org/10.1016/s0266-7681(97)80392-0",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
