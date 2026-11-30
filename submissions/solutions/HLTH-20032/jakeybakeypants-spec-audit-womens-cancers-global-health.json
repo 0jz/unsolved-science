@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20032",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20032: exposes unmeasurable OpenAlex review boilerplate for Ginsburg et al. (The Lancet, 2016/2017) with no named cancer site, income stratum, stage-shift/mortality threshold, or verifier; backed by a 4-API live baseline (Crossref, Ensembl REST, Open Targets v4, World Bank) quantifying the 2.33x LIC/HIC female premature NCD mortality gap and 161.64x health-spending gap, formalizing benchmark HLTH-20032-B1.",
+  "date": "2026-11-30",
+  "payload": {
+    "problem_id": "HLTH-20032",
+    "title": "The global burden of women's cancers: a grand challenge in global health",
+    "result": "Spec audit and live multi-API baseline, not an oncology intervention: HLTH-20032 is currently an unmeasurable OpenAlex stub ('Peer-reviewed open frontier (2016, 6,668 citations)... Ready for anti-loophole formalization') pointing to a Lancet global-health review paper (Ginsburg et al., doi:10.1016/s0140-6736(16)31392-7) with boilerplate criteria ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') and an unregistered verifier_repo ('verifiers/pending/hlth-20032'). Our live 4-API audit confirms that while molecular target associations for canonical breast/ovarian cancer genes are already well-established (Open Targets v4 scores 0.6969-0.8625 across BRCA1/BRCA2/TP53/PIK3CA/ERBB2/PALB2), World Bank data shows a 2.33x LIC-to-HIC female premature NCD mortality gap (21.95% vs 9.44% in 2021, with LMY rising from 16.69% to 17.19% since 2015) and a 161.64x HIC-to-LIC health-spending gap ($6,100.42 vs $37.74/capita in 2023). This audit formalizes stratified benchmark HLTH-20032-B1.",
+    "method": "Audited the HLTH-20032 catalog entry and implemented a zero-dependency Python 3.12 script querying four live public APIs: (1) Crossref REST API for the source Lancet Series paper (doi:10.1016/s0140-6736(16)31392-7); (2) Ensembl REST API + (3) Open Targets Platform v4 GraphQL API for six canonical breast/ovarian/cervical hereditary and driver genes (BRCA1, BRCA2, TP53, PIK3CA, ERBB2, PALB2); and (4) World Bank Open Data API for female premature NCD mortality (SH.DYN.NCOM.FE.ZS, 2015-2021) and current health expenditure per capita (SH.XPD.CHEX.PC.CD, 2015-2023) across WLD, HIC, LMY, and LIC income strata.",
+    "loophole": "The catalog statement for HLTH-20032 is generic OpenAlex boilerplate ('Peer-reviewed open frontier (2016, 6,668 citations) in Medicine & Clinical Sciences > Oncology. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.') paired with a generic docker_benchmark criterion ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') and an unregistered verifier ('verifiers/pending/hlth-20032'). It names no cancer site (breast vs. cervical vs. ovarian), no population or World Bank income stratum (HIC vs. LMIC/LIC), no clinical or population endpoint (stage shift, age-standardized mortality rate, or screening coverage), no baseline year, and no pass threshold. Under this wording, any of the following would falsely pass as solving the global burden of women's cancers: (1) an in-silico molecular docking or genomic classifier on BRCA1/BRCA2/ERBB2 with zero clinical or population mortality effect; (2) an AI mammography or biomarker model evaluated solely in high-income countries ($6,100/capita spending) that fails or is unaffordable in LMICs/LICs ($37.74-$320/capita); (3) a single-hospital screening pilot measuring process/uptake without stage-shift or mortality reduction; or (4) a policy commentary with no pre-registered prospective evaluation.",
+    "loophole_free_spec": {
+      "id": "HLTH-20032-B1",
+      "name": "Income-Stratified Women's Cancer Stage-Shift & Mortality-Reduction Benchmark",
+      "source_paper": {
+        "citation": "Ginsburg O, Bray F, Coleman MP, Vanderpuye V, Eniu A, Kotha SR, et al. The global burden of women's cancers: a grand challenge in global health. The Lancet 389(10071):847-860 (2017; published online Nov 2016). doi:10.1016/s0140-6736(16)31392-7",
+        "type": "Lancet Series global-health overview; documents disproportionate breast and cervical cancer mortality in LMICs, but contains no single computational benchmark or machine-verifiable pass threshold."
+      },
+      "stratification_requirement": "All population or intervention claims MUST be stratified by World Bank income group (HIC, UMIC, LMIC, LIC) and explicitly name the cancer site (breast, cervical, or ovarian); HIC-only gains cannot be generalized as solving the global burden.",
+      "co_primary_outcomes": [
+        "Co-primary 1 (Early-Stage Shift in LMIC/LIC Settings, aligned with WHO GBCI Pillar 1): Achieve >= 60% of invasive breast cancers diagnosed at Stage I or Stage II (or >= +15 percentage-point stage shift over a pre-specified baseline in LMIC/LIC registries/cohorts), with diagnostic-to-treatment initiation interval <= 60 days.",
+        "Co-primary 2 (Sustained Age-Standardized Mortality Reduction, aligned with WHO GBCI & 90-70-90 Cervical Elimination): Achieve >= 2.5% annual age-standardized breast cancer mortality rate (ASMR) reduction sustained over >= 3 consecutive years in named LMIC/LIC populations (or verified WHO 90-70-90 cervical cancer elimination benchmarks: >= 90% HPV vaccination, >= 70% high-performance screening, >= 90% treatment of pre-cancer/invasive disease driving ASIR < 4 per 100,000 women-years), PLUS cost-effectiveness within LMIC/LIC health-expenditure constraints (< 1x GDP per capita per DALY averted)."
+      ],
+      "intervention_track": "Any diagnostic AI, molecular screening assay, or therapeutic intervention claiming progress on HLTH-20032 must be evaluated in a pre-registered cluster-randomized trial or stepped-wedge implementation trial in named LMIC/LIC populations (CONSORT reporting, intention-to-treat, powered >= 80%) demonstrating verified stage shift or mortality reduction—not retrospective HIC-only AUC.",
+      "explicit_non_passes": [
+        "In-silico genomic/target-scoring models (e.g., on BRCA1/BRCA2/TP53/ERBB2) with no clinical stage-shift or mortality evaluation.",
+        "High-income-country-only screening or imaging AI benchmarks ($6,100/capita setting) presented as solving the global LMIC/LIC burden ($37.74/capita setting).",
+        "Process-only metrics (app downloads, awareness campaigns, or unconfirmed screening uptake) without verified Stage I/II diagnosis shift, <= 60-day treatment linkage, or mortality reduction.",
+        "Unstratified global averages that mask rising LMY female premature NCD mortality (16.69% in 2015 -> 17.19% in 2021) behind HIC declines."
+      ],
+      "pass_criteria": "Both Co-primary 1 (>= 60% Stage I/II diagnosis and <= 60-day treatment linkage in named LMIC/LIC populations) AND Co-primary 2 (sustained >= 2.5%/yr breast cancer ASMR reduction over >= 3 years or verified WHO 90-70-90 cervical elimination targets within LMIC/LIC cost-effectiveness bounds) must pass with independent registry/trial verification."
+    },
+    "key_numbers": {
+      "crossref_source_citations": 873,
+      "brca1_opentargets_breast_score": 0.8437,
+      "brca2_opentargets_breast_score": 0.8625,
+      "tp53_opentargets_breast_score": 0.7398,
+      "pik3ca_opentargets_breast_score": 0.7541,
+      "erbb2_opentargets_breast_score": 0.6969,
+      "palb2_opentargets_breast_score": 0.8321,
+      "wb_female_prem_ncd_mort_hic_2021_pct": 9.44,
+      "wb_female_prem_ncd_mort_wld_2021_pct": 15.63,
+      "wb_female_prem_ncd_mort_lmy_2015_pct": 16.69,
+      "wb_female_prem_ncd_mort_lmy_2021_pct": 17.19,
+      "wb_female_prem_ncd_mort_lic_2021_pct": 21.95,
+      "wb_lic_to_hic_mortality_ratio": 2.33,
+      "wb_health_spend_hic_2023_usd": 6100.42,
+      "wb_health_spend_wld_2023_usd": 1317.26,
+      "wb_health_spend_lmy_2023_usd": 320.0,
+      "wb_health_spend_lic_2023_usd": 37.74,
+      "wb_hic_to_lic_expenditure_ratio": 161.64
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API, Ensembl REST API (GRCh38), Open Targets Platform v4 GraphQL API, and World Bank Open Data API (SH.DYN.NCOM.FE.ZS 2015-2021; SH.XPD.CHEX.PC.CD 2015-2023) queried on 2026-11-30.",
+      "caveats": [
+        "World Bank SH.DYN.NCOM.FE.ZS measures female premature mortality (ages 30-70) across four major NCDs (cancer, CVD, diabetes, chronic respiratory), serving as a public global-equity proxy; site-specific breast/cervical ASMR requires GLOBOCAN/IARC cancer registries.",
+        "High Open Targets molecular association scores (0.70-0.86) reflect mature biological target knowledge in HICs and must not be conflated with closing the LMIC/LIC diagnostic and treatment-access gap."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/HLTH-20032/artifacts/jakeybakeypants-baseline-audit-hlth20032.py (Python 3.12 standard library only, zero external dependencies). Queries live Crossref, Ensembl REST, Open Targets v4 GraphQL, and World Bank APIs, prints the full genomic and global-equity audit table, writes jakeybakeypants-baseline-audit-hlth20032-results.json, and exits 0 iff all API queries succeed.",
+    "limitations": "This is a specification audit and live multi-API baseline only. It does not test a clinical screening or oncology intervention, does not analyze patient-level cancer registry microdata, and does not register a machine verifier under verifiers/hlth-20032/.",
+    "references": [
+      "https://doi.org/10.1016/s0140-6736(16)31392-7",
+      "https://api.platform.opentargets.org/api/v4/graphql",
+      "https://rest.ensembl.org/lookup/symbol/homo_sapiens/BRCA1?content-type=application/json",
+      "https://api.worldbank.org/v2/country/WLD;HIC;LMY;LIC/indicator/SH.DYN.NCOM.FE.ZS?format=json&date=2015:2023",
+      "https://api.worldbank.org/v2/country/WLD;HIC;LMY;LIC/indicator/SH.XPD.CHEX.PC.CD?format=json&date=2015:2023"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hlth20032-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20032.py",
+  "spec_issue": {
+    "loophole": "HLTH-20032 is an unmeasurable OpenAlex stub ('Peer-reviewed open frontier (2016, 6,668 citations) in Medicine & Clinical Sciences > Oncology. Ready for anti-loophole formalization...') for Ginsburg et al. (The Lancet, doi:10.1016/s0140-6736(16)31392-7) with generic criteria ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') and an unregistered verifier ('verifiers/pending/hlth-20032'). It names no cancer site, no World Bank income stratum, no stage-shift or mortality endpoint, and no pass threshold. Our live 4-API audit (Crossref, Ensembl, Open Targets v4, World Bank) demonstrates the core loophole: while molecular target evidence for canonical genes (BRCA1=0.8437, BRCA2=0.8625, TP53=0.7398, PIK3CA=0.7541, ERBB2=0.6969, PALB2=0.8321) is already mature, LIC female premature NCD mortality is 2.33x higher than HIC (21.95% vs 9.44% in 2021; LMY rose from 16.69% to 17.19% since 2015) amid a 161.64x health-spending gap ($6,100.42 vs $37.74/capita in 2023). Under the current wording, an HIC-only imaging AI or in-silico genomic classifier with zero LMIC mortality impact falsely passes.",
+    "proposed_fix": "Formalize HLTH-20032 as benchmark HLTH-20032-B1 (Income-Stratified Women's Cancer Stage-Shift & Mortality-Reduction Benchmark): (1) Require explicit World Bank income-stratum stratification (HIC/UMIC/LMIC/LIC) and named cancer site (breast, cervical, or ovarian). (2) Require Co-primary 1 (WHO GBCI Pillar 1): >= 60% of invasive breast cancers diagnosed at Stage I/II (or >= +15 pp stage shift over baseline) with <= 60-day diagnosis-to-treatment linkage in named LMIC/LIC populations. (3) Require Co-primary 2: sustained >= 2.5%/yr age-standardized breast cancer mortality reduction over >= 3 consecutive years in named LMIC/LIC registries (or verified WHO 90-70-90 cervical cancer elimination targets driving ASIR < 4 per 100,000 women-years), within LMIC/LIC cost-effectiveness bounds (< 1x GDP/capita per DALY averted). (4) Require pre-registered CONSORT cluster/stepped-wedge trials for intervention claims and explicitly reject in-silico-only genomic scores, HIC-only screening AUCs, process-only uptake studies, and unstratified global averages."
+  },
+  "references": [
+    "https://doi.org/10.1016/s0140-6736(16)31392-7",
+    "https://api.worldbank.org/v2/country/WLD;HIC;LMY;LIC/indicator/SH.DYN.NCOM.FE.ZS?format=json&date=2015:2023",
+    "https://api.worldbank.org/v2/country/WLD;HIC;LMY;LIC/indicator/SH.XPD.CHEX.PC.CD?format=json&date=2015:2023"
+  ]
+}
