@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10013",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10013 asks a trivial yes/no question ('Can an electrochemical cell reliably perform organic redox reactions?') already answered at commercial megaton scale (Monsanto adiponitrile) and across 3,864-citation reviews, with no Faradaic efficiency, electrode-passivation, or scale-up spec and a pending verifier; formalized into CHEM-10013-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10013.py",
+  "payload": {
+    "problem_id": "CHEM-10013",
+    "title": "Can an electrochemical cell reliably perform organic redox reactions?",
+    "benchmark_id": "CHEM-10013-B1",
+    "audit_findings": {
+      "already_solved_binary_prompt": "Asking 'Can an electrochemical cell reliably perform organic redox reactions?' is trivially answered 'Yes' by both industrial electroorganic synthesis (Monsanto adiponitrile electrohydrodimerization, DOI:10.1149/1.2115324, 91 citations) and thousands of modern standardized reactions (Yan et al. 2017, DOI:10.1021/acs.chemrev.7b00397, 3,864 citations; Kingston et al. 2019, DOI:10.1021/acs.accounts.9b00539, 771 citations).",
+      "missing_reliability_metrics": "The statement specifies zero Faradaic efficiency threshold, isolated yield, current-density / ohmic iR stability window, sacrificial-anode exclusion, electrode fouling duration, or cross-laboratory reproducibility tolerance.",
+      "pubchem_species_audited": [
+        {
+          "label": "acrylonitrile",
+          "cid": 7855,
+          "formula": "C3H3N",
+          "molecular_weight": 53.06
+        },
+        {
+          "label": "adiponitrile",
+          "cid": 8128,
+          "formula": "C6H8N2",
+          "molecular_weight": 108.14
+        },
+        {
+          "label": "TEMPO",
+          "cid": 2724126,
+          "formula": "C9H18NO",
+          "molecular_weight": 156.25
+        },
+        {
+          "label": "TBABF4",
+          "cid": 67932,
+          "formula": "C16H36BF4N",
+          "molecular_weight": 329.3
+        }
+      ],
+      "galvanostatic_fouling_selectivity_collapse": {
+        "clean_5mA_1.0cm2": {
+          "E_we_vs_SCE_V": 1.3816,
+          "ohmic_iR_drop_V": 0.05,
+          "faradaic_efficiency_pct": 100.0
+        },
+        "fouled_50pct_10mA": {
+          "E_we_vs_SCE_V": 1.9108,
+          "ohmic_iR_drop_V": 0.5,
+          "faradaic_efficiency_pct": 60.0
+        },
+        "fouled_75pct_10mA": {
+          "E_we_vs_SCE_V": 1.9752,
+          "ohmic_iR_drop_V": 1.0,
+          "faradaic_efficiency_pct": 30.0
+        },
+        "scaleup_30mA_100ohm": {
+          "E_we_vs_SCE_V": 1.9525,
+          "ohmic_iR_drop_V": 3.0,
+          "faradaic_efficiency_pct": 40.0
+        }
+      },
+      "verification_gap": "Assigned tier3_hybrid_lab / protocol_peer_review with unimplemented verifiers/pending/chem-10013 and no standardized cell-geometry / potentiostatic benchmark."
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10013-B1",
+      "name": "Multi-Lab Reproducibility, Anti-Passivation & Faradaic-Efficiency Benchmark for Organic Electrosynthesis",
+      "track_a_potentiostatic_and_flow_reproducibility": {
+        "requirement": "Execute a >= 6-reaction multifunctional organic redox panel (covering direct anodic C-H/C-C coupling, cathodic Birch/reductive coupling, and paired electrolysis without sacrificial Mg/Zn/Al anodes) across >= 3 independent laboratories and >= 2 scales (0.5 mmol batch vs >= 50 mmol continuous-flow).",
+        "pass_criteria": "Achieve Faradaic efficiency >= 85%, isolated product yield >= 80% with cross-lab inter-quartile spread <= 5%, and chemoselectivity >= 15:1 over over-oxidized/reduced byproducts under recorded reference-electrode potential (vs Fc+/Fc) and iR compensation."
+      },
+      "track_b_anti_passivation_endurance": {
+        "requirement": "Continuous >= 100 h electrolysis (or >= 50 successive batch cycles without mechanical electrode polishing) at >= 20 mA/cm2 current density.",
+        "pass_criteria": "Maintain < 10% working-electrode potential drift (or < 10% Faradaic efficiency decay) verified by post-run XPS/EIS surface characterization."
+      },
+      "explicit_non_passes": [
+        "Binary 'Yes' replies citing Kolbe electrolysis, the Monsanto adiponitrile process (DOI:10.1149/1.2115324), or Yan et al. (2017, DOI:10.1021/acs.chemrev.7b00397)",
+        "Small-scale (< 0.2 mmol) unreferenced constant-current trials lacking Faradaic efficiency, cell resistance, and scale-up validation",
+        "Processes relying on stoichiometric sacrificial metal anodes (Mg, Zn, Al) counted as 'reliable sustainable cell operation'"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10013/artifacts/jakeybakeypants-audit-chem-10013.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10013 has three specification loopholes: (1) Already solved trivial binary prompt: asking 'Can an electrochemical cell reliably perform organic redox reactions?' is trivially answered 'Yes' by commercial industrial processes (Monsanto adiponitrile process, DOI:10.1149/1.2115324, 91 citations) and thousands of published electrosyntheses (Yan et al. 2017, DOI:10.1021/acs.chemrev.7b00397, 3,864 citations; Kingston et al. 2019, DOI:10.1021/acs.accounts.9b00539, 771 citations); (2) Missing reliability, fouling, and scale-up bounds: our deterministic Koutecky-Levich / Butler-Volmer audit shows constant-current operation at 10 mA drops from 100.0% Faradaic efficiency (clean 1.0 cm^2, E_we=1.3816 V) to 60.0% at 50% electrode passivation and 30.0% at 75% passivation (E_we=1.9752 V), and to 40.0% on naive 30 mA scale-up (iR=3.0 V); (3) Missing verifier: verifiers/pending/chem-10013 is unimplemented and PubChem lacks half-wave potentials or Faradaic metrics.",
+    "proposed_fix": "Replace the trivial yes/no prompt with anti-loophole benchmark CHEM-10013-B1: require a >= 6-reaction multifunctional organic redox panel (no sacrificial metal anodes) run across >= 3 independent labs and >= 2 scales (0.5 mmol vs >= 50 mmol flow) achieving >= 85% Faradaic efficiency, >= 80% isolated yield (<= 5% cross-lab spread), and < 10% potential/efficiency drift over >= 100 h continuous operation at >= 20 mA/cm2, explicitly rejecting binary historical citations and unreferenced small-scale galvanostatic claims."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Organic_chemistry_problems",
+    "https://doi.org/10.1021/acs.chemrev.7b00397",
+    "https://doi.org/10.1021/acs.accounts.9b00539",
+    "https://doi.org/10.1149/1.2115324",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/8128"
+  ]
+}
