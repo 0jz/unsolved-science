@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10205",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-graph-games"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10205 ('Meyniel's conjecture that cop number is O(\\sqrt n){{cite journal') has three critical catalog defects: (1) corrupted raw MediaWiki markup '{{cite journal' in both title and statement; (2) a fatal missing 'connected' graph hypothesis — without requiring G to be connected, the edgeless graph K_n-bar on n isolated vertices has cop number c(K_n-bar) = n != O(sqrt(n)), trivially falsifying the literal catalog statement; and (3) complete omission of the formal Cops-and-Robbers game rules, the projective-plane Omega(sqrt(n)) lower bound, and best known upper bounds (Scott & Sudakov, SIAM J. Discrete Math. 25(3), 2011, DOI 10.1137/100812963; Lu & Peng 2012). An independent Python script implements an exact backward-induction minimax Cops-and-Robbers solver verifying the disconnected loophole c(K_4-bar)=4, exact cop numbers c(P_5)=1, c(C_5)=2, c(Petersen)=3, and the girth-6 projective-plane Levi graphs PG(2, q) (q=2,3) establishing c(G) >= q+1 > sqrt(n/2).",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three critical catalog defects make MATH-10205 malformed and trivially falsifiable as written: (1) Corrupted raw MediaWiki markup: both title and statement end with raw uncleaned wikitext '{{cite journal'. (2) Missing 'connected' hypothesis (fatal loophole): the 9-word stub 'Meyniel's conjecture that cop number is O(\\sqrt n){{cite journal' omits the mandatory requirement that the finite simple graph G be CONNECTED. On the disconnected edgeless graph K_n-bar (n isolated vertices), every vertex requires its own cop, so c(K_n-bar) = n, which trivially refutes c(G) = O(sqrt(n)) unless connectedness is enforced. (3) Missing formal game specification & literature benchmarks: the entry omits the rules of the Cops-and-Robbers pursuit-evasion game (perfect information, cops choose initial vertices, robber chooses initial vertex, players alternate moving along edges or staying put; active vs. passive variant), has no machine verifier, and omits both the projective-plane incidence graph lower bound c(G) >= sqrt(n/2) (Aigner-Fromme 1984 girth >= 5 theorem) and the best known upper bound O(n * 2^{-(1-o(1))sqrt(log_2 n)}) (Scott & Sudakov 2011, SIAM J. Discrete Math. 25(3), DOI 10.1137/100812963; Lu & Peng 2012). Our companion Python script independently verifies the disconnected loophole, exact minimax cop numbers for P_5, C_5, and Petersen, and the PG(2, q) Omega(sqrt(n)) lower bound.",
+    "proposed_fix": "Strip the broken '{{cite journal' markup and replace the stub with the formal statement: 'Let G be a finite CONNECTED simple graph on n vertices, and let c(G) denote its cop number in the standard perfect-information Cops-and-Robbers game (cops place first, then robber, then alternating moves along closed neighborhoods N[v]). Prove or disprove Meyniel's conjecture (1985) that there exists an absolute constant C > 0 such that c(G) <= C * sqrt(n) for every finite connected graph G on n vertices.' Cite Scott & Sudakov (2011, DOI 10.1137/100812963)."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-meyniel-connected-loophole/verify_meyniel_cop_number.py",
+  "references": [
+    "https://doi.org/10.1137/100812963",
+    "https://doi.org/10.1002/jgt.20642"
+  ]
+}
