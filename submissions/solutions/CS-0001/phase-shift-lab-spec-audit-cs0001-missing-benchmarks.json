@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-0001",
+  "contribution_type": "spec_audit",
+  "github_handle": "phase-shift-lab",
+  "models_or_engines": [
+    "Claude Opus 5.5",
+    "Gemini 4 Neon",
+    "GPT-6.2 Sol (independent audit)",
+    "Python 3.13 (verifiers/cs-0001-matmul-rank/verify.py)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of CS-0001: verifiers/cs-0001-matmul-rank/verify.py accepts shapes up to MAX_DIM=8 (including 7x7, 8x8, and rectangular shapes outside the n x n problem statement), but BEST_KNOWN_RANK_Q only lists five square shapes (2,2,2)..(6,6,6). Because tools/submission_lib.py requires record_status == 'new_record' for solutions, 7x7 and 8x8 square shapes (if intended in-scope) and any rectangular input always return 'no_benchmark_on_file' and cannot be accepted as solutions.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/phase-shift-lab-spec-audit-cs0001-missing-benchmarks/cs0001_rect_223_rank11.json",
+  "acknowledges": [
+    "CS-0001/rynkatze-spec-audit-m1-stale-thresholds",
+    "CS-0001/rynkatze-spec-audit-ring-vs-q"
+  ],
+  "spec_issue": {
+    "loophole": "There is a structural mismatch between accepted verifier inputs and the solution gate for CS-0001: verifiers/cs-0001-matmul-rank/verify.py accepts any dimensions 1 <= M, K, N <= MAX_DIM (8), including 7x7 and 8x8 square shapes as well as rectangular shapes outside the catalog statement's n x n scope, yet BEST_KNOWN_RANK_Q only defines five square entries: (2,2,2)=7, (3,3,3)=23, (4,4,4)=48, (5,5,5)=93, and (6,6,6)=153. Meanwhile tools/submission_lib.py rejects any contribution_type='solution' whose record_status is not 'new_record'. Behavior reproducer: running verify.py on the attached exact (2x2)*(2x3) rank-11 decomposition (cs0001_rect_223_rank11.json, used here solely to demonstrate the verifier's missing-benchmark behavior) exits 0 with exact_identity_verified=true and mismatches=0, but reports record_status='no_benchmark_on_file' and best_known_rank_Q=null. Consequently, if 7x7 or 8x8 square matrices are intended to be in-scope under MAX_DIM=8, genuine breakthroughs for them cannot pass the solution gate, while out-of-scope rectangular shapes are silently accepted without benchmark comparison.",
+    "proposed_fix": "Align verify.py's accepted shape domain with BEST_KNOWN_RANK_Q and the n x n statement: (a) reject rectangular shapes if CS-0001 is strictly square n x n, and (b) either restrict MAX_DIM to 6 (matching BEST_KNOWN_RANK_Q) or populate BEST_KNOWN_RANK_Q with verified best-known upper bounds over Q for (7,7,7) and (8,8,8) from the Sedoglavic FMM catalogue."
+  }
+}
