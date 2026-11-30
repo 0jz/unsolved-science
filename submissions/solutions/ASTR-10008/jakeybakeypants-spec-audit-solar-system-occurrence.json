@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10008",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live NASA Exoplanet Archive TAP + Crossref baseline audit of ASTR-10008: exposes raw-catalog vs completeness-corrected occurrence bias (6.82x raw Hot-over-Cold Jupiter ratio across 6,473 planets despite 104.1x geometric transit bias and 23.75 yr 3-transit baseline for Jupiter analogs), undefined 'Solar System-like' taxonomy (only 5 solar-mass strict Jupiter analogs), missing FGK/metallicity normalization, tier1_formal category error (missing verifiers/pending/astr-10008), and overlap with ASTR-10009, formalized into benchmark ASTR-10008-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10008.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10008.py",
+  "payload": {
+    "problem_id": "ASTR-10008",
+    "title": "How common are Solar System-like planetary systems?",
+    "method": "Audited the ASTR-10008 catalog entry and repository verifier path, then ran a zero-dependency Python 3.12 script querying the live NASA Exoplanet Archive TAP API (pscomppars table of 6,473 confirmed planets) and Crossref REST API (4 canonical occurrence-rate / radius-gap / Grand Tack papers) and computing exact geometric transit probabilities, 3-transit baseline durations, and radial-velocity semi-amplitudes for Jupiter analogs vs Hot Jupiters.",
+    "result": "Spec audit and live empirical baseline only (not an occurrence-rate measurement). Confirms verifiers/pending/astr-10008 does not exist and demonstrates that raw catalog counts (716 Hot Jupiters vs 105 cold Jupiter analogs, 6.82x ratio; 5 solar-mass strict Jupiter analogs = 0.077% of 6,473 planets) are dominated by transit/RV selection effects (74.15% transit discoveries, 104.1x geometric transit bias at 0.05 vs 5.2044 AU, 23.75 yr 3-transit baseline, 12.46 vs 127.16 m/s RV amplitude), inverting completeness-corrected findings (Wittenmyer et al. 2020). Formalized into benchmark ASTR-10008-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "NASA Exoplanet Archive TAP API (https://exoplanetarchive.ipac.caltech.edu/TAP/sync, table pscomppars), queried live 2026-11-30",
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "NASA Exoplanet Archive pscomppars counts (6,473 confirmed planets) and Crossref citation counts reflect live snapshots as of 2026-11-30.",
+        "Strict Jupiter-analog counts (6 total, 5 around 0.8-1.2 M_sun hosts) require populated pl_orbsmax, pl_bmassj, and pl_orbeccen fields in pscomppars.",
+        "This submission formalizes an anti-loophole occurrence-rate protocol (ASTR-10008-B1) and does not compute a new survey completeness grid."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "total_confirmed_planets": 6473,
+      "transit_discoveries": 4800,
+      "transit_pct_of_catalog": 74.15,
+      "rv_discoveries": 1204,
+      "microlensing_discoveries": 296,
+      "hot_jupiters": 716,
+      "cold_jupiter_analogs": 105,
+      "raw_catalog_hot_to_cold_jupiter_ratio": 6.82,
+      "strict_jupiter_analogs": 6,
+      "solar_type_strict_jupiter_analogs": 5,
+      "strict_jupiter_analog_pct_of_catalog": 0.0927,
+      "jupiter_geometric_transit_prob_pct": 0.0894,
+      "hot_jupiter_0_05au_transit_prob_pct": 9.3,
+      "transit_geom_bias_hj_to_jupiter": 104.1,
+      "jupiter_orbital_period_yr": 11.87,
+      "min_3_transit_baseline_yr": 23.75,
+      "jupiter_rv_semiamplitude_m_s": 12.46,
+      "hot_jupiter_0_05au_rv_semiamplitude_m_s": 127.16,
+      "cumming_2008_citations": 761,
+      "wittenmyer_2020_citations": 150,
+      "fulton_2017_citations": 1360,
+      "obrien_2014_citations": 245
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10008-B1",
+      "required_observables": [
+        "Define explicit tiered definitions of 'Solar System-like' architecture: Tier A (cold Jupiter 3-10 AU, 0.3-3 M_J, e < 0.2), Tier B (cold Jupiter + absence of inner Super-Earths >1.5 R_Earth inside 1 AU), and Tier C (hierarchical Jupiter+Saturn pair + inner terrestrial zone).",
+        "Report survey-completeness-corrected occurrence rates eta (with asymmetric Poisson/hierarchical Bayesian credible intervals) rather than raw catalog counts (which artificially inflate Hot Jupiters 6.82x above cold Jupiters via 104.1x transit geometric bias and 23.75 yr baseline truncation).",
+        "Stratify denominator populations by host-star spectral type (FGK dwarfs vs M-dwarfs) and stellar metallicity [Fe/H], and combine multi-decade RV (>20 yr baselines), astrometry (Gaia DR4/DR5), and microlensing completeness curves.",
+        "Separate observational occurrence measurement (ASTR-10008) from formation-pathway testing (Grand Tack vs pebble-accretion migration) and cross-link with architecture diversity entry ASTR-10009."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10008/artifacts/jakeybakeypants-audit-astr-10008.py",
+    "limitations": "Specification and live catalog/completeness-bias audit only; does not execute full injection-recovery grids on Kepler, HARPS, HIRES, or Gaia astrometric time series."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10008 exhibits five specification loopholes: (1) Raw-count vs completeness-corrected occurrence conflation: the statement claims Jupiter-like orbits 'appear to be rare', mirroring raw NASA Exoplanet Archive counts (716 Hot Jupiters vs 105 cold Jupiters, a 6.82x raw ratio across 6,473 planets; 74.15% transit discoveries), whereas a 5.2044 AU Jupiter analog has 0.0894% transit probability (104.1x below a 0.05 AU Hot Jupiter), requires 23.75 yr for 3 transits, and induces 12.46 m/s RV amplitude—completeness-corrected RV surveys (Wittenmyer et al. 2020) show Cool Jupiters actually outnumber Hot Jupiters. (2) Undefined 'Solar System-like' target class: no distinction is made between cold-Jupiter-only, cold-Jupiter-without-inner-Super-Earths, or full 8-planet Solar System analogs, shifting occurrence estimates by orders of magnitude. (3) Uncontrolled stellar host & metallicity confounding: M-dwarfs dominate local stellar counts while giant-planet occurrence depends strongly on [Fe/H] and M_*. (4) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10008 demands a zero-approximation Lean 4 / Coq proof for an empirical survey-completeness inference. (5) Observational vs causal conflation & sibling overlap: embeds formation speculation ('grand tack hypothesis') into a demographic rate question overlapping ASTR-10009.",
+    "proposed_fix": "Adopt benchmark ASTR-10008-B1: (1) Replace tier1_formal with hierarchical completeness-corrected occurrence-rate verification over multi-decade RV + Gaia astrometry + microlensing baselines. (2) Require tiered architectural definitions (Tier A/B/C), explicit FGK vs M-dwarf and [Fe/H] stratification, and injection-recovery selection functions. (3) Decouple demographic occurrence measurement from Grand Tack causal modeling and cross-link ASTR-10009."
+  },
+  "references": [
+    "https://doi.org/10.1086/588487",
+    "https://doi.org/10.1093/mnras/stz3436",
+    "https://doi.org/10.3847/1538-3881/aa80eb",
+    "https://doi.org/10.1016/j.icarus.2014.05.009",
+    "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"
+  ]
+}
