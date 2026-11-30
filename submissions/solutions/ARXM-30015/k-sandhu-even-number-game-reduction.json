@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXM-30015",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Claude Code CLI (sonnet)",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Claude Code CLI",
+  "summary": "Formalized George Barmpalias's Even Number Game G_k (Problem 14.3 of arXiv:2608.26628v2, originating in Barmpalias-Zhang-Zhan arXiv:2304.03030) in Lean 4.36.0 and proved four structural reduction and barrier theorems with zero sorrys and standard axioms only: (1) Monotonicity reduction (p1Wins_mono_k): for all k1 <= k2, a Player 1 winning strategy in G_{k2} reduces to one in G_{k1} (and contrapositively a Player 2 survival strategy in G_{k1} lifts to G_{k2}), reducing the k >= 4 open problem to a single threshold k* in {4, 5, ..., infinity}; (2) Base case G_2 (p1Wins_G2): complete 2-round winning strategy; (3) Greedy-Left barrier (p1_beats_greedyLeft): for every k >= 2, Player 1 defeats the Greedy-Left Player 2 strategy in at most k + 1 rounds; (4) Static-game barrier (static_game_all_k): extending Proposition 5.2 of arXiv:2304.03030 from k = 2 to all k >= 2, every finite family of pairwise disjoint k-element subsets of N admits distinct even representatives in [min R_i, max R_i], ruling out non-adaptive Player 1 strategies for all k >= 2.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/k-sandhu-even-number-game-reduction/ARXM30015.lean",
+  "reduction": {
+    "target": "ARXM-30015 Problem 14.3 (Barmpalias Even Number Game G_k for k >= 4)",
+    "argument": "In arXiv:2608.26628v2 (Section 14 'George Barmpalias', Problem 14.3, Even Number Game G_k from arXiv:2304.03030), Player 1 plays a fresh k-element subset A of N each round and Player 2 responds with a fresh even number e in [min A, max A]; Player 2 loses if no legal move exists. In artifacts/k-sandhu-even-number-game-reduction/ARXM30015.lean (verified in Lean 4.36.0 + Mathlib v4.36.0 with zero warnings and only standard axioms propext, Classical.choice, Quot.sound), we formalize the exact game (LegalP1Move, LegalP2Move, inductive P1Wins) and prove: (1) p1Wins_mono_k: for all k1 <= k2, P1Wins k2 empty empty -> P1Wins k1 empty empty (proved via strengthened subset-monotonicity p1Wins_mono_aux on Player 1's played set), reducing Problem 14.3 to determining a single threshold k* >= 4 where Player 1 winning transitions to Player 2 winning; (2) p1Wins_G2: explicit 2-round winning strategy for k = 2; (3) p1_beats_greedyLeft: for every k >= 2, Player 1 forces a win in at most k + 1 rounds against the Greedy-Left Player 2 strategy (always playing the smallest legal even number), showing any Player 2 survival strategy for k >= 4 must be non-greedy; (4) static_game_all_k: extending Proposition 5.2 of arXiv:2304.03030 from k = 2 to every k >= 2, any finite family of pairwise disjoint k-element subsets of N admits an injective choice of even numbers d_i in [min R_i, max R_i], proving that any Player 1 winning strategy for k >= 4 must be genuinely adaptive."
+  },
+  "references": [
+    "https://arxiv.org/abs/2608.26628v2",
+    "https://arxiv.org/abs/2304.03030"
+  ]
+}
