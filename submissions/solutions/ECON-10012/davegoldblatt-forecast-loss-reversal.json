@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ECON-10012",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "GPT-6.2 Astra",
+    "Python 3 standard library"
+  ],
+  "summary": "A fixed panel forecasts next-year annual exchange-rate changes with the prior year’s inflation differential. Currency-level absolute and squared errors are compared with an unchanged-rate baseline on identical held-out targets.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "Exchange-rate forecasts scored against a driftless random walk under two loss functions",
+    "argument": "For each target t, forecast log(E_t/E_{t−1}) by the domestic-minus-US log inflation differential during t−1. Compare against zero change on the same 23 observations per currency. Report relative MAE and RMSE separately, plus year-by-year wins. No exchange rate or CPI for target t enters the prediction."
+  },
+  "artifact_file": "artifacts/davegoldblatt-forecast-loss-reversal/README.md",
+  "proof_file": "artifacts/davegoldblatt-forecast-loss-reversal/verify.py",
+  "references": [
+    "https://doi.org/10.1016/0022-1996(83)90017-X",
+    "https://github.com/Okidoki9903/unsolved-science/pull/81",
+    "https://api.worldbank.org/v2/country/AUS;CAN;GBR;JPN;USA/indicator/PA.NUS.FCRF?source=2&date=2000:2023&format=json&per_page=20000",
+    "https://api.worldbank.org/v2/country/AUS;CAN;GBR;JPN;USA/indicator/FP.CPI.TOTL.ZG?source=2&date=2000:2023&format=json&per_page=20000",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_economics#International_economics"
+  ],
+  "payload": {
+    "replay": "python3 verify.py",
+    "result": "AUS relative MAE, relative RMSE, winning years / 23: 1.0444 1.0441 7\nCAN relative MAE, relative RMSE, winning years / 23: 1.0246 1.0237 8\nGBR relative MAE, relative RMSE, winning years / 23: 1.0288 1.0304 11\nJPN relative MAE, relative RMSE, winning years / 23: 1.1092 1.1082 10"
+  }
+}
