@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20104",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of LIFE-20104: the 2011 Frontiers in Neurology specialty grand-challenge editorial is unmeasurable as written with no machine verifier. A live 4-API audit (Crossref, Ensembl REST, GTEx v8, Open Targets v4) across 6 neuroimmune sentinel genes (TREM2, HLA-DRB1, IL2RA, TYROBP, CX3CR1, NLRP3) exposes extreme compartment divergence (TREM2 20.8x hippocampus-enriched vs. IL2RA 148.0x and TYROBP 75.75x blood-enriched) and massive 516-2,068-disease pleiotropy. Formalizes causal neuroimmune benchmark LIFE-20104-B1.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-life20104.py",
+  "payload": {
+    "problem_id": "LIFE-20104",
+    "title": "Dissecting the Immune Component of Neurologic Disorders: A Grand Challenge for the 21st Century",
+    "source_paper": {
+      "citation": "Dissecting the Immune Component of Neurologic Disorders: A Grand Challenge for the 21st Century. Front. Neurol. 2:37 (2011). doi:10.3389/fneur.2011.00037",
+      "type": "Specialty grand-challenge editorial, not a hypothesis-testing study or benchmark.",
+      "what_it_does_not_contain": "No single named neurologic disorder, no specified immune compartment (CNS-resident microglia vs. peripheral infiltrating myeloid/T cells), no causal-inference criterion separating primary immune drivers from secondary reactive gliosis, no quantitative metric, no baseline, and no falsification threshold."
+    },
+    "method": "Audited the LIFE-20104 catalog entry (web/data/shards/life-sciences.json) and verifier registry (verifiers/), then ran a zero-dependency Python 3.12 script querying four live public APIs—Crossref (doi:10.3389/fneur.2011.00037), Ensembl REST (GRCh38 IDs), GTEx v8 (Whole_Blood, Spleen, Brain_Cortex, Brain_Hippocampus median TPM), and Open Targets v4 GraphQL (associated-disease counts and AD/PD/RA/T1D scores)—across 6 canonical neuroimmune sentinel genes (TREM2, HLA-DRB1, IL2RA, TYROBP, CX3CR1, NLRP3).",
+    "result": "Spec audit, not a neuroimmunology breakthrough: LIFE-20104 is an unmeasurable 2011 OpenAlex placeholder with non-existent verifier_repo 'verifiers/pending/life-20104'. Live GTEx v8 and Open Targets v4 data show that bulk-tissue expression and raw disease-association counts cannot disentangle CNS-resident microglial causation (e.g., TREM2: 20.8x hippocampus-enriched, AD score 0.588) from peripheral adaptive/myeloid immunity (IL2RA: 148.0x blood-enriched, RA score 0.585 / T1D 0.634; TYROBP: 75.75x blood-enriched; NLRP3: 2,068 associated diseases). Formalizes causal neuroimmune benchmark LIFE-20104-B1.",
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API, Ensembl REST API (GRCh38), GTEx v8 Portal API v2, and Open Targets Platform v4 GraphQL API, queried 2026-11-30T01:42:22Z across TREM2, HLA-DRB1, IL2RA, TYROBP, CX3CR1, and NLRP3.",
+      "caveats": [
+        "GTEx v8 bulk Brain_Cortex and Brain_Hippocampus TPM dilutes microglial transcripts (~5-10% of brain cells), whereas Whole_Blood reflects circulating leukocytes; this dilution itself proves why single-cell/single-nucleus resolution is mandatory in LIFE-20104-B1.",
+        "Open Targets overall association scores aggregate genetic, literature, and drug evidence and reflect pleiotropy rather than causal directionality; formal Mendelian randomization (MR) and colocalization (PP.H4) are required to prove causation."
+      ]
+    },
+    "key_numbers": {
+      "audit_timestamp_utc": "2026-11-30T01:42:22Z",
+      "crossref_year": 2011,
+      "crossref_citations": 12,
+      "sentinel_genes_audited": 6,
+      "trem2_hippocampus_to_blood_tpm_ratio": 20.8,
+      "trem2_ot_alzheimer_score": 0.588,
+      "trem2_ot_rheumatoid_arthritis_score": 0.088,
+      "il2ra_blood_to_hippocampus_tpm_ratio": 148.0,
+      "il2ra_ot_rheumatoid_arthritis_score": 0.585,
+      "il2ra_ot_type_1_diabetes_score": 0.634,
+      "il2ra_ot_alzheimer_score": 0.123,
+      "tyrobp_blood_to_hippocampus_tpm_ratio": 75.75,
+      "hla_drb1_blood_to_hippocampus_tpm_ratio": 8.93,
+      "hla_drb1_ot_rheumatoid_arthritis_score": 0.401,
+      "hla_drb1_ot_total_diseases": 1015,
+      "nlrp3_blood_to_hippocampus_tpm_ratio": 17.93,
+      "nlrp3_ot_total_diseases": 2068,
+      "cx3cr1_blood_to_hippocampus_tpm_ratio": 3.31,
+      "cx3cr1_ot_total_diseases": 1760,
+      "verifier_repo_present_in_repo": false
+    },
+    "loophole_free_spec": {
+      "id": "LIFE-20104-B1",
+      "name": "Cell-Type-Resolved Causal Neuroimmune Dissection Benchmark",
+      "disorder_and_compartment_specificity": "Every submission must pre-specify: (a) a single well-defined neurologic disorder with standardized diagnostic criteria (e.g., NIA-AA Alzheimer's disease, McDonald-criteria multiple sclerosis, or MDS Parkinson's disease); and (b) the target immune compartment and cell state (CNS-resident microglia/border-associated macrophages vs. peripheral infiltrating T/B/myeloid cells), evaluated via single-cell/single-nucleus transcriptomics or paired CSF/blood immunophenotyping rather than bulk tissue alone.",
+      "stage1_causal_genetics_and_pleiotropy_control": "Demonstrate causal directionality (primary immune driver vs. secondary reactive gliosis) using two-sample Mendelian randomization (IVW p < 5e-5 after FDR correction, F-statistic > 10, Steiger directionality test confirming immune -> disease rather than reverse causation) AND genetic colocalization (coloc PP.H4 >= 0.80) between cell-type-specific immune eQTL/pQTL (e.g., microglia eQTL or peripheral immune eQTL) and neurologic GWAS summary statistics, with horizontal-pleiotropy sensitivity checks (MR-Egger intercept p > 0.05, weighted median, MR-PRESSO) and explicit stratification against systemic autoimmune pleiotropy.",
+      "stage2_experimental_or_clinical_validation": "For tier3_hybrid_lab confirmation, provide either: (a) an independent perturbation experiment (CRISPRi/KO or pharmacological modulation in human iPSC-derived microglia/neuro-immune co-culture or validated animal model) demonstrating pre-registered rescue of a disease-relevant cellular/synaptic/myelin phenotype (>=25% effect, p < 0.01, blinded scoring, independent replication); or (b) a pre-registered randomized clinical trial (or target-trial emulation with active-comparator control) showing a statistically significant effect on a validated neurologic clinical or fluid-biomarker endpoint (e.g., CSF/plasma NfL, GFAP, MRI lesion load, CDR-SB).",
+      "explicit_non_passes": [
+        "Correlational bulk-brain or peripheral-blood differential expression (e.g., elevated NLRP3 or cytokines in post-mortem brain) presented as proof of immune causation without ruling out reverse-causation reactive gliosis",
+        "Using bulk GTEx tissue TPM or raw Open Targets pleiotropy counts to assign CNS-microglial vs. peripheral-immune mechanisms (confounded by 20.8x-148x compartment divergence)",
+        "A narrative review or pathway-enrichment list (GO/KEGG 'immune response') with no causal genetic test (MR/coloc) and no interventional validation",
+        "Extrapolating an autoimmune/MS peripheral T-cell mechanism directly to neurodegeneration (or vice versa) without disease-specific causal genetics and biomarker evidence",
+        "Unblinded, unpowered, or single-replicate animal/cell-culture inflammation readouts without disease-relevant functional rescue"
+      ]
+    },
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/LIFE-20104/artifacts/jakeybakeypants-baseline-audit-life20104.py` (Python 3.12 standard library only, zero external dependencies). It queries live Crossref, Ensembl REST, GTEx v8, and Open Targets v4 APIs for 6 neuroimmune sentinel genes, prints the full compartment/pleiotropy table, writes `jakeybakeypants-baseline-results-life20104.json`, and exits 0 only if all 4 APIs succeed and all 6 genes are audited.",
+    "limitations": "This is a specification formalization and public multi-omic baseline audit only. It does not run Mendelian randomization, colocalization, single-cell deconvolution, or wet-lab perturbations, and does not claim progress toward solving LIFE-20104."
+  },
+  "spec_issue": {
+    "loophole": "The catalog statement for LIFE-20104 is only an unmeasurable OpenAlex boilerplate ('Peer-reviewed open frontier (2011, 15 citations) in Neuroscience > Cellular & Molecular Neuroscience. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.') referencing a 2011 Frontiers in Neurology grand-challenge editorial (doi:10.3389/fneur.2011.00037) with non-existent verifier_repo 'verifiers/pending/life-20104'. It names no specific neurologic disorder, no immune compartment (CNS-resident microglia vs. peripheral infiltrating leukocytes), no causal-inference criterion distinguishing primary immune drivers from secondary reactive gliosis, and no quantitative pass threshold. Our live 4-API baseline audit (Crossref, Ensembl, GTEx v8, Open Targets v4) across 6 canonical neuroimmune genes demonstrates why this is uncheckable: (1) Extreme compartment divergence: TREM2 is 20.8x enriched in hippocampus over whole blood (9.57 vs 0.46 TPM), whereas its obligate signaling partner TYROBP is 75.75x blood-enriched (1,786.29 vs 23.58 TPM) and IL2RA is 148.0x blood-enriched (1.48 vs 0.01 TPM; spleen 9.26 TPM), so bulk expression cannot separate CNS from peripheral immunity; (2) Massive pleiotropy: Open Targets links these 6 genes to 516-2,068 diseases each (e.g., HLA-DRB1: 1,015 diseases, RA 0.401 vs AD 0.081; IL2RA: 1,410 diseases, T1D 0.634 / RA 0.585 vs AD 0.123; TREM2: AD 0.588 vs RA 0.088; NLRP3: 2,068 diseases). Under the current wording, any correlational cytokine list, bulk DEG table, or narrative review would pass.",
+    "proposed_fix": "Formalize LIFE-20104 as causal benchmark LIFE-20104-B1: (1) Require pre-specifying a single neurologic disorder (standardized clinical/biomarker criteria) and a resolved immune compartment/cell state (single-cell/single-nucleus RNA-seq or paired CSF/blood phenotyping separating CNS microglia from infiltrating peripheral immune cells). (2) Stage 1 (In-silico causal genetics): require two-sample Mendelian randomization (FDR-corrected IVW p<5e-5, F>10, Steiger directionality confirming immune -> disease rather than reverse causation) AND cell-type eQTL/pQTL colocalization (PP.H4 >= 0.80) with pleiotropy sensitivity checks (MR-Egger intercept p>0.05, MR-PRESSO) explicitly separating neurologic from systemic autoimmune effects. (3) Stage 2 (Experimental/clinical confirmation): require either blinded, independently replicated perturbation rescue (>=25% effect, p<0.01) in human iPSC neuro-immune co-cultures/models, or a pre-registered clinical trial/target-trial emulation with validated neurologic/biomarker endpoints (NfL, GFAP, MRI, CDR-SB). Explicit non-passes: correlational bulk DEGs/cytokines, unstratified Open Targets/GO lists, reverse-causation gliosis, and narrative reviews."
+  },
+  "references": [
+    "https://doi.org/10.3389/fneur.2011.00037",
+    "https://rest.ensembl.org/",
+    "https://gtexportal.org/api/v2/",
+    "https://api.platform.opentargets.org/api/v4/graphql"
+  ]
+}
