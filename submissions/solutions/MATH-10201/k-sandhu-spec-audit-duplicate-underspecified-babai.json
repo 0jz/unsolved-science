@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10201",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-group-representation-theory"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10201 ('Babai's problem': 'which groups are Babai invariant groups?') suffers from three catalog defects: (1) direct title collision and partial-resolution confusion with MATH-10526 ('Babai's problem (Alireza Abdollahi, Maysam Zallaghi, 2015).'), without noting that Babai's original 1979 Problem 3.3 was already disproved by Abdollahi and Zallaghi (Comm. Algebra 43(12):5159-5167, 2015, DOI 10.1080/00927872.2014.967398) and all non-abelian BI-groups of order <= 30 were classified in their 2019 follow-up (arXiv:1710.04446; J. Algebra Appl. 18(1), DOI 10.1142/S0219498819500130, Question 1.7 & Theorem 1.8); (2) complete omission of the mathematical definition of a Babai invariant (BI-)group and scope (finite vs. infinite groups); and (3) no falsifiable acceptance criterion or machine verifier for an open-ended 'which groups...?' classification prompt. An independent Python script verifies the exact catalog collision in formal-sciences.json and constructs explicit Cayley-graph isomorphism & character-sum separation witnesses proving D_8 and D_12 are not BI-groups.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three critical catalog defects make MATH-10201 underspecified and inconsistent: (1) Title collision & partial-resolution confusion with MATH-10526: both MATH-10201 and MATH-10526 are listed as 'open' under 'Babai's problem' in web/data/shards/formal-sciences.json, without cross-referencing each other or distinguishing Babai's original 1979 Problem 3.3 (disproved in 2015 by Abdollahi & Zallaghi, Comm. Algebra 43(12):5159-5167, DOI 10.1080/00927872.2014.967398) from the open classification follow-up Question 1.7 of Abdollahi & Zallaghi (arXiv:1710.04446; J. Algebra Appl. 18(1), 2019, DOI 10.1142/S0219498819500130), where Theorem 1.8 already classifies all non-abelian BI-groups of order <= 30. Moreover, 'Babai's problem' collides in the literature with Babai's diameter conjecture for Cayley graphs of finite simple groups. (2) Missing mathematical definition: the 6-word statement 'which groups are Babai invariant groups?' never defines a BI-group (a finite group G such that whenever two inverse-closed identity-free subsets S, T subset G satisfy Cay(G, S) ~= Cay(G, T), the character-sum multisets M_d^S = {sum_{s in S} chi(s) : chi in Irr_d(G)} and M_d^T coincide for every irrep degree d) and omits the restriction to finite groups. (3) Unverifiable open-ended prompt: no machine verifier or formal acceptance criterion is specified. Our companion Python script verifies the catalog collision and explicitly proves D_8 and D_12 are not BI-groups via isomorphic Cayley graphs with distinct character-sum multisets.",
+    "proposed_fix": "Deduplicate/reconcile MATH-10201 with MATH-10526 (retiring MATH-10526 as already solved in 2015), rename MATH-10201 to 'Classification of finite Babai-invariant (BI-)groups (Abdollahi-Zallaghi Question 1.7)', include the exact character-sum multiset definition of BI-group (citing Abdollahi & Zallaghi 2015 DOI 10.1080/00927872.2014.967398 and 2019 arXiv:1710.04446 / DOI 10.1142/S0219498819500130, noting Theorem 1.8's order <= 30 classification and the triviality for all finite abelian groups), and define a precise formal acceptance criterion."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-duplicate-underspecified-babai/verify_babai_bi_catalog_and_groups.py",
+  "references": [
+    "https://doi.org/10.1080/00927872.2014.967398",
+    "https://arxiv.org/abs/1710.04446",
+    "https://doi.org/10.1142/S0219498819500130"
+  ]
+}
