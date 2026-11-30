@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHARM-0001",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PHARM-0001 conflates serine (Ambler A/C/D) and Zn2+ metallo-beta-lactamases (Ambler B), references a missing verifier repo, and omits quantitative potency, selectivity, whole-cell MIC potentiation, zinc-chelator interference, and novelty gates.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-pharm0001.py",
+  "payload": {
+    "problem_id": "PHARM-0001",
+    "title": "De novo selective inhibitors of antibiotic-resistant beta-lactamases with low hERG toxicity",
+    "result": "Spec audit, not a drug-discovery solution: PHARM-0001 is underspecified and vulnerable to seven concrete loopholes. A live ChEMBL + RCSB PDB audit across all four Ambler classes shows a >1,600x public bioactivity skew (62,601 records for Class C serine AmpC vs 38 for Class B1 IMP-1 and 65 for Class D OXA-48), 2,054 sub-micromolar ChEMBL NDM-1 records that enable trivial look-up/rediscovery without a novelty cutoff, and a missing verifier repo (verifiers/pharm-0001-antibiotic-screen) whose fallback checker (tools/sci_check.py) passes ibuprofen.",
+    "method": "Inspected PHARM-0001 in flagship.json, checked verifiers/ and tools/sci_check.py (plus tests/test_chem_bio.py), and executed a reproducible zero-dependency Python 3.12 baseline audit script against the live ChEMBL REST API and RCSB PDB REST API covering representative enzymes from Ambler Class B1 (NDM-1, VIM-2, IMP-1), Class A (KPC-2), Class C (AmpC), Class D (OXA-48), and mandatory human off-targets (hERG KCNH2 and Zn2+ metalloprotease ACE).",
+    "how_to_reproduce": "python3.12 submissions/solutions/PHARM-0001/artifacts/jakeybakeypants-baseline-audit-pharm0001.py (standard library only). Queries live ChEMBL and RCSB PDB REST APIs, checks for verifiers/pharm-0001-antibiotic-screen, prints the cross-class audit table, writes jakeybakeypants-baseline-results-pharm0001.json, and exits 0 iff all Ambler classes (A, B1, C, D) and off-targets return valid live data.",
+    "baseline_audit": {
+      "audit_utc_date": "2026-11-30",
+      "data_sources": "ChEMBL REST API (https://www.ebi.ac.uk/chembl/api/data/target/{id}.json and /activity.json) and RCSB PDB REST API (https://data.rcsb.org/rest/v1/core/entry/{pdb_id}).",
+      "verifier_repo_claimed": "verifiers/pharm-0001-antibiotic-screen",
+      "verifier_repo_exists_in_checkout": false,
+      "fallback_checker_observed": "tools/sci_check.py checks generic RDKit sanitization, PAINS A/B/C, and SA score <= 8 (warn > 6); it does not enforce PHARM-0001's SA <= 3.5, target binding/docking, solubility, hERG, selectivity, permeability, or novelty (ibuprofen passes verify PHARM-0001 in tests/test_chem_bio.py).",
+      "caveats": [
+        "ChEMBL activity counts reflect published assays (including high-throughput screens such as AmpC CHEMBL2026) and do not distinguish active-site inhibitors from non-selective Zn2+ chelators or detergent-sensitive aggregators.",
+        "Single-target biochemical IC50 <= 1 uM in ChEMBL does not imply Gram-negative outer-membrane permeability or whole-cell meropenem MIC potentiation.",
+        "This audit formalizes the evaluation specification and documents public baseline coverage; it does not propose or validate a candidate inhibitor."
+      ]
+    },
+    "key_numbers": {
+      "ndm1_chembl5465386_total": 6528,
+      "ndm1_ic50_nM_total": 2256,
+      "ndm1_ic50_le_1000nM": 2054,
+      "ndm1_ki_le_1000nM": 15,
+      "ndm1_pdb_4EYL_res_A": 1.9,
+      "vim2_chembl5798_total": 381,
+      "vim2_ic50_le_1000nM": 12,
+      "vim2_pdb_4NQ2_res_A": 1.55,
+      "imp1_chembl3562178_total": 38,
+      "imp1_ic50_le_1000nM": 0,
+      "imp1_pdb_1DD6_res_A": 2.0,
+      "kpc2_chembl6132_total": 123,
+      "kpc2_ic50_le_1000nM": 5,
+      "kpc2_pdb_2OV5_res_A": 1.85,
+      "ampc_chembl2026_total": 62601,
+      "ampc_ic50_le_1000nM": 89,
+      "ampc_pdb_1KE4_res_A": 1.72,
+      "oxa48_chembl1287604_total": 65,
+      "oxa48_ic50_le_1000nM": 0,
+      "oxa48_pdb_3HBR_res_A": 1.9,
+      "herg_chembl240_ic50_total": 17099,
+      "ace_chembl1808_ic50_total": 957,
+      "ampc_to_imp1_activity_ratio": 1647.4,
+      "ampc_to_oxa48_activity_ratio": 963.1,
+      "mbl_class_b_total_activities": 6947,
+      "serine_classes_acd_total_activities": 62789,
+      "benchmark_status": "SPEC_INCOMPLETE: missing verifier repo, unresolved serine vs Zn2+ MBL ambiguity, and no quantitative potency, selectivity, MIC potentiation, chelator-exclusion, or novelty thresholds."
+    },
+    "loophole_free_spec": {
+      "id": "PHARM-0001-V2",
+      "name": "Selective De Novo Metallo-Beta-Lactamase (Ambler Class B1) Inhibitor Benchmark",
+      "mandatory_target_panel": {
+        "primary_mbl_targets": [
+          "NDM-1 (Ambler B1, di-Zn2+, UniProt C7C422, PDB 4EYL)",
+          "VIM-2 (Ambler B1, di-Zn2+, UniProt Q9K2N0, PDB 4NQ2)"
+        ],
+        "secondary_breadth_targets": [
+          "IMP-1 (Ambler B1, di-Zn2+, UniProt Q8G9Q0, PDB 1DD6)",
+          "Optional dual-spectrum serine carbapenemases: KPC-2 (Class A, PDB 2OV5), AmpC (Class C, PDB 1KE4), OXA-48 (Class D, PDB 3HBR)"
+        ]
+      },
+      "stage1_insilico_gates": {
+        "synthetic_accessibility": "RDKit Ertl SA score <= 3.5 (hard fail > 3.5; supersedes generic SA <= 8 in tools/sci_check.py)",
+        "novelty_cutoff": "Exact InChIKey absent from PubChem/ChEMBL; Morgan ECFP4 (2048-bit) Tanimoto < 0.40 vs clinical/preclinical beta-lactamase inhibitors (avibactam, vaborbactam, relebactam, taniborbactam, xeruborbactam, durlobactam, clavulanate, tazobactam, sulbactam) and < 0.50 vs ChEMBL MBL actives (IC50 <= 10 uM)",
+        "interference_and_chelator_filter": "Zero RDKit PAINS A/B/C and Brenk alerts; explicit exclusion of non-selective Zn2+ strippers (polycarboxylate EDTA/DTPA motifs, catecholates, unsubstituted hydroxamates, and free thiols/mercaptans unless ternary active-site binding is structurally justified)",
+        "physchem_and_gram_negative_entry": "MW <= 500 Da, cLogD7.4 in [-2.0, 2.5], TPSA <= 140 A^2, predicted kinetic aqueous solubility >= 50 uM (pH 7.4), and eNTRy-compatible Gram-negative accumulation profile (low globularity <= 0.25, rotatable bonds <= 5, or justified porin-permeable zwitterionic/ionizable motif)",
+        "cardiac_safety_prediction": "Open-source hERG classifier probability of hERG IC50 < 10 uM must be < 0.20 (predicted hERG pIC50 <= 5.0)",
+        "reproducible_docking_or_physics": "Pinned open-source docking/scoring (e.g., AutoDock Vina / GNINA with Zn2+ metal parameters or MM/GBSA/FEP) against PDB 4EYL and 4NQ2 with redocking control (RMSD <= 2.0 A on co-crystal ligand) and decoy enrichment AUC >= 0.75"
+      },
+      "stage2_wetlab_gates": {
+        "biochemical_potency": "Confirmed IC50 <= 100 nM (or Ki <= 50 nM) against NDM-1 AND IC50 <= 500 nM against VIM-2 (with 0.01% Triton X-100 detergent control showing <= 2-fold IC50 shift to rule out colloidal aggregation)",
+        "non_stripping_mechanism_control": "Zn2+-supplementation control (10-50 uM excess ZnSO4) showing <= 3-fold IC50 shift, or direct biophysical/crystallographic confirmation of a ternary enzyme-Zn2+-inhibitor complex (ruling out bulk Zn2+ chelation/stripping)",
+        "human_off_target_selectivity": "Selectivity index >= 100-fold (IC50_offtarget / IC50_NDM1 >= 100) against human Zn2+ metalloproteases (ACE, MMP-2, carbonic anhydrase II) and hERG patch-clamp IC50 > 30 uM (>= 300-fold margin over NDM-1 IC50)",
+        "aqueous_solubility": "Measured kinetic aqueous solubility >= 50 uM in PBS at pH 7.4",
+        "whole_cell_mic_potentiation": ">= 8-fold meropenem MIC reduction (achieving meropenem MIC <= 2 ug/mL, CLSI/EUCAST susceptible breakpoint) at <= 8 ug/mL inhibitor in NDM-1-producing clinical Enterobacterales (e.g., K. pneumoniae / E. coli) with inhibitor-alone MIC >= 64 ug/mL"
+      },
+      "explicit_non_passes": [
+        "Generic drug-like SMILES (e.g., ibuprofen) passing tools/sci_check.py without MBL target binding or potency data",
+        "Inhibitors active only against serine beta-lactamases (Ambler A/C/D such as TEM-1, KPC-2, AmpC, or OXA-48) with no Class B MBL activity",
+        "Non-selective Zn2+ chelators/strippers (e.g., EDTA, dipicolinic acid, simple hydroxamates, free thiols) that lose potency with excess Zn2+ or inhibit human metalloproteases (ACE/MMP-2)",
+        "Close analogs (ECFP4 Tanimoto >= 0.40) of known inhibitors (avibactam, taniborbactam, xeruborbactam, captopril) or ChEMBL MBL actives",
+        "Biochemical-only hits that fail to potentiate meropenem in whole-cell Gram-negative bacteria (outer-membrane/efflux failure)",
+        "Unvalidated docking scores lacking redocking/decoy controls or lacking Stage 2 biochemical, hERG, and MIC confirmation"
+      ]
+    },
+    "limitations": "This is a specification audit and public-database baseline analysis only. It does not generate, dock, synthesize, or assay any candidate beta-lactamase inhibitor."
+  },
+  "spec_issue": {
+    "loophole": "PHARM-0001 has seven concrete anti-loophole gaps: (1) Mechanistic target ambiguity: the title and French statement refer broadly to 'beta-lactamases' while the English statement specifies 'metallo-beta-lactamases' (MBLs). Ambler Classes A (KPC-2), C (AmpC), and D (OXA-48) use a catalytic serine, whereas Class B (NDM-1, VIM-2, IMP-1) uses a di-Zn2+ active site. Without a named target panel and PDB structures, a submission can claim success on easy serine enzymes (AmpC has 62,601 ChEMBL records vs 381 for VIM-2 and 38 for IMP-1) while failing clinically urgent MBLs. (2) Missing verifier and weak fallback gate: verification.verifier_repo ('verifiers/pharm-0001-antibiotic-screen') does not exist in the repo; tools/sci_check.py only checks RDKit sanitization, PAINS A/B/C, and SA <= 8 (not even enforcing PHARM-0001's SA <= 3.5), allowing ibuprofen to pass verify PHARM-0001 (tests/test_chem_bio.py). (3) No quantitative potency, solubility, or hERG thresholds: qualitative phrases ('high predicted binding affinity', 'favorable aqueous solubility', 'low hERG cardiac liability', 'confirmed in-vitro IC50 activity') allow weak micromolar hits or cardiotoxic compounds to claim partial/full credit. (4) No human metalloprotease selectivity index: promiscuous Zn2+ binders inhibit human metalloenzymes (e.g. ACE, MMP-2, CA-II). (5) No Gram-negative outer-membrane permeability or whole-cell MIC potentiation requirement: biochemical MBL hits routinely fail to cross Gram-negative porins or evade efflux pumps. (6) No Zn2+-chelator/stripping interference filter: PAINS A/B/C misses metal strippers (EDTA-like polycarboxylates, hydroxamates, free thiols) that strip Zn2+ in vitro. (7) No novelty Tanimoto cutoff: NDM-1 (CHEMBL5465386) already has 2,054 public IC50 <= 1 uM records, enabling trivial rediscovery of known scaffolds (taniborbactam, xeruborbactam, avibactam, captopril analogs).",
+    "proposed_fix": "Formalize PHARM-0001 as PHARM-0001-V2 (Ambler Class B1 Metallo-Beta-Lactamase Inhibitor Benchmark) with explicit Stage 1 (in-silico) and Stage 2 (wet-lab) pass/fail gates: (1) Named target panel and structures: mandatory primary Class B1 MBLs NDM-1 (UniProt C7C422, PDB 4EYL) and VIM-2 (UniProt Q9K2N0, PDB 4NQ2), with IMP-1 (PDB 1DD6) and serine carbapenemases KPC-2 (Class A, 2OV5), AmpC (Class C, 1KE4), and OXA-48 (Class D, 3HBR) as explicit breadth/comparator tracks; serine-only hits do not pass. (2) Implement verifiers/pharm-0001-antibiotic-screen enforcing SA <= 3.5 (hard fail), PAINS A/B/C + Brenk + Zn2+-chelator/stripper SMARTS filters, exact InChIKey novelty against PubChem/ChEMBL, Morgan ECFP4 Tanimoto < 0.40 vs clinical/preclinical beta-lactamase inhibitors (avibactam, vaborbactam, relebactam, taniborbactam, xeruborbactam, durlobactam, clavulanate, tazobactam, sulbactam) and < 0.50 vs ChEMBL MBL actives (IC50 <= 10 uM), predicted solubility >= 50 uM (pH 7.4), predicted hERG pIC50 <= 5.0 (P(IC50 < 10 uM) < 0.20), and pinned metal-aware docking against 4EYL/4NQ2 with redocking RMSD <= 2.0 A and decoy AUC >= 0.75. (3) Stage 2 wet-lab pass criteria: biochemical IC50 <= 100 nM (or Ki <= 50 nM) on NDM-1 AND IC50 <= 500 nM on VIM-2 with <= 2-fold detergent shift (0.01% Triton X-100); Zn2+-supplementation control (10-50 uM ZnSO4) showing <= 3-fold IC50 shift or biophysical confirmation of ternary enzyme-Zn2+-inhibitor binding; >= 100-fold selectivity over human Zn2+ metalloproteases (ACE, MMP-2, CA-II); patch-clamp hERG IC50 > 30 uM (>= 300x margin); measured PBS pH 7.4 solubility >= 50 uM; and whole-cell Gram-negative potentiation of >= 8-fold meropenem MIC reduction (to <= 2 ug/mL) at <= 8 ug/mL inhibitor in NDM-1 Enterobacterales with inhibitor-alone MIC >= 64 ug/mL."
+  },
+  "references": [
+    "https://github.com/opensourceantibiotics",
+    "https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL5465386/",
+    "https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL5798/",
+    "https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL3562178/",
+    "https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL6132/",
+    "https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL2026/",
+    "https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL1287604/",
+    "https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL240/",
+    "https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL1808/",
+    "https://www.rcsb.org/structure/4EYL",
+    "https://www.rcsb.org/structure/4NQ2",
+    "https://www.rcsb.org/structure/1DD6",
+    "https://www.rcsb.org/structure/2OV5",
+    "https://www.rcsb.org/structure/1KE4",
+    "https://www.rcsb.org/structure/3HBR"
+  ]
+}
