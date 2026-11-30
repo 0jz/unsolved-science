@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20175",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit and live Crossref / ClinicalTrials.gov v2 baseline audit of HLTH-20175: exposes unmeasurable 2010 review boilerplate and mismatched docker_benchmark adapter, showing 7,776 Ganoderma lucidum papers vs only 135 total trials across 6 major medicinal mushrooms (only 7 [5.19%] chemically standardized, 14 double-blind oncology RCTs, 4 Phase 3 survival RCTs), formalized into benchmark HLTH-20175-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-hlth20175.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20175.py",
+  "payload": {
+    "problem_id": "HLTH-20175",
+    "title": "Current findings, future trends, and unsolved problems in studies of medicinal mushrooms",
+    "method": "Audited HLTH-20175 (Appl. Microbiol. Biotechnol. 2010; doi:10.1007/s00253-010-3067-4), then executed a reproducible zero-dependency Python 3.12 baseline audit querying live Crossref (source paper + total Ganoderma lucidum publications) and ClinicalTrials.gov v2 across six major medicinal mushrooms stratified by chemical standardization (beta-glucan/triterpene/HPLC), oncology focus, double-blind placebo control, and Phase 3 survival endpoints.",
+    "result": "Spec audit and live literature/trial-registry baseline only (not a pharmacological or clinical claim). Confirms HLTH-20175 is unmeasurable OpenAlex boilerplate pointing to a 2010 Wasser review (413 Crossref citations) with a mismatched docker_benchmark adapter and no registered verifier (verifiers/pending/hlth-20175). Live Crossref indexes 7,776 Ganoderma lucidum publications alone vs only 135 total ClinicalTrials.gov v2 studies across 6 major medicinal mushrooms (57.6:1 paper-to-trial ratio), of which only 7 (5.19%) specify beta-glucan/triterpene/HPLC chemical standardization, 14 (26.92% of 52 oncology trials) are double-blind placebo-controlled oncology RCTs, and only 4 are Phase 3 survival RCTs. Formalized into chemically standardized oncology RCT benchmark HLTH-20175-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (10.1007/s00253-010-3067-4 and query 'Ganoderma lucidum'), queried live 2026-11-30",
+        "ClinicalTrials.gov v2 REST API (https://clinicaltrials.gov/api/v2/studies), queried live 2026-11-30"
+      ],
+      "caveats": [
+        "ClinicalTrials.gov counts reflect indexed trial records as of 2026-11-30 and exclude some regional East Asian registry studies (e.g. UMIN-CTR/ChiCTR for PSK/lentinan); however, the 5.19% chemical-standardization rate and 57.6:1 preclinical-to-trial ratio quantify the core reproducibility gap highlighted by Wasser (2010).",
+        "This submission formalizes a loophole-free chemical-standardization and blinded clinical-oncology benchmark and does not claim therapeutic efficacy for any fungal extract."
+      ]
+    },
+    "key_numbers": {
+      "source_paper_year": 2010,
+      "source_paper_citations": 413,
+      "crossref_ganoderma_publications": 7776,
+      "ctgov_medicinal_mushroom_all": 135,
+      "ctgov_medicinal_mushroom_chemical_standardized": 7,
+      "chemical_standardization_share_pct": 5.19,
+      "ctgov_medicinal_mushroom_oncology": 52,
+      "ctgov_medicinal_mushroom_oncology_double_blind": 14,
+      "oncology_double_blind_share_pct": 26.92,
+      "ctgov_medicinal_mushroom_oncology_phase3_survival": 4,
+      "registered_machine_verifier": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20175-B1",
+      "name": "Chemically Standardized, Batch-Verified & Double-Blind Oncology Clinical Benchmark for Medicinal Mushroom Bioactives",
+      "adapter_correction": "Reclassify verification from tier2_simulation / docker_benchmark to tier3_hybrid_lab / protocol_peer_review with a Stage 1 analytical-chemistry COA verifier and Stage 2 double-blind human RCT.",
+      "mandatory_chemical_standardization_gate": [
+        "Taxonomic & anatomical authentication: ITS DNA-barcoded fungal species/strain voucher and explicit fruiting-body vs pure-mycelium declaration (forbidding unquantified mycelium-on-grain starch fillers).",
+        "Quantitative batch Certificate of Analysis (COA): independent lab quantification of (1->3)(1->6)-beta-D-glucan content (Megazyme/NMR), alpha-glucan (starch) ceiling (< 5% w/w), HPLC/LC-MS fingerprint of marker triterpenes/ergosterol (batch-to-batch CV <= 10%), heavy metals/mycotoxins, and endotoxin (< 0.5 EU/mg).",
+        "Pharmacokinetic & herb-drug interaction safety: human oral bioavailability / CYP3A4/CYP2D6/P-gp drug-interaction screen confirming zero antagonism of concomitant chemotherapy or immune checkpoint inhibitors."
+      ],
+      "co_primary_clinical_endpoints": [
+        "Pre-registered multi-center, double-blind, placebo-controlled Phase 2b/3 RCT (n >= 200 patients with a single histologically confirmed cancer type on standardized systemic therapy, intention-to-treat, independent blinded endpoint adjudication).",
+        "Efficacy pass (choose one pre-specified primary): (a) Hard oncology survival: progression-free survival (PFS) or overall survival (OS) HR <= 0.75 (p < 0.05, >= 24-month follow-up); OR (b) Supportive-oncology toxicity reduction: >= 25% relative reduction in CTCAE Grade 3-4 chemotherapy-induced neutropenia/febrile neutropenia or severe fatigue (EORTC QLQ-C30 fatigue MCID >= 10 points, p < 0.01) with zero compromise of tumor response rate (ORR/PFS non-inferiority).",
+        "Mandatory safety guardrail: hepatotoxicity/renal/immunotoxicity CTCAE Grade >= 3 rate non-inferior to placebo + standard of care."
+      ],
+      "verifier_requirement": "Register a deterministic Stage 1 COA & protocol verifier in tools/unsolved.py (replacing verifiers/pending/hlth-20175) checking ITS voucher metadata, beta-glucan vs alpha-glucan (<5%) COA thresholds, HPLC batch CV <= 10%, CYP interaction clearance, and pre-registered double-blind RCT power/endpoint schemas.",
+      "explicit_non_passes": [
+        "In-vitro cancer cell-line cytotoxicity (MTT/IC50) or mouse xenograft tumor-shrinkage studies at non-physiological crude-extract concentrations (> 100 ug/mL) presented as human oncology proof.",
+        "Clinical trials using unstandardized commercial mushroom powders/capsules without independent beta-glucan/alpha-glucan and HPLC triterpene batch COAs.",
+        "Surrogate immune-marker fluctuations (transient NK-cell count, CD4/CD8 ratio, or cytokine changes) without hard survival (OS/PFS) or validated CTCAE/EORTC QLQ-C30 clinical benefit.",
+        "Open-label, single-arm, or unblinded supportive-care pilots without matched placebo control or narrative reviews."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/HLTH-20175/artifacts/jakeybakeypants-baseline-audit-hlth20175.py (Python 3.12 stdlib only, zero external dependencies). Queries Crossref and ClinicalTrials.gov v2 live, prints the preclinical-to-trial and chemical-standardization gap, writes jakeybakeypants-baseline-results-hlth20175.json, and exits 0.",
+    "limitations": "This is a specification audit and live literature/trial-registry baseline audit only. It does not perform HPLC/NMR chemical analysis or run an oncology clinical trial."
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20175's catalog statement is generic OpenAlex boilerplate pointing to a 2010 Wasser review (Appl. Microbiol. Biotechnol., doi:10.1007/s00253-010-3067-4, 413 Crossref citations) with a mismatched docker_benchmark adapter and no registered verifier (verifiers/pending/hlth-20175). Five concrete loopholes make it gameable: (1) Preclinical-to-clinical chasm: live Crossref indexes 7,776 Ganoderma lucidum papers alone vs only 135 total ClinicalTrials.gov v2 studies across 6 major medicinal mushrooms (57.6:1 ratio), letting in-vitro MTT cytotoxicity or mouse-xenograft studies pass as human oncology breakthroughs. (2) Batch variability & grain-starch adulteration: only 7/135 (5.19%) registered trials specify beta-glucan/triterpene/HPLC chemical standardization; unstandardized extracts vary >10x in bioactives and frequently contain >50% alpha-glucan grain starch. (3) Open-label bias: only 14/52 (26.92%) oncology trials are double-blind placebo-controlled and only 4 are Phase 3 OS/PFS trials. (4) Immune-surrogate substitution: transient NK-cell or cytokine shifts pass without OS/PFS or validated CTCAE/EORTC QLQ-C30 benefit. (5) Unchecked CYP/P-gp herb-drug interactions risking antagonism of concomitant chemotherapy/immunotherapy.",
+    "proposed_fix": "Reclassify HLTH-20175 to tier3_hybrid_lab / protocol_peer_review, register a deterministic Stage 1 COA verifier in tools/unsolved.py, and formalize benchmark HLTH-20175-B1: (1) Mandatory chemical COA gate: ITS DNA-barcoded strain voucher, quantitative (1->3)(1->6)-beta-D-glucan assay with alpha-glucan (starch) < 5% w/w, HPLC/LC-MS marker triterpene fingerprint (batch CV <= 10%), endotoxin < 0.5 EU/mg, and human CYP/P-gp interaction clearance. (2) Stage 2 clinical pass: pre-registered multi-center double-blind placebo-controlled Phase 2b/3 RCT (n >= 200 single cancer type on standardized systemic therapy, ITT, blinded adjudication) achieving either hard oncology survival (PFS/OS HR <= 0.75, p < 0.05, >=24 mo) OR supportive-oncology benefit (>=25% RRR in CTCAE Grade 3-4 chemo-toxicity or EORTC QLQ-C30 fatigue MCID >= 10 pts, p < 0.01) with non-inferior ORR/PFS and non-inferior Grade >= 3 hepatotoxicity. Explicitly reject in-vitro/mouse-only claims, unstandardized powders, surrogate NK/cytokine-only endpoints, and open-label pilots."
+  },
+  "references": [
+    "https://doi.org/10.1007/s00253-010-3067-4",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
