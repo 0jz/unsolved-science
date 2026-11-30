@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20511",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20511 cites a 2023 Cell Biology International review with a boilerplate catalog entry and missing verifier. Live ClinicalTrials.gov v2 (0/12 with posted results), GTEx v8 (25.49x ileum-vs-lung ACE2/TMPRSS2 inversion & 0.023 TPM cardiac TMPRSS2), and blood-carryover checks formalize HLTH-20511-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20511 has three specification defects: (1) Review-article & missing-verifier defect: Crossref and OpenAlex confirm doi:10.1002/cbin.11928 (Valyaeva, Zharikova & Sheval, Cell Biol. Int. 47(2):308-326, Feb 2023; 18 Crossref / 32 OpenAlex citations) is an OpenAlex 'review' with a generic statement and no verifier (verifiers/pending/hlth-20511 does not exist); ClinicalTrials.gov v2 returns 12 tropism/multiorgan autopsy/biopsy studies (6 completed, 1 terminated) with 0 posted results. (2) Bulk RNA-seq receptor-prediction loophole: in GTEx v8, min(ACE2, TMPRSS2) ranks Small_Intestine_Terminal_Ileum (25.749 TPM) 25.49x above Lung (1.01 TPM) and Kidney_Cortex (7.78 TPM) above Lung, while Heart_Left_Ventricle has ACE2=7.491 vs TMPRSS2=0.023 TPM and Brain_Cortex has ACE2=0.074/TMPRSS2=0.031 TPM—proving receptor abundance does not predict clinical organ failure. (3) Bulk RT-qPCR carryover & indirect-injury loopholes: 5% residual viremic blood (10^6 copies/mL) injects 50,000 genomic RNA copies/g into homogenates with 0 parenchymal replicating sgRNA; organoid/hACE2-mouse models and cytokine/hypoxia/thrombosis damage also mimic direct cytopathic failure.",
+    "proposed_fix": "Formalize HLTH-20511 as HLTH-20511-B1 (Spatial Replication-Competent SARS-CoV-2 Organ-Tropism & Direct-Injury Benchmark): evaluate across paired human autopsy/biopsy multi-organ tissues (lung, heart, kidney, brain, gut) and require (a) active viral replication proof (subgenomic RNA / negative-strand intermediates + single-cell spatial ISH/IF co-localizing viral RNA/spike/nucleocapsid inside defined parenchymal cell types, not vascular blood carryover), (b) quantitative histopathologic cell-death/injury scoring comparing virus-positive vs virus-negative neighboring cells after adjusting for systemic IL-6/D-dimer/hypoxia/vasopressor exposure, and (c) external cross-cohort validation."
+  },
+  "payload": {
+    "problem_id": "HLTH-20511",
+    "title": "SARS‐CoV‐2 cellular tropism and direct multiorgan failure in COVID‐19 patients: Bioinformatic predictions, experimental observations, and open questions",
+    "source_paper": {
+      "citation": "Valyaeva AA, Zharikova AA, Sheval EV. SARS-CoV-2 cellular tropism and direct multiorgan failure in COVID-19 patients: Bioinformatic predictions, experimental observations, and open questions. Cell Biol. Int. 47(2):308-326 (2023). doi:10.1002/cbin.11928",
+      "openalex_type": "review",
+      "openalex_primary_topic": "T10118 (SARS-CoV-2 and COVID-19 Research, Infectious Diseases)",
+      "crossref_citations": 18,
+      "openalex_citations": 32
+    },
+    "clinicaltrials_v2_audit": {
+      "total_count": 12,
+      "interventional_count": 6,
+      "observational_count": 6,
+      "completed_count": 6,
+      "studies_with_posted_results": 0
+    },
+    "gtex_v8_ace2_tmprss2_tpm": {
+      "Lung": {
+        "ACE2": 1.01,
+        "TMPRSS2": 43.225,
+        "min_coexpr": 1.01
+      },
+      "Heart_Left_Ventricle": {
+        "ACE2": 7.491,
+        "TMPRSS2": 0.023,
+        "min_coexpr": 0.023
+      },
+      "Kidney_Cortex": {
+        "ACE2": 7.78,
+        "TMPRSS2": 28.77,
+        "min_coexpr": 7.78
+      },
+      "Small_Intestine_Terminal_Ileum": {
+        "ACE2": 25.749,
+        "TMPRSS2": 42.099,
+        "min_coexpr": 25.749
+      },
+      "Brain_Cortex": {
+        "ACE2": 0.074,
+        "TMPRSS2": 0.031,
+        "min_coexpr": 0.031
+      },
+      "Whole_Blood": {
+        "ACE2": 0.02,
+        "TMPRSS2": 0.025,
+        "min_coexpr": 0.02
+      }
+    },
+    "loophole_simulation": {
+      "ileum_to_lung_coexpression_ratio": 25.49,
+      "viremic_blood_carryover_copies_per_g": 50000,
+      "true_parenchymal_replicating_sgrna": 0
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20511-B1",
+      "name": "Spatial Replication-Competent SARS-CoV-2 Organ-Tropism & Direct-Injury Benchmark",
+      "anti_loophole_constraints": [
+        "Ban bulk/scRNA-seq ACE2/TMPRSS2 expression predictions or in-vitro Vero/hACE2-mouse models as proof of human multiorgan infection.",
+        "Ban bulk tissue RT-qPCR genomic Ct positivity without paired subgenomic/negative-strand RNA and cell-type-resolved ISH/IF spatial co-localization excluding blood carryover.",
+        "Require multivariable attribution separating direct virus-positive parenchymal cytopathology from indirect hyperinflammation, microvascular coagulopathy, and hypoxic-ischemic injury."
+      ]
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20511.py",
+  "references": [
+    "https://doi.org/10.1002/cbin.11928",
+    "https://api.crossref.org/works/10.1002%2Fcbin.11928",
+    "https://api.openalex.org/works/https://doi.org/10.1002/cbin.11928",
+    "https://clinicaltrials.gov/api/v2/studies",
+    "https://gtexportal.org/api/v2/expression/medianGeneExpression"
+  ]
+}
