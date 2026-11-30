@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30029",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30029 (arXiv:1204.6447v1, Open Problems in Analysis of Boolean Functions): exposes Software Engineering misclassification (vs. cs.DM/math.CO/math.PR), 27-problem conflation containing 4 already-settled theorems (Sensitivity, Tomaszewski, Bernoulli, PFR in F_2^n), 119-char statement vagueness, and missing verifiers/pending/arxc-30029 via exact FWHT FEI and Tomaszewski checks. Formalizes ARXC-30029-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30029.py",
+  "payload": {
+    "problem_id": "ARXC-30029",
+    "title": "Open Problems in Analysis of Boolean Functions",
+    "arxiv_metadata": {
+      "arxiv_id": "1204.6447v1",
+      "citation_date": "2012/04/29",
+      "author_count": 1,
+      "subjects": "Discrete Mathematics (cs.DM); Combinatorics (math.CO); Probability (math.PR)",
+      "abstract_char_count": 119
+    },
+    "arxiv_html_audit": {
+      "problem_count": 27,
+      "known_solved_since_2012": [
+        "Tomaszewski's Conjecture (Keller & Klein, 2020/2022)",
+        "Sensitivity versus Block Sensitivity (Huang, 2019)",
+        "Polynomial Freiman-Ruzsa Conjecture in F_2^n (Gowers-Green-Manners-Tao, 2023)",
+        "Bernoulli Conjecture (Bednorz & Latala, 2014)"
+      ]
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Software Engineering",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30029",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 119
+    },
+    "small_n_fei_and_tomaszewski_checks": {
+      "majority_n9_fei_ratio": 2.137458,
+      "and_n8_fei_ratio": 3.842783,
+      "tribes_2_n8_fei_ratio": 3.285324,
+      "tomaszewski_k2_prob": 0.5,
+      "tomaszewski_k7_prob": 0.546875,
+      "tomaszewski_k8_prob": 0.710938
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30029-B1",
+      "name": "Boolean-Function Analysis Open-Conjecture Scoped Lean 4 Benchmark (Post-2023 Status Filtered)",
+      "decomposition_and_status_filter": "Decompose O'Donnell's 27 Simons Symposium (2012) problems into individually numbered milestones (ARXC-30029.M1 .. M27) and mark the 4 literature-settled problems (Bernoulli [2014], Sensitivity [2019], Tomaszewski [2020], Polynomial Freiman-Ruzsa in F_2^n [2023]) as already resolved so they cannot be submitted as novel open-problem solutions.",
+      "formal_verification_rules": [
+        "1. Universal Lean 4 / Coq formalization only for genuinely open targets (e.g., Fourier Entropy-Influence Conjecture, Mansour's Conjecture, Gotsman-Linial Conjecture, Majority Is Least Stable, Aaronson-Ambainis Conjecture): require universally quantified proofs over ALL n >= 1 (explicitly barring finite-n checks like n <= 9 FWHT ratios 2.137458-3.842783).",
+        "2. Explicit counterexamples allowed only via exact symbolic witness (e.g., explicit Boolean function f: {+1,-1}^n -> {+1,-1} violating a conjectured constant or explicit lower-bound family).",
+        "3. Reclassify subfield from Software Engineering to Discrete Mathematics / Combinatorics (cs.DM / math.CO / math.PR)."
+      ],
+      "explicit_non_passes": [
+        "Submitting proofs of the 4 problems already settled in 2014-2023 (Sensitivity, Tomaszewski, Bernoulli, PFR in F_2^n) as open-problem solutions.",
+        "Finite-n numeric verification (e.g., n <= 9 FEI checks or k <= 8 Tomaszewski checks) under exact_numeric_verifier.",
+        "Claiming resolution of ARXC-30029 without specifying which of the 27 problems is proved or refuted."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30029 ('Open Problems in Analysis of Boolean Functions', arXiv:1204.6447v1 by Ryan O'Donnell, 2012) has four concrete specification loopholes verified live: (1) Extreme taxonomic misclassification: catalog files ARXC-30029 under Computer Science / Software Engineering (computer-science__software-engineering), whereas arXiv subjects are Discrete Mathematics (cs.DM), Combinatorics (math.CO), and Probability (math.PR). (2) 27-problem conflation with 4 already-settled theorems: live HTML extraction recovers all 27 problem titles from the 2012 Simons Symposium list, at least 4 of which have since been solved—Bernoulli (2014), Sensitivity vs. Block Sensitivity (Huang, 2019), Tomaszewski's Conjecture (Keller-Klein, 2020), and Polynomial Freiman-Ruzsa in F_2^n (Gowers-Green-Manners-Tao, 2023)—yet the 119-char catalog statement names none of them. (3) Missing verifier: verifier_repo='verifiers/pending/arxc-30029' does not exist in the repository. (4) Finite-n numeric loophole: our exact FWHT and signed-sum verifier checks FEI ratios up to n=9 (majority_n9=2.137458, and_n8=3.842783, tribes_2_n8=3.285324) and Tomaszewski k=2..8 (0.5..0.710938), demonstrating that an unanchored exact_numeric_verifier cannot separate finite checks from universal all-n proofs.",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30029-B1 and update ARXC-30029: (1) Reclassify subfield from Software Engineering to Discrete Mathematics / Combinatorics (cs.DM / math.CO / math.PR). (2) Split the 27 problems into explicit numbered milestones (M1..M27), marking Sensitivity (2019), Tomaszewski (2020), Bernoulli (2014), and PFR in F_2^n (2023) as literature-settled rather than open. (3) Require universally quantified Lean 4 / Coq proofs (for all n >= 1) or exact symbolic counterexamples for the remaining open conjectures (FEI, Mansour, Gotsman-Linial, Aaronson-Ambainis, Majority Is Least Stable), explicitly rejecting finite-n numeric checks."
+  },
+  "references": [
+    "https://arxiv.org/abs/1204.6447v1",
+    "https://arxiv.org/html/1204.6447v1"
+  ]
+}
