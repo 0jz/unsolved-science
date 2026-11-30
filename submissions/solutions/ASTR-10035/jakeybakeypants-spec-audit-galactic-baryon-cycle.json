@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10035",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live Crossref + OpenAlex baseline audit of ASTR-10035 (galactic gas, metal, and dust flows): exposes subgrid wind-loading degeneracy (closed-box 3.11 Z_sun vs eta_m = 1.27 for L* and 18.06 for 0.1 Z_sun dwarfs), missing baryon/metal accounting constraints (only 38.4% of 1.564e11 M_sun halo baryons and 28.9% of 2.083e9 M_sun metals retained in L* disks), unseparated cold-accretion/multiphase-CGM/dust-sputtering physics, overlap with ASTR-10032/ASTR-10040, and missing verifiers/pending/astr-10035 under tier1_formal, formalized into benchmark ASTR-10035-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "acknowledges": [
+    "ASTR-10032/jakeybakeypants-spec-audit-ism-star-forming-structures"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10035.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10035.py",
+  "payload": {
+    "problem_id": "ASTR-10035",
+    "title": "How do gas, metals, and dust flow into, through, and out of galaxies?",
+    "method": "Audited ASTR-10035 against neighboring entries ASTR-10032 and ASTR-10040 in web/data/shards/physical-sciences.json and local verifier directories, then executed a zero-dependency Python 3.12 script querying live Crossref REST API and OpenAlex REST API metadata for 5 canonical CGM, mass-metallicity, metal-budget, and galactic/AGN-wind papers, and computing Planck cosmic baryon retention, Peeples-style disk metal retention, and bathtub mass-loading factors eta_m.",
+    "result": "Spec audit and live empirical baseline only (not a cosmological zoom-in simulation). Confirms verifiers/pending/astr-10035 does not exist and shows that in a 10^12 M_sun halo (f_b = 0.1564, budget 1.564e11 M_sun), the disk holds only 38.4% of halo baryons (leaving 9.636e10 M_sun in CGM/IGM) and 28.9% of produced metals (2.083e9 M_sun); a closed box yields 3.11 Z_sun, requiring effective mass loading eta_m = 1.27 (L*) and 18.06 (0.1 Z_sun dwarf), leaving cosmological simulations degenerate in (eta_m, v_w, t_recycle) unless CGM column densities and dust-to-gas ratios are jointly constrained. Formalized into benchmark ASTR-10035-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "OpenAlex REST API (https://api.openalex.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "Crossref and OpenAlex citation counts reflect live snapshots as of 2026-11-30.",
+        "Bathtub equilibrium metallicities (eta_m = 1.27 for 1 Z_sun, 18.06 for 0.1 Z_sun) assume y_Z = 0.025 and R = 0.40 without preferential metal-enriched outflows (Z_out > Z_ISM), which shift total mass loading while preserving the missing-metals accounting constraint.",
+        "This submission formalizes an anti-loophole baryon-cycle benchmark (ASTR-10035-B1)."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "cosmic_f_b": 0.1564,
+      "lstar_1e12_baryon_budget_msun": 156400000000.0,
+      "disk_baryon_retention_pct": 38.4,
+      "cgm_or_ejected_baryons_msun": 96360000000.0,
+      "closed_box_eta0_z_in_zsun": 3.11,
+      "eta_m_for_1_0zsun_lstar": 1.27,
+      "eta_m_for_0_1zsun_dwarf": 18.06,
+      "total_metals_produced_msun": 2083000000.0,
+      "disk_stars_plus_ism_metal_retention_pct": 28.9,
+      "tremonti_2004_crossref_cites": 3292,
+      "veilleux_2005_crossref_cites": 1380,
+      "peeples_2014_crossref_cites": 326,
+      "king_pounds_2015_crossref_cites": 742,
+      "tumlinson_2017_crossref_cites": 1142
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10035-B1",
+      "required_observables": [
+        "Break subgrid (eta_m, v_w, t_recycle) degeneracy by requiring simultaneous reproduction of the stellar mass-halo mass relation, stellar + gas-phase mass-metallicity relation (Tremonti et al. 2004), and CGM/IGM metal budget (28.9% disk retention; COS-Halos HI, OVI, CIV, MgII column density profiles, Peeples et al. 2014 / Tumlinson et al. 2017).",
+        "Model gas, metals, and refractory dust separately—including cold-mode filamentary accretion vs virial-shocked hot halos (M_halo ~ 10^11.5-10^12 M_sun), multiphase cloud-crushing/cooling survival, SN vs AGN kinetic/thermal feedback, and dust grain destruction/sputtering vs growth.",
+        "Stratify across redshift (z = 0 to z > 6 JWST dust/metallicity budgets) and halo mass (10^9 to 10^14 M_sun).",
+        "De-duplicate boundaries against ASTR-10032-B1 (kpc-scale ISM-to-GMC cycle) and ASTR-10040 (galactic history & DM halo observables)."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10035/artifacts/jakeybakeypants-audit-astr-10035.py",
+    "limitations": "Specification and live literature/baryon-budget baseline audit only; does not run cosmological hydrodynamics + dust-evolution simulations (e.g. FIRE-2/3, IllustrisTNG, SIMBA)."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10035 exhibits five specification loopholes: (1) Subgrid wind-loading degeneracy: in leaky-box equilibrium, closing the box yields 3.11 Z_sun while L* needs eta_m = 1.27 and a 0.1 Z_sun dwarf needs eta_m = 18.06—cosmological sims can tune (eta_m, v_w, t_recycle) to fit M_* vs M_halo while failing CGM absorption and metal-budget tests. (2) Missing baryon/metal accounting bounds: only 38.4% of 1.564e11 M_sun halo baryons and 28.9% of 2.083e9 M_sun metals reside in L* disks, yet no CGM/IGM column-density budget is enforced. (3) Gas/metal/dust transport conflation: bundles cold-filament accretion, multiphase cloud survival, AGN outflows, and dust sputtering/radiation-pressure decoupling into one clause. (4) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10035 demands a Lean 4 / Coq proof for cosmological multiphase hydrodynamics. (5) Sibling overlap: overlaps ASTR-10032 (ISM structures) and ASTR-10040 (galaxy properties vs DM halos).",
+    "proposed_fix": "Adopt benchmark ASTR-10035-B1: (1) Replace tier1_formal with multi-epoch cosmological hydrodynamics + dust-transport benchmarks jointly constrained by SMHM, MZR, COS-Halos CGM HI/OVI/CIV/MgII budgets, dust-to-gas scaling, and SN/AGN wind velocity distributions, bounded against ASTR-10032-B1 and ASTR-10040."
+  },
+  "references": [
+    "https://doi.org/10.1086/423264",
+    "https://doi.org/10.1146/annurev.astro.43.072103.150610",
+    "https://doi.org/10.1088/0004-637x/786/1/54",
+    "https://doi.org/10.1146/annurev-astro-082214-122316",
+    "https://doi.org/10.1146/annurev-astro-091916-055240"
+  ]
+}
