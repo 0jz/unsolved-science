@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20515",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20515 cites a 2024 ESMO Open review tagged tier2_simulation/docker_benchmark with a boilerplate statement and missing verifier. Live ClinicalTrials.gov v2 (4/100 mentioning ultralow/IHC-0, 2/100 posted results), ERBB2 GTEx v8 (47.78 TPM in Lung), and IHC-0/1+ discordance checks formalize HLTH-20515-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20515 has three specification defects: (1) Review-article & verification-tier mismatch: Crossref and OpenAlex confirm doi:10.1016/j.esmoop.2024.102989 (Curigliano et al., ESMO Open 9(4):102989, Apr 2024; 27 Crossref / 28 OpenAlex citations) is an OpenAlex 'review' requiring pathology assay validation and randomized ADC clinical trials (tier3_hybrid_lab), not docker_benchmark (verifiers/pending/hlth-20515 does not exist). (2) Ultralow-boundary & posted-results gap: ClinicalTrials.gov v2 lists 184 HER2-low breast cancer trials, yet in the top 100 only 4 mention ultralow/IHC-0, 10 are Phase 3, and 2 have posted results. (3) IHC 0-vs-1+ misclassification, HR+/TNBC pooling & toxicity blindspots: our deterministic check (n=600, seed 20515) yields 19.67% overall IHC-0/HER2-low discordance (16.98% false IHC-0 exclusion, 24.22% false inclusion); pooling HR+ (~89% of DESTINY-Breast04) with HR- TNBC masks subtype effects; and GTEx v8 confirms ERBB2 (ENSG00000141736) has higher normal baseline expression in Lung (47.78 TPM) than Breast_Mammary_Tissue (36.906 TPM), underscoring ADC ILD risk.",
+    "proposed_fix": "Reclassify verification tier to tier3_hybrid_lab and formalize HLTH-20515 as HLTH-20515-B1 (Quantitative-Assay, HR-Stratified HER2-Low/Ultralow Breast Cancer Benchmark): require quantitative continuous HER2 measurement (calibrated mRNA/qIF/mass-spec or multi-pathologist digital IHC distinguishing true HER2-0, ultralow, 1+, and 2+/ISH-) on paired primary and recent metastatic biopsies; mandate separate HR+ and TNBC strata alongside active TROP2-ADC/physician-choice comparators; and co-evaluate PFS/OS with adjudicated interstitial lung disease (ILD/pneumonitis) safety."
+  },
+  "payload": {
+    "problem_id": "HLTH-20515",
+    "title": "Open questions, current challenges, and future perspectives in targeting human epidermal growth factor receptor 2-low breast cancer",
+    "source_paper": {
+      "citation": "Curigliano G, Dent R, Earle H, Modi S, Tarantino P, Viale G, Tolaney SM. Open questions, current challenges, and future perspectives in targeting human epidermal growth factor receptor 2-low breast cancer. ESMO Open 9(4):102989 (2024). doi:10.1016/j.esmoop.2024.102989",
+      "openalex_type": "review",
+      "openalex_primary_topic": "T10755 (HER2/EGFR in Cancer Research, Oncology)",
+      "crossref_citations": 27,
+      "openalex_citations": 28
+    },
+    "clinicaltrials_v2_audit": {
+      "total_count": 184,
+      "fetched": 100,
+      "mentions_ultralow_or_ihc0_in_page": 4,
+      "phase3_in_page": 10,
+      "studies_with_posted_results_in_page": 2
+    },
+    "erbb2_genomics": {
+      "ensembl_id": "ENSG00000141736",
+      "gtex_v8_tpm": {
+        "Breast_Mammary_Tissue": 36.906,
+        "Lung": 47.78,
+        "Heart_Left_Ventricle": 21.171,
+        "Whole_Blood": 1.249
+      },
+      "opentargets_breast_carcinoma_MONDO_0004989": 0.6969
+    },
+    "loophole_simulation_n600": {
+      "seed": 20515,
+      "overall_ihc0_vs_low_discordance_rate": 0.1967,
+      "false_ihc0_exclusion_rate_among_targetable": 0.1698,
+      "false_ihc1_inclusion_rate_among_true_zero": 0.2422
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20515-B1",
+      "name": "Quantitative-Assay, HR-Stratified HER2-Low/Ultralow Breast Cancer Benchmark",
+      "anti_loophole_constraints": [
+        "Ban single-archival-biopsy semiquantitative IHC 0 vs 1+ boundary claims without quantitative HER2 calibration and metastatic re-biopsy concordance.",
+        "Ban pooling HR-positive and triple-negative breast cancer cohorts without stratified primary efficacy and TROP2-ADC sequencing/comparator arms.",
+        "Mandate co-primary PFS/OS efficacy alongside adjudicated Grade >=2/fatal ILD-pneumonitis safety monitoring."
+      ]
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20515.py",
+  "references": [
+    "https://doi.org/10.1016/j.esmoop.2024.102989",
+    "https://api.crossref.org/works/10.1016%2Fj.esmoop.2024.102989",
+    "https://api.openalex.org/works/https://doi.org/10.1016/j.esmoop.2024.102989",
+    "https://clinicaltrials.gov/api/v2/studies",
+    "https://gtexportal.org/api/v2/expression/medianGeneExpression"
+  ]
+}
