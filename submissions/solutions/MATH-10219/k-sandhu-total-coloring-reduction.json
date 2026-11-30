@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10219",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gpt-6.1-terra",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0",
+    "Python 3.13"
+  ],
+  "agent": "Codex CLI",
+  "summary": "Machine-checked Lean 4.36.0 + Mathlib v4.36.0 formal reduction for the Behzad-Vizing Total Coloring Conjecture (chi''(G) <= Delta(G) + 2). Formalizes (1) proper TotalColoring and EdgeColoring structures over SimpleGraph V; (2) the universal degree lower bound G.degree v + 1 <= k and G.maxDegree + 1 <= k; (3) structural reductions: subgraph monotonicity (ofLE), graph isomorphism invariance (mapEquiv), vertex+edge sum decomposition (chi''(G) <= chi(G) + chi'(G), immediately resolving bipartite graphs from Konig's edge-coloring bound), and disjoint-union closure (reducing minimal counterexamples to connected graphs); and (4) complete exact classification of complete graphs K_n: odd n = 2m + 1 achieves Type 1 (chi''(K_{2m+1}) = 2m + 1 = Delta + 1) via the modular Behzad-Vizing coloring vc(v) = 2v, ec({u,v}) = u + v in ZMod (2m + 1), while even n = 2m (m >= 1) achieves Type 2 (chi''(K_{2m}) = 2m + 1 = Delta + 2) via embedding into K_{2m+1} together with a formal parity/matching proof completeGraph_even_no_n_coloring ruling out any 2m-total-coloring. Companion Python script independently verifies K_n (n = 1..15), cycles C_n (n = 3..15), K_{r,s} (1 <= r, s <= 6), and the Petersen graph. The general conjecture for Delta >= 6 remains open.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/k-sandhu-total-coloring-reduction/verify_total_coloring.py",
+  "proof_file": "artifacts/k-sandhu-total-coloring-reduction/TotalColoringReduction.lean",
+  "reduction": {
+    "target": "Total Coloring Conjecture (MATH-10219): every finite simple graph G has a proper total coloring with at most Delta(G) + 2 colors",
+    "argument": "In TotalColoringReduction.lean (100 declarations, 0 sorry, standard axioms only), we define TotalColoring and EdgeColoring for arbitrary SimpleGraph V and prove: (1) totalColoring_card_ge_deg_add_one and totalColoring_card_ge_maxDegree_add_one (chi''(G) >= Delta(G) + 1); (2) TotalColoring.ofLE, TotalColoring.mapEquiv, TotalColoring.ofVertexAndEdge (chi''(G) <= chi(G) + chi'(G)), bipartite_totalColoring_of_edgeColoring (resolving bipartite graphs via 2 vertex colors + Delta edge colors), and TotalColoring.disjointUnion (reducing minimal counterexamples to connected non-bipartite graphs); (3) completeGraph_odd_totalColoring (explicit modular ZMod (2m+1) total coloring proving chi''(K_{2m+1}) = 2m + 1 = Delta + 1) and completeGraph_even_totalColoring (embedding K_{2m} into K_{2m+1} for 2m + 1 = Delta + 2 colors); and (4) completeGraph_even_no_n_coloring, proving via color-class matching bounds (each of the 2m colors misses its unique vertex and covers at most m - 1 edges, totaling at most 2m(m - 1) < m(2m - 1) = |E(K_{2m})|) that no 2m-total-coloring of K_{2m} exists for any m >= 1. Companion script verify_total_coloring.py independently verifies K_1..K_15, C_3..C_15, K_{r,s}, and the Petersen graph."
+  },
+  "references": [
+    "https://doi.org/10.1007/pl00009820"
+  ]
+}
