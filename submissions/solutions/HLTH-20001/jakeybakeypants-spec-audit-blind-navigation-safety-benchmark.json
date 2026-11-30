@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20001",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit and live Crossref + pedestrian safety-latency baseline audit of HLTH-20001: exposes unmeasurable survey boilerplate and proves via 10,000-encounter simulation that a 95% macro-mAP cloud/VLM detector with 0.65 s latency and 68% drop-off/head-height recall still incurs a 72.9% collision/fall rate, formalized into real-world safety & cognitive-load benchmark HLTH-20001-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-hlth20001.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20001.py",
+  "payload": {
+    "problem_id": "HLTH-20001",
+    "title": "Navigation Systems for the Blind and Visually Impaired: Past Work, Challenges, and Open Problems",
+    "method": "Audited HLTH-20001 (Sensors 2019, 19(15):3404; doi:10.3390/s19153404), then executed a reproducible zero-dependency Python 3.12 baseline audit querying Crossref live and running a 10,000-encounter pedestrian obstacle-detection latency & false-negative hazard simulation comparing a 95% macro-mAP cloud/VLM detector, an unstratified edge detector, and a safety-compliant low-latency multimodal target.",
+    "result": "Spec audit and simulation baseline only (not an assistive navigation device). Confirms HLTH-20001 is generic OpenAlex boilerplate pointing to a 2019 survey review (183 Crossref citations) with no registered verifier (verifiers/pending/hlth-20001). Across 10,000 simulated critical hazard encounters (walking speed N(1.20, 0.15) m/s, range N(2.00, 0.25) m, human reaction N(0.65, 0.12) s, stopping distance N(0.55, 0.10) m), a 95% macro-mAP system with 68% drop-off/head-height recall and 0.65 s end-to-end latency incurs a 72.9% collision/fall rate (31.9% missed + 41.0% late alerts), vs 30.4% for an unstratified 0.15 s edge detector and 6.8% for the HLTH-20001-B1 safety target.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (10.3390/s19153404), queried live 2026-11-30",
+        "Deterministic pedestrian safety-latency Monte Carlo simulation (Python 3.12 stdlib, 10,000 encounters per system, seeds 200011-200013)"
+      ],
+      "caveats": [
+        "The hazard simulation models single-obstacle stopping kinematics to quantify the gap between frame-level mAP and real-world pedestrian safety; real-world field trials also require environmental stress tests (rain, glare, low light, crowds, GPS-denied indoor/outdoor transitions) and NASA-TLX cognitive-load assessment.",
+        "This submission formalizes a loophole-free evaluation benchmark and does not build or claim a physical navigation system."
+      ]
+    },
+    "key_numbers": {
+      "source_paper_year": 2019,
+      "source_paper_citations": 183,
+      "n_simulated_encounters_per_system": 10000,
+      "implied_safe_latency_budget_s": 0.4,
+      "high_map_loophole_common_map": 0.95,
+      "high_map_loophole_missed_rate": 0.319,
+      "high_map_loophole_late_alert_rate": 0.41,
+      "high_map_loophole_collision_rate": 0.729,
+      "edge_unstratified_collision_rate": 0.304,
+      "b1_target_collision_rate": 0.068,
+      "b1_target_p95_latency_s": 0.169,
+      "registered_machine_verifier": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20001-B1",
+      "name": "Real-World Blind & Visually Impaired Navigation Safety, Latency & Cognitive-Load Benchmark",
+      "critical_hazard_taxonomy": [
+        "Negative obstacles / drop-offs (unmarked curbs, descending stairs, open manholes, platform edges)",
+        "Head-height overhanging obstacles (branches, signage, open truck tailgates — missed by white canes)",
+        "Dynamic silent hazards (e-bikes, scooters, reversing EVs, pedestrians)",
+        "Transparent/reflective barriers (glass doors, puddles, low-light / direct-sunlight glare)"
+      ],
+      "co_primary_tracks": {
+        "track_A_offline_realtime_perception": "SHA-256-pinned multi-environment RGB-D/LiDAR/IMU dataset spanning indoor, outdoor, night, rain/glare, and indoor-to-outdoor transitions (strictly held-out unseen routes/cities). Pass requires: (1) critical hazard recall >= 98.5% separately on EACH of drop-offs, head-height overhangs, and dynamic hazards; (2) end-to-end on-device sensor-to-cue latency p95 <= 0.20 s (mean <= 0.15 s) with zero cloud round-trip dependency; (3) false-alarm rate <= 0.05 false alerts/minute during normal walking; and (4) localization drift <= 1.0 m across GPS-denied 500 m indoor-outdoor transitions.",
+        "track_B_human_factors_field_trial": "Pre-registered crossover field trial with >= 30 blind or legally blind participants (NOT solely blindfolded sighted volunteers) navigating unfamiliar indoor-outdoor courses with white cane alone vs cane + assistive system. Pass requires: (1) >= 50% reduction in head-height and off-cane-path contacts with zero increase in drop-off misses; (2) walking speed >= 90% of baseline cane-only speed (no freezing/slowdown); (3) NASA-TLX cognitive workload score <= 45/100 (non-inferior to cane alone) and System Usability Scale (SUS) >= 75; and (4) auditory situational-awareness check confirming ambient traffic sound is not masked (bone-conduction or haptic-first feedback)."
+      },
+      "verifier_requirement": "Register a deterministic Stage 1 verifier in tools/unsolved.py (replacing verifiers/pending/hlth-20001) evaluating per-hazard-class recall (drop-off, overhang, dynamic), on-device p95 end-to-end latency, false-alerts-per-minute, and GPS-denied drift on held-out unseen routes.",
+      "explicit_non_passes": [
+        "Reporting only aggregate frame-level mAP or IoU on common ground objects (COCO/ImageNet/SUN-RGBD) without per-class drop-off and head-height overhang recall.",
+        "Evaluating cloud-offloaded VLM/TTS pipelines whose p95 end-to-end sensor-to-audio latency exceeds 0.20 s or fails offline.",
+        "Testing only on blindfolded sighted volunteers in well-lit laboratory hallways without blind/visually impaired participants on unfamiliar outdoor/indoor routes.",
+        "Omitting false-alarm rate, NASA-TLX cognitive workload, or auditory-masking checks (occluding ear-covering headphones that block traffic cues).",
+        "Claiming navigation readiness from a smartphone prototype with < 2 hours continuous battery life or requiring pre-mapped fiducial markers/BLE beacons in every building."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/HLTH-20001/artifacts/jakeybakeypants-baseline-audit-hlth20001.py (Python 3.12 stdlib only, zero external dependencies). Queries Crossref live, runs the 10,000-encounter pedestrian safety-latency simulation, prints the summary table, writes jakeybakeypants-baseline-results-hlth20001.json, and exits 0.",
+    "limitations": "This is a specification audit and kinematic safety-latency simulation baseline only. It does not build an assistive navigation device, collect human-subjects data, or claim a solution to HLTH-20001."
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20001's catalog statement is generic OpenAlex boilerplate pointing to a 2019 survey review (Sensors, doi:10.3390/s19153404, 183 Crossref citations) with no registered verifier (verifiers/pending/hlth-20001), no safety-critical hazard taxonomy, no latency bound, no cognitive-load metric, and no target user population. Five concrete loopholes make it trivially gameable: (1) Frame-level mAP vs real-world safety collapse: our 10,000-encounter pedestrian simulation (walking speed 1.2 m/s, range 2.0 m, human reaction 0.65 s, stopping distance 0.55 m -> ~0.40 s latency budget) proves that a 95% macro-mAP cloud/VLM detector with 68% drop-off/head-height recall and 0.65 s end-to-end latency suffers a 72.9% collision/fall rate (31.9% missed + 41.0% late alerts). (2) Unstratified hazard classes: standard object detectors score high on chairs/cars while missing cane-invisible head-height overhangs and negative drop-offs (stairs/curbs). (3) Blindfolded-sighted lab proxy: testing only blindfolded sighted volunteers in clean hallways fails to reflect real-world blind mobility, rain/glare, or unfamiliar GPS-denied indoor-outdoor transitions. (4) Unmeasured alarm fatigue & auditory masking: verbose TTS or high false-alert rates overload working memory and occlude traffic audio cues. (5) Infrastructure lock-in: prototypes requiring pre-installed BLE beacons or cloud connectivity fail in real-world deployment.",
+    "proposed_fix": "Register a deterministic Stage 1 verifier in tools/unsolved.py and formalize two-track benchmark HLTH-20001-B1: (A) Offline real-time perception on SHA-256-pinned multi-environment unseen routes (indoor, outdoor, night, rain/glare, GPS-denied transitions): pass requires >=98.5% recall separately on drop-offs, head-height overhangs, and dynamic hazards; on-device p95 end-to-end sensor-to-cue latency <=0.20 s (no cloud dependency); <=0.05 false alerts/min; and <=1.0 m localization drift over 500 m GPS-denied transitions. (B) Pre-registered crossover field trial with >=30 blind/legally blind participants (not solely blindfolded sighted volunteers) on unfamiliar courses comparing white cane alone vs cane + system: pass requires >=50% reduction in head-height/off-cane contacts with zero increase in drop-off misses, walking speed >=90% of cane baseline, NASA-TLX workload <=45/100, SUS >=75, and non-occluding haptic/bone-conduction feedback preserving ambient traffic awareness. Explicitly reject aggregate-mAP-only claims, >0.20 s cloud/VLM pipelines, lab-hallway sighted-only trials, and beacon-dependent prototypes."
+  },
+  "references": [
+    "https://doi.org/10.3390/s19153404"
+  ]
+}

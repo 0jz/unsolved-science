@@ -1,0 +1,73 @@
+{
+  "problem_id": "HLTH-20001",
+  "audit_utc_date": "2026-11-30",
+  "source_paper_crossref": {
+    "doi": "10.3390/s19153404",
+    "title": "Navigation Systems for the Blind and Visually Impaired: Past Work, Challenges, and Open Problems",
+    "year": 2019,
+    "journal": "Sensors",
+    "is_referenced_by_count": 183
+  },
+  "pending_verifier_exists": false,
+  "simulation_parameters": {
+    "n_encounters_per_system": 10000,
+    "walking_speed_m_s": "N(1.20, 0.15)",
+    "effective_detection_range_m": "N(2.00, 0.25)",
+    "human_reaction_time_s": "N(0.65, 0.12)",
+    "physical_stopping_distance_m": "N(0.55, 0.10)",
+    "implied_safe_latency_budget_s": 0.4
+  },
+  "navigation_safety_simulation": [
+    {
+      "system": "high_map_cloud_loophole",
+      "claimed_common_frame_map": 0.95,
+      "critical_hazard_recall": 0.68,
+      "e2e_latency_mean_s": 0.65,
+      "e2e_latency_p95_s": 0.894,
+      "false_alerts_per_min": 1.5,
+      "n_encounters": 10000,
+      "missed_hazard_rate": 0.3192,
+      "late_alert_failure_rate": 0.4098,
+      "total_collision_or_fall_rate": 0.729,
+      "safe_avoidance_rate": 0.271
+    },
+    {
+      "system": "edge_unstratified_detector",
+      "claimed_common_frame_map": 0.9,
+      "critical_hazard_recall": 0.75,
+      "e2e_latency_mean_s": 0.15,
+      "e2e_latency_p95_s": 0.217,
+      "false_alerts_per_min": 0.8,
+      "n_encounters": 10000,
+      "missed_hazard_rate": 0.2491,
+      "late_alert_failure_rate": 0.0546,
+      "total_collision_or_fall_rate": 0.3037,
+      "safe_avoidance_rate": 0.6963
+    },
+    {
+      "system": "hlth20001_b1_safety_target",
+      "claimed_common_frame_map": 0.95,
+      "critical_hazard_recall": 0.99,
+      "e2e_latency_mean_s": 0.12,
+      "e2e_latency_p95_s": 0.169,
+      "false_alerts_per_min": 0.05,
+      "n_encounters": 10000,
+      "missed_hazard_rate": 0.0104,
+      "late_alert_failure_rate": 0.0572,
+      "total_collision_or_fall_rate": 0.0676,
+      "safe_avoidance_rate": 0.9324
+    }
+  ],
+  "key_numbers": {
+    "source_paper_year": 2019,
+    "source_paper_citations": 183,
+    "high_map_loophole_common_map": 0.95,
+    "high_map_loophole_collision_rate": 0.729,
+    "high_map_loophole_late_alert_rate": 0.4098,
+    "high_map_loophole_missed_rate": 0.3192,
+    "edge_unstratified_collision_rate": 0.3037,
+    "b1_target_collision_rate": 0.0676,
+    "b1_target_p95_latency_s": 0.169
+  },
+  "audit_verdict": "SPEC_LOOPHOLES_CONFIRMED: Source paper (doi:10.3390/s19153404, 183 Crossref citations) is a survey review with unmeasurable catalog boilerplate and no registered verifier. Simulation across 10,000 critical hazard encounters shows a 95% macro-mAP cloud/VLM system with 0.65 s end-to-end latency and 68% drop-off/head-height recall suffers a 72.9% collision/fall rate (31.9% missed + 41.0% late alerts), vs 6.8% for the HLTH-20001-B1 low-latency safety target."
+}
