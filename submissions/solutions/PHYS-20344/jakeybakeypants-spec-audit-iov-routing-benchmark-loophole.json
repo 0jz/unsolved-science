@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20344",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PHYS-20344 ('Machine Learning-Driven Routing in the Internet of Vehicles: A Critical Survey of Learning Paradigms, Gaps, and Open Problems') assigns docker_benchmark to a closed-access MAT Journals multi-paradigm survey (is_oa=false, is_in_doaj=false, 0 citations) with 178-char boilerplate, non-existent verifiers/pending/phys-20344, and no overhead/congestion constraints—where flooding inflates PDR from 0.62 to 0.875 at 9.73x NRO (42.6857) and selective dropping cuts mean delay to 4.5 ms at 0.125 PDR; formalized into PHYS-20344-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20344.py",
+  "payload": {
+    "problem_id": "PHYS-20344",
+    "title": "Machine Learning-Driven Routing in the Internet of Vehicles: A Critical Survey of Learning Paradigms, Gaps, and Open Problems",
+    "benchmark_id": "PHYS-20344-B1",
+    "audit_findings": {
+      "unimplemented_docker_benchmark_and_boilerplate": "Catalog assigns tier2_simulation / docker_benchmark pointing to non-existent verifiers/pending/phys-20344 with 178-char boilerplate ('Peer-reviewed open frontier...') specifying no mobility trace, channel/MAC contention model, traffic demand, baseline routing protocol, or joint objective.",
+      "closed_non_doaj_survey_source": "OpenAlex (https://openalex.org/W7224564238; Aarif Makandar & Mohammed Bakhar; Journal of Ad-hoc Network and Mobile Computing, ISSN 3048-9180, MAT Journals, 2026, 0 citations) reports is_oa=false, oa_status='closed', oa_url=null, is_in_doaj=false, and spans an entire taxonomy survey (RL, GNN, FL, supervised ML) rather than a single executable task.",
+      "iov_routing_metric_reward_hacking": {
+        "seed": 20344,
+        "n_vehicles": 45,
+        "n_packets": 200,
+        "greedy_gpsr_PDR": 0.62,
+        "greedy_gpsr_NRO": 4.3871,
+        "greedy_gpsr_mean_latency_ms": 14.55,
+        "greedy_gpsr_efficiency": 0.2552,
+        "flood_exploit_PDR": 0.875,
+        "flood_exploit_total_tx": 7470,
+        "flood_exploit_NRO": 42.6857,
+        "flood_exploit_efficiency": 0.1606,
+        "selective_drop_PDR": 0.125,
+        "selective_drop_mean_latency_ms": 4.5
+      },
+      "canonical_vanet_anchors": {
+        "gpsr_openalex": "https://openalex.org/W2101963262",
+        "gpsr_doi": "https://doi.org/10.1145/345910.345953",
+        "gpsr_citations": 7009,
+        "veins_openalex": "https://openalex.org/W2062789233",
+        "veins_doi": "https://doi.org/10.1109/tmc.2010.133",
+        "veins_citations": 1852
+      }
+    },
+    "formalized_benchmark": {
+      "id": "PHYS-20344-B1",
+      "name": "Causal-State, Overhead-Bounded & MAC-Contention IoV Routing Benchmark (Veins/SUMO + Urban Grid)",
+      "track_a_coupled_mobility_and_mac_routing": {
+        "requirement": "Implement verifiers/pending/phys-20344 as a fixed-seed containerized Veins/SUMO + IEEE 802.11p / C-V2X MAC-contention simulator anchored to Karp & Kung GPSR (DOI:10.1145/345910.345953) and Sommer et al. Veins (DOI:10.1109/tmc.2010.133), restricting routers strictly to causal local neighbor beacons (banning future trajectory/global oracle leakage) and penalizing channel airtime / duplicate packet transmissions.",
+        "pass_criteria": "Across held-out urban Manhattan and highway mobility seeds, strictly Pareto-dominate GPSR and AODV baselines: PDR >= 0.85, Normalized Routing Overhead NRO <= 4.0 transmissions/delivered packet, P95 end-to-end latency <= 25 ms, and overhead-penalized goodput efficiency >= 0.35."
+      },
+      "track_b_topology_shift_and_adversarial_density": {
+        "requirement": "Zero-shot generalization from low-density (30 veh/km^2) to congested rush-hour (180 veh/km^2) and RSU-outage scenarios without test-time retraining.",
+        "pass_criteria": "<= 10% PDR degradation under 3x vehicle density surge and zero packet-flooding channel collapse (< 65% MAC busy fraction)."
+      },
+      "explicit_non_passes": [
+        "Broad multi-paradigm ML routing survey citations without an executable simulator container",
+        "Unconstrained multi-copy flooding exploits (PDR=0.875 at NRO=42.6857, 7,470 transmissions)",
+        "Selective packet-dropping exploits inflating delivered latency (4.5 ms) at collapsed PDR (0.125)",
+        "Non-causal routing policies accessing future vehicle positions or global simulation state"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20344/artifacts/jakeybakeypants-audit-phys-20344.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20344 has three specification loopholes: (1) Missing executable simulator & verifier: assigns docker_benchmark pointing to non-existent verifiers/pending/phys-20344 with 178-char boilerplate naming no mobility trace, PHY/MAC contention model, baseline protocol, or metric formula; (2) Closed non-DOAJ survey source: OpenAlex (W7224564238, Journal of Ad-hoc Network and Mobile Computing, MAT Journals, 2026) shows is_oa=false, is_in_doaj=false, 0 citations, and reviews broad ML paradigms rather than posing a concrete verifiable benchmark; (3) Single-metric IoV routing reward-hacking: our fixed-seed urban grid simulation (45 vehicles, 200 packets) shows unconstrained flooding boosts PDR from 0.62 to 0.875 while transmissions explode 13.7x to 7,470 (NRO=42.6857 vs 4.3871 for greedy GPSR), whereas dropping multi-hop packets slashes delivered latency from 14.55 ms to 4.5 ms at 0.125 PDR.",
+    "proposed_fix": "Replace the boilerplate with PHYS-20344-B1 in a causal Veins/SUMO + IEEE 802.11p MAC-contention docker_benchmark container anchored to GPSR (DOI:10.1145/345910.345953) and Veins (DOI:10.1109/tmc.2010.133), banning global/future state leakage and requiring simultaneous PDR >= 0.85, Normalized Routing Overhead NRO <= 4.0, P95 latency <= 25 ms, and overhead-penalized efficiency >= 0.35 across unseen density shifts."
+  },
+  "references": [
+    "https://doi.org/10.46610/jahnmc.2026.v03i03.002",
+    "https://api.openalex.org/works/https://doi.org/10.46610/jahnmc.2026.v03i03.002",
+    "https://doi.org/10.1145/345910.345953",
+    "https://doi.org/10.1109/tmc.2010.133"
+  ]
+}
