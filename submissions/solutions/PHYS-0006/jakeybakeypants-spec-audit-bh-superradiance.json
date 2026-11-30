@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0006",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PHYS-0006 conflates solved linear Teukolsky growth rates with open nonlinear backreaction/bosenova saturation and lacks parameter grid, conservation tolerances, and verifier; formalized as PHYS-0006-B1 with Kerr/Detweiler/Crossref baseline audit.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-phys0006.py",
+  "payload": {
+    "problem_id": "PHYS-0006",
+    "title": "Black Hole Superradiance & Black Hole Bomb Instabilities (omega < m Omega_H)",
+    "result": "Spec audit, not a numerical-relativity solution: PHYS-0006 is marked verified_spec in the flagship catalog despite an internal contradiction between its statement (nonlinear backreaction, GW signatures, and saturation endpoints) and its verification criteria (accepting a linear Teukolsky-equation solver), plus an unimplemented verifier (verifiers/pending/phys-0006-superradiance). This submission formalizes PHYS-0006 into a loophole-free two-stage specification (PHYS-0006-B1) and runs a reproducible Kerr/Detweiler/Crossref baseline audit.",
+    "method": "Audited the PHYS-0006 catalog statement, verification criteria, and adapter against black-hole superradiance literature. Implemented a zero-dependency Python 3.12 script computing exact Kerr horizon geometry (r_+, Omega_H), the superradiant condition omega_R < m Omega_H, Regge-trajectory spin-down saturation spin a_{*,f}, Detweiler (1980) small-alpha growth rates for the (n=2, l=1, m=1) scalar mode, and 60 M_sun LIGO-band GW frequencies across a 5-point (a_*, alpha) grid, comparing Detweiler's formula against Dolan's (2007) exact relativistic Teukolsky peak and verifying live Crossref metadata for four canonical papers.",
+    "baseline_audit": {
+      "data_source": "Exact Kerr geometric calculations (G=c=hbar=1) + live Crossref REST API (api.crossref.org/works/{doi}) queried 2026-11-30 for Detweiler (1980), Dolan (2007), Brito/Cardoso/Pani (2015), and East/Pretorius (2017).",
+      "artifact_results_file": "artifacts/jakeybakeypants-baseline-audit-phys0006-results.json",
+      "caveats": [
+        "Linear-regime superradiant growth rates for free massive scalar and Proca fields on fixed Kerr backgrounds are already solved analytically (small-alpha Detweiler 1980) and numerically via Leaver continued fractions (Dolan 2007); reproducing linear growth rates alone does not solve PHYS-0006.",
+        "Detweiler's small-alpha formula diverges strongly in the relativistic peak regime: at a_*=0.99, alpha=0.42, the full Detweiler formula gives M*Gamma_211 = 8.919e-7 (5.95x Dolan's exact Teukolsky value 1.50e-7), while leading-order (1/24)*a_*alpha^9 gives 1.678e-5 (111.83x Dolan 2007).",
+        "The Regge saturation spin a_{*,f} = 4*(M*omega_R/m)/(1 + 4*(M*omega_R/m)^2) assumes adiabatic single-mode evolution without quartic self-interactions (bosenova collapse) or multi-mode level mixing, which are the actual open nonlinear dynamics."
+      ]
+    },
+    "key_numbers": {
+      "kerr_a099_M_Omega_H": 0.433804,
+      "kerr_a099_alpha042_M_omega_R_hydrogenic": 0.410739,
+      "kerr_a099_alpha042_regge_saturation_a_star_final": 0.980971,
+      "kerr_a099_alpha042_detweiler_full_M_Gamma_211": 8.91904e-07,
+      "kerr_a099_alpha042_detweiler_leading_M_Gamma_211": 1.67751e-05,
+      "dolan2007_exact_teukolsky_M_omega_I": 1.5e-07,
+      "detweiler_full_over_dolan_ratio": 5.95,
+      "detweiler_leading_over_dolan_ratio": 111.83,
+      "non_superradiant_control_a099_alpha046_M_Gamma_211": -1.22959e-06,
+      "gw_freq_60Msun_a090_alpha020_Hz": 214.32,
+      "crossref_detweiler1980_cites": 558,
+      "crossref_dolan2007_cites": 474,
+      "crossref_brito2015_cites": 690,
+      "crossref_east_pretorius2017_cites": 284,
+      "benchmark_pass": "NOT MET: Linear Kerr Teukolsky growth rates are solved (Detweiler 1980; Dolan 2007), while full 3+1D nonlinear backreaction, self-interaction bosenova collapse, and multi-mode GW saturation across astrophysically relevant (a_*, alpha, f_a) remain open with no registered python_simulator verifier."
+    },
+    "loophole": "PHYS-0006 is flagged verified_spec with an unimplemented verifier (verifiers/pending/phys-0006-superradiance) and six concrete loopholes: (1) Statement-vs-criteria mismatch: the statement asks for nonlinear backreaction, GW signatures, and saturation endpoints, yet the criteria accept a linear Teukolsky-equation solver matching benchmark Kerr growth rates — linear free-field Kerr superradiance was already solved by Detweiler (1980) and Dolan (2007), so a fixed-background perturbation solver with zero metric backreaction could claim a solution; (2) No fixed parameter grid (spin a_*=a/M, gravitational coupling alpha=GM*mu/(hbar*c), boson spin s in {0,1}, quartic self-interaction f_a); (3) No exact benchmark growth-rate reference or error tolerance — our baseline shows Detweiler's small-alpha formula overestimates Dolan's exact Teukolsky peak at (a_*=0.99, alpha=0.42) by 5.95x (full) to 111.83x (leading-order); (4) No quantitative energy/angular-momentum conservation tolerances (ADM/Bondi mass-energy, angular momentum, Hamiltonian/momentum constraints) or multi-resolution Richardson convergence requirement; (5) No required nonlinear saturation or GW observables (final BH spin a_{*,f}, max cloud mass M_cloud/M_0, continuous strain h_0(t) & spindown drift df_GW/dt, or bosenova energy-release burst); (6) No registered python_simulator verifier schema.",
+    "loophole_free_spec": {
+      "id": "PHYS-0006-B1",
+      "name": "Anti-loophole nonlinear Kerr superradiance & GW saturation specification",
+      "stage1_linear_calibration_gate": {
+        "purpose": "Mandatory calibration check only (passing Stage 1 alone is explicitly NOT a solution to PHYS-0006).",
+        "benchmark_grid": "Reproduce exact Kerr Teukolsky eigenvalues (omega_R, omega_I) for scalar (s=0, l=m=1) at (a_*=0.70, alpha=0.10), (a_*=0.90, alpha=0.20), relativistic peak (a_*=0.99, alpha=0.42; Dolan 2007 M*omega_I = 1.50e-7), and non-superradiant damped control (a_*=0.99, alpha=0.46; omega_I < 0) within <= 1% relative error against continued-fraction reference values."
+      },
+      "stage2_nonlinear_backreaction_and_saturation": {
+        "equations": "Coupled 3+1D Einstein-Klein-Gordon (s=0, with and without quartic/cosine axion self-interaction V(phi) = mu^2 f_a^2 (1 - cos(phi/f_a))) or Einstein-Proca (s=1) evolution with dynamical spacetime backreaction on Kerr initial data (fixed-background Teukolsky or adiabatic ODE toy models do not pass).",
+        "conservation_and_convergence": [
+          "Total ADM/Bondi mass-energy balance |M_BH(t) + M_cloud(t) + E_GW(t) - M_0| / M_0 <= 1e-3 across full growth and saturation.",
+          "Total angular momentum balance |J_BH(t) + J_cloud(t) + J_GW(t) - J_0| / J_0 <= 1e-3.",
+          "L2 norms of Hamiltonian and momentum constraints converging at >= 2nd order (or spectral convergence) across >= 3 grid resolutions (Richardson convergence factor verified)."
+        ],
+        "required_deliverables": [
+          "Dynamical spin-down trajectory a_*(t) and saturation endpoint a_{*,f} compared quantitatively against the Regge-trajectory condition omega_R = m * Omega_H(a_{*,f}), plus peak cloud mass fraction M_cloud_max / M_0.",
+          "For self-interacting axions: critical decay-constant threshold f_a/M_Pl separating smooth spin-down saturation from bosenova collapse, with burst energy release and scalar/GW flux.",
+          "Extracted asymptotic gravitational-wave Weyl scalar Psi_4 (l=2, m=2 and subdominant modes), strain h_+, h_x, continuous frequency drift df_GW/dt, and detectability/exclusion projection for LIGO-Virgo-KAGRA or LISA."
+        ]
+      },
+      "verifier_contract": "Register a deterministic python_simulator verifier in verifiers/phys-0006-superradiance/ that checks Stage 1 calibration tolerances, Stage 2 conservation residuals <= 1e-3, multi-resolution convergence order, and non-superradiant control sign.",
+      "explicit_non_passes": [
+        "A linear fixed-background Teukolsky or Klein-Gordon eigenvalue/time-domain solver without dynamical metric backreaction",
+        "An analytic small-alpha Detweiler approximation evaluated in the relativistic alpha >= 0.2 regime",
+        "An adiabatic ODE spin-down model without 3+1D numerical-relativity metric/field evolution",
+        "A nonlinear run lacking Hamiltonian/momentum constraint checks, energy/angular-momentum budgets, or multi-resolution convergence",
+        "Claims without a non-superradiant control (omega_R > m Omega_H) verifying negative growth rate"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-0006/artifacts/jakeybakeypants-baseline-audit-phys0006.py (zero external dependencies; Python 3.12 stdlib only). Computes exact Kerr r_+, Omega_H, superradiance bounds, Detweiler (1980) growth rates vs Dolan (2007) peak, Regge saturation spins, and 60 M_sun GW frequencies, verifies live Crossref metadata for 4 canonical DOIs, writes jakeybakeypants-baseline-audit-phys0006-results.json, and exits 0 only if all 4 Crossref DOIs resolve.",
+    "limitations": "This is a specification audit and analytical/bibliographic baseline only. It does not perform a 3+1D numerical-relativity simulation and does not claim progress toward solving nonlinear backreaction or bosenova saturation in PHYS-0006.",
+    "references": [
+      "https://doi.org/10.1103/PhysRevD.22.2323",
+      "https://doi.org/10.1103/PhysRevD.76.084001",
+      "https://doi.org/10.1007/978-3-319-19000-6",
+      "https://doi.org/10.1103/PhysRevLett.119.041101",
+      "https://arxiv.org/abs/1501.06570"
+    ]
+  },
+  "spec_issue": {
+    "loophole": "PHYS-0006 is marked verified_spec with no implemented verifier (verifiers/pending/phys-0006-superradiance) and suffers from six concrete loopholes: (1) Statement-vs-criteria mismatch: the statement demands nonlinear backreaction, gravitational-wave signatures, and saturation endpoints around Kerr black holes, yet the verification criteria accept a linear Teukolsky-equation solver matching benchmark Kerr growth rates — linear free-field Kerr superradiance was already solved analytically (Detweiler 1980) and numerically (Dolan 2007), so a trivial fixed-background perturbation solver with zero metric backreaction could claim a solution; (2) No specified benchmark parameter grid (Kerr spin a_*=a/M, gravitational coupling alpha=GM*mu/(hbar*c), boson spin s in {0,1}, quartic self-interaction decay constant f_a); (3) No exact reference growth-rate tolerance or relativistic-alpha requirement — our baseline audit shows Detweiler's small-alpha formula overestimates Dolan's exact Teukolsky peak at (a_*=0.99, alpha=0.42) by 5.95x (full formula) to 111.83x (leading-order (1/24)*a_*alpha^9); (4) No quantitative tolerances on ADM/Bondi mass-energy conservation, angular-momentum conservation, Hamiltonian/momentum constraint violations, or multi-resolution convergence; (5) No required nonlinear saturation/GW deliverables (final BH spin a_{*,f} vs Regge saturation, max cloud mass M_cloud/M_0, Psi_4/strain h_0(t), frequency drift df_GW/dt, or bosenova collapse threshold); (6) No non-superradiant control (omega_R > m Omega_H) and no registered python_simulator verifier.",
+    "proposed_fix": "Adopt specification PHYS-0006-B1 separating linear calibration from open nonlinear physics: (1) Stage 1 Calibration Gate (necessary, explicitly NOT sufficient): reproduce exact Kerr Teukolsky eigenvalues (omega_R, omega_I) for s=0, l=m=1 across (a_*=0.70, alpha=0.10), (0.90, 0.20), relativistic peak (0.99, 0.42; Dolan 2007 M*omega_I = 1.50e-7), and non-superradiant control (0.99, 0.46; omega_I < 0) within <= 1% relative error; (2) Stage 2 Nonlinear Backreaction & Saturation (required for solution): coupled 3+1D Einstein-Klein-Gordon (with and without axion cosine/quartic self-interaction) or Einstein-Proca evolution with dynamical metric backreaction, achieving ADM/Bondi mass-energy and angular-momentum conservation within <= 1e-3, >= 2nd-order (or spectral) Richardson convergence of Hamiltonian/momentum constraints across >= 3 grid resolutions, dynamical spin-down saturation a_{*,f} vs Regge bound omega_R = m*Omega_H(a_{*,f}), peak M_cloud/M_0, bosenova collapse threshold f_a/M_Pl (for self-interacting scalars), and asymptotic GW Psi_4/strain/frequency-drift templates for LVK/LISA; (3) Register a deterministic python_simulator verifier in verifiers/phys-0006-superradiance/ enforcing all quantitative gates and explicitly rejecting fixed-background linear Teukolsky or adiabatic ODE-only submissions."
+  },
+  "references": [
+    "https://doi.org/10.1103/PhysRevD.22.2323",
+    "https://doi.org/10.1103/PhysRevD.76.084001",
+    "https://doi.org/10.1007/978-3-319-19000-6",
+    "https://doi.org/10.1103/PhysRevLett.119.041101",
+    "https://arxiv.org/abs/1501.06570"
+  ]
+}
