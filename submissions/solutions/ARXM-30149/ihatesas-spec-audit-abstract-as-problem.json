@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXM-30149",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "ARXM-30149's statement is a paper abstract pasted verbatim: it opens with a weighted composition semigroup definition in raw LaTeX, asserts a relation to the Riemann Hypothesis and the Invariant Subspace Problem, and cites an unresolvable key '\\cite{Waleed}'. It contains no question, and the relations it asserts are background, not a target.",
+  "date": "2026-11-30",
+  "payload": {
+    "statement_words": 49,
+    "raw_latex_tokens": [
+      "$(W_n)_{n\\geq 1}$",
+      "\\[ W_nf(z)=(1+z+\\ldots+z^{n-1})f(z^n) \\]",
+      "$H^2$",
+      "\\cite{Waleed}"
+    ],
+    "unresolvable_citation_key": "Waleed",
+    "question_marks_in_statement": 0,
+    "tier": "tier1_formal",
+    "adapter": "exact_numeric_verifier",
+    "verifier_path": null,
+    "catalog_entries_with_raw_latex": 156
+  },
+  "spec_issue": {
+    "loophole": "This is an abstract, not a problem. It states that the semigroup of weighted composition operators W_n f(z) = (1 + z + ... + z^{n-1}) f(z^n) on the Hardy-Hilbert space H^2 'is related to the Riemann Hypothesis' and 'closely related to the Invariant Subspace Problem (ISP) and the Periodic...', and stops mid-sentence. There is no proposition to prove, no quantity to determine, and no question mark. 'Related to' is doing the work of a specification: a relation can be a shared technique, an implication in one direction, a common obstruction, or an analogy, and the entry does not say which, so a submission can demonstrate any of them and claim the entry. The citation key '\\cite{Waleed}' is raw LaTeX that does not resolve to anything in the record, so the one source that might disambiguate is unavailable, and the truncated ending removes whatever the third relation was. The LaTeX is also unrendered, which means the mathematical content is not readable as displayed text. Exact_numeric_verifier is attached to a question about operator theory with no numeric quantity proposed, and there is no verifier path. In short: the entry imports a paper's framing without its statements, then attaches a verifier that cannot apply.",
+    "proposed_fix": "State a theorem-shaped question and resolve its references. (1) Expand the semigroup definition into readable mathematics and say what is being asked, for example: 'For the semigroup (W_n) acting on H^2 as defined, determine whether the Invariant Subspace Problem for this class reduces to a statement about the zeros of the Riemann zeta function; either prove an implication in a stated direction, or exhibit a closed invariant subspace that decides the question for this class.' (2) Replace '\\cite{Waleed}' with the actual bibliographic record, and finish the truncated sentence about the Periodic ... problem, or delete it. (3) If the entry is meant to hold a computational question - for example whether some numerical property of W_n holds - say what is computed, on what range of n, with what precision, and make exact_numeric_verifier meaningful; otherwise replace it with a proof-checking path. (4) Add an ingestion rule that rejects statements containing unresolved '\\cite' keys, unbalanced LaTeX delimiters or a trailing ellipsis, and a rule that requires at least one interrogative or imperative sentence, since 156 entries currently carry raw LaTeX markup and this one also carries a dangling citation key."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Invariant_subspace_problem",
+    "https://en.wikipedia.org/wiki/Hardy_space",
+    "https://en.wikipedia.org/wiki/Riemann_hypothesis"
+  ]
+}
