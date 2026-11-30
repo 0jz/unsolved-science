@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10244",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-exact-combinatorics"
+  ],
+  "agent": "auditor",
+  "summary": "Spec audit of MATH-10244 (The Oberwolfach problem): the problem was asymptotically SOLVED for all sufficiently large n >= n_0 by Stefan Glock, Felix Joos, Jaehoon Kim, Daniela Kuhn, and Deryk Osthus (J. Eur. Math. Soc. 23(8):2511-2547, 2021, DOI 10.4171/JEMS/1060, arXiv:1806.04644, Theorem 1.2 [\\label{thm:multicity}] / Theorem \\ref{thm:main}), yet the catalog marks it open with broken raw MediaWiki markup ('.{{citation') and omits both the mandatory odd-n parity condition for K_n (vs K_n - I for even n) and the 4 classic small exceptions for n <= 60 (OP(3,3), OP(4,5), OP(3,3,5), OP(3,3,3,3)). Backed by an exact Python verifier checking the even-n parity obstruction, explicit decompositions of K_5, K_7 (C_7 and C_3 U C_4), and K_9 (C_9 and 3*C_3), and exhaustive impossibility proofs for OP(3,3) on K_6 - I and OP(4,5) on K_9.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three critical catalog defects affect MATH-10244: (1) Asymptotically SOLVED (Glock, Joos, Kim, Kuhn, and Osthus 2021): in 'Resolution of the Oberwolfach problem' (Journal of the European Mathematical Society 23(8):2511-2547, 2021, DOI 10.4171/JEMS/1060, arXiv:1806.04644; primary TeX OW.tex with shared [definition] counter confirms Problem 1.1 and Theorem 1.2 [\\label{thm:multicity}], deduced from Theorem \\ref{thm:main}), the authors completely resolved the Oberwolfach problem (and the Hamilton-Waterloo generalization) for all sufficiently large odd n >= n_0 (and K_n - I for even n >= n_0). Only the finite gap between the known exhaustive verification (n <= 60, where the only four exceptions are OP(3,3) on K_6 - I, OP(4,5) on K_9, OP(3,3,5) on K_11, and OP(3,3,3,3) on K_12 - I) and the asymptotic threshold n_0 remains open. (2) Broken raw MediaWiki markup: the statement ends with '.{{citation' and has verifier='verifiers/pending/math-10244'. (3) Missing odd-order parity condition: every vertex of K_n has degree n - 1, so decomposing K_n into 2-regular factors is trivially impossible for all even n (where the even-order variant decomposes K_n minus a perfect matching I). Our companion Python script verifies the even-n parity obstruction, checks explicit decompositions for OP(5), OP(7), OP(3,4), OP(9), and OP(3,3,3) (confirming 3*C_3 on K_9 is solvable via F_3^2), and gives exact exhaustive impossibility proofs for both OP(3,3) on K_6 - I and OP(4,5) on K_9.",
+    "proposed_fix": "Strip the broken '.{{citation' markup, cite Glock, Joos, Kim, Kuhn, and Osthus (J. Eur. Math. Soc. 23(8):2511-2547, 2021, DOI 10.4171/JEMS/1060, arXiv:1806.04644, Theorem 1.2) noting the asymptotic resolution for all n >= n_0, explicitly specify odd n for K_n (and K_n - I for even n), list the four known small exceptions (OP(3,3), OP(4,5), OP(3,3,5), OP(3,3,3,3)), and clarify that only the finite range 60 < n < n_0 remains open."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-oberwolfach/verify_oberwolfach_audit.py",
+  "references": [
+    "https://doi.org/10.4171/JEMS/1060",
+    "https://arxiv.org/abs/1806.04644"
+  ]
+}
