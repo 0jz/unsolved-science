@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20143",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: HLTH-20143 is unmeasurable as written; formalized as child-mortality benchmark B1 with a live 2017 baseline showing under-5 and infant mortality far short of the required reductions.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "Child mortality is a population outcome, not a drug or vaccine outcome: it says nothing about whether a new pediatric vaccine, antibiotic or antiviral exists, so the drug/vaccine-development half of the challenge is a required intervention criterion in B1, not a population series.",
+        "World Bank mortality values are modelled estimates (UN IGME), not headcounts, and are revised retrospectively; the B1 thresholds (25% relative reductions) are set well above year-to-year revision noise.",
+        "Global trends do not attribute causation to any single intervention or policy; B1 therefore separates the benchmark (is child mortality falling?) from an intervention claim (did X cause it?).",
+        "Under-5 mortality was not monotonic over 2017-2023: it fell to 39.2 in 2020, rose back to 40.0 in 2022, then fell to 38.3 in 2023, so a single-year comparison can mislead and B1 requires two consecutive years."
+      ],
+      "data_source": "World Bank Open Data API, country=WLD, 2017-2023, indicators SH.DYN.MORT, SP.DYN.IMRT.IN, SH.DYN.NMRT, SH.IMM.MEAS; last updated 2026-11-11 in the API response"
+    },
+    "how_to_reproduce": "python3 baseline_audit_hlth20143.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_hlth20143.json, and exits 0 only if both headline series have 2017 and 2023 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions.",
+    "key_numbers": {
+      "benchmark_pass": "NOT MET: under-5 mortality fell only 6.36% relative (40.9 to 38.3 per 1,000) and infant mortality only 5.33% (30.0 to 28.4), far short of the B1 25% reductions, and measles immunization fell from 85.33% to 83.01%, below the 90% IA2030 target.",
+      "infant_change_2017_to_2023": -1.6,
+      "infant_change_pct_rel_2017_to_2023": -5.33,
+      "infant_mortality_2017": 30.0,
+      "infant_mortality_2023": 28.4,
+      "measles_change_pp_2017_to_2023": -2.32,
+      "measles_pct_2017": 85.33,
+      "measles_pct_2023": 83.01,
+      "neonatal_change_pct_rel_2017_to_2023": -5.38,
+      "neonatal_mortality_2017": 18.6,
+      "neonatal_mortality_2023": 17.6,
+      "under5_change_2017_to_2023": -2.6,
+      "under5_change_pct_rel_2017_to_2023": -6.36,
+      "under5_mortality_2017": 40.9,
+      "under5_mortality_2023": 38.3
+    },
+    "limitations": "This is a formalization and baseline audit only. It does not test any vaccine, antibiotic or antiviral, does not run a trial, and does not claim a breakthrough in pediatric immunization, multiresistant pathogens, pertussis, tuberculosis, measles, or emerging infections. Lab confirmation / expert review is still required for any future intervention claim under tier3_hybrid_lab.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2017, 7 citations) in Medicine & Clinical Sciences > Pediatrics. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no outcome, population, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a vaccine coverage figure for a single country, a single-disease case series, an adult trial extrapolated to children with no pediatric data, a short-term immunogenicity result, a new antibiotic tested only in adults, or a narrative review. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "loophole_free_spec": {
+      "baseline_year": 2017,
+      "co_primary_outcomes": [
+        "Mortality rate, under-5 (per 1,000 live births), World Bank SH.DYN.MORT",
+        "Mortality rate, infant (per 1,000 live births), World Bank SP.DYN.IMRT.IN"
+      ],
+      "explicit_non_passes": [
+        "A vaccine coverage figure for a single country presented as a world result",
+        "A single-disease case series with no population outcome",
+        "An adult trial extrapolated to children with no pediatric pharmacokinetic, safety or efficacy data",
+        "A short-term (<12 month) immunogenicity or coverage change with no sustained follow-up",
+        "A new antibiotic or antiviral tested only in adults",
+        "A modelling paper or review with no new data or pre-registered test"
+      ],
+      "guardrail": "Measles immunization (World Bank SH.IMM.MEAS) must be at or above 90% (the Immunization Agenda 2030 target) and not below its 2017 level of 85.33%; neonatal mortality (SH.DYN.NMRT) must not worsen relative to 2017.",
+      "id": "HLTH-20143-B1",
+      "integration_track": "Vaccine, antibiotic and antiviral development are separate narrow tracks with their own pre-registered protocol, named pathogen, named pediatric population and age band, named primary endpoint and lab confirmation, not substitutes for the mortality benchmark (see pass_criteria_intervention).",
+      "name": "Child mortality benchmark",
+      "pass_criteria_benchmark_only": "Both co-primary outcomes down at least 25% relative to 2017, sustained for two consecutive years, with the measles guardrail met. Meeting one outcome alone does not pass. An ecological trend alone does not attribute causation to any intervention.",
+      "pass_criteria_intervention": "A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) in a named pediatric population and age band, for a named pathogen, showing a pre-specified efficacy effect on prevention of confirmed disease or on a pre-specified clinical endpoint, with pediatric pharmacokinetic and safety data, powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Adult-only data, immunogenicity-only results, post-hoc subgroups and unregistered analyses do not pass.",
+      "population": "World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world"
+    },
+    "method": "Read the source paper 'Specialty Grand Challenge in Pediatric Infectious Diseases', Front. Pediatr. 5:185 (2017), doi:10.3389/fped.2017.00185, in full. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the two child-mortality indicators the paper's argument is about: under-5 and infant mortality, with neonatal mortality and measles immunization as supporting series. No vaccine, antibiotic or antiviral was tested and none is claimed.",
+    "problem_id": "HLTH-20143",
+    "references": [
+      "https://doi.org/10.3389/fped.2017.00185",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.DYN.MORT?format=json&date=2017:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SP.DYN.IMRT.IN?format=json&date=2017:2023"
+    ],
+    "result": "Spec audit, not a clinical solution: the catalog entry for HLTH-20143 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free child-mortality benchmark (HLTH-20143-B1) and computes its 2017 baseline from public data. Under-5 mortality fell only from 40.9 to 38.3 per 1,000 (2017 to 2023, -6.36%) and infant mortality only from 30.0 to 28.4 (-5.33%), far short of the 25% reductions required, while measles immunization fell from 85.33% to 83.01%, below the 90% target - so the problem remains open.",
+    "source_paper": {
+      "citation": "Specialty Grand Challenge in Pediatric Infectious Diseases. Front. Pediatr. 5:185 (2017). doi:10.3389/fped.2017.00185",
+      "headline_challenges": [
+        "Nearly 1 in 5 children worldwide did not receive routine immunization against vaccine-preventable diseases, with unacceptable inequality",
+        "Return of old diseases: pertussis, tuberculosis and measles re-emerging in parts of the world, with measles prevalence in Europe down >90% but far from eradicated",
+        "Emergence of multiresistant pathogens (carbapenemase-producing rods, New Delhi metallo-beta-lactamase 1), with even less pediatric data than adult data",
+        "Too few pediatric clinical trials: most drugs, including last-line antimicrobials, reach the market without pediatric-specific labelling or PK/PD data",
+        "Emerging infections (MERS-CoV, Zika, Ebola, Chikungunya, Enterovirus D68) with no antiviral drugs or vaccines available for several of them"
+      ],
+      "type": "Specialty grand-challenge editorial, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no population, no intervention, no outcome measure, no baseline, no effect-size threshold, no time horizon, and no falsification criterion."
+    },
+    "title": "Specialty Grand Challenge in Pediatric Infectious Diseases"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_hlth20143.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2017, 7 citations) in Medicine & Clinical Sciences > Pediatrics. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no outcome, population, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a vaccine coverage figure for a single country, a single-disease case series, an adult trial extrapolated to children with no pediatric data, a short-term immunogenicity result, a new antibiotic tested only in adults, or a narrative review. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "proposed_fix": "Formalize the problem as benchmark HLTH-20143-B1 (Child mortality benchmark): population World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world; baseline year 2017; co-primary outcomes Mortality rate, under-5 (per 1,000 live births), World Bank SH.DYN.MORT; Mortality rate, infant (per 1,000 live births), World Bank SP.DYN.IMRT.IN; pass criteria: Both co-primary outcomes down at least 25% relative to 2017, sustained for two consecutive years, with the measles guardrail met. Meeting one outcome alone does not pass. An ecological trend alone does not attribute causation to any intervention. Intervention claims must meet: A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) in a named pediatric population and age band, for a named pathogen, showing a pre-specified efficacy effect on prevention of confirmed disease or on a pre-specified clinical endpoint, with pediatric pharmacokinetic and safety data, powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Adult-only data, immunogenicity-only results, post-hoc subgroups and unregistered analyses do not pass. Explicit non-passes: A vaccine coverage figure for a single country presented as a world result; A single-disease case series with no population outcome; An adult trial extrapolated to children with no pediatric pharmacokinetic, safety or efficacy data; A short-term (<12 month) immunogenicity or coverage change with no sustained follow-up; A new antibiotic or antiviral tested only in adults; A modelling paper or review with no new data or pre-registered test"
+  },
+  "references": [
+    "https://doi.org/10.3389/fped.2017.00185"
+  ]
+}
