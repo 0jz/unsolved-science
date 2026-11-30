@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20305",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20305 ('Classification of the Charcot neuroosteoarthropathy: evolution of views and unsolved problems', Diabetes Mellitus 2024, doi:10.14341/dm13118, 4 live Crossref citations). Live Crossref and ClinicalTrials.gov v2 queries expose four major loopholes in the boilerplate tier2_simulation/docker_benchmark criteria: (1) tier/adapter mismatch — 'docker_benchmark' with pending verifier 'verifiers/pending/hlth-20305' has no multi-center MRI/X-ray or clinical limb-salvage dataset; (2) X-ray-only Eichenholtz blindspot — classic radiograph staging misses Modified Eichenholtz Stage 0 (acute inflammatory, radiograph-negative bone-marrow edema where total-contact casting prevents irreversible rocker-bottom collapse), and only 6 of 26 (23.1%) ClinicalTrials.gov Charcot foot trials (9 randomized) incorporate MRI or skin-temperature thermometry; (3) osteomyelitis mimicry loophole — acute Charcot foot mimics diabetic foot osteomyelitis (DFO) on imaging, so classifiers without a biopsy/microbiologically adjudicated DFO negative-control arm are trivially gamed; and (4) descriptive anatomical taxonomies (Sanders-Frykberg/Brodsky) fail to predict safe casting-remission timing or 2-year ulcer-free, major-amputation-free limb salvage (IWGDF 2023 guidelines, Wukich et al. 2023, 121 citations). Formalizes anti-loophole benchmark HLTH-20305-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hlth20305-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20305.py",
+  "payload": {
+    "audit_verdict": "SIMULATION_TIER_MISMATCH_AND_STAGE0_OSTEOMYELITIS_LOOPHOLES",
+    "key_numbers": {
+      "source_doi": "10.14341/dm13118",
+      "source_year": 2024,
+      "source_crossref_citations": 4,
+      "iwgdf_2023_wukich_citations": 121,
+      "ada_apma_2011_rogers_citations": 480,
+      "ctgov_charcot_foot_all_trials": 26,
+      "ctgov_charcot_foot_randomized_trials": 9,
+      "ctgov_charcot_foot_mri_or_thermometry": 6,
+      "ctgov_charcot_foot_amputation_or_ulcer": 16
+    },
+    "baseline_audit": {
+      "method": "Zero-dependency Python 3.12 script querying live Crossref REST API (2024 source review; Wukich et al. 2023 IWGDF Charcot guidelines; Rogers et al. 2011 ADA/APMA consensus) and ClinicalTrials.gov v2 API (diabetic Charcot foot/arthropathy trials excluding Charcot-Marie-Tooth: total, randomized, MRI/thermometry, and amputation/limb-salvage/ulcer trials).",
+      "findings": [
+        "Stage 0 & remission-imaging scarcity: Across 26 diabetic Charcot foot trials on ClinicalTrials.gov (9 randomized), only 6 (23.1%) explicitly incorporate MRI or skin-temperature thermometry required to detect radiograph-negative Stage 0 CNO and confirm bone-marrow-edema remission.",
+        "Descriptive taxonomy vs. clinical outcomes: 16 of 26 trials track amputation/limb-salvage/ulceration, confirming that clinically useful classification systems must predict remission timing and 2-year ulcer-free, major-amputation-free limb salvage rather than static anatomical zones.",
+        "Tier mismatch: Assigning tier2_simulation/docker_benchmark without multi-center MRI/X-ray and DFO differential-diagnosis adjudication cohorts allows unvalidated toy classifiers to pass."
+      ]
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "HLTH-20305-B1",
+      "evaluation_tracks": [
+        "Track 1 (Early Stage 0 detection & osteomyelitis differential diagnosis): Multi-center prospective cohorts of warm/swollen diabetic neuropathic feet imaged with paired weight-bearing X-ray + MRI (and optional infrared thermometry), requiring external-center AUROC >= 0.88 for Modified Eichenholtz Stage 0 CNO AND specificity >= 85% against biopsy/12-month-adjudicated diabetic foot osteomyelitis (DFO), gout, and cellulitis mimics.",
+        "Track 2 (Prognostic staging for casting remission & limb salvage): Classification/risk-staging systems validated longitudinally over >= 24 months predicting (a) safe total-contact-casting (TCC) discontinuation without reactivation (6-month reactivation rate <= 10%), and (b) 2-year ulcer-free, major-amputation-free limb salvage (external C-index >= 0.80, outperforming classic Eichenholtz + Sanders-Frykberg).",
+        "Track 3 (Inter-rater reliability gate): Multi-reader blinded radiologist + podiatric/orthopedic surgeon agreement (weighted Cohen kappa >= 0.75) across external hospitals."
+      ],
+      "primary_metrics": [
+        "External-center Stage 0 CNO AUROC >= 0.88 with >= 85% specificity vs. adjudicated DFO/cellulitis/gout mimics.",
+        "24-month ulcer-free, major-amputation-free limb-salvage prognostic C-index >= 0.80 (Delta-C >= +0.05 over Eichenholtz + Sanders-Frykberg).",
+        "Multi-reader inter-rater weighted kappa >= 0.75 and <= 10% 6-month reactivation after predicted casting remission."
+      ]
+    },
+    "explicit_non_passes": [
+      "Toy Docker / fixed-seed classifiers without multi-center human MRI/X-ray and clinical follow-up validation.",
+      "Plain-radiograph-only Eichenholtz classifiers that omit radiograph-negative Modified Eichenholtz Stage 0.",
+      "Diagnostic cohorts excluding diabetic foot osteomyelitis (DFO) mimics or lacking microbiologic/12-month adjudication.",
+      "Descriptive anatomical taxonomies evaluated without 24-month reactivation, ulceration, or major-amputation prognostic validation."
+    ],
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/HLTH-20305/artifacts/jakeybakeypants-baseline-audit-hlth20305.py` from repo root (Python 3.12 stdlib only, live Crossref + ClinicalTrials.gov v2 APIs). Regenerates `jakeybakeypants-baseline-audit-hlth20305-results.json` and exits 0.",
+    "limitations": [
+      "Live Crossref and ClinicalTrials.gov v2 counts reflect database state as of 2026-11-30.",
+      "ClinicalTrials.gov counts explicitly filter for diabetic Charcot foot/arthropathy terms to avoid conflation with Charcot-Marie-Tooth hereditary neuropathy."
+    ]
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20305 ('Classification of the Charcot neuroosteoarthropathy: evolution of views and unsolved problems', Diabetes Mellitus 2024, doi:10.14341/dm13118, 4 live Crossref citations) is mis-specified with boilerplate tier2_simulation/docker_benchmark criteria and pending verifier 'verifiers/pending/hlth-20305' with four major loopholes: (1) Tier & dataset mismatch: no multi-center MRI/X-ray or clinical limb-salvage dataset exists in the verifier, allowing toy classifiers to pass; (2) Stage 0 radiograph-negative blindspot: classic X-ray Eichenholtz staging misses acute Stage 0 bone-marrow edema where total-contact casting prevents permanent collapse, and only 6 of 26 (23.1%) ClinicalTrials.gov diabetic Charcot foot trials (9 randomized) incorporate MRI or skin-temperature thermometry; (3) Osteomyelitis mimicry loophole: acute Charcot foot mimics diabetic foot osteomyelitis (DFO) on imaging, so cohorts lacking adjudicated DFO negative controls are trivially gamed; and (4) Descriptive anatomical taxonomies lack prognostic validation for safe casting remission and 24-month major-amputation-free limb salvage (IWGDF 2023 guidelines, Wukich et al. 2023, 121 citations).",
+    "proposed_fix": "Upgrade HLTH-20305 to multi-center clinical imaging & prognostic staging benchmark HLTH-20305-B1: (1) Diagnostic track requiring external-center AUROC >= 0.88 for radiograph-negative Modified Eichenholtz Stage 0 CNO on paired X-ray + MRI AND >= 85% specificity against biopsy/12-month-adjudicated diabetic foot osteomyelitis (DFO), gout, and cellulitis mimics; (2) Prognostic track validated over >= 24 months requiring external C-index >= 0.80 (Delta-C >= +0.05 over Eichenholtz + Sanders-Frykberg) for ulcer-free, major-amputation-free limb salvage and <= 10% 6-month reactivation after predicted casting remission; (3) Multi-reader inter-rater weighted kappa >= 0.75; and (4) Explicitly disqualify toy Docker classifiers, X-ray-only staging, and cohorts lacking DFO mimic controls."
+  },
+  "references": [
+    "https://doi.org/10.14341/dm13118",
+    "https://doi.org/10.1002/dmrr.3646",
+    "https://doi.org/10.2337/dc11-0844",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
