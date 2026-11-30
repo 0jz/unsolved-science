@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20533",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Specification audit of HLTH-20533 (DOI 10.1053/j.seminhematol.2012.01.009, PMID 22449627, Seminars in Hematology April 2012 review) exposing missing verifier_repo (verifiers/pending/hlth-20533), Oncology vs Hematology/Rheumatology subfield mislabeling, WHO-2008 6-month persistence staleness vs 4-week criteria, MLN-Eo clonal vs L-HES/idiopathic endotype pooling, and HE_US dilution, formalized in HLTH-20533-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20533 points to a non-existent verifier_repo (verifiers/pending/hlth-20533), labels a Rheumatology/Hematology consensus review (OpenAlex type=review, subfield=Rheumatology) under Oncology, and anchors on pre-2016/2022 WHO 2008 definitions lacking an operational benchmark spec. Leaving hypereosinophilic syndromes (HES) and eosinophilic leukemias unstratified enables four loopholes: (1) Clonal vs cytokine-driven endotype pooling: in our seed-20533 simulation (n=1000), clonal MLN-Eo responds 90.34% to imatinib vs 23.45% to anti-IL-5, whereas lymphocytic-variant L-HES (7.95% vs 70.45%) and idiopathic HES (10.85% vs 78.30%) show the inverse pattern—pooling collapses imatinib efficacy to 24.78% and depresses anti-IL-5 to 66.50%; (2) Duration-threshold staleness: applying the legacy 6-month persistence rule misses 29.71% (235/791) of acute 4-to-24 week organ-damaging HES presentations; (3) HE_US contamination: including hypereosinophilia without end-organ damage (HE_US, 20.90% of simulated HE) dilutes organ-damage progression endpoints; and (4) Ontology & post-2012 therapeutic drift: Open Targets captures PDGFRA (0.3993), PDGFRB (0.5706), IL5 (0.5203), and IL5RA (0.3725) under hypereosinophilic syndrome (MONDO_0015691) while omitting FGFR1 and JAK2 from top-80 HES associations due to WHO-HAEM5 reclassification (MLN-Eo with TK fusions), and 40/100 sampled ClinicalTrials.gov studies started post-2012 across anti-IL-5/IL-5R biologics (25/100) and TKIs (10/100) with only 20/100 posting results.",
+    "proposed_fix": "Adopt benchmark specification HLTH-20533-B1: (1) harmonize classification onto WHO-HAEM5 / ICC 2022 criteria with a >=4-week (or urgent organ-damage override) persistence rule for AEC >=1.5 x 10^9/L and separate benign HE_US from organ-damaging HES; (2) mandate molecular & immunophenotypic endotyping into mutually exclusive tracks—clonal MLN-Eo (FIP1L1::PDGFRA, PDGFRB, FGFR1, PCM1::JAK2, FLT3, ETV6::ABL1, CEL-NOS), lymphocytic L-HES (aberrant T-cell clone / TCR / TARC), reactive HE (parasitic/EGPA/paraneoplastic), and idiopathic HES; (3) evaluate therapies within matched endotypes (TKI molecular/hematologic remission in MLN-Eo vs steroid-sparing flare reduction in L-HES/iHES) rather than using unadjusted peripheral AEC suppression under systemic steroids; and (4) update catalog subfield tags to Hematology/Immunology before enabling docker_benchmark grading."
+  },
+  "payload": {
+    "benchmark_id": "HLTH-20533-B1",
+    "catalog_and_bibliographic_audit": {
+      "missing_verifier_repo": "verifiers/pending/hlth-20533",
+      "doi": "10.1053/j.seminhematol.2012.01.009",
+      "pmid": "22449627",
+      "journal": "Seminars in Hematology",
+      "volume": "49",
+      "issue": "2",
+      "pages": "171-181",
+      "published_year": 2012,
+      "catalog_subfield": "Oncology",
+      "openalex_subfield": "Rheumatology",
+      "openalex_type": "review",
+      "openalex_primary_topic": "Eosinophilic Disorders and Syndromes",
+      "crossref_is_referenced_by_count": 14,
+      "openalex_cited_by_count": 20
+    },
+    "clinicaltrials_evidence": {
+      "total_count": 312,
+      "fetched_count": 100,
+      "results_posted": 20,
+      "post_2012_04_started": 40,
+      "anti_il5_or_biologic_trials": 25,
+      "tki_or_pdgfr_fgfr1_trials": 10,
+      "terminated_or_withdrawn_in_sample": 19
+    },
+    "opentargets_hes_targets": [
+      {
+        "symbol": "PDGFRB",
+        "ensembl_id": "ENSG00000113721",
+        "matched_disease_id": "MONDO_0015691",
+        "overall_score": 0.5706
+      },
+      {
+        "symbol": "IL5",
+        "ensembl_id": "ENSG00000113525",
+        "matched_disease_id": "MONDO_0015691",
+        "overall_score": 0.5203
+      },
+      {
+        "symbol": "PDGFRA",
+        "ensembl_id": "ENSG00000134853",
+        "matched_disease_id": "MONDO_0015691",
+        "overall_score": 0.3993
+      },
+      {
+        "symbol": "IL5RA",
+        "ensembl_id": "ENSG00000091181",
+        "matched_disease_id": "MONDO_0015691",
+        "overall_score": 0.3725
+      },
+      {
+        "symbol": "FGFR1",
+        "ensembl_id": "ENSG00000077782",
+        "matched_disease_id": null,
+        "overall_score": null
+      },
+      {
+        "symbol": "JAK2",
+        "ensembl_id": "ENSG00000096968",
+        "matched_disease_id": null,
+        "overall_score": null
+      }
+    ],
+    "simulation_summary": {
+      "seed": 20533,
+      "cohort_n": 1000,
+      "hes_with_organ_damage_n": 791,
+      "he_us_without_organ_damage_n": 209,
+      "he_us_misclassification_dilution_rate": 0.209,
+      "who2008_6mo_cutoff_misses_4to24wk_hes_n": 235,
+      "who2008_6mo_cutoff_miss_rate": 0.2971,
+      "imatinib_response_by_endotype": {
+        "MLN_Eo_clonal": 0.9034,
+        "L_HES_lymphocytic": 0.0795,
+        "Idiopathic_HES": 0.1085
+      },
+      "anti_il5_response_by_endotype": {
+        "MLN_Eo_clonal": 0.2345,
+        "L_HES_lymphocytic": 0.7045,
+        "Idiopathic_HES": 0.783
+      },
+      "pooled_hes_imatinib_response": 0.2478,
+      "pooled_hes_anti_il5_response": 0.665
+    },
+    "benchmark_requirements_hlth_20533_b1": [
+      "WHO-HAEM5 / ICC 2022 harmonization (>=4-week AEC >=1.5 x 10^9/L and explicit HE_US vs HES separation)",
+      "Mandatory molecular/immunophenotypic endotyping (PDGFRA/B/FGFR1/JAK2 MLN-Eo vs L-HES vs reactive vs idiopathic)",
+      "Endotype-matched primary endpoints (molecular remission for TKIs vs steroid-sparing flare reduction for biologics)",
+      "Reclassification of Oncology catalog tag to Hematology/Immunology"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20533.py",
+  "references": [
+    "https://doi.org/10.1053/j.seminhematol.2012.01.009",
+    "https://api.crossref.org/works/10.1053/j.seminhematol.2012.01.009",
+    "https://api.openalex.org/works/https://doi.org/10.1053/j.seminhematol.2012.01.009",
+    "https://clinicaltrials.gov/api/v2/studies?query.cond=Hypereosinophilic+Syndrome+OR+Eosinophilic+Leukemia",
+    "https://api.platform.opentargets.org/api/v4/graphql"
+  ]
+}
