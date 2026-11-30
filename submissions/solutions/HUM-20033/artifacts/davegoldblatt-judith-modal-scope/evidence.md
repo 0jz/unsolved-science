@@ -1,0 +1,7 @@
+# Which Judith does the claim refer to?
+
+In chapter III the narrator invites the reader to imagine a gifted sister, supplies the name Judith, and tells of her burial at a crossroads by the Elephant and Castle. Chapter VI returns to that burial place and explicitly warns against looking for her in Sidney Lee’s biography. It then shifts to a collective conditional: money, rooms, freedom and sustained writing give the figure of the dead poet a possible future among women yet to write.
+
+The three checkpoints are the introduction of the supposition, its retrospective geographical callback, and its future-oriented reuse. A concordance can verify that the spatial detail links passages. Counting both mentions as independent observations would give two fictionalized references the weight of two historical records. The conditional future also changes the function of Judith without requiring the claim that the individual described in chapter III survives. This provides an auditable test of a reading of the essay's counterfactual structure, without deciding the essay’s political force by word frequency.
+
+[Catalog source](https://doi.org/10.1353/tsw.2013.a536385) · [Essay’s editorial abstract](https://tswl.utulsa.edu/abstract/unsolved-problems-essayism-counterfactuals-and-the-futures-of-a-room-of-ones-own/) · [Fountain Press 1929 edition, chapters III and VI](https://www.columbia.edu/~em36/VirginiaWoolf/A12a%20-%20ARoomOfOnesOwn-1929-FountainPress.pdf)
