@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10516",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-differential-geometry"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10516 is a corrupted Wikipedia 'Problems solved since 1995' ingestion error: its own title and sole 1-sentence statement literally cite Antoine Song's 2018 proof of Yau's conjecture ('Existence of infinitely many minimal hypersurfaces in closed manifolds', Annals of Mathematics 197(3):859-895, 2023, arXiv:1806.08816, DOI 10.4007/annals.2023.197.3.1, Theorem 1 / \\label{Yau}) AND terminate in broken raw MediaWiki markup '.{{cite web', yet the problem is cataloged as open with no mathematical statement and is misfiled under 'Algebra' instead of 'Geometry & Topology'. An independent Python script verifies exact zero mean curvature H=0 for all generalized Clifford minimal hypersurfaces S^k(sqrt(k/n)) x S^{n-k}(sqrt((n-k)/n)) in S^{n+1} across dimensions 3 <= n+1 <= 7, exact benchmark areas Vol(S^2)=4*pi < Vol(T^2)=2*pi^2 in S^3, and the sublinear Gromov-Guth excess p^{1/(n+1)} = o(p) driving Song's cylindrical-end min-max width contradiction.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Four catalog defects make MATH-10516 invalid as an open problem: (1) Already solved / Wikipedia 'Problems solved since 1995' ingestion error: the entry's own title and sole statement read 'Yau's conjecture (Antoine Song, 2018).{{cite web'. Shing-Tung Yau's 1982 conjecture (that every closed 3-manifold admits infinitely many smoothly embedded closed minimal surfaces) was completely proved by Antoine Song in 'Existence of infinitely many minimal hypersurfaces in closed manifolds' (arXiv:1806.08816; Ann. of Math. 197(3):859-895, 2023, DOI 10.4007/annals.2023.197.3.1), whose Theorem 1 (\\label{Yau}) establishes the stronger result for every closed Riemannian manifold of dimension 3 <= n+1 <= 7. (2) Corrupted raw MediaWiki markup: both title and statement end in truncated wikitext '.{{cite web'. (3) Missing mathematical specification: the 1-line stub omits the statement of Yau's conjecture, the dimension range, and any machine verifier. (4) Misclassified taxonomy: filed under 'Formal Sciences > Mathematics > Algebra' instead of 'Geometry & Topology' (differential geometry / geometric measure theory). Our companion Python script independently verifies generalized Clifford minimal hypersurfaces across S^3..S^7 and Song's sublinear-vs-linear width growth separation.",
+    "proposed_fix": "Mark MATH-10516 as already solved/retired in the catalog, strip the broken '{{cite web' markup, correct taxonomy to 'Formal Sciences > Mathematics > Geometry & Topology', and cite Song (2023, arXiv:1806.08816, DOI 10.4007/annals.2023.197.3.1). If an open geometric-analysis problem is desired, replace it with an explicitly stated open follow-up such as Yau's conjecture for smooth minimal hypersurfaces in dimensions n+1 >= 8 (where singular sets can occur in Almgren-Pitts min-max theory) or the Multiplicity One / Morse-index bounds for non-generic metrics."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-yau-conjecture/verify_yau_song_minimal.py",
+  "references": [
+    "https://arxiv.org/abs/1806.08816",
+    "https://doi.org/10.4007/annals.2023.197.3.1"
+  ]
+}
