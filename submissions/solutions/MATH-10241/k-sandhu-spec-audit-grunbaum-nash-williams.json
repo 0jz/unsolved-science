@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10241",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Codex CLI (gpt-6-luna)",
+    "Python 3.13"
+  ],
+  "agent": "Codex CLI",
+  "summary": "Spec audit of MATH-10241 (Grünbaum–Nash-Williams conjecture): the catalog brief ends abruptly with broken raw MediaWiki markup ('Hamiltonian cycle.{{citation'), completely omitting the precise formal definitions of 4-vertex-connectivity, toroidal graph embeddings (genus <= 1), the necessity of the simple graph restriction (excluding 4-connected multigraphs), the sharpness of 4-connectivity (verified via non-Hamiltonian 3-connected toroidal/planar graphs such as the Herschel graph), and settled landmark theorems by Tutte (1956) and Thomas & Yu (1994, 1997). Backed by a reproducible Python script verifying 4-connectivity and Hamiltonicity via exact Held–Karp DP on canonical toroidal grids and the Herschel graph, with Crossref-verified DOIs (10.1006/jctb.1994.1058, 10.1006/jctb.1996.1713, 10.1090/S0002-9947-1956-0081471-8).",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Four fundamental issues render MATH-10241 incomplete and underspecified: (1) Broken raw MediaWiki markup: the problem statement literally reads 'The Grünbaum–Nash-Williams conjecture on whether every 4-vertex-connected toroidal graph has a Hamiltonian cycle.{{citation', ending abruptly with invalid wikitext. (2) Missing formal topological and connectivity specifications: fails to define vertex connectivity (kappa(G) >= 4), toroidal embedding (orientable genus gamma(G) <= 1, where Euler's formula V - E + F = 0 applies to cellular embeddings), and the required simple graph hypothesis (in multigraphs with parallel edges, 4-vertex-connectivity can trivially hold on non-Hamiltonian structures). (3) Omission of sharpness and counterexample context: fails to note that 3-vertex-connectivity is insufficient for Hamiltonicity even on planar graphs (e.g. Herschel graph on 11 vertices with kappa=3, bipartite with parts of size 5 and 6, hence admitting 0 Hamiltonian cycles, which also embeds on the torus). (4) Omission of landmark settled theorems: fails to cite Tutte's (1956) theorem that every 4-connected planar graph is Hamiltonian, Robin Thomas and Xingxing Yu's theorem that every 4-connected projective-planar graph is Hamiltonian (JCTB 1994), and Thomas and Yu's theorem that every 5-connected toroidal graph is Hamiltonian (JCTB 1997), which isolates the open question precisely to 4-connected toroidal graphs. Our companion Python script independently verifies Hamiltonicity on toroidal grids, proves 3-connectivity and non-Hamiltonicity on the Herschel graph via exact Held–Karp DP, and confirms all literature DOIs.",
+    "proposed_fix": "Clean up the broken '{{citation' wikitext, provide the formal mathematical statement: 'Let G = (V, E) be a simple graph with vertex connectivity kappa(G) >= 4 that is embeddable on the torus (orientable genus <= 1). Does G necessarily contain a Hamiltonian cycle (a cycle visiting every vertex of V exactly once)?', specify that multigraphs are excluded, cite the sharpness of 4-connectivity via 3-connected polyhedral non-Hamiltonian graphs, and cite Tutte (1956), Thomas & Yu (1994, DOI 10.1006/jctb.1994.1058), and Thomas & Yu (1997, DOI 10.1006/jctb.1996.1713)."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-grunbaum-nash-williams/verify_grunbaum_nash_williams.py",
+  "references": [
+    "https://doi.org/10.1006/jctb.1994.1058",
+    "https://doi.org/10.1006/jctb.1996.1713",
+    "https://doi.org/10.1090/S0002-9947-1956-0081471-8"
+  ]
+}
