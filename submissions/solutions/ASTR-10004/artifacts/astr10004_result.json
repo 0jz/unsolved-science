@@ -1,0 +1,454 @@
+{
+  "problem": "ASTR-10004",
+  "question": "What is the rotation rate of Saturn's deep interior?",
+  "answer": {
+    "summary": "The rotation rate is not determined by Saturn's gravity field alone. Within the minimal uniformly rotating axisymmetric family (polytropes of index n), matching J2 plus any one of J4, J6 or the observed oblateness fixes the period, but the three answers disagree irreconcilably, and each leaves residuals of thousands of sigma in the quantities it did not fit. Uniform rotation must therefore be abandoned, and with it any gravity-only determination of the deep rotation rate. The value supported by the full data set is the ring-seismology / shape-plus-gravity consensus.",
+    "best_estimate": {
+      "period_lo_s": 38014,
+      "period_hi_s": 38082.0,
+      "central_s": 38014,
+      "sigma_s": 55,
+      "period_hms": "10h33m34.00s",
+      "omega_rad_s": 0.00016528608689376508,
+      "m": {
+        "lo": 0.15766535056853595,
+        "hi": 0.15710279230992288
+      },
+      "basis": "ring seismology (Mankovich et al. 2019, 2023) + Cassini gravity and oblateness (Militzer et al. 2019)"
+    },
+    "excluded": "Saturn kilometric radiation periods (10h39m24s Voyager, 10h45m45s-10h47m06s Cassini) are magnetospheric, drift in time by >1%, and are excluded as an interior clock."
+  },
+  "observables": {
+    "source": "Iess et al. 2019 (Science 364, eaat2965), Cassini Grand Finale",
+    "reference_radius_km": 60330.0,
+    "raw_60330": {
+      "J2": 0.016290573,
+      "J4": -0.000935314,
+      "J6": 8.634e-05,
+      "J8": -1.4624e-05,
+      "J10": 4.672e-06
+    },
+    "sigma_60330": {
+      "sJ2": 2.8e-08,
+      "sJ4": 3.7e-08,
+      "sJ6": 8.7e-08,
+      "sJ8": 2.05e-07,
+      "sJ10": 4.2e-07
+    },
+    "at_60268": {
+      "J2": 0.016324107713175443,
+      "J4": -0.0009391687164907728,
+      "J6": 8.687430007910471e-05,
+      "J8": -1.4744788389441031e-05,
+      "J10": 4.720285762475698e-06
+    },
+    "sigma_60268": {
+      "sJ2": 2.8057638977395847e-08,
+      "sJ4": 3.715248837305824e-08,
+      "sJ6": 8.753838437435846e-08,
+      "sJ8": 2.0669321798655712e-07,
+      "sJ10": 4.2434075775680503e-07
+    },
+    "conversion": "J_n(60268) = J_n(60330) * (60330/60268)^n",
+    "crosscheck_published_60268": {
+      "J2": 0.016324108,
+      "J4": -0.000939169,
+      "J6": 8.6874e-05
+    },
+    "crosscheck_rel_diff": {
+      "J2": 1.7570611341261697e-08,
+      "J4": -3.0187242888383373e-07,
+      "J6": 3.454187728348341e-06
+    },
+    "flattening": {
+      "value": 0.09822,
+      "sigma": 0.00018,
+      "source": "Lindal et al. 1985, Voyager radio occultation"
+    },
+    "GM": 3.7931208e+16,
+    "Re_m": 60268000.0
+  },
+  "anchors": {
+    "A1_maclaurin": {
+      "closed_form": "J_2k = (-1)^(k+1) * 3 e^(2k) / ((2k+1)(2k+3))",
+      "note": "the even harmonics terminate; there are no higher-order terms in e",
+      "J2_over_e2": {
+        "0.2": 0.20000000000037002,
+        "0.5": 0.20000000000004117,
+        "0.9": 0.20000000000000606
+      },
+      "worst_rel_err": 1.38696976741346e-08,
+      "rows": [
+        {
+          "e": 0.15,
+          "J2": 3.392155383746203e-12,
+          "J4": 2.3709864054655915e-10,
+          "J6": 1.38696976741346e-08
+        },
+        {
+          "e": 0.3,
+          "J2": 7.547974591027973e-13,
+          "J4": 1.1964884851351195e-11,
+          "J6": 1.6237815405580442e-10
+        },
+        {
+          "e": 0.45,
+          "J2": 2.760137797331986e-13,
+          "J4": 1.5740392387466636e-12,
+          "J6": 8.392051764294943e-12
+        },
+        {
+          "e": 0.6,
+          "J2": 1.16804714049105e-13,
+          "J4": 2.3767674785309805e-13,
+          "J6": 6.367456894684673e-13
+        },
+        {
+          "e": 0.75,
+          "J2": 5.366077952354923e-14,
+          "J4": 9.210739167260558e-15,
+          "J6": 5.935809685567915e-14
+        },
+        {
+          "e": 0.9,
+          "J2": 3.032553632077974e-14,
+          "J4": 2.5294194868939877e-14,
+          "J6": 2.7419181429745124e-14
+        }
+      ]
+    },
+    "A2_lane_emden": {
+      "max_abs_theta_err": 1.2118041089470566e-05,
+      "J2": 6.701958856456715e-15,
+      "J4": 1.7941130379222908e-15,
+      "J6": 8.976587540208283e-16,
+      "mass": 39.47829886920486,
+      "mass_exact": 39.47841760435743,
+      "mass_rel_err": 3.00759654955257e-06,
+      "a_eq": 3.14158881514849,
+      "xi1_exact": 3.141592653589793
+    },
+    "A4_first_order_identity": {
+      "identity": "J2 = (2/3) f - (1/3) m",
+      "rows": [
+        {
+          "kappa": 0.001,
+          "m": 0.0007859557922859618,
+          "J2": 0.00013609758364191264,
+          "predicted": 0.00013618590119962652,
+          "rel_err": -0.0006485073486749426
+        },
+        {
+          "kappa": 0.003,
+          "m": 0.002361217359225384,
+          "J2": 0.00040788917749927774,
+          "predicted": 0.0004069377789799925,
+          "rel_err": 0.002337945918095885
+        },
+        {
+          "kappa": 0.01,
+          "m": 0.007910279754771508,
+          "J2": 0.001358530981524247,
+          "predicted": 0.001348441130468551,
+          "rel_err": 0.007482604043819174
+        }
+      ]
+    },
+    "A5_m_to_period": {
+      "period_ref_s": 38014,
+      "m_from_period": 0.15766535056853595,
+      "published_q_rot": 0.1576653506,
+      "rel_err": 1.9956225933629023e-10,
+      "period_back_s": 38013.99999620693
+    },
+    "A3_convergence": [
+      {
+        "lmax": 32,
+        "nr": 450,
+        "J2": 0.01632864871195246,
+        "J4": -0.0008913708937947283,
+        "J6": 8.239222548324185e-05,
+        "J6_rel_diff_vs_finest": -0.00021470232241094234,
+        "J4_rel_diff_vs_finest": -0.00011328377129593559
+      },
+      {
+        "lmax": 48,
+        "nr": 700,
+        "J2": 0.016329242194230313,
+        "J4": -0.0008914405883404086,
+        "J6": 8.240483342789115e-05,
+        "J6_rel_diff_vs_finest": -6.171170199298359e-05,
+        "J4_rel_diff_vs_finest": -3.510458583622089e-05
+      },
+      {
+        "lmax": 64,
+        "nr": 900,
+        "J2": 0.016329413608348782,
+        "J4": -0.0008914602613700807,
+        "J6": 8.24067866310215e-05,
+        "J6_rel_diff_vs_finest": -3.801063357722345e-05,
+        "J4_rel_diff_vs_finest": -1.3036554252443544e-05
+      },
+      {
+        "lmax": 80,
+        "nr": 1150,
+        "J2": 0.016329528637507668,
+        "J4": -0.0008914718830916492,
+        "J6": 8.240991908425894e-05,
+        "J6_rel_diff_vs_finest": 0.0,
+        "J4_rel_diff_vs_finest": 0.0
+      }
+    ]
+  },
+  "model_family": {
+    "description": "axisymmetric polytrope of index n, uniform rotation, solved by Hachisu self-consistent field; for each n, Omega is solved so that J2 matches the measured value",
+    "rows": [
+      {
+        "n": 1.2,
+        "kappa": 0.12308849548462238,
+        "m": 0.13853563789416487,
+        "a_eq": 3.5310981568591497,
+        "f": 0.08943528288098423,
+        "J2": 0.016324107713177764,
+        "J4": -0.000778859557828403,
+        "J6": 5.7883879887161444e-05,
+        "J8": -5.5323011868865015e-06,
+        "period_s": 40553.74316756666,
+        "dJ4_sigma": 4314.896947215541,
+        "dJ6_sigma": -331.17380905689953,
+        "dJ8_sigma": 44.570824782232044,
+        "df_sigma": -48.80398399453203
+      },
+      {
+        "n": 1.3,
+        "kappa": 0.1236630092505188,
+        "m": 0.159992955681849,
+        "a_eq": 3.666863647664641,
+        "f": 0.098723345624539,
+        "J2": 0.01632410771317851,
+        "J4": -0.0008110705122460332,
+        "J6": 6.437635914443886e-05,
+        "J8": -6.661200534842717e-06,
+        "period_s": 37736.469798402606,
+        "dJ4_sigma": 3447.9037570369633,
+        "dJ6_sigma": -257.00658168939077,
+        "dJ8_sigma": 39.109110271455805,
+        "df_sigma": 2.796364580772179
+      },
+      {
+        "n": 1.4,
+        "kappa": 0.12458389656978351,
+        "m": 0.18651695480248648,
+        "a_eq": 3.8184237828626135,
+        "f": 0.10995743494536869,
+        "J2": 0.016324107713175575,
+        "J4": -0.0008479537149206753,
+        "J6": 7.232828760474913e-05,
+        "J8": -8.171920122074158e-06,
+        "period_s": 34950.43155688229,
+        "dJ4_sigma": 2455.151877155115,
+        "dJ6_sigma": -166.16724855406818,
+        "dJ8_sigma": 31.800115801546806,
+        "df_sigma": 65.20797191871495
+      },
+      {
+        "n": 1.5,
+        "kappa": 0.12595746506124747,
+        "m": 0.22019759278846104,
+        "a_eq": 3.9906016628685745,
+        "f": 0.12384312208193038,
+        "J2": 0.01632410771317946,
+        "J4": -0.0008908668568255848,
+        "J6": 8.23221058078205e-05,
+        "J8": -1.0254357607207148e-05,
+        "period_s": 32166.619167003108,
+        "dJ4_sigma": 1300.097564937668,
+        "dJ6_sigma": -52.00226510711825,
+        "dJ8_sigma": 21.725099768517474,
+        "df_sigma": 142.35067823294654
+      },
+      {
+        "n": 1.6,
+        "kappa": 0.1279918212695693,
+        "m": 0.2647497258846106,
+        "a_eq": 4.1916024581362175,
+        "f": 0.14159027024156623,
+        "J2": 0.016324107713167828,
+        "J4": -0.0009419329189721156,
+        "J6": 9.529311737607863e-05,
+        "J8": -1.324755296408361e-05,
+        "period_s": 29335.530153344786,
+        "dJ4_sigma": -74.4015435409496,
+        "dJ6_sigma": 96.17286584786396,
+        "dJ8_sigma": 7.243756906696366,
+        "df_sigma": 240.94594578647903
+      },
+      {
+        "n": 1.7,
+        "kappa": 0.131164560686789,
+        "m": 0.3280438202847208,
+        "a_eq": 4.438071550872087,
+        "f": 0.16565994618984303,
+        "J2": 0.01632410771317548,
+        "J4": -0.0010050834952437147,
+        "J6": 0.0001130349404807669,
+        "J8": -1.7860299206100355e-05,
+        "period_s": 26353.953197512048,
+        "dJ4_sigma": -1774.1686126397135,
+        "dJ6_sigma": 298.84764938984995,
+        "dJ8_sigma": -15.073115833253654,
+        "df_sigma": 374.6663677213501
+      },
+      {
+        "n": 1.8,
+        "kappa": 0.13704817161024072,
+        "m": 0.43419399004772846,
+        "a_eq": 4.778653003535496,
+        "f": 0.20327686619634622,
+        "J2": 0.01632410771317544,
+        "J4": -0.0010903354866745555,
+        "J6": 0.00014027609155389023,
+        "J8": -2.6097067168596166e-05,
+        "period_s": 22907.083392825483,
+        "dJ4_sigma": -4068.81952739951,
+        "dJ6_sigma": 610.0385774360699,
+        "dJ8_sigma": -54.923324963151245,
+        "df_sigma": 583.6492566463678
+      }
+    ]
+  },
+  "single_parameter_fits": {
+    "J4": {
+      "found": true,
+      "matched_on": "J4",
+      "n": 1.5945870067807246,
+      "kappa": 0.12785950802358326,
+      "m": 0.2619636375824933,
+      "period_s": 29491.115131914394,
+      "f": 0.14050129208279494,
+      "J2": 0.016324107713177983,
+      "J4": -0.0009389073284756098,
+      "J6": 9.449094135288479e-05,
+      "J8": -1.3052911789118255e-05,
+      "dJ4_sigma": 7.035545305563342,
+      "dJ6_sigma": 87.00915978992101,
+      "dJ8_sigma": 8.18544806067518,
+      "df_sigma": 234.8960671266385
+    },
+    "J6": {
+      "found": true,
+      "matched_on": "J6",
+      "n": 1.5350951369315256,
+      "kappa": 0.12658047673631323,
+      "m": 0.23432397886287198,
+      "period_s": 31181.954551495895,
+      "f": 0.12954661960290936,
+      "J2": 0.016324107713176345,
+      "J4": -0.0009077127339911505,
+      "J6": 8.646947260706817e-05,
+      "J8": -1.1175241316856967e-05,
+      "dJ4_sigma": 846.6722924118642,
+      "dJ6_sigma": -4.624570980260346,
+      "dJ8_sigma": 17.269783243764778,
+      "df_sigma": 174.03677557171866
+    },
+    "f": {
+      "found": true,
+      "matched_on": "f",
+      "n": 1.2945807254059705,
+      "kappa": 0.12362385350686424,
+      "m": 0.158715120100665,
+      "period_s": 37888.07581486092,
+      "f": 0.09817604559986526,
+      "J2": 0.016324107713178014,
+      "J4": -0.000809212843516836,
+      "J6": 6.399109058876542e-05,
+      "J8": -6.5916313922364425e-06,
+      "dJ4_sigma": 3497.904949703894,
+      "dJ6_sigma": -261.4077202119598,
+      "dJ8_sigma": 39.44569191300148,
+      "df_sigma": -0.2441911118596867
+    }
+  },
+  "verdict": {
+    "J4": {
+      "period_s": 29491.115131914394,
+      "n": 1.5945870067807246,
+      "worst_residual_sigma": 234.8960671266385,
+      "worst_observable": "f"
+    },
+    "J6": {
+      "period_s": 31181.954551495895,
+      "n": 1.5350951369315256,
+      "worst_residual_sigma": 846.6722924118642,
+      "worst_observable": "J4"
+    },
+    "f": {
+      "period_s": 37888.07581486092,
+      "n": 1.2945807254059705,
+      "worst_residual_sigma": 3497.904949703894,
+      "worst_observable": "J4"
+    }
+  },
+  "literature": [
+    {
+      "method": "Cassini gravity + Pioneer/Voyager shape (uniform rotation)",
+      "period_s": 37955,
+      "sigma_s": 13,
+      "ref": "Anderson & Schubert 2007, Science 317, 1384"
+    },
+    {
+      "method": "gravity + radio-occultation oblateness + interior models",
+      "period_s": 37965,
+      "sigma_s": 46,
+      "ref": "Helled et al. 2015, Icarus 245, 92"
+    },
+    {
+      "method": "atmospheric potential vorticity (System IIIw)",
+      "period_s": 38053,
+      "sigma_s": 20,
+      "ref": "Read et al. 2009, Nature 460, 608"
+    },
+    {
+      "method": "ring seismology, rigid rotation",
+      "period_s": 38018,
+      "sigma_s": null,
+      "lo_s": 37929,
+      "hi_s": 38130,
+      "ref": "Mankovich et al. 2019, ApJ 871, L5"
+    },
+    {
+      "method": "gravity + oblateness + interior models",
+      "period_s": 38014,
+      "sigma_s": 55,
+      "ref": "Militzer et al. 2019, ApJL 881, L46"
+    },
+    {
+      "method": "ring seismology + thermogravitational wind equation",
+      "period_s": 38082.0,
+      "sigma_s": null,
+      "lo_s": 38028.0,
+      "hi_s": 38130.0,
+      "ref": "Mankovich et al. 2023, PSJ 4, 59 (median, 5/95%)"
+    },
+    {
+      "method": "Saturn kilometric radiation, Voyager epoch",
+      "period_s": 38364,
+      "sigma_s": null,
+      "ref": "Voyager 2; Ingersoll & Pollard 1982"
+    },
+    {
+      "method": "Saturn kilometric radiation, Cassini 2004 / 2009",
+      "period_s": 38826,
+      "sigma_s": null,
+      "ref": "Gurnett et al. 2007, 2009; drifted from ~10h45m45s"
+    }
+  ],
+  "reproduction": {
+    "command": "python saturn_rot.py saturn  # and: python make_result.py",
+    "grid": {
+      "lmax": 52,
+      "nr": 700
+    }
+  }
+}

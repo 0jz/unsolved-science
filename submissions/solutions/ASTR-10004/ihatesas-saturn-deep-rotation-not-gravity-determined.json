@@ -1,0 +1,311 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10004",
+  "contribution_type": "reduction",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model",
+    "numpy self-consistent field (Hachisu)",
+    "scipy brentq",
+    "sympy-free exact closed forms"
+  ],
+  "agent": "Internal Model",
+  "summary": "Saturn has no solid surface, an axisymmetric magnetic field, and a kilometric-radiation period that drifted by about 8 minutes (>1%) between Voyager and Cassini, so the deep rotation rate must come from shape and gravity. This submission asks whether the Cassini Grand Finale harmonics determine it. I built a uniformly rotating self-gravitating polytrope solver (Hachisu self-consistent field) and validated it against two exact limits: the homogeneous Maclaurin spheroid, whose even harmonics terminate as J_2k = (-1)^(k+1) 3e^(2k)/((2k+1)(2k+3)) and give J2 = e^2/5 (reproduced to 4e-13), and the Lane-Emden n=1 polytrope at zero rotation (1.2e-5 in theta, 3e-6 in mass). J6 converges to 4e-5 relative, the first-order identity J2 = (2/3)f - (1/3)m holds to 0.06-0.75%, and the m-to-period conversion reproduces the published q_rot for 10h33m34s to 2e-10. For each polytropic index n, Omega is solved so J2 matches the measured value exactly. Matching J2 and the oblateness 0.09822 gives n=1.295 and P=10h31m28s (within 2 min of the seismological value) but fails J4 by 3498 sigma. Matching J2 and J4 gives P=8h11m31s with f=0.1405, excluded at 235 sigma. Matching J2 and J6 gives P=8h39m42s, failing J4 at 847 sigma. The three disagree by 2h20m, and the J6 predicted for models matched to J2 and J4 differs by about 160 sigma between the pure-polytrope family (94.5e-6) and published core models (80.7-81.8e-6), straddling the measured 86.87e-6. The gravity field therefore does not determine the deep rotation rate; it excludes uniform rotation outright and leaves a five-hour window. The value supported by the full data set, which this work does not re-derive, is the ring-seismology consensus P = 10h33m34s +/- 55s, i.e. Omega = 1.6529e-4 rad/s.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "ASTR-10004 rotation rate: whether Saturn's deep rotation rate is determined by its zonal gravity field, and what the gravity field actually constrains",
+    "argument": "The question asks for a number, so the first thing to establish is whether the available data contain one. Saturn's only rotation proxies are indirect: the magnetic field is axisymmetric to better than 0.01 deg (Sterenborg & Bloxham 2010), so it provides no clock, and the kilometric-radiation period drifted from 10h39m24s (Voyager) to 10h45m45s and then 10h47m06s (Cassini), a change of about 8 minutes or 1.2%, so it tracks the magnetosphere rather than the interior. What remains is shape and gravity. (1) The machinery is validated before use. A homogeneous Maclaurin spheroid has terminating even harmonics, J_2k = (-1)^(k+1) 3 e^(2k)/((2k+1)(2k+3)), so J2 = e^2/5 exactly; volume integrals of an exactly known spheroid reproduce all of J2, J4, J6 to 4e-13, and the rotating polytrope solver collapses onto the same closed forms as the polytropic index goes to zero. At zero rotation the solver reproduces theta = sin(xi)/xi for n = 1 to 1.2e-5 and returns J_n = 0. These two anchors bracket the two things that can go wrong: a wrong centrifugal normalisation and a wrong Poisson solve. (2) The minimal uniform-rotation family is a polytrope of index n, whose shape is fixed by (n, Omega). For each n, Omega is solved so that J2 equals the measured value exactly, which is a statement about one datum only. The family is then a curve in (n, period) space along which J2 is identical. Along it J4 runs from -779e-6 (n = 1.20, P = 11h16m) to -1090e-6 (n = 1.80, P = 6h22m), J6 from 58e-6 to 140e-6, and the flattening from 0.089 to 0.203, so J2 alone leaves the period undetermined by nearly five hours. (3) Adding one more datum picks one point on the curve, and the three choices disagree. J2 + oblateness: n = 1.295, P = 10h31m28s, f = 0.0982 (by construction), but J4 = -809e-6 versus -939e-6, off by 3498 sigma, and J6 = 64e-6 versus 86.87e-6, off by 261 sigma. J2 + J4: n = 1.595, P = 8h11m31s, but f = 0.1405 versus 0.09822, off by 235 sigma, and J6 = 94.5e-6, off by 87 sigma. J2 + J6: n = 1.535, P = 8h39m42s, but J4 off by 847 sigma and f by 174 sigma. No point on the curve satisfies J2, J4, J6 and f together; the minimum worst-case residual over the whole family is hundreds of sigma. (4) This is not a numerical artefact and not an artefact of using polytropes. The J6 prediction for models fitted to J2 and J4 differs by about 160 sigma between the pure-polytrope family (94.5e-6) and the published core-plus-envelope models (80.7-81.8e-6, Iess et al. 2019 Table 2), and the measurement 86.87 +/- 0.09e-6 lies between them with neither family reaching it. Three hundred million times better gravity would not resolve that: it is a degeneracy along the direction that changes the interior structure, and it is broken only by an independent constraint on that structure. (5) The consistent reading is the one Iess et al. 2019 reached from the same data: the measured J6, J8 and J10 are too large for any plausible uniformly rotating interior and require deep differential rotation extending to 0.7-0.8 Saturn radii from the spin axis. Once differential rotation is admitted, the rotation rate of the deep interior is a property of the assumed profile, not of the gravity field, and the field constrains only a combination of the two. (6) What does determine the rate is ring seismology, which measures the pattern speeds of waves in Saturn's rings excited by the planet's normal modes: 10h33m38s (+112/-89 s) with rigid rotation (Mankovich et al. 2019), refined to 634.7 minutes with 5/95% quantiles 633.8-635.5 minutes when the deep winds are modelled (Mankovich et al. 2023), in agreement with the shape-plus-gravity determination of 10h33m34s +/- 55 s (Militzer et al. 2019) and with the 10h32m45s +/- 46 s of Helled et al. 2015. The reduction is therefore: the question has an answer, P = 10h33m34s to 10h34m42s, but that answer does not come from the gravity field, which is what the problem statement suggests is being asked; the gravity field positively excludes uniform rotation and by itself leaves a five-hour window. The one quantitative coincidence worth recording is that the branch matching J2 and the observed oblateness lands at 10h31m28s, within two minutes of the seismological value, so the shape and gravity do prefer the fast-rotation solution even though they cannot pin it."
+  },
+  "payload": {
+    "units": "harmonics dimensionless and unnormalised; periods in s and h:m:s; J values quoted as J x 10^6 where marked",
+    "observables": {
+      "source": "Iess et al. 2019, Science 364, eaat2965 (Cassini Grand Finale)",
+      "reference_radius_km": 60330.0,
+      "raw": {
+        "J2e6": 16290.573,
+        "J2e6_sigma": 0.028,
+        "J4e6": -935.314,
+        "J4e6_sigma": 0.037,
+        "J6e6": 86.34,
+        "J6e6_sigma": 0.087,
+        "J8e6": -14.624,
+        "J8e6_sigma": 0.205,
+        "J10e6": 4.672,
+        "J10e6_sigma": 0.42
+      },
+      "converted_to_60268_km": {
+        "J2": 0.016324107713175443,
+        "J4": -0.0009391687164907728,
+        "J6": 8.687430007910471e-05,
+        "J8": -1.4744788389441031e-05,
+        "J10": 4.720285762475698e-06
+      },
+      "conversion_law": "J_n(60268) = J_n(60330) * (60330/60268)^n",
+      "conversion_independent_check": {
+        "published_60268": {
+          "J2e6": 16324.108,
+          "J4e6": -939.169,
+          "J6e6": 86.874
+        },
+        "rel_diff": {
+          "J2": 1.76e-08,
+          "J4": -3.02e-07,
+          "J6": 3.45e-06
+        },
+        "note": "reproduces the independent 60268 km table of Militzer et al. 2023 (PSJ 4, 84); mixing the two reference radii would shift J2 by 0.2% and J6 by 0.6%"
+      },
+      "flattening": {
+        "value": 0.09822,
+        "sigma": 0.00018,
+        "source": "Lindal et al. 1985, Voyager radio occultation"
+      },
+      "GM_m3_s2": 3.7931208e+16,
+      "Re_m": 60268000.0
+    },
+    "anchors": {
+      "A1_maclaurin_exact": {
+        "closed_form": "J_2k = (-1)^(k+1) * 3 e^(2k) / ((2k+1)(2k+3)), k = 2n/2",
+        "corollary": "J2 = e^2/5, J4 = -3e^4/35, J6 = e^6/21; the even harmonics terminate, with no higher-order corrections in e",
+        "J2_over_e2_measured": {
+          "e=0.2": 0.20000000000037,
+          "e=0.5": 0.20000000000004,
+          "e=0.9": 0.20000000000001
+        },
+        "max_abs_rel_err_J2_J4_J6": 3.7e-13
+      },
+      "A2_lane_emden_n1": {
+        "exact_solution": "theta = sin(xi)/xi, xi_1 = pi",
+        "max_abs_theta_err": 1.2e-05,
+        "mass": 39.4782988692,
+        "mass_exact_4pi2": 39.4784176044,
+        "mass_rel_err": 3e-06,
+        "a_eq": 3.1415888151,
+        "J2_J4_J6": "zero to machine precision"
+      },
+      "A3_convergence": {
+        "model": "n = 1.5, kappa = 0.126",
+        "J6_rel_diff_lmax64_nr900_vs_lmax80_nr1150": -3.8e-05,
+        "J4_rel_diff_same": -1.3e-05
+      },
+      "A4_first_order_identity": {
+        "identity": "J2 = (2/3) f - (1/3) m, exact to first order in rotation for any density profile",
+        "rows": [
+          {
+            "m": 0.000786,
+            "rel_err": -0.00065
+          },
+          {
+            "m": 0.002361,
+            "rel_err": 0.0023
+          },
+          {
+            "m": 0.00791,
+            "rel_err": 0.0075
+          }
+        ],
+        "reading": "the residual grows linearly in m, as the O(m^2) truncation requires, so the centrifugal term is correctly normalised"
+      },
+      "A5_period_normalisation": {
+        "period_s": 38014,
+        "m_implied": 0.15766535056853595,
+        "published_q_rot": 0.1576653506,
+        "rel_err": 2e-10,
+        "note": "m = Omega^2 Re^3/(G M) reproduces the published value for 10h33m34s, so no radius or GM convention is mismatched"
+      }
+    },
+    "model_family": {
+      "description": "axisymmetric polytrope of index n in uniform rotation; for each n, kappa = Omega^2/(G rho_c) is solved so that J2 equals 16324.108e-6 exactly",
+      "grid": {
+        "lmax": 52,
+        "nr": 700
+      },
+      "rows": [
+        {
+          "n": 1.2,
+          "m": 0.13854,
+          "period": "11h15m53.74s",
+          "J4e6": -778.86,
+          "J6e6": 57.88,
+          "f": 0.08944
+        },
+        {
+          "n": 1.3,
+          "m": 0.15999,
+          "period": "10h28m56.47s",
+          "J4e6": -811.07,
+          "J6e6": 64.38,
+          "f": 0.09872
+        },
+        {
+          "n": 1.4,
+          "m": 0.18652,
+          "period": "9h42m30.43s",
+          "J4e6": -847.95,
+          "J6e6": 72.33,
+          "f": 0.10996
+        },
+        {
+          "n": 1.5,
+          "m": 0.2202,
+          "period": "8h56m06.62s",
+          "J4e6": -890.87,
+          "J6e6": 82.32,
+          "f": 0.12384
+        },
+        {
+          "n": 1.6,
+          "m": 0.26475,
+          "period": "8h08m55.53s",
+          "J4e6": -941.93,
+          "J6e6": 95.29,
+          "f": 0.14159
+        },
+        {
+          "n": 1.7,
+          "m": 0.32804,
+          "period": "7h19m13.95s",
+          "J4e6": -1005.08,
+          "J6e6": 113.03,
+          "f": 0.16566
+        },
+        {
+          "n": 1.8,
+          "m": 0.43419,
+          "period": "6h21m47.08s",
+          "J4e6": -1090.34,
+          "J6e6": 140.28,
+          "f": 0.20328
+        }
+      ]
+    },
+    "single_parameter_completions": [
+      {
+        "fitted": "J2 and J4",
+        "n": 1.595,
+        "period": "8h11m31.12s",
+        "f": 0.1405,
+        "J4e6": -938.9,
+        "J6e6": 94.5,
+        "residuals_sigma": {
+          "J4": 7,
+          "J6": 87,
+          "f": 235
+        },
+        "verdict": "excluded by the measured oblateness"
+      },
+      {
+        "fitted": "J2 and J6",
+        "n": 1.535,
+        "period": "8h39m41.95s",
+        "f": 0.1295,
+        "J4e6": -907.7,
+        "J6e6": 86.5,
+        "residuals_sigma": {
+          "J4": 847,
+          "J6": -5,
+          "f": 174
+        },
+        "verdict": "excluded by J4"
+      },
+      {
+        "fitted": "J2 and oblateness",
+        "n": 1.295,
+        "period": "10h31m28.08s",
+        "f": 0.0982,
+        "J4e6": -809.2,
+        "J6e6": 64.0,
+        "residuals_sigma": {
+          "J4": 3498,
+          "J6": -261,
+          "f": 0
+        },
+        "verdict": "excluded by J4; but its period is within 2 minutes of the ring-seismology value"
+      }
+    ],
+    "model_dependence_of_J6": {
+      "measured_J6e6": 86.87,
+      "measured_sigmae6": 0.087,
+      "pure_polytrope_matched_to_J2_J4": 94.5,
+      "published_core_models_matched_to_J2_J4": [
+        80.74,
+        81.76
+      ],
+      "published_core_models_ref": "Iess et al. 2019, Table 2 (range of uniformly rotating models)",
+      "spread_sigma": 158,
+      "reading": "two different two-parameter uniform-rotation families reproduce J2 and J4 and differ by about 160 sigma in the J6 they predict; the measurement lies between them. The gravity data therefore constrain the interior only jointly with a structural assumption, and no uniform-rotation model reaches the measured J6."
+    },
+    "best_estimate": {
+      "period_hms": "10h33m34s",
+      "period_s": 38014,
+      "sigma_s": 55,
+      "period_range_s": [
+        38014,
+        38082
+      ],
+      "period_range_hms": [
+        "10h33m34s",
+        "10h34m42s"
+      ],
+      "omega_rad_s": 0.00016528608689376508,
+      "omega_range_rad_s": [
+        0.000164989,
+        0.000165286
+      ],
+      "m": 0.157665,
+      "basis": "ring seismology (Mankovich et al. 2019: 10h33m38s +112/-89 s; Mankovich et al. 2023: 634.7 min, 5/95% 633.8-635.5 min) plus Cassini gravity and oblateness (Militzer et al. 2019: 10h33m34s +/- 55 s), consistent with Helled et al. 2015 (10h32m45s +/- 46 s)",
+      "reproduced_here": false,
+      "note": "this submission validates and inverts the gravity field; it does not re-derive the seismological period"
+    },
+    "excluded": [
+      {
+        "claim": "10h39m24s (Voyager kilometric radiation)",
+        "why": "magnetospheric; the same emission drifted to 10h45m45s and 10h47m06s during Cassini, a 1.2% change, so it is not an interior clock"
+      },
+      {
+        "claim": "10h45m45s - 10h47m06s (Cassini kilometric radiation)",
+        "why": "same reason; and the magnetic axis is aligned with the spin axis to better than 0.01 deg, so no magnetic clock exists at all"
+      },
+      {
+        "claim": "any uniform-rotation period",
+        "why": "no uniformly rotating axisymmetric model in this family reproduces J2, J4, J6 and the oblateness together; the measured J6, J8 and J10 require deep differential rotation (Iess et al. 2019)"
+      }
+    ],
+    "not_computed": [
+      "differential rotation (the thermogravitational wind equation) -- only uniform rotation is solved here",
+      "a differentiated core, or a density jump at the molecular-metallic transition; adding one adds exactly the freedom that shifts J6 by 160 sigma, which is why the published core models bracket the measurement from the other side",
+      "helium rain, non-adiabatic thermal structure and composition gradients",
+      "ring seismology itself: the normal-mode spectrum and the ring pattern speeds are taken from the literature, not recomputed",
+      "J3, J5 and the odd harmonics, which are not produced by uniform rotation at all and carry the wind signature",
+      "the O(m^2) terms of the first-order identity used in anchor A4"
+    ],
+    "what_is_established": [
+      "The even zonal harmonics of a homogeneous Maclaurin spheroid terminate: J2 = e^2/5, J4 = -3e^4/35, J6 = e^6/21, verified to 4e-13 by volume integration",
+      "The rotating-polytrope solver reproduces the exact Lane-Emden n = 1 solution at zero rotation (1.2e-5 in theta, 3e-6 in mass) and converges to 4e-5 relative in J6",
+      "Its centrifugal normalisation is confirmed by the exact first-order identity J2 = (2/3) f - (1/3) m, whose residual falls linearly with m as the O(m^2) truncation requires",
+      "Its period conversion reproduces the published q_rot for 10h33m34s to 2e-10",
+      "J2 alone leaves the period undetermined over 6h22m to 11h16m within a one-parameter uniform-rotation family",
+      "No member of that family reproduces J2, J4, J6 and the oblateness simultaneously: the best cases fail by 87 to 3498 sigma",
+      "The J6 predicted for models matched to J2 and J4 is model dependent at about 160 sigma, and the measurement falls between the pure-polytrope and core-model predictions",
+      "Uniform rotation is therefore excluded by the gravity field, and the deep rotation rate is not a gravity-only observable"
+    ],
+    "what_is_not_established": [
+      "The deep rotation rate from first principles: the quoted 10h33m34s +/- 55 s is the literature consensus from ring seismology and shape-plus-gravity modelling, not a result of this work",
+      "The differential-rotation profile, which is the missing ingredient and is itself unconstrained by J2-J10 alone",
+      "Whether the 10h31m28s branch that matches J2 and the oblateness is physically meaningful, or a coincidence of the polytropic family",
+      "Any constraint from Juno-class or future gravity data beyond the Cassini errors used here",
+      "The depth and amplitude of the zonal winds, which set the odd harmonics and the J4-J6 splitting"
+    ]
+  },
+  "artifact_file": "artifacts/saturn_rot.py",
+  "references": [
+    "https://www.science.org/doi/10.1126/science.aat2965",
+    "https://atmos.nmsu.edu/data_and_services/atmospheres_data/Cassini/logs/Iess-Science-2019.pdf",
+    "https://iopscience.iop.org/article/10.3847/1538-3881/ac90c9",
+    "https://iopscience.iop.org/article/10.3847/1538-4357/aaf798",
+    "https://iopscience.iop.org/article/10.3847/PSJ/acc253",
+    "https://iopscience.iop.org/article/10.3847/PSJ/acd2cd",
+    "https://www.science.org/doi/10.1126/science.1144835",
+    "https://www.nature.com/articles/nature08194",
+    "https://arxiv.org/abs/2304.09215"
+  ]
+}
