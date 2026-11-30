@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20008",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Specification audit of LIFE-20008 ('RESEARCH FRONTIERS OF MEMBRANE COMPUTING: OPEN PROBLEMS AND RESEARCH TOPICS', Marian Gheorghe, Gheorghe Paun, Mario J. Perez-Jimenez, Grzegorz Rozenberg, International Journal of Foundations of Computer Science 2013, DOI 10.1142/s0129054113500202; 38 Crossref / 49 OpenAlex citations). Our live Crossref, OpenAlex, and exact P-system simulation audits expose three structural defects: (1) Domain & tier misclassification—even OpenAlex classifies this paper under Physical Sciences -> Mathematics ('DNA and Biological Computing'), and it was published in IJFCS (Theoretical Computer Science / formal language & complexity theory), yet the catalog erroneously files it under Life Sciences -> Biomedical Engineering & Imaging with tier3_hybrid_lab / protocol_peer_review and non-existent verifiers/pending/life-20008 due to keyword collision on 'Membrane'; (2) Umbrella list of open problems with zero formal statement; and (3) Exponential-membrane-division space-time loophole—our exact simulation proves unrestricted elementary membrane division solves 10-variable 3-SAT in 11 steps solely by proliferating 2^10 = 1,024 parallel membranes (1,048,576 at n=20; 1.07e9 at n=30), making polynomial-time claims vacuous without polynomial-space/no-division and uniformity bounds (the Paun Conjecture). We propose reclassifying LIFE-20008 to Computer Science / tier1_formal under LIFE-20008-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-life20008.py",
+  "spec_issue": {
+    "loophole": "1. Domain & tier misclassification (keyword collision): LIFE-20008 cites Gheorghe, Paun, Perez-Jimenez & Rozenberg (2013) in International Journal of Foundations of Computer Science (DOI 10.1142/s0129054113500202; OpenAlex domain: Physical Sciences, field: Mathematics). Membrane Computing (P systems) is a formal computational-complexity and formal-language discipline—not wet-lab biomedical engineering—yet the catalog assigns `Life Sciences -> Biomedical Engineering & Imaging` and `tier3_hybrid_lab / protocol_peer_review` with a non-existent `verifiers/pending/life-20008` repo. 2. Umbrella problem list without formal theorem statement: The paper surveys dozens of open complexity and computability questions across P-system variants, leaving pass/fail completely undefined. 3. Exponential-membrane-division & non-uniformity loophole (exact proof): Allowing unrestricted elementary membrane division (`[a]_e -> [b]_e [c]_e`) or non-uniform (hardcoded per-instance) P-system families trivially solves NP-complete problems in O(n) steps by trading exponential hardware for polynomial time. Our exact 3-SAT simulation (n=10) verifies 11-step resolution solely via 2^10 = 1,024 parallel membranes (scaling to 1,048,576 at n=20 and 1,073,741,824 at n=30), proving that any complexity claim without explicit no-division / polynomial-space bounds and polynomial-time uniformity is vacuous.",
+    "proposed_fix": "Reclassify LIFE-20008 out of Life Sciences / tier3_hybrid_lab into Computer Science & Mathematics (`tier1_formal`, machine-checked Lean 4 / Rocq proof) and scope it to benchmark LIFE-20008-B1 targeting the flagship open complexity problem of Membrane Computing—the Paun Conjecture (and its bounded-resource variants): Formally prove (or refute) in Lean 4 / Rocq whether polynomial-time uniform families of recognizer P systems with active membranes **without elementary membrane division** (`PMC_{AM^0(-d)}`) strictly characterize `P` (`PMC_{AM^0(-d)} = P`) or can decide NP-complete languages, under explicit machine-checked definitions of: (1) polynomial-time uniformity (a deterministic polynomial-time Turing machine constructs the P system Pi_n from unary 1^n, blocking non-uniform lookup tables); (2) confluence (every halting computation yields the same yes/no answer); (3) strict prohibition of elementary membrane division and exponential object-creation shortcuts (total active membranes bounded by poly(n)); and (4) zero `sorry` / unproven axioms in the verified proof artifact."
+  },
+  "payload": {
+    "source_paper": {
+      "doi": "10.1142/s0129054113500202",
+      "title": "RESEARCH FRONTIERS OF MEMBRANE COMPUTING: OPEN PROBLEMS AND RESEARCH TOPICS",
+      "authors": [
+        "Marian Gheorghe",
+        "Gheorghe Paun",
+        "Mario J. Perez-Jimenez",
+        "Grzegorz Rozenberg"
+      ],
+      "journal": "International Journal of Foundations of Computer Science",
+      "year": 2013,
+      "crossref_citations": 38,
+      "openalex_citations": 49,
+      "openalex_domain": "Physical Sciences",
+      "openalex_field": "Mathematics"
+    },
+    "baseline_audit": {
+      "script": "artifacts/jakeybakeypants-baseline-audit-life20008.py",
+      "results_json": "artifacts/jakeybakeypants-baseline-results-life20008.json",
+      "apis_queried": [
+        "Crossref REST API (https://api.crossref.org/works/10.1142/s0129054113500202)",
+        "OpenAlex REST API (https://api.openalex.org/works/https://doi.org/10.1142/s0129054113500202)"
+      ]
+    },
+    "key_numbers": {
+      "crossref_citations": 38,
+      "openalex_citations": 49,
+      "sat_demo_n_vars": 10,
+      "sat_demo_parallel_steps": 11,
+      "sat_demo_membranes_created": 1024,
+      "projected_membranes_n20": 1048576,
+      "projected_membranes_n30": 1073741824
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "LIFE-20008-B1",
+      "recommended_domain": "Computer Science & Mathematics",
+      "recommended_tier": "tier1_formal",
+      "target_theorem": "Paun Conjecture: machine-checked Lean 4 / Rocq proof or refutation of PMC_{AM^0(-d)} = P for polynomial-time uniform, confluent recognizer P systems with active membranes without elementary membrane division.",
+      "anti_loophole_gates": [
+        "Polynomial-time Turing uniformity (Pi_n constructed from 1^n in poly(n) time).",
+        "Confluence (unique accepting/rejecting output across all valid halting traces).",
+        "Strict poly(n) bound on total active membranes (no elementary division / 2^n hardware proliferation).",
+        "Zero sorry/axioms in Lean 4 or Rocq kernel verification."
+      ]
+    },
+    "explicit_non_passes": [
+      "Using elementary membrane division or cell-creation rules that spawn 2^n parallel membranes to claim polynomial-time NP-complete solving.",
+      "Using non-uniform P-system families where the answer or truth table is encoded directly into the per-instance rule set.",
+      "Submitting wet-lab lipid-vesicle / biological-membrane protocols (resulting from the catalog's Biomedical Engineering misclassification) instead of formal complexity proofs."
+    ],
+    "how_to_reproduce": "python3.12 submissions/solutions/LIFE-20008/artifacts/jakeybakeypants-baseline-audit-life20008.py",
+    "limitations": "Live Crossref and OpenAlex citation counts increase monotonically over time; exact counts reflect the UTC timestamp recorded in jakeybakeypants-baseline-results-life20008.json."
+  }
+}
