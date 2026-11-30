@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10017",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": [
+    "claude-sonnet",
+    "python3.12"
+  ],
+  "summary": "Spec audit: ASTR-10017 asks \"why\" reconnection is faster than standard models, with no target rate, regime, or pass criterion; \"standard model\" is undefined (Sweet-Parker). Formalizing ASTR-10017-B1 (script artifacts/jakeybakeypants-audit-astr-10017.py): a model must reproduce a normalized rate 0.01-0.1 independent of Lundquist number S for S>1e4. Offline script with rough order-of-magnitude plasma parameters (typed, not fetched) gives Sweet-Parker rate S^-1/2 = 1.35e-7 for a flare (S=5.5e13, 7.4e4x too slow), 1.1e-4 for magnetotail (S=8.0e7, ~89x too slow), and 0.12 for a lab case (S=69, no discrepancy).",
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_physics",
+    "https://doi.org/10.1063/1.2783986"
+  ],
+  "spec_issue": {
+    "loophole": "Statement does not define the baseline model, regime, or target rate; the discrepancy is regime-dependent (none at S~70, ~1e5 at solar S), so a Hall, plasmoid, or turbulent explanation each can claim to answer it in a favourable regime.",
+    "proposed_fix": "ASTR-10017-B1: fix S range (1e4-1e14) and require a first-principles or simulation-based normalized rate 0.01-0.1 with weak S dependence, in both collisional and collisionless regimes, compared to named measurements (e.g. MMS, MRX)."
+  }
+}
