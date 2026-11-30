@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXP-30067",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": [
+    "claude-sonnet",
+    "python3.12"
+  ],
+  "summary": "Spec audit: ARXP-30067 is a 10-page review (Newman & Stein, Physica A 279 (2000) 159) whose statement is a family of questions across couplings, dimension and lattice, not one falsifiable claim; the catalog text is also truncated. Formalizing ARXP-30067-B1 (script artifacts/jakeybakeypants-audit-arxp-30067.py): fix lattice (Z^2 square, ferromagnetic, Bernoulli(1/2)) and decide whether the fraction of spins flipping infinitely often is 1, in (0,1), or 0. Script (stdlib, seed 1, random-sequential zero-T Glauber with zero-energy flips at p=1/2) shows finite-size fractions of spins flipping per time decade: 1D N=2000: 0.296,0.512,0.674,0.573; 2D L=48: 0.283,0.418,0.442,0.085 over sweeps (0.1,1],(1,10],(10,100],(100,1000]. The 2D drop to 0.085 is a finite-size freezing artefact that cannot decide the infinite-volume question.",
+  "references": [
+    "https://arxiv.org/abs/cond-mat/9911353v1",
+    "https://doi.org/10.1016/S0378-4371(99)00511-7"
+  ],
+  "spec_issue": {
+    "loophole": "The statement bundles many sub-questions (couplings, dimension, lattice) with no pass criterion; any single case (e.g. 1D) could be presented as solving it, and finite-size simulation (which always freezes or traps) can be mistaken for evidence on the infinite-volume question.",
+    "proposed_fix": "ARXP-30067-B1: pick one named case (e.g. Z^2 ferromagnet, zero-energy flips at rate 1/2) and require a proof that the fraction of infinitely-flipping spins is 1, in (0,1), or 0, with any numerics reported only as a function of L and time and not accepted as evidence."
+  }
+}
