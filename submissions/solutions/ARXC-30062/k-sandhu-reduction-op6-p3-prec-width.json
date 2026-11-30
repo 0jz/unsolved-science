@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30062",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Claude Code CLI (sonnet)",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Claude Code CLI",
+  "date": "2026-11-30",
+  "summary": "Machine-checked Lean 4.36.0 formal reduction for Open Problem 6 (Section 3.2, line 1142 of main.tex) of Mnich & van Bevern, 'Parameterized complexity of machine scheduling: 15 open problems' (arXiv:1709.01670v3): P3 | prec, p_j = 1 | C_max parameterized by poset width w. Proves four exact theorems in standalone Lean 4.36.0 + Mathlib v4.36.0 (zero sorry, standard axioms only): (1) p3_schedule_iff_ideal_walk: exact equivalence between feasibility of makespan <= T and existence of a T-step walk from empty set to univ in the 3-machine order-ideal (downset) transition DAG; (2) card_ideals_le_chain_prod: injectivity of the chain-profile map on order ideals for any w-chain cover, yielding |Ideals(J)| <= prod_r (|C_r| + 1) (the exact XP state-space bound n^{O(w)}); (3) makespan_lower_bounds: simultaneous volume (|J| <= m*T) and chain (|C| <= T) lower bounds; and (4) width_le_m_exact_makespan: exact polynomial-time optimality of longest-chain depth scheduling whenever poset width w <= m (in particular w <= 3 for P3).",
+  "proof_file": "artifacts/k-sandhu-reduction-op6-p3-prec-width/P3PrecWidthReduction.lean",
+  "reduction": {
+    "target": "Shortest-path reachability in the 3-machine order-ideal DAG for Open Problem 6 (P3 | prec, p_j = 1 | C_max parameterized by poset width w)",
+    "argument": "For any finite partial order (J, <=) representing precedence constraints on unit-time jobs and m = 3 identical parallel machines, ARXC30062.p3_schedule_iff_ideal_walk proves that a valid schedule of makespan <= T exists if and only if there is a T-step walk from the empty ideal to Finset.univ in the transition graph IdealStep 3, where each step I -> I' adds an antichain I' \\ I of at most 3 minimal remaining jobs. For a poset of width w covered by w chains C_1, ..., C_w (by Dilworth's theorem), ARXC30062.card_ideals_le_chain_prod proves the chain-profile map I |-> (|I cap C_r|)_{r in Fin w} is injective on order ideals, bounding the DAG vertex set by prod_r (|C_r| + 1) <= (n/w + 1)^w. Moreover, ARXC30062.makespan_lower_bounds establishes both |J| <= m*T and |C| <= T for every chain C, and ARXC30062.width_le_m_exact_makespan proves that when w <= m (hence for all w <= 3 on P3), the longest-chain depth function jobDepth is a valid m-machine schedule attaining the exact minimum makespan equal to the maximum chain length. Thus resolving Open Problem 6 reduces strictly to determining whether shortest-path reachability in this width-bounded order-ideal DAG can be accelerated from n^{O(w)} to f(w) * poly(n) for w >= 4."
+  },
+  "references": [
+    "https://arxiv.org/abs/1709.01670v3"
+  ]
+}
