@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ECON-10005",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "A constant-return baseline comes within one percentage point of the held-out US equity premium while erasing stock-return volatility.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": "Use the January–December annual market-minus-bill factor and compounded bill return from Kenneth French, and deflate each nominal gross asset return by the BLS December-to-December CPI-U ratio (FRED CPIAUCNS). Build annual nominal market return as spread plus bill and compute arithmetic means and sample standard deviations. Fit the constant real spread and bill return to the development sample only. The constant baseline passes the proposed premium tolerance alone.",
+    "loophole_free_spec": {
+      "id": "ECON-10005-B1",
+      "scope": "US annual market-versus-Treasury-bill asset-pricing benchmark. The intended evidence concerns the joint distribution implied by the mechanism.",
+      "data": "Use the Kenneth French three-factor annual US market-minus-bill and RF columns with BLS unadjusted CPI-U December levels from the companion script. Before scoring, pin the selected asset and CPI observations and publish their normalized SHA-256. Build real net returns as nominal gross return divided by the observed inflation factor, minus one.",
+      "holdouts": "Use 1970–1999 for parameter fitting and 2000–2023 as a chronological historical evaluation block. A historical block is publicly visible. For a blind replication, escrow the submitted code and parameters before the first observation in a later contiguous block of at least 24 years with the same series definitions.",
+      "evaluation": "Declare the model equations, calibrated parameter values and sources, initialization, burn-in, and units. Freeze the implementation before evaluation. For stochastic models, aggregate each of the three statistics across 2,000 independent 24-year paths, using their median and reporting the 5th and 95th percentiles. Use verifier-owned seeds that are disclosed after scoring. Use holdout inputs only for scoring; simulations may draw jointly modeled shocks.",
+      "co_primary_pass_criteria": [
+        "Absolute difference in arithmetic mean real market-minus-bill return at most 2.0 percentage points per year.",
+        "Absolute difference in the sample standard deviation of annual real market returns at most 4.0 percentage points.",
+        "Absolute difference in arithmetic mean annual real bill return at most 1.0 percentage point."
+      ],
+      "mechanism_gate": "Require a documented model deriving both returns from a common state process and pricing restrictions. State which restrictions generate the premium, evaluate numerical asset-pricing residuals, and provide an ablation that switches off the claimed channel against the same seeds and reports changes to all three moments. An economic interpretation still requires maintainer review.",
+      "threshold_policy": "These are proposed benchmark tolerances in annual percentage-point units. Apply all of them jointly to unrounded values and keep them fixed across submissions."
+    },
+    "explicit_non_passes": [
+      "Matching only a mean premium, including a constant development-mean premium.",
+      "Measuring nominal returns, geometric growth, or a corporate or long-term bond yield in place of the prescribed real arithmetic one-year asset returns.",
+      "Choosing the time window or asset definitions after inspection, using the holdout to set risk aversion or other parameters, or directly targeting the reported holdout moments in the simulation.",
+      "Setting separate exogenous return means to reproduce the premium without an asset-pricing mechanism."
+    ],
+    "limitations": "This is a finite-sample US benchmark and the audit tests one deterministic failure mode. Small samples and regime changes can shift all three moments. Widening the sample, using foreign markets, or discriminating among explanations requires an explicit separate validation protocol.",
+    "key_numbers": {
+      "development_real_premium_pp": 7.876719,
+      "holdout_real_premium_pp": 7.182828,
+      "holdout_real_market_volatility_pp": 18.518859,
+      "holdout_real_bill_mean_pp": -0.846477,
+      "constant_baseline_holdout_premium_error_pp": 0.693891,
+      "constant_baseline_holdout_volatility_pp": 0,
+      "constant_baseline_holdout_bill_mean_error_pp": 2.382896
+    },
+    "how_to_reproduce": "From the repository root, run python3 submissions/solutions/ECON-10005/artifacts/jakeybakeypants-baseline-audit-econ-10005.py. The Python 3.10+ standard-library script fetches the live public inputs and rewrites the adjacent report. Compare the normalized input SHA-256 before comparing numbers if a provider has revised its data."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-econ-10005.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-econ-10005.py",
+  "spec_issue": {
+    "loophole": "The pending exact-numeric criterion names no asset pair, sample, or joint moments. An equation that exactly reproduces a fitted or rounded mean premium can be submitted without any variation in returns or any check on the risk-free rate. A constant premium fitted on 1970–1999 misses the 2000–2023 premium by only 0.694 percentage points while generating zero stock volatility versus 18.519 points observed.",
+    "proposed_fix": "Require joint agreement on real equity premium, real market-return volatility, and mean real bill return in a fixed holdout, supported by a documented asset-pricing mechanism and reviewed against the benchmark in ECON-10005-B1."
+  },
+  "references": [
+    "https://faculty.econ.ucdavis.edu/faculty/kdsalyer/LECTURES/Ecn200e/mehra-prescott.pdf",
+    "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html",
+    "https://fred.stlouisfed.org/series/CPIAUCNS"
+  ]
+}
