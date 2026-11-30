@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20090",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Opus 5.5",
+    "GPT-6.2 Sol"
+  ],
+  "agent": "Codex",
+  "summary": "The card requires a submission to beat a public baseline but leaves the aggregation rule open. In a constructed three-case example, the baseline wins by mean Dice, while the submission wins by mean per-case rank and median Dice. Each method's per-case scores stay fixed across all three calculations.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The mini-review identifies challenge design, execution, and interpretation as concerns for comparative validation. The card leaves the scoring rule unspecified. The constructed example shows that changing the aggregation order or summary statistic can reverse the winner on the same test cases.",
+    "proposed_fix": "Before submissions open, specify the test-case set, per-case metric, aggregation order, summary statistic, and tie rule. Require a strict win under the prespecified rule. Report outcomes under mean score, mean per-case rank, and median score, and label any reversal as scheme-dependent. Report the strict-win frequency under the primary rule using paired bootstrap resampling of test cases with a fixed seed and a stated number of replicates."
+  },
+  "artifact_file": "artifacts/davegoldblatt-beating-the-baseline-flips-between-mean-then-rank-and-rank/audit.md",
+  "references": [
+    "https://doi.org/10.1016/j.euf.2021.05.008",
+    "https://pubmed.ncbi.nlm.nih.gov/34120881/"
+  ]
+}

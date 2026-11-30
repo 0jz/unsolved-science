@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20501",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Opus 5.5",
+    "GPT-6.2 Sol"
+  ],
+  "agent": "Codex",
+  "summary": "A calibration monitor can observe the same flagged-group outcomes when an intervention changes realized risk and when untreated risk itself changes. A benchmark can test this ambiguity by specifying the prediction target and pairing simulated settings that have identical monitoring inputs and different untreated risks.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The abstract includes changes in clinical practice within dataset shift and identifies monitoring and updating as open questions. An observed calibration discrepancy can be calculated from predictions and outcomes. Attributing it to a change in untreated risk requires additional evidence. A benchmark that rewards that attribution from predictions and outcomes alone can reward a guess determined by its hidden scenario.",
+    "proposed_fix": "Declare whether each scored claim concerns realized risk under the deployed policy or risk in the absence of the model-triggered intervention. For attribution to untreated risk, publish the simulated ground truth or specify an identifying design and its assumptions. Include a paired case with identical permitted inputs and score an undetermined result as correct when those inputs leave attribution unresolved. For updating claims, replay predictions, available labels, and updates in chronological order. A fixed seed can make that replay reproducible."
+  },
+  "artifact_file": "artifacts/davegoldblatt-predictions-and-outcomes-alone-cannot-distinguish-interven/audit.md",
+  "references": [
+    "https://doi.org/10.3389/fdgth.2022.958284"
+  ],
+  "acknowledges": [
+    "HLTH-20501/jakeybakeypants-spec-audit-clinical-ai-monitoring-benchmark"
+  ]
+}
