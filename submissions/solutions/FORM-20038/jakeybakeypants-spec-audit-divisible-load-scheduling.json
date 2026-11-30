@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20038",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: FORM-20038 wraps Beaumont, Casanova, Legrand, Robert & Yang's 2005 unified survey on divisible load scheduling ('Scheduling divisible loads on star and tree networks: results and open problems', IEEE TPDS, doi:10.1109/tpds.2005.35; 138 OpenAlex / 93 Crossref cites) in an ungrounded tier1_formal exact_numeric_verifier stub (verifiers/pending/form-20038) specifying no network topology, cost model (linear vs affine), or round-count constraint. Exact Python 3.12 Fraction audits on a 4-worker heterogeneous star (W=100) expose two loopholes: (1) equal splitting gives makespan 145 and reverse ordering gives 22500/437 (51.4874), vs optimal increasing-c_i 1-round makespan 400/11 (36.3636); (2) omitting startup latency (S=0) lets K=20 rounds beat K=1 (30.6061 vs 36.3636), whereas adding affine startup S=0.5 flips the winner (K=20 explodes to 61.0101 vs K=1 38.3636). Formalizes FORM-20038-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20038.py",
+  "references": [
+    "https://doi.org/10.1109/tpds.2005.35",
+    "https://openalex.org/W2168694442",
+    "https://api.crossref.org/works/10.1109/tpds.2005.35"
+  ],
+  "spec_issue": {
+    "loophole": "FORM-20038 cites Beaumont, Casanova, Legrand, Robert & Yang (2005, 'Scheduling divisible loads on star and tree networks: results and open problems', IEEE TPDS, doi:10.1109/tpds.2005.35; 138 OpenAlex / 93 Crossref citations)—a synthesis spanning one-round vs multi-round scheduling, star vs tree networks, and linear vs affine cost models—under tier1_formal / exact_numeric_verifier (verifiers/pending/form-20038) without fixing a topology, startup-latency model, or optimality target. Two exact Fraction loopholes invalidate ungrounded checks on a 4-worker heterogeneous star (W=100, c=(1/10,1/5,1/2,1), w=(1/2,1,2,4)): (1) Ordering & naive baseline sensitivity: equal load splitting (25 each) yields makespan 145 (4.0x slower than optimal) and slowest-link-first continuous DLT yields 22500/437 (51.4874, +41.6% penalty), compared to optimal increasing-c_i 1-round makespan 400/11 (36.3636). (2) Linear vs affine startup inversion: under zero startup cost (S=0), K=20 rounds achieves 30.6061 and beats K=1 (36.3636), rewarding arbitrary fine-grained chunking; under realistic affine startup S=1/2, K=20 jumps to 61.0101 and loses decisively to K=1 (38.3636).",
+    "proposed_fix": "Decompose FORM-20038 by topology and cost regime and formalize exact scheduling benchmark FORM-20038-B1: (1) Explicitly separate one-round star, multi-round affine star, and general-tree NP-hardness/approximation tracks; (2) Mandate non-zero affine startup latencies (S_i > 0, s_i >= 0) and worker memory caps in multi-round schedules so tiny-chunk K -> infinity gaming fails; (3) Score exact rational/MILP makespan ratios against the closed-form increasing-c_i one-round lower bound and steady-state bandwidth/compute throughput bounds across heterogeneous star and multi-level tree benchmarks."
+  }
+}
