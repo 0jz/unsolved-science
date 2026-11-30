@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20521",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20521 cites a 2021 Annals of Vascular Surgery case-report review tagged to Infectious Disease (OpenAlex T10041 score 0.6113 alongside Cardiology T13657) with a boilerplate entry and missing verifier. Live ClinicalTrials.gov v2 (0/9 with posted results) and Berkson/co-occurrence checks formalize HLTH-20521-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20521 has three specification defects: (1) Case-report review, topic-routing & missing-verifier defect: Crossref and OpenAlex confirm doi:10.1016/j.avsg.2021.02.037 (Silvestri & Recchia, Ann. Vasc. Surg. 75:109-119, Aug 2021; 20 Crossref / 25 OpenAlex citations) is a literature review of clinical case reports ('review'), routed to Infectious Disease with low confidence (T10041 score 0.6113) alongside Aortic Thrombus and Embolism (T13657, Cardiology), with a boilerplate statement and missing verifier (verifiers/pending/hlth-20521 does not exist). (2) Clinical-evidence vacuum: ClinicalTrials.gov v2 returns only 9 studies matching aortic pathology + COVID-19 (0 with posted results). (3) Numerator-only co-occurrence, Berkson collider bias & pathology-pooling loopholes: our deterministic check (N=10,000, seed 20521, true causal RR=1.0) shows 15% pandemic SARS-CoV-2 prevalence generates 12 co-occurring aortic cases under universal PCR screening (true RR=0.747), while hospital-control collider bias (2.6x COVID+ control hospitalization) distorts the hospital OR 2.5x to 0.296; pooling aortic thrombosis, aortitis, dissection, and delayed-care AAA rupture also conflates distinct mechanisms.",
+    "proposed_fix": "Cross-tag subfield to Cardiology & Cardiovascular Medicine / Vascular Surgery alongside Infectious Disease, and formalize HLTH-20521 as HLTH-20521-B1 (Population-Denominated, Pathology-Stratified COVID-19 Aortic Risk Benchmark): ban numerator-only case-report series and hospital-control-only comparisons; require population-based cohorts or self-controlled case series (SCCS) comparing post-SARS-CoV-2 risk windows (days 0-28 vs baseline) against non-COVID respiratory-infection controls; stratify acute aortic thrombosis, Type A/B dissection, inflammatory aortitis, and healthcare-delay ruptured AAA separately; and adjust for CT-angiography screening ascertainment and cardiovascular comorbidities."
+  },
+  "payload": {
+    "problem_id": "HLTH-20521",
+    "title": "Aortic Pathology During COVID - 19 Pandemics. Clinical Reports in Literature and Open Questions on the two Co-Occurring Conditions",
+    "source_paper": {
+      "citation": "Silvestri V, Recchia GE. Aortic Pathology During COVID - 19 Pandemics. Clinical Reports in Literature and Open Questions on the two Co-Occurring Conditions. Ann. Vasc. Surg. 75:109-119 (2021). doi:10.1016/j.avsg.2021.02.037",
+      "openalex_type": "review",
+      "openalex_primary_topic": "T10041 (COVID-19 Clinical Research Studies, score 0.6113)",
+      "openalex_secondary_vascular_topic": "T13657 (Aortic Thrombus and Embolism, Cardiology and Cardiovascular Medicine)",
+      "crossref_citations": 20,
+      "openalex_citations": 25
+    },
+    "clinicaltrials_v2_audit": {
+      "total_count": 9,
+      "interventional_count": 4,
+      "observational_count": 5,
+      "completed_count": 5,
+      "studies_with_posted_results": 0
+    },
+    "loophole_simulation_n10000": {
+      "seed": 20521,
+      "population_size": 10000,
+      "cooccurring_covid_aortic_cases_despite_null": 12,
+      "true_population_rr": 0.747,
+      "spurious_hospital_berkson_or": 0.296
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20521-B1",
+      "name": "Population-Denominated, Pathology-Stratified COVID-19 Aortic Risk Benchmark",
+      "anti_loophole_constraints": [
+        "Ban numerator-only case reports or un-denominated single-center COVID+ aortic series.",
+        "Ban hospital-control-only comparisons vulnerable to Berkson collider bias and differential CT-angiography screening.",
+        "Require population-wide cohorts or self-controlled case series (SCCS) stratifying aortic thrombosis, dissection, aortitis, and care-delay AAA rupture with respiratory-infection active comparators."
+      ]
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20521.py",
+  "references": [
+    "https://doi.org/10.1016/j.avsg.2021.02.037",
+    "https://api.crossref.org/works/10.1016%2Fj.avsg.2021.02.037",
+    "https://api.openalex.org/works/https://doi.org/10.1016/j.avsg.2021.02.037",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
