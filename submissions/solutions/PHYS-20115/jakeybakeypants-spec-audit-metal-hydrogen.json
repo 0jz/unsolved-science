@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20115",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit: PHYS-20115 (Hydrogen ordering and magnetic phenomena in metal-hydrogen systems: highlights and open problems) cites a closed-access 2000 review paper (P. Vajda, Physica B 289-290:435-442) under a zero-approximation exact_numeric_verifier without specifying a compound, stoichiometry x in RH_{2+x}, H-sublattice space group, or magnetic observable. Formalized as PHYS-20115-B1. Live Crossref/OpenAlex verification confirms the closed-access review record (oa_url=null), and an exact fcc RKKY lattice sum (|R|/a <= 3.0) across carrier depletion z_eff in {3.0, 2.0, 1.0, 0.4, 0.1} yields Theta_RKKY = {-0.009696, -0.015959, +0.030747, +0.035841, -0.187217}, flipping between AFM and FM order depending on unstated stoichiometry and Fermi-wavevector assumptions.",
+  "references": [
+    "https://doi.org/10.1016/s0921-4526(00)00430-0",
+    "https://api.crossref.org/works/10.1016/s0921-4526(00)00430-0",
+    "https://api.openalex.org/works/https://doi.org/10.1016/s0921-4526(00)00430-0"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20115.py",
+  "spec_issue": {
+    "loophole": "The catalog entry wraps a closed-access 8-page 2000 conference review (P. Vajda, Physica B 289-290:435-442, oa_url=null) under tier1_formal / exact_numeric_verifier ('zero approximation') while naming no rare-earth hydride compound (e.g. GdH_{2+x}, CeH_{2+x}, TbH_{2+x}), hydrogen excess x, octahedral sublattice ordering space group (Fm-3m vs I4_1/amd), spin-lattice Hamiltonian, or falsifiable observable. As demonstrated in the artifact's exact fcc RKKY lattice sum (|R|/a <= 3.0), varying effective conduction electrons per R site z_eff from 3.0 to 0.1 flips the RKKY coupling sum Theta_RKKY twice (-0.009696 AFM at z_eff=3.0 -> +0.030747 FM at z_eff=1.0 -> -0.187217 AFM at z_eff=0.1), allowing any unparameterized magnetic claim to pass.",
+    "proposed_fix": "Formalize as PHYS-20115-B1: split into concrete compound benchmarks (e.g. fcc-to-tetragonal octahedral H-ordering in GdH_{2+x} or LaH_{2+x} at fixed stoichiometry x in [0.10, 0.30] and temperature T), specify an explicit Ising/lattice-gas + Heisenberg/RKKY or DFT+U Hamiltonian with fixed lattice constant a and supercell size, require quantitative prediction of both (1) H-superlattice order-disorder temperature T_H (within +/- 15 K of neutron diffraction) and (2) magnetic transition temperature T_N/T_C and ground-state wavevector q_mag (FM vs AFM), and replace exact_numeric_verifier with tier2_benchmark or tier3_hybrid_lab."
+  }
+}
