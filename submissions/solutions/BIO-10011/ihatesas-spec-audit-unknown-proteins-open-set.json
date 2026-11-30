@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "BIO-10011",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "BIO-10011 ('What do all the unknown proteins do?') makes a quantified claim - about 20% of proteins have unknown biological role - but defines neither 'role known' nor a target, and asks for the function of an open-ended set of proteins. It is filed under Botany & Plant Biology with a protocol_peer_review tier that names no protocol, although a standing community benchmark (CAFA) already measures exactly this.",
+  "date": "2026-11-30",
+  "payload": {
+    "statement_words": 48,
+    "claimed_unknown_share": 0.20,
+    "definition_of_known_function": null,
+    "target_protein_set": null,
+    "subfield": "Botany & Plant Biology",
+    "tier": "tier3_hybrid_lab",
+    "adapter": "protocol_peer_review",
+    "verifier_path": null
+  },
+  "spec_issue": {
+    "loophole": "The entry asks a question whose scope is an unknown set. 'What do all the unknown proteins do?' has no denominator: the 20% figure depends entirely on which annotation source is treated as ground truth, and the entry never says whether 'biological role' means an experimental assay, a curated GO term, a Pfam family assignment, or an inferred homology. Change the criterion and the 20% becomes 8% or 35%, so the premise is not checkable as written. Because the set is defined only by the absence of annotation, the task also has no finite answer: each solved protein leaves the set smaller and the question unchanged, so no submission can complete it and none can fail. The supporting sentence is context rather than a target - conservation across eukaryotes and bacteria is an argument that the proteins matter, not a specification of what a solution must demonstrate. The metadata is also inconsistent: a Botany & Plant Biology subfield for a pan-eukaryotic annotation question, and tier3_hybrid_lab with adapter protocol_peer_review while naming no protocol, no assay and no acceptance threshold, plus no verifier path.",
+    "proposed_fix": "Fix the set, the criterion and the metric. (1) Replace the open set with a frozen list: 'Given the N protein families in release R of a named database that have no experimental GO annotation in any evidence code EXP/IDA/IPI, predict function for a held-out subset and report accuracy against annotations published after the freeze date.' (2) Use the standing benchmark rather than a bespoke protocol: CAFA-style evaluation with its F-max and coverage metrics, a fixed ontology snapshot, a stated evidence-code filter, and a pass mark such as 'F-max at least X above the best published baseline on the same split'. (3) If the intent is experimental rather than computational, state the assay and the number of families to be characterised, with the submission being the characterisation and the tier being the wet-lab protocol that produced it. (4) Move the subfield to Bioinformatics & Computational Biology or Molecular Biology, and either attach the named peer-review protocol that the tier asserts or downgrade the tier. The 20% figure should be reported with its source, its date and its annotation criterion, since it is the only quantitative content in the entry."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Gene_Ontology",
+    "https://en.wikipedia.org/wiki/Protein_function_prediction",
+    "https://en.wikipedia.org/wiki/UniProt"
+  ]
+}
