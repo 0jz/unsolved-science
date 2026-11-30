@@ -3,14 +3,18 @@ name: Rebuild & deploy site
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "submissions/**"
+  schedule:
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: deploy-production
-  cancel-in-progress: false
+  group: deploy-site
+  cancel-in-progress: true
 
 jobs:
   build-and-deploy:
