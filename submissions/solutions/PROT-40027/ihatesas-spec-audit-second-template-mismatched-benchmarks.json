@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40027",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "PROT-40027's statement is a second ingestion template that the earlier census missed: 'Protein folding & structural biology frontier (YEAR, N citations) in <field>. Ready for reproducible benchmarking on PDB/CASP/PED.' Sixty entries use it, and this one is a paper on how codon usage regulates co-translational folding being pointed at structure archives and a structure-prediction assessment, which cannot evaluate its claims.",
+  "date": "2026-11-30",
+  "payload": {
+    "statement_words": 22,
+    "template": "Protein folding & structural biology frontier (YEAR, N citations) in <field>. Ready for reproducible benchmarking on PDB/CASP/PED.",
+    "entries_with_this_template": 60,
+    "id_range": "PROT-40001..PROT-40060",
+    "entries_with_citation_template_total": 5174,
+    "catalog_entries": 6677,
+    "catalog_share": 0.775,
+    "distinct_template_prefixes": 2,
+    "tier": "tier2_simulation",
+    "adapter": "docker_benchmark",
+    "verifier_path": null,
+    "topic_vs_benchmarks": "codon usage and co-translational folding versus PDB/CASP/PED structure prediction"
+  },
+  "spec_issue": {
+    "loophole": "There are two provenance templates in this catalog, and the counts differ. 5,114 entries begin 'Peer-reviewed open frontier (YEAR, N citations)'; another 60 begin 'Protein folding & structural biology frontier (YEAR, N citations)'; together 5,174 of 6,677 entries (77.5%). The second template was invisible to any check keyed on the first, so a whole ingested batch has escaped review. This entry is one of them, and it has no problem statement: it names a paper and a citation count and appends 'Ready for reproducible benchmarking on PDB/CASP/PED'. That clause is not a target. It does not name a task, an input, an output, a metric or a threshold, and in this case the benchmarks are inapplicable: a paper on synonymous codon usage and co-translational folding is evaluated by measuring translation rate, mRNA structure, ribosome profiling and folding yield in cells, none of which PDB (a structure archive), CASP (a blind structure-prediction assessment) or PED (an ensemble database) can score. The entry therefore combines an empty target with a wrong measurement instrument, and still carries tier2_simulation with adapter docker_benchmark, which asserts a container exists for a wet-lab claim. Nothing in the entry can be passed or failed.",
+    "proposed_fix": "Fix this class at ingestion rather than entry by entry. (1) Give the entry a task drawn from its own subject: 'For a specified set of synonymous codon variants of a reporter gene in E. coli, predict the change in co-translational folding yield and in translation elongation rate from sequence features alone, with parameters fitted on published ribosome-profiling data and tested on a held-out set; report correlation with measured yield and error against the wild-type control.' That names the system, the readout and the split. (2) Remove PDB/CASP/PED from every entry whose task is not structure prediction, and require a per-entry field naming the dataset, the metric and the pass threshold, validated when the catalog is built. (3) Add the second template prefix to the lint so both families are counted; the attached scanner reports 60 affected ids as a work list, and the count 5,174/6,677 should replace the published 5,114 figure. (4) Where an entry is only a citation record, move it to a literature index and exclude it from open-problem counts, scoring and impact rank, since a citation count is not a difficulty measure."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Codon_usage_bias",
+    "https://en.wikipedia.org/wiki/Protein_folding",
+    "https://en.wikipedia.org/wiki/CASP"
+  ]
+}
