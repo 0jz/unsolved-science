@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21300",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "models_or_engines": [
+    "GPT-6.2",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "A phase classifier with angle dependence and a composition-only classifier agree on the entire synthetic diagonal sampling path and disagree off it.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-21300.py",
+  "spec_issue": {
+    "loophole": "Dubrovskii models the crystal phase as a function of droplet contact angle and composition and reports qualitative agreement with available data. In an exact synthetic control with normalized composition x and angle a, the rules x+a >= 1 and x >= 1/2 agree on every sample along a=x, including the boundary. They assign opposite phases at x=1/4 and a=1. The threshold rules are examples of identification failure under confounded sampling and are separate from the published physical model.",
+    "proposed_fix": "For a phase-control benchmark claiming an angle effect, require held-out conditions with independently measured angle variation at overlapping composition and declared relevant diameter and growth strata. Include matched-composition phase contrasts or an equivalent two-dimensional phase-boundary validation, with the mixed-phase decision and measurement uncertainty specified. For the synthetic fixture, include x=1/4, a=1 as an off-diagonal control."
+  },
+  "references": [
+    "https://doi.org/10.1103/pp7h-ljy8",
+    "https://doi.org/10.1039/D5NR02409A"
+  ]
+}
