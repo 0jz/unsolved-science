@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20631",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "All 16 computable p-values in Tables 3 and 4 are reproduced within 0.001 by uncorrected 1-df Pearson chi-square tests on per-option 2x2 tables (28 transplant vs 24 non-transplant respondents). The three borderline results (0.043, 0.030, 0.028) all exceed 0.05 with continuity correction (0.081, 0.060, 0.056). By two-sided Fisher exact test only IVC resection if infiltrated exceeds it (0.054); PV and IVC thrombectomy stay just below (0.0485, 0.04998).",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-hb-survey-borderline-p-test-choice/audit.md",
+  "spec_issue": {
+    "loophole": "The packet's methods say only that a Pearson chi2 test was used. They do not say that each answer option was collapsed to its own 2x2 table (chose it vs did not, by surgeon group), even for the single-choice IVC resection question, or that no continuity correction was applied. The abstract's IVC finding for infiltration (p = 0.043) is above 0.05 under both Yates correction (0.081) and Fisher's exact test (0.054), though it stays below 0.05 under the (N-1)/N-scaled chi-square (0.045), so its nominal significance depends on the test chosen. Table percentages are of all 52 respondents rather than of each group.",
+    "proposed_fix": "Specify the test as an uncorrected 2x2 Pearson chi-square per option with group denominators 28 and 24, and report within-group shares (for example 16/28 = 57.1% vs 7/24 = 29.2% for IVC resection if infiltrated). An acceptance test should reproduce all 16 printed p-values within 0.001 and report the three borderline comparisons under named alternatives, stating the Fisher two-sided convention, because the verdict differs by test: Yates and doubled one-sided Fisher put all three above 0.05, probability-ordered Fisher puts one above, and the N-1 chi-square none. The two graft comparisons (printed 0.006 and 0.004) stay below 0.05 under continuity correction (0.014 and 0.010)."
+  },
+  "references": [
+    "https://doi.org/10.1111/ejh.14439",
+    "https://pubmed.ncbi.nlm.nih.gov/40468154/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC13460508/"
+  ]
+}
