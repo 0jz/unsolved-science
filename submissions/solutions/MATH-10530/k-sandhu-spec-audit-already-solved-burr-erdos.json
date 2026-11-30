@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10530",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-graph-ramsey"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10530 is a Wikipedia 'Problems solved since 1995' ingestion error: its own title and entire 1-sentence statement literally cite Choongbum Lee's 2017 proof of the Burr-Erdos conjecture (Annals of Mathematics 185(3):791-829, 2017, arXiv:1505.04773, Theorem 1.1 / \\label{thm:main}), yet the problem is cataloged as open with no mathematical definition of d-degeneracy or graph Ramsey number r(H), and is misclassified under 'Analysis & PDEs' instead of 'Combinatorics & Discrete Mathematics'. An independent Python script verifies exact d-degeneracy via both Matula-Beck peeling and brute-force subgraph minimum degree along with greedy (d+1)-coloring, exhaustively verifies exact linear Ramsey numbers for 1-degenerate (P_3..P_5, K_{1,2}..K_{1,4}) and 2-degenerate (C_3, C_4) graphs, and illustrates Lee's K_{d, n-d} exponential-in-d lower-bound mechanism in G(N, 1/2).",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three catalog defects make MATH-10530 invalid as an open problem: (1) Already solved / Wikipedia 'Problems solved since 1995' ingestion error: the entry's own title and sole statement read 'Burr-Erdos conjecture (Choongbum Lee, 2017).' The 1973 Burr-Erdos conjecture (that for every natural number d there exists c = c(d) such that every d-degenerate graph H on n vertices satisfies r(H) <= c n) was completely proved by Choongbum Lee (arXiv:1505.04773; Ann. of Math. 185(3):791-829, 2017), whose Theorem 1.1 (\\label{thm:main}) proves the stronger universality result that for n >= 2^{d^2 2^{cr}}, every 2-edge-coloring of K_N with N >= 2^{d 2^{cr}} n has a color universal for all d-degenerate r-colorable graphs on <= n vertices (yielding Burr-Erdos via r <= d+1). (2) Missing mathematical specification: the 1-line stub omits definitions of d-degeneracy, graph Ramsey number r(H), and required proof/verification targets, and has no machine verifier. (3) Misclassified taxonomy: MATH-10530 is filed under 'Formal Sciences > Mathematics > Analysis & PDEs' rather than 'Combinatorics & Discrete Mathematics'. Our companion Python script independently verifies exact d-degeneracy, greedy (d+1)-coloring, exact Ramsey numbers r(P_3)=3, r(P_4)=5, r(P_5)=6, r(K_{1,2})=3, r(K_{1,3})=6, r(K_{1,4})=7, r(C_3)=6, r(C_4)=6, and Lee's K_{d, n-d} tightness remark.",
+    "proposed_fix": "Mark MATH-10530 as already solved/retired in the catalog with citations to Lee (2017, arXiv:1505.04773, DOI 10.4007/annals.2017.185.3.2), and correct its taxonomy to 'Formal Sciences > Mathematics > Combinatorics & Discrete Mathematics'. If an open Burr-Erdos problem is desired, replace it with the open quantitative question of determining the optimal dependence of c(d) on d in r(H) <= c(d) |V(H)| for d-degenerate graphs (specifically, whether Lee's double-exponential bound c(d) = 2^{d 2^{O(d)}} can be improved to single-exponential 2^{O(d)} or 2^{O(d log d)}, matching the Omega(2^d n) lower bound from K_{d, n-d})."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-burr-erdos/verify_burr_erdos.py",
+  "references": [
+    "https://arxiv.org/abs/1505.04773",
+    "https://doi.org/10.4007/annals.2017.185.3.2"
+  ]
+}
