@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10040",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live Crossref baseline audit of ASTR-10040 ('How do galactic history and dark matter halos impact the observable properties of galaxies?'): exposes undefined 'observable properties' and 'galactic history' axes, SMHM abundance-matching & assembly-bias degeneracy (3.24x host-halo shift from 0.20 dex scatter at high masses; 83.4x dwarf and 15.7x cluster baryon-efficiency drops around 24.19% L* peak), baryonic-feedback vs DM-microphysics dwarf-halo degeneracy, overlap with ASTR-10035/ASTR-10063, and missing verifiers/pending/astr-10040 under tier1_formal, formalized into benchmark ASTR-10040-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "acknowledges": [
+    "ASTR-10035/jakeybakeypants-spec-audit-galactic-baryon-cycle"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10040.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10040.py",
+  "payload": {
+    "problem_id": "ASTR-10040",
+    "title": "How do galactic history and dark matter halos impact the observable properties of galaxies?",
+    "method": "Audited ASTR-10040 against neighboring entries ASTR-10035 and ASTR-10063 in web/data/shards/physical-sciences.json and local verifier paths, then ran a zero-dependency Python 3.12 script querying live Crossref REST API metadata for 5 canonical galaxy-halo connection, UniverseMachine, Moster SMHM, and CDM small-scale-challenges papers, and computing z=0 baryon-to-star efficiencies and high-mass scatter-induced halo-mass shifts.",
+    "result": "Spec audit and live empirical baseline only (not a cosmological simulation). Confirms verifiers/pending/astr-10040 does not exist and demonstrates that Moster et al. (2013) z=0 baryon-to-star efficiency peaks at 24.19% (10^11.8 M_sun)—83.4x above 10^10 M_sun dwarfs (0.29%) and 15.7x above 10^14 M_sun clusters (1.54%)—while at the steep high-mass slope (M_* ~ M_h^0.392), 0.20 dex scatter in log M_* shifts inferred halo mass by 3.24x, leaving 1-point stellar mass functions degenerate with halo assembly bias, scatter, and dwarf feedback/DM microphysics. Formalized into benchmark ASTR-10040-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "Crossref citation counts reflect live snapshots as of 2026-11-30.",
+        "Moster et al. (2013) z=0 parameters illustrate baseline SMHM scaling; UniverseMachine (Behroozi et al. 2019) jointly fits z=0-10 SFRs, quenched fractions, and UV luminosity functions.",
+        "This submission formalizes an anti-loophole galaxy-halo benchmark (ASTR-10040-B1)."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "cosmic_f_b": 0.1564,
+      "dwarf_1e10_baryon_eff_pct": 0.29,
+      "lstar_1e11_8_baryon_eff_pct": 24.19,
+      "cluster_1e14_baryon_eff_pct": 1.54,
+      "lstar_to_dwarf_efficiency_ratio": 83.4,
+      "lstar_to_cluster_efficiency_ratio": 15.7,
+      "high_mass_halo_shift_for_0_2dex_scatter": 3.24,
+      "moster_2013_crossref_cites": 1368,
+      "bullock_2017_crossref_cites": 1507,
+      "wechsler_tinker_2018_crossref_cites": 866,
+      "behroozi_2019_crossref_cites": 1249,
+      "dwarf_assembly_bias_2013_cites": 12
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10040-B1",
+      "required_observables": [
+        "Break 1-point abundance-matching / Eddington-scatter degeneracy (3.24x halo shift at 0.20 dex scatter) by requiring simultaneous fits to: (1) stellar mass functions Phi(M_*, z=0..10), (2) galaxy-galaxy weak lensing & satellite kinematics (direct M_h calibration), (3) two-point correlation functions xi(r, color, SFR) isolating assembly bias, and (4) conditional quenched fractions f_Q(M_*, env).",
+        "Explicitly parameterize 'observable properties' (M_*, SFR, B/T bulge-disk morphology, effective radius R_e vs halo spin lambda, metallicity, Tully-Fisher / Faber-Jackson residuals) and 'galactic history' (smooth accretion vs merger mass ratio vs environmental stripping).",
+        "Resolve dwarf-scale CDM vs baryonic-feedback degeneracies (core-cusp, satellite counts, too-big-to-fail; Bullock & Boylan-Kolchin 2017) using joint HI rotation curves, stellar velocity dispersions, and strong-lensing subhalo mass functions.",
+        "De-duplicate scope against ASTR-10035-B1 (CGM/gas/metal outflow cycle) and ASTR-10063 (dark-matter particle identity)."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10040/artifacts/jakeybakeypants-audit-astr-10040.py",
+    "limitations": "Specification and live literature/SMHM-scaling baseline audit only; does not execute empirical UniverseMachine MCMC chains or cosmological hydrodynamical simulations."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10040 exhibits five specification loopholes: (1) Undefined observables & history: specifies neither which galaxy properties (M_*, R_e, B/T, SFR, metallicity) nor which history channels (halo formation time z_form, mergers, ram-pressure quenching) must be predicted. (2) SMHM scatter & assembly-bias degeneracy: matching 1-point stellar mass functions leaves a 3.24x halo-mass ambiguity from 0.20 dex scatter at high mass and ignores assembly bias without weak-lensing and 2-point clustering constraints. (3) Dwarf-scale feedback vs DM degeneracy: core-cusp and too-big-to-fail observables are degenerate between SN feedback in CDM and SIDM/WDM without strong-lensing subhalo and kinematic constraints. (4) Sibling overlap: overlaps ASTR-10035 (baryon/metal cycle) and ASTR-10063 (DM identity). (5) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10040 demands a Lean 4 / Coq proof for cosmological galaxy-halo formation.",
+    "proposed_fix": "Adopt benchmark ASTR-10040-B1: (1) Replace tier1_formal with joint empirical/hydrodynamical verification across SMHM, galaxy-galaxy weak lensing, 2-point clustering assembly bias, quenched fractions, morphological size-mass relations, and dwarf kinematics/lensing, bounded against ASTR-10035-B1 and ASTR-10063."
+  },
+  "references": [
+    "https://doi.org/10.1093/mnras/sts261",
+    "https://doi.org/10.1146/annurev-astro-091916-055313",
+    "https://doi.org/10.1146/annurev-astro-081817-051756",
+    "https://doi.org/10.1093/mnras/stz1182",
+    "https://doi.org/10.1093/mnras/stt1551"
+  ]
+}
