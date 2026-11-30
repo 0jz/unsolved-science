@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20112",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit of FORM-20112: catalog turns Ioan A. Rus's 10-problem research program ('GRONWALL LEMMAS: TEN OPEN PROBLEMS', Scientiae Mathematicae Japonicae Online e-2009(2):221-228; OpenAlex W358593517 with mangled author 'Augustin Ioan', doi=None, oa_status=closed despite public JAMS PDF) into a single exact_numeric_verifier stub, bundling open-ended prompts like Problem 9 ('Give new concrete and abstract Gronwall lemmas') and Problem 10 ('Give new applications') alongside unspecified 'in which conditions...' fixed-point questions (Problems 1-4); formalized as FORM-20112-B1 with live OpenAlex/JAMS checks (39 citations, 151,830-byte PDF) and exact Problem 1 / Example 6.2 witnesses.",
+  "references": [
+    "https://openalex.org/W358593517",
+    "https://api.openalex.org/works/W358593517",
+    "http://www.jams.or.jp/scm/contents/e-2009-3/2009-29.pdf"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20112.py",
+  "spec_issue": {
+    "loophole": "FORM-20112 is an OpenAlex stub for Ioan A. Rus (2009, Scientiae Math. Japonicae Online e-2009(2):221-228; W358593517) with adapter='exact_numeric_verifier' (verifiers/pending/form-20112), exhibiting four loopholes: (1) OpenAlex metadata corruption: author 'Ioan A. Rus' is mangled to 'Augustin Ioan', doi=None, and oa_status='closed' even though the full 8-page PDF is publicly hosted at jams.or.jp; (2) 10-in-1 open-ended umbrella: Problems 9 ('Give new concrete and abstract Gronwall lemmas') and 10 ('Give new applications') are open-ended invitations rather than falsifiable conjectures, while Problems 1-4 ('in which conditions do we have x <= A(x) => x <= x*_A?') admit trivial sufficient conditions (e.g. singleton X or constant A) unless non-triviality/necessity is specified; (3) Monotonicity & sharpness omissions: without monotonicity of A, even a 1/2-contraction A(x1,x2)=(0,-x1/2) on (R^2, <=) is a Picard operator with x*_A=(0,0) yet x=(-1,1/4) satisfies x <= A(x)=(0,1/2) while x <= x*_A is False; without sharpness, loose upper bounds (e.g. Example 6.2 classical bound 2e=5.436564 vs. exact fixed point 2e-1=4.436564 at t=1) pass Problem 8 trivially; (4) Verifier mismatch: operator-inequality theorems on ordered L-spaces require Lean 4 / Coq formalization, not exact_numeric_verifier.",
+    "proposed_fix": "Fix the OpenAlex attribution to Ioan A. Rus with the direct JAMS PDF link, retire open-ended Problems 9-10 from tier1_formal, and split/formalize FORM-20112-B1 around a single crisp theorem-level question from Problems 1-8—specifying the ordered L-space (X, ->, <=), operator class (Picard, weakly Picard, Bessaga, non-increasing/mixed-monotone), exact non-triviality/necessity or sharp-upper-bound (x*_A) requirement, and a Lean 4 / Coq formal-proof criterion."
+  }
+}
