@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20596",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "No whole number of patients out of 202 displays as 17.7% under one-decimal rounding or truncation (35/202 = 17.3%, 36/202 = 17.8%). If the figure is a simple proportion of a subset of those 202, the subset has at most 198 patients, but more than 20 denominators from 45 to 198 fit, so the denominator is not identified. The Montemuino rows each fit exactly one count at the listed N: 22/47 and 4/52.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-albain-pcr-denominator-not-202/audit.md",
+  "spec_issue": {
+    "loophole": "Table 1 lists 'N patients' next to 'Pathologic CR' without saying whether the percentage is computed on that N. For Montemuino 2020 the percentages are compatible with the listed N. For Albain 2009 the percentage cannot be a whole-number proportion of the listed 202, so either its denominator differs from the listed N, or one of the two printed figures is misprinted or is not a simple proportion. Using the listed N as denominator or weight for that row would rest on an unverified assumption; the table does not allow the size of any resulting error to be determined.",
+    "proposed_fix": "An acceptance test should check each row for an integer count consistent with the listed N before using N as a weight or denominator. It should flag Albain 2009 as needing its pathologic CR numerator and denominator from the primary report, which the table does not give, and should not treat 198 as an estimate of that denominator."
+  },
+  "references": [
+    "https://doi.org/10.21037/tlcr-20-472",
+    "https://pubmed.ncbi.nlm.nih.gov/34012805/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8107767/"
+  ]
+}
