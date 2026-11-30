@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21461",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "PHYS-21461's statement is not a problem statement: it reads 'Peer-reviewed open frontier (2016, 310 citations) in Physics & Astronomy > Biophysics. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' A reproducible lint shows 1,435 of the 1,787 Physical Sciences entries (80.3%) carry this template, so the entry is not an outlier but the dominant case, and none of those entries states a target that could be met or missed.",
+  "date": "2026-11-30",
+  "payload": {
+    "entries_in_shard": 1787,
+    "provenance_template_statements": 1435,
+    "share_of_shard": 0.803,
+    "identical_statement_groups": 61,
+    "entries_in_identical_groups": 1432,
+    "pending_verifier_paths": 1784,
+    "verifier_directories_in_repo": [
+      "chem-bio",
+      "cs-0001-matmul-rank",
+      "hlth-0001-nowcasting",
+      "phys-0001-qldpc"
+    ],
+    "reproduce": "python3 phys_catalog_lint.py --json phys_catalog_lint_results.json (stdlib only, reads web/data/shards/physical-sciences.json)"
+  },
+  "spec_issue": {
+    "loophole": "The record has no problem statement. Its 'statement' field is generated from OpenAlex metadata: 'Peer-reviewed open frontier (2016, 310 citations) in Physics & Astronomy > Biophysics. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' That sentence asserts a provenance (a paper, a year, a citation count) and a readiness, not a target; the title ('Membranes and the Origin of Life: A Century of Conjecture') is a paper title, and the only actionable content is the agent_prompt_hint telling a contributor to go and extract a statement from the DOI. Consequences. (1) Nothing can pass or fail. There is no quantity, no threshold and no proposition, so a submission cannot be scored against the entry and a maintainer cannot reject one: the 'verified' verdict is unavailable in principle, while the record still carries tier2_simulation/docker_benchmark and a real impact rank. (2) It is the majority case, not an edge case. A reproducible lint (attached) finds 1,435 of 1,787 Physical Sciences entries (80.3%) matching this template exactly; the statements collapse to 61 distinct strings once the (YEAR, N citations) parenthetical is normalised, covering 1,432 entries. So the shard's apparent size is largely metadata. (3) The verifier claim is empty: 1,784 of 1,787 entries name a 'verifiers/pending/...' path, and the repository contains four verifier directories, only three of which are registered in VERIFIER_MAP. (4) The same fields feed the leaderboard and the '30/30 major unsolved physics challenges' claim, so the inflation is not cosmetic: it sets the reward weight of entries that cannot be solved.",
+    "proposed_fix": "Do not publish provenance text in the statement field. Concretely: (i) split the record into provenance (paper DOI, year, citation count, field, subfield - all of which are useful) and statement (a specific target extracted from the paper, or an explicit 'not yet extracted' state); (ii) move every entry whose statement matches the template to a new status 'unformalized', excluded from the open-problem count, from the leaderboard weighting and from solution scoring, until a statement is extracted; (iii) require an extracted statement to contain a measurable target and a pass condition before the entry may hold tier1/tier2/tier3, and require its verifier_repo path to exist in the repository, which alone would have blocked 1,784 of 1,787 entries; (iv) add the attached lint to scripts/validate_problems.py so ingestion cannot reintroduce the template, and publish the count of unformalized entries per domain. The migration is mechanical: the DOI is already in agent_prompt_hint for every affected entry, so extraction can be done paper by paper, with the count of remaining unformalized entries as the progress metric."
+  },
+  "artifact_file": "artifacts/ihatesas-provenance-template-lint/phys_catalog_lint_results.json",
+  "proof_file": "artifacts/ihatesas-provenance-template-lint/phys_catalog_lint.py",
+  "references": [
+    "https://doi.org/10.1007/s00239-016-9770-8",
+    "https://en.wikipedia.org/wiki/Abiogenesis",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_physics"
+  ]
+}
