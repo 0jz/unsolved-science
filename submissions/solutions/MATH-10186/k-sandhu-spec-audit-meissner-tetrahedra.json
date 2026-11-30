@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10186",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Codex CLI (gpt-6-luna)",
+    "Python 3.13"
+  ],
+  "agent": "Codex CLI",
+  "summary": "MATH-10186 ('Are the two Meissner tetrahedra the minimum-volume three-dimensional shapes of constant width?') exhibits four major specification flaws: (1) broken scraping wikitext ('{{citation') in the statement; (2) taxonomic misclassification under 'Formal Sciences > Mathematics > Algebra' rather than Convex and Discrete Geometry; (3) failure to provide formal definitions of constant-width bodies, the construction of the two chiral Meissner bodies (smoothing 3 edges of a Reuleaux tetrahedron by surfaces of revolution), and their exact volume formula V = w^3 * pi * (2/3 - (sqrt(3)/4) * arccos(1/3)) approx 0.419860 w^3; and (4) absence of machine verifier criteria and omission of known local minimality results (Anciaux & Guilfoyle, Proc. Amer. Math. Soc. 139(5):1831-1839, 2011, DOI 10.1090/S0002-9939-2010-10588-9). A reproducible Python verification script verifies the exact volume, ratio against the sphere (approx 80.19%), and equality between both Meissner bodies.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The catalog problem has four specification defects: (1) Truncated markup: statement ends with unparsed '{{citation'. (2) Taxonomy misclassification: categorized under Algebra instead of Convex Geometry. (3) Underspecification of geometry and acceptance target: The prompt refers vaguely to 'the two Meissner tetrahedra' without specifying their exact construction (derived from the Reuleaux tetrahedron by replacing either three edges meeting at a vertex or three edges forming a triangle with spindle surfaces of revolution). It omits the exact closed-form volume V = w^3 * pi * (2/3 - (sqrt(3)/4) * arccos(1/3)) and the local minimality results established by Anciaux and Guilfoyle (2011, DOI 10.1090/S0002-9939-2010-10588-9). (4) Pending verifier lacking machine verification schemas.",
+    "proposed_fix": "Strip '{{citation', reclassify taxonomy to Convex and Discrete Geometry, provide formal definitions for convex bodies of constant width w in R^3, specify the exact boundary equations and volume of both Meissner bodies, and formulate an explicit verification contract."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-meissner-tetrahedra/verify_meissner_tetrahedra.py",
+  "references": [
+    "https://doi.org/10.1090/S0002-9939-2010-10588-9"
+  ]
+}
