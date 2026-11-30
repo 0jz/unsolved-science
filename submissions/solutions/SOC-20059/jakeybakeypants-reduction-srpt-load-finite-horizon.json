@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20059",
+  "contribution_type": "reduction",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "For any fixed number of unit-speed servers and any positive finite-mean service law, an explicit finite-horizon error bound controls the stationary SRPT mean sojourn time. Nested sublevel sets characterize the rightmost acceptable load on compact stable intervals, including tangential contacts.",
+  "date": "2026-11-30",
+  "payload": {
+    "source_question": "Grosof (2019) asks for the maximum M/G/k/SRPT system load with stationary mean sojourn time at most (1+epsilon) times the mean job size.",
+    "scope": "Independent Poisson arrivals, iid finite-mean known service requirements, fixed finite number of unit-speed servers, and preemptive-resume SRPT. Stable positive loads have lambda E[S] < k.",
+    "reduction": "For empty-start expected count F_H the proof gives F_H <= lambda E[T] <= F_H + U, with explicit choices that make U arbitrarily small for each stable load and uniformly on compact stable intervals. The target integrals condition on the finite Poisson arrival count. The nested closed sublevel sets of F_H supply a limit for the supremum of qualifying loads.",
+    "exact_checks": "Python Fraction arithmetic brackets the exact three-arrival coefficient 13/8 at k=2, unit service and horizon 2, bounds an unconditional empty-start Poisson mean, checks a preemptive two-size example, and verifies burn-in parameters for 1/100 mean-count accuracy at load 3/4 under sizes 1 and 3 with equal probability.",
+    "limitations": "The general stochastic result has a written proof. The checker tests its deterministic components and examples. The resulting time horizons can be enormous. A certified numerical interval for the rightmost threshold near tangential contact needs further information. The submission supplies no numerical knee for the source experiment.",
+    "reproduction": "From the repository root run python3 submissions/solutions/SOC-20059/artifacts/jakeybakeypants-srpt-finite-horizon.py with Python 3.10 or newer. The checker uses only the standard library and needs no network or data files."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-srpt-finite-horizon.py",
+  "proof_file": "artifacts/jakeybakeypants-srpt-medium-load-proof.md",
+  "reduction": {
+    "target": "Finite-horizon Poisson order-statistic integrals for the SRPT job count, followed by a nested compact sublevel-set limit.",
+    "argument": "Order the residual jobs and couple the stationary queue to an empty-start run. Bound a tagged job by a truncated-input pooled busy period, use its first two moments to control survivors on rare events, and bound the chance of missing every empty epoch in a block sequence. These estimates give a two-sided absolute error bound for mean job count. Little’s identity converts it to a sojourn-time enclosure. Intersecting compact sublevel sets over increasing horizons recovers the rightmost feasible load without imposing monotonicity on the mean sojourn time."
+  },
+  "references": [
+    "https://doi.org/10.1287/stsy.2019.0042",
+    "https://arxiv.org/abs/1805.07686",
+    "https://arxiv.org/abs/2510.25963"
+  ]
+}
