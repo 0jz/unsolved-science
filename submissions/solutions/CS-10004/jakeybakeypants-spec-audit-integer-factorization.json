@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10004",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Specification audit of CS-10004 ('Can integer factorization be done in polynomial time on a classical (non-quantum) computer?') exposing five critical loopholes: (1) severe subfield misfiling under Computer Vision instead of Algorithms & Computational Number Theory, (2) missing verifier verifiers/pending/cs-10004 paired with an incompatible scalar exact_numeric_verifier adapter, (3) ambiguity between deterministic P, randomized BPP/ZPP, and non-uniform P/poly, (4) bit-length O((log N)^c) vs. pseudo-polynomial O(N^alpha) or sub-exponential L_N[1/3, c] conflation, and (5) random/smooth-integer average-case evasion of worst-case balanced semiprimes. Reproducible Python 3.12 script verifies RSA-2048 log2 scaling gaps (116.88 GNFS / 146.44 rigorous L[1/2,1] vs. 33.0 polynomial b^3) and median 1 vs. 27,573 Pollard-rho steps on balanced 60-bit semiprime 1000000007*1000000009, formalizing benchmark CS-10004-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-cs-10004.py",
+  "spec_issue": {
+    "loophole": "CS-10004 exhibits five compounding specification loopholes verified against the repository and live Crossref/arXiv records: (1) Subfield misfiling: cataloged under 'Computer Vision' (computer-science__computer-vision) rather than Computational Complexity / Number-Theoretic Algorithms. (2) Missing verifier & adapter mismatch: verifiers/pending/cs-10004 does not exist on disk, and exact_numeric_verifier cannot validate a formal proof (Lean 4 / Coq) of either a deterministic/randomized poly-time factoring algorithm or a classical lower bound. (3) Classical model ambiguity: 'classical (non-quantum) computer' fails to distinguish deterministic worst-case P, zero-error/bounded-error probabilistic ZPP/BPP, non-uniform P/poly (where b-bit advice trivially factors N), and heuristic assumptions (GRH / smooth-number heuristics used by GNFS, DOI 10.1007/bfb0091539, 117 citations). (4) Pseudo-polynomial & sub-exponential conflation: without explicitly requiring bit-length complexity O(b^c) where b = floor(log2 N) + 1 (not O(N^alpha)), or distinguishing unconditional sub-exponential L_N[1/2,1] (Lenstra-Pomerance 1992, DOI 10.1090/s0894-0347-1992-1137100-0, 67 citations) and PRIMES in P (AKS), empirical runtimes on small b look flat; at b=2048 bits, GNFS requires ~2^116.88 and L_N[1/2,1] ~2^146.44 ops vs. ~2^33 for b^3. (5) Average-case vs. worst-case semiprime evasion: jakeybakeypants-audit-cs-10004.py shows 161 small-factor integers in [10^12, 10^12+199] take median 1 Pollard-rho step, whereas balanced 60-bit semiprime 1000000016000000063 requires 27,573 steps.",
+    "proposed_fix": "Adopt anti-loophole benchmark CS-10004-B1 and replace exact_numeric_verifier with a formal proof + algorithmic complexity verifier: (1) Reclassify subfield to Computational Complexity / Cryptography & Number Theory. (2) Formulate two crisp formal targets: (a) Constructive positive target: an explicit deterministic (or specified ZPP/BPP) Turing-machine algorithm factoring every integer N >= 2 in proven worst-case O((log N)^c) bit operations without unproved number-theoretic conjectures (e.g. GRH) or non-uniform advice; or (b) Negative lower-bound target: a formal proof that INTEGER-FACTORING-DECISION {(N, k) : N has a nontrivial factor <= k} is not in P (or not in BPP). (3) Require any proposed algorithm to be verified on worst-case balanced semiprime families N = p*q across bit-lengths b in {64, 128, 256, 512, 1024, 2048}, explicitly forbidding heuristic GNFS/QS L_N[alpha, c] bounds, pseudo-polynomial O(N^eps) bounds, quantum subroutines (Shor 1999, DOI 10.1137/s0036144598347011), and random/smooth-integer cherry-picking."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_computer_science#Polynomial_versus_nondeterministic-polynomial_time_for_specific_algorithmic_problems",
+    "https://doi.org/10.1090/s0894-0347-1992-1137100-0",
+    "https://doi.org/10.1007/bfb0091539",
+    "https://doi.org/10.1137/s0036144598347011",
+    "https://arxiv.org/abs/1207.5220",
+    "https://arxiv.org/abs/2511.10851"
+  ]
+}
