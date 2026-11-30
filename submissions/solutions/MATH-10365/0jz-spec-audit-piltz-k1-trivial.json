@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10365",
+  "contribution_type": "spec_audit",
+  "github_handle": "0jz",
+  "models_or_engines": [
+    "Big Pickle",
+    "OpenCode"
+  ],
+  "agent": "OpenCode",
+  "summary": "Audit of MATH-10365: the catalog asks for 'the specific case of the Piltz divisor problem for k = 1', which is already trivial. The proposed repair either records k=1 as resolved with error exponent 0 or restates the open k=2 Dirichlet divisor problem with explicit definitions and target exponent.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The entry supplies neither a definition of the Piltz summatory function D_k(x) nor the error-exponent target, yet it fixes k = 1. Under the standard definition d_1(n)=1 and D_1(x)=sum_{n<=x}1=floor(x)=x+O(1), so the error exponent is 0 and the question has a one-line answer. The genuine open Dirichlet divisor problem is k = 2. With status 'open', tier1_formal, and exact_numeric_verifier, a submitter can pass a trivial O(1) proof off as resolving an open problem, or exploit the missing exponent definition to choose a different normalization.",
+    "proposed_fix": "Define d_k(n) and D_k(x)=sum_{n<=x}d_k(n), and define alpha_k as the infimum of theta such that D_k(x)=main_term_k(x)+O(x^{theta+epsilon}) for every epsilon>0. Either mark k=1 resolved with alpha_1=0 and D_1(x)=floor(x), or replace the statement with the open k=2 case: find the infimum theta for sum_{n<=x}d(n)=x log x+(2 gamma-1)x+O(x^{theta+epsilon}). State the verifier tier and proof obligation explicitly."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Analytic_number_theory",
+    "https://en.wikipedia.org/wiki/Divisor_problem"
+  ]
+}
