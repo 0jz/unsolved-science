@@ -1,0 +1,85 @@
+# L-nestings of P₄-designs at the eight orders in Problem 48
+
+Problem 48 in Mario Gionfriddo’s 2014 survey asks for existence at orders
+10, 12, 14, 16, 20, 22, 28 and 34. The answer is yes at every listed order,
+already at the smallest possible positive indices (3, 4). Lucia Gionfriddo’s
+2001 Theorem 4.5.4 leaves exactly these orders as possible exceptions.
+
+## Certificates
+
+Give the vertices labels 0 through n−1. A tuple (c,a,b,e,f) of five distinct
+vertices pairs the path a—b—e—f with the star centered at c whose four leaves
+are a,b,e,f. The union is isomorphic for every tuple by mapping the center
+and the four path positions in order.
+
+The file blocks.json gives a positive integer d and a list of base tuples
+for each order. Develop every tuple by applying the same permutation to
+all five entries for every t from 0 through d−1. For v<d⌊n/d⌋, the
+permutation sends v to d⌊v/d⌋ + ((v mod d + t) mod d). For other vertices
+it fixes v. In these certificates the permutation acts on contiguous
+cycles of size d and fixes vertex 15 at order 16.
+
+```text
+order   d   base tuples   developed tuples
+   10   5             9                 45
+   12   3            22                 66
+   14   7            13                 91
+   16   3            40                120
+   20   5            38                190
+   22  11            21                231
+   28   7            54                378
+   34  17            33                561
+```
+
+For each tuple, count three path edges and four star edges, using the
+unordered pair of endpoint labels as the edge key. In every certificate,
+the path multiset contains each of the n(n−1)/2 edges exactly three times,
+and the star multiset contains each exactly four times. The checker also
+compares the constituent edge sets to confirm that each individual layer
+has no repeated blocks. Thus each tuple pairs one path block with one
+star block, bijectively. All five distinct entries belong to the vertex
+set; the path vertices are exactly the star leaves. These checks prove
+that each certificate is an L-nesting according to Definition 1 in the
+2014 survey.
+
+To reproduce the calculation from this artifact directory, run
+`python3 verify.py`. The verification uses integer arithmetic and the
+Python standard library. Its output is included in verification.csv.
+
+## Relation to earlier nesting definitions
+
+Section 3 of the 2014 survey cites Milici and Quattrocchi (2000, 2002)
+for the same-index precursor. The 2000 paper pairs each path with an
+external star on a subset of its vertices. Equal indices and equal
+numbers of blocks force the path and the star to have the same number
+of edges, so a P₄ is paired with an S₃ in that formulation. Definition 1
+in the survey uses all four path vertices as leaves, giving S₄ and
+separate indices λ and μ. The predecessor for this specific spectrum
+is Lucia Gionfriddo’s 2001 Theorem 4.5.4.
+
+## Consequence for the spectrum
+
+If the two positive indices are λ and μ, counting blocks in both designs
+gives λ·binom(n,2)/3 = μ·binom(n,2)/4. An external star center requires
+n≥5. Hence (λ, μ) = (3r, 4r) for a positive integer r. Theorem 4.5.4 of
+the 2001 paper supplies all other n≥5, and repeating all paired blocks r
+times supplies those indices under the multigraph design convention
+(Result 2). This completes the existence spectrum for L-nested P₄-designs.
+
+## References
+
+- Mario Gionfriddo, “L-Nesting and Multinesting in G-Designs: Recent Results
+  and 50 New Open Problems,” Applied Mathematical Sciences 8 (2014),
+  6113–6132. Definition 1 and Problem 48.
+  https://doi.org/10.12988/ams.2014.48628
+- Lucia Gionfriddo, “On the spectrum of nested G-designs, where G has
+  four non-isolated vertices or less,” Australasian Journal of
+  Combinatorics 24 (2001), 59–80. Result 2, Theorem 4.5.4 and Corollary 4.5.
+  https://ajc.maths.uq.edu.au/pdf/24/ocr-ajc-v24-p59.pdf
+- Salvatore Milici and Gaetano Quattrocchi, “On nesting of path designs,”
+  J. Combin. Math. Combin. Comput. 32 (2000), 115–127, §1.
+  https://combinatorialpress.com/article/jcmcc/Volume%20032/vol-32-paper%2010.pdf
+- Salvatore Milici and Gaetano Quattrocchi, “On nesting of G-decompositions
+  of λKᵥ where G has four nonisolated vertices or less,” Discrete
+  Mathematics 255 (2002), 297–315.
+  https://doi.org/10.1016/S0012-365X(01)00406-X
