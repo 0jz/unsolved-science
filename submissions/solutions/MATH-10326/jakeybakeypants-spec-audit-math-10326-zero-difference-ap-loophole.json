@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10326",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "summary": "Spec audit of MATH-10326 (Erdős conjecture on APs in sets with divergent reciprocal sum). The statement does not require a non-zero common difference or distinct terms, so the conclusion is vacuous for every nonempty set (constant progressions). The exact_numeric_verifier tier is also structurally unable to check the divergence hypothesis on finite data. A stdlib-only repro script is included.",
+  "date": "2026-01-15",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-math-10326-zero-difference-ap-loophole/verify_math_10326.py",
+  "spec_issue": {
+    "loophole": "(1) The statement says a divergent-reciprocal set 'contains arbitrarily long arithmetic progressions' but never requires common difference d >= 1 or distinct terms. Under the literal reading a, a+0, a+2*0, ... lies in any nonempty set, so the conclusion holds for every set, including convergent ones such as the powers of 2 (reciprocal sum ~2, no nontrivial 3-AP). The repro shows a length-1000 'AP' in the powers of 2 under d>=0, and no 3-AP under d>=1. A formalization or numeric check built on the literal wording would accept a trivially 'proved' statement. (2) The verifier adapter is exact_numeric_verifier with 'exact algebraic/numeric verification', but the hypothesis (divergence of the sum of 1/a over an infinite set) and the conclusion (for every k) are infinite quantifications. Any finite set has a finite reciprocal sum, and finite partial sums do not separate the classes: a convergent 3-AP-free Stanley-type set reaches a partial sum of about 3.0, above the partial sum of the divergent prime reciprocals up to 10^6 (about 2.89). The spec gives no finite-certificate format, so the only meaningful route is a formal proof, and no Lean statement skeleton is supplied. (3) The spec does not say that the k=3 case (Bloom-Sisask, Kelley-Meka line of work) and the prime-set case (Green-Tao) are already known, and it defines no milestones, so partial results cannot be scored consistently.",
+    "proposed_fix": "State the conjecture formally: for every infinite A subset of N_{>=1} with sum_{a in A} 1/a = infinity, and every k, there exist a and d >= 1 with a + j*d in A for all 0 <= j < k. Publish this as a fixed Lean 4 theorem statement and require the verifier to compile against it, with d >= 1 explicit. Drop or replace exact_numeric_verifier with a tier1_formal Lean check, since finite numerics cannot certify it. Add milestones for known special cases (k=3 quantitative bounds, primes, density-version reductions) so partial results are scored separately."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Erd%C5%91s_conjecture_on_arithmetic_progressions"
+  ]
+}
