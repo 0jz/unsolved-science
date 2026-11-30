@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0006",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "date": "2026-11-30",
+  "summary": "Spec audit: 'omega < m Omega_H' is a scattering-gain condition, not an instability criterion. Without a trapping condition (omega^2 < mu^2 or a mirror), a growth rate compared to H0, and a defined saturation law, submissions can pass while containing only non-growing modes. Proposed the four-part condition with the 10 M_sun / a*=0.9 worked numbers (Omega_H = 4.19e-12 eV, mu band 2.1e-12 to 4.8e-12 eV). Differs from the acknowledged PHYS-0006/jakeybakeypants-spec-audit-bh-superradiance, which concerns the linear-versus-nonlinear mismatch, the missing benchmark grid and the absent verifier: this audit concerns the defining inequality itself - omega < m Omega_H is a scattering-gain condition and admits non-growing modes, so trapping and Gamma > H0 have to be stated.",
+  "spec_issue": {
+    "loophole": "The problem identifies rotational superradiant instabilities by the parenthesis '(omega < m Omega_H)'. That inequality is only the condition for a mode to gain energy on scattering from the ergoregion; it is necessary and not sufficient for an instability. A growing cloud also needs trapping: for a massive field a bound state with omega_R^2 < mu^2, for a massless field a mirror/cavity. Modes with omega < m Omega_H but omega > mu escape to null infinity carrying positive flux and never grow. The set defined by the stated condition therefore contains non-growing modes, and a submission that verifies only omega < m Omega_H would pass review with no instability at all. Second, no timescale is given: a growth rate below H0 never produces a cloud or an endpoint. Third, 'saturation endpoints' has no stated backreaction law, so 'the endpoint' is not a number. Numbers for the case the brief highlights (M = 10 M_sun, a* = 0.9): r+ = 2.12e4 m, Omega_H = 6.36e3 s^-1 = 4.19e-12 eV; the l = m = 1 bound states live in mu ~ [2.1e-12, 4.8e-12] eV, which is a proper subset of the modes satisfying omega < Omega_H. The fastest growth rate (alpha = GM mu = 0.4) is Gamma ~ 0.2 s^-1, i.e. Gamma/H0 ~ 9e16, so the timescale is comfortably satisfied in this case - but the spec does not require it, and for lower mu the inequality Gamma > H0 is what decides whether anything forms.",
+    "proposed_fix": "State the full instability condition as four checkable requirements: (i) trapping, omega_R^2 < mu^2 (or an explicit mirror boundary), with the bound-state spectrum for l = m = 1 given as omega_R ~ mu (1 - alpha^2/2), alpha = G M mu; (ii) superradiance, omega_R < m Omega_H; (iii) growth within a Hubble time, Gamma_SR > H0, with Gamma_SR reported as a number; (iv) for the endpoint, a stated saturation law (self-gravity or GW emission) and a numerical saturation amplitude, not the word 'saturation'. Add the reference case M = 10 M_sun, a* = 0.9 with Omega_H = 4.19e-12 eV and the band mu in [2.1e-12, 4.8e-12] eV as the worked example, so a submission must reproduce those numbers before going further."
+  },
+  "references": [
+    "https://arxiv.org/abs/1501.06570"
+  ],
+  "proof_file": "artifacts/ihatesas-superradiance-condition-is-not-instability/phys0006_kerr.py",
+  "acknowledges": [
+    "PHYS-0006/jakeybakeypants-spec-audit-bh-superradiance"
+  ]
+}
