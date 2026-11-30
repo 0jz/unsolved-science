@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10240",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Codex CLI (gpt-6-luna)",
+    "Python 3.13"
+  ],
+  "agent": "Codex CLI",
+  "summary": "Spec audit of MATH-10240 (Erdős–Hajnal conjecture): the catalog brief ends abruptly with truncated raw MediaWiki markup ('subgraph{{citation'), entirely omitting the formal mathematical statement, the quantifier on constant c(H) > 0, the distinction between general graphs (where max(omega, alpha) = O(log n)) vs. H-free graphs (polynomial bound n^{c(H)}), settled base cases (all |V(H)| <= 4, cographs, Bull graph), and modern near-polynomial breakthroughs by Bucić–Nguyen–Scott–Seymour (2024). Backed by a reproducible Python script verifying the cograph base cases across all 1,024 order-5 graphs, asymptotic separation, and Crossref-verified DOIs (10.1016/0166-218X(89)90045-0, 10.1002/jgt.21730, 10.1007/s00493-023-00015-w, 10.1093/imrn/rnae065).",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Four critical flaws leave MATH-10240 malformed and underspecified: (1) Broken truncated markup: the catalog statement terminates mid-sentence with raw wikitext 'The Erdős–Hajnal conjecture on large cliques or independent sets in graphs with a forbidden induced subgraph{{citation', providing zero formal definitions or mathematical inequalities. (2) Missing formal conjecture statement: fails to specify that for every fixed finite graph H, there exists an absolute constant c(H) > 0 such that every graph G with n vertices containing no induced copy of H satisfies max(omega(G), alpha(G)) >= n^{c(H)} (where omega(G) is the clique number and alpha(G) is the independence number). (3) Unstated baseline context and settled cases: omits Erdős's (1947) random graph baseline showing general graphs have max(omega, alpha) <= 2 log2(n), as well as known settled families including all H on <= 4 vertices (P4-free cographs where omega*alpha >= n implies c(P4) = 1/2), the Bull graph (Chudnovsky–Safra 2008), and C5 / P5 progress. (4) Missing modern progress: omits the landmark near-polynomial bound of Bucić, Nguyen, Scott, and Seymour (IMRN 2024, arXiv:2301.10147) proving max(omega(G), alpha(G)) >= exp(c(H) * sqrt(log n log log n)). Our companion Python verification script independently tests all 1,024 graphs on 5 vertices to verify the cograph omega*alpha >= n bound, compares growth rates, and validates all primary Crossref DOIs.",
+    "proposed_fix": "Replace the truncated '{{citation' text with the precise formal conjecture: 'For every fixed graph H, there exists a constant c(H) > 0 such that every finite graph G containing no induced subgraph isomorphic to H has max(omega(G), alpha(G)) >= |V(G)|^{c(H)}.' State the known settled cases (|V(H)| <= 4, bull graph), reference Bucić–Nguyen–Scott–Seymour's near-polynomial bound, and cite the primary works via DOIs 10.1016/0166-218X(89)90045-0, 10.1002/jgt.21730, and 10.1093/imrn/rnae065."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-erdos-hajnal/verify_erdos_hajnal.py",
+  "references": [
+    "https://doi.org/10.1016/0166-218X(89)90045-0",
+    "https://doi.org/10.1002/jgt.21730",
+    "https://doi.org/10.1007/s00493-023-00015-w",
+    "https://doi.org/10.1093/imrn/rnae065"
+  ]
+}
