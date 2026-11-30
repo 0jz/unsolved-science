@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10501",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-additive-combinatorics"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10501 is a Wikipedia 'Problems solved since 1995' ingestion error: its own title and entire 1-sentence statement literally cite Joel Moreira, Florian Richter, and Donald Robertson's 2018 proof of the Erdos sumset conjecture (Annals of Mathematics 189(2):605-652, 2019, arXiv:1803.00498, Theorem 1.2 / \\label{thm_erdosNatural}), yet the problem is cataloged as open with no mathematical definition of upper density or infinite sumsets B + C subset A. An independent Python script verifies finite-scale sumset witnesses B + C subset A via iterative translate intersections on arithmetic progressions, Beatty sequences, Bohr neighborhoods, and pseudorandom dense sets, confirms the shift-correlation average matches d(A)^2, and verifies the parity obstruction showing why unshifted B + B subset A fails on the odd integers (density 1/2) while B + C subset A and shifted B + B + 1 subset A succeed.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Two critical catalog defects make MATH-10501 invalid as an open problem: (1) Already solved / Wikipedia 'Problems solved since 1995' ingestion error: the entry's own title and sole statement read 'Erdos sumset conjecture (Joel Moreira, Florian Richter, Donald Robertson, 2018).' The Erdos sumset conjecture (Conjecture 1.1 / \\label{conjecture_erdossumset} in arXiv:1803.00498: every A subset N with positive upper density limsup_{N->infty} |A cap {1..N}|/N > 0 contains B + C for infinite subsets B, C subset N) was completely proved by Moreira, Richter, and Robertson (arXiv:1803.00498; Ann. of Math. 189(2):605-652, 2019), who in fact established the stronger Folner-sequence version (Theorem 1.2 / \\label{thm_erdosNatural}) and a generalization to countable amenable groups (Theorem 1.3 / \\label{thm_erdos_sumset_amenable}). (2) Missing mathematical specification: the 1-line catalog stub provides no definition of upper density, Folner density, sumset B + C, or what a solver is supposed to prove, and has no machine verifier. Our companion Python script independently verifies finite-scale B + C subset A witnesses across structured (AP, Beatty, Bohr) and pseudorandom dense sets, confirms the shift-correlation average ~ d(A)^2, and illustrates the parity obstruction separating B + C (and shifted B + B + t) from unshifted B + B.",
+    "proposed_fix": "Mark MATH-10501 as already solved/retired in the catalog with citations to Moreira, Richter, and Robertson (2019, arXiv:1803.00498, DOI 10.4007/annals.2019.189.2.4). If an open additive-combinatorics problem in this line of research is desired, replace it with a precisely stated open follow-up from the Kra-Moreira-Richter-Robertson program (e.g., characterizing the precise conditions under which a positive-density set A subset N contains an unshifted infinite sumset B + B, or quantitative/finitary bounds on the minimal N(delta, k) guaranteeing B + C subset A cap [1, N] with |B| = |C| = k for every set A of density >= delta)."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-erdos-sumset/verify_erdos_sumset.py",
+  "references": [
+    "https://arxiv.org/abs/1803.00498",
+    "https://doi.org/10.4007/annals.2019.189.2.4"
+  ]
+}
