@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40019",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PROT-40019 is a retrospective 2023 survey stub vulnerable to solved single-domain folding loopholes; formalized as date-locked post-AF3 RNA/complex/fold-switching/NMR-ensemble benchmark PROT-40019-B1 with live Crossref & RCSB PDB v2 audit.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40019.py",
+  "payload": {
+    "problem_id": "PROT-40019",
+    "title": "Before and after AlphaFold2: An overview of protein structure prediction",
+    "result": "Spec audit, not a structure-prediction model: PROT-40019 contains only generic boilerplate ('Protein folding & structural biology frontier (2023, 387 citations)...') pointing to a historical overview paper (Bertoline et al. 2023) with no implemented verifier (verifiers/pending/prot-40019). Static single-domain protein folding is already solved, so grading PROT-40019 on generic PDB RMSD/lDDT allows trivial reward-hacking. This submission formalizes the genuinely open post-AF2/AF3 frontiers into date-locked multi-track benchmark PROT-40019-B1 (RNA 3D folding, antibody-antigen/orphan hetero-complexes, fold-switching metamorphic proteins, and Solution NMR conformational ensembles) backed by a live Crossref & RCSB PDB v2 audit.",
+    "method": "Audited PROT-40019 and verified live Crossref metadata for Bertoline et al. (2023, Front. Bioinform.), Kryshtafovych et al. (2023, CASP15 assessment), and Chakravarty & Porter (2022, Protein Sci., AF2 failure on fold-switching proteins). Implemented a zero-dependency Python 3.12 script querying live RCSB PDB Search API v2 to quantify structural-data asymmetries across protein monomers, hetero-complexes, RNA-only/RNA-containing structures, and Solution NMR ensembles, plus exact post-2023-09-30 (post-AF3 cutoff) blind release pools.",
+    "source_paper": {
+      "citation": "Bertoline LMF, Lima AN, Krieger JE, Teixeira SK. Before and after AlphaFold2: An overview of protein structure prediction. Front. Bioinform. 3:1120370 (2023). doi:10.3389/fbinf.2023.1120370",
+      "type": "Historical retrospective overview of protein structure prediction, not a quantitative benchmark",
+      "what_it_does_not_contain": "No blind date-locked test split, no separation of solved single-domain folding from open RNA/complex/ensemble frontiers, no homology-leakage ceiling, and no quantitative pass threshold."
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (3 DOIs) and RCSB PDB Search API v2 (search.rcsb.org/rcsbsearch/v2/query, blind cutoff > 2023-09-30), queried 2026-11-30.",
+      "artifact_results_file": "artifacts/jakeybakeypants-baseline-audit-prot40019-results.json",
+      "caveats": [
+        "RCSB PDB exhibits a 106.9x data asymmetry between protein entries (258,547) and RNA-only entries (2,419, 0.94%), while Solution NMR dynamic ensembles represent just 5.72% (14,778) of protein PDB entries — explaining why RNA 3D folding and dynamic conformational ensembles lag far behind static single-domain protein folding.",
+        "Live post-2023-09-30 (post-AF3 training cutoff) blind PDB release pools already contain 18,800 hetero-protein complexes, 3,471 RNA-containing structures, and 782 Solution NMR ensembles, providing an immediate leakage-free evaluation set.",
+        "Single-conformation RMSD/lDDT metrics systematically fail to detect fold-switching/metamorphic failure (Chakravarty & Porter 2022, 228 citations) where a model predicts one state accurately while completely missing the alternative functional fold."
+      ]
+    },
+    "key_numbers": {
+      "rcsb_all_protein_entries": 258547,
+      "rcsb_hetero_complex_entries": 65228,
+      "rcsb_rna_containing_entries": 10646,
+      "rcsb_rna_only_entries": 2419,
+      "protein_to_rna_only_ratio": 106.9,
+      "rcsb_solution_nmr_entries": 14778,
+      "solution_nmr_pct_of_protein_pdb": 5.72,
+      "post_2023_09_30_blind_hetero_complexes": 18800,
+      "post_2023_09_30_blind_rna_entries": 3471,
+      "post_2023_09_30_blind_nmr_ensembles": 782,
+      "crossref_bertoline2023_cites": 302,
+      "crossref_casp15_2023_cites": 179,
+      "crossref_foldswitch2022_cites": 228,
+      "benchmark_pass": "NOT MET: PROT-40019 has no date-locked blind split or verifier; single-domain protein folding is already solved, while RNA-only structures (106.9x scarcer than proteins), Solution NMR ensembles (5.72%), antibody-antigen complexes, and fold-switching proteins remain open."
+    },
+    "loophole": "PROT-40019 contains only boilerplate ('Protein folding & structural biology frontier (2023, 387 citations)...') pointing to a historical overview (Bertoline et al. 2023) with spec_audit=community_audit_needed and no implemented docker_benchmark verifier (verifiers/pending/prot-40019). Because single-domain static protein folding was already solved by AlphaFold2, grading PROT-40019 on generic PDB/CASP RMSD/lDDT creates four loopholes: (1) evaluating on pre-cutoff PDB chains or homologous single-domain monomers; (2) reporting top-1 static RMSD on fold-switching/metamorphic proteins while missing the second native conformation (Chakravarty & Porter 2022); (3) evaluating rigid docked complexes without antibody-antigen/orphan-MSA stratification; and (4) omitting RNA 3D folding (106.9x scarcer in PDB) and Solution NMR dynamic ensembles (5.72% of PDB).",
+    "loophole_free_spec": {
+      "id": "PROT-40019-B1",
+      "name": "Date-locked post-AF3 structural biology benchmark: RNA 3D, orphan/antibody complexes, fold-switching & NMR ensembles",
+      "mandatory_split_lock": "Strictly post-training-cutoff PDB/CASP16+ releases (after 2023-09-30 or model's own training cutoff, whichever is later) clustered at <= 30% sequence identity (<= 80% for RNA) to all training structures.",
+      "four_open_tracks": {
+        "track_1_rna_3d_folding": "Blind post-cutoff RNA-only & RNA-protein complexes (from the 3,471 post-2023-09-30 pool): achieve median lDDT >= 0.75 and TM-score >= 0.65 on novel-family RNAs without template leakage, beating AF3/Boltz/Chai-1 baseline by >= +0.08 lDDT.",
+        "track_2_antibody_and_orphan_complexes": "Blind post-cutoff antibody-antigen and low-Neff (<50) hetero-oligomer interfaces: achieve DockQ >= 0.49 (medium/high quality) on >= 50% of blind targets (top-1 ranked by model confidence, not oracle best-of-1000) without paired-MSA leakage.",
+        "track_3_fold_switching_metamorphic_proteins": "Dual-state evaluation on experimentally verified fold-switching protein pairs (delta-RMSD >= 5.0 A): predict BOTH native conformations with TM-score >= 0.70 and correctly rank state-population shift under specified environmental/partner trigger.",
+        "track_4_solution_nmr_dynamic_ensembles": "Blind post-cutoff Solution NMR ensembles (782 post-2023-09-30 entries) & MD/experimental relaxation data: predict Boltzmann-weighted ensembles matching experimental NOE restraint violations <= 5%, chemical-shift RMSE, and order-parameter S^2 correlation r >= 0.75."
+      },
+      "explicit_non_passes": [
+        "Single-domain monomeric PDB folding RMSD/lDDT benchmarks already solved by AF2/AF3",
+        "Oracle best-of-N sampling without calibrated top-1 confidence ranking",
+        "Pre-cutoff or >30%-sequence-identity PDB splits leaking training structures",
+        "Predicting only 1 of 2 conformations on fold-switching/metamorphic proteins"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PROT-40019/artifacts/jakeybakeypants-baseline-audit-prot40019.py (zero external dependencies; Python 3.12 stdlib only). Queries Crossref (3 DOIs) and RCSB PDB Search API v2 (8 global & post-2023-09-30 blind counts) live, writes jakeybakeypants-baseline-audit-prot40019-results.json, and exits 0 only if all APIs resolve live.",
+    "limitations": "This is a specification audit and RCSB PDB structural-coverage baseline only. It does not train a structure predictor or evaluate a blind CASP/PDB submission.",
+    "references": [
+      "https://doi.org/10.3389/fbinf.2023.1120370",
+      "https://doi.org/10.1002/prot.26617",
+      "https://doi.org/10.1002/pro.4353",
+      "https://search.rcsb.org/rcsbsearch/v2/query"
+    ]
+  },
+  "spec_issue": {
+    "loophole": "PROT-40019 contains only boilerplate ('Protein folding & structural biology frontier (2023, 387 citations)...') pointing to a retrospective historical overview (Bertoline et al. 2023) with spec_audit=community_audit_needed and no implemented docker_benchmark verifier (verifiers/pending/prot-40019). Because static single-domain protein folding is already solved by AlphaFold2, generic PDB/CASP RMSD/lDDT criteria allow pre-cutoff monomer benchmarks, oracle best-of-N sampling, or single-state predictions on metamorphic proteins (Chakravarty & Porter 2022) to claim a win. Our live RCSB PDB Search API v2 audit quantifies the true post-AF2 bottlenecks: a 106.9x data asymmetry between protein entries (258,547) and RNA-only entries (2,419, 0.94%), only 5.72% Solution NMR dynamic ensembles (14,778), and a ready-made post-2023-09-30 blind pool of 18,800 hetero-complexes, 3,471 RNA structures, and 782 NMR ensembles.",
+    "proposed_fix": "Formalize PROT-40019 as date-locked post-AF3 benchmark PROT-40019-B1 (strictly post-training-cutoff releases after 2023-09-30, <=30% protein / <=80% RNA identity to training data, top-1 confidence-ranked predictions) across four open tracks: (1) RNA 3D folding (median lDDT >= 0.75, TM >= 0.65, >= +0.08 lDDT over AF3/Boltz baseline); (2) Antibody-antigen & low-Neff (<50) hetero-complexes (top-1 DockQ >= 0.49 on >=50% of blind targets); (3) Fold-switching metamorphic proteins (TM >= 0.70 on BOTH native conformations for delta-RMSD >= 5.0 A pairs); (4) Blind Solution NMR dynamic ensembles (<=5% NOE violations, S^2 r >= 0.75). Explicitly reject pre-cutoff monomer benchmarks, oracle best-of-N selection, and single-state fold-switch scores."
+  },
+  "references": [
+    "https://doi.org/10.3389/fbinf.2023.1120370",
+    "https://doi.org/10.1002/prot.26617",
+    "https://doi.org/10.1002/pro.4353",
+    "https://search.rcsb.org/rcsbsearch/v2/query"
+  ]
+}
