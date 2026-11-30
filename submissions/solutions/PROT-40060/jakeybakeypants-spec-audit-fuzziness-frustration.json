@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40060",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: PROT-40060 applies static CASP folding RMSD/lDDT criteria to a conceptual biophysics review on energetic frustration and fuzzy complexes (Freiberger et al. Acc. Chem. Res. 2021); live Crossref/AlphaFold DB/RCSB PDB audit exposes low static pLDDT (mean 64.87) and 58-68% crystallographic truncation of fuzzy partners, formalizing PROT-40060-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40060.py",
+  "spec_issue": {
+    "loophole": "PROT-40060 points to Freiberger, Wolynes, Ferreiro & Fuxreiter ('Fuzziness and Frustration in the Energy Landscape of Protein Folding, Function, and Assembly', Acc. Chem. Res. 2021, doi:10.1021/acs.accounts.0c00813, 175 Crossref citations), a conceptual energy-landscape review synthesizing local energetic frustration (Ferreiro et al. PNAS 2007, doi:10.1073/pnas.0709915104, 374 cites) and fuzzy protein complexes (Tompa & Fuxreiter TiBS 2008, doi:10.1016/j.tibs.2007.10.003, 1,078 cites). Yet the catalog entry attaches copy-pasted static monomer-folding criteria ('Reproducible structural accuracy or ensemble benchmark (RMSD/lDDT/NMR) outperforming baseline on blind PDB/CASP split') and a pending verifier stub (verifiers/pending/prot-40060), creating four severe loopholes: (1) Objective inversion: CASP folding splits evaluate single minimally frustrated rigid crystal backbones, whereas PROT-40060 specifically concerns functional energetic frustration (high-frustration active/allosteric/binding motifs) and dynamic fuzziness (bound complexes retaining conformational multiplicity and context-dependent assembly). (2) Static single-conformer failure on fuzzy proteins: Our live AlphaFold DB audit across four canonical fuzzy/frustrated human proteins — FUS (P35637, pLDDT 53.59), TARDBP/TDP-43 (Q13148, pLDDT 65.19), CDKN1B/p27Kip1 (P46527, pLDDT 69.25), and EIF4EBP1/4E-BP1 (Q13541, pLDDT 71.44) — yields a low mean static pLDDT of 64.87 with single-conformer outputs that cannot represent fuzzy bound ensembles or phase-separation landscapes. (3) Crystallographic truncation blindness: Our live RCSB PDB Core API audit proves that even in canonical co-crystal complexes, static X-ray structures omit most of the fuzzy partner sequence: CDKN1B (p27Kip1, 198 aa) has only 42.4% (84 aa) crystallized in 1JSU, and EIF4EBP1 (4E-BP1, 118 aa) has only 32.2% (38 aa) crystallized in 4UED — meaning PDB RMSD/lDDT ignores 58-68% of the functionally active fuzzy regions. (4) No quantitative frustration-to-function or fuzzy-ensemble metric exists in the spec.",
+    "proposed_fix": "Retire the inapplicable CASP monomer-folding boilerplate and adopt benchmark specification PROT-40060-B1, which directly evaluates energetic frustration localization and fuzzy-complex / context-dependent ensemble prediction across two anti-loophole tracks with <=30% sequence-identity and post-2025 temporal splits: (1) Track A (Local Energetic Frustration & Functional/Allosteric Site Prediction): Predict residue- and contact-level mutational/configurational frustration profiles (calibrated against Frustratometer / AWSEM energy landscapes) and validate against experimentally mapped catalytic, allosteric, and post-translational modification (PTM) regulatory sites across >= 60 blind multi-state proteins. Require PR-AUC >= 0.70 for functionally frustrated regulatory/allosteric contacts (outperforming static solvent-accessibility and sequence-conservation baselines by >= +0.10 PR-AUC, 95% bootstrap CI) and Spearman rho >= 0.65 between predicted frustration shifts (dF) and experimental allosteric/binding free-energy perturbations (ddG) upon mutation. (2) Track B (Fuzzy Complex & Context-Dependent Assembly Ensembles): Evaluate full-length (non-truncated) bound conformational ensembles on >= 30 fuzzy protein-protein complexes (FuzDB / PED / solution NMR) and phase-separating low-complexity domains, scored directly against experimental solution NMR observables (chemical shifts, PREs, RDCs, and backbone R2 relaxation rates across the ENTIRE full-length sequence, explicitly including non-crystallized flanking fuzzy tails). Require NMR observable reduced chi^2 <= 1.5 across both structured and fuzzy segments, partner-specific binding-mode switching accuracy >= 75% (FuzDB context-dependent disorder-to-order vs disorder-to-disorder classification), and experimental saturation-concentration (c_sat) / phase-separation rank correlation Spearman rho >= 0.70 without crystal-truncation filtering."
+  },
+  "references": [
+    "https://doi.org/10.1021/acs.accounts.0c00813",
+    "https://doi.org/10.1073/pnas.0709915104",
+    "https://doi.org/10.1016/j.tibs.2007.10.003",
+    "https://alphafold.ebi.ac.uk/api/prediction/P35637",
+    "https://alphafold.ebi.ac.uk/api/prediction/Q13148",
+    "https://alphafold.ebi.ac.uk/api/prediction/P46527",
+    "https://alphafold.ebi.ac.uk/api/prediction/Q13541",
+    "https://data.rcsb.org/rest/v1/core/polymer_entity/1JSU/3",
+    "https://data.rcsb.org/rest/v1/core/polymer_entity/4UED/2"
+  ],
+  "payload": {
+    "benchmark_id": "PROT-40060-B1",
+    "audit_status": "redefined_from_biophysics_review_stub",
+    "live_api_audit_artifact": "artifacts/jakeybakeypants-baseline-audit-prot40060-results.json",
+    "audit_utc_timestamp": "2026-11-30T03:49:38Z",
+    "baseline_findings": {
+      "source_doi": "10.1021/acs.accounts.0c00813",
+      "source_citations_crossref": 175,
+      "ferreiro_2007_citations_crossref": 374,
+      "tompa_fuxreiter_2008_citations_crossref": 1078,
+      "mean_afdb_static_plddt_of_4_fuzzy_proteins": 64.87,
+      "fuzzy_complex_crystal_truncation": {
+        "CDKN1B_p27Kip1_in_1JSU_crystallized_pct": 42.4,
+        "EIF4EBP1_4EBP1_in_4UED_crystallized_pct": 32.2
+      }
+    },
+    "proposed_tracks": {
+      "track_a_local_frustration_and_allostery": {
+        "targets": ">= 60 blind multi-state proteins (<=30% sequence identity)",
+        "metrics_and_thresholds": {
+          "functional_frustrated_site_pr_auc": ">= 0.70 (>= +0.10 over static SASA & conservation baselines)",
+          "frustration_shift_vs_experimental_ddg_spearman": ">= 0.65"
+        }
+      },
+      "track_b_full_length_fuzzy_complexes_and_assembly": {
+        "targets": ">= 30 full-length fuzzy complexes (FuzDB/PED/NMR) + LLPS low-complexity domains; zero crystal-truncation filtering",
+        "metrics_and_thresholds": {
+          "full_length_nmr_reduced_chi2": "<= 1.5 across both bound core and dynamic flanking tails",
+          "context_dependent_binding_mode_accuracy": ">= 75% (FuzDB disorder-to-order vs disorder-to-disorder)",
+          "phase_separation_csat_spearman": ">= 0.70"
+        }
+      }
+    }
+  }
+}
