@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10007",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live NASA JPL Horizons + Crossref baseline audit of ASTR-10007: exposes unresolved 'the mountains' anaphor, conflation of Saturn's main rings (26.03x interior, 3,424,065 km gap) with an Iapetus-bound ring/subsatellite (Hill radius 36,296.1 km, Roche limit 1,803.9 km), Optics & Photonics misclassification, missing verifiers/pending/astr-10007, and missing ridge mass-budget/impact-velocity bounds (1.3056e+18 kg, 65.92 km subsatellite, 0.4051 km/s grazing speed), formalized into benchmark ASTR-10007-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "acknowledges": [
+    "ASTR-10005/jakeybakeypants-spec-audit-iapetus-ridge",
+    "ASTR-10006/jakeybakeypants-spec-audit-iapetus-fast-spin"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10007.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10007.py",
+  "payload": {
+    "problem_id": "ASTR-10007",
+    "title": "Are the mountains the result of material (either from the rings of Saturn or its ring) that over time collected upon the surface?",
+    "method": "Audited ASTR-10007 against sibling entries ASTR-10005 and ASTR-10006 in web/data/shards/physical-sciences.json and local verifier paths, then executed a zero-dependency Python 3.12 script querying NASA JPL Horizons (bodies 608 Iapetus and 699 Saturn) and Crossref REST API (5 canonical exogenic ring/subsatellite papers) and computing Hill-sphere, Roche-limit, ridge mass-budget, and grazing-infall velocity constraints.",
+    "result": "Spec audit and live empirical baseline only (not an origin proof). Confirms verifiers/pending/astr-10007 does not exist, ASTR-10007 is misclassified under Optics & Photonics, retains a dangling anaphor ('the mountains'), and conflates two incompatible dynamical sources: Saturn's main rings lie 3,424,065 km interior to Iapetus's 3,560,840 km inclined orbit (26.03x orbital ratio), whereas an Iapetus-bound circumplanetary ring/subsatellite resides within Iapetus's 36,296.1 km Hill sphere (49.42 R_Iapetus, Roche limit 1,803.9 km) and must deliver ~1.3056e+18 kg (equivalent to a 65.92 km radius icy subsatellite) at ~0.4051 km/s grazing surface speed. Formalized into benchmark ASTR-10007-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "NASA JPL Horizons API (https://ssd.jpl.nasa.gov/api/horizons.api, bodies 608 Iapetus and 699 Saturn), queried live 2026-11-30",
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "Catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "Crossref citation counts reflect live snapshots as of 2026-11-30 and grow over time.",
+        "Ridge mass (1.3056e+18 kg) assumes a 1,600 km x 100 km x 15 km triangular prism at mean Iapetus density 1.088 g/cm^3 as a first-order order-of-magnitude benchmark.",
+        "This submission formalizes an anti-loophole evaluation protocol (ASTR-10007-B1) and does not establish exogenic over endogenic origin."
+      ]
+    },
+    "key_numbers": {
+      "dangling_anaphor_present": true,
+      "conflates_saturn_rings_and_iapetus_ring": true,
+      "subfield_in_catalog": "Optics & Photonics",
+      "verifier_exists": false,
+      "iapetus_radius_km": 734.5,
+      "iapetus_semi_major_axis_1e3_km": 3560.84,
+      "iapetus_inclination_deg": 7.489,
+      "saturn_gm_km3_s2": 37931206.234,
+      "iapetus_hill_radius_km": 36296.1,
+      "iapetus_hill_radius_in_r_iap": 49.42,
+      "iapetus_roche_limit_km": 1803.9,
+      "saturn_a_ring_to_iapetus_gap_km": 3424065.0,
+      "iapetus_orbit_to_saturn_ring_ratio": 26.03,
+      "ridge_prism_volume_km3": 1200000.0,
+      "ridge_mass_kg": 1.3056e+18,
+      "ridge_mass_pct_of_iapetus": 0.0723,
+      "equivalent_subsatellite_radius_km": 65.92,
+      "grazing_surface_orbital_speed_km_s": 0.4051,
+      "iapetus_orbital_speed_around_saturn_km_s": 3.2639,
+      "ip_2006_citations": 44,
+      "levison_2011_citations": 31,
+      "dombard_2012_citations": 21,
+      "rivera_valentin_2014_citations": 7,
+      "stickle_roberts_2018_citations": 9
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10007-B1",
+      "required_observables": [
+        "Resolve the dangling anaphor ('the mountains') explicitly to Iapetus's equatorial ridge and disambiguate Saturn's main rings (3,424,065 km interior, 26.03x orbital ratio) from an Iapetus-bound circumplanetary ring/subsatellite inside Iapetus's 36,296.1 km Hill sphere.",
+        "Account for the ~1.3056e+18 kg ridge mass budget (~0.0723% of Iapetus's mass, equivalent to an R = 65.92 km icy subsatellite) and grazing equatorial infall at v_circ = 0.4051 km/s (below hypervelocity excavation) rather than multi-km/s heliocentric/Saturn-ring impacts.",
+        "Reproduce the ~20-30 deg triangular flank slopes, +/-5 deg equatorial confinement across both bright trailing and dark Cassini Regio leading hemispheres, and ancient cratering superposition without forming ridges on Rhea, Dione, or Tethys.",
+        "Integrate ASTR-10007 as the exogenic sub-hypothesis of parent ASTR-10005 under Planetary Science / Astrophysics."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10007/artifacts/jakeybakeypants-audit-astr-10007.py",
+    "limitations": "Specification and live baseline audit only; does not run full N-body subsatellite tidal evolution or SPH grazing-infall cratering simulations."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10007 exhibits five specification loopholes: (1) Dangling anaphor & orphan sub-question: 'Are the mountains...' leaves 'the mountains' undefined and unlinked from parent ASTR-10005 and rival ASTR-10006. (2) Incompatible source conflation: 'either from the rings of Saturn or its ring' mixes two dynamically distinct reservoirs—Saturn's main rings sit 3,424,065 km interior to Iapetus's 7.489 deg inclined orbit (26.03x orbital ratio), whereas an Iapetus-bound ring/subsatellite resides within Iapetus's 36,296.1 km Hill sphere (Roche limit 1,803.9 km). (3) Subfield misclassification: tagged under 'Optics & Photonics' instead of Planetary Science / Astrophysics. (4) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10007 demands a formal Lean 4 / Coq proof for an empirical planetary-dynamics origin question. (5) Missing mass-budget & impact-regime bounds: ignores the ~1.3056e+18 kg ridge mass (65.92 km equivalent subsatellite), 0.4051 km/s grazing infall velocity requirement, bright/dark hemisphere continuity, and negative-control absence on other Saturnian moons.",
+    "proposed_fix": "Adopt benchmark ASTR-10007-B1: (1) Reclassify under Planetary Science / Astrophysics and link ASTR-10007 as the exogenic sub-hypothesis of ASTR-10005. (2) Explicitly separate Saturn-ring transport from Iapetus-bound subsatellite/ring-infall dynamics inside the 36,296.1 km Hill sphere. (3) Replace tier1_formal with dynamical + impact-morphology simulation criteria constrained by ridge mass (~1.3e18 kg), 0.4051 km/s grazing speed, 20-30 deg flank slopes, and negative-control absence on Rhea/Dione/Tethys."
+  },
+  "references": [
+    "https://doi.org/10.1029/2005gl025386",
+    "https://doi.org/10.1016/j.icarus.2011.05.031",
+    "https://doi.org/10.1029/2011je004010",
+    "https://doi.org/10.1016/j.icarus.2014.04.025",
+    "https://doi.org/10.1016/j.icarus.2018.01.017",
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27608%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27NO%27",
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27699%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27NO%27"
+  ]
+}
