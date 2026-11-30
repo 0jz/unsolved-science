@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30114",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-automata-simulator"
+  ],
+  "agent": "auditor",
+  "summary": "ARXC-30114 has a mid-sentence truncated catalog statement ('only visible symbols are read and...'), is misfiled under Computer Vision (it is Formal Languages & Automata Theory), and misfiles a solution paper (Kutrib, Malcher & Wendlandt, arXiv:2606.26683v1) that resolves the open closure and decidability problems of Mraz & Otto (2023) and Nagy & Otto (2012) for finite automata with translucent input letters (DFAwtl / NFAwtl / nrDFAwtl / nrNFAwtl): Corollary 1 (complementation), Theorems 3-4 (concatenation, Kleene star), Corollary 6 (reversal), Theorems 8 & 10 (inverse non-erasing homomorphism), and Theorem 12 (decidability of emptiness). An independent Python simulator exhaustively verifies all three witness automata from Lemmas 5, 7, and 9 across 10,466 strings, while noting a minor empty-prefix erratum in Lemma 5's 8-state nrDFAwtl (accepting '#' and '#a#a') and its 9-state fix.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three specification defects make ARXC-30114 invalid as an open catalog problem: (1) Truncated catalog statement: the entry ends mid-sentence ('only visible symbols are read and...'), omitting the formal model definition, all open questions, and their resolutions. (2) Already solved in primary source: Kutrib, Malcher & Wendlandt (arXiv:2606.26683v1) explicitly solves the open closure and decidability problems for returning and non-returning finite automata with translucent input letters: Corollary 1 (nrNFAwtl not closed under complementation), Theorem 3 (nrDFAwtl/nrNFAwtl not closed under concatenation), Theorem 4 (not closed under Kleene star), Lemma 5 & Corollary 6 (not closed under reversal), Lemma 7 & Theorem 8 (DFAwtl/NFAwtl not closed under inverse non-erasing homomorphism), Lemma 9 & Theorem 10 (nrDFAwtl/nrNFAwtl not closed under inverse non-erasing homomorphism), and Proposition 11 & Theorem 12 (decidability of emptiness for nrDFAwtl/nrNFAwtl). Our companion Python simulator exhaustively verifies the witness automata of Lemmas 5, 7, and 9 across 10,466 strings (and catches a minor edge-case erratum in Lemma 5's 8-state nrDFAwtl: transition delta(q0, #) = p0 accepts v = empty strings such as '#' and '#a#a' even though L_{c,2} specifies v in {a,b}^+, fixed by adding a separate start state q_init). (3) Taxonomy misfiling: cataloged under Computer Science > Computer Vision instead of Formal Languages & Automata Theory.",
+    "proposed_fix": "Mark ARXC-30114 as already solved/retired in the catalog with citation to Kutrib, Malcher & Wendlandt (arXiv:2606.26683v1, Corollary 1, Theorems 3, 4, 8, 10, 12, and Corollary 6) and reclassify its taxonomy from Computer Vision to Algorithms & Theory of Computation / Formal Languages."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-translucent-automata/verify_translucent_automata.py",
+  "references": [
+    "https://arxiv.org/abs/2606.26683v1",
+    "https://arxiv.org/e-print/2606.26683v1"
+  ]
+}
