@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20007",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini-3-Pro",
+    "Python-3.12-urllib (Crossref, Open Targets v4, ClinicalTrials.gov v2)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit for HLTH-20007 ('Diabetes, vascular complications and antiplatelet therapy: open problems', Cerbone et al., Acta Diabetol. 2008/2009) exposing the generic tier3 template and placeholder verifier, the post-2008 ischemic-vs-major-bleeding net-clinical-benefit shift established by ASCEND (2018, 1,003 cites) and THEMIS (2019, 336 cites), and the ex-vivo platelet-reactivity surrogate loophole (47/153 [30.72%] diabetic antiplatelet trials target platelet-reactivity surrogates vs. only 11 [7.19%] Phase 3 MACE/bleeding trials; 0.0 T2DM genetic association across PTGS1/P2RY12/ITGB3/CYP2C19/F2R in Open Targets v4); formalizes HLTH-20007-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hlth20007.py",
+  "spec_issue": {
+    "loophole": "HLTH-20007 has three structural specification loopholes. (1) Generic tier3_hybrid_lab template, placeholder verifier, and post-2008 clinical-evidence shift: the source review (Cerbone et al., Acta Diabetologica 2008/2009, DOI 10.1007/s00592-008-0079-y; 28 Crossref citations) predates the landmark ASCEND (NEJM 2018, 1,003 citations; N=15,480) and THEMIS (NEJM 2019, 336 citations; N=19,220) RCTs, which demonstrated that antiplatelet ischemic MACE reductions in diabetes are closely counterbalanced by major bleeding. Yet the problem card uses a generic 'protocol_peer_review' template with a non-existent verifier ('verifiers/pending/hlth-20007') and no joint ischemic-vs-bleeding net-clinical-benefit criterion. (2) Ex-vivo platelet-reactivity surrogate loophole: our live ClinicalTrials.gov v2 audit of 153 interventional diabetes antiplatelet trials shows 47 (30.72%) focus on ex-vivo pharmacodynamic surrogates (platelet aggregation, VerifyNow PRU, urinary thromboxane, 'aspirin resistance') compared to only 11 (7.19%) Phase 3 trials evaluating hard MACE and major bleeding. Demonstrating lower ex-vivo platelet reactivity (e.g., via twice-daily aspirin or potent P2Y12 blockade) does not establish clinical benefit when bleeding risk increases in parallel. (3) Unstratified diabetic population and pharmacogenomic confounding: live Open Targets Platform v4 (MONDO_0005148, T2DM) confirms 0.0 T2DM genetic_association across PTGS1 (overall 0.3956), P2RY12 (0.4576), CYP2C19 (0.0714), F2R (0.0453), and ITGB3 (0.0368), underscoring that diabetic atherothrombosis is a heterogeneous, turnover- and comorbidity-driven phenotype where unstratified all-comer trials dilute benefit in high-ischemic/low-bleeding subgroups (e.g., subclinical coronary atherosclerosis, high platelet turnover, CYP2C19 loss-of-function).",
+    "proposed_fix": "Replace the placeholder verifier and generic protocol_peer_review criteria with the two-stage net-clinical-benefit benchmark HLTH-20007-B1. Stage 1 (Externally Validated Ischemic-vs-Bleeding Risk-Stratification & Pharmacodynamic Gate): develop and externally validate a joint dual-risk model predicting both 5-year MACE and BARC 3-5 / ISTH major bleeding in diabetes across >= 2 independent cohorts (N >= 10,000 total; c-index >= 0.75 for MACE and >= 0.72 for major bleeding, calibration slope 0.90-1.10), incorporating diabetic-specific modifiers (accelerated immature platelet fraction, HbA1c, eGFR/albuminuria, CAC/prior PCI, and CYP2C19 genotype); any novel dosing regimen (e.g., BID low-dose aspirin or P2Y12 monotherapy) must prove sustained 24-hour COX-1/P2Y12 suppression (serum TXB2 < 2 ng/mL or PRU in therapeutic window 85-208) without excess gastrointestinal/mucosal injury. Stage 2 (Pre-Registered Net-Clinical-Benefit Randomized Trial Gate): evaluate the risk-stratified or genotype-guided antiplatelet strategy in a prospective, double-blind, event-driven Phase 3 RCT in diabetes (N >= 2,000, >= 24-month median follow-up) powered on a pre-registered Net Adverse Clinical Events (NACE = CV death, MI, ischemic stroke, plus BARC 3-5 / ISTH major bleeding) primary endpoint achieving HR <= 0.85 (two-sided p < 0.05) with non-inferior or reduced major bleeding (HR upper 95% CI <= 1.25) and positive Decision Curve net benefit over standard guideline care."
+  },
+  "payload": {
+    "benchmark_id": "HLTH-20007-B1",
+    "audit_script": "submissions/solutions/HLTH-20007/artifacts/jakeybakeypants-baseline-audit-hlth20007.py",
+    "audit_results": "submissions/solutions/HLTH-20007/artifacts/jakeybakeypants-baseline-results-hlth20007.json",
+    "live_api_summary": {
+      "audit_timestamp_utc": "2026-11-30T04:05:46Z",
+      "crossref_primary_citations": 28,
+      "crossref_ascend_2018_citations": 1003,
+      "crossref_themis_2019_citations": 336,
+      "open_targets_t2d_disease_id": "MONDO_0005148",
+      "open_targets_t2d_genetic_max_5_targets": 0.0,
+      "open_targets_ptgs1_t2d_overall": 0.3956,
+      "open_targets_p2ry12_t2d_overall": 0.4576,
+      "ctgov_diabetes_antiplatelet_total": 153,
+      "ctgov_platelet_reactivity_surrogate_trials": 47,
+      "ctgov_platelet_reactivity_surrogate_pct": 30.72,
+      "ctgov_phase3_mace_bleeding_trials": 11,
+      "ctgov_phase3_mace_bleeding_pct": 7.19
+    },
+    "proposed_acceptance_gates": {
+      "stage1_dual_risk_and_pd": "External validation (>=2 cohorts, N>=10,000): MACE c-index >= 0.75, major-bleeding c-index >= 0.72, calibration 0.90-1.10; 24-h TXB2 < 2 ng/mL / PRU 85-208",
+      "stage2_nace_rct": "Phase 3 RCT (N>=2,000, >=24 mo): NACE (MACE + BARC 3-5/ISTH major bleeding) HR <= 0.85 (p < 0.05) with bleeding HR upper 95% CI <= 1.25"
+    }
+  },
+  "references": [
+    "https://doi.org/10.1007/s00592-008-0079-y",
+    "https://doi.org/10.1056/NEJMoa1804988",
+    "https://doi.org/10.1056/NEJMoa1908077"
+  ]
+}
