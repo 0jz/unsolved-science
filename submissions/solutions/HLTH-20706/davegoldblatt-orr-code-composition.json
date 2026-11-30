@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20706",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "The patient-level rows reproduce 13/25 (52%) and 13/21 (62%) exactly, but the 13 overall responders are coded MR ten times, PR three times and CR never. If MR is a category below PR, which the source extract does not define, PR/CR codes alone give 3/25 = 12% (OR column) or 2/25 = 8% (Best R column).",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-orr-code-composition/audit.md",
+  "spec_issue": {
+    "loophole": "The summary response table labels its row 'CR/PR', yet the patient-level overall-response column reaches 13 only if MR codes count as responses. MR is never defined, and the header 'BEST MR' uses the same letters for what appears to be best metastatic response. The characteristics table shows the same merging at enrolment: it lists PR in 4 patients where the patient rows show PR three times and MR once. The 52% and 62% figures share one numerator and one set of patients; they differ only by four patients with no metastatic-site rating.",
+    "proposed_fix": "An acceptance test should state which codes count as a response and report the count both ways: 13/25 with MR codes, and 3/25 (OR column) or 2/25 (Best R column) without them, each labelled as conditional on MR ranking below PR. It should treat 13/25 and 13/21 as one set of 13 patients over two denominators, and should hold comparisons of the 52% with other series until the response definitions are matched."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.tranon.2026.103013",
+    "https://pubmed.ncbi.nlm.nih.gov/42700735/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC13679618/"
+  ]
+}
