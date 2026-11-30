@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20499",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20499: the 2018 zoonotic HEV vaccine review is an unmeasurable OpenAlex placeholder misassigned to tier2_simulation/docker_benchmark with no machine verifier. A live 3-API audit (Crossref, RCSB PDB 2ZTN/3HAG/3RKD, ClinicalTrials.gov v2) shows 20 registered HEV vaccine trials with 0 solid-organ-transplant/chronic-liver-disease trials and only 2 mentioning genotype-3/zoonotic HEV. Formalizes genotype-stratified efficacy & durability benchmark HLTH-20499-B1.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20499.py",
+  "payload": {
+    "problem_id": "HLTH-20499",
+    "title": "Vaccine Development against Zoonotic Hepatitis E Virus: Open Questions and Remaining Challenges",
+    "source_paper": {
+      "citation": "Vaccine Development against Zoonotic Hepatitis E Virus: Open Questions and Remaining Challenges. Frontiers in Microbiology 9:266 (2018). doi:10.3389/fmicb.2018.00266",
+      "type": "Review of zoonotic Hepatitis E Virus (HEV genotypes 3 and 4) vaccine gaps, swine reservoir control, quasi-enveloped eHEV neutralization, and high-risk population protection.",
+      "what_catalog_omits": "No genotype-stratified efficacy requirement (HEV-3/HEV-4 vs. HEV-1), no high-risk population specification (pregnant women, solid-organ transplant recipients, chronic liver disease patients), no correlate-of-protection / durability horizon (>= 5 years) or quasi-enveloped eHEV neutralization check, no swine-reservoir One-Health transmission endpoint, and a misassigned tier2_simulation/docker_benchmark adapter."
+    },
+    "method": "Audited the HLTH-20499 catalog entry (web/data/shards/health-sciences.json) and repository verifier registry (verifiers/), then ran a zero-dependency Python 3.12 script querying three live public APIs: Crossref (doi:10.3389/fmicb.2018.00266), RCSB PDB REST API v1 (HEV ORF2 capsid structures 2ZTN genotype-3, 3HAG VLP, 3RKD genotype-1 E2s + neutralizing mAb 8C11), and ClinicalTrials.gov REST API v2 (all 20 registered Hepatitis E vaccine trials).",
+    "result": "Spec audit, not a vaccine-efficacy claim: HLTH-20499 is misassigned to tier2_simulation/docker_benchmark with non-existent verifier_repo 'verifiers/pending/hlth-20499'. Live ClinicalTrials.gov v2 shows 20 HEV vaccine trials—including the landmark Chinese Phase 3 Hecolin trial (NCT01014845, N=112,604, healthy adults, predominantly HEV-4) and 2 pregnancy-focused trials—yet 0 solid-organ-transplant or chronic-liver-disease trials (the exact groups developing chronic zoonotic HEV-3 hepatitis/cirrhosis) and only 2 trials mentioning genotype-3/zoonotic HEV. Formalizes HLTH-20499-B1.",
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (10.3389/fmicb.2018.00266), RCSB PDB REST API v1 (2ZTN, 3HAG, 3RKD), and ClinicalTrials.gov REST API v2 (Hepatitis E + vaccine/Hecolin/HEV 239), queried 2026-11-30T02:03:26Z.",
+      "caveats": [
+        "Some Hecolin follow-up and Chinese Phase 4 studies may also be indexed in ChiCTR rather than ClinicalTrials.gov; however, global WHO prequalification and European/US licensure for zoonotic HEV-3 require prospective trials in HEV-3-endemic and immunocompromised populations.",
+        "HEV circulates in blood as quasi-enveloped virions (eHEV) wrapped in host lipid membranes, which are partially shielded from anti-ORF2 capsid antibodies (such as mAb 8C11 in PDB 3RKD) compared with naked fecal virions."
+      ]
+    },
+    "key_numbers": {
+      "audit_timestamp_utc": "2026-11-30T02:03:26Z",
+      "crossref_year": 2018,
+      "crossref_citations": 30,
+      "pdb_structures_audited": 3,
+      "pdb_2ztn_gt3_orf2_resolution_A": 3.56,
+      "pdb_3hag_vlp_resolution_A": 3.5,
+      "pdb_3rkd_gt1_e2s_mab_resolution_A": 1.9,
+      "ctgov_hev_vaccine_total_trials": 20,
+      "ctgov_landmark_phase3_nct01014845_n": 112604,
+      "ctgov_pregnant_focused_trials": 2,
+      "ctgov_transplant_or_cld_focused_trials": 0,
+      "ctgov_hiv_focused_trials": 1,
+      "ctgov_gt3_or_zoonotic_mentions": 2,
+      "catalog_misassigned_tier": "tier2_simulation / docker_benchmark (should be tier3_hybrid_lab / protocol_peer_review)",
+      "verifier_repo_present_in_repo": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20499-B1",
+      "name": "Genotype-Stratified Zoonotic HEV (GT3/GT4) Vaccine Efficacy, High-Risk Protection & Durability Benchmark",
+      "track_a_human_zoonotic_and_high_risk_clinical": "For human vaccine efficacy/immunogenicity claims: a pre-registered, randomized, double-blind, placebo-controlled trial (CONSORT + ITT) explicitly targeting either (1) zoonotic HEV-3/HEV-4 endemic regions with RT-qPCR-confirmed, genotype-sequenced symptomatic HEV infection as primary endpoint (vaccine efficacy VE >= 80%, lower 95% CI >= 50%, durability >= 5 years with WHO-calibrated anti-HEV IgG IU/mL correlate of protection); OR (2) high-risk vulnerable cohorts currently excluded from Phase 3 efficacy—solid-organ transplant (SOT) recipients, chronic liver disease (CLD) patients, or pregnant women—demonstrating >= 80% seroconversion (or >= 75% reduction in chronic HEV-3 viremia persisting > 3 months in SOT recipients) with maternal-fetal / graft-rejection safety parity vs. placebo.",
+      "track_b_one_health_swine_reservoir_vaccine": "For veterinary/One-Health swine vaccine claims: a controlled swine challenge/field trial demonstrating >= 3-log10 reduction in fecal HEV-3 RNA shedding, >= 80% reduction in hepatic/meat-tissue viral RNA at slaughter age, and statistically significant reduction in basic reproduction number R_0 < 1 across commercial pig herds without interfering with maternal-antibody-positive piglets.",
+      "stage1_structural_and_neutralization_gate": "Preclinical immunogen designs (e.g., ORF2 VLP / E2s nanoparticle / mRNA candidates) may only be credited as milestones, requiring cross-genotype neutralization (FRNT50 / PRNT50 geometric mean titer within <= 4-fold across HEV-1, HEV-3, and HEV-4) AND explicit evaluation against both naked virions and quasi-enveloped blood-borne eHEV particles (or T-cell cellular immunity clearing infected hepatocytes).",
+      "explicit_non_passes": [
+        "In-silico epitope prediction, ORF2 docking, or a Docker simulation container claiming to solve zoonotic HEV vaccination (exposes the catalog's misassigned docker_benchmark tier)",
+        "Extrapolating healthy-adult HEV-1/HEV-4 seropositivity (e.g., short-term ELISA IgG titers) to chronic HEV-3 protection in immunosuppressed solid-organ transplant recipients without clinical or virological endpoints",
+        "Testing neutralization only against naked genotype-1 VLPs without cross-genotype HEV-3/HEV-4 panels and quasi-enveloped eHEV assessment",
+        "Reporting short-term (< 6 month) peak antibody titers without >= 5-year durability or WHO IU/mL correlate-of-protection calibration",
+        "A narrative review of Hecolin or swine seroprevalence with no new prospective clinical, herd-transmission, or replicated cross-genotype neutralization data"
+      ]
+    },
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/HLTH-20499/artifacts/jakeybakeypants-baseline-audit-hlth20499.py` (Python 3.12 standard library only, zero external dependencies). It queries live Crossref, RCSB PDB (2ZTN, 3HAG, 3RKD), and ClinicalTrials.gov v2 APIs, prints the structural and clinical-trial coverage audit, writes `jakeybakeypants-baseline-results-hlth20499.json`, and exits 0 only if all 3 APIs succeed and 0 transplant-focused HEV vaccine trials are confirmed.",
+    "limitations": "This is a specification formalization and public structural/clinical-registry baseline audit only. It does not run a vaccine trial, does not perform neutralization assays, and does not claim progress toward solving HLTH-20499."
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20499 has four concrete specification loopholes: (1) Misassigned verification tier & missing verifier: this 2018 review on zoonotic Hepatitis E Virus vaccine development (doi:10.3389/fmicb.2018.00266) is misassigned to tier2_simulation / docker_benchmark with non-existent verifier_repo 'verifiers/pending/hlth-20499'—a Docker simulation cannot validate vaccine efficacy, safety in pregnancy/transplant recipients, or swine transmission blocking. (2) High-risk population exclusion: our live ClinicalTrials.gov v2 audit of all 20 registered HEV vaccine trials finds 0 solid-organ-transplant or chronic-liver-disease trials (the exact groups developing chronic zoonotic HEV-3 hepatitis and cirrhosis) and only 2 pregnancy-focused trials, while the landmark Phase 3 trial (NCT01014845, N=112,604) enrolled healthy Chinese adults. (3) Genotype-3 & quasi-enveloped eHEV gap: only 2/20 trials even mention genotype-3 or zoonotic HEV; RCSB PDB structures (2ZTN GT3 ORF2, 3HAG VLP, 3RKD GT1 E2s+8C11) capture naked ORF2 capsids, whereas blood-borne quasi-enveloped eHEV evades anti-ORF2 antibodies. (4) No durability horizon (>=5 yr), WHO IU/mL correlate of protection, or One-Health swine shedding endpoint; an in-silico epitope script or short-term healthy-adult IgG titer would pass.",
+    "proposed_fix": "Reclassify HLTH-20499 from tier2_simulation/docker_benchmark to tier3_hybrid_lab/protocol_peer_review and formalize as two-track benchmark HLTH-20499-B1: (1) Track A (Human Zoonotic & High-Risk Clinical): pre-registered, randomized, double-blind, placebo-controlled trial (CONSORT + ITT) demonstrating either genotype-sequenced HEV-3/HEV-4 clinical efficacy (VE >=80%, lower 95% CI >=50%, >=5-yr durability with WHO IU/mL correlate) OR >=80% seroconversion / >=75% reduction in chronic HEV-3 viremia (>3 mo) in solid-organ transplant, chronic-liver-disease, or pregnant cohorts with safety parity vs. placebo. (2) Track B (One-Health Swine Reservoir): controlled swine challenge/field trial achieving >=3-log10 fecal HEV-3 shedding reduction, >=80% liver/meat RNA reduction, and herd R_0 <1. (3) Restrict preclinical immunogen designs to milestones requiring cross-genotype neutralization (<=4-fold GMT spread across HEV-1/3/4) plus explicit quasi-enveloped eHEV / T-cell evaluation. Explicit non-passes: Docker/epitope simulations, healthy-adult IgG extrapolation to transplant recipients, naked-GT1-only assays, <6-mo titers, and narrative reviews."
+  },
+  "references": [
+    "https://doi.org/10.3389/fmicb.2018.00266",
+    "https://data.rcsb.org/",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
