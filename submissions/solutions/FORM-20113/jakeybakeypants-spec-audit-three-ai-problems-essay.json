@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20113",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit of FORM-20113: catalog classifies Raj Reddy's closed-access 4-page grand-challenge essay ('Three open problems in AI', J. ACM 50(1):83-86, 2003; doi:10.1145/602382.602407; oa_status=closed; OpenAlex abstract polluted by ACM login UI scrape) as tier1_formal with exact_numeric_verifier, despite its empirical AI challenges (such as reading a book and answering comprehension questions, pursued empirically by Project Halo and Aristo) being impossible to verify in Lean 4 / Coq or with zero-approximation numeric checks; formalized as FORM-20113-B1 with live Crossref/OpenAlex/Semantic Scholar checks (29/39 citations) and an empirical-split memorization check.",
+  "references": [
+    "https://doi.org/10.1145/602382.602407",
+    "https://api.crossref.org/works/10.1145/602382.602407",
+    "https://api.openalex.org/works/W2070297659",
+    "https://doi.org/10.1609/aimag.v41i4.5304"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20113.py",
+  "spec_issue": {
+    "loophole": "FORM-20113 is an OpenAlex stub for Raj Reddy's 4-page JACM 50th-anniversary essay ('Three open problems in AI', J. ACM 50(1):83-86, 2003, doi:10.1145/602382.602407) with tier='tier1_formal' and adapter='exact_numeric_verifier' (verifiers/pending/form-20113), exhibiting four specification loopholes: (1) Category/tier impossibility: the essay proposes qualitative, empirical AI grand challenges (e.g., machine reading comprehension—'read one book and answer questions about it', cited by Project Halo 2010 and Aristo 2020), which have no mathematical theorem to prove in Lean 4 / Coq or verify with 'zero approximation'; (2) 3-in-1 ambiguity & closed-access UI-scraped stub: the paper lists three distinct open AI problems, yet oa_status='closed' (Semantic Scholar isOpenAccess=False), Crossref has no abstract, and OpenAlex's abstract_inverted_index scraped ACM DL login-page boilerplate ('Please log in to your account... Save to Binder'); (3) Missing benchmark/split/metric specification: without a pinned held-out evaluation corpus, contamination guard, scoring metric (EM/F1/accuracy), and baseline threshold, a lookup table scores 1.00 on seen items vs. 0.00 on unseen splits; (4) Historical progress ignored: Aristo (2020) and modern LLMs already pass Regents science/reading benchmarks, leaving the 2003 challenge undefined unless updated.",
+    "proposed_fix": "Retire FORM-20113 from tier1_formal / exact_numeric_verifier (formal mathematics) and, if retained as FORM-20113-B1 under empirical AI benchmarking (tier2/tier3), split the three Reddy (2003) challenges into distinct entries with: (i) explicit held-out book-length reading-comprehension / exam datasets with zero-contamination split hashes, (ii) exact scoring metrics (EM/F1/accuracy) and target pass thresholds exceeding SOTA baselines (e.g. Aristo), (iii) bounded compute/context budgets, and (iv) removal of the broken ACM UI-scraped OpenAlex stub."
+  }
+}
