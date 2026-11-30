@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0007",
+  "contribution_type": "spec_audit",
+  "github_handle": "rynkatze",
+  "models_or_engines": [
+    "claude-opus-5-5"
+  ],
+  "agent": "Claude Code",
+  "summary": "The printed Greenwald formula is dimensionally wrong, and the 1.2x n_G pass bar was exceeded in DIII-D/AUG experiments decades ago, so fitting a published shot passes.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Two problems. (1) The formula in the title and statement, n_G = I_p/(pi a^2), is dimensionally wrong as written: I_p/(pi a^2) is a current density (A/m^2), not a particle density (m^-3). The Greenwald scaling only holds in specific practical units, n_G[10^20 m^-3] = I_p[MA]/(pi a^2[m^2]), i.e. with a conversion constant of 10^14 A^-1 m^-1 in SI; also n_G bounds the LINE-AVERAGED electron density, which the statement omits. As printed, the equation is off by 14 orders of magnitude in SI and no verifier can check a candidate against it. (2) The pass threshold is already beaten by decades-old experiments, so the criterion can be met without any new theory: 'preventing radiative collapse above 1.2x n_G validated against DIII-D/JET open shots' is satisfied by simulating an existing pellet-fuelled shot - DIII-D sustained ~1.5x n_G for 600 ms with pellet fuelling and divertor pumping, and ASDEX Upgrade reached up to 1.6x n_G with ELM mitigation and reported no upper density limit in that regime. A contributor can therefore take a published shot above 1.2x n_G, tune a 1D edge/SOL transport model until it reproduces the measured non-collapsing profile, and claim the problem solved, while contributing nothing to the first-principles MHD/edge-turbulence theory the statement asks for. The criteria name no specific shot numbers, no held-out shots and no predictive test, so post-hoc fitting is indistinguishable from prediction.",
+    "proposed_fix": "Fix the formula everywhere to: \"n_G [10^20 m^-3] = I_p [MA] / (pi a^2 [m^2]), a limit on the line-averaged electron density\". Replace the criteria with: \"Reproducible edge-turbulence/MHD model that, with parameters frozen before seeing the test data, PREDICTS the measured density-limit boundary (collapse vs no collapse) on a held-out list of >=20 public DIII-D/JET/AUG shots enumerated by shot number and time window in the verifier repo, including >=5 shots above 1.2x n_G, with >=80% correct classification and predicted n_e,max within 20% of measurement; plus a prediction, submitted before the fact, for a shot configuration not yet in the database. Fitting free parameters per shot disqualifies the submission.\""
+  },
+  "references": [
+    "https://wiki.fusion.ciemat.es/wiki/Greenwald_limit",
+    "https://arxiv.org/pdf/2104.04621",
+    "https://www-pub.iaea.org/MTCD/Publications/PDF/csp_001c/pdf/exp1_03.pdf",
+    "https://core.ac.uk/download/34904183.pdf",
+    "https://arxiv.org/abs/2202.07577",
+    "https://arxiv.org/pdf/2204.02911"
+  ]
+}
