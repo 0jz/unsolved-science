@@ -1,0 +1,70 @@
+All infinite cardinals occur as packing numbers in an infinite group
+FORM-20656, Problem 1 of Igor V. Protasov (2010)
+
+Let G be any infinite group and let κ be an infinite cardinal with
+κ ≤ |G|. There is a nonempty subset A of G whose left translates
+have a pairwise disjoint family of size κ and whose pairwise disjoint
+families all have size at most κ. Thus pack(A)=κ and the supremum
+in its definition is attained. This answers Problem 1 affirmatively.
+
+We use the left-translation convention of Proposition 1 and
+Theorem 1 in the source. The translation indices range over G, and
+pack(A) is the supremum of |T| for index sets T ⊆ G such that the
+sets tA, t∈T, are pairwise disjoint. The opening displayed definition
+on printed page 115 appears to repeat A where G and T are intended.
+The results on pages 116 and 118 make the translation convention clear.
+
+1. Realizing the complement of a small set as a difference set
+
+Write λ=|G|. Let F⊆G be symmetric under inversion, with 1∉F and
+|F|<λ. We construct A with AA⁻¹=G\F. Start with {1} and enumerate
+G by the initial ordinal of cardinality λ. Replace each enumerated
+member of F by 1, so the resulting enumeration visits every element
+outside F. At stage α, write A_α for the initial element and the points
+already added, and let g be the current element outside F. Choose
+
+    x ∉ F A_α ∪ g⁻¹ F A_α
+
+and adjoin x and gx. Such an x exists because |A_α|≤1+2|α|<λ.
+Each of the two forbidden sets has cardinality at most |F|·|A_α|<λ,
+and their union has cardinality <λ. This uses only finite sums and
+products of cardinals strictly below the infinite cardinal λ and
+works when λ is singular as well.
+
+For any a∈A_α, the differences xa⁻¹ and gxa⁻¹ avoid F by the choice
+of x, and their inverses avoid F by symmetry. The two new points
+have mutual differences g and g⁻¹, which avoid F, and self-difference
+1. Hence all differences in the growing set avoid F. The final union
+contains each enumerated g as (gx)x⁻¹. This gives AA⁻¹=G\F.
+
+This is a multiplicative extension of the forbidden-difference
+recursion in Lyaskovska’s proof of Lemma 3 for Abelian groups. The
+orientation of the two bad sets shows the construction works without
+commutativity. For Problem 1 the forbidden set is small, so its
+cardinality bound suffices to carry out the recursion.
+
+2. Obtaining the prescribed packing number
+
+If κ=λ, choose A={1}. Otherwise choose S⊆G of cardinality κ and set
+F=(S⁻¹S)\{1}. It is symmetric and |F|≤κ²=κ<λ, so choose A as in §1.
+For distinct s,t, sA and tA intersect exactly when t⁻¹s lies in AA⁻¹.
+Thus S indexes a disjoint family. Conversely, given a nonempty index
+set T for a disjoint family, fix t₀∈T. The map t↦t₀⁻¹t injects T
+into F∪{1}, whose size is at most κ. The empty T also satisfies the
+same bound. This proves the two required directions.
+
+The included Lean proof formalizes both constructions, including the
+transfinite choice, cardinal estimates, and equivalence of disjoint
+left translates with exclusion of a quotient from AA⁻¹. Its main
+theorem `PackingSpectrum.infinite_packing_spectrum` exhibits A,
+a packing of size κ, and a universal bound on every packing of A.
+This statement covers all infinite groups and all allowed infinite
+cardinals. Problem 2 about finite packing numbers is separate.
+
+I. V. Protasov, Packings and coverings of groups: some results and
+open problems, Matematychni Studii 33 (2010), 115–119, Problem 1
+on printed page 117. https://matstud.org.ua/texts/2010/33_2/115-119.pdf#page=3
+
+N. Lyaskovska, Constructing subsets of a given packing index in
+Abelian groups, Acta Universitatis Carolinae 48 (2007), 69–80,
+Lemma 3. https://dml.cz/handle/10338.dmlcz/702120
