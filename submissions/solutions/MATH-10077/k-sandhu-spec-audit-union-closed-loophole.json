@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10077",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-exact-combinatorics"
+  ],
+  "agent": "auditor",
+  "summary": "Spec audit of MATH-10077 (Frankl's union-closed sets conjecture): the catalog statement contains a literal mathematical corruption ('closed under sums' instead of 'closed under unions'), omits the mandatory finiteness and non-triviality hypotheses (F != {emptyset}), and ends with broken raw MediaWiki markup ('{{citation'). An independent exact-arithmetic Python script demonstrates both the F = {emptyset} loophole (max frequency 0 < 1/2) and literal counterexamples to 'closed under sums' (F_m = {{0},...,{m-1}} in Z/mZ has max frequency 1/m < 1/2 for all m >= 3), exhaustively verifies all 120 non-trivial union-closed families on {1,2,3} in exact Fraction arithmetic, and checks Gilmer's (arXiv:2211.09055, Theorems 1-2) entropy barrier p* = (3 - sqrt(5))/2.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three specification defects make MATH-10077 invalid as stated: (1) Literal mathematical corruption ('closed under sums' vs 'closed under unions'): the catalog statement reads \"for any family of sets closed under sums there exists an element (of the underlying space) belonging to half or more of the sets{{citation\". Closing under sums (e.g. Minkowski sum A + B) is mathematically inequivalent to closing under unions (A U B) and is literally false for every m >= 3: F_m = {{0}, {1}, ..., {m-1}} of subsets of Z/mZ is finite, non-trivial, and closed under Minkowski sums, yet every element belongs to only 1/m < 1/2 of the sets (conversely, {{1}, {2}, {1,2}} is union-closed but not sum-closed in Z). (2) Missing finiteness and non-triviality hypotheses (trivial loophole): the statement omits both 'finite' and 'contains at least one non-empty set' (F != {emptyset}); without F != {emptyset}, the trivial union-closed family F = {emptyset} is an immediate counterexample where every element belongs to 0/1 = 0 < 1/2 of the sets. (3) Broken raw MediaWiki markup: the statement ends with truncated wikitext '{{citation' and has verifier='verifiers/pending/math-10077'. Our companion Python script reproduces both loopholes, exhaustively checks all 121 non-empty (120 non-trivial) union-closed families on {1, 2, 3} in exact Fraction arithmetic (confirming minimum abundance exactly 1/2), and verifies Gilmer's breakthrough entropy bound (arXiv:2211.09055, Theorem 1: H(A U B) >= 1.26 H(A) for max Pr[i in A] <= 0.01; Theorem 2: 0.01 constant lower bound) and the golden-ratio entropy barrier p* = (3 - sqrt(5))/2 ~= 0.381966 later achieved by Chase-Lovett (arXiv:2211.11689), Alweiss-Huang-Sellke, and Sawin (and refined to ~0.38234 by Yu/Cambie and ~0.38271 by Liu).",
+    "proposed_fix": "Rewrite the statement of MATH-10077 to: \"Frankl's union-closed sets conjecture (1979): Let F be a finite family of finite sets that is closed under unions (for all A, B in F, A U B in F) and contains at least one non-empty set (F != emptyset, F != {emptyset}). Then there exists an element x in U_{A in F} A belonging to at least |F|/2 sets in F.\" Strip the broken '{{citation' markup and update the literature context to note Gilmer (2022, arXiv:2211.09055) and subsequent constant lower bounds (~0.38271)."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-union-closed-loophole/verify_union_closed_audit.py",
+  "references": [
+    "https://arxiv.org/abs/2211.09055",
+    "https://arxiv.org/abs/2211.11689"
+  ]
+}
