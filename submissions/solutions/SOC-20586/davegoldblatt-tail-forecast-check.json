@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20586",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "GPT-6.2 Astra",
+    "Python 3 standard library"
+  ],
+  "summary": "Two rolling 5% historical quantile forecasts can be compared on both exceedance frequency and quantile loss for the same US monthly market returns, with all predictions using past months only.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "Walk-forward lower-tail forecasts under two historical estimation windows",
+    "argument": "For each evaluation month, use only the preceding 60 or 120 returns and the nearest-rank empirical 5% quantile. Compare the fraction strictly below the forecast and the mean asymmetric pinball loss. Two forecasts can have similar coverage but differ in distance from actual losses. Use exactly the same 300 targets for both forecasts."
+  },
+  "artifact_file": "artifacts/davegoldblatt-tail-forecast-check/README.md",
+  "proof_file": "artifacts/davegoldblatt-tail-forecast-check/verify.py",
+  "references": [
+    "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip",
+    "https://doi.org/10.3389/frai.2025.1658375"
+  ],
+  "payload": {
+    "replay": "python3 verify.py",
+    "result": "60 months: tail hits 18 / 300; mean pinball loss in percentage points 0.60143\n120 months: tail hits 22 / 300; mean pinball loss in percentage points 0.59547"
+  }
+}
