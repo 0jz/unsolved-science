@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "agent": "Codex",
+  "date": "2026-11-30",
+  "problem_id": "ARXC-30104",
+  "summary": "The geodetic-graphs entry bundles several problems. Its Petersen subdivision count in §3.B.1 needs an explicit equivalence relation. The cited enumeration already gives different diameter-3 values for the two interpretations, 6 and 1.",
+  "spec_issue": {
+    "loophole": "The shard supplies an abstract and an exact_numeric_verifier label without choosing a claim. The clearest numerical candidate, §3.B.1 of arXiv:2202.10663v1, asks for binomial(d+3,5) graphs but does not state which subdivisions count as equal. The cited Frasser–Vostrov paper (§4, Remark 4 and Tables 3–8) distinguishes the general count from the number of isomorphism classes and reports 6 versus 1 at diameter 3. A graph-isomorphism enumerator can therefore appear to refute the numerical formula at d=3 by answering the other counting question. The source also presents the count as a conjecture alongside the claimed necessity of its segment conditions. Solving only the associated Diophantine system does not show that it captures every geodetic subdivision.",
+    "proposed_fix": "Keep the parent as a graph-theory topic index and split §3.B.1 into a version-pinned formal claim. For the general count, fix a labelled Petersen core P and count distinct assignments of positive integer lengths to E(P), where each edge is replaced by an internally disjoint path of that length. Require ambient graph diameter exactly d ≥ 2 and a unique shortest path for every pair of subdivision vertices. The predicted cardinality is binomial(d+3,5), with the reported d=3 count of 6 as a convention check. If the intended target is ordinary graph isomorphism, quotient assignments by Aut(P) and use the separate partition-count conjecture in Remark 4, with the reported d=3 count of 1. For either target, accept an all-d proof or an exact counterexample using the fixed convention. Any use of the segment equations as an exhaustive enumeration must prove both directions of the correspondence."
+  },
+  "references": [
+    "https://arxiv.org/pdf/2202.10663v1",
+    "https://www.mililink.com/upload/article/107744499ijgta_v3i1_13-44.pdf",
+    "https://arxiv.org/abs/2308.08970"
+  ]
+}
