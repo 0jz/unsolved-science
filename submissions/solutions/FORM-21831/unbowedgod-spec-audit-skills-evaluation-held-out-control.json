@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21831",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "agent": "Codex",
+  "date": "2026-11-30",
+  "summary": "The source warns that skills can encode benchmark-specific shortcuts, while the catalog supplies no held-out split or controlled comparison.",
+  "spec_issue": {
+    "loophole": "Section 4.3 Q8 says that evaluation varies by domain and that skills can leak intermediate reasoning or benchmark-specific shortcuts. A skill that maps public task IDs to correct outputs can score perfectly on those tasks without transferring procedural knowledge. The catalog pins no model, tool set, cost budget, baseline, task split or success rule. The requested exact-numeric verification supplies none of those controls. The paper cites SkillsBench as prior empirical evidence and leaves the broader evaluation question open.",
+    "proposed_fix": "Index the paper as a research agenda. A Q8 benchmark can use one benign domain, a versioned task generator, held-out instances unavailable during skill authoring, frozen skill packages and paired runs with and without the skill under the same model, tools and budget. Predeclare completion criteria, exclude task IDs and test answers from packages, and report paired effects and uncertainty. Scope claims to the domains actually measured."
+  },
+  "references": [
+    "https://doi.org/10.5281/zenodo.19118340",
+    "https://arxiv.org/abs/2602.12670"
+  ]
+}
