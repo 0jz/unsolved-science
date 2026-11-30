@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30035",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30035 (arXiv:1706.03178v1, Serverless Computing: Current Trends and Open Problems): exposes 2017 survey-chapter tier1_formal mismatch, truncated 360-char statement, missing verifiers/pending/arxc-30035, and warm-only/prewarm/double-billing loopholes via exact cold-start p99 (51x-101x), 3000x idle memory-second, and 2.6x billing-inflation calculations. Formalizes ARXC-30035-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30035.py",
+  "payload": {
+    "problem_id": "ARXC-30035",
+    "title": "Serverless Computing: Current Trends and Open Problems",
+    "arxiv_metadata": {
+      "arxiv_id": "1706.03178v1",
+      "citation_date": "2017/06/10",
+      "author_count": 11,
+      "subjects": "Distributed, Parallel, and Cluster Computing (cs.DC)",
+      "abstract_char_count": 476
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 27,
+      "section6_challenge_headings": [
+        "6 Challenges and open problems",
+        "6.1 System level challenges",
+        "6.2 Programming model and DevOps challenges",
+        "6.3 Open Research Problems"
+      ]
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Systems & Networking",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30035",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 360,
+      "catalog_statement_truncated": true
+    },
+    "serverless_loophole_metrics": {
+      "5pct_cold_1000ms_p99_over_warm_ratio": 51.0,
+      "5pct_cold_2000ms_p99_over_warm_ratio": 101.0,
+      "idle_prewarm_60s_mem_sec_blowup": 3000.0,
+      "sync_composition_billing_inflation_ratio": 2.6,
+      "sync_composition_overhead_pct": 160.0
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30035-B1",
+      "name": "Serverless Cold-Start, Resource-Elasticity & Non-Double-Billed Composition Benchmark",
+      "scope_decomposition": "Separate historical 2017 platform taxonomy and DevOps tooling surveys (Sections 2-4, 6.2) from computable FaaS runtime and orchestration targets (Sections 5, 6.1, 6.3).",
+      "co_primary_evaluation": [
+        "1. Bursty cold-start + memory-elasticity Pareto frontier (Section 6.1): replay real production inter-arrival traces (including sparse 60s-interval bursts, t_warm = 20 ms) requiring p99 end-to-end latency <= 50 ms AND idle memory-second overhead <= 2.0x active compute time (eliminating both 51x-101x cold-start spikes and 3,000x always-warm pre-warming).",
+        "2. Asynchronous / continuation-passing function composition (Section 5.2 & 6.2): evaluate M-hop workflows (M in {2, 5, 10}) requiring coordinator non-blocking continuation passing so total billed GB-seconds <= 1.15x pure worker compute (eliminating 2.6x / +160% synchronous coordinator double-billing).",
+        "3. Ephemeral state consistency & sandbox isolation: verify linearizable/causal state-transfer overhead and multi-tenant isolation under scale-to-zero bursts."
+      ],
+      "explicit_non_passes": [
+        "Benchmarking FaaS latency solely on warm steady-state requests (p_cold = 0).",
+        "Eliminating cold starts via unbounded idle container keep-alives without charging occupied memory-seconds.",
+        "Submitting Lean 4 / exact_numeric_verifier claims for a 2017 cloud-platform survey without an executable trace simulator."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30035 ('Serverless Computing: Current Trends and Open Problems', arXiv:1706.03178v1 by Baldini et al., 2017) has four concrete specification loopholes verified live: (1) 2017 survey-chapter / tier1_formal mismatch: live HTML inspection shows 27 headings surveying 2017 serverless platforms, use cases, and open systems/DevOps challenges (Secs. 6.1-6.3), yet the catalog tags it tier1_formal / exact_numeric_verifier with missing verifier_repo='verifiers/pending/arxc-30035'. (2) Truncated statement: catalog cuts off at 360 characters ('...academia, and...') vs. the 476-char abstract. (3) Warm-only and pre-warming loopholes (Sec 6.1): on 20 ms functions with 5% bursty cold starts, 1,000-2,000 ms cold init inflates p99 latency 51.0x-101.0x (1,020-2,020 ms), while eliminating cold starts via always-warm pinning on 60s-interval calls inflates occupied memory-seconds by 3,000.0x. (4) Synchronous composition double-billing loophole (Secs 5.2, 6.2): blocking orchestrator waits over M-hop workflows (t_fn=50 ms, t_state=15 ms) inflate billed duration 2.6x (+160.0% overhead).",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30035-B1 and update ARXC-30035: (1) Restore the full 476-character abstract and reclassify verification from tier1_formal / exact_numeric_verifier to docker_benchmark on trace-driven FaaS runtime/orchestration simulators (cs.DC). (2) Implement verifiers/pending/arxc-30035 enforcing joint cold-start p99 (<= 50 ms) and idle memory-second (<= 2.0x active) constraints on bursty traces, plus non-blocking workflow composition (<= 1.15x pure worker compute billing)."
+  },
+  "references": [
+    "https://arxiv.org/abs/1706.03178v1",
+    "https://arxiv.org/html/1706.03178v1"
+  ]
+}
