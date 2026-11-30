@@ -1,0 +1,305 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20308",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "Among 36 comparable social psychology replications in the Open Science Collaboration archive, seven carry a significance flag, five clear a minimum-effect confidence bound, and none establishes equivalence within a prespecified benchmark margin.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": {
+      "data": {
+        "name": "Open Science Collaboration Reproducibility Project: Psychology, rpp_data.csv",
+        "version": 2,
+        "url": "https://osf.io/download/fgjvw/?version=2",
+        "sha256": "4d87a2636181d8e31230422854cf0fabeaecd2f1b47a59627482c05a2b56d54d"
+      },
+      "method": {
+        "scope": "OSC social discipline rows with significant original and a known replication significance flag",
+        "historical_significance": "Archived T_sign_R",
+        "minimum_directional_r": 0.1,
+        "equivalence_margin_fisher_z": 0.2,
+        "orient_historical_effects": "Multiply both effects by the sign of the original estimate before comparison",
+        "practical_evidence": "Lower directional 95% Fisher-z limit exceeds atanh(0.10)",
+        "equivalence_evidence": "90% two-study Fisher-z difference interval lies strictly inside [-0.20, 0.20]",
+        "simulation": "Independent normal Fisher-z estimates with archive-derived or prespecified effective degrees of freedom",
+        "simulation_seed": 2030801,
+        "simulation_draws_per_design_scenario": 10000,
+        "high_precision_simulation_designs": [
+          [
+            600,
+            600
+          ],
+          [
+            600,
+            1200
+          ],
+          [
+            1200,
+            600
+          ]
+        ]
+      },
+      "paper_scope": "Bardi and Zentner highlight the distinction between exploratory and confirmatory statistical tests and argue for stronger evidence in personality and social psychology. This audit operationalizes one confirmatory replication quality screen using social psychology studies in the Open Science Collaboration archive.",
+      "historical_alternative": "For archive comparisons the significance-only flag is the data provider's T_sign_R. Recompute effect evidence on the subset with signed correlations and effective degrees of freedom available for both papers. Compare the same units and do not replace missing effect metrics with failure judgements.",
+      "calibration_exercise": "Simulate independent normal Fisher-z estimates with each eligible Psychological Science pair's effective degrees of freedom, and three declared high-precision profiles. In simulation, the significance-only comparator declares success if the directional lower end of the two-sided 95% interval exceeds zero. Its logic is analogous to thresholding significance, and this simulated rule is distinct from the archived significance flags."
+    },
+    "key_numbers": {
+      "historical_counts": {
+        "development": {
+          "archive_eligible": 31,
+          "archive_significant": 7,
+          "comparable_pairs": 19,
+          "comparable_significant": 2,
+          "above_effect_floor": 0,
+          "equivalent": 0,
+          "incompatible": 1,
+          "indeterminate": 18,
+          "joint_pass": 0,
+          "significance_only_pass_rows": [
+            {
+              "study_num": "44",
+              "replication_r_oriented": 0.150236955,
+              "replication_r_95pct_lower": 0.003223491891217869,
+              "meaningful_effect": false,
+              "equivalence_status": "indeterminate"
+            },
+            {
+              "study_num": "94",
+              "replication_r_oriented": 0.28970838,
+              "replication_r_95pct_lower": 0.040869239108325926,
+              "meaningful_effect": false,
+              "equivalence_status": "indeterminate"
+            }
+          ]
+        },
+        "journal_holdout": {
+          "archive_eligible": 24,
+          "archive_significant": 7,
+          "comparable_pairs": 17,
+          "comparable_significant": 5,
+          "above_effect_floor": 5,
+          "equivalent": 0,
+          "incompatible": 1,
+          "indeterminate": 16,
+          "joint_pass": 0,
+          "significance_only_pass_rows": [
+            {
+              "study_num": "113",
+              "replication_r_oriented": 0.763508789,
+              "replication_r_95pct_lower": 0.6941860316423769,
+              "meaningful_effect": true,
+              "equivalence_status": "indeterminate"
+            },
+            {
+              "study_num": "114",
+              "replication_r_oriented": 0.652730428,
+              "replication_r_95pct_lower": 0.3936272701628321,
+              "meaningful_effect": true,
+              "equivalence_status": "indeterminate"
+            },
+            {
+              "study_num": "134",
+              "replication_r_oriented": 0.500179963,
+              "replication_r_95pct_lower": 0.397894269400089,
+              "meaningful_effect": true,
+              "equivalence_status": "indeterminate"
+            },
+            {
+              "study_num": "145",
+              "replication_r_oriented": 0.652982567,
+              "replication_r_95pct_lower": 0.42122998459380784,
+              "meaningful_effect": true,
+              "equivalence_status": "indeterminate"
+            },
+            {
+              "study_num": "158",
+              "replication_r_oriented": 0.411336583,
+              "replication_r_95pct_lower": 0.22875808147237245,
+              "meaningful_effect": true,
+              "equivalence_status": "indeterminate"
+            }
+          ]
+        },
+        "all": {
+          "archive_eligible": 55,
+          "archive_significant": 14,
+          "comparable_pairs": 36,
+          "comparable_significant": 7,
+          "above_effect_floor": 5,
+          "equivalent": 0,
+          "incompatible": 2,
+          "indeterminate": 34,
+          "joint_pass": 0,
+          "significance_only_pass_rows": [
+            {
+              "study_num": "44",
+              "replication_r_oriented": 0.150236955,
+              "replication_r_95pct_lower": 0.003223491891217869,
+              "meaningful_effect": false,
+              "equivalence_status": "indeterminate"
+            },
+            {
+              "study_num": "94",
+              "replication_r_oriented": 0.28970838,
+              "replication_r_95pct_lower": 0.040869239108325926,
+              "meaningful_effect": false,
+              "equivalence_status": "indeterminate"
+            },
+            {
+              "study_num": "113",
+              "replication_r_oriented": 0.763508789,
+              "replication_r_95pct_lower": 0.6941860316423769,
+              "meaningful_effect": true,
+              "equivalence_status": "indeterminate"
+            },
+            {
+              "study_num": "114",
+              "replication_r_oriented": 0.652730428,
+              "replication_r_95pct_lower": 0.3936272701628321,
+              "meaningful_effect": true,
+              "equivalence_status": "indeterminate"
+            },
+            {
+              "study_num": "134",
+              "replication_r_oriented": 0.500179963,
+              "replication_r_95pct_lower": 0.397894269400089,
+              "meaningful_effect": true,
+              "equivalence_status": "indeterminate"
+            },
+            {
+              "study_num": "145",
+              "replication_r_oriented": 0.652982567,
+              "replication_r_95pct_lower": 0.42122998459380784,
+              "meaningful_effect": true,
+              "equivalence_status": "indeterminate"
+            },
+            {
+              "study_num": "158",
+              "replication_r_oriented": 0.411336583,
+              "replication_r_95pct_lower": 0.22875808147237245,
+              "meaningful_effect": true,
+              "equivalence_status": "indeterminate"
+            }
+          ]
+        }
+      },
+      "journal_holdout_simulation": {
+        "same_too_small": {
+          "significance_only_pass_rate": 0.1923235294117647,
+          "joint_pass_rate": 0.0004,
+          "minimum_cell_joint_pass_rate": 0.0,
+          "maximum_cell_joint_pass_rate": 0.0033
+        },
+        "replication_weaker_boundary": {
+          "significance_only_pass_rate": 0.7627,
+          "joint_pass_rate": 0.00931764705882353,
+          "minimum_cell_joint_pass_rate": 0.0,
+          "maximum_cell_joint_pass_rate": 0.0479
+        },
+        "replication_stronger_boundary": {
+          "significance_only_pass_rate": 0.9360058823529411,
+          "joint_pass_rate": 0.008923529411764705,
+          "minimum_cell_joint_pass_rate": 0.0,
+          "maximum_cell_joint_pass_rate": 0.0455
+        },
+        "adequate_and_equal": {
+          "significance_only_pass_rate": 0.7617529411764706,
+          "joint_pass_rate": 0.060752941176470586,
+          "minimum_cell_joint_pass_rate": 0.0,
+          "maximum_cell_joint_pass_rate": 0.4033
+        }
+      },
+      "high_precision_simulation": {
+        "same_too_small": {
+          "significance_only_pass_rate": 0.7688666666666667,
+          "joint_pass_rate": 0.0178,
+          "minimum_cell_joint_pass_rate": 0.0144,
+          "maximum_cell_joint_pass_rate": 0.0222
+        },
+        "replication_weaker_boundary": {
+          "significance_only_pass_rate": 1.0,
+          "joint_pass_rate": 0.0509,
+          "minimum_cell_joint_pass_rate": 0.0486,
+          "maximum_cell_joint_pass_rate": 0.053
+        },
+        "replication_stronger_boundary": {
+          "significance_only_pass_rate": 1.0,
+          "joint_pass_rate": 0.05216666666666667,
+          "minimum_cell_joint_pass_rate": 0.05,
+          "maximum_cell_joint_pass_rate": 0.0554
+        },
+        "adequate_and_equal": {
+          "significance_only_pass_rate": 1.0,
+          "joint_pass_rate": 0.9633333333333334,
+          "minimum_cell_joint_pass_rate": 0.9289,
+          "maximum_cell_joint_pass_rate": 0.9811
+        }
+      }
+    },
+    "loophole_free_spec": {
+      "id": "SOC-20308-B1",
+      "name": "Corroborating meaningful and compatible effects in direct replications",
+      "dataset": {
+        "name": "Open Science Collaboration Reproducibility Project: Psychology, rpp_data.csv",
+        "version": 2,
+        "url": "https://osf.io/download/fgjvw/?version=2",
+        "sha256": "4d87a2636181d8e31230422854cf0fabeaecd2f1b47a59627482c05a2b56d54d"
+      },
+      "historical_unit": "Use one OSC study-number row per original/replication effect pair. Retain Discipline (O) = Social, Journal (O) in JPSP or PS, T_sign_O = 1, and T_sign_R in {0,1}. Count every eligible row in the significance table. For the two-metric calculation require finite signed T_r..O. and T_r..R. strictly within (-1,1), nonzero original, and supported statistic and finite effective df > 1 in both studies. This excludes higher-df omnibus or unsupported statistics from effect scoring and keeps them in the significance table.",
+      "effect_scale": "Store original and replication effects on Fisher z = atanh(r) and orient both toward the prespecified positive effect. For historical records use the sign of the original effect and keep that mapping frozen across the pair. For t and numerator-df=1 F use the stored denominator df; for correlations use published T_N minus two, except study 82 uses the stored partial-correlation df, following the OSC calculation. Use standard error 1/sqrt(effective df-1) and independent-study difference SE equal to hypot(SE_original, SE_replication).",
+      "split": "Development includes eligible Journal (O)=JPSP rows (Journal of Personality and Social Psychology). The journal holdout includes eligible Journal (O)=PS rows (Psychological Science). Fit optional model parameters only on development. Freeze code, thresholds, estimator, orientation and missing-data handling before scoring the holdout. Full item outcomes are already public, so this is a reproducible publication-venue split and new empirical confirmation requires a registered prospective independent sample.",
+      "co_primary_effect_requirements": [
+        "Meaningful directional effect. Require z_replication minus Phi_inverse(0.975) times SE_replication > atanh(0.10). This is a prespecified illustrative effect floor in the benchmark; it is not a universal minimum for social psychology.",
+        "Original/replication compatibility. Require the entire two-sided 90% interval for z_replication minus z_original to be strictly inside [-0.20,0.20], equivalent to two one-sided 5% tests. Require both metrics for a joint pass. If this interval is wholly outside the equivalence region, report incompatibility; otherwise report indeterminate whenever equivalence cannot be declared."
+      ],
+      "simulation_screen": {
+        "rng": "Python random.Random(2030801).gauss; 10,000 independent null or positive-control pairs per design/scenario. Freeze the committed method before any additional seeded replications.",
+        "draw_model": "For each declared design, draw z_original and z_replication independently from normal distributions centered at their scenario truths and using respective empirical or fixed standard errors. Use the exact ordered scenarios and design ordering in the script.",
+        "designs": "Use each comparable Psychological Science holdout df profile in source order. Also test fixed high-precision profiles (original df, replication df) of (600,600), (600,1200), and (1200,600).",
+        "nonpass_truths": "Both true effects exactly atanh(0.10), or either true effect atanh(0.30) while the other differs by +0.20 Fisher z, in each direction. Exact boundary truth counts as nonpass under both strict decision gates.",
+        "positive_control": "Both true effects equal atanh(0.30). Report sensitivity by profile. Only the high-precision profiles count toward the minimum sensitivity because the archived historical designs may be underpowered for equivalence.",
+        "pass_rule": "All three nonpass scenarios must yield a joint-pass rate <= 0.06 in every empirical and high-precision design. Each null scenario pooled across the journal holdout designs must lower false passes by at least 0.10 versus significance-only. For the adequately powered positive control, the joint pass rate must be >= 0.90 in all three declared high-precision profiles. Always-indeterminate methods fail the positive-control requirement. Thresholds are fixed acceptance criteria for this specific benchmark process."
+      },
+      "prospective_validation": "Register hypotheses, study-specific estimands and sign, effect floor and equivalence margin, exclusions, sample size, transformations, and confidence-interval estimator before collecting independent replication data. Record a reproducible script and all intervals, including indeterminate outcomes. For dependent samples replace the independent variance formula with a preregistered valid covariance-aware method and declare separately which benchmark track was rerun.",
+      "explicit_non_passes": [
+        "Replication p < 0.05 as the entire criterion, including a statistically detectable effect below the preregistered minimum.",
+        "Computing effect compatibility against an original point estimate while ignoring its sampling uncertainty, or claiming equivalence merely because a difference test is nonsignificant.",
+        "Treating an interval that overlaps the equivalence boundary as evidence of a materially different effect, or counting it as a pass.",
+        "Reporting only the effects with significant or compatible replication results, changing orientation after unblinding, or choosing effect thresholds from held-out results.",
+        "Replacing original/replication pairs with aggregate journal counts or presenting simulation error rates as the population replication rate.",
+        "Calibrating to the Psychological Science holdout or tuning to its public simulation seeds, excluding a registered design, or satisfying the error budget by declaring every replication indeterminate."
+      ]
+    },
+    "explicit_non_passes": [
+      "Replication p < 0.05 as the entire criterion, including a statistically detectable effect below the preregistered minimum.",
+      "Computing effect compatibility against an original point estimate while ignoring its sampling uncertainty, or claiming equivalence merely because a difference test is nonsignificant.",
+      "Treating an interval that overlaps the equivalence boundary as evidence of a materially different effect, or counting it as a pass.",
+      "Reporting only the effects with significant or compatible replication results, changing orientation after unblinding, or choosing effect thresholds from held-out results.",
+      "Replacing original/replication pairs with aggregate journal counts or presenting simulation error rates as the population replication rate.",
+      "Calibrating to the Psychological Science holdout or tuning to its public simulation seeds, excluding a registered design, or satisfying the error budget by declaring every replication indeterminate."
+    ],
+    "how_to_reproduce": "From the repository root run python3 submissions/solutions/SOC-20308/artifacts/jakeybakeypants-baseline-audit-soc-20308.py. The standard-library script fetches the checksum-pinned OSF CSV, writes the sibling results JSON, and emits the same bytes to stdout. Use --output /tmp/soc-20308-report.json to avoid modifying the artifact while comparing.",
+    "limitations": [
+      "Effect bounds were specified for this audit rather than registered by the original study authors and do not supply a historical verdict about their individual scientific claims.",
+      "Fisher-z intervals using effective degrees of freedom approximate uncertainty for converted t and F results. Evidence may also depend on estimator, outcome, implementation fidelity, and systematic differences across populations. The normal independent-study simulation is a calibration case and does not validate performance under every field design.",
+      "The archive comprises selected psychology replications and the matched social subsample is further restricted to usable pairs. Neither its historical pass rates nor simulated performance estimates describe all studies in personality or social psychology.",
+      "The public venue holdout can measure out-of-partition performance under a disciplined protocol. It cannot guarantee analyst or model blinding without a genuinely prospective dataset."
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-soc-20308.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-soc-20308.py",
+  "spec_issue": {
+    "loophole": "The catalog names only a generic benchmark, so an implementation can count a repeat p-value as sufficient evidence of replicability without checking that the replication clears a meaningful effect floor or estimates an effect compatible with the original. In the matched OSC subset, seven of 36 pairs carry a significant-replication flag, five clear the minimum directional effect with uncertainty, and none establishes equivalence within ±0.20 Fisher z. For 34 pairs, the equivalence decision is indeterminate; the uncertainty does not establish incompatibility.",
+    "proposed_fix": "Adopt SOC-20308-B1. Predeclare the direction, a minimum individual effect and a two-study equivalence margin, then require affirmative lower-bound and interval evidence for both. Evaluate the frozen method on journal-held-out effect/uncertainty records and on fixed-seed simulations with a false-pass budget and a minimum pass rate in adequately powered positive controls."
+  },
+  "references": [
+    "https://doi.org/10.3389/fpsyg.2017.02068",
+    "https://doi.org/10.1126/science.aac4716",
+    "https://osf.io/fgjvw/",
+    "https://api.osf.io/v2/files/fgjvw/",
+    "https://github.com/CenterForOpenScience/rpp/blob/a7c5b87f15f60178e6f5d25f983217d39f5ac654/masterscript.R"
+  ]
+}
