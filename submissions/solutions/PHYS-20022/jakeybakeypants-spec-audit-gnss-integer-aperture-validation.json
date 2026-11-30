@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20022",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20022 points to Verhagen (2004, GPS Solutions, DOI 10.1007/s10291-004-0087-5; 98 Crossref / 147 OpenAlex citations) using generic boilerplate while referencing a nonexistent docker_benchmark container (verifiers/pending/phys-20022) with zero ambiguity dimension, float covariance Q_aa, failure-rate cap, or baseline validator. Our exact ILS and seeded Monte Carlo checks (n=4, 40,000 trials, seed=42) expose two loopholes: (1) a fixed-threshold Ratio Test (c=2.0) fails to control false-fix rate across geometries (P_f=0.0 at sigma=0.12 vs. P_f=0.07365 at sigma=0.30, while c=3.0 wastes valid fixes with 5.15x higher rejection 0.019575 vs. 0.0038), and (2) minimizing P_f without a Neyman-Pearson fix-rate objective allows trivial empty-acceptance validators (P_f=0, P_s=0). Formalizes anti-loophole benchmark PHYS-20022-B1.",
+  "references": [
+    "https://doi.org/10.1007/s10291-004-0087-5",
+    "https://openalex.org/W2064339773"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20022.py",
+  "payload": {
+    "benchmark_id": "PHYS-20022-B1",
+    "loophole": "Catalog entry PHYS-20022 wraps Verhagen (2004) in generic OpenAlex boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20022) with zero GNSS covariance ensemble Q_aa, target failure-rate budget P_f_bar, or Integer Aperture (IA) optimality criterion. Without a fixed-failure-rate Neyman-Pearson target (maximize P_s subject to P_f <= P_f_bar across weak and strong geometries), fixed-threshold Ratio Tests suffer non-constant P_f (0.0 at sigma=0.12 vs. 0.07365 at sigma=0.30 for c=2.0, n=4) and zero-false-fix objectives are trivially gamed by rejecting all float ambiguities.",
+    "proposed_fix": "PHYS-20022-B1: Publish a fixed-seed GNSS Integer Aperture benchmark container spanning correlated LAMBDA-decorrelated float covariances Q_aa across n in [4, 24] and weak-to-strong geometries (exact ILS P_s in [0.60, 0.9999]), requiring: (1) strict false-fix calibration P_f <= P_f_bar (e.g. 0.005) on every geometry regime (no fixed-c failure-rate violation), and (2) maximizing overall correct-fix rate P_s (beating Fixed Failure-rate Ratio Test FFRT / Optimal Integer Aperture baseline).",
+    "key_numbers": {
+      "crossref_citations": 98,
+      "openalex_citations": 147,
+      "strong_sigma": 0.12,
+      "exact_ils_success_strong": 0.999876,
+      "strong_c2_p_correct_fix": 0.9962,
+      "strong_c2_p_reject": 0.0038,
+      "strong_c3_p_correct_fix": 0.980425,
+      "strong_c3_p_reject": 0.019575,
+      "weak_sigma": 0.3,
+      "exact_ils_success_weak": 0.669082,
+      "weak_c2_p_correct_fix": 0.385775,
+      "weak_c2_p_false_fix": 0.07365,
+      "weak_c2_p_reject": 0.540575
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20022/artifacts/jakeybakeypants-audit-phys-20022.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20022 cites Verhagen (2004) on GNSS integer ambiguity validation with generic boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20022) with no ambiguity covariance suite, failure-rate cap, or IA optimality metric. Fixed-c Ratio Tests fail to bound false fixes across geometries (P_f jumps from 0.0 at sigma=0.12 to 0.07365 at sigma=0.30 for c=2.0), while minimizing P_f alone allows trivial reject-all validators.",
+    "proposed_fix": "Formalize benchmark PHYS-20022-B1: evaluate Integer Aperture estimators on a fixed-seed multi-geometry GNSS covariance suite (n in [4, 24]) under a strict per-regime false-fix cap P_f <= 0.005 while maximizing correct-fix availability P_s against an FFRT baseline."
+  }
+}
