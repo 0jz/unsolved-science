@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20192",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit and live GTEx v8 (13 brain regions vs kidney/lung) / Open Targets v4 / Ensembl / Crossref baseline audit of HLTH-20192: quantifies the brain-renin paradox (brain AGT 183.99 TPM vs REN 0.072 TPM, 2,548.3x ratio; Kidney:Brain REN 667.6x) and formalizes an isotope-labeled LC-MS/MS, BBB-perfusion-controlled brain-RAS causal benchmark (HLTH-20192-B1).",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-hlth20192.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20192.py",
+  "payload": {
+    "problem_id": "HLTH-20192",
+    "title": "Enzymatic pathways of the brain renin–angiotensin system: Unsolved problems and continuing challenges",
+    "method": "Audited HLTH-20192 (Regulatory Peptides 2007; doi:10.1016/j.regpep.2007.03.006), then executed a reproducible zero-dependency Python 3.12 baseline audit querying live Crossref, Ensembl REST, GTEx v8 Portal (all 13 human brain regions vs Kidney_Cortex and Lung), and Open Targets Platform v4 across six canonical RAS genes (AGT, REN, ACE, ACE2, AGTR1, ENPEP) against hypertensive disorder (MONDO_0005044) and Alzheimer disease (MONDO_0004975).",
+    "result": "Spec audit and live empirical baseline only (not a wet-lab assay or pharmacological study). Confirms HLTH-20192 is unmeasurable OpenAlex boilerplate pointing to a 2007 review (71 Crossref citations) with no registered verifier (verifiers/pending/hlth-20192). Live GTEx v8 across all 13 human brain regions quantifies the brain-renin paradox: AGT averages 183.989 TPM in brain (Hypothalamus 111.513 TPM) vs REN at only 0.072 TPM in brain compared to 48.20 TPM in Kidney Cortex (brain AGT:REN ratio = 2,548.3x; Kidney:Brain REN = 667.6x), while ACE2 (0.090 TPM), AGTR1 (0.253 TPM), and ENPEP (0.409 TPM) also remain >10-50x lower in brain than kidney/lung. Formalized into LC-MS/MS BBB-controlled brain-RAS causal benchmark HLTH-20192-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (10.1016/j.regpep.2007.03.006), queried live 2026-11-30",
+        "Ensembl REST API (https://rest.ensembl.org/lookup/symbol/homo_sapiens), queried live 2026-11-30",
+        "GTEx v8 Portal REST API (https://gtexportal.org/api/v2/expression/medianGeneExpression), queried live 2026-11-30",
+        "Open Targets Platform v4 GraphQL API (https://api.platform.opentargets.org/api/v4/graphql), queried live 2026-11-30"
+      ],
+      "caveats": [
+        "GTEx v8 bulk RNA-seq cannot resolve rare sub-populations of circumventricular-organ neurons or intracellular alternative-promoter renin isoforms, which is precisely why cell-type-specific genetic perturbation and LC-MS/MS peptide verification are required in HLTH-20192-B1.",
+        "This submission formalizes a loophole-free experimental/analytical benchmark and does not report new mass-spectrometry measurements."
+      ]
+    },
+    "key_numbers": {
+      "source_paper_year": 2007,
+      "source_paper_citations": 71,
+      "n_gtex_brain_regions": 13,
+      "agt_brain_mean_tpm": 183.989,
+      "agt_brain_hypothalamus_tpm": 111.513,
+      "ren_brain_mean_tpm": 0.072,
+      "ren_kidney_cortex_tpm": 48.2,
+      "agt_to_ren_brain_ratio": 2548.3,
+      "ren_kidney_to_brain_ratio": 667.6,
+      "ace_brain_mean_tpm": 2.889,
+      "ace_lung_tpm": 38.96,
+      "ace2_brain_mean_tpm": 0.09,
+      "agtr1_brain_mean_tpm": 0.253,
+      "enpep_brain_mean_tpm": 0.409,
+      "registered_machine_verifier": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20192-B1",
+      "name": "LC-MS/MS, BBB-Perfusion-Controlled & Genetically Perturbed Brain Renin-Angiotensin System Causal Benchmark",
+      "mandatory_analytical_and_bbb_controls": [
+        "Isotope-labeled LC-MS/MS peptide quantification: quantify Ang I, Ang II, Ang III, Ang-(1-7), and Ang-(1-9) simultaneously using stable-isotope internal standards (LLOQ <= 1 fmol/g tissue) with immediate protease-inhibitor cocktail quenching upon harvest; unvalidated ELISA/RIA antibody assays are explicitly rejected due to cross-reactivity.",
+        "Blood-contamination & BBB-integrity controls: mandatory transcardial saline + protease-inhibitor perfusion prior to brain dissection, paired with simultaneous plasma-marker contamination check (hemoglobin/albumin < 0.1% of plasma) and anatomical separation of BBB-intact parenchyma (cortex, hippocampus, PVN) from BBB-lacking circumventricular organs (SFO, OVLT, area postrema).",
+        "Negative-control baseline: include systemic-renin-depleted (bilateral nephrectomy or liver-specific Agt-KO) controls to verify whether detected parenchymal angiotensin peptides persist in the absence of circulating plasma Ang I/II."
+      ],
+      "co_primary_tracks": {
+        "track_A_local_enzymatic_pathway_proof": "Pre-registered conditional genetic-perturbation study comparing brain-specific knockout (e.g. Nestin-Cre or astrocyte Aldh1l1-Cre Agt-KO, brain-specific Ren-b/Ren-KO, or candidate non-renin protease Cathepsin D/G/Tonin/Enpep-KO) vs systemic liver-Agt-KO in perfused BBB-intact brain regions. Pass requires reproducible >= 60% reduction (p < 0.01, >= 2 independent labs, n >= 8/group) in LC-MS/MS-verified parenchymal Ang II or Ang III in brain-specific KO while plasma Ang II remains unchanged, establishing de novo local enzymatic synthesis.",
+        "track_B_in_vivo_pharmacodynamic_causal_link": "Pre-registered blinded in-vivo physiology study (neurogenic hypertension or neurovascular/cognitive model) demonstrating that a BBB-penetrant brain-selective RAS enzyme inhibitor (e.g. APA/ENPEP inhibitor or CNS-restricted AT1R/protease modulator) reduces LC-MS/MS parenchymal Ang III/Ang II by >= 50% AND improves primary physiological endpoint (telemetric MAP >= -10 mmHg or neurovascular coupling) WITHOUT altering circulating plasma renin/Ang II, with reversal abolished in brain-specific Agt-KO controls."
+      },
+      "verifier_requirement": "Register a deterministic Stage 1 verifier in tools/unsolved.py (replacing verifiers/pending/hlth-20192) checking LC-MS/MS calibration/LLOQ/isotope-ratio logs, perfusion/plasma-contamination QC (<0.1%), BBB-intact vs CVO anatomical stratification, and blinded KO-vs-WT effect sizes with 95% CIs.",
+      "explicit_non_passes": [
+        "Measuring brain Ang II / Ang III / Ang-(1-7) solely by radioimmunoassay (RIA) or ELISA without isotope-labeled LC-MS/MS confirmation.",
+        "Quantifying angiotensin peptides in unperfused brain homogenates or pooling BBB-lacking circumventricular organs with BBB-intact parenchyma.",
+        "Inferring de novo local brain Ang II synthesis solely from brain AGT mRNA (183.99 TPM) without accounting for near-zero brain REN mRNA (0.072 TPM) or plasma-renin uptake.",
+        "Claiming brain-RAS enzymatic causality from systemic ACEi/ARB dosing without brain-specific genetic controls or plasma-sparing CNS delivery.",
+        "Narrative reviews of brain-RAS pathways without pre-registered LC-MS/MS and genetic-perturbation verification."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/HLTH-20192/artifacts/jakeybakeypants-baseline-audit-hlth20192.py (Python 3.12 stdlib only, zero external dependencies). Queries Crossref, Ensembl REST, GTEx v8 (all 13 brain regions vs Kidney_Cortex and Lung), and Open Targets v4 live, prints the brain-renin paradox table, writes jakeybakeypants-baseline-results-hlth20192.json, and exits 0.",
+    "limitations": "This is a specification audit and live public-database baseline audit only. It does not perform LC-MS/MS measurements or animal genetic-knockout experiments."
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20192's catalog statement is generic OpenAlex boilerplate pointing to a 2007 Regulatory Peptides review (doi:10.1016/j.regpep.2007.03.006, 71 Crossref citations) with no registered verifier (verifiers/pending/hlth-20192), no analytical standard, no BBB control, and no causal endpoint. Five concrete loopholes make it gameable: (1) Brain-renin paradox ignored: our live GTEx v8 audit across all 13 human brain regions shows AGT averages 183.989 TPM (Hypothalamus 111.513 TPM) whereas REN averages only 0.072 TPM vs 48.20 TPM in Kidney Cortex (brain AGT:REN = 2,548.3x; Kidney:Brain REN = 667.6x); inferring local Ang II synthesis from AGT mRNA alone ignores the missing rate-limiting enzyme. (2) Antibody/RIA cross-reactivity: classic brain Ang II/III immunoassays cross-react with structurally similar fragments, creating false positives unless replaced by isotope-labeled LC-MS/MS. (3) Plasma contamination & CVO leakage: unperfused brain tissue traps circulating plasma Ang I/II/renin, and circumventricular organs (SFO/OVLT/AP) lack a BBB. (4) Systemic-drug confounding: systemic ACEi/ARB effects on blood pressure act at peripheral/CVO sites rather than proving parenchymal enzymatic synthesis. (5) No liver-Agt-KO or nephrectomized negative controls to rule out circulating peptide uptake.",
+    "proposed_fix": "Register a deterministic Stage 1 verifier in tools/unsolved.py and formalize benchmark HLTH-20192-B1 requiring mandatory isotope-labeled LC-MS/MS quantification of Ang I/II/III/Ang-(1-7) (LLOQ <= 1 fmol/g, immediate protease-inhibitor quenching), transcardial perfusion with plasma-contamination QC (<0.1%), anatomical separation of BBB-intact parenchyma from CVOs, and systemic-renin/liver-Agt-KO negative controls across two tracks: (A) Local enzymatic pathway proof: conditional brain-specific KO (Agt/Ren/alternative protease Cathepsin D/G/Enpep) achieving >=60% reduction (p <0.01, >=2 labs, n >=8/group) in LC-MS/MS parenchymal Ang II/III while plasma Ang II is unchanged. (B) In-vivo pharmacodynamic causality: blinded CNS-selective enzyme inhibition reducing parenchymal Ang III/II by >=50% and improving telemetric MAP (>= -10 mmHg) or neurovascular coupling without altering plasma renin/Ang II, abolished in brain-specific Agt-KO. Explicitly reject RIA/ELISA-only assays, unperfused tissue, AGT-mRNA-only inference, and narrative reviews."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.regpep.2007.03.006",
+    "https://gtexportal.org/api/v2/expression/medianGeneExpression",
+    "https://api.platform.opentargets.org/api/v4/graphql",
+    "https://rest.ensembl.org/lookup/symbol/homo_sapiens"
+  ]
+}
