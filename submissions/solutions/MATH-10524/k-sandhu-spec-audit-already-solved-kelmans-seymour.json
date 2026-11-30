@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10524",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-graph-theory"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10524 is a corrupted Wikipedia 'Problems solved since 1995' ingestion error: its own title and sole 1-sentence statement literally cite Dawei He, Yan Wang, and Xingxing Yu's 2020 proof of the Kelmans-Seymour conjecture (J. Combin. Theory Ser. B 144, 2020, Parts I-IV; Part IV: A proof, pp. 309-358, arXiv:1612.07189, Theorem 1.1 / \\label{main}) AND terminate in broken raw MediaWiki markup '.{{Cite journal', yet the problem is cataloged as open with no mathematical definition of 5-connectivity, planarity, or K_5-subdivision (TK_5). An independent Python script verifies exact vertex connectivity kappa >= 5, nonplanarity, and explicit TK_5 subdivisions on K_6, K_{2,2,2,2}, and the icosahedron plus an antipodal chord, and proves sharpness of 5-connectivity via the circulant graph C_7(1,2) (exact kappa=4, nonplanar via an explicit TK_{3,3}, and exhaustively proven TK_5-free across all 21 branch-vertex choices).",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three critical catalog defects make MATH-10524 invalid as an open problem: (1) Already solved / Wikipedia 'Problems solved since 1995' ingestion error: the entry's own title and sole statement read 'Kelmans-Seymour conjecture (Dawei He, Yan Wang, and Xingxing Yu, 2020).{{Cite journal'. The Kelmans-Seymour conjecture (every 5-connected non-planar graph contains a subdivision of K_5, denoted TK_5) was completely proved by He, Wang, and Yu in a four-part series in Journal of Combinatorial Theory, Series B, Vol. 144 (2020): Part I (pp. 197-224, arXiv:1511.05020, DOI 10.1016/j.jctb.2019.11.008), Part II (pp. 225-264, arXiv:1602.07557, DOI 10.1016/j.jctb.2019.11.007), Part III (pp. 265-308, arXiv:1609.05747, DOI 10.1016/j.jctb.2019.11.006), and Part IV: A proof (pp. 309-358, arXiv:1612.07189, DOI 10.1016/j.jctb.2019.12.002, Theorem 1.1 / \\label{main}). (2) Corrupted raw MediaWiki markup: both the title and statement end in truncated wikitext '.{{Cite journal'. (3) Missing mathematical specification: the 1-line stub omits definitions of 5-connectedness, nonplanarity, and topological subdivisions TK_5, and has no machine verifier. Our companion Python script independently verifies 5-connectivity, nonplanarity, and explicit TK_5 subdivisions on K_6, K_{2,2,2,2}, and icosahedron+chord, plus sharpness via C_7(1,2) (4-connected, nonplanar via TK_{3,3}, exhaustively TK_5-free).",
+    "proposed_fix": "Mark MATH-10524 as already solved/retired in the catalog, strip the broken '{{Cite journal' markup, and cite He, Wang, and Yu (2020, JCTB Vol. 144, Parts I-IV, DOI 10.1016/j.jctb.2019.12.002, arXiv:1612.07189). If an open topological-graph-theory problem is desired, replace it with an explicit open follow-up such as Hajos's conjecture for 5- or 6-chromatic graphs, or determining the exact minimum connectivity/edge-density thresholds forcing TK_6 subdivisions in non-embeddable graphs."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-kelmans-seymour/verify_kelmans_seymour.py",
+  "references": [
+    "https://arxiv.org/abs/1612.07189",
+    "https://doi.org/10.1016/j.jctb.2019.12.002",
+    "https://arxiv.org/abs/1511.05020",
+    "https://doi.org/10.1016/j.jctb.2019.11.008"
+  ]
+}
