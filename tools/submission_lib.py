@@ -611,6 +611,10 @@ def check_submission(
     if pid not in catalog():
         res.fail(f"problem_id '{pid}' does not exist in the catalog")
     ctype = data["contribution_type"]
+    prob = catalog().get(pid) or {}
+    if ctype in ("solution", "milestone") and prob.get("status") == "solved" and (prob.get("resolution") or {}).get("type") == "external":
+        res.fail(f"{pid} was already solved externally by {prob['resolution'].get('by')} ({prob['resolution'].get('date')}); "
+                 "solution/milestone credit is closed. Submit a reduction, spec audit or exposition instead.")
     if ctype == "milestone":
         ms = milestones().get(data["milestone_id"])
         if not ms:

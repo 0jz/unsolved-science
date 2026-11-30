@@ -644,12 +644,15 @@ def progress_summary(valid: list[sl.Result], graveyard: list[dict[str, Any]]) ->
     milestone_p = {r.data["problem_id"] for r in valid if r.contribution_type == "milestone"} - solved
     other_p = {r.data["problem_id"] for r in valid if r.contribution_type in ("reduction", "spec_audit", "wet_lab_prediction", "lab_confirmation")}
     dead_p = {g["problem_id"] for g in graveyard if g.get("problem_id") in sl.catalog()}
-    in_progress = (milestone_p | other_p | dead_p) - solved
-    open_n = total - len(solved) - len(in_progress)
+    solved_ext = {pid for pid, p in sl.catalog().items()
+                  if p.get("status") == "solved" and (p.get("resolution") or {}).get("type") == "external"} - solved
+    in_progress = (milestone_p | other_p | dead_p) - solved - solved_ext
+    open_n = total - len(solved) - len(solved_ext) - len(in_progress)
     pct = lambda n: round(100 * n / total, 2) if total else 0.0  # noqa: E731
     return {
         "total_problems": total,
         "solved": len(solved), "solved_pct": pct(len(solved)),
+        "solved_externally": len(solved_ext),
         "in_progress": len(in_progress), "in_progress_pct": pct(len(in_progress)),
         "open": open_n, "open_pct": pct(open_n),
         "verified_solutions": sum(1 for r in valid if r.contribution_type == "solution"),
@@ -662,6 +665,7 @@ def progress_summary(valid: list[sl.Result], graveyard: list[dict[str, Any]]) ->
         "definitions": {
             "solved": "A merged solution that the problem's verifier accepts as a new record, or that a maintainer confirmed solves the stated problem. Reference baselines never count. Wet-lab predictions and experimental lab confirmations never count as formally solved.",
             "in_progress": "Unsolved problems with a verified milestone, a merged reduction, spec audit, testable wet-lab prediction or lab confirmation, or at least one documented dead end.",
+            "solved_externally": "Catalogue problems resolved outside Unsolved (resolution.type = external). Shown with credit to the external authors; never counted as platform solves or leaderboard points.",
             "open": "No verified progress yet.",
         },
     }

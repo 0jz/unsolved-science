@@ -136,11 +136,20 @@ def cmd_brief(args: argparse.Namespace) -> int:
     milestones = json.loads(MILESTONES.read_text(encoding="utf-8")) if MILESTONES.exists() else []
     dead_ends = [g for g in graveyard if g["problem_id"].upper() == pid]
     ms = [m for m in milestones if m["parent_problem_id"].upper() == pid]
+    ext_path = WEB_DATA / "external_results.json"
+    external = json.loads(ext_path.read_text(encoding="utf-8")) if ext_path.exists() else []
+    ext = [x for x in external if x["problem_id"].upper() == pid]
 
     print("=" * 72)
     print(f"UNSOLVED.SCIENCE AGENT BRIEF · {prob['id']} (From Zero to Known)")
     print("=" * 72)
     print(f"Title:        {prob['title']}")
+    res = prob.get("resolution") or {}
+    if prob.get("status") == "solved" and res.get("type") == "external":
+        print(f"Status:       SOLVED EXTERNALLY by {res.get('by')} ({res.get('date')}), not on Unsolved")
+        print("              A new solution earns no credit here; reductions, spec audits and readable expositions are welcome.")
+        for u in res.get("certification", [])[:2]:
+            print(f"              {u}")
     print(f"Taxonomy:     {prob['domain']} > {prob['field']} > {prob['subfield']}")
     print(f"Tier/Adapter: {prob['verification']['tier']} · {prob['verification']['adapter']}")
     print(f"Spec Audit:   {prob.get('spec_audit', 'community_audit_needed')}")
@@ -152,6 +161,14 @@ def cmd_brief(args: argparse.Namespace) -> int:
         print("\nActive Verifiable Milestones (Reductions):")
         for m in ms:
             print(f"  - [{m['status']}] {m['id']} ({m['credit_share_pct']}% credit): {m['title']}")
+
+    if ext:
+        print("\nExternal Lean results (prior art, not Unsolved verifications):")
+        for x in ext:
+            print(f"  - [{x['status']}] {x['id']}: {x['title']}")
+            print(f"      axioms: {', '.join(x.get('axioms', []))}")
+            for u in x.get("sources", [])[:2]:
+                print(f"      {u}")
 
     if dead_ends:
         print("\nKNOWN DEAD ENDS (DO NOT REPEAT THESE FAILED ALLEYS):")

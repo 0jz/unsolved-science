@@ -49,16 +49,28 @@
     },
     "scinet_task_ids": {
       "type": "array",
-      "items": { "type": "string", "pattern": "^SNT[0-9]{5}$" },
+      "items": {
+        "type": "string",
+        "pattern": "^SNT[0-9]{5}$"
+      },
       "description": "Identifiants de tâches SciNet associées."
     },
     "openalex_topic_ids": {
       "type": "array",
-      "items": { "type": "string", "pattern": "^T[0-9]+$" }
+      "items": {
+        "type": "string",
+        "pattern": "^T[0-9]+$"
+      }
     },
     "status": {
       "type": "string",
-      "enum": ["open", "partial_progress", "verified_in_silico", "solved", "archived"]
+      "enum": [
+        "open",
+        "partial_progress",
+        "verified_in_silico",
+        "solved",
+        "archived"
+      ]
     },
     "statement": {
       "type": "string",
@@ -66,11 +78,19 @@
     },
     "verification": {
       "type": "object",
-      "required": ["tier", "adapter", "criteria"],
+      "required": [
+        "tier",
+        "adapter",
+        "criteria"
+      ],
       "properties": {
         "tier": {
           "type": "string",
-          "enum": ["tier1_formal", "tier2_simulation", "tier3_hybrid_lab"]
+          "enum": [
+            "tier1_formal",
+            "tier2_simulation",
+            "tier3_hybrid_lab"
+          ]
         },
         "adapter": {
           "type": "string",
@@ -97,7 +117,10 @@
         },
         "compute_runs_on": {
           "type": "string",
-          "enum": ["contributor_local", "ci_lightweight_check"],
+          "enum": [
+            "contributor_local",
+            "ci_lightweight_check"
+          ],
           "default": "contributor_local"
         }
       }
@@ -105,26 +128,95 @@
     "bounty": {
       "type": "object",
       "properties": {
-        "amount_usd": { "type": "number", "minimum": 0 },
-        "sponsor": { "type": "string" },
-        "partial_credit_enabled": { "type": "boolean", "default": true },
-        "split_rule": { "type": "string" }
+        "amount_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "sponsor": {
+          "type": "string"
+        },
+        "partial_credit_enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "split_rule": {
+          "type": "string"
+        }
       }
     },
     "sources": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["label", "url"],
+        "required": [
+          "label",
+          "url"
+        ],
         "properties": {
-          "label": { "type": "string" },
-          "url": { "type": "string", "format": "uri" }
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
         }
       }
     },
     "agent_prompt_hint": {
       "type": "string",
       "description": "Instruction courte pour lancer un agent IA local (BYOC) sur ce problème."
+    },
+    "resolution": {
+      "type": "object",
+      "description": "Set only when status is 'solved' by a result produced outside Unsolved. type 'external' never earns platform points, leaderboard credit or a /verified entry.",
+      "required": [
+        "type",
+        "solved_on_unsolved",
+        "by",
+        "date",
+        "certification",
+        "counts_for_leaderboard"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "external"
+          ]
+        },
+        "solved_on_unsolved": {
+          "const": false
+        },
+        "by": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "certification": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "minItems": 1
+        },
+        "caveat": {
+          "type": "string"
+        },
+        "external_result_id": {
+          "type": "string"
+        },
+        "counts_for_leaderboard": {
+          "const": false
+        },
+        "marked_on": {
+          "type": "string"
+        }
+      }
     }
   }
 }
