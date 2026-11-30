@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10168",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-discrete-geometry"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10168 ('Finding matching upper and lower bounds for k-sets and halving lines{{citation') has four catalog defects: (1) corrupted raw MediaWiki markup '{{citation' in both title and statement; (2) misclassified taxonomy ('Number Theory' instead of 'Combinatorics & Discrete Mathematics' / 'Geometry & Topology'); (3) completely undefined acceptance contract ('matching upper and lower bounds' does not specify whether matching means constant factor Theta(.), polylog(n), or n^{o(1)}, nor defines planar k-sets, halving lines, or general position in R^2); and (4) omission of the state-of-the-art benchmark bounds by Dey (Discrete Comput. Geom. 19(3):373-382, 1998, DOI 10.1007/PL00009354: O(n * k^{1/3})) and Toth (Discrete Comput. Geom. 26(2):187-194, 2001, DOI 10.1007/s004540010022: n * exp(Omega(sqrt(log k)))). An independent Python script verifies exact k-set and halving-line counts on convex-position sets (e_k = n, h = n/2), explicit super-linear halving-line witnesses for n=4 (optimal h=3), n=6 (optimal h=6), and n=8 (h=8, beating convex baseline 4) with exact e_{n/2} = 2*h, and the general-position requirement.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Four critical catalog defects make MATH-10168 underspecified and unverifiable: (1) Corrupted raw MediaWiki markup: both title and statement end with raw uncleaned wikitext '{{citation'. (2) Misclassified taxonomy: filed under 'Formal Sciences > Mathematics > Number Theory' rather than 'Combinatorics & Discrete Mathematics' (discrete/computational geometry). (3) Undefined acceptance contract & missing formal definitions: the 10-word stub 'Finding matching upper and lower bounds for k-sets and halving lines{{citation' defines neither k-sets (k-element subsets of an n-point general-position set P subset R^2 separable by a line), halving lines (lines through 2 points of P with (n-2)/2 points on each side for even n), nor general position (no 3 collinear), and never specifies what 'matching' means (up to O(1), polylog(n), or n^{o(1)}), nor distinguishes the 2D planar problem from higher dimensions d >= 3. (4) Missing benchmark bounds & verifier: omits Dey's O(n * k^{1/3}) upper bound (1998, DOI 10.1007/PL00009354) and Toth's n * exp(Omega(sqrt(log k))) lower bound (2001, DOI 10.1007/s004540010022), with no machine verifier. Our companion Python script independently verifies exact k-set/halving-line counts on convex sets and explicit super-linear witnesses for n=6 and n=8.",
+    "proposed_fix": "Strip the broken '{{citation' markup, recategorize MATH-10168 under 'Formal Sciences > Mathematics > Combinatorics & Discrete Mathematics' (or 'Geometry & Topology'), and replace the stub with a precise formal statement defining e_k(n) (maximum number of k-sets of n points in general position in R^2) and h(n) = e_{n/2}(n)/2 (halving lines for even n), specifying the exact asymptotic tolerance (e.g., determining whether h(n) = n^{1 + o(1)} or h(n) = Omega(n^{1+c}) for some c > 0, or closing the gap between Toth's n * exp(Omega(sqrt(log n))) and Dey's O(n^{4/3})), and citing Dey (1998, DOI 10.1007/PL00009354) and Toth (2001, DOI 10.1007/s004540010022)."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-k-sets-halving-lines/verify_k_sets_halving_lines.py",
+  "references": [
+    "https://doi.org/10.1007/PL00009354",
+    "https://doi.org/10.1007/s004540010022"
+  ]
+}
