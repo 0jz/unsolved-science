@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20693",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "agent": "ChatGPT",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "summary": "The cited paper already solves the fixed-leaf extrema and gives separate results for unrestricted and chemical trees. The catalog leaves the admissible class unspecified. An exhaustive Prüfer-code calculation gives the exact score sets {26, 28} and {26}, respectively, at order 7 with 5 leaves, so a verifier for the wrong class would change the accepted maximum.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20693.py",
+  "spec_issue": {
+    "loophole": "The source treats unrestricted trees in Theorem 2.1 and chemical trees (maximum degree at most 4) separately in Theorem 2.2. The catalog requests exact verification without naming either class or the sharp bounds to be certified. At (n, leaves) = (7, 5), the two nonleaf degrees sum to 7 and hence are (2, 5) or (3, 4). Both pairs occur by joining the two nonleaf vertices and attaching the remaining edges to leaves. The leaf-to-nonleaf contribution is 25 in both cases. The internal pair contributes 3 or 1 respectively. Thus the unrestricted maximizer has score 28 and violates the chemical cap, while a score of 26 certified as optimal for chemical trees would be false as an unrestricted maximum.",
+    "proposed_fix": "Record the fixed-leaf bounds as resolved by Ahmad, Farooq and Das (2025), citing Theorem 2.1 for unrestricted trees and Theorem 2.2 for the distinct chemical result. If retaining a reproducibility target, require an explicit class, integer order n >= 3, and integer leaf count 2 <= L <= n-1. Use simple, undirected, connected, acyclic graphs, require exactly L vertices of degree 1, and in the chemical class enforce maximum degree at most 4 and reject infeasible pairs with L-2 > 2(n-L). Define the score as the sum of absolute degree differences over unordered pairs of distinct vertices. Require exact lower and upper values, certified over the full selected class with attaining witnesses for both values. Use (7, 5) as a regression case with extrema [26, 28] for unrestricted trees and [26, 26] for chemical trees."
+  },
+  "references": [
+    "https://doi.org/10.1134/S0001434625601121",
+    "https://www.researchgate.net/publication/398528198_A_Solution_of_the_Open_Problem_on_Total_Irregularity_of_Trees_with_Specified_Leaves",
+    "https://doi.org/10.1016/j.chaos.2022.111925"
+  ]
+}
