@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20517",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20517 bundles 4 distinct WHO-HAEM5 hematopathology questions from a 2024 Journal of Pathology review under Oncology and tier2_simulation with no verifier. Live ClinicalTrials.gov v2 (62/2382 edge-stratified trials), Open Targets v4, and MYC breakapart-FISH/ICC-2022 checks formalize HLTH-20517-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20517 has three specification defects: (1) 4-entity review conflation & tier/subfield mismatch: Crossref and OpenAlex confirm doi:10.1002/path.6246 (Coupland et al., J. Pathol. 262(3):255-270, Mar 2024; 25 Crossref / 27 OpenAlex citations) is an OpenAlex 'review' (primary topic T10185 Pathology and Forensic Medicine) bundling 4 separate WHO-HAEM5 entity questions (SBLPN, BCL2-negative FL, non-IG MYC partners, HGBL-NOS/11q) under Oncology and docker_benchmark (verifiers/pending/hlth-20517 missing) instead of tier3_hybrid_lab. (2) Clinical-trial edge-stratification gap: on ClinicalTrials.gov v2, only 62/2382 (2.6%) B-cell lymphoma trials mention WHO-HAEM5 boundary terms (9 with posted results). (3) Breakapart-FISH partner blindness & WHO-HAEM5/ICC-2022 discordance loopholes: our deterministic check (n=500, seed 20517) shows routine MYC breakapart FISH misses 38.6% non-IG MYC partners (conflating 62.18% non-IG vs 41.04% IG::MYC 2-yr PFS), while WHO-HAEM5 and ICC 2022 diverge on 25.6% (MYC+BCL6).",
+    "proposed_fix": "Reclassify verification tier to tier3_hybrid_lab (cross-tagged Pathology / Hematology / Oncology), decompose the 4 bundled WHO-HAEM5 entities, and formalize HLTH-20517 as HLTH-20517-B1 (Partner-Resolved, Dual-Schema Hematopathology Classification & Survival Benchmark): mandate dual-fusion FISH / targeted RNA-seq / WGS identifying exact MYC translocation partners (IGH/IGK/IGL vs PAX5/BCL6/ZCCHC7), 11q gain/loss, BCL2/BCL6 status, and BRAF/MAP2K1/TP53/CCND1/KLF2/NOTCH2 panels; report parallel WHO-HAEM5 and ICC 2022 labels to prevent cross-schema drift; and validate against multi-center central pathology concordance and 2-year/5-year R-CHOP/pola-R-CHP/DA-EPOCH-R PFS/OS."
+  },
+  "payload": {
+    "problem_id": "HLTH-20517",
+    "title": "The fifth edition of the WHO classification of mature B‐cell neoplasms: open questions for research",
+    "source_paper": {
+      "citation": "Coupland SE, Du MQ, Ferry JA, de Jong D, Khoury JD, Leoncini L, Naresh KN, Ott G, Siebert R, Xerri L. The fifth edition of the WHO classification of mature B-cell neoplasms: open questions for research. J. Pathol. 262(3):255-270 (2024). doi:10.1002/path.6246",
+      "openalex_type": "review",
+      "openalex_primary_topic": "T10185 (Lymphoma Diagnosis and Treatment, Pathology and Forensic Medicine)",
+      "distinct_who_haem5_questions_bundled": 4,
+      "crossref_citations": 25,
+      "openalex_citations": 27
+    },
+    "clinicaltrials_v2_audit": {
+      "bcell_lymphoma_all_total": 2382,
+      "who_haem5_edge_stratified_total": 62,
+      "who_haem5_edge_with_posted_results": 9
+    },
+    "opentargets_v4_lymphoid_scores": {
+      "MYC_ENSG00000136997_burkitt": 0.6302,
+      "MYC_ENSG00000136997_dlbcl": 0.4413,
+      "BCL2_ENSG00000171791_dlbcl": 0.5542,
+      "BCL6_ENSG00000113916_dlbcl": 0.521,
+      "BRAF_ENSG00000157764_lymphoma": 0.6518
+    },
+    "loophole_simulation_n500": {
+      "seed": 20517,
+      "breakapart_fish_misses_non_ig_partner_rate": 0.386,
+      "who_haem5_vs_icc2022_myc_bcl6_discordance_rate": 0.256,
+      "ig_myc_2yr_pfs": 0.4104,
+      "non_ig_myc_2yr_pfs": 0.6218
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20517-B1",
+      "name": "Partner-Resolved, Dual-Schema Hematopathology Classification & Survival Benchmark",
+      "anti_loophole_constraints": [
+        "Ban single-probe MYC breakapart FISH without IG vs non-IG partner resolution.",
+        "Ban pooling the 4 distinct WHO-HAEM5 open entities (SBLPN, BCL2-negative FL, non-IG MYC DLBCL/HGBL, and HGBL-NOS/11q) into one generic accuracy score.",
+        "Require parallel WHO-HAEM5 and ICC 2022 entity mapping alongside multi-center central pathology concordance and treatment-stratified 2-year/5-year PFS and OS."
+      ]
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20517.py",
+  "references": [
+    "https://doi.org/10.1002/path.6246",
+    "https://api.crossref.org/works/10.1002%2Fpath.6246",
+    "https://api.openalex.org/works/https://doi.org/10.1002/path.6246",
+    "https://clinicaltrials.gov/api/v2/studies",
+    "https://api.platform.opentargets.org/api/v4/graphql"
+  ]
+}
