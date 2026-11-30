@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20066",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: LIFE-20066 is unmeasurable as written; formalized as soil-productivity benchmark LIFE-20066-B1.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "There is no World Bank series for soil carbon stocks, soil organic matter, soil microbial diversity or rhizosphere processes, so cereal yield and arable land per person are land-productivity proxies, not measures of soil processes; a pass would show more food grown from no less land per person, not proof that soil-process research caused it.",
+        "Arable land per person falls mechanically as population grows, so the land co-primary is a demanding standard: it requires land per person to stop falling, not merely total arable land to stop falling.",
+        "Fertilizer consumption is an input-intensity proxy only; it says nothing about nutrient-use efficiency or phosphate reserves, which the paper flags as limiting."
+      ],
+      "data_source": "World Bank Open Data API, country=WLD, 2014-2024, indicators AG.YLD.CREL.KG, AG.LND.ARBL.HA.PC, AG.CON.FERT.ZS; last updated 2026-11-11 in the API response.",
+      "key_numbers": {
+        "arable_land_per_person_2015": 0.1868,
+        "arable_land_per_person_change_pct_rel_2015_to_latest": -8.08,
+        "arable_land_per_person_latest": 0.1717,
+        "arable_land_per_person_latest_year": "2024",
+        "benchmark_pass": "NOT MET: cereal yield was 4229.28 kg/ha in 2023 (2015 baseline 3931.63, +25% target 4914.54 kg/ha) and arable land per person was 0.1717 ha in 2024 (2015 baseline 0.1868 ha, no decline allowed), so both co-primaries fail; fertilizer use was 136.46 kg/ha in 2023 vs 132.93 in 2015, so the input-intensity guardrail is also breached.",
+        "cereal_yield_2015": 3931.63,
+        "cereal_yield_change_pct_rel_2015_to_latest": 7.57,
+        "cereal_yield_latest": 4229.28,
+        "cereal_yield_latest_year": "2023",
+        "cereal_yield_target_kg_ha": 4914.54,
+        "fertilizer_2015": 132.93,
+        "fertilizer_change_pct_rel_2015_to_latest": 2.66,
+        "fertilizer_latest": 136.46,
+        "fertilizer_latest_year": "2023"
+      }
+    },
+    "how_to_reproduce": "python3 baseline_audit_life20066.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_life20066.json, and exits 0 only if cereal yield and arable land per person have 2015 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions.",
+    "limitations": "This is a formalization and baseline audit only. It does not test any soil intervention, does not run a trial, and does not claim a breakthrough in soil science, soil carbon, or food production. Lab confirmation / expert review is still required for any future intervention claim under tier3_hybrid_lab.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2015, 37 citations) in Agricultural Sciences › Soil Science. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a narrative review of soil processes with no new data; a laboratory micro-scale measurement with no field outcome; a single-site soil-carbon result presented as a world result; a one-year yield improvement with no sustained pass; or a yield gain achieved by expanding cultivated area or by heavier fertilizer use.",
+    "loophole_free_spec": {
+      "baseline_year": 2015,
+      "co_primary_outcomes": [
+        "Cereal yield (kg per hectare), World Bank AG.YLD.CREL.KG",
+        "Arable land (hectares per person), World Bank AG.LND.ARBL.HA.PC"
+      ],
+      "explicit_non_passes": [
+        "A laboratory micro-scale measurement with no field or population outcome",
+        "A single-site or single-country soil result presented as a world result",
+        "A one-year crossing with no sustained two-year pass",
+        "Meeting only one co-primary while the other worsens or is unreported",
+        "A yield gain achieved by expanding cultivated area per person or by heavier fertilizer use",
+        "A narrative review with no new data or pre-registered test"
+      ],
+      "guardrail": "Fertilizer consumption (World Bank AG.CON.FERT.ZS) must not rise above its 2015 level of 132.93 kg per hectare of arable land in the pass years (it was 136.46 in 2023, so the guardrail is currently breached).",
+      "id": "LIFE-20066-B1",
+      "integration_track": "The paper's soil-carbon and micro-scale tracks (soil carbon stocks, microbial diversity, rhizosphere feedbacks, pore-scale imaging) have no World Bank indicator series and are separate tracks with their own pre-registered protocols and measured outcomes, not substitutes for the yield and land co-primaries. This benchmark shares the cereal-yield indicator with LIFE-20041-B1 but differs in its baseline year (2015 vs 2019), its co-primary partner (arable land per person instead of the food production index) and its intervention track (soil processes instead of weed management).",
+      "name": "Soil-productivity benchmark",
+      "paper_year": 2015,
+      "pass_criteria_benchmark_only": "Cereal yield at least 25% above its 2015 level, i.e. at or above 4914.54 kg per hectare (from 3931.63 in 2015), AND arable land per person at or above its 2015 level of 0.1868 hectares, both sustained for two consecutive years, with the fertilizer guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass.",
+      "pass_criteria_intervention": "A pre-registered trial or a pre-registered quasi-experiment with a stated identification strategy for a named soil intervention (a soil-carbon programme, a rhizosphere or soil-microbiome programme, a soil-conservation programme, or a named land-management policy), in a named population, showing a pre-specified effect on cereal yield or arable land per person with the other co-primary reported and not significantly worsened, powered at 80% for the stated effect, with CONSORT-style reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Laboratory measurements, publication counts, funding announcements and post-hoc analyses do not pass.",
+      "population": "World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world",
+      "primary_outcome": "Cereal yield (kg per hectare), World Bank AG.YLD.CREL.KG"
+    },
+    "method": "Read the source paper, Front. Environ. Sci. 3:10 (2015), doi:10.3389/fenvs.2015.00010: its argument that soil science must serve food security and climate change, that cultivated area and irrigation water cannot be increased, and that progress needs micro-scale characterisation, plant-soil-microbe understanding, upscaling and ecosystem-service valuation. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the cereal-yield, arable-land-per-person and fertilizer indicators the paper's land-productivity argument is about. No intervention was tested and none is claimed.",
+    "problem_id": "LIFE-20066",
+    "references": [
+      "https://doi.org/10.3389/fenvs.2015.00010",
+      "https://api.worldbank.org/v2/country/WLD/indicator/AG.YLD.CREL.KG?format=json&date=2014:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/AG.LND.ARBL.HA.PC?format=json&date=2014:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/AG.CON.FERT.ZS?format=json&date=2014:2024"
+    ],
+    "result": "Spec audit, not a soil-science solution: the catalog entry for LIFE-20066 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free soil-productivity benchmark (LIFE-20066-B1) and computes its 2015 baseline from public data. Cereal yield was 4,229.28 kg/ha in 2023 (2015 baseline 3,931.63, +25% target 4,914.54) and arable land per person was 0.1717 ha in 2024 (2015 baseline 0.1868 ha, no decline allowed), while fertilizer use was 136.46 kg/ha in 2023 - so the problem remains open.",
+    "source_paper": {
+      "citation": "Baveye, \"Grand challenges in the research on soil processes\", Front. Environ. Sci. 3:10 (2015), doi:10.3389/fenvs.2015.00010",
+      "headline_challenges": [
+        "Food security: food production must roughly double by mid-century, yet the area of land under cultivation cannot be increased and irrigation water cannot be increased either, so soils must yield more from the same land",
+        "Climate change: soils hold slightly over 4000 Pg C, more than five and a half times the carbon in the atmosphere, so even a ~1% loss of soil carbon would be a large positive feedback to warming, and the temperature sensitivity of soil carbon remains largely unexplained",
+        "Micro-scale understanding is missing: traditional macroscopic measurements cannot capture the spatial heterogeneity of soil micro-environments, and only about 1.5% of soil microorganisms have been characterised",
+        "Upscaling is unsolved: there is no established path from micrometre-scale measurements to catchment, country or continental scales where food-security and climate issues must be addressed",
+        "Ecosystem services: soil scientists are under pressure to monetize soil services or demonstrate alternative paths to preserve soils without price tags, which requires new collaboration with economists and sociologists"
+      ],
+      "type": "Specialty grand-challenge editorial, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no named intervention with an effect size, no population beyond the world in general, no outcome measure, no baseline, no threshold, no time horizon, and no falsification criterion."
+    },
+    "title": "Grand challenges in the research on soil processes"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_life20066.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2015, 37 citations) in Agricultural Sciences › Soil Science. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a narrative review of soil processes with no new data; a laboratory micro-scale measurement with no field outcome; a single-site soil-carbon result presented as a world result; a one-year yield improvement with no sustained pass; or a yield gain achieved by expanding cultivated area or by heavier fertilizer use.",
+    "proposed_fix": "Formalize the problem as benchmark LIFE-20066-B1 (Soil-productivity benchmark): population World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world; baseline year 2015; primary outcome(s) Cereal yield (kg per hectare), World Bank AG.YLD.CREL.KG; Arable land (hectares per person), World Bank AG.LND.ARBL.HA.PC; pass criteria: Cereal yield at least 25% above its 2015 level, i.e. at or above 4914.54 kg per hectare (from 3931.63 in 2015), AND arable land per person at or above its 2015 level of 0.1868 hectares, both sustained for two consecutive years, with the fertilizer guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass. Intervention claims must meet: A pre-registered trial or a pre-registered quasi-experiment with a stated identification strategy for a named soil intervention (a soil-carbon programme, a rhizosphere or soil-microbiome programme, a soil-conservation programme, or a named land-management policy), in a named population, showing a pre-specified effect on cereal yield or arable land per person with the other co-primary reported and not significantly worsened, powered at 80% for the stated effect, with CONSORT-style reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Laboratory measurements, publication counts, funding announcements and post-hoc analyses do not pass. Explicit non-passes: A laboratory micro-scale measurement with no field or population outcome; A single-site or single-country soil result presented as a world result; A one-year crossing with no sustained two-year pass; Meeting only one co-primary while the other worsens or is unreported; A yield gain achieved by expanding cultivated area per person or by heavier fertilizer use; A narrative review with no new data or pre-registered test"
+  },
+  "references": [
+    "https://doi.org/10.3389/fenvs.2015.00010"
+  ]
+}
