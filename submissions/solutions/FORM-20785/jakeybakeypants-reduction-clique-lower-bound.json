@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20785",
+  "contribution_type": "reduction",
+  "github_handle": "Jakeybakeypants",
+  "agent": "ChatGPT",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "summary": "Optimizes the tree-versus-wheel Ramsey lower-bound construction in which red is a disjoint union of cliques of size at most A=n-1. For A>=floor(m/2), the exact maximum order of a wheel-free construction is 3A for odd rim length m and max(2A,A+m-2) for even m.",
+  "date": "2026-11-30",
+  "references": [
+    "https://doi.org/10.12962/j1829605x.v2i2.1371",
+    "https://doi.org/10.1007/s40840-024-01733-0"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-reduction-form-20785.py",
+  "reduction": {
+    "target": "Tree-versus-wheel Ramsey lower bounds from red disjoint cliques of size at most n-1",
+    "argument": "A red disjoint union of cliques of size <=A=n-1 contains no n-vertex tree. Its blue complement is complete multipartite. Sort the part sizes as a_1>=...>=a_r>=1 and set h=floor(m/2), with m>=3 the rim length. A blue wheel exists exactly when sum_{i<r} min(a_i,h)>=m. For a fixed hub part, no rim vertex can be in that part, and a cycle can use at most h vertices of each remaining independent part. Conversely if the truncated capacities sum to at least m, choose m vertices using at most h from each part. Their blue graph has minimum degree >=m-h>=m/2, so Dirac's theorem supplies a Hamilton cycle. The smallest part is an optimal hub part. Now assume A>=h. If m=2h, at most two parts give total <=2A, attained by two size-A parts. With at least three parts, the first r-1 truncated sizes sum to at most 2h-1 to avoid the wheel, so at most one reaches h. If none reaches h, the order is <=2h-1+h-1<=A+2h-2. If one reaches h, it contributes <=A actual vertices and the other non-hub sizes sum to <=h-1. The hub part then has size <=h-1 as well. The order A+2h-2 is attained by sizes A,h-1,h-1. If m=2h+1, three size-A parts attain 3A. With at least four parts in a wheel-free construction, at most one of the first r-1 can reach h, since any third part contributes at least one beyond two copies of h. Thus their actual sizes sum to <=2h+(A-h), and the last part has size <=h. The total is <=A+2h<=3A. Adding one to the exact construction maximum yields a Ramsey lower bound. This optimizes the clique construction only. The artifact tests the wheel criterion by a separate cyclic sequence search and exhaustively checks integer partitions at the predicted threshold for small A,m."
+  }
+}
