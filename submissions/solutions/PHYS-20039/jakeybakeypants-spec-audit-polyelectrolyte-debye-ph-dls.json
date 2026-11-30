@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20039",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20039 points to a 2014 Current Opinion in Colloid & Interface Science review on ionically crosslinked polyelectrolyte nanocarriers (DOI 10.1016/j.cocis.2014.03.014; 67 Crossref / 78 OpenAlex citations, OpenAlex type=review) using generic boilerplate while referencing a nonexistent protocol_peer_review verifier (verifiers/pending/phys-20039) with zero polymer/crosslinker chemistry, physiological pH/ionic-strength condition, or DLS reporting rule. Our exact Debye-Huckel, Henderson-Hasselbalch, and Rayleigh checks expose three loopholes: (1) DI water (1 mM) vs. physiological PBS (150 mM) contracts Debye length 12.2474x (9.6133 -> 0.7849 nm), (2) pH 5.0 -> 7.4 drops chitosan protonation 12.9407x (95.2273% -> 7.3588%), and (3) reporting only DLS number-mean hides 1% 500 nm aggregates (D_num=84.2 nm vs. D_int=499.3036 nm, 5.93x discrepancy). Formalizes anti-loophole benchmark PHYS-20039-B1.",
+  "references": [
+    "https://doi.org/10.1016/j.cocis.2014.03.014",
+    "https://openalex.org/W2065241616"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20039.py",
+  "payload": {
+    "benchmark_id": "PHYS-20039-B1",
+    "loophole": "Catalog entry PHYS-20039 wraps a 2014 review article (OpenAlex type='review') in generic boilerplate and references a nonexistent tier3_hybrid_lab verifier (verifiers/pending/phys-20039) with zero polyelectrolyte pair, ionic-strength/pH stability envelope, or DLS/release standard. Benchmarking nanocarriers in DI water (1 mM, kappa^-1=9.6133 nm) at acidic synthesis pH (5.0, 95.2273% protonation) ignores a 12.2474x Debye contraction (0.7849 nm) and 12.9407x deprotonation (7.3588%) in physiological pH 7.4 PBS, while number-weighted DLS hides 1% 500 nm aggregates (84.2 vs. 499.3036 nm intensity mean).",
+    "proposed_fix": "PHYS-20039-B1: Replace the review stub with a two-stage physiological-stability and controlled-release benchmark for ionically crosslinked polyelectrolyte nanocarriers (e.g. chitosan/TPP or alginate/Ca2+) requiring: (1) characterization in both synthesis buffer and physiological pH 7.4, I=150 mM PBS + 10% serum over 24 h, (2) mandatory reporting of intensity-weighted DLS Z-average, PDI <= 0.25, and TEM/NTA size distributions (banning number-only DLS reporting), and (3) direct encapsulation efficiency (EE% via ultrafiltration/HPLC) and zero-premature-burst release (< 20% at 1 h in PBS).",
+    "key_numbers": {
+      "crossref_citations": 67,
+      "openalex_citations": 78,
+      "debye_1mm_nm": 9.6133,
+      "debye_150mm_nm": 0.7849,
+      "debye_contraction_ratio": 12.2474,
+      "chitosan_protonation_ph50_pct": 95.2273,
+      "chitosan_protonation_ph74_pct": 7.3588,
+      "protonation_drop_ratio": 12.9407,
+      "dls_number_mean_nm": 84.2,
+      "dls_intensity_mean_nm": 499.3036,
+      "dls_int_over_num_ratio": 5.93,
+      "aggregate_scattering_share_pct": 99.8342
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20039/artifacts/jakeybakeypants-audit-phys-20039.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20039 cites a 2014 review on ionically crosslinked polyelectrolyte nanocarriers with generic boilerplate and references a nonexistent protocol_peer_review verifier (verifiers/pending/phys-20039) with zero chemistry, physiological PBS/pH test, or DLS reporting rule. DI-water/low-pH screening ignores a 12.2474x Debye contraction and 12.9407x deprotonation at pH 7.4/150 mM, while number-weighted DLS hides 99.8342%-intensity macro-aggregates (84.2 vs. 499.3036 nm).",
+    "proposed_fix": "Formalize benchmark PHYS-20039-B1: mandate 24 h colloidal stability in pH 7.4, I=150 mM PBS + 10% serum, intensity-weighted DLS Z-avg + PDI <= 0.25 + TEM/NTA verification, and HPLC-verified encapsulation efficiency and burst-release bounds."
+  }
+}
