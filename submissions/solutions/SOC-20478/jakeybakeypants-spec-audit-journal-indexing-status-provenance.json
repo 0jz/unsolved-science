@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20478",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "A PubMed serial-list membership shortcut makes 106 false current-MEDLINE claims in a deterministic sample of 120 NLM identifiers.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": "Read the NLM PubMed journal roster. Within each of three prespecified JrId ranges take the 40 smallest salted SHA-256 ranks of NlmId. Query each batch by NLM Unique ID via ESearch, then read currentindexingstatus for the exact returned NLM IDs via ESummary. A naïve tool predicts current MEDLINE membership for all records on the broad PubMed list. Record negative and unresolved responses distinctly.",
+    "loophole_free_spec": {
+      "id": "SOC-20478-B1",
+      "scope": "Reproducible verification of claims of current MEDLINE journal indexing, as of an NLM Catalog snapshot. This is one prerequisite for auditing indexing claims.",
+      "data": "Use the PubMed journal roster and NLM Catalog E-utilities snapshots linked in the artifact. Independently archive ESummary status, NLM Unique ID and date for every reference serial. Freeze the mapping Y = confirmed current, N = explicitly not current, and blank, unreturned or invalid provenance = unresolved. Do not derive evidentiary labels from public journal-publisher marketing text.",
+      "split": "Allow development on JrId 1–14999. Independently sample from the middle and higher JrId ranges as of scoring (15000–39999 and 40000–99999). For each range use at least 80 independently archived exact-ID Y controls, 80 N controls and 80 ambiguous/unresolved controls. Select Y/N records by minimum salted hash within each official status using a verifier-secret salt committed before model freeze. For unresolved controls apply locked missing-ID, conflicting-ID and missing-source-evidence perturbations to separate held-out source records. Reserve a later daily snapshot and independently sampled titles to claim prospective coverage. No scoring label may be carried in the claim input.",
+      "output_contract": "For each submitted title claim require one of the three classes and the exact NLM ID, source URL and source date supporting any definite classification. A missing or conflicting identity or date stays unresolved. The evaluator can supply a pinned NLM snapshot lookup function for resolved display IDs and verifies evidence against the independent archived copy. Definite results require a plain-text status from that exact source record.",
+      "co_primary_pass_criteria": [
+        "Macro F1 at least 0.95 across the three classes, scored independently for both holdout ranges.",
+        "At most 1% false confirmed-current assertions among explicitly noncurrent and unresolved fixtures combined, separately in each holdout range, and zero definitive claims on unresolved conflicting-ID controls."
+      ],
+      "guardrails": "One classification per expected claim. Every definitive indexing statement needs exact record evidence and timestamp; any duplicated, omitted or stale proof fails. Have independent bibliographic reviewers adjudicate a hash-sampled 10% of outputs and all disagreements against the archived records. Keep separate fields for current MEDLINE status, historical MEDLINE coverage, individual PubMed citations and PMC participation whenever those additional questions are reported."
+    },
+    "explicit_non_passes": [
+      "Marking a serial current solely because it appears in PubMed, PMC, an NLM Catalog search, a publisher website or a historical MEDLINE record.",
+      "Joining solely on an ambiguous title or using evidence for a predecessor, successor or different publication bearing the same or similar title.",
+      "Treating a blank, unreachable, conflicting, or noncontemporaneous record as a definite indexing decision.",
+      "Using the index outcome by itself to classify a journal’s editorial quality or practices."
+    ],
+    "limitations": "The stratified hash sample is not a population prevalence estimate. JrId is a catalog identifier and these bands do not establish journal publication era. The comparison does not test other indexes, editorial behavior, workflows or undisclosed deception.",
+    "key_numbers": {
+      "lower_JrId": {
+        "journal_list_records_in_band": 8255,
+        "sample": 40,
+        "confirmed_current_medline": 7,
+        "explicitly_not_current_medline": 33,
+        "unresolved_current_status": 0,
+        "list_membership_only_false_current_claims": 33,
+        "list_membership_only_unsupported_current_claims": 33
+      },
+      "middle_JrId": {
+        "journal_list_records_in_band": 16990,
+        "sample": 40,
+        "confirmed_current_medline": 5,
+        "explicitly_not_current_medline": 35,
+        "unresolved_current_status": 0,
+        "list_membership_only_false_current_claims": 35,
+        "list_membership_only_unsupported_current_claims": 35
+      },
+      "higher_JrId": {
+        "journal_list_records_in_band": 12884,
+        "sample": 40,
+        "confirmed_current_medline": 2,
+        "explicitly_not_current_medline": 38,
+        "unresolved_current_status": 0,
+        "list_membership_only_false_current_claims": 38,
+        "list_membership_only_unsupported_current_claims": 38
+      }
+    },
+    "how_to_reproduce": "From the repository root, run python3 submissions/solutions/SOC-20478/artifacts/jakeybakeypants-baseline-audit-soc-20478.py with Python 3.10+ and network access. The standard-library script fetches public inputs and writes the adjacent report."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-soc-20478.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-soc-20478.py",
+  "spec_issue": {
+    "loophole": "The catalog does not require a claim to name the specific index, bibliographic identity, coverage date or type of indexed content. Treating a record on the PubMed serial list as evidence of current MEDLINE indexing marks every record as current. For 106 out of 120 sampled NLM identifiers, the primary NLM Catalog returned an explicit negative current-MEDLINE status. This is an error in the index claim only.",
+    "proposed_fix": "Use an exact NLM identifier, indexing field and timestamp. Pass a blinded, independently labeled fixture of three source states with separate false-positive and missing-evidence checks."
+  },
+  "references": [
+    "https://doi.org/10.5455/medarh.2020.74.318-322",
+    "https://www.nlm.nih.gov/bsd/serfile_addedinfo.html",
+    "https://www.nlm.nih.gov/medline/medline_faq.html",
+    "https://pubmed.ncbi.nlm.nih.gov/disclaimer/"
+  ]
+}
