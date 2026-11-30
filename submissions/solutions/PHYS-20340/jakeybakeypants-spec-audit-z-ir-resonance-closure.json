@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20340",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PHYS-20340 ('LA-ODR Mechanism for an Infrared Leptonic Resonance Scale... Z_IR') links solely to a closed ResearchGate DOI (10.13140/rg.2.2.10464.65280; OpenAlex W7161563349 is_oa=false, no abstract, Crossref HTTP 404) mislabeled as 'Peer-reviewed open frontier', omits any definition of LA-ODR, spectral truncation, or Z_IR coupling/mass bounds, and leaves exact_numeric_verifier unimplemented; formalized into PHYS-20340-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20340.py",
+  "payload": {
+    "problem_id": "PHYS-20340",
+    "title": "LA-ODR Mechanism for an Infrared Leptonic Resonance Scale: Algebraic Closure, Spectral Truncation, and the Open Problem of Z IR",
+    "benchmark_id": "PHYS-20340-B1",
+    "audit_findings": {
+      "closed_researchgate_source_and_undefined_framework": "Source DOI https://doi.org/10.13140/rg.2.2.10464.65280 resolves in OpenAlex (W7161563349, Lemeshko & Ohnishi) with is_oa=false, oa_url=null, has_abstract=false, and Crossref HTTP 404. Neither the catalog boilerplate nor any public index defines 'LA-ODR', 'Spectral Truncation', or 'Z_IR'.",
+      "openalex_and_g2_reference_provenance": {
+        "openalex_id": "https://openalex.org/W7161563349",
+        "authors": [
+          "Andriy V Lemeshko",
+          "Isamu Ohnishi"
+        ],
+        "is_oa": false,
+        "has_abstract": false,
+        "crossref_target_status": 404,
+        "muon_g2_ref_doi": "10.1016/j.physrep.2020.07.006",
+        "muon_g2_ref_citations": 1205
+      },
+      "ir_leptonic_resonance_constraints": {
+        "koide_lepton_invariant": 0.6666605,
+        "koide_dev_from_2_3": 6.155e-06,
+        "M_10MeV_eps_1e3_delta_ae": 1.959e-12,
+        "M_10MeV_eps_1e3_delta_amu": 9.09e-10,
+        "M_100MeV_eps_1e3_delta_amu": 2.571e-10
+      },
+      "verification_gap": "Assigned tier1_formal / exact_numeric_verifier with unimplemented verifiers/pending/phys-20340 and zero formal predicate."
+    },
+    "formalized_benchmark": {
+      "id": "PHYS-20340-B1",
+      "name": "Anomaly-Free Gauge Closure & Lepton-Precision ((g-2)_l, LEP Z-Width, BaBar/NA64) Exclusion Benchmark for Infrared Boson Z_IR",
+      "track_a_algebraic_gauge_closure_and_anomaly_cancellation": {
+        "requirement": "Provide an open-access formal/symbolic specification of the LA-ODR truncated spectrum and any proposed infrared leptonic gauge/resonance boson Z_IR: verify exact chiral gauge-anomaly cancellation (Tr[Q_IR^3] = 0, Tr[Q_IR * SU(2)^2] = 0, Tr[Q_IR * Y^2] = 0, gravitational Tr[Q_IR] = 0) and exact closure of the truncated operator algebra.",
+        "pass_criteria": "Machine-checked (Lean 4 / Coq) or exact rational/symbolic proof of anomaly cancellation, tree-level perturbative unitarity (partial-wave |a_0| <= 0.5 up to UV cutoff Lambda), and finite 1-loop spectral truncation."
+      },
+      "track_b_experimental_precision_lepton_bounds": {
+        "requirement": "Predict (M_{Z_IR}, g_e, g_mu, g_tau) and evaluate 1-loop anomalous magnetic moments (delta a_e, delta a_mu), LEP invisible Z-width (N_nu = 2.9840 +/- 0.0082), and dark-photon/Z' searches (BaBar, Belle II, NA64, LHCb).",
+        "pass_criteria": "Satisfy |delta a_e| <= 1e-12 (excluding e.g. 10 MeV at eps >= 1e-3 where delta a_e = 1.959e-12), |delta a_mu| <= 3e-9 (cf. Aoyama et al. 2020, DOI:10.1016/j.physrep.2020.07.006), and |delta N_nu| <= 0.016 at 95% CL while delivering a falsifiable collider/beam-dump prediction."
+      },
+      "explicit_non_passes": [
+        "Gated ResearchGate uploads defining proprietary 'LA-ODR / Z_IR' terminology without an open-access Lagrangian or algebraic closure proof",
+        "Infrared leptonic resonances with O(1e-3) coupling at <= 10 MeV already ruled out by (g-2)_e (delta a_e = 1.959e-12 > 1e-12)",
+        "Catalog entries claiming 'Peer-reviewed open frontier' for non-OA, non-Crossref ResearchGate uploads"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20340/artifacts/jakeybakeypants-audit-phys-20340.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20340 has three specification loopholes: (1) Closed ResearchGate provenance & undefined terminology: https://doi.org/10.13140/rg.2.2.10464.65280 resolves in OpenAlex (W7161563349) as is_oa=false, oa_url=null, no abstract, and Crossref HTTP 404—contradicting 'Peer-reviewed open frontier' while leaving 'LA-ODR', 'Spectral Truncation', and 'Z_IR' completely undefined in the 164-char boilerplate; (2) Missing experimental exclusion bounds: any infrared leptonic resonance Z_IR is constrained by SM (g-2)_mu (Aoyama et al. 2020, DOI:10.1016/j.physrep.2020.07.006, 1,205 citations) and (g-2)_e, where our exact 1-loop Feynman-parameter check proves M_{Z_IR}=10 MeV at eps=1e-3 already yields delta a_e = 1.959e-12 (> 1e-12 ceiling) and delta a_mu = 9.09e-10; (3) Missing verifier: verifiers/pending/phys-20340 is unimplemented.",
+    "proposed_fix": "Correct catalog provenance from 'Peer-reviewed open frontier' to 'Closed ResearchGate preprint (undefined LA-ODR/Z_IR scope)', require open-access Lagrangian/algebraic definitions, and formalize PHYS-20340-B1: require machine-checked chiral/gravitational anomaly cancellation and spectral-truncation unitarity alongside quantitative compliance with |delta a_e| <= 1e-12, |delta a_mu| <= 3e-9, LEP N_nu, and BaBar/NA64/Belle II limits."
+  },
+  "references": [
+    "https://doi.org/10.13140/rg.2.2.10464.65280",
+    "https://api.openalex.org/works/https://doi.org/10.13140/rg.2.2.10464.65280",
+    "https://doi.org/10.1016/j.physrep.2020.07.006"
+  ]
+}
