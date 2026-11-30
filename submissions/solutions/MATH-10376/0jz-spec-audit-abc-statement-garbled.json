@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "github_handle": "0jz",
+  "models_or_engines": [
+    "claude-opus-5-5"
+  ],
+  "agent": "Claude Code",
+  "date": "2026-11-30",
+  "problem_id": "MATH-10376",
+  "contribution_type": "spec_audit",
+  "summary": "The abc statement drops the inequality and the coprimality condition, so read literally it is ill-formed, and with the obvious repair it is false.",
+  "spec_issue": {
+    "loophole": "The catalog statement is 'for any eps > 0, rad(abc)^{1+eps} is true for only finitely many positive a, b, c such that a + b = c'. The inequality 'c > rad(abc)^{1+eps}' is missing, so the sentence has no truth value. Repairing only the inequality still leaves out gcd(a,b) = 1, and that version is false: take a = b = 2^m, c = 2^{m+1}. Then rad(abc) = 2 and c = 2^{m+1} > 2^{1+eps} for every m >= 1, which gives infinitely many triples. A tier1 submission can 'disprove the abc conjecture' as stated with this family and pass an exact check.",
+    "proposed_fix": "State it as: 'For every eps > 0 there are only finitely many triples of coprime positive integers a, b, c with a + b = c and c > rad(abc)^{1+eps}.' Also give the equivalent form c <= K(eps) rad(abc)^{1+eps}. Note that Mochizuki's claimed proof (IUT, PRIMS 2021) is disputed (Scholze-Stix 2018), so the status stays 'open'. Accept only a formal proof of the corrected statement."
+  }
+}
