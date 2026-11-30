@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20036",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20036: exposes unmeasurable OpenAlex stub for the 2016 Mayo/AAPM Low-Dose CT Grand Challenge (McCollough et al., 2017) with no dose-reduction spec, size-stratified FROC/JAFROC endpoint, or verifier; proves via Rose-model CT simulation that an over-smoothed quarter-dose denoiser beats routine-dose PSNR (39.63 vs 38.42 dB) and hits 1.0000 per-patient AUROC while missing 86.0% of <10 mm liver metastases, formalizing HLTH-20036-B1.",
+  "date": "2026-11-30",
+  "payload": {
+    "problem_id": "HLTH-20036",
+    "title": "Low-dose CT for the detection and classification of metastatic liver lesions: Results of the 2016 Low Dose CT Grand Challenge",
+    "result": "Spec audit and quantitative CT-detectability baseline, not a reconstruction algorithm: HLTH-20036 is currently an unmeasurable OpenAlex stub ('Peer-reviewed open frontier (2017, 430 citations)... Ready for anti-loophole formalization') pointing to McCollough et al. (Med. Phys. 2017, doi:10.1002/mp.12345), with boilerplate criteria ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') and an unregistered verifier_repo ('verifiers/pending/hlth-20036'). Our deterministic Rose-model CT quantum-noise & lesion-size simulation (N=400 scans, 100% vs 25% dose) proves that an over-smoothed quarter-dose denoiser surpasses routine-dose background PSNR (39.63 vs 38.42 dB) and achieves a perfect 1.0000 per-patient AUROC while suffering an 86.0% miss rate on sub-centimeter (<10 mm) liver metastases (sensitivity 0.140 at 0.5 FP/scan; JAFROC FOM 0.6562 vs 0.8038 at routine dose). This audit formalizes size-stratified FROC/JAFROC benchmark HLTH-20036-B1.",
+    "method": "Audited the HLTH-20036 catalog entry and verified live Crossref metadata for McCollough et al. (2017, doi:10.1002/mp.12345) and the public TCIA Mayo LDCT dataset paper (Moen et al., 2020, doi:10.1002/mp.14594). Implemented a zero-dependency Python 3.12 script (seed=42, N=400 scans: 200 positive with <10 mm, 10-19 mm, and >=20 mm liver metastases + 200 negative controls) modeling 1/sqrt(dose) quantum noise and denoiser blur contrast attenuation across 100% routine-dose FBP, 25% quarter-dose raw FBP, and 25% quarter-dose over-smoothed denoising, computing background PSNR, per-patient AUROC, size-stratified lesion sensitivity at 0.5 FP/scan, and JAFROC FOM.",
+    "loophole": "The catalog statement for HLTH-20036 is generic OpenAlex boilerplate ('Peer-reviewed open frontier (2017, 430 citations) in Medicine & Clinical Sciences > Radiology & Medical Imaging. Ready for anti-loophole formalization...') with a generic docker_benchmark criterion and an unregistered verifier ('verifiers/pending/hlth-20036'). It specifies no target radiation-dose level (e.g., 25% routine dose / CTDIvol), no lesion-size stratification, no localization-aware reader/CAD metric (FROC/JAFROC), and no malignant-vs-benign classification endpoint. Under this wording, two classic radiology AI reward hacks falsely pass: (1) Pixel-level denoising metrics (PSNR/SSIM/RMSE): in our simulation, an over-smoothed 25%-dose denoiser boosts PSNR by +7.23 dB over raw quarter-dose FBP (39.63 vs 32.40 dB, even beating 100%-dose FBP at 38.42 dB) while blurring away low-contrast sub-centimeter metastases ('waxy texture' artifact). (2) Global per-patient AUROC: because patients with >=20 mm metastases are trivially flagged (sensitivity 1.000), global per-patient AUROC hits 1.0000 even while 86.0% of <10 mm metastases are missed (sensitivity 0.140 at 0.5 FP/scan; JAFROC FOM 0.6562 vs 0.8038 at routine dose).",
+    "loophole_free_spec": {
+      "id": "HLTH-20036-B1",
+      "name": "Size-Stratified Quarter-Dose CT Liver Metastasis FROC / JAFROC & Classification Benchmark",
+      "source_paper": {
+        "citation": "McCollough CH, Bartley AC, Carter RE, Chen B, Drees TA, Edwards P, et al. Low-dose CT for the detection and classification of metastatic liver lesions: Results of the 2016 Low Dose CT Grand Challenge. Med. Phys. 44(10):e339-e352 (2017). doi:10.1002/mp.12345",
+        "public_dataset": "TCIA Low-Dose CT Image and Projection Data (Moen et al., Med. Phys. 2020/2021, doi:10.1002/mp.14594) with paired 100% routine-dose and 25% quarter-dose abdominal CT scans and biopsy/consensus lesion truth."
+      },
+      "dose_and_input_contract": "Fixed radiation-dose reduction at <= 25% of routine clinical CTDIvol (quarter-dose sinogram or reconstructed DICOM) evaluated on patient-level held-out multi-scanner external test scans (zero slice/patient overlap between train and test).",
+      "co_primary_outcomes": [
+        "Co-primary 1 (Size-Stratified Lesion Localization, FROC & JAFROC): Achieve non-inferiority to 100% routine-dose CT on weighted JAFROC FOM (lower 95% CI of delta-FOM >= -0.03) AND achieve sub-centimeter (<10 mm) liver metastasis localization sensitivity >= 80% (or non-inferior within -5% of routine dose) at <= 0.5 false positives per scan, with 3D centroid localization within lesion radius (or <= 5 mm).",
+        "Co-primary 2 (Benign vs. Malignant Lesion Classification): Correctly classify detected hepatic lesions (metastasis vs. benign cyst/hemangioma/focal nodular hyperplasia) with lesion-level ROC-AUC >= 0.90 AND specificity >= 85% at >= 90% sensitivity on held-out external scans, without hallucinating false lesions on normal liver parenchyma."
+      ],
+      "reader_study_gate": "Any clinical superiority claim over the 2016 Grand Challenge baseline must include a blinded Multi-Reader Multi-Case (MRMC) JAFROC reader study (>= 3 board-certified abdominal radiologists, balanced crossover, washout >= 4 weeks) confirming task-based diagnostic non-inferiority at <= 25% dose—not automated PSNR/SSIM alone.",
+      "explicit_non_passes": [
+        "CT denoisers evaluated solely on PSNR, SSIM, RMSE, or LPIPS without task-based lesion-level FROC/JAFROC detectability.",
+        "Global per-patient AUROC without size-stratified (<10 mm vs 10-19 mm vs >=20 mm) lesion sensitivity at <= 0.5 FP/scan.",
+        "Models trained and tested on slices from the same patients (slice-level leakage) or synthetic Gaussian-noise-only phantoms presented as clinical CT validation.",
+        "Detection-only models that omit malignant-vs-benign hepatic lesion classification or hallucinate false-positive nodules."
+      ],
+      "pass_criteria": "Both Co-primary 1 (quarter-dose JAFROC FOM non-inferior within -0.03 of routine dose AND <10 mm lesion sensitivity non-inferior at <= 0.5 FP/scan) AND Co-primary 2 (lesion-level malignant-vs-benign AUC >= 0.90, specificity >= 85% at 90% sensitivity) on patient-level held-out external TCIA/clinical scans, verified by a deterministic FROC/JAFROC verifier registered in VERIFIER_MAP, plus blinded MRMC reader confirmation for clinical claims."
+    },
+    "key_numbers": {
+      "sim_seed": 42,
+      "sim_n_scans": 400,
+      "routine_100pct_psnr_db": 38.42,
+      "routine_100pct_patient_auroc": 1.0,
+      "routine_100pct_jafroc_fom": 0.8038,
+      "routine_100pct_sens_lt10mm": 0.47,
+      "routine_100pct_sens_ge20mm": 0.995,
+      "quarter_25pct_raw_psnr_db": 32.4,
+      "quarter_25pct_raw_patient_auroc": 0.9805,
+      "quarter_25pct_raw_jafroc_fom": 0.5748,
+      "quarter_25pct_raw_sens_lt10mm": 0.14,
+      "quarter_25pct_oversmoothed_psnr_db": 39.63,
+      "quarter_25pct_oversmoothed_psnr_gain_over_routine_db": 1.21,
+      "quarter_25pct_oversmoothed_patient_auroc": 1.0,
+      "quarter_25pct_oversmoothed_jafroc_fom": 0.6562,
+      "quarter_25pct_oversmoothed_sens_lt10mm": 0.14,
+      "quarter_25pct_oversmoothed_lt10mm_miss_rate": 0.86,
+      "quarter_25pct_oversmoothed_sens_ge20mm": 1.0,
+      "crossref_mccollough_2017_citations": 325,
+      "crossref_moen_2020_tcia_citations": 296
+    },
+    "baseline_audit": {
+      "data_source": "Deterministic Rose-model CT quantum-noise & lesion-size detectability simulation (seed=42, N=400 scans, 100% vs 25% dose) + live Crossref REST API (api.crossref.org/works/) queried on 2026-11-30 for 10.1002/mp.12345 and 10.1002/mp.14594.",
+      "caveats": [
+        "The Rose-model SNR simulation is a controlled physics demonstration of why PSNR and global per-patient AUROC fail to detect sub-centimeter lesion blurring; real clinical evaluation requires paired sinogram/DICOM data (e.g., TCIA LDCT) and radiologist MRMC JAFROC scoring."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/HLTH-20036/artifacts/jakeybakeypants-baseline-audit-hlth20036.py (Python 3.12 standard library only, zero external dependencies). Runs the deterministic 400-scan Rose-model simulation across 100% FBP, 25% raw FBP, and 25% over-smoothed denoising, queries live Crossref metadata, writes jakeybakeypants-baseline-audit-hlth20036-results.json, and exits 0 iff all checks pass.",
+    "limitations": "This is a specification audit and physics-based detectability baseline only. It does not train a CT reconstruction or CAD model, does not process clinical DICOMs, and does not register the FROC/JAFROC verifier under verifiers/hlth-20036/.",
+    "references": [
+      "https://doi.org/10.1002/mp.12345",
+      "https://doi.org/10.1002/mp.14594"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hlth20036-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20036.py",
+  "spec_issue": {
+    "loophole": "HLTH-20036 is an unmeasurable OpenAlex stub ('Peer-reviewed open frontier (2017, 430 citations)... Ready for anti-loophole formalization') for the 2016 Low Dose CT Grand Challenge (McCollough et al., Med. Phys. 2017, doi:10.1002/mp.12345), with generic criteria ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') and an unregistered verifier ('verifiers/pending/hlth-20036'). It specifies no target radiation dose (25% CTDIvol), no lesion-size stratification, no FROC/JAFROC localization metric, and no malignant-vs-benign classification threshold. Our deterministic 400-scan Rose-model CT simulation proves two fatal loopholes: an over-smoothed 25%-dose denoiser surpasses 100% routine-dose PSNR (39.63 vs 38.42 dB) and hits a perfect 1.0000 per-patient AUROC (driven by 100% detection of >=20 mm lesions), yet misses 86.0% of sub-centimeter (<10 mm) liver metastases (sensitivity 0.140 at 0.5 FP/scan; JAFROC FOM 0.6562 vs 0.8038 at routine dose).",
+    "proposed_fix": "Formalize HLTH-20036 as benchmark HLTH-20036-B1 (Size-Stratified Quarter-Dose CT Liver Metastasis FROC / JAFROC & Classification Benchmark): (1) Fix test-time dose at <= 25% routine CTDIvol on patient-level held-out external scans (e.g., TCIA LDCT, doi:10.1002/mp.14594) with zero slice-level leakage. (2) Require Co-primary 1: weighted JAFROC FOM non-inferior within -0.03 of 100% routine dose AND sub-centimeter (<10 mm) metastasis sensitivity non-inferior at <= 0.5 FP/scan with 3D centroid localization within lesion radius (<= 5 mm). (3) Require Co-primary 2: lesion-level malignant-vs-benign classification AUC >= 0.90 (specificity >= 85% at 90% sensitivity). (4) Register a deterministic FROC/JAFROC verifier in VERIFIER_MAP, require blinded MRMC radiologist JAFROC reader studies for clinical claims, and explicitly reject PSNR/SSIM-only denoisers, unstratified per-patient AUROC, and slice-leaked evaluations."
+  },
+  "references": [
+    "https://doi.org/10.1002/mp.12345",
+    "https://doi.org/10.1002/mp.14594"
+  ]
+}
