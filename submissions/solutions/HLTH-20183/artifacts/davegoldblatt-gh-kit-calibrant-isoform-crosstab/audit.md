@@ -1,0 +1,13 @@
+# Only 2 of 9 listed GH kits pair sole 98/574 calibration with a stated isoform specificity
+
+Inputs are the 'Calibration' and 'Isoform specificity' columns of Table 1, one row per kit in printed order: Siemens, DiaSorin, Beckman-Coulter, IDS, Perkin-Elmer, BioSource, Adaltis, CisBio, DSL. The entry '98/574/80/505' is read as two calibrant codes (98/574 and 80/505), which the Siemens comment supports. The entry '80/505/88/624' is read as 80/505 and 88/624, supported by the comment that standard concentrations are given for both calibrators. Isoform specificity counts as stated when the cell is anything other than 'Not provided'.
+
+Sole 98/574 calibration: DiaSorin, IDS, BioSource, CisBio = 4 of 9. Any 98/574 listing adds Siemens and Beckman-Coulter = 6 of 9. Five of 9 list 80/505 (two of those also list 88/624). Isoform specificity is stated for Beckman-Coulter, IDS, Perkin-Elmer and CisBio = 4 of 9. Three of those cells give a numeric 20 kD figure (below 4%, 2% and 5%), read here as an upper bound on 20 kD cross-reactivity; the fourth says '22 kD specific'. Both criteria: IDS and CisBio = 2 of 9. Neither: Siemens, Adaltis, DSL = 3 of 9. Isoform information is stated for 2 of 4 sole-98/574 kits and 2 of 5 others; nine rows are too few to say whether the two attributes are associated. 'Not provided' covers 5 of 9 cells, a bare majority within this table. The review's sentence that isoform information is not provided for most widely used assays refers to a wider set than Table 1 and is not tested by this count.
+
+These are counts of table cells, not measurements of assay performance, and they say nothing about which kit gives more accurate results. The caption states that the list is incomplete, that calibration was changing by lot and country, and that in-house assays exist, so 9 is the listed set and not the market. The Siemens dual listing is regional (98/574 since lot 206 in most European countries, 80/505 in the US), not two calibrants in one kit; reading Siemens by its European lots would move it into the sole-98/574 group without changing the number meeting both criteria. The Beckman-Coulter dual listing reflects a cited source reporting 80/505, and the IDS row comes from a manufacturer flyer. Splitting the combined calibration strings into two codes is a reading of the cell text.
+
+## Reproduce the result
+
+Run `python3 check.py` from this directory. Inputs are transcribed from the source cited below. The assertions exercise the stated numerical result.
+
+[Source publication](https://doi.org/10.1016/j.ghir.2009.09.005) · [Source record](https://pmc.ncbi.nlm.nih.gov/articles/PMC7748084/)
