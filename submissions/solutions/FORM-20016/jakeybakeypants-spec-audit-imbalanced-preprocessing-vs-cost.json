@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20016",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: FORM-20016 wraps Lopez et al.'s 2012 empirical comparison of resampling vs cost-sensitive learning (Expert Syst. Appl., doi:10.1016/j.eswa.2011.12.043; 369 OpenAlex / 272 Crossref cites) in an inapplicable tier1_formal exact_numeric_verifier stub (verifiers/pending/form-20016). Live Python 3.12 audits expose three quantitative loopholes: (1) at 99:1 imbalance, an all-negative model gets 0.99 accuracy (0.0 F1), TPR=0.80/FPR=0.05 yields only 0.1391 precision (0.237 F1), and 1:1 oversampling inflates true p=0.05 to 0.7206; (2) on overlapping 98:2 small disjuncts (5-fold CV), leaky SMOTE-before-split inflates F1 to 0.8566 vs 0.1000 for leak-free SMOTE-inside-fold (8.5x inflation); (3) uncalibrated SMOTE degrades Brier score 4.7x (0.09896 vs 0.02111). Formalizes FORM-20016-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20016.py",
+  "references": [
+    "https://doi.org/10.1016/j.eswa.2011.12.043",
+    "https://openalex.org/W2088059023",
+    "https://api.crossref.org/works/10.1016/j.eswa.2011.12.043",
+    "http://arxiv.org/abs/2512.07888v1"
+  ],
+  "spec_issue": {
+    "loophole": "FORM-20016 cites Lopez et al. (2012, 'Analysis of preprocessing vs. cost-sensitive learning for imbalanced classification. Open problems on intrinsic data characteristics', doi:10.1016/j.eswa.2011.12.043; 369 OpenAlex / 272 Crossref citations)—an empirical ML benchmark paper—under tier1_formal / exact_numeric_verifier (verifiers/pending/form-20016) without specifying datasets, imbalance ratios, split isolation, calibration, or cost matrices. Three concrete loopholes invalidate naive verifications: (1) Accuracy & ROC-vs-PR collapse: at 99:1 imbalance (pi=0.01), an all-negative classifier achieves exact 0.99 accuracy (0.0 F1), while TPR=0.80 at FPR=0.05 gives exact precision 0.1391 and F1 0.237. (2) Preprocessing data leakage (SMOTE-before-split): on a 98:2 overlapping small-disjunct 5-fold CV benchmark (9-NN, seed 20016), applying SMOTE before splitting inflates F1 to 0.8566 (precision 0.7712, recall 0.9633), whereas leak-free SMOTE strictly inside each training fold collapses to F1=0.1000 (precision 0.0571, recall 0.40). (3) Uncalibrated prior distortion: 1:1 oversampling shifts pi=0.02 to 0.50, inflating true p=0.05 to 0.7206 and degrading Brier score 4.7x (0.09896 vs 0.02111 unresampled), while uncalibrated thresholds distort expected cost (272.0 vs 200.0 per 1000).",
+    "proposed_fix": "Reclassify FORM-20016 from tier1_formal / exact_numeric_verifier to tier2_simulation (docker_benchmark) and formalize anti-loophole benchmark FORM-20016-B1: (1) Mandate strict fold-isolated preprocessing—resampling/SMOTE may run ONLY inside training folds with untouched real-distribution test folds, verified by zero train-test duplicate/synthetic ancestry checks; (2) Require multi-regime intrinsic-characteristic suites varying imbalance ratio (10:1 to 100:1), class overlap, small disjuncts, and label noise; (3) Score PR-AUC, Matthews Correlation Coefficient (MCC), calibrated Brier score (with prior-odds correction for resampled models), and expected asymmetric cost across fixed cost matrices (c_FN:c_FP), requiring methods to beat calibrated cost-sensitive Bayes thresholding."
+  }
+}
