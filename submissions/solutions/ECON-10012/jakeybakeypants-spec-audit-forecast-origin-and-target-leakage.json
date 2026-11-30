@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ECON-10012",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "A same-year nominal exchange-rate input sharply improves real exchange-rate scores by exposing a component of the target.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": "Construct annual bilateral log real exchange-rate changes as 100 times the difference in log nominal local currency per US dollar plus US log CPI growth minus local log CPI growth. Fit pooled intercept-and-slope regressions on the development countries and years. Compare a zero-change forecast, a model using the relative GDP growth rate lagged two years, and a deliberately invalid model using the realized same-year change in local currency per US dollar. Freeze the development fits for both holdouts.",
+    "loophole_free_spec": {
+      "id": "ECON-10012-B1",
+      "scope": "Annual ex ante bilateral real exchange-rate prediction from macroeconomic fundamentals. Forecast skill addresses a testable part of the disconnect puzzle.",
+      "data": "World Development Indicators PA.NUS.FCRF, FP.CPI.TOTL and NY.GDP.MKTP.KD.ZG for the eight named countries and the US as reference. The target is the annual log real depreciation in log percentage points, using annual-average FX and CPI. Publish a frozen target vintage and the normalized input hashes.",
+      "holdouts": {
+        "development": "AUS, CAN, GBR and JPN with target years 1998–2010.",
+        "temporal": "The same four countries with target years 2011–2024.",
+        "geographic_and_temporal": "CHE, NOR, NZL and SWE with target years 2011–2024. Exclude their data from calibration, transformation fitting and feature selection."
+      },
+      "forecast_protocol": "Issue forecasts by 31 December of year t-1 for year t. Contemporary and future target components are unavailable. Use domestic and US macroeconomic inputs dated t-2 or earlier with documented publication by the origin. Freeze model selection, transformations and fitted parameters before holdout evaluation. Historical WDI latest-vintage scoring is a retrospective screen. Before labeling a result real-time, require dated archived releases or independently timestamped prospective forecasts.",
+      "co_primary_pass_criteria": [
+        "Equal-weight country-year holdout RMSE at most 95% of the lower RMSE of the zero-change and development-fitted t-2 relative-GDP growth forecasts, separately in both holdouts.",
+        "Equal-weight country-year holdout MAE at most 95% of the lower MAE of those same baselines, separately in both holdouts."
+      ],
+      "checks": "Use the full balanced grids of 56 forecasts in each holdout. Reject duplicate, missing, extra or nonfinite predictions. Fit all preprocessing on development data and report losses by country as well as the pooled co-primary metrics. Check every feature against the origin before computing scores. Treat the 5% improvement as a predeclared operational threshold rather than a test of statistical significance."
+    },
+    "explicit_non_passes": [
+      "Use of same-year or later nominal exchange rates or CPI components, whether direct or reconstructed from another variable.",
+      "An ex post fit described as a forecast, or a GDP release revised using information received after the forecast origin described as real-time evidence.",
+      "Changing currencies, horizons, start dates or the loss function after reviewing results.",
+      "Dropping weak currencies, volatile years or predictions that fail to parse, or passing only one metric or one holdout.",
+      "Claiming a causal feedback mechanism or intra-year exchange-rate predictability from this annual forecast benchmark alone."
+    ],
+    "limitations": "This baseline uses annual period averages, eight economies, a common USD reference and current WDI vintages. Lagged revised GDP is a historical comparator rather than a reconstructed information set. Annual forecasts cannot adjudicate monthly disconnect, exchange-to-macro feedback, or causation.",
+    "key_numbers": {
+      "development": {
+        "no_change": {
+          "n": 52,
+          "rmse_log_pct": 8.157959,
+          "mae_log_pct": 6.678012
+        },
+        "lagged_relative_gdp": {
+          "n": 52,
+          "rmse_log_pct": 7.756857,
+          "mae_log_pct": 6.532933
+        },
+        "oracle_same_year_nominal_fx": {
+          "n": 52,
+          "rmse_log_pct": 1.419599,
+          "mae_log_pct": 1.095372
+        }
+      },
+      "time_holdout": {
+        "no_change": {
+          "n": 56,
+          "rmse_log_pct": 7.406256,
+          "mae_log_pct": 5.461782
+        },
+        "lagged_relative_gdp": {
+          "n": 56,
+          "rmse_log_pct": 7.759659,
+          "mae_log_pct": 5.957445
+        },
+        "oracle_same_year_nominal_fx": {
+          "n": 56,
+          "rmse_log_pct": 1.335909,
+          "mae_log_pct": 0.97016
+        }
+      },
+      "country_and_time_holdout": {
+        "no_change": {
+          "n": 56,
+          "rmse_log_pct": 7.441006,
+          "mae_log_pct": 5.265267
+        },
+        "lagged_relative_gdp": {
+          "n": 56,
+          "rmse_log_pct": 8.025559,
+          "mae_log_pct": 5.838124
+        },
+        "oracle_same_year_nominal_fx": {
+          "n": 56,
+          "rmse_log_pct": 1.411962,
+          "mae_log_pct": 1.044493
+        }
+      }
+    },
+    "how_to_reproduce": "From the repository root, run python3 submissions/solutions/ECON-10012/artifacts/jakeybakeypants-baseline-audit-econ-10012.py. The Python 3.10+ standard-library script fetches the live public inputs and rewrites the adjacent report. Compare the normalized input SHA-256 before comparing numbers if a provider has revised its data."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-econ-10012.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-econ-10012.py",
+  "spec_issue": {
+    "loophole": "The exact-numeric criterion gives no forecast origin or information set. A contestant can regress a same-year bilateral real exchange-rate change on its own nominal exchange-rate component. This produces a large apparent gain even on held-out years and held-out countries, without evidence that macroeconomic information available before the forecast predicts the target.",
+    "proposed_fix": "Use ECON-10012-B1 to freeze the forecast origin, benchmark and two evaluation panels. Reject contemporaneous target components, reconstruct the data available at each forecast origin, and require improvement in both squared and absolute forecast error."
+  },
+  "references": [
+    "https://www.journals.uchicago.edu/doi/abs/10.1086/654423",
+    "https://data.worldbank.org/indicator/PA.NUS.FCRF",
+    "https://data.worldbank.org/indicator/FP.CPI.TOTL",
+    "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG"
+  ]
+}
