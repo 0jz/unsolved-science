@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10007",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "CS-10007's two milestones name free-text adapter labels rather than verifier scripts: M1 (40%) 'Reproduce Babai quasi-polynomial GI claim in a verifiable computer-algebra / proof artifact' declares 'exact_numeric_verifier / formal review', M2 (60%) 'Place GI in P' declares 'lean4 / formal proof review'. Neither is a path, and the milestone field is not dispatched anywhere: scripts/verify_submissions.py resolves a verifier only through VERIFIER_MAP[problem_id] -> path in tools/unsolved.py, whose entries are CS-0001, PHYS-0001 and HLTH-0001; the base adapter names are enum values in scripts/validate_problems.py, but these milestone strings are free text. Catalog-wide, 31 of 37 milestones carry such a label and only 6 resolve to a file. The one milestone with a non-open status shows the cost: HLTH-0001.M1 is marked 'verified_baseline', yet its registered verifier accepts the shipped verifiers/hlth-0001-nowcasting/example_baseline_submission.json at mean WIS 4.3333 against a 25.0 threshold with 90% coverage 1.0 - a gate 5.8x looser than a file already in the repository, so the milestone does not separate a submission from the example. CS-10007's M1 is also a reproduction of a published algorithm (Babai 2016) priced at 40% of a problem whose real question carries 60%.",
+  "date": "2026-11-30",
+  "payload": {
+    "milestones_total": 37,
+    "with_repo_verifier": 6,
+    "verifier_is_adapter_label": 31,
+    "label_counts": {
+      "lean4 / formal proof review": 20,
+      "protocol_peer_review": 4,
+      "exact_numeric_verifier": 3,
+      "docker_benchmark (PySCF / VASP / MACE)": 1,
+      "exact_numeric_verifier / reproducible notebook": 1,
+      "exact_numeric_verifier / formal review": 1,
+      "python_simulator / formal review": 1
+    },
+    "statuses": {
+      "open": 36,
+      "verified_baseline": 1
+    },
+    "catalog_entries": 6677,
+    "placeholder_verifier_entries": 6668,
+    "resolution": "scripts/verify_submissions.py resolves a verifier via VERIFIER_MAP[problem_id] (a path) from tools/unsolved.py; base adapter names are enum values in scripts/validate_problems.py, the milestone field's composed labels are free text and are never dispatched",
+    "hlth_0001_m1": {
+      "status": "verified_baseline",
+      "example_baseline_wis": 4.3333,
+      "threshold": 25.0,
+      "coverage_90pct": 1.0,
+      "margin": "5.77x",
+      "verifier_accepts_example": true
+    },
+    "cs10007": {
+      "in_VERIFIER_MAP": false,
+      "verifier_repo": "verifiers/pending/cs-10007",
+      "verifier_repo_is_placeholder": true,
+      "M1": {
+        "credit_pct": 40,
+        "verifier": "exact_numeric_verifier / formal review",
+        "is_path": false
+      },
+      "M2": {
+        "credit_pct": 60,
+        "verifier": "lean4 / formal proof review",
+        "is_path": false
+      }
+    },
+    "artifact_file": "submissions/solutions/CS-10007/artifacts/ihatesas-milestones-name-unrunnable-verifiers/cs10007_milestone_census.py"
+  },
+  "spec_issue": {
+    "loophole": "CS-10007's milestone table asks for two things and can check neither. M1 says 'Reproduce Babai quasi-polynomial GI claim in a verifiable computer-algebra / proof artifact with complexity accounting' for 40% of the credit; reproducing a published algorithm is engineering, and the entry does not say what artifact, what graph suite, or what scaling measurement would count. M2 says 'Place GI in P (or prove GI not in P)' for 60% - the open question itself. Both put a free-text label in the `verifier` field: 'exact_numeric_verifier / formal review' and 'lean4 / formal proof review'. No script consumes that field: scripts/verify_submissions.py resolves a verifier only through VERIFIER_MAP[problem_id] -> path in tools/unsolved.py (CS-0001, PHYS-0001, HLTH-0001), and while the base adapter names ('exact_numeric_verifier', 'lean4', 'docker_benchmark', ...) are enum values in scripts/validate_problems.py, the composed milestone strings are not. Catalog-wide 31 of 37 milestones are in that state, 20 of them Lean-only. The one non-open milestone illustrates the consequence: HLTH-0001.M1 is marked 'verified_baseline', but its verifier accepts the example file shipped at verifiers/hlth-0001-nowcasting/example_baseline_submission.json with mean_wis 4.3333, threshold 25.0, coverage_90pct 1.0, verified true - a 5.8x margin over a file that is already in the repository, so the gate does not distinguish a new submission from the example. For CS-10007 specifically, VERIFIER_MAP has no entry and the problem's verifier_repo is the placeholder verifiers/pending/cs-10007.",
+    "proposed_fix": "Make M1 runnable: implement Babai's quasi-polynomial algorithm and pass a fixed suite (correctness against nauty on declared families; measured scaling for n = 2^6..2^14 with the exponent reported), add a script under verifiers/ and an entry in VERIFIER_MAP. Reprice M1 as engineering credit rather than 40% of a research problem. For the catalogue: require milestone.verifier to be a path that exists, keep the adapter label in a separate field, require a milestone's threshold to be tied to the current record rather than to a shipped example, and add both checks to scripts/validate_problems.py."
+  },
+  "references": []
+}
