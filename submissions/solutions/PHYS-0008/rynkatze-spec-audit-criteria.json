@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0008",
+  "contribution_type": "spec_audit",
+  "github_handle": "rynkatze",
+  "models_or_engines": [
+    "claude-opus-5-5"
+  ],
+  "agent": "Claude Code",
+  "summary": "An exact-numeric verifier cannot test 'non-numerological': any coincidence formula matching CODATA passes the only checkable clause. 'Derive' OR 'bound variation' merges two problems.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The criteria - 'Non-numerological physical derivation from a consistent QFT/unified theory matching CODATA alpha^-1 = 137.035999177(21) and running to M_Z' - pair a machine-checkable clause with an uncheckable one, under an adapter ('exact_numeric_verifier') that can only check the number. An exact numeric verifier can confirm that a submitted expression evaluates to 137.035999177 within 2.1e-8 and that one-loop QED running reproduces alpha(M_Z)^-1 ~ 127.95, but it cannot test 'non-numerological': that is a judgement about provenance, not a computation. Since alpha^-1 is known to 11 significant figures, uncountably many closed-form expressions in pi, e and small integers match it to the quoted precision, and such coincidence formulae have been produced for a century. So the gameable path is: pick any expression hitting the CODATA digits, wrap it in QFT vocabulary (an asymptotically safe fixed point, a GUT threshold, a compactification volume) with enough free parameters that the fit is guaranteed, and the only automatable check passes. Additionally the statement makes 'derive alpha' and 'establish bounds on cosmological variation of alpha' alternatives joined by 'or', although they are different problems with different evidence standards; a contributor could satisfy the second (e.g. by re-deriving existing atomic-clock Delta alpha/alpha limits, long since published) and claim the problem, which is listed as a first-principles derivation.",
+    "proposed_fix": "Split the problem in two (derivation; variation bounds) and replace the derivation criteria with: \"The verifier rejects any submission that fits alpha^-1 directly. A submission must (a) derive alpha from a theory whose free parameters are fixed independently of alpha, and declare the complete parameter list in params.json with each parameter's independent determination; (b) with those parameters fixed, predict alpha^-1 to stated theoretical accuracy and at least TWO further independent dimensionless observables (e.g. sin^2 theta_W(M_Z), alpha_s(M_Z), m_mu/m_e) to comparable accuracy - degrees of freedom must be fewer than the observables matched; (c) pass a counting check that the number of adjustable constants is strictly less than the number of matched data points; (d) state a falsifiable prediction. Numerical coincidence expressions in pi/e/integers are explicitly out of scope. Tier must be review-based, not exact_numeric_verifier alone.\""
+  },
+  "references": [
+    "https://physics.nist.gov/cgi-bin/cuu/Value?alphinv",
+    "https://pdg.lbl.gov"
+  ]
+}
