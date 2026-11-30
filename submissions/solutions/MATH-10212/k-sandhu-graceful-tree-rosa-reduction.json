@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10212",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Claude Code CLI (sonnet)",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Claude Code CLI",
+  "summary": "Formalized the Graceful Tree Conjecture (Rosa 1967; Ringel-Kotzig conjecture) in Lean 4.36.0 + Mathlib v4.36.0 (zero sorrys, standard axioms only) and proved Rosa's structural and cyclic decomposition theorems: (1) IsGracefulLabeling.compl proves complementary labeling symmetry f -> (n - 1) - f; (2) starGraph_isAlphaLabeling and pathGraph_isGraceful prove all stars K_{1,m} and all paths P_n are graceful; (3) caterpillarGraph_isAlphaLabeling and caterpillarGraph_isGraceful prove Rosa's 1967 Caterpillar Theorem that every caterpillar tree (encoded canonically as a bipartite monotonic staircase over dirs : List Bool) admits a graceful alpha-labeling with threshold lambda = a - 1; and (4) graceful_cyclic_decomp and caterpillar_cyclic_decomp prove Rosa's 1967 Cyclic Decomposition Theorem that any graceful labeling of an (m+1)-vertex graph G induces a cyclic edge-decomposition of the complete graph K_{2m+1} on ZMod (2m + 1) into 2m + 1 edge-disjoint isomorphic copies of G.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/k-sandhu-graceful-tree-rosa-reduction/MATH10212.lean",
+  "reduction": {
+    "target": "MATH-10212 (Graceful Tree Conjecture, A. Rosa 1967, 'On certain valuations of the vertices of a graph', Theory of Graphs, Rome 1966, pp. 349-355)",
+    "argument": "In artifacts/k-sandhu-graceful-tree-rosa-reduction/MATH10212.lean (verified in Lean 4.36.0 + Mathlib v4.36.0 with zero warnings and only standard axioms propext, Classical.choice, Quot.sound), we formalize graceful labelings (IsGracefulLabeling G f: every weight w in {1, ..., n - 1} is realized by a unique edge of G under |f(u) - f(v)|) and alpha-labelings (IsAlphaLabeling G f lam). We prove: (1) complementary labeling symmetry (IsGracefulLabeling.compl) and edge-weight injectivity (IsGracefulLabeling.edgeWeight_injOn); (2) complete graceful/alpha-labeling constructions for all stars K_{1,m} (starGraph_isAlphaLabeling) and all paths P_n via the alternating zig-zag bijection (pathGraph_isGraceful); (3) Rosa's Caterpillar Theorem (caterpillarGraph_isAlphaLabeling, caterpillarGraph_isGraceful), encoding every caterpillar as a bipartite monotonic staircase over dirs : List Bool and exhibiting an explicit involutive alpha-labeling that reverses part A and fixes part B so edge t has exact weight t + 1; and (4) Rosa's Cyclic Decomposition Theorem (graceful_cyclic_decomp), proving via shiftEmbed f s (v) = s + f(v) in ZMod (2m + 1) that every graceful graph G on m + 1 vertices cyclically partitions all edges of K_{2m+1} into 2m + 1 edge-disjoint isomorphic copies of G, formally linking MATH-10212 to Ringel's Conjecture and reducing open counterexamples to non-caterpillar trees."
+  }
+}
