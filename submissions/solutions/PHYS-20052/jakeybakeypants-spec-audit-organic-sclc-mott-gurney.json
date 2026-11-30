@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20052",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20052 points to a 2007 Thin Solid Films review on Space-Charge-Limited Currents (SCLC) in organic films (DOI 10.1016/j.tsf.2007.11.070; 58 OpenAlex citations, W2151959849) using generic boilerplate while referencing a nonexistent docker_benchmark container (verifiers/pending/phys-20052) with zero film thickness L, trap DOS model, V_bi offset, or contact-injection barrier. Our exact analytical checks expose two SCLC mobility-extraction loopholes: (1) under exponential traps (l = T_c/T = 3.0), blind Mott-Gurney fitting drifts 25.0x across 1-5 V and misses an 81.0x thickness-scaling discrepancy from 100 to 300 nm (27x vs. 2187x), and (2) omitting V_bi = 1.2 V at V = 2.0 V underestimates mobility by 6.25x. Formalizes anti-loophole benchmark PHYS-20052-B1.",
+  "references": [
+    "https://doi.org/10.1016/j.tsf.2007.11.070",
+    "https://openalex.org/W2151959849"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20052.py",
+  "payload": {
+    "benchmark_id": "PHYS-20052-B1",
+    "loophole": "Catalog entry PHYS-20052 wraps a 2007 Thin Solid Films review on organic-film SCLC in generic OpenAlex boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20052) with zero thickness-series requirement, built-in voltage calibration V_bi, or Gaussian/exponential trap DOS specification. Single-thickness Mott-Gurney (J ~ V^2/L^3) fits fail catastrophically: under exponential traps (l=3.0), apparent mobility varies 25.0x across 1-5 V, a 3x thickness increase drops Mark-Helfrich current 2187x vs. Mott-Gurney's 27x (81.0x discrepancy), and omitting V_bi=1.2 V at V=2.0 V underestimates mu by 6.25x.",
+    "proposed_fix": "PHYS-20052-B1: Publish a fixed-seed drift-diffusion SCLC benchmark container across multi-thickness single-carrier organic diodes (L in {80, 150, 300, 600} nm, temperature T in [200, 340] K, explicit Gaussian/exponential trap DOS and Poole-Frenkel field factor gamma) enforcing: (1) simultaneous multi-thickness and multi-temperature J-V fitting within <= 10% log-current RMSE (banning single-thickness J ~ V^2 Mott-Gurney fits), (2) explicit V_bi and series-resistance R_s extraction, and (3) verification of true zero-field mobility mu_0 within <= 15%.",
+    "key_numbers": {
+      "openalex_citations": 58,
+      "trap_ell": 3.0,
+      "apparent_mu_voltage_drift_1_to_5v": 25.0,
+      "mg_thickness_drop_3x": 27.0,
+      "mh_thickness_drop_3x": 2187.0,
+      "thickness_scaling_discrepancy": 81.0,
+      "vbi_omission_mu_underestimate": 6.25,
+      "j_mg_5v_100nm_ma_cm2": 8715.8411
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20052/artifacts/jakeybakeypants-audit-phys-20052.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20052 cites a 2007 Thin Solid Films review on organic SCLC with generic boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20052) with zero film-thickness sweep, trap-DOS law, or V_bi calibration. Single-thickness Mott-Gurney fits under exponential traps (l=3.0) drift 25.0x across 1-5 V, diverge 81.0x over 3x thickness (27x vs. 2187x), and underestimate mobility 6.25x when V_bi=1.2 V is omitted.",
+    "proposed_fix": "Formalize benchmark PHYS-20052-B1: require joint drift-diffusion J-V fitting across >= 4 thicknesses (80-600 nm) and >= 4 temperatures (200-340 K) with explicit V_bi, R_s, trap DOS, and Poole-Frenkel gamma recovery."
+  }
+}
