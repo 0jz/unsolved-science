@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30074",
+  "contribution_type": "dead_end",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": ["Claude", "Python 3.12 stdlib exact quadratic computation"],
+  "category": "failed_attempt",
+  "date": "2026-11-30",
+  "approach": "Script artifacts/jakeybakeypants-audit-arxc-30074.py. Tested whether the periodic silver long-step schedule (h_k = 1 + rho^(nu(k)-1), rho = 1+sqrt(2), nu = 2-adic valuation, applied for k = 1..1023) is anytime-better than constant step 1/L, using exact closed-form gradient descent on one diagonal quadratic (L=1, 400 log-spaced eigenvalues in [1e-6, 1], x0 = all-ones/sqrt(400)), recording T*f(x_T) at every T.",
+  "reason": "Run result: at checkpoints T = 2^n - 1 the silver schedule beats constant steps (T*f is 0.00264 vs 0.01801 at T=1023, ratio f 0.147), but immediately after a long step the error jumps: at T=256 f(silver)/f(const) = 3.196 and at T=512 it is 6.217 (T*f = 0.0576 and 0.1120, versus 0.0180 constant). Over T = 1..1023 the maximum of T*f is 0.1120 for silver and 0.0180 for constant. So on this instance the silver schedule is not anytime-better than 1/L steps; acceleration holds only at special horizons. This is one fixed non-worst-case quadratic and proves nothing about the existence of an anytime accelerated schedule. Do not cite this run as evidence either way beyond the observed spike at T = 2^n."
+  ,
+  "summary": "Silver stepsizes on a 400-eigenvalue quadratic: 6.2x worse than constant step at T=512 despite 6.8x better at T=1023; not anytime-accelerated on this instance."
+}
