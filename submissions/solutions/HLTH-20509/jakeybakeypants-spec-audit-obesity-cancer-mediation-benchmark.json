@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20509",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20509 cites a 2015 ecancermedicalscience narrative review tagged tier2_simulation/docker_benchmark with a boilerplate statement and missing verifier. Live ClinicalTrials.gov v2 (3/86 Phase 3 weight-loss cancer-outcome trials), GTEx v8 mediator compartmentalization, and a cachexia reverse-causation check formalize HLTH-20509-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20509 has three specification defects: (1) Narrative-review & tier mismatch: Crossref and OpenAlex confirm doi:10.3332/ecancer.2015.554 (Mazzarella, ecancermedicalscience Vol. 9, 2015-07-23; 21 Crossref / 33 OpenAlex citations) explicitly states 'In this review...' in its abstract yet is tagged tier2_simulation/docker_benchmark (verifiers/pending/hlth-20509 does not exist) instead of tier3_hybrid_lab. (2) Clinical outcome & biomarker compartmentalization gaps: ClinicalTrials.gov v2 lists 412 cancer-obesity-mediator trials (only 5/100 Phase 3, 8/100 posted results) and 86 weight-loss/bariatric/GLP-1 cancer survival/incidence trials (only 3 Phase 3, 5 posted results). In GTEx v8, LEP (198.827 Adipose_Subcutaneous vs 0.418 Whole_Blood TPM), ADIPOQ (564.667 vs 0.106), CYP19A1 (2.181 Subcutaneous vs 0.350 Visceral vs 0.157 Blood), and IGF1 (13.838 Liver / 29.437 Visceral vs 0.067 Blood) show blood-only profiling misses adipose/hepatic biology. (3) Cachexia reverse-causation & site-pooling loopholes: our deterministic check (n=2000, 189 cases, seed 20509) shows preclinical weight loss flips a true lagged obese OR=5.465 to an illusory 0.253; pooling obesity-promoted sites (endometrial/postmenopausal breast) with inverse/smoking-confounded sites (premenopausal breast/lung) masks causal mechanisms.",
+    "proposed_fix": "Reclassify verification tier to tier3_hybrid_lab and formalize HLTH-20509 as HLTH-20509-B1 (Site-Stratified, Lag-Controlled Obesity-Cancer Mediation Benchmark): require >= 2-5 year lagged anthropometric + visceral-adiposity imaging (CT/MRI VAT vs SAT) or Mendelian randomization / randomized intentional weight-loss trials; ban short-lag BMI case-control or mouse high-fat-diet-only claims; require site-, histology-, sex-, smoking-, and menopausal-status stratification; and evaluate mediation across fasting insulin/C-peptide, bioavailable estradiol/SHBG, adipokines, and tumor tissue pathway signatures."
+  },
+  "payload": {
+    "problem_id": "HLTH-20509",
+    "title": "Why does obesity promote cancer? Epidemiology, biology, and open questions",
+    "source_paper": {
+      "citation": "Mazzarella L. Why does obesity promote cancer? Epidemiology, biology, and open questions. ecancermedicalscience 9 (2015). doi:10.3332/ecancer.2015.554",
+      "self_identified_review_in_abstract": true,
+      "openalex_primary_topic": "T12103 (Cancer Risks and Factors, Oncology)",
+      "crossref_citations": 21,
+      "openalex_citations": 33
+    },
+    "clinicaltrials_v2_audit": {
+      "cancer_obesity_mechanisms": {
+        "total_count": 412,
+        "fetched": 100,
+        "phase3_interventional_in_page": 5,
+        "studies_with_posted_results_in_page": 8
+      },
+      "weight_loss_cancer_survival_or_incidence": {
+        "total_count": 86,
+        "interventional_count": 72,
+        "phase3_interventional": 3,
+        "studies_with_posted_results": 5
+      }
+    },
+    "gtex_v8_mediators_tpm": {
+      "LEP": {
+        "adipose_subcutaneous": 198.827,
+        "adipose_visceral": 55.397,
+        "whole_blood": 0.418
+      },
+      "ADIPOQ": {
+        "adipose_subcutaneous": 564.667,
+        "adipose_visceral": 502.093,
+        "whole_blood": 0.106
+      },
+      "IGF1": {
+        "liver": 13.838,
+        "adipose_visceral": 29.437,
+        "whole_blood": 0.067
+      },
+      "CYP19A1": {
+        "adipose_subcutaneous": 2.181,
+        "adipose_visceral": 0.35,
+        "whole_blood": 0.157
+      }
+    },
+    "loophole_simulation_n2000": {
+      "seed": 20509,
+      "cohort_size": 2000,
+      "cancer_cases": 189,
+      "true_lagged_obese_vs_normal_or": 5.465,
+      "short_lag_cachexia_contaminated_or": 0.253
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20509-B1",
+      "name": "Site-Stratified, Lag-Controlled Obesity-Cancer Mediation Benchmark",
+      "causal_exposure_design": "Prospective cohorts with >= 2-5 year exposure-to-diagnosis lag (or randomized intentional weight-loss / multivariable Mendelian randomization) measuring visceral vs subcutaneous adiposity beyond raw BMI.",
+      "anti_loophole_constraints": [
+        "Ban unlagged cross-sectional BMI comparisons vulnerable to pre-diagnostic cancer cachexia reverse causation.",
+        "Ban pooling across divergent cancer sites, histologies, smoking strata, or pre- vs postmenopausal breast cancer.",
+        "Require human multi-compartment causal mediation quantifying incremental explained risk via insulin/IGF-1, sex-steroid/aromatase, and inflammatory axes beyond mouse diet-induced obesity."
+      ]
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20509.py",
+  "references": [
+    "https://doi.org/10.3332/ecancer.2015.554",
+    "https://api.crossref.org/works/10.3332%2Fecancer.2015.554",
+    "https://api.openalex.org/works/https://doi.org/10.3332/ecancer.2015.554",
+    "https://clinicaltrials.gov/api/v2/studies",
+    "https://gtexportal.org/api/v2/expression/medianGeneExpression"
+  ]
+}
