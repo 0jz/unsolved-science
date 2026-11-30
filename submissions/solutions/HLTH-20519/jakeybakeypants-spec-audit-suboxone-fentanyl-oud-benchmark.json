@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20519",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20519 cites a 2022 Frontiers in Psychiatry review conflating legislative/social history with OUD pharmacology under a boilerplate entry and missing verifier. Live ClinicalTrials.gov v2 (22/100 terminated/withdrawn; 16/89 fentanyl-induction posted results) and ITT-vs-completer UDS checks formalize HLTH-20519-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20519 has three specification defects: (1) Review/history conflation & missing verifier: Crossref and OpenAlex confirm doi:10.3389/fpsyt.2022.1046648 (Sivils, Lyell, Wang & Chu, Front. Psychiatry 13:1046648, 2022-10-28; 19 Crossref / 26 OpenAlex citations) is an OpenAlex 'review' mixing legislative/social history with clinical pharmacology, with a boilerplate catalog entry and no verifier (verifiers/pending/hlth-20519 does not exist). (2) Attrition & fentanyl-era induction gap: ClinicalTrials.gov v2 lists 271 Suboxone OUD studies (8 terminated + 14 withdrawn in top 100) and 89 fentanyl/precipitated-withdrawal/microdosing studies (only 16/89 with posted results; 7 terminated/withdrawn). (3) Completer-only UDS, route-bioavailability & fentanyl-unstratified loopholes: our deterministic check (n=400, seed 20519; 72.75% retention, 11.5% precipitated withdrawal) shows available-case completer UDS reporting inflates opioid abstinence by +20.7 percentage points (75.95% vs 55.25% ITT with missing=positive); additionally, sublingual naloxone (<3% bioavailability) cannot be equated to IV-diversion deterrence without parenteral challenge/surveillance.",
+    "proposed_fix": "Formalize HLTH-20519 as HLTH-20519-B1 (Fentanyl-Stratified, ITT-Imputed Buprenorphine/Naloxone Induction & Retention Benchmark): strip non-falsifiable legislative/historical commentary and test concrete randomized comparative clinical protocols (e.g. low-dose/microdosing or high-dose vs standard induction, or sublingual film vs extended-release injectable buprenorphine/methadone); mandate baseline fentanyl/norfentanyl/xylazine UDS stratification; require co-primary intention-to-treat (missing UDS = positive) 24-week retention + opioid-negative UDS alongside Clinical Opiate Withdrawal Scale (COWS) precipitated-withdrawal incidence and non-fatal/fatal overdose tracking."
+  },
+  "payload": {
+    "problem_id": "HLTH-20519",
+    "title": "Suboxone: History, controversy, and open questions",
+    "source_paper": {
+      "citation": "Sivils A, Lyell P, Wang JQ, Chu XP. Suboxone: History, controversy, and open questions. Front. Psychiatry 13:1046648 (2022). doi:10.3389/fpsyt.2022.1046648",
+      "openalex_type": "review",
+      "openalex_primary_topic": "T10576 (Opioid Use Disorder Treatment, Public Health)",
+      "crossref_citations": 19,
+      "openalex_citations": 26
+    },
+    "clinicaltrials_v2_audit": {
+      "suboxone_oud_all": {
+        "total_count": 271,
+        "fetched": 100,
+        "terminated_or_withdrawn_in_page": 22,
+        "studies_with_posted_results_in_page": 37
+      },
+      "fentanyl_precipitated_withdrawal_or_microdosing": {
+        "total_count": 89,
+        "completed_count": 41,
+        "terminated_or_withdrawn_count": 7,
+        "studies_with_posted_results": 16
+      }
+    },
+    "loophole_simulation_n400": {
+      "seed": 20519,
+      "retention_rate": 0.7275,
+      "precipitated_withdrawal_rate": 0.115,
+      "itt_abstinence_missing_as_positive": 0.5525,
+      "completer_only_available_case_abstinence": 0.7595,
+      "completer_only_inflation_pct_pts": 20.7
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20519-B1",
+      "name": "Fentanyl-Stratified, ITT-Imputed Buprenorphine/Naloxone Induction & Retention Benchmark",
+      "anti_loophole_constraints": [
+        "Ban completer-only (available-case) UDS abstinence claims; enforce ITT missing-as-opioid-positive plus retention-curve and overdose/mortality accounting.",
+        "Ban unstratified OUD cohorts omitting baseline fentanyl/norfentanyl/xylazine UDS testing and precipitated-withdrawal (COWS >= 5) surveillance during induction.",
+        "Ban conflating historical/legislative commentary or sublingual-only pharmacology with parenteral naloxone diversion-deterrence efficacy."
+      ]
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20519.py",
+  "references": [
+    "https://doi.org/10.3389/fpsyt.2022.1046648",
+    "https://api.crossref.org/works/10.3389%2Ffpsyt.2022.1046648",
+    "https://api.openalex.org/works/https://doi.org/10.3389/fpsyt.2022.1046648",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
