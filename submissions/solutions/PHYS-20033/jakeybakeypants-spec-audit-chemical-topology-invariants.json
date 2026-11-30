@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20033",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20033 points to a 2008 Eur. J. Org. Chem. review on Chemical Topology (DOI 10.1002/ejoc.200800578; 90 Crossref / 98 OpenAlex citations) using generic boilerplate while referencing a nonexistent protocol_peer_review verifier (verifiers/pending/phys-20033) with zero target molecular knot/catenane, 3D ambient-isotopy invariant, or stereoselective synthesis yield. Our exact algebraic checks expose two specification loopholes: (1) 2D molecular graphs cannot distinguish unknot 0_1, trefoil 3_1, and figure-8 4_1 macrocycles (identical C_60 Wiener index 27000 and spectral gap 0.010956), and (2) Alexander polynomials are blind to topological enantiomers and square-vs-granny knots (Delta(2) = 2.25 for both), whereas Jones polynomials separate V_3_1(2) = -6.0 vs. V_3_1*(2) = 0.5625 and V_sq(2) = -3.375 vs. V_granny(2) = 36.0. Formalizes anti-loophole benchmark PHYS-20033-B1.",
+  "references": [
+    "https://doi.org/10.1002/ejoc.200800578",
+    "https://openalex.org/W1986953992"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20033.py",
+  "payload": {
+    "benchmark_id": "PHYS-20033-B1",
+    "loophole": "Catalog entry PHYS-20033 wraps a 2008 overview of Open Problems in Chemical Topology in generic OpenAlex boilerplate and references a nonexistent tier3_hybrid_lab verifier (verifiers/pending/phys-20033) with no target knot/catenane/Mobius structure, 3D coordinate/crossing invariant, or experimental chiral-yield criterion. Any 2D-graph/SMILES descriptor is completely blind to topological knotting (identical C_60 Wiener index 27000 and spectral gap 0.010956 across 0_1, 3_1, 4_1), while Alexander-only checks miss topological chirality (Delta_sq(2) = Delta_granny(2) = 2.25 vs. Jones V_sq(2) = -3.375, V_granny(2) = 36.0).",
+    "proposed_fix": "PHYS-20033-B1: Replace the review stub with a two-stage stereoselective molecular-knot / catenane synthesis and computational verification benchmark specifying: (1) explicit 3D atomic coordinates (XYZ/PDB) certified via ambient-isotopy knot/link invariants (Jones / HOMFLY-PT polynomials and Gaussian linking number Lk, explicitly rejecting 2D-graph-only or Alexander-only claims), (2) template-directed macrocyclization / ring-closing metathesis screening with >= 50% isolated yield and >= 90% topological enantiomeric excess (ee) confirmed by X-ray crystallography and circular dichroism (CD), and (3) quantitative chiroptical g_abs / CD sign assignment.",
+    "key_numbers": {
+      "crossref_citations": 90,
+      "openalex_citations": 98,
+      "c60_wiener_index": 27000,
+      "c60_spectral_gap": 0.010956,
+      "alexander_t2_square": 2.25,
+      "alexander_t2_granny": 2.25,
+      "jones_t2_3_1": -6.0,
+      "jones_t2_3_1_mirror": 0.5625,
+      "jones_t2_square": -3.375,
+      "jones_t2_granny": 36.0
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20033/artifacts/jakeybakeypants-audit-phys-20033.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20033 cites a 2008 Eur. J. Org. Chem. review of chemical topology with generic boilerplate and references a nonexistent protocol_peer_review verifier (verifiers/pending/phys-20033) with no target molecular knot, 3D topological invariant, or enantioselective yield metric. 2D bond-graph descriptors give zero discrimination (identical C_60 Wiener index 27000) and Alexander polynomials fail to distinguish chiral knots (Delta(2) = 2.25 for both square and granny knots).",
+    "proposed_fix": "Formalize benchmark PHYS-20033-B1: certify 3D molecular coordinates via chiral knot invariants (Jones/HOMFLY-PT polynomials + linking number) and validate template-directed synthesis with >= 50% yield, >= 90% topological ee, and single-crystal X-ray + CD confirmation."
+  }
+}
