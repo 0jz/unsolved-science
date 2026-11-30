@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20009",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini-3-Pro",
+    "Python-3.12-urllib (Crossref, OpenAlex, discrete competition maps)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit for HLTH-20009 ('Open problems in some competition models', Elaydi & Luis, J. Difference Equ. Appl. 2011) exposing its taxonomic misfiling under Public Health & Epidemiology (OpenAlex classifies it under Physical Sciences > Mathematics > Applied Mathematics, concept Mathematics=0.8513 vs Biology=0.0) and its tier2_simulation/docker_benchmark mismatch against universal global-stability/permanence proofs (demonstrating separatrix flipping, slow-transient y=0.418 at t=500 vs y=0.0 at t=5000, and non-monotone Ricker oscillations); formalizes HLTH-20009-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hlth20009.py",
+  "spec_issue": {
+    "loophole": "HLTH-20009 exhibits three structural specification loopholes. (1) Domain and taxonomic misclassification: our live Crossref and OpenAlex audit proves the source paper (Saber Elaydi & Rafael Luis, Journal of Difference Equations and Applications 2011, DOI 10.1080/10236198.2011.559468; 23 Crossref / 26 OpenAlex citations) is an Applied Mathematics paper on discrete-time difference equations (OpenAlex domain: Physical Sciences; field: Mathematics; subfield: Applied Mathematics; top concept Mathematics=0.8513, Pure mathematics=0.3226, Biology=0.0). Because its OpenAlex topic string contains the word 'Epidemiology', automated ingestion misfiled it under 'Health Sciences > Public Health & Epidemiology > Epidemiologic Methods & Study Design'. (2) Verification-tier mismatch (tier2_simulation vs. tier1_formal_proof) and placeholder verifier: the card assigns 'tier2_simulation / docker_benchmark' ('objectively beating the public baseline') with a non-existent verifier ('verifiers/pending/hlth-20009'), yet Elaydi & Luis pose mathematical open problems asking for universal analytical theorems (global asymptotic stability [GAS], permanence, competitive exclusion, and basin boundaries over the entire positive quadrant R_+^2 and full parameter domains)—there is no 'public baseline' to beat numerically. (3) Finite-horizon numerical simulation loopholes: our deterministic Python 3.12 dynamical-systems audit proves finite-seed simulations fail on three fronts: (a) separatrix sensitivity in bistable Leslie-Gower maps (b1=b2=3.0, c1=c2=1.5), where a 0.02 perturbation from (0.81, 0.79) to (0.79, 0.81) flips exclusion from (2,0) to (0,2); (b) near-bifurcation slow transients (b1=b2=3.0, c1=0.99, c2=1.005), where species 2 remains at y=0.418274 at t=500 despite true asymptotic extinction y=0.0 at t=5000; and (c) non-monotone Ricker competition oscillations (r1=r2=2.8, a12=a21=0.4; tail range [0.17215, 4.29831]) where local equilibrium linearization cannot certify global permanence.",
+    "proposed_fix": "Reclassify HLTH-20009 from 'Health Sciences > Epidemiologic Methods & Study Design' to 'Mathematics > Applied Mathematics / Dynamical Systems', change verification tier from 'tier2_simulation' to 'tier1_formal_proof' (or hybrid 'tier1_formal_proof + validated interval-arithmetic certification'), and replace 'verifiers/pending/hlth-20009' with HLTH-20009-B1. Stage 1 (Explicit Conjecture Decomposition & Formal Specification): pin each open problem from Elaydi & Luis (2011) (e.g., global asymptotic stability of the interior fixed point for planar Ricker/Beverton-Holt/Leslie-Gower competition maps under non-monotone or periodic forcing, and characterization of global basin separatrices) as an exact quantified mathematical theorem statement over explicit parameter sets and initial-condition domains R_+^2. Stage 2 (Machine-Checkable Proof or Rigorous Computer-Assisted Certification Gate): require either (a) a complete Lean 4 / Coq / Isabelle formal proof compiling with zero 'sorry'/'admit' axioms verifying the global stability, permanence, or counterexample theorem across the full stated parameter domain, OR (b) a peer-reviewed analytical proof accompanied by rigorous validated interval-arithmetic / Lyapunov-function verification (zero floating-point truncation loopholes) for any computer-assisted step."
+  },
+  "payload": {
+    "benchmark_id": "HLTH-20009-B1",
+    "audit_script": "submissions/solutions/HLTH-20009/artifacts/jakeybakeypants-baseline-audit-hlth20009.py",
+    "audit_results": "submissions/solutions/HLTH-20009/artifacts/jakeybakeypants-baseline-results-hlth20009.json",
+    "live_api_summary": {
+      "audit_timestamp_utc": "2026-11-30T04:08:50Z",
+      "crossref_journal": "Journal of Difference Equations and Applications",
+      "crossref_authors": [
+        "Saber Elaydi",
+        "Rafael Luis"
+      ],
+      "crossref_citations": 23,
+      "openalex_domain": "Physical Sciences",
+      "openalex_field": "Mathematics",
+      "openalex_subfield": "Applied Mathematics",
+      "openalex_concept_mathematics_score": 0.8513,
+      "openalex_concept_biology_score": 0.0,
+      "leslie_gower_slow_transient_t500_y": 0.418274,
+      "leslie_gower_slow_transient_t5000_y": 0.0,
+      "ricker_oscillation_tail_range": [
+        0.17215,
+        4.29831
+      ]
+    },
+    "proposed_acceptance_gates": {
+      "catalog_reclassification": "Move from Health Sciences (Epidemiology) to Mathematics (Applied Mathematics / Dynamical Systems) and tier1_formal_proof",
+      "stage1_exact_theorem_statement": "Pin explicit quantified conjecture over parameter domain and R_+^2 from Elaydi & Luis (2011)",
+      "stage2_formal_proof_or_rigorous_cap": "Zero-sorry Lean 4 / Coq / Isabelle proof OR peer-reviewed analytical proof with validated interval-arithmetic/Lyapunov verification (no heuristic finite-horizon simulation)"
+    }
+  },
+  "references": [
+    "https://doi.org/10.1080/10236198.2011.559468"
+  ]
+}
