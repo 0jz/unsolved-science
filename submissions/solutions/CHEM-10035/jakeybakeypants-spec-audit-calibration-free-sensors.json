@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10035",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10035 ('Is it possible to develop universal calibration-free sensors...') leaves 'universal', 'calibration-free' (zero-parameter vs factory-calibrated ratiometric), accuracy tolerance, and matrix variation undefined, allowing narrow E-AB aptamer demos (465 citations) to claim 'Yes' even though Debye-Huckel activity shifts induce -77.26% Ca2+ error in seawater and 5–45 C Nernst drift induces -26.58% to +36.19% concentration error; formalized into CHEM-10035-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10035.py",
+  "payload": {
+    "problem_id": "CHEM-10035",
+    "title": "Is it possible to develop universal calibration-free sensors that maintain accuracy across varying environmental conditions and sample matrices?",
+    "benchmark_id": "CHEM-10035-B1",
+    "audit_findings": {
+      "undefined_universal_and_calibration_free_terms": "The prompt fails to distinguish (i) factory-calibrated / self-referencing ratiometric sensors (dual-frequency E-AB, coulometry) from physically impossible zero-prior-calibration 'universal' sensors, (ii) total molar concentration c_i vs thermodynamic activity a_i = gamma_i * c_i, and (iii) required accuracy tolerance (+/- %), drift lifetime, and matrix span (ionic strength, temperature, pH, biofouling).",
+      "crossref_literature_resolved": [
+        {
+          "doi": "10.1073/pnas.1613458114",
+          "title": "Real-time measurement of small molecules directly in awake, ambulatory animals",
+          "journal": "Proceedings of the National Academy of Sciences",
+          "year": 2017,
+          "citations": 465
+        },
+        {
+          "doi": "10.1021/cr970113+",
+          "title": "Carrier-Based Ion-Selective Electrodes and Bulk Optodes. 2. Ionophores for Potentiometric and Optical Sensors",
+          "journal": "Chemical Reviews",
+          "year": 1998,
+          "citations": 39
+        }
+      ],
+      "pubchem_species_audited": [
+        {
+          "label": "K_ion",
+          "cid": 5462222,
+          "molecular_weight": 39.0983
+        },
+        {
+          "label": "Na_ion",
+          "cid": 5360545,
+          "molecular_weight": 22.9897693
+        },
+        {
+          "label": "Ca_ion",
+          "cid": 5460341,
+          "molecular_weight": 40.08
+        },
+        {
+          "label": "glucose",
+          "cid": 5793,
+          "molecular_weight": 180.16
+        }
+      ],
+      "debye_huckel_and_nernst_drift_audit": {
+        "Ca2_activity_1mM": 0.8697,
+        "Ca2_activity_0.15M_serum": 0.357,
+        "Ca2_activity_0.70M_seawater": 0.2274,
+        "Ca2_seawater_concentration_error_pct": -77.26,
+        "nernst_slope_5C_mV_dec": 55.19,
+        "nernst_2dec_error_5C_pct": -26.58,
+        "nernst_slope_45C_mV_dec": 63.13,
+        "nernst_2dec_error_45C_pct": 36.19
+      },
+      "verification_gap": "Assigned tier3_hybrid_lab / protocol_peer_review with unimplemented verifiers/pending/chem-10035."
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10035-B1",
+      "name": "Cross-Matrix, Temperature-Compensated & Drift-Bounded Self-Referencing Sensor Benchmark",
+      "track_a_cross_matrix_factory_calibrated_accuracy": {
+        "requirement": "Evaluate a single factory-calibrated, self-referencing sensor architecture (zero per-sample or per-matrix user calibration allowed after manufacture; integrated orthogonal temperature, ionic-strength/conductivity, and fouling-reference channels permitted) across >= 4 distinct real-world matrices spanning 3 orders of magnitude in ionic strength (ultrapure 1 mM buffer, river/wastewater 10 mM, human serum 150 mM, seawater/brine 700 mM), pH 4–9, and temperature 5–45 C.",
+        "pass_criteria": "Achieve relative concentration error <= +/- 10% (MARD <= 10%) vs gold-standard ICP-MS / LC-MS/MS reference across >= 3 orders of magnitude dynamic range and all 4 matrices, with < 5% sensitivity drift over >= 14 days continuous immersion in unfiltered biofluid/wastewater."
+      },
+      "track_b_batch_manufacturing_transferability": {
+        "requirement": "Blind multi-batch evaluation across >= 30 independently fabricated sensors from >= 3 production lots using universal factory calibration constants.",
+        "pass_criteria": "Lot-to-lot coefficient of variation CV <= 5% with >= 95% of blind samples falling within +/- 15% of reference concentration."
+      },
+      "explicit_non_passes": [
+        "Single-matrix (e.g., buffered blood-only) E-AB ratiometric demonstrations (DOI:10.1073/pnas.1613458114) presented as 'universal across varying environmental conditions and sample matrices'",
+        "Uncalibrated potentiometric sensors reporting thermodynamic activity a_i as molarity c_i without compensating the -77.26% Ca2+ ionic-strength shift and +/- 36% thermal Nernst drift",
+        "Sensors requiring two-point pre-conditioning or periodic recalibration in matched matrix standards"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10035/artifacts/jakeybakeypants-audit-chem-10035.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10035 has three specification loopholes: (1) Undefined 'universal', 'calibration-free', and accuracy criteria: the binary prompt blurs factory-calibrated ratiometric sensors (Arroyo-Curras et al. 2017, DOI:10.1073/pnas.1613458114, 465 citations) with impossible zero-parameter universal transducers, and sets no accuracy error bound, drift lifetime, or matrix span; (2) Activity-vs-concentration & thermal Nernst physics gap: our live Debye-Huckel + Nernst audit shows Ca2+ activity drops from 0.8697 (1 mM) to 0.357 (0.15 M serum) and 0.2274 (0.70 M seawater, -77.26% error), while 5–45 C Nernst slope variation (55.19–63.13 mV/dec) induces -26.58% to +36.19% concentration errors over a 2-decade shift—proving single-channel uncompensated sensors cannot preserve molar accuracy across matrices without orthogonal T/ionic-strength self-referencing; (3) Missing verifier: verifiers/pending/chem-10035 is unimplemented.",
+    "proposed_fix": "Replace the unparameterized binary prompt with anti-loophole benchmark CHEM-10035-B1: evaluate single-factory-calibrated self-referencing sensors (zero user/sample calibration allowed) across 4 real matrices (1 mM buffer, 10 mM river water, 150 mM human serum, 700 mM seawater), pH 4–9, and 5–45 C requiring MARD <= 10% vs ICP-MS/LC-MS across 3 decades, < 5% 14-day biofouling drift, and lot-to-lot CV <= 5% across >= 30 devices, explicitly rejecting single-matrix demos and uncompensated activity-mode claims."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Analytical_chemistry_problems",
+    "https://doi.org/10.1073/pnas.1613458114",
+    "https://doi.org/10.1021/cr970113+",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/5460341"
+  ]
+}
