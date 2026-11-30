@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20021",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: FORM-20021 wraps Berezansky, Braverman & Idels' 2010 multi-problem Delay Differential Equation survey ('Nicholson's blowflies differential equations revisited: Main results and open problems', Appl. Math. Model., doi:10.1016/j.apm.2009.08.027; 287 OpenAlex / 252 Crossref cites) in an ungrounded tier1_formal exact_numeric_verifier stub (verifiers/pending/form-20021) specifying no DDE variant, parameter regime, or stability theorem. Live Python 3.12 exact Hopf & RK4/Euler checks expose two loopholes: (1) for p/delta=6.0 <= e^2 (7.389056), stability is delay-independent (no Hopf threshold), whereas p/delta=10.0 yields exact Hopf delay tau*=2.930442 (tail oscillation amplitude jumps 15.9x from 0.10319 at tau=2.0 to 1.64148 at tau=3.5); (2) at p/delta=25.0, tau=2.5 (tau*=1.02906), coarse Euler dt=0.5 induces 47.7x phase error at t=40 vs fine RK4 dt=0.01 (2.012724 vs 0.042233). Formalizes FORM-20021-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20021.py",
+  "references": [
+    "https://doi.org/10.1016/j.apm.2009.08.027",
+    "https://openalex.org/W2145463761",
+    "https://api.crossref.org/works/10.1016/j.apm.2009.08.027",
+    "http://arxiv.org/abs/1901.03850v3"
+  ],
+  "spec_issue": {
+    "loophole": "FORM-20021 points to Berezansky, Braverman & Idels (2010, 'Nicholson's blowflies differential equations revisited: Main results and open problems', Appl. Math. Model., doi:10.1016/j.apm.2009.08.027; 287 OpenAlex / 252 Crossref citations)—a broad review posing open stability, oscillation, and permanence questions across autonomous, non-autonomous, state-dependent-delay, and impulsive blowflies DDEs—under tier1_formal / exact_numeric_verifier (verifiers/pending/form-20021) without naming which equation, parameter domain, or formal theorem is tested. Two quantitative loopholes let solvers game ungrounded checks: (1) Delay-independent regime cherry-picking: when p/delta <= e^2 (7.389056, e.g. p/delta=6.0 -> x*=1.791759, beta=0.791759), no Hopf bifurcation exists and equilibrium x* is delay-independently stable; only for p/delta > e^2 does an exact Hopf delay tau* = arccos(-delta/beta)/sqrt(beta^2-delta^2) appear (p/delta=10.0 -> x*=2.302585, tau*=2.930442, where RK4 dt=0.01 tail amplitude jumps 15.9x from 0.10319 at tau=2.0 to 1.64148 at tau=3.5). (2) Coarse-step solver distortion: at p/delta=25.0, tau=2.5 (tau*=1.02906), coarse Euler dt=0.5 under-shoots peak (7.65553 vs 8.123058), drops to min_x=0.271137 (vs 0.5), and creates 47.7x phase error at t=40 (2.012724 vs 0.042233 for RK4 dt=0.01).",
+    "proposed_fix": "Replace the ambiguous survey stub with two explicit sub-benchmarks under FORM-20021-B1: (1) Formal Track (tier1_formal / Lean 4): isolate a concrete autonomous/non-autonomous global-attractivity conjecture from Berezansky et al. (2010) for p/delta > e^2 outside the Yorke condition, requiring machine-checked Lyapunov-Razumikhin/Lyapunov-Krasovskii proofs in Lean 4; (2) Numerical DDE Benchmark Track (tier2_simulation): enforce multi-regime parameter sweeps spanning both p/delta <= e^2 and oscillatory supercritical delays tau > tau* (e.g., p/delta in {6, 10, 25}), positivity-preserving RK4/continuous-DDE integration (dt <= 0.01), long integration horizons (T >= 30*tau), and exact Hopf-threshold recovery within <= 1e-4."
+  }
+}
