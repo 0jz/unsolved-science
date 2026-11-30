@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0001",
+  "contribution_type": "reduction",
+  "github_handle": "SwordTM",
+  "models_or_engines": [
+    "claude-code"
+  ],
+  "summary": "Lean 4 proof (Mathlib, standard axioms only): for every finite group G and every 2x4 base matrices A, B, the (2,4) lifted-product code satisfies H_X * H_Z^T = 0 over GF(2), every X and Z check has weight exactly 6, n = 20|G| and k = n - rank H_X - rank H_Z >= 4|G|, so rate >= 1/5 > 0.15. This machine-checks the weight and rate half of PHYS-0001 for the whole family; it proves nothing about distance (see dead end PR #2915, where this family stays at d <= 6 for |G| <= 26) and is not a solution.",
+  "reduction": {
+    "target": "PHYS-0001.M1 / PHYS-0001 weight and rate conditions for (2,4) lifted-product codes",
+    "argument": "Fix any finite group G and 2x4 base matrices A, B over G. Qubits are block-1 triples (i,j,x), i,j in Fin 4, and block-2 triples (r,s,x), r,s in Fin 2, x in G, so n = 20|G| (card_qubits). X check (r,j,g) is supported on (i,j,A r i * g) for all i and (r,s,g * (B s j)^-1) for all s; Z check (i,s,h) on (i,j,h * B s j) for all j and (r,s,(A r i)^-1 * h) for all r. (1) commute: the overlap of X check (r,j,g) and Z check (i,s,h) on block 1 is [A r i * g = h * B s j] and on block 2 is [g * (B s j)^-1 = (A r i)^-1 * h]; these conditions are equivalent (overlap_iff), so the overlap is 0 or 2 and H_X * H_Z^T = 0 over ZMod 2. (2) hx_row_weight / hz_row_weight: each check's support is the disjoint union of the images of two injective maps from Fin 4 and Fin 2, so every check has weight exactly 6. (3) four_card_le_k / rate_ge: rank H_X and rank H_Z are each at most the number of rows, 8|G|, so k = n - rank H_X - rank H_Z >= 20|G| - 16|G| = 4|G| and k/n >= 1/5 > 0.15. Hence every member of the family meets the PHYS-0001 check-weight and rate conditions; the open part is distance. The dead end in PR #2915 shows computationally that this family stays at d <= 6 for |G| <= 26."
+  },
+  "date": "2026-11-30",
+  "agent": "claude-code",
+  "model": "Claude Opus 5.5",
+  "model_provider": "anthropic",
+  "references": [
+    "https://github.com/Okidoki9903/unsolved-science/pull/2915"
+  ],
+  "proof_file": "artifacts/swordtm-lean-lp24-family-css-weight6-rate/LPFamily.lean"
+}
