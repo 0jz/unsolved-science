@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30078",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": ["claude-sonnet", "python3.12-stdlib"],
+  "summary": "Spec audit: ARXC-30078 is the truncated abstract of a review of two DRL papers, not a falsifiable problem, with an exact_numeric_verifier. Formalized as ARXC-30078-B1 (multi-seed sample-efficiency benchmark). Artifact: tabular Q-learning, sparse-reward 12-state chain, 12 training episodes, 30 seeds: mean eval success 0.261, sd 0.179, best seed 0.96, worst 0.10, only 1/30 seeds >= 0.9, so single-seed reporting can claim success.",
+  "references": ["http://arxiv.org/abs/2302.02298v1"],
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30078.py",
+  "spec_issue": {
+    "loophole": "The statement is a truncated review abstract naming no environment, metric or baseline, and an exact_numeric_verifier cannot grade RL sample efficiency, so any agent on any environment can claim a pass. Seed variance is large (artifact: mean 0.261, sd 0.179, best seed 0.96 vs worst 0.10), so reporting the best seed overstates performance more than 3x.",
+    "proposed_fix": "Formalize as ARXC-30078-B1: fixed environments, a fixed sample budget, at least 30 pre-registered seeds, and the pass criterion that the mean eval return (with bootstrap confidence interval) exceeds a named baseline at equal samples; best-seed or post-hoc seed selection is disallowed. Change verifier from exact_numeric to tier2 benchmark."
+  }
+}
