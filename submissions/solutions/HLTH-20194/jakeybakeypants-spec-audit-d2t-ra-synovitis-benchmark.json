@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20194",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit and live ClinicalTrials.gov v2 / Open Targets v4 / Ensembl / Crossref baseline audit of HLTH-20194: exposes unmeasurable review boilerplate, shows only 3/39 (7.69%) D2T-RA trials use ultrasound/synovitis confirmation and proves SJC28=0 fibromyalgia yields DAS28-CRP=4.57 (>3.2), formalized into ultrasound-confirmed PIRRA vs NIRRA benchmark HLTH-20194-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-hlth20194.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20194.py",
+  "payload": {
+    "problem_id": "HLTH-20194",
+    "title": "Difficult-to-treat rheumatoid arthritis: Current concept and unsolved problems",
+    "method": "Audited HLTH-20194 (Front. Med. 2022, 9:1049875; doi:10.3389/fmed.2022.1049875), then executed a reproducible zero-dependency Python 3.12 baseline audit querying live Crossref, ClinicalTrials.gov v2, Ensembl REST, and Open Targets Platform v4 across six canonical EULAR RA/bDMARD/tsDMARD pathway genes (HLA-DRB1, PTPN22, TNF, IL6R, JAK1, STAT4) against rheumatoid arthritis (MONDO_0008383) vs fibromyalgia (MONDO_0005546), paired with an exact analytical DAS28-CRP confounding check.",
+    "result": "Spec audit and live empirical baseline only (not a clinical trial or therapeutic claim). Confirms HLTH-20194 has generic OpenAlex boilerplate and no registered verifier (verifiers/pending/hlth-20194). Live ClinicalTrials.gov v2 shows 3,825 RA studies, 39 D2T/refractory RA studies (1.02%), and only 3 (7.69% of D2T-RA) incorporating ultrasound/synovitis/power-Doppler confirmation. Analytically, a zero-synovitis fibromyalgia patient (SJC28=0, CRP=1.0 mg/L, TJC28=16, GH=80) yields DAS28-CRP=4.57 (>3.2 moderate-activity cutoff), while Open Targets v4 confirms canonical bDMARD/tsDMARD targets (IL6R 0.7517, JAK1 0.7187, TNF 0.7164) have near-zero or null fibromyalgia scores (0.0302, None, 0.0689). Formalized into ultrasound-confirmed refractory RA benchmark HLTH-20194-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (10.3389/fmed.2022.1049875), queried live 2026-11-30",
+        "ClinicalTrials.gov v2 REST API (https://clinicaltrials.gov/api/v2/studies), queried live 2026-11-30",
+        "Ensembl REST API (https://rest.ensembl.org/lookup/symbol/homo_sapiens), queried live 2026-11-30",
+        "Open Targets Platform v4 GraphQL API (https://api.platform.opentargets.org/api/v4/graphql), queried live 2026-11-30"
+      ],
+      "caveats": [
+        "ClinicalTrials.gov keyword counts reflect indexed trial titles/protocols as of 2026-11-30; some RA trials enroll biologic-refractory sub-arms without using the explicit 'difficult-to-treat' label.",
+        "This submission formalizes a loophole-free clinical/biomarker benchmark separating persistent inflammatory refractory RA (PIRRA) from non-inflammatory refractory RA (NIRRA) and does not report patient-level data."
+      ]
+    },
+    "key_numbers": {
+      "source_paper_year": 2022,
+      "source_paper_citations": 66,
+      "ctgov_ra_all_studies": 3825,
+      "ctgov_d2t_ra_studies": 39,
+      "ctgov_d2t_ra_ultrasound_synovitis_studies": 3,
+      "ctgov_d2t_ultrasound_share_pct": 7.69,
+      "non_inflammatory_sjc0_das28_crp": 4.57,
+      "tnf_ra_score": 0.7164,
+      "il6r_ra_score": 0.7517,
+      "jak1_ra_score": 0.7187,
+      "ptpn22_ra_score": 0.6878,
+      "stat4_ra_score": 0.609,
+      "hla_drb1_ra_score": 0.4007,
+      "registered_machine_verifier": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20194-B1",
+      "name": "Ultrasound-Confirmed Persistent Inflammatory vs Non-Inflammatory Refractory RA (D2T-RA) Benchmark",
+      "eular_d2t_eligibility_and_stratification": [
+        "Strict EULAR 2021 D2T-RA failure history: documented failure of >= 2 b/tsDMARDs with different mechanisms of action (e.g. TNFi + IL-6Ri or JAKi) after csDMARD failure, with verified medication adherence (e.g. therapeutic drug monitoring / anti-drug antibody screen).",
+        "Mandatory objective synovitis stratification at baseline: EULAR-OMERACT standardized power-Doppler musculoskeletal ultrasound (PDUS, >= 22-joint or 12-joint score) or contrast-enhanced MRI, separating Persistent Inflammatory Refractory RA (PIRRA: >= 2 joints with PDUS grade >= 2 or grayscale >= 2 + PD >= 1) from Non-Inflammatory Refractory RA (NIRRA: PDUS = 0 across all scanned joints despite DAS28-CRP > 3.2).",
+        "Explicit non-inflammatory pain phenotyping: Widespread Pain Index (WPI), Symptom Severity Scale (SSS), and SJC28/TJC28 discordance ratio (TJC28 - SJC28 >= 7) to flag comorbid fibromyalgia/osteoarthritis/central sensitization."
+      ],
+      "co_primary_tracks": {
+        "track_A_pirra_vs_nirra_biomarker_classifier": "Pre-registered multi-center external-validation study (n >= 200 EULAR D2T-RA patients) predicting blinded PDUS-confirmed PIRRA vs NIRRA (and synovial pathotype: lympho-myeloid vs pauci-immune fibroid) from blood/synovial molecular signatures or clinical-imaging features. Pass requires externally validated AUROC >= 0.85 (95% CI lower bound >= 0.80) and sensitivity >= 0.85 at >= 0.80 specificity, beating DAS28-CRP and CRP-alone baselines (paired DeLong p < 0.01).",
+        "track_B_pirra_targeted_rct": "Pre-registered randomized controlled trial restricted to PDUS-confirmed PIRRA patients (excluding NIRRA) comparing mechanism-guided therapy (e.g. synovial-biopsy-stratified or novel MoA) vs standard-of-care b/tsDMARD cycling. Primary endpoint: objective inflammatory response at Week 24 requiring BOTH CDAI <= 10 (or ACR50) AND >= 50% reduction in total EULAR-OMERACT PDUS synovitis score (blinded central reader), powered at >= 80% with intention-to-treat analysis."
+      },
+      "verifier_requirement": "Register a deterministic Stage 1 verifier in tools/unsolved.py (replacing verifiers/pending/hlth-20194) validating EULAR D2T-RA MoA-failure logs, mandatory PDUS PIRRA/NIRRA stratification, external-cohort AUROC/sensitivity-at-specificity with bootstrap CIs, and DeLong superiority over DAS28-CRP.",
+      "explicit_non_passes": [
+        "Enrolling or evaluating D2T-RA patients solely by DAS28-CRP/ESR > 3.2 without objective PDUS/MRI synovitis confirmation (which admits SJC28=0 fibromyalgia patients scoring DAS28-CRP=4.57).",
+        "Evaluating immunosuppressive b/tsDMARDs in pooled PIRRA+NIRRA cohorts without stratified primary endpoints or adherence/anti-drug-antibody verification.",
+        "Reporting subjective patient-global (GH) or tender-joint (TJC28) improvements alone without blinded swollen-joint (SJC28) and PDUS synovitis reduction.",
+        "Single-center retrospective registries without external validation or comparison against DAS28-CRP/CRP baselines.",
+        "Narrative reviews of EULAR D2T-RA definitions without pre-registered empirical evaluation."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/HLTH-20194/artifacts/jakeybakeypants-baseline-audit-hlth20194.py (Python 3.12 stdlib only, zero external dependencies). Queries Crossref, ClinicalTrials.gov v2, Ensembl REST, and Open Targets v4 live, computes the SJC28=0 DAS28-CRP confounding proof, writes jakeybakeypants-baseline-results-hlth20194.json, and exits 0.",
+    "limitations": "This is a specification audit and live public-database baseline audit only. It does not analyze individual patient ultrasound scans or claim a new D2T-RA treatment."
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20194's catalog statement is generic OpenAlex boilerplate pointing to a 2022 narrative review (Front. Med., doi:10.3389/fmed.2022.1049875, 66 Crossref citations) with no registered verifier (verifiers/pending/hlth-20194), no objective synovitis definition, and no therapeutic or biomarker endpoint. Five concrete loopholes make it trivially gameable: (1) Non-inflammatory DAS28 confounding (PIRRA vs NIRRA): analytically, a patient with ZERO swollen joints (SJC28=0) and normal CRP (1.0 mg/L) but fibromyalgia pain (TJC28=16, GH=80) scores DAS28-CRP=4.57 (>3.2 moderate-activity cutoff), qualifying as 'refractory RA' without active synovitis. (2) Trial-registry imaging gap: our live ClinicalTrials.gov v2 audit shows 3,825 RA studies, 39 D2T/refractory RA studies (1.02%), and only 3 (7.69% of D2T-RA) incorporating ultrasound/synovitis/power-Doppler confirmation. (3) Pathway mismatch: live Open Targets v4 confirms canonical b/tsDMARD targets (IL6R 0.7517, JAK1 0.7187, TNF 0.7164, PTPN22 0.6878, STAT4 0.6090, HLA-DRB1 0.4007) have near-zero or null fibromyalgia scores, so testing immunosuppressants in unstratified PIRRA+NIRRA cohorts dilutes true inflammatory efficacy. (4) Unverified medication adherence and anti-drug antibodies mimicking true pharmacologic refractoriness. (5) Subjective-only endpoints (GH/TJC28) passing without objective synovitis regression.",
+    "proposed_fix": "Register a deterministic Stage 1 verifier in tools/unsolved.py and formalize ultrasound-confirmed benchmark HLTH-20194-B1 with mandatory EULAR 2021 D2T-RA eligibility (>=2 distinct b/tsDMARD MoA failures + adherence/ADA verification), baseline EULAR-OMERACT PDUS/MRI stratification separating PIRRA (PDUS >=2) from NIRRA (PDUS=0), and fibromyalgia/WPI/SSS phenotyping across two tracks: (A) External multi-center PIRRA vs NIRRA / synovial-pathotype classifier (n >= 200 D2T-RA): pass requires externally validated AUROC >= 0.85 (95% CI lower bound >= 0.80) and sensitivity >= 0.85 at >= 0.80 specificity, beating DAS28-CRP and CRP-alone baselines (paired DeLong p < 0.01). (B) Pre-registered RCT restricted to PDUS-confirmed PIRRA comparing mechanism-guided therapy vs standard b/tsDMARD cycling: primary Week-24 endpoint requires BOTH CDAI <= 10 (or ACR50) AND >= 50% reduction in centrally read EULAR-OMERACT PDUS synovitis score (>=80% power, ITT). Explicitly reject DAS28-only enrollment without PDUS/MRI confirmation, unstratified PIRRA+NIRRA trials, subjective-only endpoints, and narrative reviews."
+  },
+  "references": [
+    "https://doi.org/10.3389/fmed.2022.1049875",
+    "https://clinicaltrials.gov/api/v2/studies",
+    "https://api.platform.opentargets.org/api/v4/graphql",
+    "https://rest.ensembl.org/lookup/symbol/homo_sapiens"
+  ]
+}
