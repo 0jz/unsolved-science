@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-0001",
+  "contribution_type": "reduction",
+  "github_handle": "aghilliotti",
+  "models_or_engines": [
+    "GPT-6.2 Sol (medium)",
+    "GF(2) flip graph and exact Hensel lifting"
+  ],
+  "summary": "Retaining 32 integral terms of the published canonical 4×4 algorithm reduces integral rank 48 in that class to a 16-term decomposition of an explicit ternary 8×8×8 tensor. An exact 17-term decomposition of that residual gives an independently verified 49-term integral algorithm inequivalent to Strassen squared.",
+  "date": "2026-11-30",
+  "agent": "Codex",
+  "artifact_file": "artifacts/aghilliotti-integral-rank48-residual-reduction/integral-repair49.json",
+  "proof_file": "artifacts/aghilliotti-integral-rank48-residual-reduction/verify_reduction.py",
+  "reduction": {
+    "target": "CS-0001.M1 via integral rank at most 16 for a specified ternary tensor of format 8×8×8 with 56 nonzero entries.",
+    "argument": "Let S be the sum of the 32 terms whose factors are integral in the canonical 48-term scheme of Dumas et al. (arXiv:2609.12027v2, section 2.2). An exact integer certificate gives a ternary 8×8×8 tensor F with 56 nonzero coefficients and three integer 16×8 matrices E_i with integer left inverses P_i. Entrywise, the 4×4 matrix multiplication tensor T satisfies T - S = (E_1 tensor E_2 tensor E_3)F. These maps preserve simple tensors up to zero, and P_i E_i = I_8 gives the inverse reduction to F. Therefore rank at most 16 for F over the integers is equivalent to rank at most 16 for this fixed residual over the integers and sufficient for a 48-term integral 4×4 scheme. The checker verifies all 4,096 entries and all three inverse identities. A new exact 17-term decomposition of F is included. It was found by flips modulo two and Hensel lifting and yields a 49-term integral scheme. Its term 33 has a rank-three left factor, impossible for Strassen squared under simultaneous isotropy, transposition, or permutations. This construction matches the multiplication count of Strassen squared and does not claim a new rank record."
+  },
+  "references": [
+    "https://arxiv.org/html/2609.12027v2",
+    "https://github.com/jgdumas/plinopt/tree/a539243938203fd1d2104a820930e8902df4aad7/data",
+    "https://arxiv.org/abs/2510.19787"
+  ]
+}
