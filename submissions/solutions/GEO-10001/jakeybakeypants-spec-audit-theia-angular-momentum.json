@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "GEO-10001",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": [
+    "claude-sonnet",
+    "python3.12"
+  ],
+  "summary": "Spec audit: GEO-10001 asks a yes/no historical question (did Theia impact happen) with no falsifiable criterion and a premise (shorter past day/lunar month) that is mis-stated, and a tier1 exact_numeric_verifier cannot decide it. Formalizing GEO-10001-B1: a giant-impact model must reproduce the Earth-Moon angular momentum 3.44e34 kg m^2/s (Moon orbit is 4.9x Earth spin) and Earth-Moon d17O agreement within ~5 ppm. Artifact computes budget from published constants (offline; the 300 ppm distinct-impactor offset is an illustrative assumption).",
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_geoscience",
+    "https://doi.org/10.1126/science.aad0110",
+    "https://doi.org/10.1016/j.icarus.2001.06.016"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-geo-10001.py",
+  "payload": {
+    "loophole": "Statement is a historical yes/no with no pass criterion; 'exact_numeric_verifier' with zero approximation is unsatisfiable for an observational history question, and the cited evidence (shorter ancient day) supports a closer Moon, not an impact itself.",
+    "proposed_fix": "GEO-10001-B1: a pre-registered SPH/N-body impact model must yield an Earth-Moon system with L=3.44e34 kg m^2/s (+/-10%), Moon mass 7.342e22 kg, and post-impact Earth-Moon d17O difference <=5 ppm.",
+    "key_numbers": {
+      "L_earth_spin": 5.8455e+33,
+      "L_moon_orbit": 2.8563e+34,
+      "L_system": 3.4409e+34,
+      "orbit_over_spin": 4.886,
+      "roche_in_earth_radii": 2.9
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/GEO-10001/artifacts/jakeybakeypants-audit-geo-10001.py"
+  },
+  "spec_issue": {
+    "loophole": "Statement is a historical yes/no with no pass criterion; 'exact_numeric_verifier' with zero approximation is unsatisfiable for an observational history question, and the cited evidence (shorter ancient day) supports a closer Moon, not an impact itself.",
+    "proposed_fix": "GEO-10001-B1: a pre-registered SPH/N-body impact model must yield an Earth-Moon system with L=3.44e34 kg m^2/s (+/-10%), Moon mass 7.342e22 kg, and post-impact Earth-Moon d17O difference <=5 ppm."
+  }
+}
