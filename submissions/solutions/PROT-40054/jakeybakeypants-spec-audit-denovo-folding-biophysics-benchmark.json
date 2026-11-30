@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40054",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini-3-Pro",
+    "Python-3.12-urllib (Crossref, RCSB PDB v2)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit for PROT-40054 ('What has de novo protein design taught us about protein folding and biophysics?', Baker, Protein Science 2019) exposing the retrospective-review and CASP/PDB folding-metric mismatch, idealized small-scaffold PDB bias (only 2,141 [0.828%] DE NOVO PROTEIN entries across 258,547 protein PDB structures, 61.61% <=120 aa and 51.61% apo-only), and static-RMSD blindness to folding free energy (dG_fold), buried polar networks, and cooperative two-state kinetics; formalizes PROT-40054-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-prot40054.py",
+  "spec_issue": {
+    "loophole": "PROT-40054 has three structural specification loopholes. (1) Retrospective-review ingestion and CASP metric mismatch: the source article (David Baker, Protein Science 2019, DOI 10.1002/pro.3588; 174 Crossref citations) is a conceptual review summarizing biophysical lessons from de novo protein design (local-vs-nonlocal contact order, hyperstability of idealized folds, buried polar hydrogen-bond networks), not a forward structure-prediction method. Yet the problem card inherits boilerplate CASP/PDB/PED RMSD/lDDT criteria and a placeholder verifier ('verifiers/pending/prot-40054'). (2) Idealized small-scaffold bias in structural databases: our live RCSB PDB v2 audit across 258,547 protein entries finds only 2,141 (0.828%) DE NOVO PROTEIN structures (856 pre-2019; 1,285 [60.02%] in 2019+), of which 1,319 (61.61%) contain small chains <=120 aa while only 329 (15.37%) contain chains >=250 aa, 1,105 (51.61%) are apo-only scaffolds without bound ligands, and only 400 (18.68%) have solution NMR structures. Benchmarking on small idealized apo helical bundles rewards trivial hyperstable 'rocks' rather than biophysically challenging strained or multi-domain topologies. (3) Static RMSD/pLDDT blindness to folding thermodynamics and kinetics: backbone RMSD and pLDDT cannot predict absolute folding free energy (dG_fold), mutational ddG (especially for buried polar hydrogen-bond networks and high-contact-order beta-rich folds), cooperative two-state folding versus molten-globule/oligomeric traps, or folding/unfolding rates (k_f, k_u), nor separate high-throughput protease-resistance proxies (Rocklin 2017; Tsuboyama 2023) from calorimetric/chemical-denaturation thermodynamics.",
+    "proposed_fix": "Replace the placeholder verifier and CASP RMSD/lDDT criteria with the two-stage biophysical benchmark PROT-40054-B1. Stage 1 (Out-of-Topology Folding Thermodynamics & Buried-Polar Energetics Gate): evaluate zero-shot/blind prediction of experimental folding free energy (dG_fold) and mutational ddG across topology-held-out de novo and natural domains (strict CATH/ECOD fold split, <25% seq-id), explicitly stratifying (a) high-contact-order beta/alpha-beta topologies and (b) buried polar/hydrogen-bond-network mutations. Require Pearson r >= 0.75 and RMSE <= 1.0 kcal/mol on chemical/thermal denaturation dG_fold (calibrating protease-display proxies against orthogonal CD/DSC/fluorescence melts), outperforming Rosetta/AF2-pLDDT baselines by >= +0.15 r on buried-polar subsets. Stage 2 (Prospective Non-Idealized De Novo Biophysics Gate): pre-register N >= 20 ordered de novo sequences spanning >= 2 strained/non-idealized topologies (e.g., >= 180 aa or cavities with >= 3 buried polar H-bond networks, <30% seq-id to natural proteins); require full ordered-sequence denominators for soluble monomeric SEC-MALS purity (>= 30% of ordered), cooperative two-state chemical/thermal unfolding with measured dG_fold within +/- 1.5 kcal/mol of prediction, and 1D/2D NMR dispersion or stopped-flow Chevron-plot folding kinetics confirming native cooperativity rather than molten-globule collapse."
+  },
+  "payload": {
+    "benchmark_id": "PROT-40054-B1",
+    "audit_script": "submissions/solutions/PROT-40054/artifacts/jakeybakeypants-baseline-audit-prot40054.py",
+    "audit_results": "submissions/solutions/PROT-40054/artifacts/jakeybakeypants-baseline-results-prot40054.json",
+    "live_api_summary": {
+      "audit_timestamp_utc": "2026-11-30T03:36:28Z",
+      "crossref_primary_citations": 174,
+      "crossref_rocklin_2017_citations": 557,
+      "crossref_tsuboyama_2023_citations": 449,
+      "rcsb_total_protein_entries": 258547,
+      "rcsb_de_novo_total": 2141,
+      "rcsb_de_novo_share_pct": 0.828,
+      "rcsb_de_novo_pre2019": 856,
+      "rcsb_de_novo_2019_plus": 1285,
+      "rcsb_de_novo_small_le120aa": 1319,
+      "rcsb_de_novo_small_share_pct": 61.61,
+      "rcsb_de_novo_large_ge250aa": 329,
+      "rcsb_de_novo_large_share_pct": 15.37,
+      "rcsb_de_novo_apo_only": 1105,
+      "rcsb_de_novo_solution_nmr": 400
+    },
+    "proposed_acceptance_gates": {
+      "stage1_out_of_topology_dG": "CATH/ECOD fold split (<25% seq-id): Pearson r >= 0.75, RMSE <= 1.0 kcal/mol on experimental dG_fold & ddG; >= +0.15 r over Rosetta/pLDDT on buried-polar networks",
+      "stage2_prospective_biophysics": "N >= 20 pre-registered non-idealized designs (>=180 aa or >=3 buried polar networks): >= 30% monomeric SEC-MALS/ordered, two-state unfolding dG_fold within +/- 1.5 kcal/mol, NMR/Chevron cooperativity"
+    }
+  },
+  "references": [
+    "https://doi.org/10.1002/pro.3588",
+    "https://doi.org/10.1126/science.aan0693",
+    "https://doi.org/10.1038/s41586-023-06328-6"
+  ]
+}
