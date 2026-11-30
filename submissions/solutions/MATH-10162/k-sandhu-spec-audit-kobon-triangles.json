@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10162",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-exact-geometry"
+  ],
+  "agent": "auditor",
+  "summary": "Spec audit of MATH-10162 (The Kobon triangle problem): the catalog entry is a malformed 9-word Wikipedia stub ending in broken raw MediaWiki markup ('{{cite journal') in both title and statement, is misfiled under Optimization & Operations Research instead of Combinatorics & Discrete Mathematics / Geometry & Topology, and omits the formal mathematical definition and acceptance contract. Backed by a 100% exact-rational (fractions.Fraction) planar line-arrangement geometry verifier constructing explicit integer-coefficient line arrangements attaining the exact optimal Kobon triangle counts N(3)=1, N(4)=2, N(5)=5, N(6)=7, and N(7)=11 (confirming Euler's formula and the Clement-Bader tightening N(6)=7 < 8 = Tamura's bound).",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three catalog defects make MATH-10162 underspecified and malformed: (1) Broken raw MediaWiki markup: both the catalog title and statement literally read 'The Kobon triangle problem on triangles in line arrangements{{cite journal', confirming an uncleaned Wikipedia scrape. (2) Misfiled taxonomy: listed under 'Formal Sciences > Mathematics > Optimization & Operations Research' instead of 'Combinatorics & Discrete Mathematics' or 'Geometry & Topology'. (3) Missing mathematical definition and acceptance contract (verifier='verifiers/pending/math-10162'): the 9-word stub does not define the Kobon triangle number N(n) (maximum number of non-overlapping / elementary bounded triangular faces formed by n straight lines in R^2), nor specify what constitutes a valid solution (e.g., determining an exact formula for all n >= 3 vs. closing the gap between known constructions and the Saburo Tamura upper bound floor(n(n-2)/3) / Clement-Bader 2007 tightening floor(n(n-2)/3) - 1 for n == 0, 2 mod 6, OEIS A006066). Our companion Python script implements 100% exact rational planar arrangement face extraction (exact intersections, CCW half-edge ordering via rational cross-products, Euler-formula verification) and constructs explicit exact-rational arrangements attaining N(3)=1, N(4)=2, N(5)=5, N(6)=7 (attaining the tightened Clement-Bader bound 7 < 8), and N(7)=11.",
+    "proposed_fix": "Strip the broken '{{cite journal' markup, re-file MATH-10162 under Combinatorics & Discrete Mathematics (or Geometry & Topology), and replace the 9-word stub with a complete formal statement defining N(n) as the maximum number of non-overlapping (elementary bounded) triangular regions formed by n straight lines in the Euclidean plane R^2, citing OEIS A006066, Tamura's upper bound floor(n(n-2)/3), and Clement-Bader (2007), together with an explicit acceptance criterion."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-kobon-triangles/verify_kobon_triangles.py",
+  "references": [
+    "https://oeis.org/A006066"
+  ]
+}
