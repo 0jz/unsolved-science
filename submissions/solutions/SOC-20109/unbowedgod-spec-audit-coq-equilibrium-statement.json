@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20109",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "date": "2026-11-30",
+  "summary": "The deposited Coq statement named unique_general_equilibrium proves an existential claim under a fixed equality. Replaying that file cannot certify the paper's claimed equilibrium uniqueness or stability.",
+  "references": [
+    "https://zenodo.org/api/records/19356920",
+    "https://zenodo.org/records/19356920/files/COQAll5Lemmas.txt?download=1"
+  ],
+  "spec_issue": {
+    "loophole": "The deposit advertises five machine-certified milestones. In COQAll5Lemmas.txt, stationary ignores both inputs and is defined as Omega_Human = 0. The lemma unique_general_equilibrium then assumes that equality, supplies p_star = 0 and proves stationarity of a fixed list. The witness does not occur in the predicate, and the statement contains neither uniqueness nor a convergence property. A container replay can succeed without verifying the coupled HJB–Fokker–Planck equilibrium claim.",
+    "proposed_fix": "Remove the omnibus Docker solve criterion and record this deposit as a claimed result with a theorem-statement mismatch. If retained, create a separate formal verification target with a versioned HJB–Fokker–Planck model, domain, boundary and normalization conditions. Require existence and uniqueness over actual solution pairs and a separately stated global convergence theorem under named dynamics; check the theorem signatures and assumptions before recognizing proof replay."
+  }
+}

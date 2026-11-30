@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20744",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "date": "2026-11-30",
+  "summary": "The cited preprint's prospective recession-classification decision rule can yield undefined AUC. The catalog needs a computable outcome and a real-time data protocol.",
+  "references": [
+    "https://zenodo.org/api/records/21781553"
+  ],
+  "spec_issue": {
+    "loophole": "Appendix G of the corrected PDF fixes a spread-plus-phi-gap logit and a spread-only comparison, scores AUC on the new window after at least eight quarters beyond 2026 Q1, and uses a four-quarter-ahead recession label. A new window can contain only one realized class, making both AUCs undefined. Choosing the evaluation endpoint after inspecting outcomes can create a second source of selection bias.",
+    "proposed_fix": "Pin the corrected PDF and extract the prospective recession task separately from the reported accounting identity and Okun regressions. Preserve Appendix G's models and use only forecast-origin data vintages and matured labels. Predeclare the exact evaluation window and represent a one-class window as indeterminate for AUC. If a later confirmatory window is needed, register its stopping rule before seeing its data; report a prespecified proper probability score separately without substituting it for the original AUC test."
+  }
+}

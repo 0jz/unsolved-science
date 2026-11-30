@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21383",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "date": "2026-11-30",
+  "summary": "The same crystal structure can recur across characterization sources. A row-level split can leak those structures into a nominally independent R-prime validation.",
+  "references": [
+    "https://zenodo.org/api/records/21497466",
+    "https://zenodo.org/api/records/21834517"
+  ],
+  "spec_issue": {
+    "loophole": "The concept DOI has multiple versions. The current English PDF reports Table 1's band-gap correlation (Spearman rho 0.520 over 22,460 observations), cross-method calculations for the same materials in Table 8, and distinct polymorphs of BiTe2Tl in the dielectric case study. The shard gives no entity key or partition rules for its validation. A row shuffle can place separate calculations of the same structure on both sides of the split, while formula-only matching can silently pool physically distinct polymorphs.",
+    "proposed_fix": "Pin the English PDF and corresponding dataset version; designate the published Table 1 calculation as replication. For an open external validation, freeze composition-plus-structure groups with cross-database aliases, isolate each group to a single fold, hold out chemistry families for the primary score, and report incremental performance over a simple composition-only baseline against an independent polarization target. Keep polymorph-specific labels and require a split manifest and separate computational and experimental results."
+  }
+}
