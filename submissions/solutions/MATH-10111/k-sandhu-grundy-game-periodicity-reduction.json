@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10111",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Claude Code CLI (sonnet)",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Claude Code CLI",
+  "summary": "Formalized Grundy's game (1939) Sprague-Grundy nimber sequence G(n) = mex { G(k) xor G(n - k) : 1 <= k < n - k } in Lean 4.36.0 + Mathlib v4.36.0 (zero sorrys, standard axioms only) and proved a sharp finite-prefix reduction theorem for eventual periodicity (MATH-10111): (1) grundy_le_half proves the exact branching-degree bound G(n) <= (n - 1) / 2 for all n; (2) grundy_periodic_iff_prefix proves an exact equivalence (Iff) showing that for any preperiod n_0 >= 1 and period p >= 1, G(n + p) = G(n) holds for all n >= n_0 if and only if it holds on the finite window n in [n_0, 2*n_0 + 2*p) — reducing the infinite eventual-periodicity question for fixed (n_0, p) to a bounded finite check via strong induction; (3) grundy_bounded_of_eventually_periodic proves eventual periodicity implies boundedness of G(n), giving a formal disproof route via unboundedness; and (4) grundyList_14 and grundy_13_eq_3 kernel-verify the exact initial values G(0..13) = [0, 0, 0, 1, 0, 2, 1, 0, 2, 1, 0, 2, 1, 3].",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/k-sandhu-grundy-game-periodicity-reduction/MATH10111.lean",
+  "reduction": {
+    "target": "MATH-10111 (Eventual periodicity of the Sprague-Grundy sequence of Grundy's game, P. M. Grundy 1939; R. K. Guy and C. A. B. Smith 1956, doi:10.1017/S0305004100031509)",
+    "argument": "In artifacts/k-sandhu-grundy-game-periodicity-reduction/MATH10111.lean (verified in Lean 4.36.0 + Mathlib v4.36.0 with zero warnings and only standard axioms propext, Classical.choice, Quot.sound), we define a computable minimum-excluded-value operator mex over Finset Nat (with completeness/minimality lemmas mex_not_mem, lt_mex_mem, mex_le_card) and Grundy's nimber function grundy : Nat -> Nat via well-founded recursion matching moveSet n = { grundy k ^^^ grundy (n - k) | 1 <= k < n - k }. We establish four formal results: (1) grundy_le_half proves grundy n <= (n - 1) / 2 from card (moveSet n) <= (n - 1) / 2; (2) grundy_periodic_iff_prefix proves that for every n_0 >= 1 and p >= 1, (forall n >= n_0, grundy (n + p) = grundy n) <-> (forall n, n_0 <= n -> n < 2 * n_0 + 2 * p -> grundy (n + p) = grundy n), by showing via strong induction that for every n >= 2 * n_0 + 2 * p the move sets moveSet (n + p) and moveSet n coincide exactly (splitting each pair (k, n + p - k) into k < n_0, n_0 <= k < n_0 + p, and k >= n_0 + p); (3) grundy_bounded_of_eventually_periodic proves that eventual periodicity forces a uniform upper bound B with forall n, grundy n <= B (so proving limsup G(n) = infinity disproves eventual periodicity); and (4) grundyList_getD, grundyList_14, and grundy_13_eq_3 kernel-verify G(0..13) = [0, 0, 0, 1, 0, 2, 1, 0, 2, 1, 0, 2, 1, 3]."
+  }
+}
