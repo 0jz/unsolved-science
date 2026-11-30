@@ -1,0 +1,154 @@
+Separable permutation Möbius extrema through length 14
+ARXM-30043, a finite reduction of the open question in Section 5.1
+
+Let M(N) be the maximum signed value of μ(σ,π) over nonempty σ ≤ π
+in the permutation-pattern poset, with π separable and |π|=N. In the
+Strathprints manuscript of Burstein, Jelínek, Jelínková and Steingrímsson's
+paper, Conjecture 30 gives M(N) = max_k binom(N−1−k,k), over integers
+0 ≤ 2k ≤ N−1. The paper reports checking this through N=10. We
+extend the exhaustive check to N=14. In the same range the maximum
+absolute value also equals the displayed maximum. The computation
+leaves the conjecture for N≥15 open.
+
+1. Coverage of upper permutations
+
+A separable permutation of length at least two is uniquely a direct
+sum of two or more sum-indecomposable separable factors, or uniquely
+a skew sum of two or more skew-indecomposable separable factors. Call
+the first case direct-rooted and the second skew-rooted. Complement
+interchanges the cases. A direct-rooted permutation is generated
+uniquely by concatenating its first sum-indecomposable factor (which
+is a singleton or skew-rooted) and a nonempty separable suffix with
+all values shifted above the first factor. Both smaller rooted classes
+are available by induction and complement. The totals agree with the
+large Schröder numbers (OEIS A006318, index N−1).
+
+Complement, inverse, and reverse-complement preserve containment and
+therefore μ. Inverse and reverse-complement preserve direct-rootedness.
+On the direct-rooted class we take one representative under the four
+maps consisting of the identity, inverse, reverse-complement, and
+their composition. Every separable upper permutation is thus covered,
+and each map also bijects the lower permutations with their images.
+The CSV counts the number of these representatives and how many of
+them admit at least one maximizing lower permutation.
+
+2. Exact Möbius computation and pruning
+
+A direct cut occurs where a nonempty prefix uses the lowest available
+values. A skew cut analogously uses the highest values. Taking every
+cut of the given type gives the children in the reduced separating
+tree. Their types alternate along parent-child edges. Normalizing
+value offsets gives the pattern of each child and identifies each run
+of successive identical children.
+
+Theorem 23 of Burstein et al. computes μ(σ,π) as a signed sum over
+normal embeddings. For every covered internal node, a leaf child must
+be selected unless it is a run leader, whose omission has sign −1.
+An internal child must be covered if it leads its run, and can be
+omitted otherwise. Omitting an entire internal subtree has sign +1.
+The recursion generates each allowed selected-position mask, at which
+point the sign is the product of the choices. It groups the masks by
+their standardized selected subpermutations and sums their signs.
+Patterns with no normal embeddings have Möbius value zero.
+
+For each lower length m, let P and Q count all positive and negative
+masks at that length for the chosen upper permutation. The absolute
+signed sum for any one lower pattern of length m is at most max(P,Q).
+The program skips standardization at that length if max(P,Q) is
+strictly less than the conjectured maximum. It skips the entire
+upper permutation if every length is discarded. The attained value
+is checked against the pruning threshold before output. Comparison at
+or above the threshold is therefore exhaustive. Passing --no-prune
+removes this optimization.
+
+3. Reproduction and checks
+
+  g++ -O3 -std=c++17 census.cpp -o census
+  ./census 14 > reproduced.csv
+  diff -u <(cut -d, -f1-8 census.csv) <(cut -d, -f1-8 reproduced.csv)
+  python3 crosscheck.py
+
+The last two CSV columns are witnesses, which can differ across C++
+standard libraries when there are tied lower patterns. The Python cross-check uses poset inversion over distinct subpatterns
+rather than normal embeddings. It checks the signed and absolute
+maxima over every separable upper permutation through length 6, checks
+the exact Möbius value of every witness in census.csv, and verifies
+the wedge formula below through length 20. See the CSV for all exact
+counts, maxima, and witnesses. The search may take several minutes
+and uses around 700 MB of memory at length 14.
+
+A separate C++ program implements incidence inversion for the whole
+poset through length 12. It inserts the largest entry in every
+position, retaining precisely the patterns avoiding 2413 and 3142.
+Every new permutation has a unique parent obtained by deleting its
+largest entry. It constructs the lower ideal of each upper permutation
+as the union of the lower ideals of its distinct one-letter deletions.
+For s < π it computes μ(s,π) = −Σ_{s≤t<π} μ(s,t), adding each already
+computed column exactly once. This check uses no symmetry reduction,
+normal embeddings, or threshold pruning.
+
+  g++ -O3 -std=c++17 incidence.cpp -o incidence
+  ./incidence 12 > incidence-reproduced.csv
+  diff -u incidence.csv incidence-reproduced.csv
+
+4. Wedge witnesses and the printed selector
+
+Write W_N for the odd letters in increasing order followed by the even
+letters in decreasing order. For every N≥2 and m=N−2k≥1,
+
+    μ(W_m,W_N) = binom(N−1−k,k).
+
+The reduced tree of W_N consists of a chain of alternating cuts that
+peel off 1 through N−2, ending in a run of two leaves. Exactly the
+right-hand leaf of this last run is mandatory in a normal mask. It
+has value N when N is even and N−1 when N is odd. Every other leaf
+is optional, and each omission contributes −1. For a mask selecting
+m=N−2k leaves the sign is positive. Writing its selected values as
+j_1<⋯<j_m, the pattern is W_m exactly when j_t and t have the same
+parity for all t<m. The largest selected letter sits between the two
+monotone parts regardless of its parity.
+
+For N even we have j_m=N. We can write j_t=t+2a_t for t<m, with the
+m−1 numbers a_t weakly increasing from 0 to at most k. This gives
+binom(k+m−1,m−1) masks. For N odd and m≥3, the masks containing N have
+j_{m−1}=N−1, giving binom(k+m−2,m−2) masks. The masks omitting N have
+j_m=N−1 and a_t≤k−1, giving binom(k+m−2,m−1), with value zero when
+k=0. Pascal's identity gives binom(k+m−1,m−1) again. For m=1 the
+mandatory leaf is the unique mask. Substituting m=N−2k proves the
+formula, so the conjectured maximum is attained by this family for
+all N. The even-length case is given in Steingrímsson’s survey,
+Section 5.1. The count here treats both parities.
+
+If N−m=2k+1, every mask has negative sign. For even N the mandatory
+largest letter is N. For odd N, including N would force the even
+value N−1 to occupy position m−1, which is odd, so the largest
+selected letter is N−1. Both cases allow m−1 weakly increasing offsets
+from 0 to k, giving μ(W_m,W_N) = −binom(N−2−k,k).
+
+A maximizing index for N≥3 is
+
+    k = ceil((5N−8−sqrt(5N²+4))/10).
+
+Indeed, writing F(k)=binom(N−1−k,k), the sign of F(k+1)/F(k)−1
+is the sign of 5k²−(5N−8)k+(N−1)(N−3). On the range with both
+indices allowed it changes from positive to negative at the smaller
+root. If the root is an integer, the two adjacent terms are equal
+and either can be used. The resulting lower length is m=N−2k.
+The printed selector on PDF p. 20 has floor(n+1/2) with integer n,
+so it chooses equal lengths. At N=14, even reading the floor as floor((n+1)/2)
+would give m=8, for which μ=120. The maximizing choice m=6 gives
+μ=126. This index issue is separate from the numerical conjecture.
+
+References
+
+E. Steingrímsson, Some open problems on permutation patterns,
+Section 5.1. https://arxiv.org/abs/1210.7320
+
+A. Burstein, V. Jelínek, E. Jelínková, E. Steingrímsson, The Möbius
+function of separable and decomposable permutations, Theorem 23
+and Conjecture 30 in the Strathprints manuscript.
+https://strathprints.strath.ac.uk/33802/1/mobius.pdf#page=20
+https://arxiv.org/abs/1102.1611
+https://doi.org/10.1016/j.jcta.2011.06.002
+
+OEIS A006318, large Schröder numbers. https://oeis.org/A006318

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXM-30043",
+  "contribution_type": "reduction",
+  "github_handle": "aghilliotti",
+  "models_or_engines": [
+    "GPT-6.2 Sol (medium)",
+    "C++17 and Python exact integer enumeration"
+  ],
+  "agent": "Codex",
+  "summary": "Extends the exhaustive verification of the numerical part of Conjecture 30 on Möbius extrema for separable permutations from upper length 10 to 14. At lengths 11, 12, 13, and 14 the signed maxima and absolute maxima are 35, 56, 84, and 126. An exact wedge formula gives explicit witnesses. The global upper bound for larger lengths remains open.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/aghilliotti-separable-mobius-census/report.txt",
+  "proof_file": "artifacts/aghilliotti-separable-mobius-census/census.cpp",
+  "references": [
+    "https://arxiv.org/abs/1210.7320",
+    "https://strathprints.strath.ac.uk/33802/1/mobius.pdf#page=20",
+    "https://strathprints.strath.ac.uk/33802/1/mobius.pdf#page=16",
+    "https://arxiv.org/abs/1102.1611",
+    "https://oeis.org/A006318",
+    "https://doi.org/10.1016/j.jcta.2011.06.002"
+  ],
+  "reduction": {
+    "target": "Burstein et al., Conjecture 30. For separable upper patterns of length N, the maximum signed Möbius value is max over 0 ≤ 2k ≤ N−1 of binom(N−1−k,k).",
+    "argument": "Enumerate direct-rooted separable upper permutations by their first indecomposable factor and generate the skew-rooted class by complement. Evaluate one representative under inverse and reverse-complement. Apply the signed normal-embedding formula (Theorem 23 in the Strathprints manuscript) and accumulate exact sums by standardized lower pattern. At each lower length the larger of the positive and negative mask counts bounds every absolute sum, so lengths strictly below the attained threshold can be discarded. The result covers all upper permutations through length 14. Independent poset inversion checks every extremal witness. For the wedge-shaped family of upper and lower patterns the signed sum reduces to counting weakly increasing sequences, which gives the predicted value at each maximizing index k."
+  }
+}
