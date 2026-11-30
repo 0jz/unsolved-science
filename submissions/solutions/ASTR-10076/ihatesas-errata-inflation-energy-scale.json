@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10076",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "acknowledges": [
+    "ASTR-10076/ihatesas-inflation-is-a-model-class-not-a-proposition"
+  ],
+  "summary": "Errata for my earlier audit of ASTR-10076. That audit said r < 0.036 bounds the inflation energy scale below about 4.5e16 GeV. Recomputed from A_s = 2.1e-9 and the reduced Planck mass, V^{1/4} = (1.5 pi^2 A_s r)^{1/4} M_Pl is 1.41e16 GeV at r = 0.036 (1.02e16 GeV at r = 0.01), so the quoted bound was 3.2 times too high. The argument - a per-model (n_s, r) target rather than a yes/no question about inflation - is unchanged.",
+  "date": "2026-11-30",
+  "payload": {
+    "correction_of": "ASTR-10076/ihatesas-inflation-is-a-model-class-not-a-proposition",
+    "claim_as_filed": "r < 0.036 bounds the energy scale of inflation below about 4.5e16 GeV",
+    "corrected_values": {
+      "relation": "V^{1/4} = (1.5 pi^2 A_s r)^{1/4} M_Pl",
+      "A_s": "2.1e-9 (Planck 2018)",
+      "M_Pl_reduced": "2.435e18 GeV",
+      "V^(1/4)_at_r_0.036": "1.408e16 GeV",
+      "V^(1/4)_at_r_0.01": "1.022e16 GeV",
+      "old_value_error_factor": "3.2x too high"
+    },
+    "effect_on_finding": "unchanged: a per-model (n_s, r) target is still the right restatement; only the magnitude of the energy bound changes"
+  },
+  "spec_issue": {
+    "loophole": "This file corrects a numerical error in my own earlier submission. I computed the inflation energy scale from the coefficient 3.3e16 (r/0.01)^{1/4} GeV, which returns 4.55e16 GeV at r = 0.036. The slow-roll relations are A_s = V / (24 pi^2 M_Pl^4 epsilon) and r = 16 epsilon, so V = 24 pi^2 A_s (r/16) M_Pl^4 and V^{1/4} = (1.5 pi^2 A_s r)^{1/4} M_Pl. With A_s = 2.1e-9 (Planck 2018) and the reduced Planck mass 2.435e18 GeV, that gives 1.022e16 GeV at r = 0.01 and 1.408e16 GeV at r = 0.036. The direction of the claim survives - the tensor-to-scalar bound does cap the energy scale - but the factor was wrong by 3.2x in a submission whose entire purpose was to attach precise numbers to a vague entry, which makes it the kind of error that undermines the audit rather than the target.",
+    "proposed_fix": "Replace the number with V^{1/4} < 1.41e16 GeV for r < 0.036 (and 1.02e16 GeV at r = 0.01), state the relation and the value of A_s used, and keep the rest of the audit (n_s = 0.9649 +/- 0.0042, the (n_s, r) plane as the scoring target, N >~ 60). As a process fix, every derived number should be produced by a script that prints its inputs - which the attached artifact now does."
+  },
+  "references": [
+    "https://arxiv.org/abs/1807.06211"
+  ]
+}
