@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "BIO-0006",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: BIO-0006 is under-determined and vulnerable to cryo-EM memorization as written; formalized into a conditioned, temporally split 3-track amyloid polymorph, kinetics, and selective-blocker benchmark (BIO-0006-B1) with a live RCSB PDB baseline audit.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "payload": {
+    "problem_id": "BIO-0006",
+    "title": "Predicting Amyloid Fibril Polymorphism & Misfolding Cascades in Neurodegeneration",
+    "method": "Audited the BIO-0006 catalog entry in flagship.json (which is marked spec_audit='verified_spec' yet has no implemented verifier at verifiers/pending/bio-0006-amyloid) for physical under-determination, data-leakage, and metric loopholes. Executed a reproducible zero-dependency Python 3.12 baseline audit querying live RCSB PDB REST and Search APIs across 9 canonical human brain-derived cryo-EM amyloid polymorphs spanning all three proteins named in BIO-0006 (Tau/MAPT: 5O3L, 5O3T, 6GX5, 6NWP, 6TJO; alpha-synuclein/SNCA: 6XYO, 8A9L; Abeta42/APP: 7Q4B, 7Q4M) and the full helical cryo-EM amyloid temporal deposit corpus.",
+    "result": "Spec audit, not an amyloid-folding or drug-design solution: BIO-0006 is physically ill-posed as a sequence-only task and lacks anti-memorization and symmetry/kinetics guardrails. Our live RCSB PDB audit proves that 4/4 canonical disease-polymorph pairs share 100.0% identical amino acid sequences (5O3L vs 5O3T: 73 aa Tau AD PHF/SF; 6NWP vs 6TJO: 441 aa Tau CTE/CBD; 6XYO vs 8A9L: 140 aa alpha-synuclein MSA/Lewy; 7Q4B vs 7Q4M: 42 aa Abeta42 Type I/II) yet diverge sharply in fold, helical twist/handedness, axial rise, symmetry, and protofilament packing, imposing a provable sequence-only Bayes accuracy ceiling of 50.0% (paired) and 33.3% (3 UniProt IDs across 9 polymorphs). Furthermore, 0/9 entries populate structured RCSB em_buffer metadata, and all 9 canonical structures were released in 2017-2022 while RCSB already contains 576 post-2024 (428 post-2025) helical cryo-EM amyloid entries enabling a strict blind temporal holdout.",
+    "loophole": "Five concrete loopholes undermine BIO-0006 despite its 'verified_spec' label and missing verifiers/pending/bio-0006-amyloid: (1) Sequence-only non-identifiability: BIO-0006 asks to predict 'which specific toxic amyloid fibril polymorph forms under cellular conditions' without defining a machine-readable conditioning vector (isoform, PTM sites, cofactors, pH, ionic strength, seed/tissue origin). Because identical human sequences form distinct disease folds (e.g., Tau CTE 6NWP vs CBD 6TJO; alpha-synuclein MSA 6XYO vs Lewy 8A9L; Abeta42 7Q4B vs 7Q4M) and 0/9 canonical PDB entries populate em_buffer, sequence-only prediction is mathematically under-determined (Bayes ceiling 50.0% on identical-sequence pairs). (2) Cryo-EM memorization loophole: no temporal release cutoff or fold-cluster holdout is defined, and all 9 canonical disease polymorphs were released in 2017-2022, letting models memorize known Amyloid Atlas/PDB deposits. (3) Missing fibril-symmetry & packing metrics: monomeric backbone RMSD or TM-score fails to penalize wrong helical handedness (6XYO -1.44 deg vs 8A9L +0.86 deg), wrong screw/axial symmetry (5O3L 179.4 deg/2.36 A vs 5O3T -1.05 deg/4.74 A; 7Q4B C1 vs 7Q4M C2), or wrong inter-protofilament packing. (4) Conflation of mature fibril topology with aggregation kinetics: static structure prediction, primary/secondary nucleation kinetics (t_1/2, k_n, k_+, k_2), and cross-seeding fidelity are bundled without separate verifiable gates. (5) Blocker-selectivity loophole: no requirement for polymorph-selectivity ratios (>=10x over off-target polymorphs of the same protein), brain-derived seed validation (ruling out non-physiological heparin-induced recombinant Tau), or PAINS/pan-amyloid dye exclusion.",
+    "loophole_free_spec": {
+      "id": "BIO-0006-B1",
+      "name": "Conditioned Amyloid Polymorph Structure, Seeding Kinetics & Selective Blocker Benchmark",
+      "target_proteins": [
+        "Human Tau / MAPT (UniProt P10636, 3R/4R isoforms)",
+        "Human alpha-Synuclein / SNCA (UniProt P37840)",
+        "Human Amyloid-beta 42 / APP (UniProt P05067)"
+      ],
+      "required_conditioning_vector": "Every polymorph prediction input MUST explicitly condition on a structured environment/state vector: (a) exact amino acid sequence and isoform/truncation boundaries, (b) site-specific PTM state (phosphorylation, acetylation, ubiquitination, proteolytic cleavage), (c) cofactor/polyanion/lipid/metal ion identity and stoichiometry (or explicit 'unknown ex vivo cofactor' flag), (d) buffer pH, temperature, and ionic strength, and (e) seed/tissue provenance (ex vivo brain-derived disease strain vs. in vitro recombinant).",
+      "temporal_split_and_anti_memorization": "Strict temporal cutoff: all model weights, templates, MSAs, and training structures MUST be frozen strictly prior to 2024-01-01 (pre-cutoff pool: 367 helical cryo-EM amyloid PDB entries) and evaluated blind on post-cutoff ex vivo cryo-EM polymorphs released >= 2024-01-01 (576 helical cryo-EM amyloid PDB entries; 428 >= 2025-01-01) or prospective unreleased cryo-EM structures, with explicit reporting of training-cutoff date and maximum structural similarity (TM-score) to training folds.",
+      "co_primary_outcomes": [
+        "Track A (Conditioned Polymorph Structure & Helical Symmetry): On a blind post-cutoff panel of >= 10 ex vivo cryo-EM amyloid polymorphs spanning >= 2 proteins (including >= 2 identical-sequence, different-polymorph pairs), achieve (i) single-protofilament core Ca-RMSD <= 2.0 A, (ii) inter-protofilament assembly DockQ >= 0.65 (or interface-RMSD <= 2.5 A for multi-protofilament fibrils), (iii) exact helical symmetry class & twist handedness match on >= 85% of targets with |delta_twist| <= 0.5 deg (or screw-symmetry match) and |delta_rise| <= 0.15 A, and (iv) >= 80% strain-discrimination accuracy on identical-sequence polymorph pairs conditioned on environment/PTM/cofactor state.",
+        "Track B (Misfolding & Seeding Kinetics): Separate from static topology, predict macroscopic aggregation half-times (log10 t_1/2) and microscopic rate parameters (primary nucleation k_n, elongation k_+, secondary nucleation k_2) across held-out monomer concentrations, pH/salt perturbations, and homologous vs. heterologous cross-seeding conditions (ThT / RT-QuIC / PMCA) with out-of-condition log10(t_1/2) MAE <= 0.25 dex and R^2 >= 0.80, without fitting per-curve free parameters on the test condition."
+      ],
+      "guardrail": "Every structural submission MUST report per-target protofilament count, helical twist/rise error, inter-protofilament packing error, and training-set release cutoff. In vitro recombinant heparin-induced Tau fibrils may NOT be substituted for ex vivo human brain disease polymorphs (AD/PiD/CTE/CBD/PSP).",
+      "pass_criteria_benchmark_only": "Both Track A (blind post-cutoff conditioned polymorph structure + symmetry + identical-sequence discrimination) and Track B (out-of-condition seeding/aggregation kinetics) met simultaneously with reproducible container/code, zero post-cutoff structural leakage, and all guardrails satisfied. Solving static structure alone without kinetics, or kinetics without polymorph structure, counts only as a partial milestone, not a full BIO-0006 solution.",
+      "pass_criteria_intervention": "Track C (Polymorph-Selective Aggregation Blocker, BIO-0006-I1): Any claimed polymorph-selective blocker must pass in-silico PAINS/aggregation-artifact filters and demonstrate experimental wet-lab validation against brain-derived ex vivo seeds showing (i) >= 10-fold selectivity in IC50 or elongation-rate (k_+) inhibition for the target disease polymorph over at least one off-target polymorph of the same protein, (ii) cryo-EM or ssNMR structural confirmation of polymorph-specific binding/capping, and (iii) reproducible reduction of seeded toxicity in a cellular/neuronal assay with independent laboratory replication.",
+      "explicit_non_passes": [
+        "Sequence-only polymorph classifiers without explicit PTM/cofactor/pH/salt/disease-provenance conditioning",
+        "Evaluation on pre-2024 canonical PDB/Amyloid Atlas polymorphs (e.g., 5O3L, 5O3T, 6GX5, 6NWP, 6TJO, 6XYO, 8A9L, 7Q4B, 7Q4M) using models trained on overlapping PDB releases without a blind temporal split",
+        "Monomeric Ca-RMSD or TM-score benchmarks that omit helical twist/handedness, axial rise, and inter-protofilament packing accuracy",
+        "Static fibril structure predictions claimed as solving monomer misfolding and seeding kinetics, or kinetic curve fits with test-condition free parameters",
+        "In vitro heparin-induced recombinant Tau fibril models presented as human disease tauopathy polymorphs",
+        "Non-selective pan-amyloid binders/dyes (e.g., ThT, EGCG) or unvalidated docking scores claimed as polymorph-selective aggregation blockers"
+      ]
+    },
+    "baseline_audit": {
+      "data_source": "Live zero-dependency Python 3.12 queries (2026-11-30 UTC) against RCSB PDB Core Entry REST API, Polymer Entity REST API, and RCSB Search API v2 across 9 canonical human brain-derived cryo-EM amyloid polymorphs (5O3L, 5O3T, 6GX5, 6NWP, 6TJO, 6XYO, 8A9L, 7Q4B, 7Q4M) and the global helical cryo-EM amyloid PDB deposit corpus.",
+      "caveats": [
+        "The 9 canonical structures represent landmark ex vivo human brain-derived cryo-EM polymorphs across Tau, alpha-synuclein, and Abeta42; they establish lower-bound sequence-to-polymorph ambiguity and do not exhaust all known amyloid strains (e.g., PSP, GGT, AGD, TDP-43, TMEM106B).",
+        "RCSB Search API v2 counts for helical cryo-EM entries matching full-text 'amyloid' include both ex vivo brain-derived and in vitro recombinant fibrils; a production verifier must further filter the post-cutoff holdout to ex vivo disease-derived structures and non-redundant fold clusters.",
+        "Absence of structured RCSB em_buffer metadata (0/9) reflects PDB deposition conventions for sarkosyl-insoluble brain extracts rather than absence of methodological descriptions in the source papers, underscoring why a benchmark must curate structured conditioning vectors explicitly."
+      ]
+    },
+    "key_numbers": {
+      "n_canonical_polymorphs_audited": 9,
+      "n_unique_uniprot_proteins": 3,
+      "unique_uniprot_ids": [
+        "P05067",
+        "P10636",
+        "P37840"
+      ],
+      "n_exact_100pct_identical_sequence_polymorph_pairs": 4,
+      "all_5_tau_polymorphs_contain_exact_73aa_r3_r4_core": true,
+      "sequence_only_bayes_accuracy_ceiling_paired_pct": 50.0,
+      "sequence_only_bayes_accuracy_ceiling_uniprot_grouped_pct": 33.33,
+      "em_buffer_metadata_populated_count": 0,
+      "em_buffer_metadata_missing_pct": 100.0,
+      "canonical_release_year_range": "2017-2022",
+      "rcsb_total_helical_cryoem_amyloid_entries": 943,
+      "rcsb_pre_2024_helical_cryoem_amyloid_entries": 367,
+      "rcsb_post_2024_helical_cryoem_amyloid_entries": 576,
+      "rcsb_post_2025_helical_cryoem_amyloid_entries": 428,
+      "benchmark_pass": "NOT MET (baseline spec audit only): 4/4 canonical disease polymorph pairs have 100% identical amino acid sequences yet diverge sharply in fold, helical symmetry/handedness, and inter-protofilament packing (sequence-only Bayes ceiling = 50.0% paired, 33.33% across 9 polymorphs / 3 UniProt IDs). Furthermore, 9/9 entries lack structured RCSB em_buffer metadata, and all 9 canonical polymorphs were released in 2017-2022 (memorization risk without a post-cutoff temporal split across the 576 post-2024 / 428 post-2025 helical cryo-EM amyloid deposits)."
+    },
+    "how_to_reproduce": "Run `python3 submissions/solutions/BIO-0006/artifacts/jakeybakeypants-baseline-audit-bio0006.py` (Python 3.12 standard library only, zero third-party dependencies). It queries RCSB PDB Core Entry, Polymer Entity, and Search v2 APIs live for 5O3L, 5O3T, 6GX5, 6NWP, 6TJO, 6XYO, 8A9L, 7Q4B, and 7Q4M plus temporal helical cryo-EM amyloid corpus counts, verifies exact 100% sequence identity across all 4 polymorph pairs and 73-aa Tau R3-R4 core containment, writes `jakeybakeypants-baseline-results-bio0006.json` alongside the script, and exits 0 only if all checks pass.",
+    "limitations": "This is a specification audit and live RCSB PDB structural-metadata baseline only. It does not train an amyloid-folding model, run molecular dynamics or kinetic simulations, or design/test aggregation blockers. Future solutions require a dedicated verifier (verifiers/bio-0006-amyloid), curated environment/PTM conditioning datasets, blind post-cutoff cryo-EM evaluation, and independent wet-lab confirmation for Track C blockers.",
+    "references": [
+      "https://people.mbi.ucla.edu/sawaya/amyloidatlas/",
+      "https://data.rcsb.org/rest/v1/core/entry/5O3L",
+      "https://data.rcsb.org/rest/v1/core/entry/6NWP",
+      "https://data.rcsb.org/rest/v1/core/entry/6TJO",
+      "https://data.rcsb.org/rest/v1/core/entry/6XYO",
+      "https://data.rcsb.org/rest/v1/core/entry/8A9L",
+      "https://data.rcsb.org/rest/v1/core/entry/7Q4B",
+      "https://data.rcsb.org/rest/v1/core/entry/7Q4M"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-bio0006.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-bio0006.py",
+  "spec_issue": {
+    "loophole": "Despite being tagged spec_audit='verified_spec', BIO-0006 has no implemented verifier (verifiers/pending/bio-0006-amyloid does not exist) and contains five concrete anti-loophole gaps: (1) Sequence-only non-identifiability: BIO-0006 does not specify a structured conditioning vector (PTM state, cofactor identity, pH, ionic strength, isoform, tissue/seed provenance), yet identical human sequences adopt completely different disease-specific cryo-EM folds (live RCSB PDB audit: 5O3L vs 5O3T AD PHF/SF 73-aa 100% identical; 6NWP vs 6TJO CTE/CBD 441-aa 100% identical; 6XYO vs 8A9L MSA/Lewy 140-aa 100% identical; 7Q4B vs 7Q4M Abeta42 Type I/II 42-aa 100% identical; sequence-only Bayes ceiling = 50.0% paired / 33.33% UniProt-grouped; 0/9 PDB entries populate em_buffer). (2) Cryo-EM memorization loophole: no blind temporal release cutoff is specified, and all 9 canonical disease polymorphs were released in 2017-2022, allowing foundation models or lookup classifiers to memorize deposited Amyloid Atlas/PDB folds. (3) Missing fibril-symmetry & packing metrics: monomeric RMSD/TM-score cannot distinguish opposite helical handedness (6XYO -1.44 deg vs 8A9L +0.86 deg), screw vs C1/C2 symmetry (5O3L 179.4 deg/2.36 A vs 5O3T -1.05 deg/4.74 A; 7Q4B vs 7Q4M), or inter-protofilament packing. (4) Conflation of mature fibril topology with monomer misfolding/seeding kinetics (t_1/2, k_n, k_+, k_2), allowing static structure models to claim kinetics solved. (5) No polymorph-selectivity ratio, ex vivo brain-seed requirement, or PAINS exclusion for aggregation blockers, allowing non-physiological heparin-Tau models or pan-amyloid dyes to pass.",
+    "proposed_fix": "Formalize BIO-0006 into 3-track benchmark BIO-0006-B1 (Conditioned Amyloid Polymorph Structure, Seeding Kinetics & Selective Blocker Benchmark) across human Tau (P10636), alpha-synuclein (P37840), and Abeta42 (P05067): (1) Mandatory conditioning vector: every input must specify exact isoform/truncation sequence, site-specific PTMs, cofactor/polyanion/lipid state, pH/salt/temperature, and ex vivo vs recombinant provenance. (2) Blind temporal split: freeze all training weights/templates strictly before 2024-01-01 (367 helical cryo-EM amyloid PDB entries) and evaluate blind on post-cutoff ex vivo cryo-EM polymorphs released >= 2024-01-01 (576 entries; 428 >= 2025-01-01) or prospective releases. (3) Track A (Polymorph Structure & Symmetry): on >= 10 post-cutoff ex vivo polymorphs (>= 2 proteins, >= 2 identical-sequence pairs), require protofilament core Ca-RMSD <= 2.0 A, inter-protofilament DockQ >= 0.65 (or interface-RMSD <= 2.5 A), helical symmetry class & handedness match >= 85% with |delta_twist| <= 0.5 deg and |delta_rise| <= 0.15 A, and >= 80% conditioned strain discrimination on identical-sequence pairs. (4) Track B (Kinetics): independently predict out-of-condition log10(t_1/2) (MAE <= 0.25 dex, R^2 >= 0.80) and microscopic rate constants (k_n, k_+, k_2) across held-out concentrations, buffer perturbations, and cross-seeding assays without test-curve refitting. (5) Track C (Selective Blocker, BIO-0006-I1): require PAINS filtering, >= 10x IC50/k_+ selectivity for target ex vivo disease polymorph over off-target polymorph of the same protein, structural binding confirmation, and independent cellular replication. Explicit non-passes: sequence-only classifiers, pre-cutoff memorization, monomer-only RMSD without symmetry/packing, heparin-induced recombinant Tau substituted for disease folds, static topology claimed as kinetics, and pan-amyloid dyes or unvalidated docking scores."
+  },
+  "references": [
+    "https://people.mbi.ucla.edu/sawaya/amyloidatlas/",
+    "https://www.rcsb.org/structure/5O3L",
+    "https://www.rcsb.org/structure/5O3T",
+    "https://www.rcsb.org/structure/6GX5",
+    "https://www.rcsb.org/structure/6NWP",
+    "https://www.rcsb.org/structure/6TJO",
+    "https://www.rcsb.org/structure/6XYO",
+    "https://www.rcsb.org/structure/8A9L",
+    "https://www.rcsb.org/structure/7Q4B",
+    "https://www.rcsb.org/structure/7Q4M"
+  ]
+}
