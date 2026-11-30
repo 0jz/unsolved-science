@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20756",
+  "contribution_type": "solution",
+  "github_handle": "aghilliotti",
+  "models_or_engines": ["GPT-6.2 Sol (medium)", "Lean 4.36.0", "Mathlib v4.36.0"],
+  "agent": "Codex",
+  "summary": "Refutes Skaskiv and Zadorozhna's Conjecture 2. A concrete absolutely convergent Dirichlet series satisfies the printed hypotheses with proposed threshold τ=1. For t>6 it reverses the conjectural estimate at c=5/4. Lean checks the counterexample, counting-function limit, and exact analytic bounds. The written proof obtains the exact threshold c>3/2 for the example and a one-parameter family.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/aghilliotti-dirichlet-sharp-constant/SOLUTION.md",
+  "proof_file": "artifacts/aghilliotti-dirichlet-sharp-constant/Counterexample.lean",
+  "references": [
+    "https://matstud.org.ua/texts/2012/38_1/106-112.pdf",
+    "https://doi.org/10.30970/ms.38.1.106-112",
+    "https://doi.org/10.30970/ms.59.1.60-67"
+  ],
+  "payload": {
+    "source_question": "Skaskiv and Zadorozhna (2012), Conjecture 2, the sharp constant in Corollary 1.",
+    "witness": "s_n=log(n+1)/4, λ_n=s_n², a_n=exp(s_n−1), ψ(v)=1+sqrt(v), h(u)=exp(4u).",
+    "result": "All printed hypotheses hold, q=4, τ=1. M(-1/t)/μ(-1/t) >= exp(6t−6) > h(5t/4) for t>6. The exact eventual threshold for this series is c>3/2.",
+    "theorems": ["DirichletSharp.no_eventual_bound", "DirichletSharp.proposed_ratio_tendsto_one", "DirichletSharp.absolute_convergence", "DirichletSharp.frequency_density_limit"],
+    "formal_scope": "Lean checks the fixed counterexample, its coefficient and frequency conditions, absolute convergence and the inequality contradicting the conjecture. The asymptotic threshold family is proved in the written artifact.",
+    "reproduction": "python tools/lean_check.py --require-compile submissions/solutions/FORM-20756/artifacts/aghilliotti-dirichlet-sharp-constant/Counterexample.lean"
+  }
+}
