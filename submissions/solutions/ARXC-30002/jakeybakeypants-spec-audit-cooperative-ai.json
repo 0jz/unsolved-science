@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30002",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": ["claude-sonnet", "python3.12-stdlib"],
+  "summary": "Spec audit: ARXC-30002 (Open Problems in Cooperative AI) is a truncated research-agenda abstract, not a falsifiable problem, with an exact_numeric_verifier. Formalized as ARXC-30002-B1. Artifact: exact 200-round iterated prisoner's dilemma round-robin (ALLD, ALLC, TFT, GRIM). Average payoff per round: uniform population TFT=GRIM 2.499 > ALLC 2.25 > ALLD 2.01; defector-heavy (70% ALLD) ALLD 1.404 falls below TFT/GRIM 1.596 but above ALLC 0.9; without ALLD ALLC, TFT, GRIM tie at 3.0. Rankings and 'cooperation' scores depend on population mix and ties.",
+  "references": ["http://arxiv.org/abs/2012.08630v1"],
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30002.py",
+  "spec_issue": {
+    "loophole": "The statement is a truncated agenda abstract naming no environment, metric or baseline; an exact_numeric_verifier cannot grade an open research agenda, so any toy game can claim a pass. In the artifact, the 'best' cooperative strategy is determined by population mix and tie-breaking (TFT and GRIM tie exactly at 2.499 in a uniform population; ALLC, TFT and GRIM tie at 3.0 without defectors), so a single-environment cooperation score is gameable.",
+    "proposed_fix": "Formalize as ARXC-30002-B1: a fixed suite of mixed-motive games (e.g. iterated PD, public goods, stag hunt) with fixed populations and seeds; score a cooperative-AI agent by welfare (mean payoff) AND exploitability (worst-case payoff against a best-response adversary), requiring it to beat tit-for-tat on both across all environments, with ties broken by exploitability. Change the verifier from exact_numeric to tier2 benchmark."
+  }
+}
