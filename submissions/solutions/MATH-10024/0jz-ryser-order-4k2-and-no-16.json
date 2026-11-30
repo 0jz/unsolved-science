@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10024",
+  "contribution_type": "reduction",
+  "github_handle": "0jz",
+  "models_or_engines": [
+    "Gemini",
+    "Lean 4.36.0 (core)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Self-contained Lean 4.36.0 formal reduction (205 declarations, zero sorry, standard axioms only) of Ryser's conjecture on circulant Hadamard matrices: proves (sum_i a_i)^2 = n (row_sum_sq), (sum_i (-1)^i a_i)^2 = n for even n (alt_sum_sq), that every circulant Hadamard matrix of order n > 1 has order n = 4*k^2 (order_eq_four_mul_sq), constructs the order-4 witness (-1,1,1,1) (exists_order_four), and formally proves nonexistence at n = 16 (no_order_sixteen, k = 2) via exact half-period negacyclic folding.",
+  "proof_file": "artifacts/0jz-ryser-order-4k2-and-no-16/RyserCirculantHadamard.lean",
+  "reduction": {
+    "target": "MATH-10024 (Ryser's conjecture for orders n = 4*k^2 with k >= 3)",
+    "argument": "We formally reduce Ryser's conjecture from all integers n > 4 to orders of the form n = 4*k^2 with k >= 3. Specifically, RyserCirculantHadamard.lean proves over Lean 4.36.0 core with zero sorry and only standard axioms: (1) row_sum_sq: (sum_{i<n} a_i)^2 = n; (2) alt_sum_sq: (sum_{i<n} (-1)^i a_i)^2 = n for even n; (3) order_eq_four_mul_sq: every circulant Hadamard matrix of order n > 1 has order n = 4*k^2 (k >= 1); (4) exists_order_four: explicit witness (-1, 1, 1, 1) for n = 4; and (5) no_order_sixteen: exact nonexistence for n = 16 (k = 2) by folding v_i = (a_i - a_{i+8})/2 in {-1,0,1}^8, proving weight(v) = 4 and vanishing length-8 negacyclic autocorrelations N_1 = N_2 = N_3 = 0, and kernel-deciding that no such ternary length-8 vector exists."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Circulant_Hadamard_matrix",
+    "https://doi.org/10.2140/pjm.1965.15.319"
+  ]
+}
