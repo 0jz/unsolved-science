@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10037",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10037 is misfiled under Organic Chemistry with a truncated title and omits library-exclusion rules, trace-concentration SNR, false-discovery bounds, and the 6,000x LC-MS vs 2D-NMR sensitivity mismatch at 1 ppb while PubChem lists 3,295–6,577 isobaric isomers per formula; formalized into CHEM-10037-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10037.py",
+  "payload": {
+    "problem_id": "CHEM-10037",
+    "title": "Can artificial intelligence fully automate the interpretation of multi-dimensional hyphenated data...",
+    "benchmark_id": "CHEM-10037-B1",
+    "audit_findings": {
+      "taxonomy_misfiling_and_truncated_title": "Catalog files CHEM-10037 under subfield 'Organic Chemistry' (chemistry__organic-chemistry) with a truncated title ('hyphenated data...') despite Wikipedia classifying it under Analytical Chemistry and LC-MS-NMR automated elucidation belonging to Analytical Chemistry / Cheminformatics.",
+      "library_lookup_and_undefined_trace_loopholes": "The prompt omits (1) zero-library-overlap 'true unknown' evaluation vs NIST/GNPS/MassBank standard lookup, (2) trace-concentration floor (1 ppb) and chimeric co-elution background, (3) Schymanski Level 1 exact-connectivity vs Level 3/4 formula-only accuracy, and (4) the 6,000x LC-MS vs 2D-NMR sensitivity gap.",
+      "crossref_literature_resolved": [
+        {
+          "doi": "10.1021/es5002105",
+          "title": "Identifying Small Molecules via High Resolution Mass Spectrometry: Communicating Confidence",
+          "journal": "Environmental Science & Technology",
+          "year": 2014,
+          "citations": 4660
+        },
+        {
+          "doi": "10.1038/s41592-019-0344-8",
+          "title": "SIRIUS 4: a rapid tool for turning tandem mass spectra into metabolite structure information",
+          "journal": "Nature Methods",
+          "year": 2019,
+          "citations": 2182
+        },
+        {
+          "doi": "10.1038/s41587-020-0740-8",
+          "title": "Systematic classification of unknown metabolites using high-resolution fragmentation mass spectra",
+          "journal": "Nature Biotechnology",
+          "year": 2020,
+          "citations": 910
+        }
+      ],
+      "pubchem_isobaric_isomer_degeneracy": {
+        "C8H9NO2_isomers": 3295,
+        "C10H14N2_isomers": 6577,
+        "C15H16O2_isomers": 5762,
+        "C8HF15O2_PFOA_isomers": 59
+      },
+      "lc_ms_nmr_sensitivity_gap_1ppb_300Da": {
+        "trace_1ppb_molarity_nM": 3.33,
+        "lc_hrms_10uL_fmol": 33.33,
+        "nmr_2d_hsqc_lod_uM": 20.0,
+        "nmr_to_1ppb_gap_factor": 6000.0,
+        "raw_1ppb_volume_needed_L": 3.0
+      },
+      "verification_gap": "Assigned tier3_hybrid_lab / protocol_peer_review with unimplemented verifiers/pending/chem-10037."
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10037-B1",
+      "name": "Zero-Library-Overlap De Novo Trace Hyphenated (LC-HRMS/MS + NMR) Structure Elucidation Benchmark",
+      "track_a_de_novo_unknown_identification": {
+        "requirement": "Evaluate an automated AI pipeline end-to-end on raw vendor/mzML LC-HRMS/MS + available NMR/RT spectra from >= 100 blind trace-spiked (1–100 ppb) environmental/biological matrix extracts containing true 'unknown unknowns' strictly absent (Tanimoto Morgan-FP similarity < 0.85, zero InChIKey-14 overlap) from all training and retrieval structure databases (PubChem/NIST/GNPS/MassBank).",
+        "pass_criteria": "Achieve >= 70% top-1 exact 2D-connectivity match (InChIKey-14) and >= 50% top-1 full stereoisomer match (or >= 85% within top-3 ranked candidates) at controlled false-discovery rate FDR <= 5%, matching or exceeding a blinded panel of >= 3 human analytical-chemistry experts."
+      },
+      "track_b_prospective_synthesis_confirmation": {
+        "requirement": "Synthesize or procure authentic standards for >= 20 AI-proposed novel structures from real unannotated wastewater/serum LC-HRMS/NMR features.",
+        "pass_criteria": "Schymanski Level 1 confirmation (RT +/- 0.1 min, MS/MS cosine >= 0.90, and 1H/13C chemical shift match) on >= 80% of prioritized candidates."
+      },
+      "explicit_non_passes": [
+        "Spectral library retrieval benchmarks (NIST/GNPS/MassBank) where test compounds appear in PubChem or reference spectral libraries",
+        "Pure neat-standard (> 100 uM) MS+NMR benchmarks lacking chimeric matrix co-elution and the 6,000x trace NMR sensitivity constraint",
+        "Formula-only or chemical-class predictions (Schymanski Level 3–4, DOI:10.1021/es5002105) where 3,295–6,577 PubChem isomers share the exact same mass"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10037/artifacts/jakeybakeypants-audit-chem-10037.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10037 has three specification loopholes: (1) Taxonomy misfiling & truncated title: filed under Organic Chemistry (chemistry__organic-chemistry) with a truncated title ('hyphenated data...') despite Wikipedia classifying it under Analytical Chemistry; (2) Library-lookup illusion & formula-isomer ambiguity: asking whether AI can identify 'unknown trace contaminants with human-expert reliability' omits zero-library-overlap evaluation, trace concentration/SNR, FDR, and Schymanski Level 1 confirmation (Schymanski et al. 2014, DOI:10.1021/es5002105, 4,660 citations; Duhrkop et al. 2019/2020, DOI:10.1038/s41592-019-0344-8, 2,182 citations)—while our live PubChem audit confirms exact monoisotopic formulas carry 59 (C8HF15O2) to 3,295 (C8H9NO2), 5,762 (C15H16O2), and 6,577 (C10H14N2) isobaric isomers; (3) 6,000x LC-MS vs 2D-NMR sensitivity mismatch & missing verifier: verifiers/pending/chem-10037 is unimplemented, and at 1 ppb (3.33 nM at 300 Da) LC-HRMS detects 33.33 fmol in 10 uL whereas 20 uM 2D HSQC NMR needs 3.0 L raw sample preconcentration.",
+    "proposed_fix": "Restore the full title, reclassify CHEM-10037 to Analytical Chemistry, and formalize anti-loophole benchmark CHEM-10037-B1: evaluate AI on >= 100 blind 1–100 ppb matrix extracts containing true de novo unknowns (zero InChIKey-14 overlap and Tanimoto < 0.85 vs PubChem/NIST/GNPS), requiring >= 70% top-1 InChIKey-14 accuracy (<= 5% FDR) beating/matching >= 3 human experts plus >= 80% prospective Schymanski Level 1 standard confirmation on >= 20 real unknowns."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Analytical_chemistry_problems",
+    "https://doi.org/10.1021/es5002105",
+    "https://doi.org/10.1038/s41592-019-0344-8",
+    "https://doi.org/10.1038/s41587-020-0740-8",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/1983"
+  ]
+}
