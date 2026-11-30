@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20004",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20004 points to a 2009 anti-windup review paper (Tarbouriech & Turner 2009, DOI 10.1049/iet-cta:20070435; 512 Crossref / 646 OpenAlex citations) using generic boilerplate with zero plant model, actuator limit, or target inequality under tier1_formal exact_numeric_verifier. Our deterministic RK4 check on G(s) = 1/(s(s+1)) with |u| <= 1.0 exposes both a small-signal evasion loophole (at r = 0.2, sat_fraction = 0.0 so k_aw = 0 and k_aw = 2.0 yield identical IAE = 1.880676 and 100.0% overshoot, vs. 106.7811% -> 20.5787% overshoot at r = 2.0) and an impossible global-stability loophole for unstable plants (null-controllable ROA |x(0)| < 1.0). Formalizes anti-loophole benchmark PHYS-20004-B1.",
+  "references": [
+    "https://doi.org/10.1049/iet-cta:20070435",
+    "https://openalex.org/W2030691645"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20004.py",
+  "payload": {
+    "benchmark_id": "PHYS-20004-B1",
+    "loophole": "Catalog entry PHYS-20004 replaces a concrete anti-windup synthesis/ROA problem with generic OpenAlex boilerplate ('Peer-reviewed open frontier (2009, 646 citations)...'), leaving exact_numeric_verifier without a plant, saturation threshold, or pass criterion. Without pinning large-signal saturating trajectories and regional domain-of-attraction (ROA) bounds, small-signal tests (r=0.2, peak |u|=0.489898 < 1.0, sat_fraction=0.0) cannot distinguish broken windup controllers (k_aw=0) from compensated ones (k_aw=2.0), while global asymptotic stability claims are mathematically impossible for open-loop unstable plants (x'=x+sat(u) is uncontrollable for |x(0)| >= 1.0).",
+    "proposed_fix": "PHYS-20004-B1: Specify a concrete anti-windup LMI/synthesis benchmark from Tarbouriech & Turner (2009)—e.g., maximizing the certified regional domain of attraction (ROA) and minimizing induced L2 gain from reference/disturbance to tracking error under explicit actuator saturation |u| <= u_max (plus rate limits when applicable), requiring mandatory saturating large-signal validation (saturation fraction > 0.15) and exact LMI/SOS dual feasibility certification.",
+    "key_numbers": {
+      "crossref_citations": 512,
+      "openalex_citations": 646,
+      "small_signal_r": 0.2,
+      "small_signal_peak_u_lin": 0.489898,
+      "small_signal_sat_fraction": 0.0,
+      "small_signal_iae": 1.880676,
+      "large_signal_r": 2.0,
+      "large_signal_no_aw_overshoot_pct": 106.7811,
+      "large_signal_no_aw_iae": 17.98872,
+      "large_signal_no_aw_sat_fraction": 0.950733,
+      "large_signal_aw2_overshoot_pct": 20.5787,
+      "large_signal_aw2_iae": 6.663478,
+      "large_signal_aw2_sat_fraction": 0.224467,
+      "unstable_plant_roa_bound": 1.0
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20004/artifacts/jakeybakeypants-audit-phys-20004.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20004 cites a 2009 anti-windup overview paper (Tarbouriech & Turner 2009) with generic boilerplate and zero plant, actuator bound, or performance metric under tier1_formal exact_numeric_verifier. Without explicit saturating excitation and regional ROA bounds, small-signal tests (r=0.2, sat_fraction=0.0, identical IAE=1.880676) fail to detect windup, whereas global stability targets are unsatisfiable for open-loop unstable plants (null-controllable radius |x(0)| < 1.0).",
+    "proposed_fix": "Formalize benchmark PHYS-20004-B1: pin a concrete plant class (including open-loop unstable and rate-limited systems), require certified regional ROA volume / induced L2-gain LMI bounds, and mandate large-signal saturating validation trajectories (sat_fraction > 0.15) with no global-stability loopholes."
+  }
+}
