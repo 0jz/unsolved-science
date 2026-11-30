@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ECON-10013",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "In 15 of 48 date- and subcase-aligned ethnographic records, local markets were coded present while exchange media were coded absent.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": "Join the two version-pinned SCCS variables by society, then separately require exact nonblank coded year and subcase. For local market exchange (SCCS1733), treat 20/21/22 as presence and 10 as absence. Compare two deliberately reductive predictions using SCCS17: any exchange medium (2–5) and only foreign or indigenous coinage/paper currency (4–5). Report confusion matrices for both cohorts. Exact archive metadata equality does not establish joint observation or equivalent source methods.",
+    "key_numbers": {
+      "total_SCCS_societies": 186,
+      "coded_money_societies": 183,
+      "coded_market_societies": 96,
+      "paired_same_society": 96,
+      "paired_same_society_year_and_subcase": 48,
+      "same_society": {
+        "any_exchange_medium": {
+          "tp": 48,
+          "fp": 7,
+          "fn": 25,
+          "tn": 16,
+          "accuracy": 0.666667,
+          "market_present_recall": 0.657534,
+          "market_absent_recall": 0.695652
+        },
+        "coin_or_paper_currency": {
+          "tp": 32,
+          "fp": 4,
+          "fn": 41,
+          "tn": 19,
+          "accuracy": 0.53125,
+          "market_present_recall": 0.438356,
+          "market_absent_recall": 0.826087
+        }
+      },
+      "same_society_year_and_subcase": {
+        "any_exchange_medium": {
+          "tp": 24,
+          "fp": 3,
+          "fn": 15,
+          "tn": 6,
+          "accuracy": 0.625,
+          "market_present_recall": 0.615385,
+          "market_absent_recall": 0.666667
+        },
+        "coin_or_paper_currency": {
+          "tp": 14,
+          "fp": 2,
+          "fn": 25,
+          "tn": 7,
+          "accuracy": 0.4375,
+          "market_present_recall": 0.358974,
+          "market_absent_recall": 0.777778
+        }
+      }
+    },
+    "loophole_free_spec": {
+      "id": "ECON-10013-B1",
+      "scope": "A measurement test for separately coded local exchange venues and exchange media in ethnographic settings. The labels do not adjudicate general models of economic rationality.",
+      "data": "Pin D-PLACE SCCS release 3.3 CLDF and archive complete provenance for each focal case. Preserve the original SCCS17 and SCCS1733 codes, society, year, subcase and bibliographic citations. Include evidence on which objects were exchanged, whether local exchange was observed and any explicitly described institution. Independently review anomalous focal dates and source mismatches rather than silently repairing them. Absent and unknown are distinct.",
+      "holdouts": "Use exact same-society+year+subcase archive rows as retrospective development diagnostics. For confirmatory evaluation, archive previously unscored primary ethnographic passages from at least eight D-PLACE regions, with at least four held-out entire regions and independently held-out publications. Block any region, focal society or source family used in evaluation from training. Freeze inclusion rules before annotation and require at least 40 determinate positives and 40 negatives in each evaluation panel for each task. An undersized panel remains unscored.",
+      "candidate_contract": "Return two binary decisions or abstentions per eligible dossier, one about local market exchange and one about exchange mediums. Cite a passage for every definitive output, a focal-year range for every citation, and the matching subcase. Allow neither task’s annotated outcome as a feature for the other. A separate two-reviewer rubric distinguishes market venues from barter, tribute, reciprocal gifts, redistribution, and currency circulation. Resolve disagreements using a third reviewer.",
+      "co_primary_metrics": [
+        "Balanced accuracy, the mean of positive and negative recall, at least 0.80 for independently annotated local-market status in every confirmatory panel.",
+        "Balanced accuracy at least 0.80 for independently annotated exchange-medium status in every confirmatory panel. Require at least 0.75 recall in every scored class and score abstentions on determinate labels as errors."
+      ],
+      "guards": "For independently labeled unknown controls, at least 95% must remain unresolved for the affected task, with zero unsupported definite claims caused solely by an exchange-media code. Report discrepancies and abstentions, stratify by archival source and region, and have reviewers audit chronology, coding uncertainty and contextual evidence before any theoretical interpretation. The numeric thresholds are proposed audit targets."
+    },
+    "explicit_non_passes": [
+      "Calling a case a local market solely from currency or market absence solely from absence of currency.",
+      "Conflating the code for domestically usable articles or conventional tokens with coinage, or treating a missing observation as an absence.",
+      "Joining focal years or subcases after the fact and treating them as concurrent evidence, or optimizing performance by removing discordant exchange modes.",
+      "Inferring motivations, market-clearing prices, or a resolution of the formalist–substantivist debate from agreement with this archive."
+    ],
+    "how_to_reproduce": "From repository root run python3 submissions/solutions/ECON-10013/artifacts/jakeybakeypants-baseline-audit-econ-10013.py with Python 3.10+. It fetches two version-pinned public CSVs, hashes them and writes the adjacent results.",
+    "limitations": "Archived variables are selectively observed and use competing source series. The 48 aligned examples cannot represent all societies and do not establish cross-cultural independence or a causal ordering. The protocol’s larger independent corpora have not been collected."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-econ-10013.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-econ-10013.py",
+  "spec_issue": {
+    "loophole": "The catalog does not specify how market exchange and monetary exchange are to be observed. Treating the presence of money or other media as the definition of a market misclassifies observed cases. In date- and subcase-aligned D-PLACE records, the money-or-medium presence rule misses 15 of 39 local-market-positive entries and incorrectly asserts three markets in nine negative entries. A society-ID-only join also includes 48 cases with unequal reported focal years.",
+    "proposed_fix": "Code money, market venue and exchange institutions as separate constructs, preserve unknown observations, and use only date- and subcase-matched evidence to evaluate a benchmark. Score both positive and negative classes under whole-region and source holdouts."
+  },
+  "references": [
+    "https://doi.org/10.5281/zenodo.18223072",
+    "https://d-place.org/parameters/SCCS17",
+    "https://d-place.org/parameters/SCCS1733",
+    "https://doi.org/10.1371/journal.pone.0158391"
+  ]
+}
