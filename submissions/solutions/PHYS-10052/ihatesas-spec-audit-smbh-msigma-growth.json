@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-10052",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "PHYS-10052 bundles two unrelated problems (the origin of the M-sigma relation, and how z>7 quasars grew) and corrupts the mass scale to '10 solar masses' where 10^9-10^10 is meant. Neither half states a quantitative target, even though the growth half has a sharp one: at radiative efficiency 0.1 a 100 solar-mass seed needs about 750 Myr of Eddington-limited growth to reach 1.6e9 solar masses, which already exceeds the age of the universe at z=7.6.",
+  "date": "2026-11-30",
+  "payload": {
+    "salpeter_efold_myr": 45.0,
+    "target_mass_msun": 1.6e9,
+    "seed_100_msun_efolds": 16.59,
+    "seed_100_msun_growth_myr": 746,
+    "seed_1000_msun_growth_myr": 643,
+    "seed_10000_msun_growth_myr": 539,
+    "age_at_z_7_6_myr": 690,
+    "computed": "t_Salpeter = 4.5e7 yr * eps/0.1; N = ln(1.6e9/seed); growth time = N * t_Salpeter. At z=7.64 the universe is about 690 Myr old, so a 100 Msun seed is marginally excluded and a 1e4 Msun seed leaves about 150 Myr of budget."
+  },
+  "spec_issue": {
+    "loophole": "Three defects. (1) Compound entry. 'What is the origin of the M-sigma relation' and 'how did the most distant quasars grow' are different problems with different evidence: one is a co-evolution/dynamical question about a scaling relation, the other a growth-budget question about early accretion. A submission answering either satisfies the entry, and the reviewer has no way to reject a good answer to half of it. (2) Corrupted quantity. The statement reads 'grow their supermassive black holes up to 10 solar masses', dropping the exponent; the intended scale is 10^9-10^10 solar masses (quasars at z ~ 7 with ~1.6e9 Msun). As written the growth question has no meaningful target, since a 10 Msun object is not supermassive. (3) No quantitative target, although a sharp one exists. With a Salpeter e-folding time of 45 Myr at radiative efficiency 0.1, growing a 100 Msun seed to 1.6e9 Msun takes 16.6 e-folds, about 750 Myr, while the universe at z = 7.64 is about 690 Myr old; a 10^4 Msun seed needs about 540 Myr and leaves only ~150 Myr of accretion budget. So 'how did they grow' is answerable as a budget constraint, and a submission that says 'super-Eddington accretion' or 'heavy seeds' without matching the mass function at z = 6-7 passes the current wording while adding nothing. For the M-sigma half, nothing requires the slope, normalisation, scatter, or redshift evolution to be reproduced, so a qualitative feedback narrative passes.",
+    "proposed_fix": "Split and quantify. (A) Growth budget: 'Construct a formation channel (state the seed mass, seed mechanism, duty cycle, radiative efficiency, and any super-Eddington episode) whose computed growth track reaches M = 1.6e9 Msun by z = 7.64, and which additionally reproduces the observed z = 6-7 quasar luminosity-function normalisation and the black-hole mass function, and predicts one observable signature (a stochastic gravitational-wave background amplitude, an over-abundance of intermediate-mass AGN, or a specific Eddington-ratio distribution).' Require the arithmetic of the growth budget to be submitted as machine-checkable code with the integration over duty cycle, so the verifier recomputes the required time and rejects tracks that exceed the age of the universe at that redshift. (B) M-sigma origin: 'Derive or simulate the M-sigma relation and report the slope, normalisation, intrinsic scatter and redshift evolution, with a stated prediction for an independent sample (e.g. JWST z > 6 AGN).' Non-passes: 'heavy seeds' or 'super-Eddington' assertions without a growth track; fits to the local relation only; SMBH mass quoted without the measurement method (reverberation, single-epoch virial, or dynamics); and any statement retaining the '10 solar masses' scale."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/M%E2%80%93sigma_relation",
+    "https://en.wikipedia.org/wiki/Supermassive_black_hole",
+    "https://en.wikipedia.org/wiki/Quasar",
+    "https://en.wikipedia.org/wiki/Eddington_luminosity"
+  ]
+}
