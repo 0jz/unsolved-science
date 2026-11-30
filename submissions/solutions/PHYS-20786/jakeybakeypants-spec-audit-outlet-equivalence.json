@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20786",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "summary": "Extracts a benchmark from the hydrology agenda's questions on compartment connectivity and model uncertainty. Two mass-conserving series reservoir models with swapped release fractions agree on outlet discharge for every inlet hydrograph from empty initial states. A gauge between the labeled compartments distinguishes the models after one pulse: their initial internal flows are 1/2 and 1/4 while both outlets report 1/8.",
+  "spec_issue": {
+    "loophole": "Table 1 of Bloeschl et al. lists 23 research questions. The generic catalog criterion lacks a target observable for claims about internal connectivity (question 12) or distinguishing model parameters (question 20). An outlet-only test can reward an incorrect assignment of dynamics to the labeled upstream and downstream compartments. In the exact synthetic witness a store with release fraction a has an impulse kernel a(1-a)^t and the outlet kernel for two stores is the convolution of their kernels. Convolution is commutative, so any outlet-only score ties the two assignments for every forcing under the specified empty-state linear model, even though the internal flow trajectories differ. Lerat et al.'s field study explicitly assesses internal gauge predictions separately from outlet flow.",
+    "proposed_fix": "For a benchmark that claims to identify internal dynamics, name the compartments, specify the time step, effective rainfall forcing, initial-state convention, and observation operator at a named internal interface. Require a predeclared tolerance on held-out internal flow measurements in addition to the outlet score and water balance. Fix event selection and gauge uncertainty before calibration. Include the reversed cascade as a synthetic control: drive both models with an equal unit-volume pulse, give both equal outlet scores, then distinguish the assignments with an interstage discharge check. The first internal flows differ by 1/4 of the pulse volume, so a symmetric absolute-error tolerance less than 1/8 of that volume yields disjoint acceptance intervals in the exact control. Claims limited to outlet prediction may be evaluated by the outlet metric alone."
+  },
+  "references": [
+    "https://doi.org/10.1080/02626667.2019.1620507",
+    "https://doi.org/10.1029/2010WR010179"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20786.py"
+}
