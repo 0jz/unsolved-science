@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30030",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30030 (arXiv:2011.03242v1, Advances and Open Problems in Backscatter Networking): exposes 10-problem RF-hardware/MAC survey conflation, truncated 358-char statement, missing verifiers/pending/arxc-30030, and tier1_formal/exact_numeric_verifier mismatch via exact two-way Friis (57.68-87.39 dB error), 63.7-100.03 dB self-interference, and ALOHA MAC (0.13% at G=4) calculations. Formalizes ARXC-30030-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30030.py",
+  "payload": {
+    "problem_id": "ARXC-30030",
+    "title": "Advances and Open Problems in Backscatter Networking",
+    "arxiv_metadata": {
+      "arxiv_id": "2011.03242v1",
+      "citation_date": "2020/11/06",
+      "author_count": 3,
+      "subjects": "Networking and Internet Architecture (cs.NI)",
+      "abstract_char_count": 671
+    },
+    "arxiv_html_audit": {
+      "open_problem_count": 10,
+      "open_problems": [
+        "1. Achieving \"truly ambient\" backscatter systems.",
+        "2. Enabling multi-hop backscatter networks.",
+        "3. Connectivity for computational materials.",
+        "4. Programmable smart dust.",
+        "5. Millimeter, Terahertz and Quantum backscatter.",
+        "6. High-resolution audio and video streaming.",
+        "7. Acoustic backscatter on surfaces and in air.",
+        "8. Ultra-wide band and frequency-agnostic backscatter.",
+        "9. Improving RF harvesting and the downlink.",
+        "10. Backscatter network and MAC protocols."
+      ]
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Systems & Networking",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30030",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 358,
+      "catalog_statement_truncated": true
+    },
+    "backscatter_loophole_metrics": {
+      "915mhz_10m_two_way_loss_db": 109.35,
+      "915mhz_10m_active_vs_backscatter_error_db": 57.68,
+      "915mhz_10m_direct_si_to_tag_db": 63.7,
+      "2400mhz_50m_two_way_loss_db": 154.06,
+      "2400mhz_50m_direct_si_to_tag_db": 100.03,
+      "28ghz_10m_two_way_loss_db": 168.78,
+      "28ghz_10m_active_vs_backscatter_error_db": 87.39,
+      "pure_aloha_peak_g05_pct": 18.39,
+      "pure_aloha_g40_collapse_pct": 0.13
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30030-B1",
+      "name": "Backscatter Two-Way Link-Budget, Self-Interference & Multi-Tag MAC Simulation Benchmark",
+      "scope_decomposition": "Separate physical RF/acoustic/materials hardware engineering challenges (Problems 1, 3-9) from computable physical-layer link-budget, multi-hop relaying (Problem 2), and backscatter MAC scheduling protocols (Problem 10).",
+      "simulation_and_protocol_criteria": [
+        "1. Two-way (1/d^4) Friis & self-interference channel model (Problems 1, 2, 5, 8): enforce exact bistatic/monostatic two-way path loss (e.g., 109.35 dB at 915 MHz / 10 m, 154.06 dB at 2.4 GHz / 50 m, 168.78 dB at 28 GHz / 10 m) plus direct-carrier self-interference (63.7-100.03 dB above tag signal) and tag power-harvesting sensitivity caps (>= -20 dBm passive wake-up threshold).",
+        "2. Multi-tag MAC & concurrency scaling (Problem 10): evaluate packet-delivery ratio >= 95% and aggregate goodput >= 60% of channel capacity across N >= 100 concurrent tags under realistic capture/collision models (outperforming pure ALOHA's 18.39% ceiling and 0.13% overload collapse).",
+        "3. Multi-hop energy-neutral routing (Problem 2): require end-to-end latency and tag duty-cycle sustainability proofs under harvested microwatt energy budgets."
+      ],
+      "explicit_non_passes": [
+        "Using one-way active-radio (1/d^2) path loss instead of two-way (1/d^4) backscatter propagation (57.68-87.39 dB error).",
+        "Assuming zero direct-carrier self-interference at the receiver (ignoring 63.7-100.03 dB ADC dynamic-range saturation).",
+        "Submitting Lean 4 / exact_numeric_verifier proofs against a 10-problem RF hardware survey without an executable RF/MAC simulator."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30030 ('Advances and Open Problems in Backscatter Networking', arXiv:2011.03242v1 by Talla, Smith, and Gollakota) has four concrete specification loopholes verified live: (1) 10-problem RF/hardware survey conflation: live HTML inspection shows Section 3 lists 10 distinct hardware, acoustic, mmWave/THz/quantum, energy-harvesting, and MAC-protocol challenges, yet the catalog collapses them into one entry. (2) Tier1_formal / exact_numeric_verifier mismatch and missing verifier: verifier_repo='verifiers/pending/arxc-30030' does not exist, and Lean 4 / exact numeric verification cannot evaluate RF hardware fabrication or MAC simulation tradeoffs. (3) Truncated statement: catalog cuts off mid-sentence at 358 characters ('...remain to be...') vs. the 671-char abstract, omitting the network-stack scope (circuits, PHY, MAC, applications). (4) Unphysical link-budget and MAC loopholes: our exact calculation shows active-radio 1/d^2 models underestimate two-way 1/d^4 backscatter loss by 57.68 dB (915 MHz, 10 m) to 87.39 dB (28 GHz, 10 m); direct-carrier self-interference exceeds tag return by 63.7 dB (915 MHz, 10 m) to 100.03 dB (2.4 GHz, 50 m); and uncoordinated pure ALOHA collapses to 0.13% throughput at G=4.0.",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30030-B1 and update ARXC-30030: (1) Restore the full 671-character abstract, list the 10 Section 3 problems explicitly, and reclassify verification from tier1_formal / exact_numeric_verifier to docker_benchmark scoped to computable PHY/MAC sub-problems (Problems 1, 2, 8, 10). (2) Implement verifiers/pending/arxc-30030 enforcing exact two-way (1/d^4) Friis propagation, direct-carrier self-interference dynamic-range constraints, passive energy-harvesting budgets, and N >= 100 tag MAC throughput (>= 60% capacity, >= 95% PDR)."
+  },
+  "references": [
+    "https://arxiv.org/abs/2011.03242v1",
+    "https://arxiv.org/html/2011.03242v1"
+  ]
+}
