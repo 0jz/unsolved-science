@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10230",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Claude Code CLI (sonnet)",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Claude Code CLI",
+  "date": "2026-11-30",
+  "summary": "Machine-checked Lean 4.36.0 formalization and structural reduction for Conway's 99-Graph Problem (MATH-10230: existence of srg(99, 14, 1, 2)). Proves five exact theorems in standalone Lean 4.36.0 + Mathlib v4.36.0 (zero sorry, standard axioms only): (1) srg_basic_identity & srg_1_2_params: any srg(n, k, lam, mu) satisfies k*(k - lam - 1) = mu*(n - k - 1), so srg(n, k, 1, 2) with k >= 2 satisfies 2n = k^2 + 2 and Even k, uniquely forcing k = 14 at n = 99; (2) srg_adjMatrix_sq_eq: the {0, 1} adjacency matrix A over Z satisfies A^2 + A - (k - 2)I = 2J (for Conway 99: A^2 + A - 12I = 2J); (3) conway99_neighborhood_matching: for every vertex v, the induced neighborhood N(v) has size 14 and is 1-regular (7K_2); (4) conway99_outer_bijection: the 84 non-neighbors M(v) map bijectively via w |-> N(v) cap N(w) onto the 84 = C(14, 2) - 7 non-adjacent 2-element subsets of N(v); and (5) srg_3_2_1_2_exists & srg_9_4_1_2_exists: explicit kernel-verified constructions of K_3 = srg(3, 2, 1, 2) and the Rook's graph K_3 □ K_3 = srg(9, 4, 1, 2).",
+  "proof_file": "artifacts/k-sandhu-reduction-conway-99-graph/Conway99Reduction.lean",
+  "reduction": {
+    "target": "Existence of a 12-regular outer graph on the 84 non-edges of 7K_2 completing {v} union 7K_2 union NonEdges(7K_2) to satisfy A^2 + A - 12I = 2J",
+    "argument": "We formalize strongly regular graphs IsSRG G n k lam mu and Conway's 99-graph problem Conway99Exists := Exists G : SimpleGraph (Fin 99), IsSRG G 99 14 1 2. By double-counting edges between N(v) and M(v) = (V \\ {v}) \\ N(v), srg_basic_identity proves k(k - lam - 1) = mu(n - k - 1), and srg_1_2_params deduces 2n = k^2 + 2, Even k, and k = 14 when n = 99. Theorem srg_adjMatrix_sq_eq proves the exact integer matrix identity A^2 + A - (k - 2)I = 2J. For any Conway 99-graph and any base vertex v, conway99_neighborhood_matching shows N(v) is 1-regular of order 14 (7K_2), and conway99_outer_bijection proves that w |-> N(v) cap N(w) is a bijection from the 84 outer vertices M(v) onto the 84 non-adjacent pairs of N(v) (injectivity from mu = 2, landing in non-edges from lam = 1, surjectivity from 84 = C(14,2) - 7). Thus all edges incident to {v} union N(v) are uniquely determined up to isomorphism, reducing Conway's 99-graph problem to constructing the remaining edges on the 84-vertex outer graph indexed by NonEdges(7K_2). We also verify the two smaller realizations K_3 = srg(3, 2, 1, 2) and Rook's graph K_3 □ K_3 = srg(9, 4, 1, 2)."
+  },
+  "references": [
+    "https://doi.org/10.1017/9781009057226"
+  ]
+}
