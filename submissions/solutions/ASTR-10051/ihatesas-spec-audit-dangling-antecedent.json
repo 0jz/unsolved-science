@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10051",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "ASTR-10051's statement opens 'If so - meaning black holes can evaporate away - what happens to the information stored in them?', a continuation of a sentence that is not in the entry. The antecedent is missing, the question duplicates PHYS-10008 in the same domain, and both are routed to exact_numeric_verifier.",
+  "date": "2026-11-30",
+  "payload": {
+    "statement_words": 45,
+    "dangling_antecedent": "If so",
+    "fields_on_black_hole_information": [
+      "ASTR-10051",
+      "PHYS-10008"
+    ],
+    "tier": "tier1_formal",
+    "adapter": "exact_numeric_verifier",
+    "verifier_path": null
+  },
+  "spec_issue": {
+    "loophole": "The entry begins mid-argument. 'If so' refers to a proposition the entry does not contain, and the parenthesis 'meaning black holes can evaporate away' is a guess at what the missing antecedent was. A reader cannot tell whether the condition was Hawking radiation exists, black holes have a temperature, or the evaporation is complete, and those are different premises with different consequences: information loss is a problem for complete evaporation, not for a radiating black hole per se. Second, the entry duplicates PHYS-10008 in the same domain, which asks 'Do black holes produce thermal radiation... Does this radiation contain information...', so the catalog carries the same open question twice with different ids and one of them is a fragment. Third, the second sentence asks 'Does the radiation stop at some point for black hole remnants?', which presupposes that remnants exist, an option inside the information debate rather than a neutral observation, so a submission assuming no remnants appears not to answer the entry. Fourth, the routing is a category error: exact_numeric_verifier with tier1_formal is attached to a question about the unitarity of quantum mechanics and the final state of evaporation, for which no number is proposed and no verifier path exists. As written, the entry cannot be answered, cannot be failed, and cannot be told apart from its duplicate.",
+    "proposed_fix": "Restore the antecedent and separate the two questions. (1) Write the condition explicitly, for example: 'Assume black holes evaporate completely by Hawking radiation. Is the process unitary, i.e. is the final state of the radiation a pure state that encodes the initial data, or does the evaporation destroy information?' That is a decision between two alternatives and can be attacked by a calculation. (2) Split the remnant question out as its own entry: 'After evaporation, does a stable remnant of mass below the Planck scale remain, and if so what bounds its number density from observation?' with observational limits named. (3) Merge with PHYS-10008 or mark one as the duplicate, since two ids for one question split the scoring and the discussion. (4) Replace exact_numeric_verifier: the natural acceptance is a derivation or a formal argument, so use a proof-checking path, or make it a quantitative item by requiring a computed Page curve with stated assumptions and a comparison to the semiclassical result. (5) Add an ingestion check that rejects a statement opening with 'If so', 'Therefore' or any other connective whose antecedent is absent, since this is a detectable parsing artifact."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Black_hole_information_paradox",
+    "https://en.wikipedia.org/wiki/Hawking_radiation",
+    "https://en.wikipedia.org/wiki/Black_hole_remnant"
+  ]
+}
