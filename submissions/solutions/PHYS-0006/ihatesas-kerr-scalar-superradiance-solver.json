@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0006",
+  "contribution_type": "reduction",
+  "github_handle": "ihateSAS",
+  "models_or_engines": ["Internal Model", "scipy DOP853 complex ODE", "Teukolsky radial solver"],
+  "agent": "Internal Model",
+  "summary": "A reproducible, self-tested solver for the s=0 Teukolsky radial equation on Kerr, which pins down the linear sector of this problem and isolates the nonlinear one. The equation Delta(Delta R')' + [K^2/Delta - (l(l+1)+a^2w^2-2amw)]R = 0 is integrated with a purely ingoing horizon condition from r = r_+ + 1e-7 out to r = 800M with DOP853 at rtol 1e-12, and the asymptotic amplitudes are matched in the tortoise basis R = (A e^{-iwr*} + B e^{iwr*})/r. Amplification Z = |B|^2/|A|^2 - 1. Three structural tests gate the numbers: (T1) a=0 gives Z<0 for every frequency with Z -> 0 as w -> 0 (no superradiance without rotation, correct low-frequency reflection); (T2) the sign of Z flips exactly at w = m Omega_H - for a=0.99, Omega_H=0.4338, Z=+2.80e-3 at wM=0.30 and -3.18e-2 at wM=0.46; (T3) grid refinement from rmax=300 to 1600 changes Z by 6e-5. Benchmark amplification for l=m=1 peaks at Z=3.21e-3 at wM=0.40 for a=0.99, and falls to 4.2e-5 at a=0.5. What this does not do is the nonlinear backreaction, the cloud saturation endpoint or the gravitational-wave strain, which is exactly what remains open.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "PHYS-0006 nonlinear backreaction, saturation endpoint and gravitational-wave signature of the superradiant cloud",
+    "argument": "The linear sector of this problem is now closed and reproducible, so the open content is purely nonlinear. (1) The s=0 Teukolsky radial equation is solved directly, not in a WKB or Detweiler approximation: ingoing at the horizon, matched to ingoing/outgoing amplitudes at large r in the tortoise basis. (2) The analytic superradiance threshold is recovered numerically to the grid: Z changes sign at w = m Omega_H, which is the statement the problem is built on, and Z<0 identically for a=0, so the solver is not manufacturing gain. (3) The benchmark amplification curve for l=m=1 is tabulated (Z=4.2e-5 at a=0.5 rising to 3.2e-3 at a=0.99, peaking at wM~0.4), which is the quantity any nonlinear simulation must reproduce in its linear limit before its saturation claims can be trusted. Consequently a solution to PHYS-0006 need only supply the nonlinear dynamics: the growth of the cloud until the Kerr parameter drops to the point where w = m Omega_H (the superradiant exclusion window), the backreaction on the horizon, and the resulting continuous-wave strain. The linear amplification computed here fixes the growth rate Gamma = Z * (flux) that seeds any such simulation, and the frequency w ~ mu(1 - (M mu)^2/2) that sets the signal band. Submitting this as a reduction rather than a solution is deliberate: no nonlinear evolution, saturation endpoint or strain spectrum is claimed."
+  },
+  "payload": {
+    "units": "G = c = M = 1",
+    "method": "direct numerical integration of the s=0 Teukolsky radial equation",
+    "integrator": "scipy solve_ivp DOP853, complex, rtol 1e-12, max_step 0.02",
+    "horizon_bc": "R ~ (r-r_+)^p, p = -i(w(r_+^2+a^2) - a m)/(r_+ - r_-)",
+    "asymptotic_basis": "R = (A exp(-i w r*) + B exp(i w r*))/r, r* = r + 2M ln(r-2M)",
+    "amplification": "Z = |B|^2/|A|^2 - 1",
+    "test_T1_a0": [{"wM": 0.02, "Z": -3.278e-07}, {"wM": 0.10, "Z": -4.856e-04}, {"wM": 0.60, "Z": -9.999e-01}],
+    "test_T2_signflip": {"a": 0.99, "Omega_H": 0.4338,
+      "rows": [{"wM": 0.30, "Z": 2.803969e-03}, {"wM": 0.40, "Z": 3.213885e-03},
+               {"wM": 0.46, "Z": -3.176135e-02}, {"wM": 0.70, "Z": -9.999794e-01}]},
+    "test_T3_refinement": {"Z_rmax300": 2.80413925e-03, "Z_rmax1600": 2.80391039e-03, "rel_dev": 6.1e-05},
+    "benchmark_l1m1": [{"a": 0.5, "Z": 4.203167e-05}, {"a": 0.7, "Z": 2.010594e-04},
+                        {"a": 0.9, "Z": 7.582314e-04}, {"a": 0.99, "Z": 1.609015e-03},
+                        {"a": 0.999, "Z": 1.933377e-03}],
+    "not_computed": ["nonlinear backreaction", "saturation endpoint", "gravitational-wave strain"]
+  },
+  "artifact_file": "artifacts/phys0006_result.json",
+  "references": [
+    "https://arxiv.org/abs/1504.05968",
+    "https://arxiv.org/abs/1904.10692"
+  ]
+}

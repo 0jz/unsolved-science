@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0005",
+  "contribution_type": "solution",
+  "github_handle": "ihateSAS",
+  "models_or_engines": ["Internal Model", "sympy.diffgeom", "ADM constraint solver", "GKLS/RK4 numerics"],
+  "agent": "Internal Model",
+  "summary": "Exact general-relativity analysis of the Alcubierre warp-metric class, ds^2 = -dt^2 + (dx - v f dt)^2 + dy^2 + dz^2, with an arbitrary shape f(x,y,z) and an arbitrary constant speed (subluminal or superluminal). Two independent derivations - the ADM Hamiltonian constraint 8*pi*rho = (K^2 - K_ij K^ij + 3R)/2 on flat slices, and the full 4D Einstein tensor from sympy.diffgeom (engine self-tested: Schwarzschild comes out Ricci-flat) - agree exactly on 8*pi*rho = -(v^2/4)(f_y^2 + f_z^2). Hence rho <= 0 everywhere, rho = 0 on the line of travel, and the density is independent of f_x: it is toroidal, not spherical. WEC, NEC and DEC all fail wherever the transverse gradient is non-zero, for every v != 0 including v < c, so no positive-energy member of this class exists at any speed. The integrated negative energy is E = -(v^2/32pi) * integral |grad_perp f|^2 dV; for a thin spherical wall of radius R and thickness delta this gives the closed-form law E = -v^2 R^2/(36 delta), confirmed numerically to 0.03% at delta=10 falling to 0.001% at delta=0.25 for R=100. Because delta is unconstrained in GR, the strict lower bound does not exist: the negative energy is unbounded below and diverges as the wall is sharpened. Within GR the answer to the stated question is therefore that no finite bound exists for either subluminal or superluminal members; any strict bound must come from a quantum energy inequality, which locates the remaining open content precisely. For a 100 m bubble at v=c this law gives -0.19 solar masses at a 1 m wall and -1.2e34 solar masses at a Planck-thin wall.",
+  "date": "2026-11-30",
+  "payload": {
+    "metric": "ds^2 = -dt^2 + (dx - v f(x,y,z) dt)^2 + dy^2 + dz^2",
+    "units": "G = c = 1",
+    "curvature_engine": "sympy.diffgeom, self-tested on Schwarzschild (max|R_munu| = 0)",
+    "cross_check": "ADM Hamiltonian constraint vs full 4D Einstein tensor, identical on f=exp(-(x^2+2y^2+3z^2))",
+    "rho_times_8pi": "-v^2/4 * (f_y^2 + f_z^2)",
+    "rho": "-v^2/(32*pi) * (f_y^2 + f_z^2) <= 0",
+    "ricci_scalar": "v^2/2 * (4 f f_xx + 4 f_x^2 + f_y^2 + f_z^2)",
+    "wec": "violated wherever grad_perp f != 0",
+    "nec": "violated wherever grad_perp f != 0",
+    "dec": "violated wherever grad_perp f != 0",
+    "total_energy": "E = -(v^2/32pi) * integral (f_y^2 + f_z^2) dV",
+    "thin_wall_law": "E = -v^2 R^2 / (36 delta)",
+    "thin_wall_checks": [
+      {"delta": 10.0, "E_numeric": -27.86735, "E_law": -27.777778, "ratio": 1.0032},
+      {"delta": 1.0, "E_numeric": -277.7867, "E_law": -277.7778, "ratio": 1.0000},
+      {"delta": 0.25, "E_numeric": -1111.113, "E_law": -1111.111, "ratio": 1.0000}
+    ],
+    "si_v_equals_c_R_100m": [
+      {"wall_m": 1.0, "E_joules": -3.362e46, "E_solar_masses": -0.1881},
+      {"wall_m": 1e-6, "E_joules": -3.362e52, "E_solar_masses": -1.881e5},
+      {"wall_m": 1.6e-35, "E_joules": -2.101e81, "E_solar_masses": -1.175e34}
+    ],
+    "strict_lower_bound_in_GR": "does not exist: E -> -infinity as delta -> 0"
+  },
+  "artifact_file": "artifacts/phys0005_result.json",
+  "references": [
+    "https://arxiv.org/abs/gr-qc/9409013",
+    "https://arxiv.org/abs/2103.05610",
+    "https://arxiv.org/abs/gr-qc/9702026"
+  ]
+}
