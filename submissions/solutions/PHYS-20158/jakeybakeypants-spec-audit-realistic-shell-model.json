@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20158",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20158 (Covello & Gargano, J. Phys. G 2010): exposes 2010 review boilerplate, missing arXiv:1001.3520 green-OA link, tier1_formal verifier mismatch (verifiers/pending/phys-20158), and bare-NN truncation (82.7% binding loss) / intruder-state Q-box PT2 divergence (10.51x overshoot) loopholes, formalizing PHYS-20158-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20158.py",
+  "payload": {
+    "problem_id": "PHYS-20158",
+    "title": "Realistic shell-model calculations: current status and open problems",
+    "formalized_benchmark_id": "PHYS-20158-B1",
+    "source_paper": {
+      "doi": "10.1088/0954-3899/37/6/064044",
+      "authors": [
+        "A. Covello",
+        "A. Gargano"
+      ],
+      "journal": "Journal of Physics G: Nuclear and Particle Physics",
+      "volume": "37",
+      "issue": "6",
+      "article_number": "064044",
+      "published": "2010-05-06",
+      "openalex_id": "https://openalex.org/W2031757047",
+      "crossref_cited_by_count": 6,
+      "openalex_cited_by_count": 7,
+      "openalex_oa_status": "green",
+      "arxiv_oa_url": "https://arxiv.org/pdf/1001.3520"
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20158-B1",
+      "target_task": "Ab-initio valence-space nuclear shell-model benchmark (V_low-k / SRG + 3N chiral forces + non-perturbative/Q-box effective Hamiltonians) across sd/pf/Sn isotopic chains (e.g. O, Ca, Sn isotopes), certifying ground-state binding energies, excitation spectra, and drip-line magicity.",
+      "required_guarantees": [
+        "Cutoff & induced-3N independence: demonstrate convergence of binding and excitation energies across RG/V_low-k cutoffs Lambda in [1.8, 2.4] fm^-1 within <= 200 keV per valence nucleon (requiring explicit induced + genuine 3N forces).",
+        "Non-perturbative intruder-state robustness: handle near-degenerate intruder configurations (Delta -> 0.1 MeV) via multi-reference/IMSRG/non-perturbative folded-diagram resummation rather than unresummed PT2 Q-box.",
+        "Zero phenomenological monopole tuning: prohibit fitting empirical single-particle energies or USD-style monopole shifts post-hoc on target isotopic chains."
+      ],
+      "explicit_non_passes": [
+        "Naive bare hard-core NN truncation at shell-model cutoff Lambda=2.0 fm^-1 (loses 1.8229 MeV / 82.7% of Malfliet-Tjon V -2.20421 MeV binding energy despite 99.79% P-space norm)",
+        "Unresummed 2nd-order Q-box perturbation across intruder-state crossings (overshoots exact 2-level energy by 2.56x at Delta=0.5 MeV and 10.51x at Delta=0.1 MeV)",
+        "Review summaries of Covello & Gargano (2010) or empirical USDB fits without ab-initio V_low-k/3N valence derivation"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20158-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20158/artifacts/jakeybakeypants-audit-phys-20158.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20158 has four specification loopholes: (1) Its 157-character boilerplate statement omits Covello & Gargano (J. Phys. G 37(6):064044, 2010, DOI 10.1088/0954-3899/37/6/064044), the green-OA preprint (arXiv:1001.3520), and all V_low-k / Q-box / 3N nuclear shell-model specifics, leaving 'open questions' unnamed; (2) Catalog verification assigns tier1_formal / exact_numeric_verifier ('Lean 4 / Coq or exact algebraic/numeric verification with zero approximation') to unimplemented verifiers/pending/phys-20158 for many-body nuclear effective interactions; (3) Our live momentum-space Malfliet-Tjon V hard-core NN audit (Lambda_full=10 fm^-1, E0=-2.20421 MeV) shows naive bare truncation at shell-model scale Lambda=2.0 fm^-1 yields -0.38129 MeV (losing 1.8229 MeV / 82.7% of binding despite 99.79% P-space norm), whereas Lee-Suzuki/Okubo V_low-k recovers -2.20421 MeV exactly; (4) Naive 2nd-order Q-box perturbation blows up near intruder crossings, overshooting exact 2-level eigenvalues by 2.56x at Delta=0.5 MeV and 10.51x at Delta=0.1 MeV.",
+    "proposed_fix": "Reclassify PHYS-20158 verification from tier1_formal/exact_numeric_verifier to tier2_simulation/docker_benchmark, link arXiv:1001.3520, and formalize PHYS-20158-B1: evaluate ab-initio V_low-k/SRG + 3N valence-space shell-model Hamiltonians (non-perturbative/IMSRG or resummed folded-diagram) across O/Ca/Sn chains, enforcing <= 200 keV/nucleon cutoff invariance across Lambda in [1.8, 2.4] fm^-1 and zero empirical monopole retuning."
+  },
+  "references": [
+    "https://doi.org/10.1088/0954-3899/37/6/064044",
+    "https://arxiv.org/abs/1001.3520",
+    "https://api.crossref.org/works/10.1088/0954-3899/37/6/064044",
+    "https://api.openalex.org/works/https://doi.org/10.1088/0954-3899/37/6/064044"
+  ]
+}
