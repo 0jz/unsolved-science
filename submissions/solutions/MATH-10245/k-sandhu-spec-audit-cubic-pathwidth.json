@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10245",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-bitmask-dp"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10245 ('What is the largest possible pathwidth of an -vertex cubic graph?') has four critical specification defects: (1) the LaTeX variable n was stripped during scraping ('an -vertex cubic graph') and raw truncated MediaWiki markup ('{{citation') remains in the statement; (2) it omits the mandatory parity and simplicity domain constraints (by the handshaking lemma 3n must be even, so simple cubic graphs exist iff n >= 4 is even, and multigraph/connectivity conventions are unspecified); (3) it omits whether the required target is the exact extremal function pw_max(n) for every even n >= 4 or the asymptotic constant c = limsup_{n -> infty} pw_max(n)/n (currently bracketed by 0.082 <= c <= 1/6 via Fomin & Hoie, Inform. Process. Lett. 97(5):191-196, 2006, DOI 10.1016/j.ipl.2005.10.012 and spectral Ramanujan lower bounds); and (4) the verifier is pending with no formal acceptance contract. An independent exact Kinnersley vertex-separation bitmask-DP solver verifies the parity obstruction and exact pathwidths of K_4 (n=4, pw=3), Y_3 (n=6, pw=3), K_{3,3} (n=6, pw=3), Q_3 (n=8, pw=4), V_8 (n=8, pw=4), and P_{10} (n=10, pw=5), showing pw/n >= 0.50 > 1/6 for all n <= 10.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Four critical specification defects affect MATH-10245: (1) Stripped mathematical variable and broken markup: both title and statement read 'What is the largest possible pathwidth of an -vertex cubic graph?' (with trailing '{{citation' in the statement) because the MediaWiki scraper stripped the variable n. (2) Missing parity and simplicity domain constraints: by the handshaking lemma, a 3-regular graph on n vertices has 3n/2 edges, so simple cubic graphs exist if and only if n >= 4 is even; odd n and n=2 have zero simple cubic graphs, and the prompt does not specify whether multigraphs or disconnected graphs are allowed. (3) Exact-vs-asymptotic acceptance ambiguity: the prompt does not specify whether a valid solution must give the exact value pw_max(n) for every even n >= 4 or determine the asymptotic constant c = limsup_{n -> infty} pw_max(n)/n. Fomin & Hoie (Inform. Process. Lett. 97(5):191-196, 2006, DOI 10.1016/j.ipl.2005.10.012) proved that for every eps > 0 there exists n_eps such that every cubic graph on n > n_eps vertices has pathwidth at most (1/6 + eps)n, while spectral lower bounds give c >= 0.082. Our exact bitmask-DP solver confirms that canonical small cubic graphs up to n=10 (K_4: pw=3, Y_3: pw=3, K_{3,3}: pw=3, Q_3: pw=4, V_8: pw=4, P_{10}: pw=5) all satisfy pw(G)/n >= 1/2 > 1/6, demonstrating that the small-n and asymptotic regimes differ sharply. (4) Pending verifier with no formal acceptance criterion.",
+    "proposed_fix": "Restore the variable n in title and statement, strip '{{citation', explicitly restrict to simple (and specify connected vs. arbitrary) 3-regular graphs on even n >= 4 vertices, formally define pathwidth pw(G) (equivalently vertex separation number), and specify the acceptance target as determining the asymptotic constant c = limsup_{even n -> infty} pw_max(n)/n (currently bracketed in [0.082, 1/6]) or tightening a specified sub-interval."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-cubic-pathwidth/verify_cubic_pathwidth.py",
+  "references": [
+    "https://doi.org/10.1016/j.ipl.2005.10.012"
+  ]
+}
