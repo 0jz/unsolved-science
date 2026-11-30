@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40009",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit and live Crossref / RCSB PDB v2 baseline audit of PROT-40009: exposes superseded 2021 web-server protocol stub (Du et al., 745 cites), non-reproducible remote server weights, missing ESMFold/AF2 baseline, and unpinned stereochemical/latency rules across 19,789 post-2024 <=2.5 A PDB monomers, formalized into containerized speed-accuracy Pareto benchmark PROT-40009-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-prot40009.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40009.py",
+  "payload": {
+    "problem_id": "PROT-40009",
+    "title": "The trRosetta server for fast and accurate protein structure prediction",
+    "method": "Audited PROT-40009 (Du et al., Nature Protocols 2021; doi:10.1038/s41596-021-00628-9), then executed a reproducible zero-dependency Python 3.12 baseline audit querying live Crossref (Du 2021 trRosetta server + Lin 2023 ESMFold fast single-sequence baseline) and RCSB PDB Search API v2 across single-protein-entity structures (all PDB, post-2021-10, and post-2024 high-resolution <=2.5 A stratified by length: 50-149 aa, 150-400 aa, and >400 aa).",
+    "result": "Spec audit and live PDB baseline only (not a protein-folding model). Confirms PROT-40009 points to a superseded 2021 hosted web-server protocol (745 Crossref citations) with no pinned modern baseline (e.g. ESMFold, 6,518 citations), no offline containerization requirement, no temporal cutoff, and no registered verifier (verifiers/pending/prot-40009). Live RCSB PDB holds 19,789 post-2024 high-resolution (<=2.5 A) monomeric entries (3,175 short, 12,056 medium, 4,334 long >400 aa). Formalized into offline containerized speed-accuracy Pareto, shallow-MSA, and stereochemical benchmark PROT-40009-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (10.1038/s41596-021-00628-9 and 10.1126/science.ade2574), queried live 2026-11-30",
+        "RCSB PDB Search API v2 (https://search.rcsb.org/rcsbsearch/v2/query), queried live 2026-11-30"
+      ],
+      "caveats": [
+        "RCSB PDB counts reflect single-protein-entity entries as of 2026-11-30; a production benchmark manifest must additionally cluster chains at <30% sequence identity (MMseqs2) against training sets and remove incomplete/low-occupancy backbones.",
+        "This submission formalizes a loophole-free fast-folding benchmark and does not train a neural structure predictor."
+      ]
+    },
+    "key_numbers": {
+      "trrosetta_2021_citations": 745,
+      "esmfold_2023_citations": 6518,
+      "pdb_mono_all": 184080,
+      "pdb_mono_post_2021_10": 48620,
+      "pdb_mono_post_2024_hires_2_5A": 19789,
+      "pdb_mono_post_2024_hires_short": 3175,
+      "pdb_mono_post_2024_hires_med": 12056,
+      "pdb_mono_post_2024_hires_long": 4334,
+      "registered_machine_verifier": false
+    },
+    "loophole_free_spec": {
+      "id": "PROT-40009-B1",
+      "name": "Containerized Offline Fast-Folding Speed-Accuracy Pareto, Shallow-MSA & Stereochemical Benchmark",
+      "containerization_and_split_rules": "Strictly offline Docker/OCI container (zero network calls at inference time — forbidding hosted web servers and live template lookups) evaluated on a SHA-256-pinned manifest of >= 200 post-2024-01-01 high-resolution (<= 2.5 A) monomers clustered at < 30% sequence identity (MMseqs2) to all training structures, stratified across short (50-149 aa), medium (150-400 aa), and long (> 400 aa) chains AND across MSA depth (single-sequence / Neff <= 5 vs shallow Neff 6-30 vs deep Neff > 30).",
+      "co_primary_pass_criteria": [
+        "Speed-accuracy Pareto frontier (replacing superseded 2021 trRosetta baseline): on a single standardized GPU (e.g. A100-80GB / L40S, total wall-clock time including any MSA/relaxation), achieve median TM-score >= 0.85 and lDDT-Calpha >= 0.80 on post-2024 blind targets in <= 10 seconds/protein for <= 400 aa (and <= 30 s for 401-800 aa), strictly dominating both ESMFold-v1 (fast single-seq baseline) and AlphaFold2-no-templates on the latency-vs-TM-score Pareto curve (paired bootstrap p < 0.01).",
+        "Shallow-MSA & single-sequence robustness: on the Neff <= 5 orphan/single-sequence stratum, achieve median TM-score >= 0.78 (beating ESMFold-v1 by >= +0.08 TM-score) without using PDB structural templates.",
+        "Physical stereochemistry & relaxation honesty: report BOTH unrelaxed and relaxed outputs; submitted coordinates must satisfy MolProbity clashscore <= 15, Ramachandran favored >= 95%, rotamer outliers <= 3%, and 0 D-amino-acid chirality inversions or broken peptide bonds (> 1.5 A C-N).",
+        "Confidence calibration: predicted per-residue pLDDT must achieve Pearson r >= 0.80 with true lDDT-Calpha and ECE <= 0.05."
+      ],
+      "verifier_requirement": "Register a deterministic verifier in tools/unsolved.py (replacing verifiers/pending/prot-40009) checking offline-container execution, post-2024 <30% seq-id manifest alignment, end-to-end wall-clock latency, stratified TM-score/lDDT by length & Neff, MolProbity stereochemistry, and pLDDT calibration.",
+      "explicit_non_passes": [
+        "Calling a hosted external web server (whose weights, MSA databases, and PDB templates silently drift over time) or using post-cutoff structural templates.",
+        "Claiming a breakthrough solely by beating 2021 trRosetta (trivially exceeded by stock AF2/ESMFold) without dominating modern fast-folding baselines (ESMFold/AF2) on the speed-accuracy Pareto frontier.",
+        "Reporting only neural-network forward-pass GPU time while omitting multi-minute MSA search or Amber/Rosetta relaxation wall-clock time.",
+        "Submitting unphysical clash-ridden or chirality-inverted backbones without stereochemical validation."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/PROT-40009/artifacts/jakeybakeypants-baseline-audit-prot40009.py (Python 3.12 stdlib only, zero external dependencies). Queries Crossref and RCSB PDB v2 live, prints the length-stratified post-2024 monomer counts, writes jakeybakeypants-baseline-results-prot40009.json, and exits 0.",
+    "limitations": "This is a specification audit and live PDB/Crossref baseline audit only. It does not train a fast protein-folding model or benchmark GPU runtimes."
+  },
+  "spec_issue": {
+    "loophole": "PROT-40009 points to a superseded 2021 Nature Protocols web-server guide (Du et al., doi:10.1038/s41596-021-00628-9, 745 Crossref citations) with an unpinned criterion ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split') and no registered verifier (verifiers/pending/prot-40009). Five concrete loopholes make it gameable: (1) Superseded baseline: beating 2021 trRosetta is trivially satisfied by stock AF2 or ESMFold (6,518 citations) without advancing the frontier. (2) Hosted web-server non-reproducibility: remote servers silently update weights, MSA indices, and PDB templates, violating docker_benchmark determinism and leaking post-cutoff structures. (3) Missing speed-accuracy Pareto accounting: omitting MSA-search and relaxation wall-clock time hides multi-hour runtime behind a 1-second forward pass, and scaling across chain lengths (live RCSB PDB holds 19,789 post-2024 <=2.5 A monomers: 3,175 short, 12,056 medium, 4,334 long >400 aa) is untested. (4) Unstratified MSA depth: deep-MSA targets mask severe shallow-MSA/orphan (Neff <= 5) degradation. (5) Unchecked stereochemistry: fast predictors can score high TM-score while producing severe steric clashes, broken peptide bonds, or chirality inversions.",
+    "proposed_fix": "Register a deterministic offline verifier in tools/unsolved.py and formalize containerized speed-accuracy Pareto benchmark PROT-40009-B1 (zero network calls, SHA-256 manifest of >=200 post-2024-01-01 <=2.5 A monomers at <30% MMseqs2 seq-id stratified by length 50-149 / 150-400 / >400 aa and MSA depth Neff <=5 / 6-30 / >30): (1) End-to-end wall-clock speed + accuracy: median TM-score >= 0.85 and lDDT-Calpha >= 0.80 in <= 10 s/protein (<=400 aa, single GPU, including MSA+relaxation), strictly dominating ESMFold-v1 and template-free AF2 on the speed-accuracy Pareto curve (p < 0.01). (2) Shallow-MSA robustness: median TM-score >= 0.78 on Neff <= 5 (beating ESMFold-v1 by >= +0.08). (3) Stereochemical validity (both unrelaxed and relaxed reported): MolProbity clashscore <= 15, Ramachandran favored >= 95%, 0 chirality inversions or broken peptide bonds. (4) pLDDT calibration: Pearson r >= 0.80 with lDDT-Calpha, ECE <= 0.05. Explicitly reject hosted web-server calls, beating 2021 trRosetta alone, hidden MSA/relaxation runtimes, and unphysical geometries."
+  },
+  "references": [
+    "https://doi.org/10.1038/s41596-021-00628-9",
+    "https://doi.org/10.1126/science.ade2574",
+    "https://search.rcsb.org/rcsbsearch/v2/query"
+  ]
+}
