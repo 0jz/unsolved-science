@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20516",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20516 cites a 2025 The Oncologist review tagged tier2_simulation/docker_benchmark with a boilerplate statement and missing verifier. Live ClinicalTrials.gov v2 (1 OCCC-dedicated Phase 3 in 100 studies, 0 with posted results), Open Targets v4, and HGSC-extrapolation checks formalize HLTH-20516-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20516 has three specification defects: (1) Review-article & verification-tier mismatch: Crossref and OpenAlex confirm doi:10.1093/oncolo/oyae325 (Rosso et al., The Oncologist 30(1):oyae325, Jan 2025; 21 Crossref / 27 OpenAlex citations) is an OpenAlex 'review' (primary topic T10550 Oncology) mismatched with tier2_simulation/docker_benchmark (verifiers/pending/hlth-20516 does not exist; surgical/systemic management requires tier3_hybrid_lab). (2) HGSC-dominated clinical trial extrapolation gap: on ClinicalTrials.gov v2 across 175 ovarian clear cell carcinoma studies (100 fetched), only 19/100 are OCCC-dedicated by title, only 1/100 is an OCCC-dedicated Phase 3 trial, and 0 OCCC-dedicated Phase 3 trials have posted results. (3) Histology-pooling & stage-mixing loopholes: our deterministic check (n=500, seed 20516) shows an 85% HGSC / 15% OCCC epithelial ovarian trial achieves 68.0% pooled ORR while OCCC alone achieves only 22.67% ORR (76.0% in HGSC); similarly, pooling platinum-favorable FIGO Stage I OCCC with chemoresistant Stage III/IV OCCC masks advanced-disease failure.",
+    "proposed_fix": "Reclassify verification tier to tier3_hybrid_lab (and align Gynecologic Oncology / Oncology cross-tagging) and formalize HLTH-20516 as HLTH-20516-B1 (Histology-Pure, Stage-Stratified Ovarian Clear Cell Carcinoma Benchmark): require central pathology confirmation of pure OCCC (excluding HGSC and mixed-histology extrapolation) with molecular stratification (ARID1A, PIK3CA, MMR/MSI, endometriosis-associated status); mandate separate Stage I (surgical staging / fertility-sparing / adjuvant chemo vs observation) vs Stage III/IV or recurrent cohorts (ICI / anti-angiogenic / ADC vs non-platinum or platinum comparators); and require OCCC-specific PFS/OS/ORR endpoints powered independently of HGSC."
+  },
+  "payload": {
+    "problem_id": "HLTH-20516",
+    "title": "Ovarian clear cell carcinoma: open questions on the management and treatment algorithm",
+    "source_paper": {
+      "citation": "Rosso R, Turinetto M, Borella F, Chopin N, Meeus P, Lainè A, Ray-Coquard I, Le Saux O, Ferraioli D. Ovarian clear cell carcinoma: open questions on the management and treatment algorithm. The Oncologist 30(1):oyae325 (2025). doi:10.1093/oncolo/oyae325",
+      "openalex_type": "review",
+      "openalex_primary_topic": "T10550 (Ovarian cancer diagnosis and treatment, Oncology)",
+      "crossref_citations": 21,
+      "openalex_citations": 27
+    },
+    "clinicaltrials_v2_audit": {
+      "total_count": 175,
+      "fetched": 100,
+      "occc_dedicated_title_in_page": 19,
+      "occc_dedicated_phase3_in_page": 1,
+      "occc_dedicated_phase3_with_results_in_page": 0,
+      "studies_with_posted_results_in_page": 30
+    },
+    "opentargets_v4_drivers": {
+      "ARID1A_ENSG00000117713_ovarian_epithelial_tumor": 0.4313,
+      "PIK3CA_ENSG00000121879_ovarian_cancer": 0.7341,
+      "TP53_ENSG00000141510_ovarian_cancer": 0.6715,
+      "BRCA1_ENSG00000012048_ovarian_cancer": 0.8107
+    },
+    "loophole_simulation_n500": {
+      "seed": 20516,
+      "hgsc_fraction": 0.85,
+      "occc_fraction": 0.15,
+      "hgsc_orr": 0.76,
+      "occc_orr": 0.2267,
+      "pooled_eoc_orr_passes_60pct": 0.68
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20516-B1",
+      "name": "Histology-Pure, Stage-Stratified Ovarian Clear Cell Carcinoma Benchmark",
+      "anti_loophole_constraints": [
+        "Ban all-comers epithelial ovarian cancer trials dominated by HGSC from claiming efficacy for OCCC without OCCC-powered subgroup or dedicated OCCC arms.",
+        "Ban pooling FIGO Stage I OCCC (high baseline survival) with Stage III/IV or platinum-resistant recurrent OCCC.",
+        "Require central pathology review (HNF1B/Napsin-A+, WT1/p53-wildtype confirmation) and ARID1A/PIK3CA/MMR stratification."
+      ]
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20516.py",
+  "references": [
+    "https://doi.org/10.1093/oncolo/oyae325",
+    "https://api.crossref.org/works/10.1093%2Foncolo%2Foyae325",
+    "https://api.openalex.org/works/https://doi.org/10.1093/oncolo/oyae325",
+    "https://clinicaltrials.gov/api/v2/studies",
+    "https://api.platform.opentargets.org/api/v4/graphql"
+  ]
+}
