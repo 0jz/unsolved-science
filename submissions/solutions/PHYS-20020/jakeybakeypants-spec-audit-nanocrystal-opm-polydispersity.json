@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20020",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20020 points to a 2024 ACS Nano review (DOI 10.1021/acsnano.3c10201; 137 Crossref / 150 OpenAlex citations, OpenAlex type=review) using generic boilerplate while referencing a nonexistent protocol_peer_review verifier (verifiers/pending/phys-20020) with zero nanocrystal chemistry, ligand shell length, binary stoichiometry, or SAXS/transport target. Our deterministic Optimal Packing Model (OPM) and paracrystalline checks show that omitting ligand softness shifts binary size ratio gamma across distinct superlattice phase regimes (0.5000 bare-core vs. 0.5928 OPM vs. 0.7000 rigid-corona for R_A=3.0 nm, R_B=1.5 nm, L=2.0 nm), while polydispersity sigma_R=10% collapses SAXS coherence length 100x (2500 cells at 1% down to 25 cells). Formalizes anti-loophole benchmark PHYS-20020-B1.",
+  "references": [
+    "https://doi.org/10.1021/acsnano.3c10201",
+    "https://openalex.org/W4399169414"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20020.py",
+  "payload": {
+    "benchmark_id": "PHYS-20020-B1",
+    "loophole": "Catalog entry PHYS-20020 wraps a 2024 ACS Nano review article (OpenAlex type='review') in generic boilerplate and references a nonexistent tier3_hybrid_lab verifier (verifiers/pending/phys-20020) with zero nanocrystal composition, ligand length, size-polydispersity bound, or superlattice phase target. Without fixing ligand-deformability models and polydispersity limits, bare-core (gamma=0.5000), OPM soft-ligand (gamma=0.5928), and rigid-corona (gamma=0.7000) definitions predict incompatible binary superlattice phases (+40.0% shift), and uncalibrated polydispersity (sigma_R=10% vs 1%) cuts coherent crystal domain length 100x (25 vs 2500 cells).",
+    "proposed_fix": "PHYS-20020-B1: Replace the review stub with a two-stage binary/multicomponent nanocrystal assembly benchmark (e.g. oleate-capped PbS/Fe3O4 or Au/CdSe superlattices) specifying: (1) core radii, ligand grafting density, and OPM softness parameter lambda = L/R_core alongside measured TEM size polydispersity sigma_R <= 5%, (2) quantitative phase prediction accuracy against indexed SAXS/GISAXS Bragg peaks (space group + lattice parameter within <= 2%), and (3) coupled functional target (e.g. mini-band carrier mobility or plasmonic coupling shift) verified experimentally.",
+    "key_numbers": {
+      "crossref_citations": 137,
+      "openalex_citations": 150,
+      "gamma_bare_core": 0.5,
+      "r_a_opm_nm": 4.3267,
+      "r_b_opm_nm": 2.565,
+      "gamma_opm_soft": 0.5928,
+      "gamma_rigid_corona": 0.7,
+      "n_coh_sigma_1pct": 2500.0,
+      "n_coh_sigma_5pct": 100.0,
+      "n_coh_sigma_10pct": 25.0
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20020/artifacts/jakeybakeypants-audit-phys-20020.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20020 cites a 2024 ACS Nano review on nanocrystal assemblies with generic boilerplate and references a nonexistent protocol_peer_review verifier (verifiers/pending/phys-20020) with no material system, ligand softness model, or SAXS/functional target. Omitting ligand deformability shifts binary size ratio gamma by +40% (0.5000 bare-core vs. 0.5928 OPM vs. 0.7000 rigid-corona), and unpinned polydispersity collapses coherent superlattice size 100x (2500 -> 25 cells).",
+    "proposed_fix": "Formalize benchmark PHYS-20020-B1: specify core/ligand chemistry, TEM polydispersity <= 5%, OPM-calibrated phase diagram prediction verified by SAXS/GISAXS space-group and lattice-constant indexing (<= 2%), plus functional carrier-mobility or optical readout."
+  }
+}
