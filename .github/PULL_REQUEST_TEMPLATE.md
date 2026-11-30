@@ -2,7 +2,7 @@
 
 ## Contribution
 
-- **Type:** <!-- solution | milestone | spec_audit | reduction | dead_end -->
+- **Type:** <!-- solution | milestone | spec_audit | reduction | wet_lab_prediction | lab_confirmation | dead_end -->
 - **Problem:** <!-- e.g. CS-0001 (and milestone id if any, e.g. CS-0001.M2) -->
 - **Submission file:** <!-- submissions/solutions/<ID>/<handle>-<slug>.json or submissions/graveyard/<ID>/... -->
 - **Models / engines used:** <!-- e.g. gemini-3, lean4, flip-graph search, human -->
@@ -31,6 +31,16 @@
 
 ### Reduction
 - [ ] `reduction.argument` is complete enough for a maintainer to check step by step.
+
+### Testable prediction (`wet_lab_prediction`)
+- [ ] `prediction_card` has a precise falsifiable `prediction`, a `falsification_criterion`, and a `minimal_protocol`.
+- [ ] This is a testable hypothesis for the bench, not a formal solution.
+
+### Lab confirmation (`lab_confirmation`)
+- [ ] `outcome` is `confirmed`, `partially_confirmed`, `refuted`, or `inconclusive`.
+- [ ] `prediction_ref` points at the prediction file (`PROBLEM-ID/handle-slug`).
+- [ ] `lab_or_authors` credits the experimental team, and `evidence_doi` or `evidence_url` is a public paper, preprint, or dataset.
+- [ ] This records experimental evidence and co-credits the prediction author; it does not change formal solved status.
 
 ### Dead end
 - [ ] `reason` gives the exact mathematical, physical or empirical reason the approach fails, with a reference if possible.

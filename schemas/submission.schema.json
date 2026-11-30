@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://unsolvedscience.org/schemas/submission.schema.json",
-  "title": "Unsolved Science contribution (solution, milestone, spec audit, reduction)",
+  "title": "Unsolved Science contribution (solution, milestone, spec audit, reduction, wet-lab prediction, lab confirmation)",
   "description": "One file per contribution, stored at submissions/solutions/<PROBLEM-ID>/<github-handle>-<slug>.json. Dead ends use graveyard-entry.schema.json instead.",
   "type": "object",
   "additionalProperties": false,
@@ -9,7 +9,7 @@
   "properties": {
     "schema_version": {"const": "1.0", "description": "Submission format version."},
     "problem_id": {"type": "string", "pattern": "^[A-Z]{2,5}-[0-9]{4,6}$", "description": "Catalog id, e.g. CS-0001. Must exist in the catalog."},
-    "contribution_type": {"enum": ["solution", "milestone", "spec_audit", "reduction"], "description": "solution +500, milestone +150, spec_audit +50, reduction +40. Dead ends (+20) go to submissions/graveyard/."},
+    "contribution_type": {"enum": ["solution", "milestone", "spec_audit", "reduction", "wet_lab_prediction", "lab_confirmation"], "description": "solution +500, milestone +150, lab_confirmation +150, wet_lab_prediction +80, spec_audit +50, reduction +40. Dead ends (+20) go to submissions/graveyard/. wet_lab_prediction and lab_confirmation never mark a problem formally solved."},
     "github_handle": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$", "description": "Public GitHub handle that receives credit. No real names or emails."},
     "models_or_engines": {"type": "array", "minItems": 1, "maxItems": 10, "items": {"type": "string", "minLength": 1, "maxLength": 80}, "description": "AI models, solvers or engines used (e.g. 'gemini-3', 'lean4', 'SAT/flip-graph', 'human')."},
     "agent": {"type": "string", "maxLength": 80, "description": "Optional agent or harness name."},
@@ -33,6 +33,35 @@
         "argument": {"type": "string", "minLength": 20, "maxLength": 5000}
       }
     },
+    "prediction_card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prediction", "falsification_criterion", "minimal_protocol"],
+      "description": "Structured Testable Prediction Card. Required on wet_lab_prediction; optional on other empirical submissions. A complete card is what makes a problem Ready for Wet Lab. It never marks the problem formally solved.",
+      "properties": {
+        "prediction": {"type": "string", "minLength": 30, "maxLength": 2000, "description": "Precise, quantitative or otherwise specific falsifiable claim."},
+        "falsification_criterion": {"type": "string", "minLength": 30, "maxLength": 2000, "description": "The exact experimental outcome that would refute the prediction."},
+        "minimal_protocol": {"type": "string", "minLength": 30, "maxLength": 3000, "description": "Concise assay, cell line, model system, or public cohort test needed to check the prediction."}
+      }
+    },
+    "lab_confirmation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outcome", "lab_or_authors", "prediction_ref"],
+      "description": "Record of a real lab or published study that tested a Testable Prediction Card. Required on lab_confirmation. Co-credits the original prediction author. Does not change Lean or machine-verified 'solved' status.",
+      "properties": {
+        "outcome": {"enum": ["confirmed", "partially_confirmed", "refuted", "inconclusive"], "description": "Experimental outcome relative to the linked prediction."},
+        "evidence_doi": {"type": "string", "pattern": "^10\\.[0-9]{4,9}/[-._;()/:A-Za-z0-9]+$", "description": "DOI of a peer-reviewed paper, preprint, or public dataset (bare DOI, e.g. 10.5281/zenodo.24686487)."},
+        "evidence_url": {"type": "string", "pattern": "^https?://", "description": "Public URL of a paper, preprint, or dataset when no DOI is available."},
+        "lab_or_authors": {"type": "string", "minLength": 3, "maxLength": 200, "description": "Experimental lab, team, or published-study authors who ran the test."},
+        "prediction_ref": {"type": "string", "pattern": "^[A-Z]{2,5}-[0-9]{4,6}/[A-Za-z0-9._-]+$", "description": "Id (<PROBLEM-ID>/<file stem>) of the wet_lab_prediction this confirmation tests."},
+        "prediction_url": {"type": "string", "pattern": "^https?://", "description": "Optional link to the prediction PR or commit."}
+      },
+      "anyOf": [
+        {"required": ["evidence_doi"]},
+        {"required": ["evidence_url"]}
+      ]
+    },
     "supersedes": {"type": "string", "pattern": "^[A-Z]{2,5}-[0-9]{4,6}/[A-Za-z0-9._-]+$", "description": "Id (<PROBLEM-ID>/<file stem>) of a merged claim on the same target that this result improves on. Maintainer-reviewed against the verified metrics."},
     "replication_of": {"type": "string", "pattern": "^[A-Z]{2,5}-[0-9]{4,6}/[A-Za-z0-9._-]+$", "description": "Id of a merged claim that this submission independently replicates or verifies. Credited as a replication."},
     "acknowledges": {"type": "array", "maxItems": 50, "items": {"type": "string", "pattern": "^[A-Z]{2,5}-[0-9]{4,6}/[A-Za-z0-9._-]+$"}, "description": "Spec audits only: ids of earlier spec audits of the same problem you read; your audit must cover a different loophole."},
@@ -46,6 +75,10 @@
     {"if": {"properties": {"contribution_type": {"const": "spec_audit"}}, "required": ["contribution_type"]},
      "then": {"required": ["spec_issue"]}},
     {"if": {"properties": {"contribution_type": {"const": "reduction"}}, "required": ["contribution_type"]},
-     "then": {"required": ["reduction"]}}
+     "then": {"required": ["reduction"]}},
+    {"if": {"properties": {"contribution_type": {"const": "wet_lab_prediction"}}, "required": ["contribution_type"]},
+     "then": {"required": ["prediction_card"]}},
+    {"if": {"properties": {"contribution_type": {"const": "lab_confirmation"}}, "required": ["contribution_type"]},
+     "then": {"required": ["lab_confirmation"]}}
   ]
 }

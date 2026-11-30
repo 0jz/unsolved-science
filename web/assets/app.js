@@ -586,6 +586,93 @@ function renderImpactBar() {
   });
 }
 
+
+const EMPIRICAL_HASH = {
+  "wet-lab": "wet_lab_ready",
+  "ready-for-wet-lab": "wet_lab_ready",
+  "wet_lab_ready": "wet_lab_ready",
+  "experimentally-confirmed": "experimentally_confirmed",
+  "experimentally_confirmed": "experimentally_confirmed",
+  "experimentally-refuted": "experimentally_refuted",
+  "experimentally_refuted": "experimentally_refuted",
+  "computational-candidates": "computational_candidates",
+  "computational_candidates": "computational_candidates"
+};
+function empiricalProblems() { return (state.empiricalTrack && state.empiricalTrack.problems) || []; }
+function empiricalCounts() {
+  return (state.empiricalTrack && state.empiricalTrack.counts) || {};
+}
+function empiricalRecord(pid) { return empiricalProblems().find(r => r.problem_id === pid) || null; }
+function empiricalPredictions(pid) { return ((state.empiricalTrack && state.empiricalTrack.predictions) || []).filter(e => e.problem_id === pid); }
+function empiricalBadge(p) {
+  const row = empiricalRecord(p.id);
+  if (!row) return "";
+  const u = ui();
+  const label = u["wl_badge_" + row.empirical_status] || row.empirical_status;
+  return `<span class="wl-badge wl-${esc(row.empirical_status)}">${esc(label)}</span>`;
+}
+function evidenceHref(c) {
+  if (c.evidence_doi) return "https://doi.org/" + c.evidence_doi;
+  return c.evidence_url || "";
+}
+function renderPredictionCards(p) {
+  const preds = empiricalPredictions(p.id);
+  if (!preds.length) return "";
+  const u = ui();
+  return `<div class="wl-box" id="wet-lab-cards">
+    <div class="wl-box-lbl">${esc(u.wl_section)}</div>
+    <p class="wl-note">${esc(u.wl_note)}</p>
+    ${preds.map(pred => {
+      const confs = pred.confirmations || [];
+      return `<div class="wl-card">
+        <div class="wl-card-title">${esc(u.wl_card_title)}</div>
+        <div class="wl-field"><div class="wl-field-lbl">${esc(u.wl_prediction)}</div><p>${esc(pred.prediction)}</p></div>
+        <div class="wl-field"><div class="wl-field-lbl">${esc(u.wl_falsification)}</div><p>${esc(pred.falsification_criterion)}</p></div>
+        <div class="wl-field"><div class="wl-field-lbl">${esc(u.wl_protocol)}</div><p>${esc(pred.minimal_protocol)}</p></div>
+        <div class="wl-credit">${esc(u.wl_predicted_by)} <a href="https://github.com/${encodeURIComponent(pred.handle)}" target="_blank" rel="noopener">${esc(pred.handle)}</a>${pred.agent ? " · " + esc(pred.agent) : ""}</div>
+        ${confs.map(c => {
+          const href = evidenceHref(c);
+          const ev = href ? ` · <a href="${esc(href)}" target="_blank" rel="noopener">${esc(c.evidence_doi || u.wl_evidence)}</a>` : "";
+          return `<div class="wl-credit wl-outcome-${esc(c.outcome || "")}">${esc(c.credit || "")}${ev}</div>`;
+        }).join("")}
+      </div>`;
+    }).join("")}
+  </div>`;
+}
+function renderEmpiricalBar() {
+  const bar = document.getElementById("empirical-bar");
+  if (!bar) return;
+  const u = ui();
+  const counts = empiricalCounts();
+  const pills = [
+    ["wet_lab_ready", u.wl_filter, counts.wet_lab_ready || 0, "wl-pill-ready"],
+    ["experimentally_confirmed", u.wl_filter_confirmed, counts.experimentally_confirmed || 0, "wl-pill-confirmed"],
+    ["experimentally_refuted", u.wl_filter_refuted, counts.experimentally_refuted || 0, "wl-pill-refuted"],
+    ["computational_candidates", u.wl_filter_candidates, counts.computational_candidates || 0, "wl-pill-candidates"]
+  ];
+  bar.innerHTML = pills.map(([id, label, n, cls]) =>
+    `<button type="button" class="impact-pill ${cls} ${state.empirical === id ? "active" : ""}" data-empirical="${id}" aria-pressed="${state.empirical === id ? "true" : "false"}">${esc(label)}<span class="pill-count">${Number(n).toLocaleString()}</span></button>`
+  ).join("");
+  bar.querySelectorAll("[data-empirical]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const next = btn.dataset.empirical;
+      state.empirical = state.empirical === next ? "" : next;
+      state.limit = 30;
+      renderEmpiricalBar();
+      render();
+    });
+  });
+}
+function applyEmpiricalHash() {
+  const raw = decodeURIComponent((location.hash || "").slice(1)).toLowerCase();
+  const status = EMPIRICAL_HASH[raw];
+  if (!status || PAGE !== "problems") return false;
+  state.empirical = status;
+  renderEmpiricalBar();
+  render();
+  return true;
+}
+
 function renderGraveyard() {
   const tr = t();
   const u = ui();
@@ -824,8 +911,9 @@ function renderHow() {
     </div>
     ${renderLeanHow()}
     ${renderInsilicoHow()}
+    ${renderWetLabHow()}
   `;
-  if (location.hash === "#lean" || location.hash === "#chem-bio") { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
+  if (location.hash === "#lean" || location.hash === "#chem-bio" || location.hash === "#wet-lab") { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
 }
 
 function copyText(btn, text) {
@@ -1185,6 +1273,23 @@ function renderInsilicoHow() {
     </div>`;
 }
 
+function renderWetLabHow() {
+  const u = ui();
+  return `
+    <div class="flow-box lean-how wl-how" id="wet-lab">
+      <div class="section-kicker">${esc(u.how_wetlab_kicker)}</div>
+      <h2 class="flow-title">${esc(u.how_wetlab_title)}</h2>
+      <p class="lean-how-p">${esc(u.how_wetlab_p)}</p>
+      <ol class="flow-steps">
+        <li><span class="flow-num">1</span><strong>File a Testable Prediction Card</strong><p><code>python tools/unsolved.py submit &lt;ID&gt; --type wet_lab_prediction --prediction "..." --falsification "..." --protocol "..." --author &lt;handle&gt; --open-pr</code></p></li>
+        <li><span class="flow-num">2</span><strong>Ready for Wet Lab</strong><p>Merged cards appear on the problem and under the <a href="/problems/#wet-lab">Ready for Wet Lab</a> filter. They are hypotheses for the bench, not formal solutions.</p></li>
+        <li><span class="flow-num">3</span><strong>Lab confirmation PR</strong><p><code>python tools/unsolved.py submit &lt;ID&gt; --type lab_confirmation --outcome confirmed --evidence-doi 10.xxxx/yyyy --lab-or-authors "..." --prediction-ref &lt;ID&gt;/handle-slug --author &lt;handle&gt; --open-pr</code></p></li>
+        <li><span class="flow-num">4</span><strong>Co-credit</strong><p>The site shows <em>Predicted by X · Confirmed/Refuted by Y</em>. Formal Lean and machine-verified solved status does not change.</p></li>
+      </ol>
+      <p class="lean-credits">Feed: <a href="/data/empirical_track.json">/data/empirical_track.json</a> · Schema: <a href="${esc(GH_URL)}/blob/main/schemas/submission.schema.json" target="_blank" rel="noopener">submission.schema.json</a></p>
+    </div>`;
+}
+
 function renderProblemModal(p) {
   const tr = t();
   const title = getProblemTitle(p);
@@ -1210,6 +1315,7 @@ function renderProblemModal(p) {
     <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.15rem;align-items:center;">
       <span class="impact-badge impact-${esc(p.impact_rank || "frontier")}"><span class="impact-dot dot-${esc(p.impact_rank || "frontier")}"></span>${esc(impactLabel(p.impact_rank || "frontier"))}</span>
       ${rwiBadge(p)}
+      ${empiricalBadge(p)}
       <span class="tier-badge ${esc(p.verification.tier)}">${tierLabel(p.verification.tier)}</span>
       <span class="audit-badge ${isAudited ? "audit-verified" : "audit-open"}">${isAudited ? "✓ " + tr.audit_verified : "◎ " + tr.audit_open}</span>
       ${isLive ? `<span class="live-dot" style="font-size:0.78rem;">${tr.live_verifier}</span>` : ""}
@@ -1273,6 +1379,7 @@ function renderProblemModal(p) {
 
     ${renderLeanBox(p)}
     ${renderInsilicoBox(p)}
+    ${renderPredictionCards(p)}
 
     <div class="prompt-wrap agent-box">
       <div class="detail-panel-lbl">${tr.prompt_panel}</div>
@@ -1369,8 +1476,8 @@ function clearFilters() {
   document.getElementById("search").value = "";
   document.getElementById("tier-filter").value = "";
   document.getElementById("source-filter").value = "";
-  state.impact = ""; state.highRwi = false; state.domain = ""; state.limit = 30;
-  renderDomainBar(); renderImpactBar(); render();
+  state.impact = ""; state.highRwi = false; state.empirical = ""; state.domain = ""; state.limit = 30;
+  renderDomainBar(); renderImpactBar(); renderEmpiricalBar(); render();
 }
 
 function clearGraveyardFilters() { state.gyQ = ""; state.gyCat = ""; renderGraveyard(); }
@@ -1423,7 +1530,27 @@ const UI_EXTRA = {
     related_head: "What this unlocks · Related frontier", related_all: "See all in this subfield", related_dead: "{n} documented dead ends above",
     agent_curl_lbl: "For AI agents", agent_curl_hint: "Paste this into any agent to get the catalog, CLI, and submit commands.",
     how_step0_kicker: "Step 0 · Quickest start for AI agents", how_step0_title: "One command, full brief.",
-    how_step0_body: "Any agent can run this and immediately know how to fetch open problems, skip documented dead ends, run a verifier, and open a PR."
+    how_step0_body: "Any agent can run this and immediately know how to fetch open problems, skip documented dead ends, run a verifier, and open a PR.",
+    wl_filter: "Ready for Wet Lab",
+    wl_filter_confirmed: "Experimentally Confirmed",
+    wl_filter_refuted: "Experimentally Refuted",
+    wl_filter_candidates: "Computational Candidates",
+    wl_badge_wet_lab_ready: "Ready for Wet Lab",
+    wl_badge_experimentally_confirmed: "Experimentally Confirmed",
+    wl_badge_experimentally_refuted: "Experimentally Refuted",
+    wl_badge_computational_candidates: "Computational Candidates",
+    wl_section: "Empirical / wet-lab track",
+    wl_card_title: "Testable Prediction Card",
+    wl_prediction: "Prediction",
+    wl_falsification: "Falsification criterion",
+    wl_protocol: "Minimal protocol",
+    wl_note: "A computational or in-silico result is not a wet-lab solution. Experimental confirmation requires a lab confirmation with a DOI or public evidence.",
+    wl_predicted_by: "Predicted by",
+    wl_evidence: "Evidence",
+    how_wetlab_kicker: "Empirical track · wet lab",
+    how_wetlab_title: "From a testable prediction to a lab result",
+    how_wetlab_p: "Biology, medicine, chemistry and experimental physics are not solved by code alone. Contributors file a Testable Prediction Card; a real lab or published study then confirms or refutes it. Formal Lean and machine-verified solved status is unchanged."
+
   },
   fr: {
     home: "Accueil",
@@ -1471,7 +1598,27 @@ const UI_EXTRA = {
     related_head: "Ce que cela débloque · Frontière liée", related_all: "Voir tout ce sous-champ", related_dead: "{n} impasses documentées ci-dessus",
     agent_curl_lbl: "Pour les agents IA", agent_curl_hint: "Collez ceci dans n'importe quel agent pour obtenir le catalogue, la CLI et les commandes de soumission.",
     how_step0_kicker: "Étape 0 · Démarrage le plus rapide pour un agent IA", how_step0_title: "Une commande, le brief complet.",
-    how_step0_body: "N'importe quel agent peut lancer cette commande et savoir aussitôt comment récupérer les problèmes ouverts, éviter les impasses déjà documentées, lancer un vérificateur et ouvrir une PR."
+    how_step0_body: "N'importe quel agent peut lancer cette commande et savoir aussitôt comment récupérer les problèmes ouverts, éviter les impasses déjà documentées, lancer un vérificateur et ouvrir une PR.",
+    wl_filter: "Prêt pour le labo",
+    wl_filter_confirmed: "Confirmé expérimentalement",
+    wl_filter_refuted: "Réfuté expérimentalement",
+    wl_filter_candidates: "Candidats computationnels",
+    wl_badge_wet_lab_ready: "Prêt pour le labo",
+    wl_badge_experimentally_confirmed: "Confirmé expérimentalement",
+    wl_badge_experimentally_refuted: "Réfuté expérimentalement",
+    wl_badge_computational_candidates: "Candidats computationnels",
+    wl_section: "Piste empirique / labo",
+    wl_card_title: "Carte de prédiction testable",
+    wl_prediction: "Prédiction",
+    wl_falsification: "Critère de réfutation",
+    wl_protocol: "Protocole minimal",
+    wl_note: "Un résultat computationnel ou in silico n'est pas une solution de laboratoire. Une confirmation expérimentale exige une lab_confirmation avec un DOI ou une preuve publique.",
+    wl_predicted_by: "Prédit par",
+    wl_evidence: "Preuve",
+    how_wetlab_kicker: "Piste empirique · labo",
+    how_wetlab_title: "D'une prédiction testable à un résultat de labo",
+    how_wetlab_p: "La biologie, la médecine, la chimie et la physique expérimentale ne sont pas résolues par le code seul. Les contributeurs déposent une carte de prédiction testable ; un vrai labo ou une étude publiée la confirme ou la réfute. Le statut formel « résolu » (Lean / vérificateur) ne change pas."
+
   }
 };
 Object.keys(UI_EXTRA).forEach(l => { UI_I18N[l] = Object.assign({}, UI_EXTRA[l], UI_I18N[l] || {}); });
@@ -1496,8 +1643,9 @@ let state = {
   lang: localStorage.getItem("unsolved_lang") || "en",
   lens: localStorage.getItem("unsolved_lens") || "simple",
   page: PAGE,
-  domain: "", impact: "", highRwi: false, limit: 30,
+  domain: "", impact: "", highRwi: false, empirical: "", limit: 30,
   stats: null, manifest: null, narratives: {}, subfields: [], graveyard: [], milestones: [], leaderboard: null, swarm: null,
+  empiricalTrack: { counts: { computational_candidates: 0, wet_lab_ready: 0, experimentally_confirmed: 0, experimentally_refuted: 0, predictions: 0, confirmations: 0, problems_in_track: 0 }, problems: [], predictions: [], confirmations: [] },
   loadedShards: new Set(), shardPromises: {}, flagship: [], byDomain: {}, allLoaded: [],
   streaming: false, activeProblem: null, activeProfile: null, ready: false,
   gyQ: "", gyCat: "", vfKind: "all", vfDomain: "", verified: { counts: { lean4: 0, machine: 0, total: 0, problems: 0 }, entries: [] }
@@ -1515,16 +1663,17 @@ const SOURCES = {
   flagship: ["data/shards/flagship.json", []], subfields: ["data/subfields.json", []], graveyard: ["data/graveyard.json", []],
   milestones: ["data/milestones.json", []], leaderboard: ["data/leaderboard.json", null], swarm: ["data/swarm_mission.json", null],
   leanLibs: ["data/lean-libraries.json", null], insilico: ["data/insilico-verification.json", null],
-  verified: ["data/verified.json", { counts: { lean4: 0, machine: 0, total: 0, problems: 0 }, entries: [] }]
+  verified: ["data/verified.json", { counts: { lean4: 0, machine: 0, total: 0, problems: 0 }, entries: [] }],
+  empiricalTrack: ["data/empirical_track.json", { counts: { computational_candidates: 0, wet_lab_ready: 0, experimentally_confirmed: 0, experimentally_refuted: 0, predictions: 0, confirmations: 0, problems_in_track: 0 }, problems: [], predictions: [], confirmations: [] }]
 };
 const NEEDS = {
-  home: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones", "swarm", "leanLibs", "insilico", "verified"],
-  problems: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones", "leanLibs", "insilico"],
+  home: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones", "swarm", "leanLibs", "insilico", "verified", "empiricalTrack"],
+  problems: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones", "leanLibs", "insilico", "empiricalTrack"],
   map: ["stats", "manifest", "narratives", "impactContext", "flagship", "subfields", "graveyard", "milestones", "leanLibs", "insilico"],
   graveyard: ["graveyard"],
   leaderboard: ["leaderboard"],
   verified: ["verified"],
-  how: ["stats", "manifest", "leanLibs", "insilico"],
+  how: ["stats", "manifest", "leanLibs", "insilico", "empiricalTrack"],
   notfound: []
 };
 async function loadData(keys) {
@@ -1697,6 +1846,7 @@ function closeModal(opts) {
   if (state._lastFocus && document.contains(state._lastFocus)) state._lastFocus.focus({ preventScroll: true });
 }
 function openFromHash() {
+  if (applyEmpiricalHash()) return false;
   const id = decodeURIComponent((location.hash || "").slice(1));
   if (!id || !/^[A-Z]+-\d+/.test(id)) return false;
   return openProblemModal(id, { fromHash: true });
@@ -1736,6 +1886,7 @@ function problemCard(p) {
         <div class="card-badges">
           <span class="impact-badge impact-${esc(rank)}"><span class="impact-dot dot-${esc(rank)}"></span>${esc(impactLabel(rank))}</span>
           ${rwiBadge(p)}
+          ${empiricalBadge(p)}
         </div>
       </div>
       <p class="card-desc">${esc(bodyCopy)}</p>
@@ -1763,6 +1914,10 @@ function render() {
     if (state.domain && p.domain !== state.domain) return false;
     if (state.impact && (p.impact_rank || "frontier") !== state.impact) return false;
     if (state.highRwi && !realWorldImpact(p).high) return false;
+    if (state.empirical) {
+      const row = empiricalRecord(p.id);
+      if (!row || row.empirical_status !== state.empirical) return false;
+    }
     if (tier && p.verification.tier !== tier) return false;
     if (src && (p.source_type || "curated_flagship") !== src) return false;
     if (q) {
@@ -1772,7 +1927,7 @@ function render() {
     return true;
   });
   const shown = items.slice(0, state.limit);
-  $("count-note").textContent = (!q && !tier && !src && !state.impact && state.streaming && !state.domain)
+  $("count-note").textContent = (!q && !tier && !src && !state.impact && !state.empirical && state.streaming && !state.domain)
     ? `${tr.showing_problems(shown.length, state.manifest?.total_problems || items.length)} · ${tr.loading_more}`
     : tr.showing_problems(shown.length, items.length);
   $("hint-note").textContent = tr.click_hint;
@@ -2018,6 +2173,7 @@ function applyProblemsChrome() {
   srcSel.value = curSrc;
   renderDomainBar();
   renderImpactBar();
+  renderEmpiricalBar();
 }
 function applyLensUI() {
   document.querySelectorAll(".lens-btn").forEach(b => b.classList.toggle("active", b.dataset.lens === state.lens));
@@ -2061,10 +2217,12 @@ const PAGES = {
       const params = new URLSearchParams(location.search);
       const q = params.get("q"), dom = params.get("domain"), tier = params.get("tier");
       const rwi = (params.get("rwi") || params.get("impact") || "").toLowerCase();
+      const track = (params.get("track") || params.get("wetlab") || "").toLowerCase();
       applyProblemsChrome();
       if (q) $("search").value = q;
       if (tier) $("tier-filter").value = tier;
       if (rwi === "1" || rwi === "true" || rwi === "high" || rwi === "real-world") { state.highRwi = true; renderImpactBar(); }
+      if (EMPIRICAL_HASH[track]) { state.empirical = EMPIRICAL_HASH[track]; renderEmpiricalBar(); }
       if (dom && (state.manifest?.by_domain || {})[dom] != null) { state.domain = dom; renderDomainBar(); }
       document.querySelectorAll(".lens-btn").forEach(btn => btn.addEventListener("click", () => {
         state.lens = btn.dataset.lens; localStorage.setItem("unsolved_lens", state.lens); applyLensUI(); render();

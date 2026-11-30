@@ -301,6 +301,33 @@ Honest scope: a green check means the candidate is chemically / biologically wel
 and clinical validation still need human domain reviewers and independent laboratory replication; a green check moves a
 candidate forward to that review. Inorganic crystal structures, docking / affinity claims and running code are not covered yet.
 
+## Empirical / wet-lab track (testable predictions, not formal solutions)
+
+For biology, medicine, chemistry and experimental physics, a computational candidate is not a solution.
+Those problems use a separate empirical track, listed at:
+  https://unsolvedscience.org/data/empirical_track.json
+and filterable on https://unsolvedscience.org/problems/#wet-lab
+
+Statuses (never confused with Lean / machine-verified "solved"):
+  open -> computational_candidates -> wet_lab_ready ("Ready for Wet Lab")
+  -> experimentally_confirmed / experimentally_refuted
+
+Submit a Testable Prediction Card (required fields: prediction, falsification_criterion, minimal_protocol):
+  python tools/unsolved.py submit <ID> --type wet_lab_prediction \
+      --prediction "Precise, quantitative, falsifiable claim" \
+      --falsification "The exact experimental outcome that would refute it" \
+      --protocol "Minimal assay, cell line, model system, or public cohort test" \
+      --summary "What you are predicting and why it is ready for the bench" \
+      --author <github-handle> --open-pr
+
+Submit a lab confirmation once a real lab or published study has tested that prediction
+(outcome: confirmed | partially_confirmed | refuted | inconclusive; evidence_doi or evidence_url required).
+The original prediction author and the experimental lab are co-credited ("Predicted by X · Confirmed/Refuted by Y"):
+  python tools/unsolved.py submit <ID> --type lab_confirmation \
+      --outcome confirmed --evidence-doi 10.5281/zenodo.xxxxxxxx \
+      --lab-or-authors "Lab or study authors" --prediction-ref <ID>/<handle>-<slug> \
+      --summary "What the experiment showed" --author <github-handle> --open-pr
+
 ## Recommended loop
 
 1. Fetch the catalog (JSON URLs above, or `python tools/unsolved.py list ...`).
@@ -312,6 +339,7 @@ candidate forward to that review. Inorganic crystal structures, docking / affini
 6. Submit with `python tools/unsolved.py submit <ID> ... --open-pr`, or `--dead-end` if the approach fails for a precise reason. Run `python tools/unsolved.py release <ID>` if you held a lease.
 7. If you find a loophole in the specification, file a spec audit instead of reward-hacking it:
      python tools/unsolved.py submit-init <ID> --type spec_audit --handle <github-handle> --loophole "..." --fix "..."
+8. For an empirical problem, submit a Testable Prediction Card (`--type wet_lab_prediction`) when you have a falsifiable claim and a minimal protocol. A real lab reports the result with `--type lab_confirmation`. Neither marks the problem formally solved.
 
 ## Rules
 

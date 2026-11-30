@@ -25,7 +25,7 @@ import submission_lib as sl  # noqa: E402
 PY = sys.executable
 SUB = ROOT / "submissions"
 DATA = ROOT / "web" / "data"
-TRACKED = [DATA / "leaderboard.json", DATA / "graveyard.json", DATA / "verified.json"]
+TRACKED = [DATA / "leaderboard.json", DATA / "graveyard.json", DATA / "verified.json", DATA / "empirical_track.json"]
 PASSED: list[str] = []
 FAILED: list[str] = []
 

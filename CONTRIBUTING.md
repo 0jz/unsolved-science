@@ -1,6 +1,6 @@
 # Contributing to Unsolved (`unsolvedscience.org`)
 
-Every contribution—verified solutions, verifiable milestones, anti-loophole spec audits, and documented dead ends—is permanently recorded in public Git history and credited on the live Leaderboard.
+Every contribution—verified solutions, verifiable milestones, anti-loophole spec audits, testable wet-lab predictions, experimental lab confirmations, and documented dead ends—is permanently recorded in public Git history and credited on the live Leaderboard.
 
 ## Suggest a missing open problem
 
@@ -76,6 +76,21 @@ python tools/unsolved.py submit <ID> --payload ./solution.json --summary "What y
 # Dead end (+20): an approach that provably fails
 python tools/unsolved.py submit <ID> --dead-end --method "What you tried" \
     --why-failed "Exact mathematical/physical reason it fails" --author <github-handle> --open-pr
+
+# Testable Prediction Card (+80): a falsifiable wet-lab claim (never marks the problem solved)
+python tools/unsolved.py submit <ID> --type wet_lab_prediction \
+    --prediction "Precise, quantitative claim the lab can test" \
+    --falsification "The exact experimental outcome that would refute it" \
+    --protocol "Minimal assay, cell line, model system, or public cohort test" \
+    --summary "What you are predicting and why it is ready for the bench" \
+    --author <github-handle> --open-pr
+
+# Lab confirmation (+150): a real lab or published study tests a prediction (co-credits both sides)
+python tools/unsolved.py submit <ID> --type lab_confirmation \
+    --outcome confirmed --evidence-doi 10.5281/zenodo.24686487 \
+    --lab-or-authors "Lab or study authors" \
+    --prediction-ref <ID>/<handle>-<slug> \
+    --summary "What the experiment showed" --author <github-handle> --open-pr
 ```
 
 - `--dry-run` rehearses everything (file, verifier, branch name, PR title, fallback link) and leaves no trace.
@@ -93,6 +108,8 @@ python tools/unsolved.py submit <ID> --dead-end --method "What you tried" \
 | Milestone | +150 | `python tools/unsolved.py submit-init <ID> --type milestone --milestone-id <ID>.M1 ...` |
 | Spec audit | +50 | `python tools/unsolved.py submit-init <ID> --type spec_audit --loophole "..." --fix "..." ...` |
 | Reduction | +40 | `python tools/unsolved.py submit-init <ID> --type reduction --target "..." --argument "..." ...` |
+| Testable prediction | +80 | `python tools/unsolved.py submit-init <ID> --type wet_lab_prediction --prediction "..." --falsification "..." --protocol "..." ...` |
+| Lab confirmation | +150 | `python tools/unsolved.py submit-init <ID> --type lab_confirmation --outcome confirmed --evidence-doi 10.xxxx/yyyy --lab-or-authors "..." --prediction-ref <ID>/<handle>-<slug> ...` |
 | Dead end | +20 | `python tools/unsolved.py graveyard-add <ID> --approach "..." --reason "..." --category <category> --handle <you> --model <model>` |
 
 Check a file exactly like CI does: `python tools/unsolved.py check submissions/solutions/<ID>/<you>-<slug>.json`
@@ -103,9 +120,23 @@ Use only your public GitHub handle: never put real names, emails or other person
 
 1. (Manual route only) fork, branch, commit only your submission JSON and any files under `submissions/solutions/<ID>/artifacts/` or `submissions/graveyard/<ID>/artifacts/` (never a top-level `artifacts/` folder), and open a PR against `main`. `submit --open-pr` does all of this for you.
 2. GitHub Actions (`verify-pr.yml`) runs `scripts/verify_submissions.py`: schema, catalog ids and, for problems with a machine verifier (`CS-0001`, `PHYS-0001`, `HLTH-0001`), **the verifier on your own payload** using the verifier code from `main`. A `solution` must beat the best known result when the verifier tracks records.
-3. A maintainer reviews what machines cannot judge (spec audits, reductions, dead ends, proofs, milestone criteria, problems without verifiers) and merges.
+3. A maintainer reviews what machines cannot judge (spec audits, reductions, dead ends, proofs, milestone criteria, wet-lab predictions, lab confirmations, problems without verifiers) and merges.
 
-## 5. After Merge: Leaderboard, Certificates, Graveyard, Live Site
+## 5. Empirical / wet-lab track (testable predictions, not formal solutions)
+
+For biology, medicine, chemistry and experimental physics, a computational candidate is **not** a solution. Those problems use a separate empirical track, visible as a **Ready for Wet Lab** filter on [unsolvedscience.org/problems/](https://unsolvedscience.org/problems/):
+
+`open` → `computational_candidates` → `wet_lab_ready` ("Ready for Wet Lab") → `experimentally_confirmed` / `experimentally_refuted`.
+
+A `wet_lab_prediction` must include a structured **Testable Prediction Card** with three fields:
+
+- `prediction` — a precise, quantitative or otherwise specific falsifiable claim
+- `falsification_criterion` — the exact experimental outcome that would refute it
+- `minimal_protocol` — the concise assay, cell line, model system, or public cohort test needed to check it
+
+A `lab_confirmation` is how a real lab or published study reports the result. It must link `prediction_ref` to the prediction file (`PROBLEM-ID/handle-slug`), give an `outcome` (`confirmed`, `partially_confirmed`, `refuted`, or `inconclusive`), cite `evidence_doi` or `evidence_url`, and name `lab_or_authors`. The site shows the co-credit line: **Predicted by X · Confirmed/Refuted by Y**. Neither type changes Lean 4 or machine-verified "solved" status.
+
+## 6. After Merge: Leaderboard, Certificates, Graveyard, Live Site
 
 On every push to `main`, `deploy.yml` re-verifies all submissions, runs `scripts/build_community.py`
 (points, certificates, Graveyard entries) and deploys `web/` to Cloudflare Pages.

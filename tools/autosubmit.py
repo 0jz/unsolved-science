@@ -65,7 +65,8 @@ def gh_ready(gh: str | None) -> bool:
 
 # --------------------------------------------------------------------------- PR text
 LABELS = {"dead_end": "Dead end", "solution": "Solution", "milestone": "Milestone",
-          "spec_audit": "Spec audit", "reduction": "Reduction"}
+          "spec_audit": "Spec audit", "reduction": "Reduction",
+          "wet_lab_prediction": "Testable prediction", "lab_confirmation": "Lab confirmation"}
 
 
 def pr_title(entry: dict[str, Any]) -> str:
@@ -121,6 +122,22 @@ def pr_body(entry: dict[str, Any], files: list[str], res: "sl.Result", notes: st
         lines += ["", "### Solution / milestone",
                   f"- [{x(res.ok)}] The verifier input is in `payload` (or a `.json` `artifact_file`) and the registered verifier accepts it.",
                   "- [x] I did not exploit an underspecified definition (anti-loophole rule)."]
+    if ctype == "wet_lab_prediction":
+        card = entry.get("prediction_card") or {}
+        lines += ["", "### Testable Prediction Card",
+                  f"- [x] `prediction`: {card.get('prediction', '')}",
+                  f"- [x] `falsification_criterion`: {card.get('falsification_criterion', '')}",
+                  f"- [x] `minimal_protocol`: {card.get('minimal_protocol', '')}",
+                  "- [x] This is a testable hypothesis, not a formal solution."]
+    if ctype == "lab_confirmation":
+        conf = entry.get("lab_confirmation") or {}
+        evidence = conf.get("evidence_doi") or conf.get("evidence_url") or ""
+        lines += ["", "### Lab confirmation",
+                  f"- [x] `outcome`: {conf.get('outcome', '')}",
+                  f"- [x] `prediction_ref`: {conf.get('prediction_ref', '')}",
+                  f"- [x] `lab_or_authors`: {conf.get('lab_or_authors', '')}",
+                  f"- [x] Evidence: {evidence}",
+                  "- [x] This records experimental confirmation or refutation and co-credits the prediction author; it does not change formal solved status."]
     if ctype == "dead_end":
         lines += ["", "### Dead end", "- [x] `reason` gives the exact reason the approach fails."]
     default_note = "UNVERIFIED: submitted with --draft for manual review." if unverified else "None."

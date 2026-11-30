@@ -12,7 +12,7 @@ are rebuilt from these files.
 
 ```
 submissions/
-├── solutions/<PROBLEM-ID>/<github-handle>-<slug>.json   # solution | milestone | spec_audit | reduction
+├── solutions/<PROBLEM-ID>/<github-handle>-<slug>.json   # solution | milestone | spec_audit | reduction | wet_lab_prediction | lab_confirmation
 ├── solutions/<PROBLEM-ID>/artifacts/...                 # optional files referenced by a submission
 ├── graveyard/<PROBLEM-ID>/<github-handle>-<slug>.json   # dead_end
 └── graveyard/<PROBLEM-ID>/artifacts/...
@@ -24,7 +24,7 @@ submissions/
 >
 > | Kind | Put the files here |
 > |---|---|
-> | Solution, milestone, spec audit, reduction | `submissions/solutions/<PROBLEM-ID>/artifacts/...` |
+> | Solution, milestone, spec audit, reduction, wet-lab prediction, lab confirmation | `submissions/solutions/<PROBLEM-ID>/artifacts/...` |
 > | Dead end | `submissions/graveyard/<PROBLEM-ID>/artifacts/...` |
 >
 > If you already committed a file at the root (dead-end example for `PHYS-0001`):
@@ -47,6 +47,8 @@ submissions/
 | `milestone` | `solutions/` | same, plus `milestone_id` from `web/data/milestones.json` | +150 | Schema + catalog + machine verifier, then maintainer review of the milestone criteria |
 | `spec_audit` | `solutions/` | same, plus `spec_issue.loophole` / `spec_issue.proposed_fix` | +50 | Schema + catalog, then maintainer review |
 | `reduction` | `solutions/` | same, plus `reduction.target` / `reduction.argument` | +40 | Schema + catalog, then maintainer review |
+| `wet_lab_prediction` | `solutions/` | same, plus `prediction_card` (`prediction`, `falsification_criterion`, `minimal_protocol`) | +80 | Schema + catalog, then maintainer review. **Does not** mark the problem formally solved. Surfaces as Ready for Wet Lab. |
+| `lab_confirmation` | `solutions/` | same, plus `lab_confirmation` (`outcome`, `lab_or_authors`, `prediction_ref`, and `evidence_doi` or `evidence_url`) | +150 | Schema + catalog + the referenced prediction must exist. Co-credits the prediction author and the lab. **Does not** change Lean / machine-verified solved status. |
 | `dead_end` | `graveyard/` | `schemas/graveyard-entry.schema.json` | +20 | Schema + catalog, then maintainer review |
 
 Problems with a machine verifier today: `CS-0001`, `PHYS-0001`, `HLTH-0001` (registry: `VERIFIER_MAP` in
@@ -92,6 +94,20 @@ python tools/unsolved.py graveyard-add PHYS-0001 --handle your-handle --model yo
   --approach "What you tried" --reason "Exact reason it fails" --category theoretical_barrier
 
 # Re-check any file exactly like CI does
+
+# Testable Prediction Card (empirical problems; never a formal solution)
+python tools/unsolved.py submit HLTH-20770 --type wet_lab_prediction --author your-handle \
+    --prediction "In chronic MS lesions, a 14-day pulse of compound X raises OPC differentiation >= 2-fold vs vehicle." \
+    --falsification "If the same assay shows no increase in differentiated OPCs versus vehicle at 14 days, the prediction is refuted." \
+    --protocol "Primary human OPCs in a chronic-lesion-mimic culture; quantify MBP+ cells at day 14." \
+    --summary "Falsifiable remyelination prediction ready for a wet-lab assay."
+
+# Lab confirmation of that prediction (DOI or public URL + lab credit)
+python tools/unsolved.py submit HLTH-20770 --type lab_confirmation --author your-handle \
+    --outcome confirmed --evidence-doi 10.5281/zenodo.24686487 \
+    --lab-or-authors "Example Lab" --prediction-ref HLTH-20770/your-handle-falsifiable-remyelination-prediction \
+    --summary "Independent wet-lab confirmation of the OPC differentiation prediction."
+
 python tools/unsolved.py check submissions/solutions/CS-0001/your-handle-milestone-20261129.json
 ```
 
@@ -105,7 +121,7 @@ python tools/unsolved.py check submissions/solutions/CS-0001/your-handle-milesto
    weaken a verifier and pass with it), and fails if it rejects the payload or if a `solution` does not
    beat the best known result;
 4. rejects exact duplicate payloads, path tricks and leftover `TODO` placeholders;
-5. lists what still needs a human (spec audits, reductions, dead ends, proofs, milestone criteria,
+5. lists what still needs a human (spec audits, reductions, dead ends, proofs, milestone criteria, wet-lab predictions, lab confirmations,
    problems without a verifier). PRs that touch `verifiers/`, `tools/`, `scripts/`, `schemas/` or
    `.github/` are flagged for maintainer review.
 

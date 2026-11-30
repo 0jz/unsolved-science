@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build web/data/leaderboard.json, web/data/verified.json, and merge dead ends into web/data/graveyard.json.
+"""Build web/data/leaderboard.json, web/data/verified.json, web/data/empirical_track.json, and merge dead ends into web/data/graveyard.json.
 
 Data-driven and deterministic (same repository state -> byte-identical output):
   * Reference/baseline entries (clearly marked "reference": true):
@@ -10,7 +10,8 @@ Data-driven and deterministic (same repository state -> byte-identical output):
   * Real contributors: every file in submissions/solutions/**/*.json and
     submissions/graveyard/**/*.json that passes tools/submission_lib.check_submission
     (schema, catalog, verifier) is credited:
-      solution +500, milestone +150, spec_audit +50, reduction +40, dead_end +20.
+      solution +500, milestone +150, lab_confirmation +150, wet_lab_prediction +80,
+      spec_audit +50, reduction +40, dead_end +20.
   * Graveyard: curated entries are preserved; every valid dead-end submission is
     (re)generated with a stable id (DEAD-<PROBLEM-ID>-<file stem>), deduplicated by id.
     Removing a submission file removes its generated entry on the next build.
@@ -45,6 +46,7 @@ WEB_DATA = ROOT / "web" / "data"
 GRAVEYARD_PATH = WEB_DATA / "graveyard.json"
 LEADERBOARD_PATH = WEB_DATA / "leaderboard.json"
 VERIFIED_PATH = WEB_DATA / "verified.json"
+EMPIRICAL_PATH = WEB_DATA / "empirical_track.json"
 FLAGSHIP_PATH = WEB_DATA / "shards" / "flagship.json"
 BLOB_BASE = "https://github.com/Okidoki9903/unsolved-science/blob/main/"
 SHOWCASE_TYPES = {"solution", "milestone"}
@@ -54,7 +56,7 @@ REFERENCE_BASELINES = [
     ("PHYS-0001", "verifiers/phys-0001-qldpc/example_steane_7_1_3.json", "Steane [[7,1,3]] exact GF(2) CSS check with exact distance"),
     ("HLTH-0001", "verifiers/hlth-0001-nowcasting/example_baseline_submission.json", "Nowcasting reference baseline (public dev set, WIS <= 25)"),
 ]
-TYPE_LABEL = {"solution": "Solution", "milestone": "Milestone", "spec_audit": "Spec audit", "reduction": "Reduction", "dead_end": "Dead end"}
+TYPE_LABEL = {"solution": "Solution", "milestone": "Milestone", "spec_audit": "Spec audit", "reduction": "Reduction", "dead_end": "Dead end", "wet_lab_prediction": "Testable prediction", "lab_confirmation": "Lab confirmation"}
 
 
 # --------------------------------------------------------------------------- signing
@@ -172,8 +174,9 @@ def reference_entries(signer: Signer, curated_graveyard: list[dict[str, Any]], a
     ]
 
 
-BADGES = [("solution", "Solver"), ("milestone", "Milestone Hunter"), ("reduction", "Reducer"),
-          ("spec_audit", "Spec Auditor"), ("dead_end", "Graveyard Cartographer")]
+BADGES = [("solution", "Solver"), ("milestone", "Milestone Hunter"),
+          ("lab_confirmation", "Lab Confirmer"), ("wet_lab_prediction", "Prediction Author"),
+          ("reduction", "Reducer"), ("spec_audit", "Spec Auditor"), ("dead_end", "Graveyard Cartographer")]
 
 
 
@@ -325,7 +328,7 @@ def contributor_entries(valid: list[sl.Result], signer: Signer) -> list[dict[str
                 "certificate": signer.certificate(body),
             })
         points = sum(sl.points_for(r.data) for r in rs)
-        badge = next(label for t, label in BADGES if types.get(t))
+        badge = next((label for t, label in BADGES if types.get(t)), "Contributor")
         problems = sorted({r.data["problem_id"] for r in rs})
         agents = Counter(r.data["agent"] for r in rs if r.data.get("agent"))
         out.append({
@@ -341,6 +344,8 @@ def contributor_entries(valid: list[sl.Result], signer: Signer) -> list[dict[str
             "baseline_checks": sum(1 for r in rs if r.verifier_report is not None),
             "spec_audits": types["spec_audit"], "dead_ends_logged": types["dead_end"],
             "reductions_created": types["reduction"],
+            "wet_lab_predictions": types["wet_lab_prediction"],
+            "lab_confirmations": types["lab_confirmation"],
         })
     return out
 
@@ -366,6 +371,177 @@ def graveyard_entries(valid: list[sl.Result]) -> list[dict[str, Any]]:
     return sorted(out, key=lambda e: e["id"])
 
 
+
+STATUS_RANK = {
+    "experimentally_confirmed": 4,
+    "experimentally_refuted": 3,
+    "wet_lab_ready": 2,
+    "computational_candidates": 1,
+    "open": 0,
+}
+
+
+def _submission_id(path: str) -> str:
+    p = pathlib.PurePosixPath(path)
+    return f"{p.parent.name}/{p.stem}"
+
+
+def empirical_track(valid: list[sl.Result]) -> dict[str, Any]:
+    """Build the empirical / wet-lab track without touching formal verified/solved status.
+
+    Progression: open -> computational_candidates -> wet_lab_ready
+    -> experimentally_confirmed | experimentally_refuted.
+    Only problems that have entered the track are listed.
+    """
+    catalog = sl.catalog()
+    predictions: list[dict[str, Any]] = []
+    confirmations: list[dict[str, Any]] = []
+    pred_by_id: dict[str, dict[str, Any]] = {}
+    by_problem: dict[str, dict[str, Any]] = {}
+
+    def ensure_problem(pid: str) -> dict[str, Any] | None:
+        if pid in by_problem:
+            return by_problem[pid]
+        prob = catalog.get(pid) or {}
+        row = {
+            "problem_id": pid,
+            "title": prob.get("title") or pid,
+            "domain": prob.get("domain") or "",
+            "field": prob.get("field") or "",
+            "subfield": prob.get("subfield") or "",
+            "empirical_status": "open",
+            "prediction_ids": [],
+            "confirmation_ids": [],
+        }
+        by_problem[pid] = row
+        return row
+
+    def bump(pid: str, status: str) -> None:
+        row = ensure_problem(pid)
+        if row is None:
+            return
+        if STATUS_RANK.get(status, 0) > STATUS_RANK.get(row["empirical_status"], 0):
+            row["empirical_status"] = status
+
+    for r in valid:
+        data = r.data
+        ctype = r.contribution_type
+        pid = data.get("problem_id")
+        if not pid:
+            continue
+        card = data.get("prediction_card") if isinstance(data.get("prediction_card"), dict) else None
+        if ctype == "wet_lab_prediction" or (card and (ctype == "wet_lab_prediction" or sl.is_empirical_problem(catalog.get(pid)))):
+            if card and all(card.get(k) for k in ("prediction", "falsification_criterion", "minimal_protocol")):
+                sid = _submission_id(r.path)
+                entry = {
+                    "id": sid,
+                    "problem_id": pid,
+                    "handle": data["github_handle"],
+                    "agent": data.get("agent") or "",
+                    "date": data.get("date") or "",
+                    "summary": (data.get("summary") or "").strip(),
+                    "prediction": card["prediction"],
+                    "falsification_criterion": card["falsification_criterion"],
+                    "minimal_protocol": card["minimal_protocol"],
+                    "submission_path": r.path,
+                    "submission_url": BLOB_BASE + r.path,
+                    "confirmations": [],
+                }
+                predictions.append(entry)
+                pred_by_id[sid] = entry
+                row = ensure_problem(pid)
+                row["prediction_ids"].append(sid)
+                bump(pid, "wet_lab_ready")
+        if ctype in ("solution", "milestone") and sl.is_empirical_problem(catalog.get(pid)):
+            bump(pid, "computational_candidates")
+
+    for r in valid:
+        if r.contribution_type != "lab_confirmation":
+            continue
+        data = r.data
+        conf = data.get("lab_confirmation") or {}
+        pid = data["problem_id"]
+        sid = _submission_id(r.path)
+        pref = str(conf.get("prediction_ref") or "").strip().removesuffix(".json")
+        pred = pred_by_id.get(pref)
+        pred_handle = (pred or {}).get("handle") or ""
+        if not pred_handle:
+            target = sl.prediction_ref_path(pref)
+            if target is not None and target.is_file():
+                try:
+                    pred_handle = json.loads(target.read_text(encoding="utf-8")).get("github_handle") or ""
+                except (OSError, UnicodeDecodeError, json.JSONDecodeError, AttributeError):
+                    pred_handle = ""
+        credit = sl.confirmation_credit(pred_handle, conf.get("outcome") or "", conf.get("lab_or_authors") or "")
+        entry = {
+            "id": sid,
+            "problem_id": pid,
+            "handle": data["github_handle"],
+            "date": data.get("date") or "",
+            "summary": (data.get("summary") or "").strip(),
+            "outcome": conf.get("outcome"),
+            "lab_or_authors": conf.get("lab_or_authors") or "",
+            "prediction_ref": pref,
+            "prediction_handle": pred_handle,
+            "credit": credit,
+            "submission_path": r.path,
+            "submission_url": BLOB_BASE + r.path,
+        }
+        if conf.get("evidence_doi"):
+            entry["evidence_doi"] = conf["evidence_doi"]
+        if conf.get("evidence_url"):
+            entry["evidence_url"] = conf["evidence_url"]
+        if conf.get("prediction_url"):
+            entry["prediction_url"] = conf["prediction_url"]
+        confirmations.append(entry)
+        if pred is not None:
+            pred["confirmations"].append(entry)
+        row = ensure_problem(pid)
+        row["confirmation_ids"].append(sid)
+        outcome = conf.get("outcome")
+        if outcome == "confirmed":
+            bump(pid, "experimentally_confirmed")
+        elif outcome == "refuted":
+            bump(pid, "experimentally_refuted")
+
+    problems = [by_problem[k] for k in sorted(by_problem)]
+    # Drop problems that never left "open" (shouldn't happen, but keep the feed tight).
+    problems = [p for p in problems if p["empirical_status"] != "open"]
+    for row in problems:
+        row["prediction_ids"].sort()
+        row["confirmation_ids"].sort()
+    predictions.sort(key=lambda e: (e["problem_id"], e["handle"].lower(), e["id"]))
+    confirmations.sort(key=lambda e: (e["problem_id"], e["handle"].lower(), e["id"]))
+    status_counts = {
+        "computational_candidates": 0,
+        "wet_lab_ready": 0,
+        "experimentally_confirmed": 0,
+        "experimentally_refuted": 0,
+    }
+    for row in problems:
+        status_counts[row["empirical_status"]] = status_counts.get(row["empirical_status"], 0) + 1
+    dates = [e["date"] for e in predictions + confirmations if e.get("date")]
+    return {
+        "updated_at": max(dates) if dates else SEED_DATE,
+        "note": (
+            "Empirical / wet-lab verification track. Formal Lean 4 and machine-verified "
+            "'solved' status is unchanged: a testable prediction, in-silico candidate, or "
+            "computational result never marks an empirical problem solved. Experimental "
+            "confirmation or refutation is recorded only via a lab_confirmation with a DOI "
+            "or public evidence URL, and co-credits the original prediction author."
+        ),
+        "counts": {
+            **status_counts,
+            "predictions": len(predictions),
+            "confirmations": len(confirmations),
+            "problems_in_track": len(problems),
+        },
+        "problems": problems,
+        "predictions": predictions,
+        "confirmations": confirmations,
+    }
+
+
 def progress_summary(valid: list[sl.Result], graveyard: list[dict[str, Any]]) -> dict[str, Any]:
     """Honest global progress: no reference baselines, no catalogue padding.
 
@@ -377,7 +553,7 @@ def progress_summary(valid: list[sl.Result], graveyard: list[dict[str, Any]]) ->
     total = len(sl.catalog())
     solved = {r.data["problem_id"] for r in valid if r.contribution_type == "solution"}
     milestone_p = {r.data["problem_id"] for r in valid if r.contribution_type == "milestone"} - solved
-    other_p = {r.data["problem_id"] for r in valid if r.contribution_type in ("reduction", "spec_audit")}
+    other_p = {r.data["problem_id"] for r in valid if r.contribution_type in ("reduction", "spec_audit", "wet_lab_prediction", "lab_confirmation")}
     dead_p = {g["problem_id"] for g in graveyard if g.get("problem_id") in sl.catalog()}
     in_progress = (milestone_p | other_p | dead_p) - solved
     open_n = total - len(solved) - len(in_progress)
@@ -392,16 +568,18 @@ def progress_summary(valid: list[sl.Result], graveyard: list[dict[str, Any]]) ->
         "problems_with_milestones": len(milestone_p),
         "problems_with_dead_ends": len(dead_p - solved),
         "dead_ends_documented": len(graveyard),
+        "wet_lab_predictions": sum(1 for r in valid if r.contribution_type == "wet_lab_prediction"),
+        "lab_confirmations": sum(1 for r in valid if r.contribution_type == "lab_confirmation"),
         "definitions": {
-            "solved": "A merged solution that the problem's verifier accepts as a new record, or that a maintainer confirmed solves the stated problem. Reference baselines never count.",
-            "in_progress": "Unsolved problems with a verified milestone, a merged reduction or spec audit, or at least one documented dead end.",
+            "solved": "A merged solution that the problem's verifier accepts as a new record, or that a maintainer confirmed solves the stated problem. Reference baselines never count. Wet-lab predictions and experimental lab confirmations never count as formally solved.",
+            "in_progress": "Unsolved problems with a verified milestone, a merged reduction, spec audit, testable wet-lab prediction or lab confirmation, or at least one documented dead end.",
             "open": "No verified progress yet.",
         },
     }
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Build leaderboard.json, verified.json and graveyard.json from submissions/")
+    ap = argparse.ArgumentParser(description="Build leaderboard.json, verified.json, empirical_track.json and graveyard.json from submissions/")
     ap.add_argument("--strict", action="store_true", help="exit 1 if any submission file is invalid")
     ap.add_argument("--verified-only", action="store_true",
                     help="write only web/data/verified.json (no verifier re-run, no leaderboard/graveyard rewrite)")
@@ -446,6 +624,8 @@ def main() -> int:
             "documented_dead_end": sl.POINTS["dead_end"],
             "milestone_reduction": sl.POINTS["reduction"],
             "independent_replication": sl.POINTS["replication"],
+            "wet_lab_prediction": sl.POINTS["wet_lab_prediction"],
+            "lab_confirmation": sl.POINTS["lab_confirmation"],
         },
         "certificates": {
             "content_addressing": "SHA-256 of canonical JSON (submission, verifier script and certificate body)",
@@ -456,7 +636,7 @@ def main() -> int:
         "note": (
             "Built by scripts/build_community.py from merged files in submissions/. "
             "Solutions and milestones on problems with a machine verifier are re-verified on every build; "
-            "spec audits, reductions and dead ends are credited after maintainer review and merge. "
+            "spec audits, reductions, wet-lab predictions, lab confirmations and dead ends are credited after maintainer review and merge. "
             "Entries marked as reference are baselines, not competitors. "
             + ("Certificates are Ed25519-signed." if signer.enabled else "Certificates are SHA-256 content hashes (not signed yet).")
         ),
@@ -466,12 +646,18 @@ def main() -> int:
     lb_changed = write_if_changed(LEADERBOARD_PATH, payload)
     verified = verified_showcase(valid)
     vf_changed = write_if_changed(VERIFIED_PATH, verified)
+    empirical = empirical_track(valid)
+    em_changed = write_if_changed(EMPIRICAL_PATH, empirical)
     print(f"Leaderboard: {len(people)} contributor(s) + {len(refs)} reference entries "
           f"({'updated' if lb_changed else 'unchanged'}); graveyard: {len(curated)} curated + "
           f"{len(generated)} from submissions ({'updated' if gy_changed else 'unchanged'}); "
           f"verified showcase: {verified['counts']['total']} entries "
           f"({verified['counts']['lean4']} Lean 4, {verified['counts']['machine']} machine, "
           f"{'updated' if vf_changed else 'unchanged'}); "
+          f"empirical track: {empirical['counts']['problems_in_track']} problem(s), "
+          f"{empirical['counts']['predictions']} prediction(s), "
+          f"{empirical['counts']['confirmations']} confirmation(s) "
+          f"({'updated' if em_changed else 'unchanged'}); "
           f"certificates {'Ed25519-signed' if signer.enabled else 'unsigned (SHA-256 only)'}; "
           f"{len(results) - len(valid)} invalid submission(s) skipped")
     return 1 if args.strict and len(valid) != len(results) else 0
