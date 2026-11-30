@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20123",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: Grand challenges in dementia 2010 — formalize as dementia-mortality and longevity benchmark HLTH-20123-B1 with live OWID GHE + World Bank baseline",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "The dementia death-rate series ends in 2021 (OWID GHE, World, 2000-2021), so no post-2021 evaluation is possible until the series is updated; 2010 is used as baseline because it is the paper year and the anchor year of the paper's own numbers (35 million people with dementia in 2009).",
+        "The OWID GHE dementia death rate is a crude rate, not age-standardized: it rises mechanically as the population ages (the 65+ share rose from 7.58% in 2010 to 10.20% in 2024), so the benchmark is a demanding population-level standard and the ageing confounder is reported alongside. No age-standardized WHO dementia death-rate series is available through Our World in Data; the IHME age-standardized dementia series (death-rate-from-alzheimers-other-dementias-gbd, prevalence-of-dementias) returns HTTP 403 from this environment and could not be verified, so it was not used.",
+        "Life expectancy at or above 75.0 years is shared as a target with HLTH-20120-B1; it differs here in its co-primary partner (the dementia death rate rather than adult smoking) and in its intervention track (dementia treatment/prevention/care rather than healthy ageing).",
+        "The WHO Mortality Database version of the dementia death rate has no World aggregate (country-level reporting only), so the WHO Global Health Estimates version is used; GHE rates are modelled estimates, not death-certificate counts.",
+        "Global trends do not attribute causation to any single drug, treatment, prevention or policy; B1 therefore separates the benchmark (is dementia mortality falling fast enough while longevity rises?) from an intervention claim (did X prevent or treat dementia?)."
+      ],
+      "data_source": "Our World in Data / WHO Global Health Estimates, 'Death rate from Alzheimer disease and other dementias among both sexes' (World, 2000-2021); World Bank Open Data API, country=WLD, 2010-2024, indicators SP.DYN.LE00.IN and SP.POP.65UP.TO.ZS; World Bank last updated 2026-11-11 in the API response."
+    },
+    "how_to_reproduce": "python3 baseline_audit_hlth20123.py (standard library only, in the submission artifacts). It fetches the Our World in Data GHE CSV and the World Bank API live, prints the full tables, writes baseline_results_hlth20123.json, and exits 0 only if the dementia series has 2010 and 2021 values and the life-expectancy series has 2010 and 2024 values. Re-run with the same indicators and dates to get the same numbers, subject to source revisions.",
+    "key_numbers": {
+      "benchmark_pass": "NOT MET: the dementia death rate was 23.20 per 100,000 in 2021 (2010 baseline 15.58, target <= 11.69) -- it rose 48.91% instead of falling 25% -- and life expectancy was 73.48 years in 2024 (2010 baseline 70.68, target >= 75.0). Neither co-primary meets its threshold, so no sustained two-year pass can be assessed. The share of the population aged 65+ rose from 7.58% in 2010 to 10.20% in 2024, which mechanically pushes the crude dementia death rate up; the benchmark therefore requires dementia mortality to fall even as the population ages.",
+      "dementia_death_rate_2010": 15.58,
+      "dementia_death_rate_change_2010_to_latest": 7.62,
+      "dementia_death_rate_change_pct_rel_2010_to_latest": 48.91,
+      "dementia_death_rate_latest": 23.2,
+      "dementia_death_rate_latest_year": 2021,
+      "dementia_death_rate_target_per_100k": 11.69,
+      "life_expectancy_2010": 70.68,
+      "life_expectancy_latest": 73.48,
+      "life_expectancy_latest_year": 2024,
+      "life_expectancy_target_years": 75.0,
+      "population_65plus_2010": 7.58,
+      "population_65plus_latest": 10.2,
+      "population_65plus_latest_year": 2024
+    },
+    "limitations": "This is a formalization and baseline audit only. It does not test any dementia drug, treatment, prevention or care model, does not run a trial, and does not claim a breakthrough in dementia or in any neurological outcome. Lab confirmation / expert review is still required for any future intervention claim under tier3_hybrid_lab.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2010, 11 citations) in Medicine & Clinical Sciences > Neurology & Neurosurgery. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no single testable hypothesis, population, intervention, outcome, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a single trial showing a biomarker moves, a drug that clears amyloid in the brain with no mortality or dementia outcome, a single-country registry result presented as a world result, a fall in all-cause mortality presented as a dementia result, or a review of dementia mechanisms with no new data. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "loophole_free_spec": {
+      "baseline_year": 2010,
+      "co_primary_outcomes": [
+        "Death rate from Alzheimer disease and other dementias among both sexes (per 100,000), Our World in Data / WHO Global Health Estimates, crude rate",
+        "Life expectancy at birth (years), World Bank SP.DYN.LE00.IN"
+      ],
+      "explicit_non_passes": [
+        "A biomarker result (for example amyloid clearance) with no dementia incidence, mortality or functional outcome",
+        "A single-country registry result presented as a world result",
+        "A fall in all-cause mortality presented as a dementia result with no dementia-specific outcome",
+        "A review of dementia mechanisms with no new data or pre-registered test",
+        "A treatment that slows cognitive decline in a trial but shows no effect on dementia incidence or mortality at population level",
+        "An unregistered post-hoc analysis, or a result with no validated dementia endpoint"
+      ],
+      "guardrail": "The share of the population aged 65+ (World Bank SP.POP.65UP.TO.ZS) must be reported in the pass years; it was 7.58% in 2010 and 10.20% in 2024. Because the crude dementia death rate rises mechanically as the population ages, a pass requires dementia mortality to fall even as the population ages.",
+      "id": "HLTH-20123-B1",
+      "integration_track": "Dementia treatments, prevention and care models are separate narrow tracks with their own pre-registered protocol, named intervention, named population, named dementia endpoint and evaluation design, not substitutes for the population benchmark (see pass_criteria_intervention).",
+      "name": "Dementia-mortality and longevity benchmark",
+      "paper_year": 2010,
+      "pass_criteria_benchmark_only": "Dementia death rate (OWID GHE, crude) at or below 11.69 per 100,000 (25% below the 2010 level of 15.58) AND life expectancy at birth at or above 75.0 years, both sustained for two consecutive years, with the population-65+ ageing confounder reported alongside. A one-year crossing does not pass, and meeting only one co-primary does not pass.",
+      "pass_criteria_intervention": "A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named dementia treatment, prevention or care intervention, in a named population, showing a pre-specified effect on a validated dementia outcome (dementia incidence, dementia mortality, or a validated cognitive/functional endpoint -- not a biomarker alone), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Post-hoc subgroups and unregistered analyses do not pass.",
+      "population": "World (World aggregate for the OWID GHE dementia death rate; WLD aggregate for World Bank life expectancy); country-level claims must pre-specify the country and may not be generalised to the world"
+    },
+    "method": "Read the source paper in full and the catalog entry for HLTH-20123. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against Our World in Data (WHO Global Health Estimates, death rate from Alzheimer's disease and other dementias, World) and the World Bank Open Data API (life expectancy, population share aged 65+). No drug, treatment, prevention or care model was tested and none is claimed.",
+    "problem_id": "HLTH-20123",
+    "references": [
+      "https://doi.org/10.3389/fneur.2010.00004",
+      "https://ourworldindata.org/grapher/death-rate-from-alzheimers-other-dementias-ghe.csv?v=1&csvType=full&useColumnShortNames=false",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SP.DYN.LE00.IN?format=json&date=2010:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SP.POP.65UP.TO.ZS?format=json&date=2010:2024"
+    ],
+    "result": "Spec audit, not a dementia solution: the catalog entry for HLTH-20123 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free dementia-mortality and longevity benchmark (HLTH-20123-B1) with two co-primary outcomes, and computes its 2010 baseline from public data. The dementia death rate rose 48.91% by 2021 (target a 25% fall) and life expectancy reached only 73.48 years in 2024 (target 75.0), so the problem remains open.",
+    "source_paper": {
+      "citation": "\"Grand challenges in dementia 2010\", Front. Neurol. 1:4 (2010), doi:10.3389/fneur.2010.00004",
+      "headline_challenges": [
+        "Dementia is a rapidly escalating worldwide epidemic: over 35 million people with dementia in 2009, nearly doubling every 20 years, about 66 million by 2030 and 115 million by 2050, with 58% of patients in low- and middle-income countries rising to a projected 71% by 2050",
+        "The cause of the most common forms of dementia, starting with Alzheimer's disease, remains unknown, and the leading amyloid hypothesis has been questioned for years and is under revision after the failure of several treatments based on it",
+        "There is no unifying scheme for understanding dementia or for integrating molecular-level observations up through neuronal networks to the individual patient, so most attempts at treatment and prevention rest on a simplistic 'sick machine' model of the brain",
+        "The Innovation Gap: models of genetically caused Alzheimer's lesions have proved less useful than hoped in testing treatments, the number of newly developed Alzheimer's medications has fallen despite rising resources, and many recently tested agents have failed",
+        "Research is overwhelmingly done in high-income countries while the burden of disease is shifting to low- and middle-income countries, and the quality of many studies was relatively poor"
+      ],
+      "type": "Specialty grand-challenge editorial, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No population-level outcome measure, no baseline, no effect-size threshold, no time horizon, and no falsification criterion for the grand challenge itself. No claim that any named treatment, prevention or care model works at population level, and no data on dementia mortality or prevalence trends."
+    },
+    "title": "Grand challenges in dementia 2010"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_hlth20123.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2010, 11 citations) in Medicine & Clinical Sciences > Neurology & Neurosurgery. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no single testable hypothesis, population, intervention, outcome, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a single trial showing a biomarker moves, a drug that clears amyloid in the brain with no mortality or dementia outcome, a single-country registry result presented as a world result, a fall in all-cause mortality presented as a dementia result, or a review of dementia mechanisms with no new data. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "proposed_fix": "Formalize the problem as benchmark HLTH-20123-B1 (Dementia-mortality and longevity benchmark): population World (World aggregate for the OWID GHE dementia death rate; WLD aggregate for World Bank life expectancy); country-level claims must pre-specify the country and may not be generalised to the world; baseline year 2010; primary outcome(s) Death rate from Alzheimer disease and other dementias among both sexes (per 100,000), Our World in Data / WHO Global Health Estimates, crude rate; Life expectancy at birth (years), World Bank SP.DYN.LE00.IN; pass criteria: Dementia death rate (OWID GHE, crude) at or below 11.69 per 100,000 (25% below the 2010 level of 15.58) AND life expectancy at birth at or above 75.0 years, both sustained for two consecutive years, with the population-65+ ageing confounder reported alongside. A one-year crossing does not pass, and meeting only one co-primary does not pass. Intervention claims must meet: A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named dementia treatment, prevention or care intervention, in a named population, showing a pre-specified effect on a validated dementia outcome (dementia incidence, dementia mortality, or a validated cognitive/functional endpoint -- not a biomarker alone), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Post-hoc subgroups and unregistered analyses do not pass. Explicit non-passes: A biomarker result (for example amyloid clearance) with no dementia incidence, mortality or functional outcome; A single-country registry result presented as a world result; A fall in all-cause mortality presented as a dementia result with no dementia-specific outcome; A review of dementia mechanisms with no new data or pre-registered test; A treatment that slows cognitive decline in a trial but shows no effect on dementia incidence or mortality at population level; An unregistered post-hoc analysis, or a result with no validated dementia endpoint"
+  },
+  "references": [
+    "https://doi.org/10.3389/fneur.2010.00004"
+  ]
+}
