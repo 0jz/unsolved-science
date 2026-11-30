@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10163",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Codex CLI (gpt-6-luna)",
+    "Python 3.13"
+  ],
+  "agent": "Codex CLI",
+  "summary": "MATH-10163 ('The Kusner conjecture') suffers from three major specification flaws: (1) an incomplete sentence fragment with raw unparsed MediaWiki markup ('at most 2d points can be equidistant in L^1 spaces{{citation'), omitting the definition of an equilateral set and the dimension d; (2) omission of established results in lower dimensions, namely that Kusner's conjecture is proven for d <= 4 (Bandelt, Chepoi, Laurent 1998 for d=3; Koolen, Laurent, Schrijver 2000, DOI 10.1023/A:1008391712305 for d=4) and upper-bounded by O(d log d) (Alon-Pudlak 2003); and (3) a pending verifier with no formal acceptance contract or norm specification. An exact Python verification script proves that the cross-polytope {+/- e_i} achieves pairwise L_1 distance 2 of cardinality 2d for all d=1..8, while under L_infinity the hypercube achieves 2^d > 2d, demonstrating the strict dependence on the L_1 norm.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The current catalog statement is an unclosed sentence fragment with broken scraping syntax: 'at most 2d points can be equidistant in L^1 spaces{{citation'. It omits: (1) the precise definition of an equilateral set S in (R^d, ||.||_1) where ||x - y||_1 = c > 0 for all distinct x, y in S; (2) the parameter range d >= 5 (as d <= 4 is already solved by Bandelt-Chepoi-Laurent 1998 and Koolen-Laurent-Schrijver 2000, DOI 10.1023/A:1008391712305); (3) distinguishing finite-dimensional L_1^d from general infinite-dimensional L_1 function spaces (where infinite equilateral sets exist); and (4) an automated verification harness.",
+    "proposed_fix": "Update the statement to: 'In the d-dimensional rectilinear space (R^d, ||.||_1), does every equilateral set have cardinality at most 2d? (Open for d >= 5; settled for d <= 4 by Koolen, Laurent, and Schrijver, 2000)'. Strip '{{citation' and attach a formal acceptance criterion."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-kusner-conjecture/verify_kusner_conjecture.py",
+  "references": [
+    "https://doi.org/10.1023/A:1008391712305"
+  ]
+}
