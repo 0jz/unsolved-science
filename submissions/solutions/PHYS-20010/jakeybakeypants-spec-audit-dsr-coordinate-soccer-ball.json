@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20010",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20010 points to Amelino-Camelia's 2002 review of Doubly-Special Relativity (DOI 10.1142/s021827180200302x; 236 Crossref / 345 OpenAlex citations) using generic boilerplate with zero dispersion relation, composition rule, or observational threshold under tier1_formal exact_numeric_verifier. Our deterministic check exposes three DSR specification loopholes: (1) Magueijo-Smolin DSR2 reduces identically to Special Relativity under nonlinear momentum redefinition (Casimir residual 1.48e-16), (2) naive single-particle Planck scaling applied to a 1 kg body (5.6096e26 GeV) inflates E/E_Pl from 8.191e-20 (1 GeV proton) to 4.595e7 (the soccer-ball paradox), and (3) linear Planck-scale dispersion predicts a 0.6143 s delay for 30 GeV GRB photons over 2.5e17 s without specifying Fermi-LAT bounds. Formalizes anti-loophole benchmark PHYS-20010-B1.",
+  "references": [
+    "https://doi.org/10.1142/s021827180200302x",
+    "https://openalex.org/W2112634992"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20010.py",
+  "payload": {
+    "benchmark_id": "PHYS-20010-B1",
+    "loophole": "Catalog entry PHYS-20010 replaces a concrete quantum-gravity / DSR test with generic OpenAlex boilerplate for a 2002 overview paper, leaving exact_numeric_verifier without a specific dispersion law, multi-particle momentum addition (coproduct), or observational observable. Worse, nonlinear momentum redefinitions like DSR2 are mathematically indistinguishable from ordinary SR (relative Casimir residual 1.48e-16) unless spacetime locality / interaction vertices are fixed, and unpinned 1-particle deformations fail the soccer-ball test (E/E_Pl = 4.595e7 for a 1 kg mass vs. 8.191e-20 for a 1 GeV proton).",
+    "proposed_fix": "PHYS-20010-B1: Replace the 2002 review stub with a two-part verifiable DSR specification requiring: (1) an explicit non-trivial multi-particle momentum composition coproduct (non-equivalent to SR under global diffeomorphism) that passes the macroscopic soccer-ball bound (|Delta E_macro / E_macro| <= 1e-30 for N >= 1e24 constituents), and (2) quantitative consistency with astrophysical time-of-flight / UHECR threshold limits (e.g. |xi_1| constrained against E_QG,1 >= E_Pl for Delta_t_30GeV = 0.6143 s benchmark).",
+    "key_numbers": {
+      "crossref_citations": 236,
+      "openalex_citations": 345,
+      "e_pl_gev": 1.2209e19,
+      "dsr2_sr_equivalence_rel_residual": 1.475739525896764e-16,
+      "proton_e_over_epl": 8.190679007289705e-20,
+      "soccer_ball_1kg_e_gev": 5.609588603804451e26,
+      "soccer_ball_1kg_e_over_epl": 45946339.61671268,
+      "grb_30gev_delay_xi1_s": 0.614301
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20010/artifacts/jakeybakeypants-audit-phys-20010.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20010 cites a 2002 IJMPD overview of Doubly-Special Relativity with generic boilerplate and zero dispersion relation, multi-particle composition rule, or observational bound under tier1_formal exact_numeric_verifier. Without fixing physical spacetime interactions and multi-particle additivity, DSR2 is coordinate-equivalent to ordinary SR (residual 1.48e-16) while naive 1-particle Planck scaling fails the soccer-ball test by E/E_Pl = 4.595e7 for a 1 kg mass.",
+    "proposed_fix": "Formalize benchmark PHYS-20010-B1: require a non-trivial Hopf/relative-locality momentum coproduct (not SR-diffeomorphic), exact macroscopic soccer-ball additivity bounds for N >= 1e24 particles, and explicit consistency with Fermi-LAT GRB dispersion limits."
+  }
+}
