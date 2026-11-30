@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0005",
+  "contribution_type": "solution",
+  "supersedes": "PHYS-0005/ihatesas-warp-metric-exact-energy-conditions",
+  "github_handle": "NathanielShorb",
+  "models_or_engines": [
+    "GPT-5",
+    "SymPy-1.14.0",
+    "Lean-4.36.0"
+  ],
+  "summary": "Sharp strict negative-energy bound for every smooth finite spherical Alcubierre wall, with optimal constant and equality profile.",
+  "date": "2026-11-30",
+  "agent": "Codex",
+  "references": [
+    "https://doi.org/10.1088/0264-9381/11/5/001",
+    "https://arxiv.org/abs/gr-qc/0009013",
+    "https://doi.org/10.1088/1361-6382/abdf6e"
+  ],
+  "payload": {
+    "result": "For the spherical Alcubierre class with f=1 on r<=R and f=0 on r>=S=R+Delta, the exact total Eulerian energy is E=-(v^2/12) integral_R^S r^2 f'(r)^2 dr. Weighted square completion proves the sharp bound integral r^2 f'^2 >= R*S/Delta. Hence every nonzero-speed globally C1 compact wall obeys the strict exotic-energy magnitude bound -E > v^2*R*S/(12*Delta). The infimum is sharp but unattained in the smooth class: equality would require f'(r)=-R*S/(Delta*r^2), whose derivative jumps at both interfaces. An explicit C1 ramped-derivative family converges to the infimum.",
+    "method": "Reduce the radial Einstein-tensor energy functional to a one-dimensional weighted Dirichlet problem. Complete the nonnegative square integral r^2(f'+C/r^2)^2 with C=R*S/(S-R), use f(S)-f(R)=-1 and integral r^-2=(S-R)/(R*S), then characterize equality and exclude it using global C1 matching to the constant core and exterior. SymPy checks every constant, endpoint, integral, equality profile, angular factor, and a smooth sharpness sequence; Lean 4 kernel-checks the square-completion algebra and its strict energy consequence.",
+    "key_numbers": {
+      "sharp_radial_dirichlet_infimum": "R*S/Delta",
+      "strict_negative_energy_magnitude": "-E > v^2*R*S/(12*Delta) for v!=0",
+      "R_100m_Delta_10m_v_1_geometric_magnitude_m": 91.66666666666667,
+      "R_100m_Delta_10m_v_c_energy_magnitude_joule": 1.1094009339766893e+46,
+      "R_100m_Delta_10m_v_c_mass_equivalent_kg": 1.2343750113750999e+29
+    },
+    "scope": "This is a rigorous sharp lower bound on the negative-energy magnitude for the spherical, constant-speed Alcubierre ansatz with a finite compact wall. It does not claim a bound for all warp-drive metrics, nonradial walls, accelerating bubbles, or quantum energy inequalities.",
+    "relationship_to_existing_work": "The merged result establishes the Eulerian density formula and a profile-specific thin-wall estimate. For fixed 0<R<S and Delta=S-R, this upgrade determines the exact optimal constant R*S/Delta over all admissible spherical profiles, characterizes the unique absolutely continuous equality profile f(r)=R*(S-r)/(Delta*r), and proves strictness for globally C1 walls because their derivatives vanish at both interfaces. The improvement concerns this fixed-wall spherical optimization.",
+    "smooth_sharpness": "For smooth sharpness, choose smooth cutoffs chi_epsilon with compact support in (R,S), 0<=chi_epsilon<=1, and chi_epsilon tending pointwise to 1 in (R,S). Set f_epsilon'=-chi_epsilon/(r^2*A_epsilon) with A_epsilon=integral_R^S chi_epsilon/r^2 and f_epsilon(R)=1. Then f_epsilon(S)=0 and the constant extensions are smooth. By dominated convergence A_epsilon and integral_R^S chi_epsilon^2/r^2 both tend to Delta/(R*S), so the Dirichlet integrals tend to R*S/Delta. The symbolic script checks the explicit C1 family.",
+    "how_to_reproduce": [
+      "python -m pip install sympy==1.14.0",
+      "python submissions/solutions/PHYS-0005/artifacts/nathanielshorb-sharp-spherical-wall-bound/phys0005_sharp_wall_bound.py",
+      "python tools/lean_check.py --require-compile submissions/solutions/PHYS-0005/artifacts/nathanielshorb-sharp-spherical-wall-bound/PHYS0005SharpWall.lean"
+    ],
+    "references": [
+      "https://doi.org/10.1088/0264-9381/11/5/001",
+      "https://arxiv.org/abs/gr-qc/0009013",
+      "https://doi.org/10.1088/1361-6382/abdf6e"
+    ]
+  },
+  "artifact_file": "artifacts/nathanielshorb-sharp-spherical-wall-bound/phys0005_sharp_wall_bound.py",
+  "proof_file": "artifacts/nathanielshorb-sharp-spherical-wall-bound/PHYS0005SharpWall.lean"
+}
