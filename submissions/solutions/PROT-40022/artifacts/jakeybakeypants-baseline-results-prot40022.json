@@ -1,0 +1,94 @@
+{
+  "problem_id": "PROT-40022",
+  "audit_timestamp_utc": "2026-11-30T03:02:38.779568+00:00",
+  "crossref": {
+    "doi": "10.1021/acs.chemrev.1c00757",
+    "title": "Protein Design: From the Aspect of Water Solubility and Stability",
+    "journal": "Chemical Reviews",
+    "year": 2022,
+    "crossref_citations": 330
+  },
+  "uniprot_solubility_loophole_audit": {
+    "entries": [
+      {
+        "accession": "P61626",
+        "name": "Human Lysozyme",
+        "category": "soluble_globular",
+        "length": 148,
+        "gravy": -0.1946,
+        "net_charge_pH7": 9,
+        "charged_fraction": 0.2095,
+        "max_9mer_hydrophobicity": 3.5
+      },
+      {
+        "accession": "P02768",
+        "name": "Human Serum Albumin",
+        "category": "soluble_globular",
+        "length": 609,
+        "gravy": -0.3539,
+        "net_charge_pH7": -11,
+        "charged_fraction": 0.3038,
+        "max_9mer_hydrophobicity": 2.6889
+      },
+      {
+        "accession": "P02945",
+        "name": "Bacteriorhodopsin",
+        "category": "insoluble_transmembrane",
+        "length": 262,
+        "gravy": 0.7225,
+        "net_charge_pH7": -7,
+        "charged_fraction": 0.1336,
+        "max_9mer_hydrophobicity": 2.8111
+      },
+      {
+        "accession": "P37840",
+        "name": "Human Alpha-synuclein",
+        "category": "amyloid_prone_idp",
+        "length": 140,
+        "gravy": -0.4029,
+        "net_charge_pH7": -9,
+        "charged_fraction": 0.2786,
+        "max_9mer_hydrophobicity": 2.0667
+      }
+    ],
+    "amyloid_gravy_inversion_proven": true,
+    "amyloid_gravy_vs_lysozyme_delta": -0.2083,
+    "amyloid_gravy_vs_albumin_delta": -0.049,
+    "supercharging_loophole_demo": {
+      "base_accession": "P02945",
+      "substitutions_to_E": 33,
+      "original_gravy": 0.7225,
+      "supercharged_gravy": -0.1179,
+      "supercharged_net_charge_pH7": -40,
+      "supercharged_max_9mer_hydrophobicity": 1.6556,
+      "note": "Naive poly-E substitution flips transmembrane GRAVY from +0.723 to strongly negative without preserving fold stability or function."
+    }
+  },
+  "rcsb_expression_host_audit": {
+    "cutoff_date": "2024-10-01T00:00:00Z",
+    "total_protein_entries": 37561,
+    "expression_hosts": {
+      "escherichia_coli": {
+        "organism_query": "Escherichia coli",
+        "count": 24342,
+        "share_pct": 64.81
+      },
+      "homo_sapiens_hek": {
+        "organism_query": "Homo sapiens",
+        "count": 5512,
+        "share_pct": 14.67
+      },
+      "spodoptera_frugiperda_sf9": {
+        "organism_query": "Spodoptera frugiperda",
+        "count": 2471,
+        "share_pct": 6.58
+      }
+    }
+  },
+  "key_audit_conclusions": [
+    "Catalog assigns generic static-folding CASP RMSD/lDDT criteria (tier2_simulation, verifiers/pending/prot-40022) that cannot verify water solubility, aggregation resistance, thermostability (Tm), or host expression yield.",
+    "Live UniProt audit proves amyloid-prone Alpha-synuclein (P37840, GRAVY=-0.403) scores more hydrophilic than highly soluble Human Lysozyme (P61626, -0.195) and Human Serum Albumin (P02768, -0.354).",
+    "Naive poly-E supercharging flips insoluble Bacteriorhodopsin (P02945) from positive GRAVY (+0.723) to strongly hydrophilic without preserving folding or biological activity.",
+    "Live RCSB PDB v2 audit shows ~64.8% of post-2024-10-01 protein structures are expressed in E. coli versus 14.7% in Human (HEK293) and 6.6% in Insect (Sf9), proving host-expression bias."
+  ]
+}

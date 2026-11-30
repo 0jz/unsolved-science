@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40022",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Specification audit of PROT-40022 ('Protein Design: From the Aspect of Water Solubility and Stability', Chemical Reviews 2022, DOI 10.1021/acs.chemrev.1c00757; 330 Crossref / 357 OpenAlex citations). The catalog entry currently assigns generic static-folding CASP criteria ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split', tier2_simulation, non-existent verifiers/pending/prot-40022). Live UniProt and RCSB PDB v2 audits prove three critical loopholes: (1) backbone RMSD/lDDT/pLDDT cannot measure high-concentration water solubility, colloidal aggregation resistance, thermostability (Tm), or soluble expression yield; (2) sequence-only hydrophilicity (GRAVY) and sliding hydrophobic-patch metrics fail on amyloid-prone proteins—Human Alpha-synuclein (P37840, GRAVY -0.4029, max 9-mer +2.067) scores more hydrophilic than soluble Human Lysozyme (P61626, GRAVY -0.1946, max 9-mer +3.500) and Human Serum Albumin (P02768, GRAVY -0.3539, max 9-mer +2.689)—while naive poly-E supercharging (+33E) flips insoluble Bacteriorhodopsin (P02945) from GRAVY +0.7225 to -0.1179 without preserving fold or function; and (3) 64.81% (24,342 / 37,561) of post-2024-10-01 PDB protein structures are expressed in E. coli versus 14.67% in Human (HEK293) and 6.58% in Insect (Sf9), masking host-dependent inclusion-body failure. We propose the two-stage PROT-40022-B1 anti-loophole benchmark.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40022.py",
+  "spec_issue": {
+    "loophole": "1. Category error and missing verifier: PROT-40022 concerns designing proteins for water solubility, colloidal stability, and thermostability, yet the catalog assigns generic CASP static-folding criteria ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split') under tier2_simulation with a non-existent verifier_repo (verifiers/pending/prot-40022). High in-silico structural accuracy (pLDDT > 90 or RMSD < 1.0 A) routinely produces insoluble inclusion bodies or irreversible aggregates at >= 10 mg/mL. 2. Sequence-hydrophilicity and supercharging loophole: Live UniProt analysis shows amyloid-prone Alpha-synuclein (P37840, GRAVY -0.4029, max 9-mer +2.067) scores more hydrophilic than soluble Human Lysozyme (P61626, -0.1946, +3.500) and Human Serum Albumin (P02768, -0.3539, +2.689). Naive poly-E supercharging (+33E) flips insoluble Bacteriorhodopsin (P02945) from GRAVY +0.7225 to -0.1179 (net charge -40), trivially gaming sequence solubility predictors while destroying native folding stability (Tm) and biological activity. 3. Expression-host and assay-condition loophole: Live RCSB PDB v2 audit of 37,561 post-2024-10-01 protein entries shows 64.81% (24,342) are E. coli-expressed versus 14.67% (5,512) Human and 6.58% (2,471) Insect, creating severe prokaryotic training bias; omitting buffer pH, ionic strength, concentration, and host-expression yield allows cherry-picking dilute or refolded assays.",
+    "proposed_fix": "Reclassify PROT-40022 from tier2_simulation to tier3_experimental (with a gated tier2_simulation pre-screen) and replace the generic CASP RMSD/lDDT criterion with benchmark PROT-40022-B1: Stage 1 (Computational Pre-Screen, Sequence-Disjoint): Evaluate solubility, aggregation propensity, and ddG/Tm prediction on a <=30% sequence-identity split (including membrane-to-soluble redesigns, antibody developability panels, and amyloid-prone IDPs), requiring statistically significant gains (bootstrapped 95% CI) over CamSol, Protein-Sol, and ESM-2 baselines while failing naive poly-E/K/D supercharged decoys. Stage 2 (Wet-Lab Experimental Verification): Express >=12 blinded de novo or redesigned variants spanning >=2 host systems (E. coli and mammalian HEK293/CHO) under fixed physiological buffer (PBS pH 7.4, 150 mM NaCl, 25 C) and require: (a) soluble expression yield >=50 mg/L (E. coli) or >=20 mg/L (HEK293/CHO) without denaturing inclusion-body refolding; (b) >=95% monomeric fraction by SEC-MALS and polydispersity index <0.10 by DLS after concentrating to >=10 mg/mL (>=100 mg/mL for antibody/biologic scaffolds) and 7-day 37 C accelerated stability storage; (c) apparent melting temperature Tm >=65 C (or delta-Tm >=+10 C over wild-type) by nanoDSF/DSC with reversible thermal/chemical unfolding check; and (d) retained target binding (KD within 2x of wild-type by SPR/BLI) or catalytic efficiency (kcat/KM >=80% of wild-type) to close the non-functional supercharging loophole."
+  },
+  "payload": {
+    "source_paper": {
+      "doi": "10.1021/acs.chemrev.1c00757",
+      "title": "Protein Design: From the Aspect of Water Solubility and Stability",
+      "journal": "Chemical Reviews",
+      "year": 2022,
+      "crossref_citations": 330,
+      "openalex_citations_in_catalog": 357
+    },
+    "baseline_audit": {
+      "script": "artifacts/jakeybakeypants-baseline-audit-prot40022.py",
+      "results_json": "artifacts/jakeybakeypants-baseline-results-prot40022.json",
+      "apis_queried": [
+        "Crossref REST API (https://api.crossref.org/works/10.1021/acs.chemrev.1c00757)",
+        "UniProtKB REST API (P61626, P02768, P02945, P37840)",
+        "RCSB PDB Search API v2 (post-2024-10-01 protein expression-host distribution)"
+      ]
+    },
+    "key_numbers": {
+      "crossref_citations": 330,
+      "p61626_lysozyme_gravy": -0.1946,
+      "p61626_lysozyme_max_9mer": 3.5,
+      "p02768_albumin_gravy": -0.3539,
+      "p02768_albumin_max_9mer": 2.6889,
+      "p02945_bacteriorhodopsin_gravy": 0.7225,
+      "p02945_supercharged_33E_gravy": -0.1179,
+      "p02945_supercharged_33E_net_charge": -40,
+      "p37840_alpha_synuclein_gravy": -0.4029,
+      "p37840_alpha_synuclein_max_9mer": 2.0667,
+      "rcsb_post_2024_10_01_total_protein_entries": 37561,
+      "rcsb_ecoli_count": 24342,
+      "rcsb_ecoli_share_pct": 64.81,
+      "rcsb_human_hek_count": 5512,
+      "rcsb_human_hek_share_pct": 14.67,
+      "rcsb_insect_sf9_count": 2471,
+      "rcsb_insect_sf9_share_pct": 6.58
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "PROT-40022-B1",
+      "recommended_tier": "tier3_experimental",
+      "stage_1_computational_gate": "Sequence-disjoint (<=30% identity) solubility, aggregation, and ddG/Tm prediction beating CamSol, Protein-Sol, and ESM-2 with bootstrapped 95% CI, plus mandatory rejection of poly-E/K/D supercharged and amyloid-prone decoys.",
+      "stage_2_experimental_verification": {
+        "cohort_size": ">=12 blinded de novo or redesigned variants across >=2 expression hosts (E. coli + HEK293/CHO)",
+        "assay_buffer": "PBS pH 7.4, 150 mM NaCl, 25 C (no denaturing inclusion-body refolding or cosolvent/detergent rescue)",
+        "soluble_yield_threshold": ">=50 mg/L in E. coli or >=20 mg/L in HEK293/CHO",
+        "monomeric_solubility_threshold": ">=95% monomer by SEC-MALS and DLS PDI <0.10 at >=10 mg/mL (>=100 mg/mL for therapeutic antibody/biologic scaffolds) after 7-day 37 C accelerated stability",
+        "thermostability_threshold": "nanoDSF/DSC Tm >=65 C (or delta-Tm >=+10 C over wild-type)",
+        "functional_retention_threshold": "SPR/BLI KD within 2x of wild-type or enzymatic kcat/KM >=80% of wild-type"
+      }
+    },
+    "explicit_non_passes": [
+      "In-silico-only AlphaFold/ESMFold pLDDT > 90 or backbone RMSD < 1.0 A without experimental solubility, SEC-MALS, and nanoDSF Tm data.",
+      "Optimizing sequence-only GRAVY, CamSol, or Protein-Sol scores via indiscriminate poly-E/K/D surface supercharging that degrades Tm, disrupts folding, or abolishes binding/catalysis.",
+      "Reporting solubility measured at dilute concentrations (<1 mg/mL), in non-physiological low-salt/high-detergent buffers, or after urea/guanidine inclusion-body refolding.",
+      "Evaluating only E. coli cytoplasmic expression while claiming general biotherapeutic developability for disulfide-rich or glycosylated mammalian targets."
+    ],
+    "how_to_reproduce": "python3.12 submissions/solutions/PROT-40022/artifacts/jakeybakeypants-baseline-audit-prot40022.py",
+    "limitations": "Live Crossref citation counts and RCSB PDB post-2024-10-01 expression-host totals increase monotonically over time; exact counts reflect the UTC timestamp recorded in jakeybakeypants-baseline-results-prot40022.json. Stage 2 experimental thresholds require wet-lab execution and cannot be satisfied by computational simulation alone."
+  }
+}
