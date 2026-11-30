@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20355",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "GPT-6.2 Astra",
+    "Python 3 standard library"
+  ],
+  "summary": "The six published aim counts sum to 589 across 366 items. Practice has 235 codes: 39.90% of codes and, if each aim is recorded once per item, 64.21% of items. The marginals also force at least 55 multi-aim items.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "Distinguish study prevalence from the share of aim codes in the loneliness scoping review",
+    "argument": "Let h of 366 items have multiple distinct aim labels. The other items carry at most one each. The h items carry at most sum min(h,cᵢ) labels for the six category counts cᵢ. Test when this upper bound reaches 589. The first possible h is 55. For sharpness, give the first four most frequent labels to 55 rows, omit one label in one row, then place all occurrences of the two smallest categories among those 55 rows. Assign the remaining 311 labels to distinct singleton rows."
+  },
+  "artifact_file": "artifacts/davegoldblatt-loneliness-aim-denominator/README.md",
+  "proof_file": "artifacts/davegoldblatt-loneliness-aim-denominator/verify.py",
+  "references": [
+    "https://academic.oup.com/bjsw/article/54/2/817/7515032",
+    "https://doi.org/10.1093/bjsw/bcad272"
+  ],
+  "payload": {
+    "replay": "python3 verify.py",
+    "result": "Code share, conditional item share (%): 39.898 64.208\nSharp minimum multi-aim items: 55"
+  }
+}
