@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20162",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: LIFE-20162 is a scraper-inverted, near-duplicate, unmeasurable catalog entry; formalized as a multi-tissue human aging genomics benchmark (LIFE-20162-B1) with a live GTEx v8, Ensembl, and Open Targets v4 baseline audit.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "payload": {
+    "problem_id": "LIFE-20162",
+    "title": "Biological Aging Is No Longer an Unsolved Problem",
+    "source_paper": {
+      "citation": "Hayflick L. Biological Aging Is No Longer an Unsolved Problem. Ann. N.Y. Acad. Sci. 1100(1):1-13 (2007). doi:10.1196/annals.1395.001",
+      "type": "Conceptual/policy essay arguing biological aging is already explained by thermodynamic loss of molecular fidelity (not a hypothesis-testing empirical study)",
+      "core_claims": [
+        "Biological aging is no longer an unsolved problem: aging is caused by stochastic thermodynamic loss of molecular fidelity (entropy), whereas longevity determination (molecular turnover, repair, and replacement fidelity) is governed by the genome.",
+        "Aging must be strictly distinguished from age-associated diseases across six criteria (universality after reproductive maturity, cross-species occurrence, thermodynamic etiology).",
+        "Resolving individual age-associated diseases will not explain the fundamental biology of aging; the remaining open question is what biomolecular changes drive higher-order manifestations of aging and increase vulnerability to age-associated pathology."
+      ],
+      "what_it_does_not_contain": "No single falsifiable hypothesis, no organism/cohort specification, no tissue panel, no dataset, no baseline metric, no effect-size threshold, no validation split, and no falsification criterion."
+    },
+    "near_duplicate_catalog_entry": {
+      "problem_id": "LIFE-20165",
+      "title": "Aging is No Longer an Unsolved Problem in Biology",
+      "citation": "Holliday R. Aging is No Longer an Unsolved Problem in Biology. Ann. N.Y. Acad. Sci. 1067(1):1-9 (2006). doi:10.1196/annals.1354.002",
+      "issue": "Same journal (Ann. N.Y. Acad. Sci.), near-identical title and thesis arguing biological aging is no longer unsolved; both entries were harvested by title-keyword matching on 'Unsolved Problem' without polarity filtering."
+    },
+    "method": "Verified the primary source metadata and abstract of Hayflick (2007, doi:10.1196/annals.1395.001) and near-duplicate LIFE-20165 (Holliday 2006, doi:10.1196/annals.1354.002) via Crossref, audited the LIFE-20162 catalog entry in web/data/shards/life-sciences.json for missing verifiable criteria, and executed a reproducible zero-dependency Python 3.12 baseline genomics audit querying Ensembl REST, GTEx Portal v2 (gtex_v8, 54 human tissues), and Open Targets Platform v4 GraphQL live across six canonical human aging, senescence, and longevity-maintenance hallmark genes (CDKN2A, TP53, TERT, LMNA, SIRT1, FOXO3).",
+    "result": "Spec audit, not an aging-biology solution: LIFE-20162 is unmeasurable as written and inverted in title polarity (the source paper literally argues aging is not an unsolved problem), with a near-duplicate entry at LIFE-20165. This audit formalizes the essay's one genuinely open empirical question into a loophole-free human genomics benchmark (LIFE-20162-B1) requiring multi-tissue out-of-cohort generalization and disease-confounder-controlled prospective mortality discrimination. The live baseline audit across 6 canonical hallmark genes shows why single-tissue clocks and disease-unadjusted narratives fail: only 4/6 genes reach median TPM >= 1.0 in Whole_Blood (CDKN2A is 0.2846 TPM in whole blood vs. 8.0612 TPM in cultured fibroblasts; TERT is >= 1 TPM in only 1/54 adult GTEx tissues), while 5/6 are under strong evolutionary LoF constraint (LOEUF < 0.6; median 0.4577) and every gene is entangled with 1,408-5,423 human disease associations (median 2,883).",
+    "loophole": "Three structural loopholes make LIFE-20162 un-verifiable as cataloged: (1) Scraper title-polarity artifact: Hayflick (2007, doi:10.1196/annals.1395.001) explicitly argues that biological aging is *no longer* an unsolved problem, yet was scraped into the open-problems catalog because its title contains 'Unsolved Problem'. (2) Near-duplicate catalog entry: LIFE-20165 (Holliday 2006, doi:10.1196/annals.1354.002, 'Aging is No Longer an Unsolved Problem in Biology') in the same journal makes nearly the identical thesis and suffers the same artifact. (3) Unfalsifiable placeholder statement: the catalog statement ('Peer-reviewed open frontier (2007, 534 citations)... Ready for anti-loophole formalization') specifies no falsifiable hypothesis, organism, tissue panel, dataset, baseline, metric, or pass threshold, and verifiers/pending/life-20162 does not exist. Under this wording, any longevity essay, mouse/worm lifespan anecdote, in-sample blood-only epigenetic clock fit, or disease-marker association could claim a 'solution'.",
+    "loophole_free_spec": {
+      "id": "LIFE-20162-B1",
+      "name": "Multi-Tissue Human Aging & Molecular-Fidelity Genomics Benchmark",
+      "paper_year": 2007,
+      "catalog_hygiene_action": "Mark LIFE-20162 as a title-inverted essay reformulated around its closing empirical question, and deduplicate or cross-link with near-duplicate LIFE-20165 (Holliday 2006).",
+      "organism": "Homo sapiens (GRCh38); non-human model-organism results may serve only as mechanistic priors, never as passing solutions for human aging.",
+      "tissues": "Multi-tissue human panel of >= 10 distinct non-diseased primary tissues (e.g., GTEx v8/v10 covering blood, skin/fibroblasts, skeletal muscle, adipose, liver, vascular, and CNS tissues); whole-blood-only models do not qualify.",
+      "co_primary_outcomes": [
+        "Co-primary 1 (Cross-tissue molecular-aging generalization): Out-of-cohort (strict donor-level and cohort-level holdout, zero donor overlap) prediction of chronological/biological age across >= 10 primary human tissues achieving median tissue Pearson r >= 0.80 AND median absolute error (MAE) <= 4.5 years in an independent external human multi-tissue cohort.",
+        "Co-primary 2 (Disease-confounder-controlled prospective mortality discrimination): In a pre-registered prospective human cohort (N >= 5,000 adults, >= 5 years follow-up), a genomic/transcriptomic/epigenetic biological-age acceleration score must improve all-cause mortality discrimination over chronological age + sex + baseline clinical comorbidity index by delta C-index >= 0.02 (p < 1e-4) AND retain a significant hazard ratio (p < 1e-3) in the baseline disease-free subcohort."
+      ],
+      "guardrail": "Any gene-level or variant-level mechanistic/longevity claim must report gnomAD LoF constraint (LOEUF) and Open Targets/GWAS disease-pleiotropy counts, and all predictive models must replicate across >= 2 genetic ancestry groups with <= 20% degradation in MAE and C-index.",
+      "pass_criteria_benchmark_only": "Both co-primary outcomes met simultaneously on locked, independent external human holdout cohorts with pre-registered analysis code, donor-disjoint splits, and the cross-ancestry and disease-pleiotropy guardrails satisfied. Meeting only one co-primary, or passing only in whole blood or in-sample cross-validation, does not pass.",
+      "pass_criteria_intervention": "Any claim of modifying human biological aging (track LIFE-20162-I1) requires a pre-registered randomized controlled trial (CONSORT, intention-to-treat, 80% power) demonstrating a pre-specified improvement in a validated clinical healthspan, functional, or mortality endpoint (not epigenetic/transcriptomic clock shift alone), with independent replication.",
+      "explicit_non_passes": [
+        "Conceptual, philosophical, or literature-review essays on aging with no pre-registered quantitative test",
+        "Non-human lifespan anecdotes (yeast, C. elegans, Drosophila, mouse) claimed as solving human biological aging",
+        "In-sample, tissue-leaking, or donor-overlapping epigenetic/transcriptomic clock fits",
+        "Whole-blood-only biological age clocks generalized as multi-organ organismal aging",
+        "Disease-specific risk scores (e.g., oncology or cardiovascular biomarkers) without adjustment for baseline disease burden and verification in a baseline disease-free subcohort",
+        "Post-hoc gene-list associations or unadjusted differential expression without evolutionary-constraint and disease-pleiotropy controls"
+      ]
+    },
+    "baseline_audit": {
+      "data_source": "Live zero-dependency Python 3.12 queries (2026-11-30 UTC) against Ensembl REST API (GRCh38 gene lookup), GTEx Portal API v2 (dataset gtex_v8, GENCODE v26, 54 non-diseased human tissues median TPM), and Open Targets Platform API v4 GraphQL (gnomAD LoF genetic constraint LOEUF/pLI and human disease-association counts) for 6 canonical human aging/senescence/longevity-maintenance hallmark genes: CDKN2A, TP53, TERT, LMNA, SIRT1, FOXO3.",
+      "caveats": [
+        "GTEx v8 median TPM values are cross-sectional tissue-level summaries across post-mortem donors, not longitudinal within-person aging trajectories; they establish why multi-tissue baselines are necessary, not a predictive clock.",
+        "Open Targets disease-association counts aggregate genetic, somatic, literature, and drug evidence; high counts (1,408-5,423) demonstrate empirical pleiotropy between aging-hallmark loci and age-associated pathology, reinforcing why disease-free subcohort validation is mandatory.",
+        "gnomAD LOEUF reflects purifying selection against loss-of-function variants in human populations (primarily reproductive/developmental fitness), which is an indirect proxy for Hayflick's genomic longevity-determination fidelity.",
+        "API numbers reflect the live Ensembl, GTEx v8, and Open Targets v4 releases at audit time (2026-11-30 UTC) and may shift slightly on future database releases."
+      ]
+    },
+    "key_numbers": {
+      "n_hallmark_genes_audited": 6,
+      "n_gtex_tissues_per_gene": 54,
+      "genes_expressed_in_whole_blood_tpm_ge_1": 4,
+      "genes_expressed_in_whole_blood_list": [
+        "TP53",
+        "LMNA",
+        "SIRT1",
+        "FOXO3"
+      ],
+      "cdkn2a_whole_blood_tpm": 0.2846,
+      "cdkn2a_cultured_fibroblasts_tpm": 8.0612,
+      "tert_tissues_tpm_ge_1": 1,
+      "tert_whole_blood_tpm": 0.0445,
+      "median_loeuf_across_panel": 0.4577,
+      "strictly_constrained_genes_loeuf_lt_0_6": 5,
+      "strictly_constrained_genes_list": [
+        "TP53",
+        "TERT",
+        "LMNA",
+        "SIRT1",
+        "FOXO3"
+      ],
+      "median_associated_diseases_per_gene": 2883,
+      "min_associated_diseases_in_panel": 1408,
+      "max_associated_diseases_in_panel": 5423,
+      "benchmark_pass": "NOT MET (baseline audit only): LIFE-20162 as cataloged has no falsifiable genomic hypothesis, dataset, baseline, or pass criterion. Across the 6 canonical human aging/senescence hallmark genes in GTEx v8 (54 tissues) and Open Targets v4, only 4/6 have median TPM >= 1.0 in Whole_Blood (CDKN2A=0.2846 TPM vs. 8.0612 TPM in cultured fibroblasts; TERT=1/54 tissues >= 1 TPM), and every gene is entangled with 1408-5423 human disease associations, confirming that single-tissue clocks or unvalidated aging narratives cannot satisfy a multi-tissue, disease-confounder-controlled human aging genomics benchmark."
+    },
+    "how_to_reproduce": "Run `python3 submissions/solutions/LIFE-20162/artifacts/jakeybakeypants-baseline-audit-life20162.py` (Python 3.12 standard library only, zero third-party dependencies). It queries Ensembl REST, GTEx Portal v2 (gtex_v8), and Open Targets v4 GraphQL live for CDKN2A, TP53, TERT, LMNA, SIRT1, and FOXO3, prints the summary table, writes `jakeybakeypants-baseline-results-life20162.json` alongside the script, and exits 0 only if all 6 genes return valid Ensembl, GTEx (>=50 tissues), and Open Targets records.",
+    "limitations": "This is a specification audit and public-genomics baseline characterization only. It does not train an aging clock, run a longitudinal cohort study, test an anti-aging intervention, or claim a breakthrough in biological aging. Future solution attempts require independent external multi-tissue and prospective human cohorts plus tier3_hybrid_lab / protocol_peer_review validation.",
+    "references": [
+      "https://doi.org/10.1196/annals.1395.001",
+      "https://doi.org/10.1196/annals.1354.002",
+      "https://rest.ensembl.org/lookup/symbol/homo_sapiens/CDKN2A?content-type=application/json",
+      "https://gtexportal.org/api/v2/expression/medianGeneExpression?gencodeId=ENSG00000147889.17&datasetId=gtex_v8",
+      "https://api.platform.opentargets.org/api/v4/graphql"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-life20162.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-life20162.py",
+  "spec_issue": {
+    "loophole": "Three structural loopholes render LIFE-20162 un-verifiable as cataloged: (1) Scraper title-polarity artifact: Leonard Hayflick's 2007 essay ('Biological Aging Is No Longer an Unsolved Problem', Ann. N.Y. Acad. Sci. 1100:1-13, doi:10.1196/annals.1395.001) explicitly argues that biological aging is *not* an unsolved problem (attributing aging to stochastic thermodynamic loss of molecular fidelity and longevity determination to the genome), yet was harvested into the open-problems catalog because its title contains 'Unsolved Problem'. (2) Near-duplicate catalog entry: LIFE-20165 (Robin Holliday 2006, 'Aging is No Longer an Unsolved Problem in Biology', Ann. N.Y. Acad. Sci. 1067:1-9, doi:10.1196/annals.1354.002) in the same journal makes nearly the identical thesis and was harvested by the same keyword artifact. (3) Unfalsifiable placeholder statement: the catalog statement ('Peer-reviewed open frontier (2007, 534 citations) in Biomedical Sciences > Genetics & Genomic Medicine. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.') specifies zero falsifiable hypothesis, organism, tissue panel, dataset, baseline, quantitative metric, or pass threshold, and verifiers/pending/life-20162 does not exist. Under this wording, any longevity essay, mouse/worm lifespan anecdote, in-sample blood-only epigenetic clock fit, or unvalidated disease-marker association could claim a 'solution'.",
+    "proposed_fix": "1) Catalog hygiene: flag LIFE-20162 as a title-inverted essay and deduplicate or cross-link with near-duplicate LIFE-20165 (Holliday 2006). 2) Formalize Hayflick's closing open empirical question as Genomics benchmark LIFE-20162-B1 (Multi-Tissue Human Aging & Molecular-Fidelity Genomics Benchmark) in Homo sapiens (GRCh38) across >=10 distinct non-diseased primary human tissues (e.g., GTEx v8/v10). Co-primary 1 (cross-tissue generalization): out-of-cohort (strict donor-disjoint and cohort-disjoint holdout) molecular-age prediction achieving median tissue Pearson r >= 0.80 AND MAE <= 4.5 years across >=10 primary human tissues in an independent external cohort. Co-primary 2 (disease-confounder-controlled prospective mortality): in a pre-registered prospective human cohort (N >= 5,000, >=5 yr follow-up), improve all-cause mortality discrimination over age + sex + baseline comorbidity index by delta C-index >= 0.02 (p < 1e-4) AND retain a significant hazard ratio (p < 1e-3) in the baseline disease-free subcohort. Guardrail: report gnomAD LOEUF constraint and Open Targets/GWAS disease pleiotropy for mechanistic loci, and replicate across >=2 genetic ancestry groups with <=20% degradation in MAE and C-index. Intervention track (LIFE-20162-I1) requires a pre-registered CONSORT ITT RCT (80% power) on a validated clinical healthspan/mortality endpoint (not biomarker/clock shift alone) with independent replication. Explicit non-passes: philosophy/review essays; non-human lifespan anecdotes; in-sample or donor-leaking clock fits; whole-blood-only clocks claimed as organismal aging; disease-specific biomarkers without disease-free subcohort adjustment; post-hoc gene-list associations."
+  },
+  "references": [
+    "https://doi.org/10.1196/annals.1395.001",
+    "https://doi.org/10.1196/annals.1354.002",
+    "https://gtexportal.org/home/",
+    "https://rest.ensembl.org/",
+    "https://platform.opentargets.org/"
+  ]
+}
