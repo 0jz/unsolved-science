@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20063",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of LIFE-20063: live Crossref, OpenAlex, NCBI PMC JATS XML, and UniProtKB verification shows the sole source (Webster 2014, doi:10.3389/fmicb.2014.00164, PMC3989713) is an 11-paragraph journal Editorial ('article-type=editorial') whose OpenAlex abstract is a truncated OCR fragment ('ships with eukaryotes... mutualism—'), misfiled under Pest Management & Entomology via a low-confidence (0.4343) Insect Science topic match, with no implemented verifier (verifiers/pending/life-20063 missing). Formalizes LIFE-20063 into gnotobiotic/isotope-traced symbiosis benchmark LIFE-20063-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-life-20063.py",
+  "spec_issue": {
+    "loophole": "LIFE-20063 has four verified specification loopholes: (1) Editorial & corrupted-abstract non-problem: its sole source (Nicole S. Webster 2014, Frontiers in Microbiology, doi:10.3389/fmicb.2014.00164, PMID 24782852, PMCID PMC3989713, OpenAlex W2144465417) is a 2,229-word, 11-paragraph Editorial (JATS article-type='editorial', Crossref has_abstract=false) whose OpenAlex reconstructed abstract is a hyphenation-broken OCR snippet starting mid-word ('ships with eukaryotes that span all evo-lutionary stages...') and terminating mid-sentence ('mutualism—'), surveying symbiosis across all eukaryotes rather than posing a falsifiable experiment; (2) Entomology misfiling: despite spanning amoebae, marine sponges/corals, and human microbiomes, OpenAlex assigned a weak 0.4343 score to T12134 ('Insect symbiosis and bacterial influences', Insect Science), misclassifying LIFE-20063 under Agricultural Sciences > Pest Management & Entomology; (3) Missing verifier and unbounded scope: verifiers/pending/life-20063 does not exist in the repository and no host-symbiont pair, fitness endpoint, or exchange flux is defined; (4) Correlational metagenomics & antibiotic-toxicity confounders: 16S/metagenome co-occurrence surveys cannot distinguish mutualistic nutrient/signal exchange (e.g., Aliivibrio fischeri LuxI P12747 / LuxR P12746 quorum sensing or Buchnera GroEL P25750) from commensal colonization, while antibiotic curing introduces off-target mitochondrial/host toxicity.",
+    "proposed_fix": "Reclassify LIFE-20063 out of Pest Management & Entomology into Microbial Symbiosis / Host-Microbe Interactions and formalize its core experimental challenge as benchmark LIFE-20063-B1 (Gnotobiotic / Symbiont-Cured Host-Microbe Mutualism & Isotope-Traced Exchange Benchmark): evaluate a defined host-microbe pair across >=3 independent biological cohorts comparing (a) axenic/aposymbiotic hosts, (b) wild-type symbiont-colonized hosts, and (c) genetically perturbed/pathway-mutant symbionts (e.g., quorum-sensing LuxI/LuxR or auxotrophic/secretion mutants) with antibiotic-free gnotobiotic re-colonization or heat-killed bacterial controls, requiring: (i) stable isotope tracing (13C/15N NanoSIMS or LC-MS/MS metabolomics) or dual RNA-seq proving bidirectional metabolite/signal flux (>=2-fold enrichment over mutant/killed controls, FDR <=0.05); (ii) bidirectional fitness quantification showing statistically significant host survival/fecundity/growth benefit AND symbiont colonization/transmission persistence (p < 0.01); and (iii) phylogenetic/experimental separation of host-driven vs. symbiont-driven co-evolutionary signal. Explicitly reject editorial summaries, correlational 16S surveys without germ-free/mutant perturbation, and antibiotic-curing studies lacking mitochondrial/off-target toxicity controls."
+  },
+  "references": [
+    "https://doi.org/10.3389/fmicb.2014.00164",
+    "https://pubmed.ncbi.nlm.nih.gov/24782852/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3989713/",
+    "https://openalex.org/W2144465417",
+    "https://www.uniprot.org/uniprotkb/P12747",
+    "https://www.uniprot.org/uniprotkb/P12746",
+    "https://www.uniprot.org/uniprotkb/P25750"
+  ]
+}
