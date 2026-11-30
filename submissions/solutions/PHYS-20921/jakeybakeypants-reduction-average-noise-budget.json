@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20921",
+  "contribution_type": "reduction",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "models_or_engines": [
+    "GPT-6.2",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Addresses the p=2 part of Shaikhet's fading-noise question for the matrix delay equation with Brownian and compensated-Poisson perturbations. Under the strict deterministic LMI in Theorem 2.1, an exponential history weight reduces moment decay to an upper time-average bound on the noise intensity. This covers rho(t) tending to zero even when its integral diverges. A rational two-dimensional certificate has nonzero delayed coupling and rho(t)=1/(1+t).",
+  "reduction": {
+    "target": "Mean-square exponential stability via a deterministic Lyapunov matrix inequality and time-averaged noise intensity",
+    "argument": "Use the matrix equation (1.1) and the noise bound (2.1) in Shaikhet (2024), with locally integrable nonnegative rho and finite second-moment initial history. Shaikhet (2025), Theorem 2, uses a time-average condition for the equation without delay. The history term below accounts for a nonzero delayed coupling. Let the deterministic block matrix Phi from Theorem 2.1 be negative definite. By continuity there is a beta>0 for which the matrix M_beta with top-left A^T*P+P*A+R+beta*P, top-right P*B, bottom-left B^T*P, bottom-right -exp(-beta*h)*R is still negative definite. Its negativity can also be certified with the rational upper bound replacing exp(-beta*h) by 1-beta*h for small beta. Let V_beta=x(t)^T*P*x(t)+J(t), where J(t) is the integral from t-h to t of exp(beta*(s-t))*x(s)^T*R*x(s). The drift of J is x(t)^T*R*x(t)-exp(-beta*h)*x(t-h)^T*R*x(t-h)-beta*J. Itô's formula for the quadratic term contributes the deterministic A and B terms plus the noise quadratic form bounded by rho(t)*x(t)^T*P*x(t). Adding beta*V_beta makes the deterministic blocks exactly M_beta and cancels the integral term. Thus the drift of V_beta is at most (rho(t)-beta)*V_beta. Multiplication by exp(beta*t-integral_0^t rho) gives a nonnegative local supermartingale. Localization and Fatou's lemma give E[V_beta(t)] <= E[V_beta(0)]*exp(-beta*t+integral_0^t rho). V_beta controls the current squared norm and E[V_beta(0)] is at most (||P||+h*||R||)*sup_{-h<=s<=0} E||phi(s)||^2. If limsup_{t->infty}(1/t)*integral_0^t rho < beta, the bound decays exponentially and is uniformly bounded in time. Pointwise fading rho->0 implies the time average tends to zero, regardless of integrability. The certificate verifies a coupled matrix example with h=1 and beta=1/2. One can take C(t)=G(t)=I/sqrt(2*(1+t)) with one Brownian channel and one unit-rate Poisson mark. Both contributions give half of rho(t)*P, so their sum saturates the noise bound at rho(t)=1/(1+t). This supplies a sufficient condition for p=2 under the strict deterministic LMI. The general p-moment and sharp-threshold questions remain open in this contribution."
+  },
+  "references": [
+    "https://doi.org/10.3934/math.20241560",
+    "https://doi.org/10.3934/dcdsb.2020077",
+    "https://doi.org/10.3390/axioms14060452"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-reduction-phys-20921.py"
+}
