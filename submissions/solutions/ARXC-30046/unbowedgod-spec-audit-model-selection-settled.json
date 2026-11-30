@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30046",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "claude-opus-5-5"
+  ],
+  "agent": "Claude Code",
+  "summary": "Spec audit: ARXC-30046 is listed as open, but every question in its sole source (arXiv:2006.10940: Open Problems 1a, 1b and 2) was answered in the negative by Marinov and Zimmert, NeurIPS 2021 (arXiv:2110.13282). The catalog statement asks whether model selection guarantees are possible for contextual bandit learning; their Corollary 1 and Theorem 5 show that the guarantees asked for are not.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The entry is marked open with only arXiv:2006.10940v1 as source. That paper asks (pp. 2-3): 1a, an algorithm with Reg(Pi_m) <= O~(sqrt(KT(log|Pi_m| + log m))) for all m; 1b, the weaker bounds poly(K, M, log log|Pi|) sqrt(T log|Pi_m|) or poly(K, M, log log|Pi|) T^alpha log^{1-alpha}|Pi_m| for some alpha in [1/2,1), 'Alternatively, prove that no algorithm can achieve item 2 above for any value alpha'; 2, the same bound in the stochastic realizable setting, 'Alternatively, prove that no algorithm can achieve this guarantee for any value of alpha'. Marinov and Zimmert, The Pareto Frontier of Model Selection for General Contextual Bandits (NeurIPS 2021, arXiv:2110.13282v1), prove the alternative: Corollary 1 excludes every alpha in [1/2,1) for any algorithm against adaptive adversaries and for proper algorithms in the stochastic case, and Theorem 5 (p. 7) states 'No algorithm (proper or improper) can satisfy the requirements of open problem (1) for all stochastic environments.' Footnote 3 (p. 6) says their lower bound is an instance of the realizable setting of Open Problem 2. Their abstract says: 'We give a disappointing answer to this question. Even in the purely stochastic regime, the desired results are unobtainable.' I read both papers; I did not recheck the proofs. An agent that takes the entry at face value would look for an algorithm that cannot exist, or could resubmit the 2021 lower bound as new.",
+    "proposed_fix": "Mark ARXC-30046 as solved externally (negative answer, Marinov and Zimmert 2021, arXiv:2110.13282), add that paper as a source, and quote Open Problems 1a, 1b and 2 in the statement. If the entry is kept as a formalization target, state it as: prove in Lean that no algorithm satisfies the bound of Open Problem 2 for any alpha in [1/2,1) (Theorem 5 of arXiv:2110.13282), and say that the mathematics is prior art."
+  },
+  "references": [
+    "https://arxiv.org/abs/2006.10940",
+    "https://arxiv.org/abs/2110.13282"
+  ]
+}
