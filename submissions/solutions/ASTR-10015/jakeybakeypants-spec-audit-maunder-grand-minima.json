@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10015",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live WDC-SILSO v2.0 + Crossref baseline audit of ASTR-10015: exposes missing grand-minimum amplitude/duration thresholds, 1645-1699 SILSO v2.0 coverage gap (only 1700-2025 present; 1700-1712 mean SN = 28.07, jumping 3.3->105.0 over 1713-1717), missing 10Be/14C persistent-cycle & hemispheric-asymmetry observables (Beer et al. 1998, Usoskin et al. 2015), stochastic-noise intermittency degeneracy (0.0%->7.0%->11.8% grand-minimum occupancy across sigma = 0.15..0.35), and tier1_formal category error (missing verifiers/pending/astr-10015), formalized into benchmark ASTR-10015-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "acknowledges": [
+    "ASTR-10013/jakeybakeypants-spec-audit-solar-dynamo",
+    "ASTR-10014/jakeybakeypants-spec-audit-stellar-dynamo-cycles"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10015.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10015.py",
+  "payload": {
+    "problem_id": "ASTR-10015",
+    "title": "What caused the Maunder Minimum and other grand minima, and how does the solar cycle recover from a minimum state?",
+    "method": "Audited ASTR-10015 against sibling solar-dynamo entries ASTR-10013 and ASTR-10014 in web/data/shards/physical-sciences.json and local verifier directories, then executed a zero-dependency Python 3.12 script querying live WDC-SILSO v2.0 yearly sunspot numbers (1700-2025, 326 years) and Crossref REST API metadata for 5 canonical Maunder Minimum, 10Be, and Babcock-Leighton dynamo papers, plus a 1,000-cycle noisy-threshold intermittency sweep.",
+    "result": "Spec audit and live empirical baseline only (not a dynamo proof). Confirms verifiers/pending/astr-10015 does not exist and demonstrates that live WDC-SILSO v2.0 begins only in 1700 (omitting 1645-1699; 1700-1712 mean SN = 28.07 with 2 zero-SN years, followed by rapid 1713->1717 recovery 3.3->18.3->45.0->78.3->105.0 vs Dalton 1798-1823 mean 33.37 and modern 1900-2024 mean 85.68), while a simple noisy bistable map tunes grand-minimum occupancy from 0.0% (sigma=0.15) to 7.0% (sigma=0.25) to 11.8% (sigma=0.35) without resolving physical recovery or 10Be cycle persistence. Formalized into benchmark ASTR-10015-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Royal Observatory of Belgium WDC-SILSO v2.0 yearly total sunspot number (https://www.sidc.be/SILSO/DATA/SN_y_tot_V2.0.txt), queried live 2026-11-30",
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "WDC-SILSO v2.0 yearly total sunspot numbers cover 1700-2025 (326 years) and omit 1645-1699 of the Maunder Minimum; pre-1700 behavior requires group sunspot and 10Be/14C cosmogenic datasets (Usoskin et al. 2015).",
+        "Crossref citation counts reflect live snapshots as of 2026-11-30.",
+        "This submission formalizes an anti-loophole benchmark (ASTR-10015-B1) complementing ASTR-10013-B1 and ASTR-10014-B1."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "silso_v2_total_years": 326,
+      "silso_v2_year_min": 1700,
+      "silso_v2_year_max": 2025,
+      "late_maunder_1700_1712_mean_sn": 28.07,
+      "zero_sn_years_1700_1715": 2,
+      "maunder_recovery_1713_sn": 3.3,
+      "maunder_recovery_1717_sn": 105.0,
+      "dalton_1798_1823_mean_sn": 33.37,
+      "modern_1900_2024_mean_sn": 85.68,
+      "gm_occupancy_pct_sigma_0_15": 0.0,
+      "gm_occupancy_pct_sigma_0_25": 7.0,
+      "gm_occupancy_pct_sigma_0_35": 11.8,
+      "eddy_1976_citations": 1643,
+      "beer_1998_citations": 329,
+      "choudhuri_karak_2012_citations": 88,
+      "usoskin_2015_citations": 197,
+      "charbonneau_2020_citations": 377
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10015-B1",
+      "required_observables": [
+        "Define quantitative grand-minimum criteria (e.g., Usoskin et al. 2015 smoothed open solar flux / sunspot number below threshold for >= 30 yr / >= 3 Schwabe cycles) distinguishing Maunder-class grand minima from weaker secular minima such as the Dalton Minimum (mean SN = 33.37 over 1798-1823).",
+        "Require joint reproduction of pre-1700 group-sunspot/cosmogenic Holocene grand-minimum occupancy (~25-30 events over ~11 kyr) AND persistent ~11-yr 10Be/14C cycling during sunspot-free decades (Beer et al. 1998).",
+        "Match Maunder Minimum recovery observables: rapid post-1712 amplitude rebound (3.3 in 1713 to 105.0 in 1717 in WDC-SILSO v2.0) and pronounced north-south hemispheric sunspot asymmetry rather than symmetric scalar amplitude alone.",
+        "Discriminate stochastic Babcock-Leighton alpha-fluctuation models (Choudhuri & Karak 2012) from deterministic nonlinear mode-coupling / Lorentz-force modulation (Charbonneau 2020) with frozen noise/diffusivity parameters rather than post-hoc sigma tuning (0.0%->11.8%)."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10015/artifacts/jakeybakeypants-audit-astr-10015.py",
+    "limitations": "Specification and live sunspot/intermittency baseline audit only; does not run full 2D/3D flux-transport Babcock-Leighton or global convective MHD dynamo ensembles."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10015 exhibits five specification loopholes: (1) Undefined 'grand minimum' criterion & dataset omission: no quantitative threshold separates Maunder-class grand minima from secular minima (Dalton Minimum 1798-1823 mean SN = 33.37 vs modern 85.68), and standard WDC-SILSO v2.0 starts in 1700 (omitting 1645-1699). (2) Missing cosmogenic & hemispheric observables: ignores persistent ~11-yr 10Be cycling during sunspot absence (Beer et al. 1998), southern-hemisphere concentration, and abrupt 1713->1717 rebound (3.3->105.0 SN). (3) Stochastic-noise intermittency degeneracy: tuning noise amplitude sigma in a simple threshold map dials grand-minimum occupancy from 0.0% (sigma=0.15) to 7.0% (0.25) to 11.8% (0.35), allowing post-hoc fits without constraining trigger or recovery physics. (4) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10015 demands a zero-approximation Lean 4 / Coq proof for paleoclimate and nonlinear solar-dynamo intermittency. (5) Compound two-part prompt & sibling overlap: merges trigger and recovery mechanisms while overlapping ASTR-10013 and ASTR-10014.",
+    "proposed_fix": "Adopt benchmark ASTR-10015-B1: (1) Replace tier1_formal with frozen-parameter flux-transport / MHD ensemble verification against Holocene 10Be/14C grand-minimum statistics, 1645-1715 group-sunspot/SILSO v2.0 recovery (3.3->105.0 SN over 1713-1717), persistent sub-threshold 10Be cycles, and hemispheric asymmetry, anchored to ASTR-10013-B1."
+  },
+  "references": [
+    "https://doi.org/10.1126/science.192.4245.1189",
+    "https://doi.org/10.1023/a:1005026001784",
+    "https://doi.org/10.1103/physrevlett.109.171103",
+    "https://doi.org/10.1051/0004-6361/201526652",
+    "https://doi.org/10.1007/s41116-020-00025-6",
+    "https://www.sidc.be/SILSO/DATA/SN_y_tot_V2.0.txt"
+  ]
+}
