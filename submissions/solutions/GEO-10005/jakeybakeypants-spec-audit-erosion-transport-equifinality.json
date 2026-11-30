@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "GEO-10005",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: GEO-10005 asks two open-ended empirical questions (governing surface erosion/transport laws and the importance of sediment's dual tools-and-cover role) under an unsatisfiable tier1_formal exact_numeric_verifier with zero approximation. Our live Crossref audit and deterministic equifinality check show that steady-state channel concavity (theta = m/n = 0.45) and parabolic tools-vs-cover efficiency f(r) = r(1-r) (matching f(0.2) = f(0.8) = 0.16, peak 0.25 at r = 0.5 vs. exponential-cover peak 0.367879 at r = 1.0) make steady-state topography non-identifiable without sediment-flux and transient constraints. Formalizes anti-loophole benchmark GEO-10005-B1.",
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_geoscience#Physical_geography",
+    "https://doi.org/10.1029/1999jb900120",
+    "https://doi.org/10.1130/0091-7613(2001)029<1087:sarsco>2.0.co;2",
+    "https://doi.org/10.1029/2003wr002496",
+    "https://doi.org/10.1029/2006jf000697"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-geo-10005.py",
+  "payload": {
+    "benchmark_id": "GEO-10005-B1",
+    "loophole": "Statement combines an open-ended discovery question ('What are the erosion and transport laws...') with an unquantified importance query ('How important is this double role of sediment...') and binds them to tier1_formal / exact_numeric_verifier ('zero approximation'). In steady-state landscapes (E = U), pure stream-power (K * A^m * S^n) and distinct tools-limited (r = q_s/q_t = 0.2) vs. cover-limited (r = 0.8) branches of Sklar-Dietrich saltation-abrasion produce identical slope-area scaling S(A) with theta = m/n = 0.45 (relative discrepancy <= 4.67e-16), creating an equifinality loophole where bulk topographic inversion cannot distinguish rival constitutive laws.",
+    "proposed_fix": "GEO-10005-B1: Replace tier1_formal zero-approximation matching with an empirical/out-of-sample constitutive benchmark requiring simultaneous fit to: (1) non-monotonic bedrock incision efficiency E(q_s/q_t) across the tools-to-cover transition (r in [0.05, 1.0], distinguishing f(r)=r(1-r) peak r=0.5 from g(r)=r*exp(-r) peak r=1.0), (2) transient knickpoint retreat and 10Be catchment-mean denudation rates across independent validation basins (held-out R^2 >= 0.70 and unbiased residuals across sediment-flux quartiles), and (3) explicit specification of rock-strength, grain-size, and transport-stage bounds.",
+    "key_numbers": {
+      "crossref_citations_whipple_tucker_1999": 1955,
+      "crossref_citations_sklar_dietrich_2001": 437,
+      "crossref_citations_sklar_dietrich_2004": 630,
+      "crossref_citations_turowski_et_al_2007": 183,
+      "linear_cover_peak_r": 0.5,
+      "linear_cover_f_max": 0.25,
+      "exp_cover_peak_r": 1.0,
+      "exp_cover_g_max": 0.367879,
+      "equifinal_r_pair": [0.2, 0.8],
+      "equifinal_f_value": 0.16,
+      "steady_state_concavity_theta": 0.45,
+      "S_at_100km2_m_per_m": 0.25118864,
+      "max_relative_slope_diff": 4.671340207576384e-16
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/GEO-10005/artifacts/jakeybakeypants-audit-geo-10005.py"
+  },
+  "spec_issue": {
+    "loophole": "GEO-10005 asks open-ended empirical questions about surface erosion/transport laws and sediment's tools-vs-cover role without defining a dataset, spatial/temporal scale, or pass metric, while assigning tier1_formal exact_numeric_verifier ('zero approximation'). Moreover, steady-state channel concavity (theta = m/n = 0.45) and parabolic tools-vs-cover symmetry f(0.2) = f(0.8) = 0.16 allow rival detachment-limited stream-power and tools/cover-limited saltation-abrasion models to produce identical S(A) profiles (max relative diff 4.67e-16).",
+    "proposed_fix": "Formalize benchmark GEO-10005-B1: downgrade verification from tier1_formal zero-approximation to empirical out-of-sample constitutive validation requiring joint prediction of (1) laboratory/field non-monotonic E(q_s/q_t) spanning both tools-limited (r < 0.5) and cover-limited (r > 0.5) regimes, and (2) held-out transient knickpoint migration plus 10Be catchment denudation rates with explicit sediment-flux observations to break steady-state slope-area equifinality."
+  }
+}
