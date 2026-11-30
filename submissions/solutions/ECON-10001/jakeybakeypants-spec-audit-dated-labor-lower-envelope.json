@@ -1,0 +1,153 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ECON-10001",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "An exact audit recovers Samuelson's two reswitching rates and shows that a fixed grid misses narrow switches while pairwise comparisons can mistake dominated crossings for frontier changes.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": {
+      "literature_case": "Samuelson's 1966 theoretical champagne example produces one unit of identical output at date zero. A uses seven labor units paid two periods before delivery. B uses six paid one period before and two paid three periods before. With q=1+r and a common unit wage, C_B-C_A=q(2q-3)(q-2). For positive q on the test domain, its two simple roots are true frontier switches because the test contains only A and B.",
+      "numeric_fixture_design": "Generate 224 rational cases across seven classes with seed 10001. Every draw creates distinct interior rates within one grid cell and related controls with the same random common dated inputs and multiplier. Technique names are shuffled. In masked cases a third technique uses only the common inputs, so A and B's crossings are strictly above it.",
+      "comparators": "The endpoint and quarter-rate grids compare only sampled strict winning techniques. Pairwise classification applies the exact search after excluding other techniques. Both are tested against full-set rational root enumeration and global minima on all open intervals and exact breakpoints.",
+      "data_classification": "These are a published numerical counterexample and constructed mathematical fixtures. No measured production choices or rates were used."
+    },
+    "key_numbers": {
+      "seed": 10001,
+      "generated_cases": 224,
+      "generated_classes": 7,
+      "classic_switch_rates": [
+        "1/2",
+        "1"
+      ],
+      "classic_open_interval_minimizers": [
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "A"
+        ]
+      ],
+      "classic_endpoint_grid_reports_reswitch": false,
+      "classic_quarter_grid_reports_reswitch": true,
+      "classic_cost_A_at_r_3_4": "343/16",
+      "classic_cost_B_at_r_3_4": "679/32",
+      "generated_fixture_results": {
+        "narrow_reswitch": {
+          "cases": 32,
+          "exact_strict_reswitch": 32,
+          "exact_frontier_changes": 64,
+          "quarter_grid_strict_reswitch": 0,
+          "unrestricted_pairwise_reswitch": 32,
+          "exact_frontier_touches": 0
+        },
+        "hidden_by_dominant_technique": {
+          "cases": 32,
+          "exact_strict_reswitch": 0,
+          "exact_frontier_changes": 0,
+          "quarter_grid_strict_reswitch": 0,
+          "unrestricted_pairwise_reswitch": 32,
+          "exact_frontier_touches": 0
+        },
+        "tangency": {
+          "cases": 32,
+          "exact_strict_reswitch": 0,
+          "exact_frontier_changes": 0,
+          "quarter_grid_strict_reswitch": 0,
+          "unrestricted_pairwise_reswitch": 0,
+          "exact_frontier_touches": 32
+        },
+        "one_switch": {
+          "cases": 32,
+          "exact_strict_reswitch": 0,
+          "exact_frontier_changes": 32,
+          "quarter_grid_strict_reswitch": 0,
+          "unrestricted_pairwise_reswitch": 0,
+          "exact_frontier_touches": 0
+        },
+        "boundary_and_one_switch": {
+          "cases": 32,
+          "exact_strict_reswitch": 0,
+          "exact_frontier_changes": 32,
+          "quarter_grid_strict_reswitch": 0,
+          "unrestricted_pairwise_reswitch": 0,
+          "exact_frontier_touches": 0
+        },
+        "strict_dominance": {
+          "cases": 32,
+          "exact_strict_reswitch": 0,
+          "exact_frontier_changes": 0,
+          "quarter_grid_strict_reswitch": 0,
+          "unrestricted_pairwise_reswitch": 0,
+          "exact_frontier_touches": 0
+        },
+        "persistent_tie": {
+          "cases": 32,
+          "exact_strict_reswitch": 0,
+          "exact_frontier_changes": 0,
+          "quarter_grid_strict_reswitch": 0,
+          "unrestricted_pairwise_reswitch": 0,
+          "exact_frontier_touches": 0
+        }
+      }
+    },
+    "loophole_free_spec": {
+      "id": "ECON-10001-B1",
+      "scope": "Classify switching and strict reswitching in a finite, single-output dated-labor model. This is one capital-theory subproblem of the catalog entry.",
+      "model": "Each case contains at least two and at most three feasible fixed techniques, each producing one interchangeable output unit at date zero. Each technique has three nonnegative rational labor requirements L_1,L_2,L_3, not all zero, paid one, two and three periods before output. Use a common strictly positive wage normalized to one and r in a supplied closed rational subinterval of [0,3/2]. Define q=1+r and C_i(r)=sum_{k=1}^3 L_ik q^k. Each nonconstant pairwise difference polynomial after factoring out q has either only rational real roots or no real roots. The complete feasible set remains fixed over each interval.",
+      "estimand": "Compute the full correspondence M(r) of cost-minimizing technique labels. A switch occurs at an interior rate where the optimal set of the open interval just below differs from the corresponding set just above. A frontier touch is a point where M temporarily expands while both flanking sets are the same. A strict reswitch requires ordered nonempty open intervals where unique winners are i,j,i with i distinct from j. Retain exact boundary optimizer sets and identify all techniques tied on any interval.",
+      "datasets_and_split": {
+        "public_development": "Use the fixed published two-technique example and all public seeded controls emitted by the artifact. Pin the closed development interval [0,3/2] before evaluation.",
+        "held_out": "Freeze code before scoring seven disjoint construction classes of 64 cases each using verifier-held random seeds and shuffling technique labels. Include the seven development construction families with unseen positive common dated inputs, positive multiplicative scales, and rational crossing locations whose minimum gap can be as small as 1/10,000. Use hidden rational subintervals of [0,3/2] that include both, just one, or neither of each generated crossing pair. Derive truth for the supplied interval by exact arithmetic, keeping boundary equality labels. Record all generated cases.",
+        "invariance_controls": "For hidden companions multiply all dated labor vectors by a shared positive rational and add a shared nonnegative dated labor vector. Because these operations preserve all pairwise cost orderings, certificates must agree after undoing the independently shuffled technique names."
+      },
+      "required_certificate": "Return every relevant pair's exact difference polynomial and all its distinct real roots in the prescribed domain. Identical polynomials get an explicit everywhere-tied flag. Return exact rational endpoint optimizer sets, an ordered open-interval partition that changes at every genuine frontier event, all frontier touch sets where a technique temporarily joins the minimum, and a reswitch flag. Verify root completeness by rational discriminant or an equivalent exact proof, then verify optimizer sets at one interior rational point per partition cell and at every event.",
+      "co_primary_metrics_and_pass_thresholds": [
+        "Frontier fidelity. Require exact agreement in 100% of held-out cases on all optimizer sets at active interior events, both domain endpoints, and every open interval. No warm-start or rate-grid convention can exempt any rate. Extra divisions with identical optimizer sets are allowed when they are labelled as inactive and can be removed without losing information.",
+        "Switch and reswitch classification. Require 100% correct event type and strict reswitch status in each of the seven held-out classes and 100% metamorphic consistency under the declared transformations. Report confusion counts for strict switches, touches, endpoint ties, and globally dominated intersections. The exact fixture labels make false positives and false negatives observable."
+      ],
+      "explicit_non_passes": [
+        "Classify from rate-grid points or visual crossings alone without an exact lower-envelope certificate.",
+        "Count a pairwise break-even as frontier switching when another feasible technique has strictly lower cost.",
+        "Treat a single equality, double root, boundary tie, or persistent tie as a strict switch or claim an A–B–A ordering when the interval winners never change.",
+        "Use different wage normalizations, output quantities, delivery dates, or labor payment dates across techniques without restoring the specified common units.",
+        "Exclude a feasible technique, test a truncated rate interval selected after observing the frontier, or treat nearby but distinct roots as identical.",
+        "Infer the frequency of reswitching in observed economies, identify the direction of reverse capital deepening, or settle the growth-rate question from this classification benchmark."
+      ]
+    },
+    "explicit_non_passes": [
+      "Classify from rate-grid points or visual crossings alone without an exact lower-envelope certificate.",
+      "Count a pairwise break-even as frontier switching when another feasible technique has strictly lower cost.",
+      "Treat a single equality, double root, boundary tie, or persistent tie as a strict switch or claim an A–B–A ordering when the interval winners never change.",
+      "Use different wage normalizations, output quantities, delivery dates, or labor payment dates across techniques without restoring the specified common units.",
+      "Exclude a feasible technique, test a truncated rate interval selected after observing the frontier, or treat nearby but distinct roots as identical.",
+      "Infer the frequency of reswitching in observed economies, identify the direction of reverse capital deepening, or settle the growth-rate question from this classification benchmark."
+    ],
+    "how_to_reproduce": {
+      "command": "python3 submissions/solutions/ECON-10001/artifacts/jakeybakeypants-baseline-audit-econ-10001.py",
+      "requirements": "Python 3.10+ standard library, offline. Inputs are the transcribed example and seeded rational mathematical fixtures.",
+      "output": "Writes jakeybakeypants-baseline-results-econ-10001.json next to the script and prints matching JSON. Exact rationals are encoded as reduced fraction strings."
+    },
+    "limitations": [
+      "Both the paper's dated-labor example and the additional cases are theoretical. Their observed frequencies in this constructed fixture suite are not population frequencies.",
+      "The exact quadratic routine is limited to three lagged inputs and rational relevant intersections. It rejects pair polynomials with irrational real roots, even if those roots would later be excluded by the rate window. General exact algebraic roots or more dates require a richer verifier.",
+      "The benchmark makes no statement about an aggregate quantity of capital, wage bargaining, transition paths, or whether the natural growth rate is endogenous."
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-econ-10001.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-econ-10001.py",
+  "spec_issue": {
+    "loophole": "The catalog's simulation criterion fixes no cost convention, set of feasible techniques, rate interval, or rule for identifying a switch. A fixed 25-percentage-point grid misses all 32 constructed narrow reswitching cases despite exact strict interior minima. Comparing pairs in isolation instead reports reswitching for all 32 cases where a third technique is cheaper throughout. Both procedures can reproduce examples while failing to classify the cost-minimizing frontier.",
+    "proposed_fix": "Adopt ECON-10001-B1 as a bounded dated-labor subproblem. Pin the wage and output normalization, the feasible technique set and rate domain, and require exact pair-root and lower-envelope certificates on held-out strict switches, masked crossings, boundary ties and tangencies."
+  },
+  "references": [
+    "https://academic.oup.com/qje/article-abstract/80/4/568/1885095",
+    "https://academic.oup.com/qje/issue/80/4"
+  ]
+}
