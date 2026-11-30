@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20024",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20024 points to Tadmor (2021, Langmuir, DOI 10.1021/acs.langmuir.0c02768; 127 Crossref / 138 OpenAlex citations) using generic boilerplate while referencing a nonexistent protocol_peer_review verifier (verifiers/pending/phys-20024) with zero liquid/substrate pair, droplet Bond number, resting time, or centrifugal/tilted-plate retention readout. Our deterministic Furmidge pinning check (15 uL water drop, mg=147.15 uN, w=3.0 mm, theta_A=110 deg, theta_R=75 deg) shows that unpinned contact-line prefactors k_F vary 2.0295x (0.7740 ElSherbini-Jacobi -> 101.5717 uN, alpha_c=43.65 deg vs. 1.5708 circular-arc -> 206.1250 uN, completely pinned at 90 deg), while ideal Young wetting predicts 0.0 uN. Formalizes anti-loophole benchmark PHYS-20024-B1.",
+  "references": [
+    "https://doi.org/10.1021/acs.langmuir.0c02768",
+    "https://openalex.org/W3160512912"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20024.py",
+  "payload": {
+    "benchmark_id": "PHYS-20024-B1",
+    "loophole": "Catalog entry PHYS-20024 wraps Tadmor (2021) on pinning retention forces in generic OpenAlex boilerplate and references a nonexistent tier3_hybrid_lab verifier (verifiers/pending/phys-20024) with zero substrate roughness/chemistry, droplet volume, resting time t_rest, or lateral retention force protocol. Without resolving contact-line geometry and time-dependent Shanahan-Tadmor molecular reorientation, published Furmidge prefactors k_F span a 2.0295x range (0.7740 to 1.5708), flipping predicted 15 uL water-drop behavior from sliding at alpha_c=43.65 deg (101.5717 uN) to permanent vertical-wall pinning (> 147.15 uN).",
+    "proposed_fix": "PHYS-20024-B1: Replace the perspective stub with a standardized two-stage wetting-retention benchmark specifying: (1) defined liquid/substrate pairs (e.g. water, hexadecane, diiodomethane on patterned/coated silanes and PDMS) across fixed Bond numbers (V in [5, 30] uL) and controlled pre-tilt resting times (t_rest in [1 s, 600 s]), (2) simultaneous measurement of dynamic advancing/receding angles (theta_A, theta_R), drop contact perimeter w(t), and lateral depinning force via centrifugal adhesion balance (CAB) or tilted plate within <= 5% error, and (3) mandatory separation of geometric triple-line pinning vs. normal-load/resting-time molecular reorientation.",
+    "key_numbers": {
+      "crossref_citations": 127,
+      "openalex_citations": 138,
+      "droplet_weight_uN": 147.15,
+      "delta_cos_hysteresis": 0.600839,
+      "f_ret_elsherbini_uN": 101.5717,
+      "alpha_crit_elsherbini_deg": 43.65,
+      "f_ret_furmidge_uN": 131.2233,
+      "alpha_crit_furmidge_deg": 63.1,
+      "f_ret_extrand_uN": 167.0787,
+      "f_ret_circular_arc_uN": 206.125,
+      "prefactor_spread_ratio": 2.0295
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20024/artifacts/jakeybakeypants-audit-phys-20024.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20024 cites Tadmor (2021) on wetting pinning retention forces with generic boilerplate and references a nonexistent protocol_peer_review verifier (verifiers/pending/phys-20024) with zero substrate/liquid system, resting-time control, or lateral retention readout. Unpinned Furmidge prefactors vary 2.0295x (0.7740 vs. 1.5708), flipping a 15 uL water drop between 43.65 deg sliding (101.57 uN) and 90 deg vertical pinning (206.13 uN).",
+    "proposed_fix": "Formalize benchmark PHYS-20024-B1: specify calibrated liquid/substrate pairs, fixed Bond numbers and resting times (1-600 s), dynamic contact-line width/angle tracking, and centrifugal adhesion balance (CAB) lateral force verification within <= 5%."
+  }
+}
