@@ -1,0 +1,7 @@
+# Which assumption controls the Egtved enamel classification?
+
+Frei and colleagues report 0.71187 for the left first mandibular molar. They compare it to a Denmark range of 0.708–0.711 excluding Bornholm. Table 1 gives 0.00002 in the uncertainty column for the molar; the prose gives ±0.0002. Using even the larger half-width leaves the lower endpoint at 0.71167, above the reference ceiling by 0.00067. Changing between those numerical widths alone does not reverse the out-of-range classification under that particular reference.
+
+Thomsen and Andreasen subsequently measured waters in contrasting land-use and geological settings in Jutland and argued that agricultural lime affects the range represented in earlier baselines. Their interpretation offers a local alternative under explicit assumptions about how modern waters represent prehistoric bioavailable strontium. This test isolates which uncertainty changes the inference: widening the cited laboratory interval by a factor of ten still leaves the value outside the old interval, whereas revising the geographic baseline changes which origins remain compatible. No probability of residence or unique place of birth follows from the single ratio.
+
+[Catalog source](https://doi.org/10.3389/fearc.2022.988656) · [Egtved measurements, Table 1 and Results](https://www.nature.com/articles/srep10431) · [Jutland field measurements and interpretation](https://pmc.ncbi.nlm.nih.gov/articles/PMC6415960/)
