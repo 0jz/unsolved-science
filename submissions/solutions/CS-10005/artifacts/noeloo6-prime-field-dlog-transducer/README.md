@@ -1,0 +1,15 @@
+# Classical discrete logarithm in prime fields
+
+CS-10005.M1 asks for a formal statement for one named family. Here the family is the multiplicative group of each prime field. Given a prime $p$, a primitive root $g$, and a nonzero residue $h$, the output is the unique integer $0\le x<p-1$ satisfying $g^x\equiv h\pmod p$. The machine receives the ordinary binary representations of the three integers and must write the binary representation of $x$. This is the deterministic, worst-case search version. [Lean statement](PrimeFieldSearch.lean) · [Menezes, van Oorschot and Vanstone, Definition 3.51](https://cacr.uwaterloo.ca/hac/about/chap3.pdf)
+
+## Input promise and output
+
+Both $g$ and $h$ use representatives in $[1,p-1]$. The predicate `primitive` states that the list of $p-1$ powers with exponents $0,\ldots,p-2$ contains each nonzero residue exactly once. This is equivalent to $g$ generating the group. The powers form a cycle of length equal to the order of $g$, so they have this enumeration property precisely when the order is $p-1$. The Lean theorem `unique_answer` converts the promise into existence and uniqueness of the natural-number output. Four checked examples cover the identity, the largest admissible exponent modulo 7, rejection of a congruent exponent outside the range, and the trivial group modulo 2.
+
+The machine input is Mathlib's binary encoding of the nested pair $(p,(g,h))$. The theorem `decode_encode` proves the round trip. Square pairing has value between $m^2$ and $(m+1)^2-1$ for $m$ the larger argument. Two applications increase bit length by at most a constant factor plus a constant. Pairing, integer square root and binary conversion take polynomially many bit operations. Thus the time convention agrees up to a polynomial with using three delimited binary integers. [Pairing](https://github.com/leanprover-community/mathlib4/blob/v4.36.0/Mathlib/Data/Nat/Pairing.lean) · [Encoding](https://github.com/leanprover-community/mathlib4/blob/v4.36.0/Mathlib/Computability/Encoding.lean)
+
+## Machine and time bound
+
+`PrimeFieldDLogInFP` quantifies over one finite transition table for all primes and all input lengths. Mathlib's ordinary deterministic Post–Turing machine has $q+1$ states, two bit symbols and a blank. A transition reads the scanned symbol and executes a single move or write. The machine must halt on every input word $w$ within $K(1+|w|)^d$ transitions, including malformed inputs. Correct output is required on promised encodings. The promise appears in the correctness condition and supplies no extra tape input. [Mathlib machine semantics](https://github.com/leanprover-community/mathlib4/blob/v4.36.0/Mathlib/Computability/TuringMachine/PostTuringMachine.lean)
+
+At halt, the tape starting at the head and continuing to the right must consist of the canonical output bits followed by blanks. Working storage to the left is unrestricted. In particular, an all-blank output encodes zero. This milestone defines the open proposition and proves its input and answer semantics. The existence of such a polynomial-time transducer remains open.
