@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10015",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Specification audit of CS-10015 ('Skolem problem': 'Is it decidable whether an algebraic linear recurrence sequence has a zero?') exposing four loopholes: (1) missing verifier verifiers/pending/cs-10015 paired with an incompatible scalar exact_numeric_verifier adapter, (2) low-order (d <= 4) and single-dominant-root decidability loopholes (already settled via Baker's theorem / Vereshchagin 1985, whereas d >= 5 with >= 2 pairs of equal-modulus complex-conjugate roots remains open), (3) unpinned ground field (Z/Q vs. real/complex algebraic numbers) and conditional-conjecture evasion (Schanuel/Skolem conjectures), and (4) bounded-horizon truncation failing on sporadic late zeros. Reproducible Python 3.12 script verifies Berstel's sporadic zero at n=52 ([0,1,4,6,13,52]) and an order-5 equal-modulus (|z|=5) sequence with 13 sign changes for n<80 alongside live Crossref metadata, formalizing benchmark CS-10015-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-cs-10015.py",
+  "spec_issue": {
+    "loophole": "CS-10015 exhibits four compounding specification loopholes verified against the repository and live Crossref records: (1) Missing verifier & adapter mismatch: verifiers/pending/cs-10015 does not exist on disk, and exact_numeric_verifier checks a scalar numeric output rather than a formal decidability algorithm with halting/completeness proof (or undecidability reduction). (2) Already-decidable low-order & dominant-root loopholes: the Skolem problem is already unconditionally decidable for integer/rational LRS of order d <= 4 (Mignotte-Shorey-Tijdeman 1984; Vereshchagin 1985; Ouaknine & Worrell 2012, DOI 10.1007/978-3-642-33512-9_3, 28 citations) and for any LRS with <= 3 dominant characteristic roots; the open barrier begins at order d >= 5 with >= 4 equal-modulus complex roots where Baker's linear-forms-in-logarithms bound breaks down. (3) Unpinned ground field & Schanuel/Skolem-conjecture evasion: 'algebraic linear recurrence sequence' does not distinguish Z/Q from real algebraic or complex algebraic coefficients, nor forbid algorithms whose termination depends on unproved conjectures (Schanuel's conjecture or Skolem's exponential local-global conjecture). (4) Bounded-horizon & non-effective Skolem-Mahler-Lech evasion: checking u_n=0 up to fixed N fails on sporadic late zeros—jakeybakeypants-audit-cs-10015.py computes Berstel's sequence (u_{n+3}=2u_{n+2}-4u_{n+1}+4u_n, init [0,0,1]) hitting zeros at [0, 1, 4, 6, 13, 52] and constructs an order-5 sequence on |z|=5 (angles 0.927295, 0.643501 rad) with 13 sign changes and 0 zeros for n<80.",
+    "proposed_fix": "Adopt anti-loophole benchmark CS-10015-B1 and replace exact_numeric_verifier with a formal decidability/reduction verifier: (1) Pin the exact decision problem SKOLEM-Z-UNBOUNDED: given integer order d >= 1 (specifically covering unbounded d >= 5), integer recurrence coefficients (c_0,...,c_{d-1}) in Z^d, and initial values (u_0,...,u_{d-1}) in Z^d (and separately algebraic numbers Q-bar as a strict extension), decide whether there exists n >= 0 with u_n = 0. (2) Require either (a) an unconditional terminating Turing-machine decision algorithm with a formal proof (Lean 4 / Coq) of termination and soundness for ALL orders d >= 5 including >= 2 pairs of equal-modulus complex-conjugate dominant roots, OR (b) an unconditional undecidability proof (e.g. from Hilbert's 10th / PCP). (3) Explicitly forbid order-restricted d <= 4 solvers, single-dominant-root algorithms, bounded-horizon n <= N_max heuristics, and conditional proofs assuming Schanuel's or Skolem's conjecture, and require passing CS-10015-B1 witnesses (locating Berstel u_52 = 0 and certifying order-5 shifted sequence [1, 2, -25, -286, -1679])."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_computer_science#Algorithmic_number_theory",
+    "https://doi.org/10.1007/978-3-642-33512-9_3"
+  ]
+}
