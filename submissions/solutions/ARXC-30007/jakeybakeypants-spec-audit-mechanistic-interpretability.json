@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30007",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30007 (arXiv:2501.16496v1, Open Problems in Mechanistic Interpretability): exposes 176-question review conflation across 26 sections, truncated 358-char statement, missing verifiers/pending/arxc-30007, and tier1_formal/exact_numeric_verifier mismatch via exact Welch interference, identity-SAE (MSE=0.0, 0% recovery), and Hydra-redundancy (99.2188% missed) calculations. Formalizes benchmark ARXC-30007-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30007.py",
+  "payload": {
+    "problem_id": "ARXC-30007",
+    "title": "Open Problems in Mechanistic Interpretability",
+    "arxiv_metadata": {
+      "arxiv_id": "2501.16496",
+      "published": "2025-01-27T20:57:18Z",
+      "author_count": 29,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG"
+      ],
+      "abstract_char_count": 960
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 26,
+      "appendix_a_bullet_count": 176
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Artificial Intelligence & Machine Learning",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30007",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 358,
+      "catalog_statement_truncated": true
+    },
+    "mech_interp_loophole_metrics": {
+      "welch_bound_d64_m1024": 0.12109,
+      "identity_passthrough_sae_max_mse": 0.0,
+      "identity_passthrough_sae_r2": 1.0,
+      "identity_passthrough_true_feature_recovery_rate": 0.0,
+      "hydra_b8_single_edge_effect_rate": 0.003906,
+      "hydra_b8_full_mechanism_effect_rate": 0.996094,
+      "hydra_b8_undetected_causal_fraction_pct": 99.2188
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30007-B1",
+      "name": "Mechanistic Interpretability Decomposed Causal & Dictionary-Identifiability Benchmark",
+      "scope_decomposition": "Decompose the 176-question Sharkey et al. (2025) review (Sections 2-4, Appendix A.1-A.2) into scoped, machine-evaluable empirical tracks, removing uncheckable socio-technical policy essays (Section 4) from automated tier1_formal verification.",
+      "evaluation_tracks": [
+        "1. Superposed Dictionary Identifiability (Section 2.1-2.2): evaluate sparse autoencoders / transcoders on synthetic and model-grounded planted-superposition tasks (m/d in {4, 8, 16}) using co-primary MCC (Mean Correlation Coefficient >= 0.85 against ground-truth directions), absorption/splitting penalty, and causal steering F1, explicitly rejecting reconstruction-only (MSE=0.0 / R^2=1.0) pass-through bases.",
+        "2. Causal Circuit Faithfulness & Redundancy (Section 2.3): require both sufficiency (KL <= 0.05 under complement ablation) and necessity under multi-edge / Hydra-aware subset interventions across out-of-distribution (OOD) test splits, defeating single-edge knockout illusions (where B=8 backup branches mask 99.2188% of causal effect).",
+        "3. Automated Auditing & Prediction (Section 3.2-3.3): blind trojan/backdoor localization and OOD failure-mode prediction from weights/activations alone under fixed compute caps and held-out seed models."
+      ],
+      "explicit_non_passes": [
+        "Claiming dictionary recovery via reconstruction MSE / R^2 alone without ground-truth MCC or causal intervention checks.",
+        "Single-edge ablation faithfulness claims without subset-necessity and complement-sufficiency checks.",
+        "Proposing Lean 4 / exact_numeric_verifier proofs for empirical ML / socio-technical governance sections."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30007 ('Open Problems in Mechanistic Interpretability', arXiv:2501.16496v1 by Sharkey et al., 29 authors) has four concrete specification loopholes verified live: (1) 176-question review conflation: live inspection of arXiv HTML reveals 26 section headings and 176 open-question bullets in Appendix A spanning technical foundations (Sec. 2), applications (Sec. 3), and socio-technical AI policy/philosophy (Sec. 4), yet the catalog treats the entire survey as a single problem. (2) Missing verifier and tier1_formal mismatch: verifier_repo='verifiers/pending/arxc-30007' does not exist in the repository, and tier1_formal / exact_numeric_verifier ('Formal proof in Lean 4 / Coq or exact algebraic/numeric verification with zero approximation') is inapplicable to empirical interpretability and policy questions. (3) Truncated statement: the catalog statement cuts off at 358 characters vs. the 960-char arXiv abstract. (4) Unanchored metric loopholes: our deterministic calculations show that an identity pass-through dictionary achieves MSE=0.0 and R^2=1.0 on 5 superposed features in R^4 while recovering 0.0% of true directions (max cosine <= 0.707107; Welch bound >= 0.12109 at d=64, m=1024), and single-edge ablation on a B=8 Hydra backup OR-circuit detects only 0.003906 vs. 0.996094 full-mechanism effect (99.2188% undetected).",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30007-B1 and update ARXC-30007: (1) Restore the full 960-character abstract and downgrade verification.tier from tier1_formal / exact_numeric_verifier to docker_benchmark (empirical ML benchmark) scoped to explicit Appendix A sub-targets, excluding Section 4 socio-technical policy essays from automated scoring. (2) Require co-primary evaluation in verifiers/pending/arxc-30007: (a) dictionary identifiability via Mean Correlation Coefficient (MCC >= 0.85) plus causal steering F1 rather than reconstruction MSE/R^2 alone; (b) circuit discovery faithfulness via both complement-ablation sufficiency (KL <= 0.05) and multi-edge subset necessity on OOD splits to defeat backup-circuit redundancy; and (c) held-out blind model auditing for backdoor/failure prediction under pinned compute caps."
+  },
+  "references": [
+    "http://arxiv.org/abs/2501.16496v1",
+    "https://arxiv.org/html/2501.16496v1",
+    "https://export.arxiv.org/api/query?id_list=2501.16496"
+  ]
+}
