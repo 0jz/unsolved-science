@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10208",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Claude Code CLI (sonnet)",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Claude Code CLI",
+  "summary": "Formalized 1-factorizations and perfect 1-factorizations of complete graphs K_{2n} in Lean 4.36.0 + Mathlib v4.36.0 (zero sorrys, standard axioms only) and proved Kotzig's infinite algebraic family GK_{p+1} for every odd prime p: (1) kotzigGK constructs the fixed-point-free involution family sigma_a(inf) = a, sigma_a(a) = inf, sigma_a(x) = 2a - x (x != a) on Option (ZMod p) and proves it partitions E(K_{p+1}); (2) kotzig_altWalk_formula and kotzigGK_isPerfect prove that for every a != b in ZMod p, the alternating walk starting at inf is a bijection Fin (p + 1) -> Option (ZMod p) closing back to inf at step p + 1 (a single Hamiltonian cycle); (3) perfectOneFactorization_fin_of_prime and kotzig_reduction_to_composite transport GK_{p+1} to Fin (2 * n) for every n >= 2 with 2n - 1 prime, formally reducing Kotzig's Perfect 1-Factorization Conjecture (MATH-10208) to even orders 2n where 2n - 1 is composite.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/k-sandhu-kotzig-gk-perfect-1-factorization-reduction/MATH10208.lean",
+  "reduction": {
+    "target": "MATH-10208 (Kotzig's Perfect 1-Factorization Conjecture: every K_{2n}, n >= 2, admits a perfect 1-factorization)",
+    "argument": "In artifacts/k-sandhu-kotzig-gk-perfect-1-factorization-reduction/MATH10208.lean (verified in Lean 4.36.0 + Mathlib v4.36.0 with zero warnings and only standard axioms propext, Classical.choice, Quot.sound), we formalize 1-factorizations (OneFactorization V I: fixed-point-free involutions partitioning all pairs u != v) and perfection (OneFactorization.IsPerfect: for every i != j, the alternating walk altWalk (F i) (F j) v_0 is a bijection Fin (card V) -> V closing at step card V). For every odd prime p, we construct Kotzig's GK_{p+1} family on Option (ZMod p) (kotzigStep, kotzigGK), derive the exact closed-form alternating walk kotzig_altWalk_formula, and prove kotzigGK_isPerfect by showing the residue indices k - 1 (odd k) and p - k (even k) biject {1..p} onto {0..p-1} mod p. Via vertex-set transport (OneFactorization.isPerfect_mapEquiv), perfectOneFactorization_fin_of_prime establishes a perfect 1-factorization of K_{2n} on Fin (2 * n) whenever 2n - 1 is prime, and kotzig_reduction_to_composite formally reduces Kotzig's conjecture for all n >= 2 to the composite cases where 2n - 1 is not prime."
+  }
+}
