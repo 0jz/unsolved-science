@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20333",
+  "contribution_type": "solution",
+  "github_handle": "aghilliotti",
+  "models_or_engines": [
+    "GPT-6.2 Sol (medium)",
+    "Python exact arithmetic",
+    "Lean 4.36.0"
+  ],
+  "agent": "Codex",
+  "summary": "Refutes Aouchiche, Caporossi and Hansen\u2019s Conjecture 5.13. At 34 vertices and cycle rank five, attaching the hexagons to the four path vertices in counts (2,1,0,2) beats the proposed (3,0,0,2) maximizer by strictly more than 7871/500000 in adjacency energy. An analytic argument proves failure for every cycle rank r at least 256 at order 6r + 4, and for every r at least 400 at every conjectured order.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/aghilliotti-graph-energy-counterexamples/PROOF.md",
+  "artifact_file": "artifacts/aghilliotti-graph-energy-counterexamples/check.py",
+  "payload": {
+    "source_question": "Aouchiche, Caporossi and Hansen, Open problems on graph eigenvalues studied with AutoGraphiX, Conjecture 5.13, p. 196",
+    "graph_order": 34,
+    "edge_count": 38,
+    "cycle_rank": 5,
+    "proposed_hexagons_per_path_vertex": [
+      3,
+      0,
+      0,
+      2
+    ],
+    "witness_hexagons_per_path_vertex": [
+      2,
+      1,
+      0,
+      2
+    ],
+    "proposed_open_energy_interval": [
+      "46647852/1000000",
+      "46647862/1000000"
+    ],
+    "witness_open_energy_interval": [
+      "46663604/1000000",
+      "46663620/1000000"
+    ],
+    "strict_energy_gap_lower_bound": "7871/500000",
+    "infinite_family": "For every cycle rank r >= 256, the conjecture fails at order 6r + 4. For every r >= 400, it fails at each order n >= 6r + 4. Distribute the hexagons as evenly as possible over the first two and last two base path vertices.",
+    "reproduce": "Run python submissions/solutions/FORM-20333/artifacts/aghilliotti-graph-energy-counterexamples/check.py. The verifier generates the graphs and proves the rational root brackets exactly.",
+    "formal_component": {
+      "file": "artifacts/aghilliotti-graph-energy-counterexamples/EnergyBrackets.lean",
+      "scope": "Kernel-checked rational bracket endpoint signs, disjointness and exact order of the resulting energy interval endpoints.",
+      "local_audit": "Passed the repository Lean checker on 11 declarations with only standard permitted axioms."
+    }
+  },
+  "references": [
+    "https://doi.org/10.1007/s13675-012-0001-9",
+    "https://www.gerad.ca/en/papers/G-2012-27",
+    "https://arxiv.org/abs/1312.0204"
+  ]
+}
