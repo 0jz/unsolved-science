@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30043",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30043 (arXiv:2109.13421v1, An Open Problem on the Bentness of Mesnager's Functions): exposes that the source paper ALREADY SETTLED Mesnager's open problem in 2021 (hidden by 339-char statement truncation!), Software Engineering misclassification (vs. Information Theory cs.IT), and missing verifiers/pending/arxc-30043 via exhaustive K_m=4 bentness verification over GF(2^4) (15/15) and GF(2^8) (204/204). Formalizes ARXC-30043-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30043.py",
+  "payload": {
+    "problem_id": "ARXC-30043",
+    "title": "An Open Problem on the Bentness of Mesnager's Functions",
+    "arxiv_metadata": {
+      "arxiv_id": "2109.13421v1",
+      "citation_date": "2021/09/28",
+      "author_count": 5,
+      "subjects": "Information Theory (cs.IT)",
+      "abstract_char_count": 680,
+      "settles_open_problem_in_abstract": true
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 8
+    },
+    "catalog_audit": {
+      "catalog_status": "open",
+      "catalog_subfield": "Software Engineering",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30043",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 339,
+      "catalog_statement_truncated": true,
+      "truncation_hides_settled_phrase": true
+    },
+    "exhaustive_mesnager_kloosterman_verification": {
+      "gf2_4_total_pairs": 45,
+      "gf2_4_k2_eq_4_bent": 15,
+      "gf2_4_non_k4_bent": 0,
+      "gf2_8_total_pairs": 765,
+      "gf2_8_k4_eq_4_bent": 204,
+      "gf2_8_non_k4_bent": 0
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30043-B1",
+      "name": "Mesnager Kloosterman-Sum Bentness Status Correction & Lean 4 Formalization Scope",
+      "catalog_status_correction": "Mark ARXC-30043's original conjecture ('f_{a,b} is bent if K_m(a^(2^m+1)) = 4 for even m') as ALREADY SETTLED by Tang et al. (arXiv:2109.13421v1, 2021), closing the loophole where a truncated 339-char abstract hid 'thus settling an open problem of Mesnager'.",
+      "re_scoped_formal_target": [
+        "1. If retained in catalog as a formalization target: require a machine-checked Lean 4 / Coq formalization of Tang et al.'s theorem (Sections 2-4, Stickelberger's theorem + Gauss sums + weight inequality) universally quantified over ALL even integers m >= 2.",
+        "2. For any open residual target (e.g., necessity/converse K_m = 4 iff bent for all even m, since exhaustive WHT shows 15/15 at n=4 and 204/204 at n=8 with 0 bent pairs outside K_m = 4): state the necessity conjecture explicitly and require universal proof or explicit counterexample (n >= 10).",
+        "3. Reject finite-field enumerations (such as n=4, 8) as solutions under exact_numeric_verifier."
+      ],
+      "explicit_non_passes": [
+        "Claiming novelty by reproving Tang et al. (2021) informally as if Mesnager's problem were still open.",
+        "Finite-n Walsh-Hadamard enumeration on GF(2^4) or GF(2^8) in place of an all-even-m proof.",
+        "Running against non-existent verifiers/pending/arxc-30043."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30043 ('An Open Problem on the Bentness of Mesnager's Functions', arXiv:2109.13421v1 by Tang et al., 2021) has four concrete specification loopholes verified live: (1) Already-settled solution paper misfiled as status='open': the full arXiv abstract explicitly states 'We show that f_{a,b} is a bent function if the Kloosterman sum K_m(a^{2^m+1}) equals 4, thus settling an open problem of Mesnager', and Sections 2-4 contain the full proof via Gauss sums and Stickelberger's theorem. (2) Truncated statement hides the resolution: the catalog truncates at 339 characters ('...if the Kloosterman sum...') immediately before 'equals 4, thus settling an open problem of Mesnager'. (3) Extreme taxonomic misclassification: catalog files ARXC-30043 under Computer Science / Software Engineering (computer-science__software-engineering), whereas arXiv primary subject is Information Theory (cs.IT). (4) Missing verifier and finite-n loophole: verifier_repo='verifiers/pending/arxc-30043' does not exist, and our exact GF(2^4)/GF(2^8) solver verifies 15/15 (n=4) and 204/204 (n=8) K_m=4 pairs are bent (with 0 bent pairs outside K_m=4), confirming finite checks cannot substitute for an all-even-m formalization.",
+    "proposed_fix": "Adopt anti-loophole specification ARXC-30043-B1 and update ARXC-30043: (1) Update catalog status from 'open' to settled/formalization-only (or archive), restore the full 680-character abstract including 'thus settling an open problem of Mesnager', and reclassify subfield from Software Engineering to Information Theory (cs.IT). (2) If retained as a formalization/residual-converse benchmark, require a machine-checked Lean 4 / Coq proof of Tang et al.'s even-m theorem (or proof/counterexample of the K_m=4 necessity converse for all even m >= 2), explicitly rejecting finite-n enumerations."
+  },
+  "references": [
+    "https://arxiv.org/abs/2109.13421v1",
+    "https://arxiv.org/html/2109.13421v1"
+  ]
+}
