@@ -1,0 +1,658 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20041",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol",
+    "Gemini 4 Neon",
+    "CPython 3.12"
+  ],
+  "agent": "Codex",
+  "date": "2026-11-30",
+  "summary": "Follow-up to LIFE-20041-B1. An exact yield ceiling and two-year crop-mix counterexample show why both production thresholds and the fertilizer guardrail can hold while weed loss worsens. A matched-action seedbank example shows how identical first-season efficacy can precede different seed renewal and later rebound. The proposed intervention gate pairs measured weed loss with durability endpoints.",
+  "spec_issue": {
+    "loophole": "B1 already labels its world indicators production proxies. Its two consecutive co-primary thresholds and fertilizer guardrail can all be met while weed loss rises from 10% to 11% in every cereal stratum. In the exact synthetic witness, harvested-area composition moves aggregate yield from 4121.71 to 5152.14 kg/ha and net noncereal output completes the food index. At fixed area, crop mix and weed-free yield, the illustrative 10% loss of attainable output allows at most 1/9 observed-yield gain from eliminating weeds, or 1/18 from halving loss. B1's intervention clause leaves the durability horizon and renewal endpoint undefined. In the matched model, adding harvest seed capture leaves first-season survivors and loss identical, changes viable seed return, and still permits later rebound. Failure to detect worsening of an accompanying endpoint gives no guarantee of noninferiority.",
+    "proposed_fix": "Keep the world-indicator benchmark descriptive. For intervention claims, preregister crop, weed guild, eligible population, fixed weights, local comparator and an ecologically justified horizon. Use independently randomized management units and paired randomized ordinary and weed-exclusion subplots in both arms. Report ordinary yield, positive exclusion yield, the absolute deficit and residual loss as one minus their ratio. For halving, require a lower bound on comparator loss above a registered positive minimum, an upper bound on candidate loss minus half comparator loss at or below zero, and a lower bound on ordinary yield against a prespecified material-harm margin. Require a strictly positive lower bound on the ordinary-yield contrast for an output gain. Sample annual viable seed return and bank density consistently, compare like phases across policy cycles, and register bank reduction, rebound limits and absolute resistant-density bounds with diagnostic frequencies and detection limits. Use simultaneous one-sided bounds, prospective joint power and independent replication. Treat decision-changing missing data and bounds that straddle a margin as inconclusive. Scope any pass to the registered population and observed horizon."
+  },
+  "acknowledges": [
+    "LIFE-20041/darylmartis-spec-audit-baseline-20261129"
+  ],
+  "proof_file": "artifacts/unbowedgod-spec-audit-b1-attribution-durability/proto_sim.py",
+  "payload": {
+    "scope": "Synthetic counterexamples for B1. Public indicators document context and have no inputs to the offline model.",
+    "attribution": {
+      "conditional_ceiling": {
+        "baseline_yield_kg_ha": {
+          "exact": "412171/100",
+          "decimal": 4121.71
+        },
+        "b1_target_yield_kg_ha": {
+          "exact": "257607/50",
+          "decimal": 5152.14
+        },
+        "assumed_baseline_loss_fraction_of_weed_free_yield": {
+          "exact": "1/10",
+          "decimal": 0.1
+        },
+        "b1_target_gain_fraction": {
+          "exact": "103043/412171",
+          "decimal": 0.2500006065443712
+        },
+        "b1_target_gain_kg_ha": {
+          "exact": "103043/100",
+          "decimal": 1030.43
+        },
+        "fixed_weed_free_yield_kg_ha": {
+          "exact": "412171/90",
+          "decimal": 4579.677777777778
+        },
+        "full_removal_gain_fraction": {
+          "exact": "1/9",
+          "decimal": 0.1111111111111111
+        },
+        "half_removal_gain_fraction": {
+          "exact": "1/18",
+          "decimal": 0.05555555555555555
+        },
+        "full_removal_yield_kg_ha": {
+          "exact": "412171/90",
+          "decimal": 4579.677777777778
+        },
+        "half_removal_yield_kg_ha": {
+          "exact": "7831249/1800",
+          "decimal": 4350.693888888889
+        },
+        "full_removal_shortfall_kg_ha": {
+          "exact": "128804/225",
+          "decimal": 572.4622222222222
+        },
+        "half_removal_shortfall_kg_ha": {
+          "exact": "1442603/1800",
+          "decimal": 801.4461111111111
+        },
+        "minimum_loss_fraction_at_printed_target_full_removal": {
+          "exact": "103043/515214",
+          "decimal": 0.20000038818820917
+        },
+        "minimum_loss_fraction_for_nominal_25pct_gain_full_removal": {
+          "exact": "1/5",
+          "decimal": 0.2
+        },
+        "minimum_loss_fraction_for_nominal_25pct_gain_half_removal": {
+          "exact": "1/3",
+          "decimal": 0.3333333333333333
+        },
+        "potential_gain_fraction_needed_for_nominal_25pct_gain_full_removal": {
+          "exact": "1/8",
+          "decimal": 0.125
+        },
+        "potential_gain_fraction_needed_for_nominal_25pct_gain_half_removal": {
+          "exact": "7/38",
+          "decimal": 0.18421052631578946
+        }
+      },
+      "simpson_reversal": {
+        "stratum_weed_free_yields_kg_ha": [
+          {
+            "exact": "6000",
+            "decimal": 6000.0
+          },
+          {
+            "exact": "2500",
+            "decimal": 2500.0
+          }
+        ],
+        "cereal_threshold_kg_ha": {
+          "exact": "257607/50",
+          "decimal": 5152.14
+        },
+        "food_index_threshold": {
+          "exact": "2653/20",
+          "decimal": 132.65
+        },
+        "fertilizer_guardrail_kg_arable_ha": {
+          "exact": "6773/50",
+          "decimal": 135.46
+        },
+        "composition_effect_kg_ha": {
+          "exact": "9686041/8900",
+          "decimal": 1088.319213483146
+        },
+        "within_stratum_effect_kg_ha": {
+          "exact": "-257607/4450",
+          "decimal": -57.889213483146065
+        },
+        "years": [
+          {
+            "year": 0,
+            "high_cereal_harvested_area_share": {
+              "exact": "187171/315000",
+              "decimal": 0.5941936507936508
+            },
+            "high_cereal_yield_kg_ha": {
+              "exact": "5400",
+              "decimal": 5400.0
+            },
+            "low_cereal_yield_kg_ha": {
+              "exact": "2250",
+              "decimal": 2250.0
+            },
+            "high_cereal_weed_loss_fraction": {
+              "exact": "1/10",
+              "decimal": 0.1
+            },
+            "low_cereal_weed_loss_fraction": {
+              "exact": "1/10",
+              "decimal": 0.1
+            },
+            "aggregate_cereal_yield_kg_ha": {
+              "exact": "412171/100",
+              "decimal": 4121.71
+            },
+            "aggregate_weed_free_cereal_yield_kg_ha": {
+              "exact": "412171/90",
+              "decimal": 4579.677777777778
+            },
+            "aggregate_weed_loss_fraction": {
+              "exact": "1/10",
+              "decimal": 0.1
+            },
+            "cereal_index_component": {
+              "exact": "40",
+              "decimal": 40.0
+            },
+            "net_noncereal_index_component": {
+              "exact": "1653/25",
+              "decimal": 66.12
+            },
+            "food_production_index": {
+              "exact": "2653/25",
+              "decimal": 106.12
+            },
+            "fertilizer_kg_arable_ha": {
+              "exact": "135",
+              "decimal": 135.0
+            }
+          },
+          {
+            "year": 1,
+            "high_cereal_harvested_area_share": {
+              "exact": "146357/155750",
+              "decimal": 0.9396918138041733
+            },
+            "high_cereal_yield_kg_ha": {
+              "exact": "5340",
+              "decimal": 5340.0
+            },
+            "low_cereal_yield_kg_ha": {
+              "exact": "2225",
+              "decimal": 2225.0
+            },
+            "high_cereal_weed_loss_fraction": {
+              "exact": "11/100",
+              "decimal": 0.11
+            },
+            "low_cereal_weed_loss_fraction": {
+              "exact": "11/100",
+              "decimal": 0.11
+            },
+            "aggregate_cereal_yield_kg_ha": {
+              "exact": "257607/50",
+              "decimal": 5152.14
+            },
+            "aggregate_weed_free_cereal_yield_kg_ha": {
+              "exact": "515214/89",
+              "decimal": 5788.921348314607
+            },
+            "aggregate_weed_loss_fraction": {
+              "exact": "11/100",
+              "decimal": 0.11
+            },
+            "cereal_index_component": {
+              "exact": "20608560/412171",
+              "decimal": 50.00002426177485
+            },
+            "net_noncereal_index_component": {
+              "exact": "681318463/8243420",
+              "decimal": 82.64997573822515
+            },
+            "food_production_index": {
+              "exact": "2653/20",
+              "decimal": 132.65
+            },
+            "fertilizer_kg_arable_ha": {
+              "exact": "135",
+              "decimal": 135.0
+            }
+          },
+          {
+            "year": 2,
+            "high_cereal_harvested_area_share": {
+              "exact": "146357/155750",
+              "decimal": 0.9396918138041733
+            },
+            "high_cereal_yield_kg_ha": {
+              "exact": "5340",
+              "decimal": 5340.0
+            },
+            "low_cereal_yield_kg_ha": {
+              "exact": "2225",
+              "decimal": 2225.0
+            },
+            "high_cereal_weed_loss_fraction": {
+              "exact": "11/100",
+              "decimal": 0.11
+            },
+            "low_cereal_weed_loss_fraction": {
+              "exact": "11/100",
+              "decimal": 0.11
+            },
+            "aggregate_cereal_yield_kg_ha": {
+              "exact": "257607/50",
+              "decimal": 5152.14
+            },
+            "aggregate_weed_free_cereal_yield_kg_ha": {
+              "exact": "515214/89",
+              "decimal": 5788.921348314607
+            },
+            "aggregate_weed_loss_fraction": {
+              "exact": "11/100",
+              "decimal": 0.11
+            },
+            "cereal_index_component": {
+              "exact": "20608560/412171",
+              "decimal": 50.00002426177485
+            },
+            "net_noncereal_index_component": {
+              "exact": "681318463/8243420",
+              "decimal": 82.64997573822515
+            },
+            "food_production_index": {
+              "exact": "2653/20",
+              "decimal": 132.65
+            },
+            "fertilizer_kg_arable_ha": {
+              "exact": "135",
+              "decimal": 135.0
+            }
+          }
+        ]
+      }
+    },
+    "durability": {
+      "matched_arms_h_0_50": {
+        "single A": {
+          "y1_survivors_per_m2": 0.4021813082,
+          "y1_loss_pct": 0.07574416333095242,
+          "y1_viable_return_per_m2": 43.257272211426546,
+          "end_y1_bank_per_m2": 93.65727221142656,
+          "y2_loss_pct": 0.017076178752607012,
+          "end_y5_bank_per_m2": 27717.40350097783,
+          "end_y10_bank_per_m2": 36558.62751353564,
+          "y10_loss_pct": 59.31565357003055
+        },
+        "A/B rotation": {
+          "y1_survivors_per_m2": 0.4021813082,
+          "y1_loss_pct": 0.07574416333095242,
+          "y1_viable_return_per_m2": 43.257272211426546,
+          "end_y1_bank_per_m2": 93.65727221142656,
+          "y2_loss_pct": 1.3864610279272156,
+          "end_y5_bank_per_m2": 4137.109647713843,
+          "end_y10_bank_per_m2": 33828.81525275306,
+          "y10_loss_pct": 54.12310254122366
+        },
+        "single A + harvest control": {
+          "y1_survivors_per_m2": 0.4021813082,
+          "y1_loss_pct": 0.07574416333095242,
+          "y1_viable_return_per_m2": 17.302908884570616,
+          "end_y1_bank_per_m2": 67.70290888457063,
+          "y2_loss_pct": 0.011417040517055593,
+          "end_y5_bank_per_m2": 1452.3148935222193,
+          "end_y10_bank_per_m2": 14363.391850083199,
+          "y10_loss_pct": 58.28699246717631
+        }
+      },
+      "single_a_h_0_25": {
+        "first_bank_q_a_ge_0_95": 6,
+        "first_bank_q_a_ge_0_99": 7,
+        "y7_weed_free_yield_retained_pct": 40.771775269943554,
+        "y7": {
+          "year": 7,
+          "action": "A",
+          "survivors_per_m2": 24418.175816477004,
+          "loss_pct": 59.228224730056446,
+          "bank_per_m2": 36125.56736382584,
+          "q_a": 0.9946239471606918,
+          "q_b": 8.463283070448696e-07,
+          "copies_a_per_m2": 71862.70880965584,
+          "copies_b_per_m2": 0.061148180536124225,
+          "viable_return_per_m2": 32820.43024069142,
+          "q_a_survivors": 0.9958493428557702,
+          "q_b_survivors": 8.659922593264627e-07
+        }
+      },
+      "weak_mixture_iwm_h_0_50": {
+        "y9": {
+          "year": 9,
+          "action": "weak_mix",
+          "survivors_per_m2": 0.001185163608250076,
+          "loss_pct": 0.0001422192958837414,
+          "bank_per_m2": 0.03944692017880761,
+          "q_a": 0.17210544380875806,
+          "q_b": 0.17210544380875806,
+          "copies_a_per_m2": 0.013578059408524676,
+          "copies_b_per_m2": 0.013578059408524676,
+          "viable_return_per_m2": 0.032189019950414816,
+          "q_a_survivors": 0.20424067453684253,
+          "q_b_survivors": 0.20424067453684253
+        },
+        "y10": {
+          "year": 10,
+          "action": "weak_mix",
+          "survivors_per_m2": 0.0020859359688998615,
+          "loss_pct": 0.0002503112720014121,
+          "bank_per_m2": 0.059223112525633816,
+          "q_a": 0.42790075610030104,
+          "q_b": 0.42790075610030104,
+          "copies_a_per_m2": 0.05068322925666384,
+          "copies_b_per_m2": 0.05068322925666384,
+          "viable_return_per_m2": 0.055246862971610015,
+          "q_a_survivors": 0.45162466226852527,
+          "q_b_survivors": 0.45162466226852527
+        },
+        "y15": {
+          "year": 15,
+          "action": "weak_mix",
+          "survivors_per_m2": 288.69568192684073,
+          "loss_pct": 21.962515216632323,
+          "bank_per_m2": 4658.933290988422,
+          "q_a": 0.9620616893589167,
+          "q_b": 0.9620616893589167,
+          "copies_a_per_m2": 8964.362465077638,
+          "copies_b_per_m2": 8964.362465077638,
+          "viable_return_per_m2": 4613.601498065513,
+          "q_a_survivors": 0.9632470400043549,
+          "q_b_survivors": 0.9632470400043549
+        }
+      },
+      "weak_mixture_iwm_h_0_25": {
+        "y10": {
+          "year": 10,
+          "action": "weak_mix",
+          "survivors_per_m2": 0.00016039530568034513,
+          "loss_pct": 1.9247430507246416e-05,
+          "bank_per_m2": 0.006408507781267208,
+          "q_a": 0.006613290567298867,
+          "q_b": 0.006613290567298867,
+          "copies_a_per_m2": 8.476264812063163e-05,
+          "copies_b_per_m2": 8.476264812063163e-05,
+          "viable_return_per_m2": 0.004442803790780769,
+          "q_a_survivors": 0.008542357279722156,
+          "q_b_survivors": 0.008542357279722156
+        },
+        "y30": {
+          "year": 30,
+          "action": "weak_mix",
+          "survivors_per_m2": 9685.715742899567,
+          "loss_pct": 57.0546988785827,
+          "bank_per_m2": 13355.06290626577,
+          "q_a": 0.9999996929887673,
+          "q_b": 0.9999996929887673,
+          "copies_a_per_m2": 26710.11761222289,
+          "copies_b_per_m2": 26710.11761222289,
+          "viable_return_per_m2": 12008.8740296803,
+          "q_a_survivors": 0.9999997502542878,
+          "q_b_survivors": 0.9999997502542878
+        }
+      }
+    },
+    "analytical_multipliers": {
+      "single_a": {
+        "lambda_S": {
+          "exact": "30443/162500",
+          "decimal": 0.18734153846153845
+        },
+        "lambda_H": {
+          "exact": "40222539/1000000",
+          "decimal": 40.222539
+        },
+        "lambda_double_resistant": {
+          "exact": "96589157/1300000",
+          "decimal": 74.29935153846154
+        }
+      },
+      "weak_mixture_iwm_h_0_50": {
+        "lambda_S": {
+          "exact": "20426/63125",
+          "decimal": 0.323580198019802
+        },
+        "lambda_H": {
+          "exact": "12535677/10100000",
+          "decimal": 1.2411561386138614
+        },
+        "lambda_double_resistant": {
+          "exact": "1842885023/101000000",
+          "decimal": 18.246386366336633
+        },
+        "H_star_without_cost": {
+          "exact": "24929619/25383715",
+          "decimal": 0.9821107351701672
+        },
+        "H_star_with_cost": {
+          "exact": "1796376543/1832704223",
+          "decimal": 0.9801780999115426
+        },
+        "double_resistant_equilibrium_seeds_per_m2": {
+          "exact": "5443390696875/407589938",
+          "decimal": 13355.066426774745
+        }
+      },
+      "weak_mixture_iwm_h_0_25": {
+        "lambda_S": {
+          "exact": "20426/63125",
+          "decimal": 0.323580198019802
+        },
+        "lambda_H": {
+          "exact": "3149517/4040000",
+          "decimal": 0.7795834158415842
+        },
+        "lambda_double_resistant": {
+          "exact": "1842885023/101000000",
+          "decimal": 18.246386366336633
+        },
+        "H_star_without_cost": {
+          "exact": "24929619/25383715",
+          "decimal": 0.9821107351701672
+        },
+        "H_star_with_cost": {
+          "exact": "1796376543/1832704223",
+          "decimal": 0.9801780999115426
+        },
+        "double_resistant_equilibrium_seeds_per_m2": {
+          "exact": "5443390696875/407589938",
+          "decimal": 13355.066426774745
+        }
+      }
+    },
+    "provenance": {
+      "snapshot_date_utc": "2026-11-30",
+      "faostat_world_5000": {
+        "reuse_terms": "https://www.fao.org/contact-us/terms/db-terms-of-use/",
+        "years": [
+          2019,
+          2024
+        ],
+        "rp": {
+          "url": "https://bulks-faostat.fao.org/production/Inputs_Pesticides_Use_E_All_Data_(Normalized).zip",
+          "retrieved_utc": "2026-11-30T04:45:37+00:00",
+          "bytes": 760053,
+          "sha256": "c59b42cc28b52213b63bfc92333e0ac95b158517929c67af1508395c1ec9c1c8",
+          "release_date": "2026-07-30",
+          "row_flags": "E (estimated)",
+          "herbicide_active_ingredient_tonnes_item_1320_element_5157": [
+            1820667,
+            2033987
+          ],
+          "all_pesticides_kg_cropland_ha_item_1357_element_5159": [
+            2.25,
+            2.49
+          ]
+        },
+        "rl": {
+          "url": "https://bulks-faostat.fao.org/production/Inputs_LandUse_E_All_Data_(Normalized).zip",
+          "retrieved_utc": "2026-11-30T04:45:37+00:00",
+          "bytes": 2970716,
+          "sha256": "39b739fbfb694971207a2efa572c41e8de2386fc5cb33caaf2a188e9c9a6ca3f",
+          "release_date": "2026-10-02",
+          "row_flags": "E (estimated)",
+          "cropland_thousand_ha_item_6620_element_5110": [
+            1571259.23,
+            1587711.48
+          ]
+        },
+        "qcl": {
+          "url": "https://bulks-faostat.fao.org/production/Production_Crops_Livestock_E_All_Data_(Normalized).zip",
+          "retrieved_utc": "2026-11-30T04:45:37+00:00",
+          "bytes": 33921825,
+          "sha256": "c5835418c18f9322e7decbd6800f93a216eaae3cdfa31acb08f0518c0c6d6853",
+          "release_date": "2025-12-31",
+          "row_flags": "A (official)",
+          "primary_cereals_item": 1717,
+          "production_tonnes_element_5510": [
+            2966105286.82,
+            3133222740.92
+          ],
+          "harvested_ha_element_5312": [
+            719117720,
+            744976122
+          ],
+          "yield_kg_harvested_ha_element_5412": [
+            4124.6,
+            4205.8
+          ],
+          "maize_rice_wheat_share_of_production_pct": [
+            89.497248,
+            90.542895
+          ]
+        },
+        "derived_herbicide_kg_cropland_ha_rp_tonnes_divided_by_rl_thousand_ha": [
+          1.158731141,
+          1.281080993
+        ]
+      },
+      "world_bank_wld": {
+        "source_last_updated": "2026-11-11",
+        "license": "CC BY 4.0 with applicable World Bank terms",
+        "years": [
+          2019,
+          2023,
+          2024
+        ],
+        "cereal_yield_kg_harvested_ha": {
+          "url": "https://api.worldbank.org/v2/country/WLD/indicator/AG.YLD.CREL.KG?format=json&date=2015:2025",
+          "retrieved_utc": "2026-11-30T04:44:48+00:00",
+          "bytes": 2451,
+          "sha256": "af86f1ab5d01384ad966a209b89132289997655384b94e9f5f5c30975009e794",
+          "values": [
+            4121.71427614667,
+            4229.28308028594,
+            null
+          ]
+        },
+        "food_production_index_2014_2016_eq_100": {
+          "url": "https://api.worldbank.org/v2/country/WLD/indicator/AG.PRD.FOOD.XD?format=json&date=2015:2025",
+          "retrieved_utc": "2026-11-30T04:44:48+00:00",
+          "bytes": 2573,
+          "sha256": "bdcf095d0645f5c4e8ae52e7b89e8f87089b05d84b71c9c4582377d05cf93b71",
+          "values": [
+            106.11991543292,
+            114.267706854977,
+            115.904681771197
+          ]
+        },
+        "fertilizer_kg_arable_ha": {
+          "url": "https://api.worldbank.org/v2/country/WLD/indicator/AG.CON.FERT.ZS?format=json&date=2015:2025",
+          "retrieved_utc": "2026-11-30T04:44:48+00:00",
+          "bytes": 2806,
+          "sha256": "9feda7de46cefb1040d23c046d00e97e255ee2f0bc0ce45355d80b368e679e9f",
+          "values": [
+            135.459883789691,
+            136.461700816081,
+            null
+          ]
+        }
+      },
+      "international_herbicide_resistant_weed_database": {
+        "global_status_display_date": "2026-11-29",
+        "global_unique_species_by_site_of_action_cases": 550,
+        "us_country_table_count": 138,
+        "us_historical_graph_payload_latest_year": 2025,
+        "us_historical_graph_payload_latest_count": 177,
+        "interpretation": "Count or window definitions remain unresolved across interfaces. Neither provides a prevalence denominator or a like-for-like change estimate."
+      },
+      "crop_losses_to_pests_2006_table_1": {
+        "years": "2001–03",
+        "regions": 19,
+        "global_maize_potential_weed_loss_pct_of_attainable_yield": 40.3,
+        "global_maize_actual_weed_loss_pct_of_attainable_yield": 10.5
+      },
+      "india_crop_protection_2018_and_icar_bulletin": {
+        "journal_scope": {
+          "trials": 1581,
+          "states": 18,
+          "years": "2003–14"
+        },
+        "bulletin_scope": {
+          "trials": 1821,
+          "crops": 16,
+          "years": "2003–04 to 2014–15"
+        },
+        "bulletin_comparators": "Weed-free reference minus farmer practice for actual loss, or minus the weedy check for potential loss, divided by the weed-free reference."
+      },
+      "hrac_milestones": {
+        "group_33": {
+          "active": "cyclopyrimorate",
+          "target_publication_year": 2018,
+          "japan_registration_date": "2019-09-20",
+          "first_product_launch_year_reported_in_development_paper": 2021
+        },
+        "group_28": {
+          "active": "tetflupyrolimet",
+          "target_publication_year": 2023,
+          "peru_approval_announcement_date": "2025-04-16",
+          "first_commercial_sale": "unverified"
+        },
+        "interpretation": "Record biochemical target publication, classification, jurisdiction-specific registration and first sale as separate milestones."
+      }
+    },
+    "reproduction": {
+      "working_directory": "repository root",
+      "check": "python3.12 -B submissions/solutions/LIFE-20041/artifacts/unbowedgod-spec-audit-b1-attribution-durability/proto_sim.py --check",
+      "report": "python3.12 -B submissions/solutions/LIFE-20041/artifacts/unbowedgod-spec-audit-b1-attribution-durability/proto_sim.py --json",
+      "requirements": "Python 3.10+ standard library. Deterministic and offline."
+    }
+  },
+  "references": [
+    "https://doi.org/10.3389/fagro.2019.00003",
+    "https://bulks-faostat.fao.org/production/datasets_E.json",
+    "https://api.worldbank.org/v2/country/WLD/indicator/AG.YLD.CREL.KG?format=json&date=2015:2025",
+    "https://api.worldbank.org/v2/country/WLD/indicator/AG.PRD.FOOD.XD?format=json&date=2015:2025",
+    "https://api.worldbank.org/v2/country/WLD/indicator/AG.CON.FERT.ZS?format=json&date=2015:2025",
+    "https://files-faostat.fao.org/production/QI/QI_e.pdf",
+    "https://www.weedscience.org/Home.aspx",
+    "https://www.weedscience.org/Pages/CountrySummary.aspx",
+    "https://www.weedscience.org/Graphs/chronologicalIncreaseuSA.aspx",
+    "https://doi.org/10.1017/S0021859605005708",
+    "https://doi.org/10.1016/j.cropro.2018.01.007",
+    "https://dwr.org.in/Downloads/Technical_Bulletin/Yield%20loss%20estimation%2017.pdf",
+    "https://hracglobal.com/tools/2026-hrac-global-herbicide-moa-classification",
+    "https://doi.org/10.1584/jpestics.D18-008",
+    "https://jp.mitsuichemicals.com/jp/release/2019/2019_0924/index.htm",
+    "https://www.jstage.jst.go.jp/article/weed/71/2/71_41/_article/-char/en",
+    "https://doi.org/10.1021/acs.jafc.3c01634",
+    "https://www.fmc.com/en/articles/fmc-corporation-secures-first-global-registration-agricultural-breakthrough-dodhylextm",
+    "https://doi.org/10.1016/S0308-521X(03)00089-1",
+    "https://doi.org/10.1111/j.1744-7348.1985.tb01567.x"
+  ]
+}
