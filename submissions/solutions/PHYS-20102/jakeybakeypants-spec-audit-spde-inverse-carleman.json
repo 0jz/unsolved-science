@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20102",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20102 (Lü & Zhang, NACO 2024): exposes 46-page survey boilerplate, plural open-problem ambiguity, tier1 exact_numeric_verifier mismatch (verifiers/pending/phys-20102), and deterministic-reduction / parabolic ill-posedness loopholes, formalizing benchmark PHYS-20102-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20102.py",
+  "payload": {
+    "problem_id": "PHYS-20102",
+    "title": "Inverse problems for stochastic partial differential equations: Some progresses and open problems",
+    "formalized_benchmark_id": "PHYS-20102-B1",
+    "source_paper": {
+      "doi": "10.3934/naco.2023014",
+      "authors": [
+        "Qi Lü",
+        "Xu Zhang"
+      ],
+      "journal": "Numerical Algebra, Control and Optimization",
+      "volume": "14",
+      "issue": "2",
+      "pages": "227-272",
+      "crossref_published_year": 2024,
+      "catalog_publication_year": 2023,
+      "openalex_id": "https://openalex.org/W4362653955",
+      "crossref_cited_by_count": 11,
+      "openalex_cited_by_count": 17,
+      "openalex_oa_status": "diamond",
+      "crossref_references_count": 0
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20102-B1",
+      "target_task": "Prove a rigorous stochastic Carleman-estimate conditional stability theorem (e.g., for stochastic hyperbolic or parabolic inverse source/initial-data/diffusion-coefficient problems that cannot be reduced to deterministic PDEs) OR pass a paired noisy stochastic inverse benchmark across multi-mode Fourier spectra.",
+      "required_guarantees": [
+        "Track A (Formal/Analytical): Machine-checked (Lean 4 / Coq) or complete proof of a global/local stochastic Carleman estimate with explicit weight parameter scaling and conditional Holder/logarithmic stability bound for a named open problem from Lü & Zhang (2024, Sec. 4-5).",
+        "Track B (Stochastic Inverse Benchmark): Reconstruct both drift/initial-data modes (k=1..6) AND stochastic diffusion amplitude sigma(x) from finite boundary/terminal realizations without expectation-only reduction, achieving bounded L^2(Omega x D) error under fixed SNR."
+      ],
+      "explicit_non_passes": [
+        "Expectation-only deterministic PDE reductions E[u(t)] that erase zero-mean Ito integrals and leave diffusion sigma unidentifiable (max mean drift 0.00308 across sigma in [0, 1.5] while std jumps from 0.0 to 1.18969)",
+        "Single-mode (k=1) inversion claims ignoring exponential high-frequency amplification (k=6 backward amplification 5.19e7 vs k=1 1.638, ratio 3.17e7x)",
+        "Generic literature summaries of the 46-page survey without specifying a concrete SPDE operator and stability inequality"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20102-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20102/artifacts/jakeybakeypants-audit-phys-20102.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20102 has five specification loopholes: (1) Its catalog statement is 158 characters of generic boilerplate ('Peer-reviewed open frontier (2023, 17 citations)...') for a 46-page survey by Qi Lü & Xu Zhang (NACO 14(2):227-272, 2024; DOI 10.3934/naco.2023014) covering both stochastic hyperbolic and stochastic parabolic Carleman estimates and multiple unnamed 'open problems'; (2) Catalog verification assigns tier1_formal / exact_numeric_verifier ('with zero approximation') to an unimplemented verifier (verifiers/pending/phys-20102), which is incompatible with genuinely stochastic SPDE inverse problems that require Ito calculus Carleman inequalities or stochastic discretization; (3) Catalog files it under Engineering > Control Systems & Automation despite mathematical PDE/SPDE OpenAlex topics, and records publication_year 2023 vs Crossref 2024 (with 0 Crossref references indexed); (4) Live spectral check on 1D stochastic heat modes (nu=0.05, T=1.0) shows backward noise amplification explodes from 1.638 at k=1 to 5.192e7 at k=6 (3.17e7x ratio), allowing trivial k=1 gaming; (5) Live 2,000-path Euler-Maruyama simulation (seed=42) confirms expectation-reduction E[u(T)] stays within 0.00308 of 0.6105 across sigma in {0.0, 0.5, 1.5} while empirical std rises from 0.0 to 1.18969, making stochastic diffusion unidentifiable under deterministic reductions.",
+    "proposed_fix": "Replace the boilerplate with dual-track benchmark PHYS-20102-B1 and update verification metadata to support either (Track A, tier1_formal) a Lean 4 / Coq proof of a named stochastic Carleman conditional stability estimate from Lü & Zhang (2024) that explicitly forbids deterministic reduction, or (Track B, tier2_simulation) a seeded stochastic SPDE inverse benchmark requiring simultaneous multi-mode (k=1..6) state/source and Ito-diffusion sigma(x) recovery from sample-path boundary/terminal observations under explicit SNR and Carleman/Tikhonov regularization bounds."
+  },
+  "references": [
+    "https://doi.org/10.3934/naco.2023014",
+    "https://api.crossref.org/works/10.3934/naco.2023014",
+    "https://api.openalex.org/works/https://doi.org/10.3934/naco.2023014"
+  ]
+}
