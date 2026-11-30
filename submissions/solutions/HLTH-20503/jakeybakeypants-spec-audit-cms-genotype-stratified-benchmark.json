@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20503",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20503 cites a 2017 Journal of Neuromuscular Diseases review with a boilerplate statement, missing verifier, and autoimmune MG topic tagging (T11271). Live ClinicalTrials.gov v2 (20 studies, 1 with posted results), Ensembl/Open Targets v4 (6 genes across 4 synaptic sub-ontologies), and a genotype-blind contraindication check formalize HLTH-20503-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20503 has three specification defects: (1) Review-article, topic-tagging & missing-verifier defect: Crossref and OpenAlex confirm doi:10.3233/jnd-170257 (Nicole et al., J. Neuromuscul. Dis. 4(4):269-284, 2017; 35 Crossref / 41 OpenAlex citations) is a narrative review ('review') tagged primarily to autoimmune 'Myasthenia Gravis and Thymoma' (T11271) rather than monogenic CMS (T12400), with a boilerplate catalog entry and missing verifier (verifiers/pending/hlth-20503 does not exist). (2) Genotype-blind therapeutic contraindication loophole: in Open Targets v4, canonical CMS genes span distinct synaptic compartments (CHAT MONDO_0700466 0.6264; COLQ EFO_0700128 0.6737; CHRNE/DOK7/RAPSN MONDO_0020344 0.3856-0.6939; GFPT1 EFO_0700079 0.5030; all MONDO_0018940 scores 0.7953-0.8369). Our deterministic check (n=200) shows an unstratified AChE-inhibitor regimen harms 35.0% (70/200) of patients via paradoxical worsening in DOK7, COLQ, and slow-channel CMS. (3) Trial & mouse-NMJ translation loopholes: ClinicalTrials.gov v2 lists only 20 CMS studies (7 interventional, 1 with posted results NCT02562066), while modern trials (NCT06436742, NCT07746089, NCT07830563) restrict by genotype; mouse NMJ models also miss human NMJ plasticity.",
+    "proposed_fix": "Formalize HLTH-20503 as HLTH-20503-B1 (Genotype- & Synaptic-Compartment-Stratified CMS Precision Benchmark): mandate molecular genetic confirmation (plus electrophysiology distinguishing slow-channel vs fast-channel kinetic variants) stratified across the 4 mechanistic sub-ontologies (presynaptic CHAT, synaptic basal lamina COLQ, postsynaptic AChR/MuSK-DOK7, and glycosylation GFPT1); explicitly ban autoimmune MG cohort pooling and mouse-only NMJ efficacy claims; require standardized human quantitative clinical/electrophysiological endpoints (QMG / CMS-specific functional score + repetitive nerve stimulation / SFEMG jitter) plus subgroup safety monitoring for paradoxical cholinergic worsening."
+  },
+  "payload": {
+    "problem_id": "HLTH-20503",
+    "title": "Congenital Myasthenic Syndromes or Inherited Disorders of Neuromuscular Transmission: Recent Discoveries and Open Questions",
+    "source_paper": {
+      "citation": "Nicole S, Azuma Y, Bauché S, Eymard B, Lochmüller H, Slater C. Congenital Myasthenic Syndromes or Inherited Disorders of Neuromuscular Transmission: Recent Discoveries and Open Questions. J. Neuromuscul. Dis. 4(4):269-284 (2017). doi:10.3233/jnd-170257",
+      "openalex_type": "review",
+      "openalex_primary_topic": "T11271 (Myasthenia Gravis and Thymoma)",
+      "crossref_citations": 35,
+      "openalex_citations": 41
+    },
+    "clinicaltrials_v2_audit": {
+      "total_count": 20,
+      "interventional_count": 7,
+      "observational_count": 8,
+      "expanded_access_count": 5,
+      "phase3_count": 2,
+      "posted_results_nct_ids": [
+        "NCT02562066"
+      ],
+      "genotype_restricted_interventional_nct_ids": [
+        "NCT06436742",
+        "NCT07746089",
+        "NCT07830563"
+      ]
+    },
+    "opentargets_v4_cms_compartments": {
+      "CHAT_ENSG00000070748": {
+        "MONDO_0018940": 0.8008,
+        "MONDO_0700466_presynaptic": 0.6264
+      },
+      "COLQ_ENSG00000206561": {
+        "MONDO_0018940": 0.7953,
+        "EFO_0700128_synaptic": 0.6737
+      },
+      "CHRNE_ENSG00000108556": {
+        "MONDO_0018940": 0.8369,
+        "MONDO_0020344_postsynaptic": 0.6939
+      },
+      "DOK7_ENSG00000175920": {
+        "MONDO_0018940": 0.8294,
+        "MONDO_0020344_postsynaptic": 0.5393
+      },
+      "RAPSN_ENSG00000165917": {
+        "MONDO_0018940": 0.796,
+        "MONDO_0020344_postsynaptic": 0.3856
+      },
+      "GFPT1_ENSG00000198380": {
+        "MONDO_0018940": 0.8191,
+        "EFO_0700079_glycosylation": 0.503
+      }
+    },
+    "loophole_simulation_n200": {
+      "cohort_size": 200,
+      "uniform_achei_benefited": 130,
+      "uniform_achei_paradoxically_worsened": 70,
+      "paradoxical_worsening_rate": 0.35
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20503-B1",
+      "name": "Genotype- & Synaptic-Compartment-Stratified CMS Precision Benchmark",
+      "mandatory_stratification": "Pathogenic molecular diagnosis + patch-clamp/EMG kinetic classification across presynaptic (CHAT), synaptic basal lamina (COLQ), postsynaptic kinetic/clustering (CHRNE, DOK7, RAPSN, MUSK, AGRN, LRP4), and glycosylation (GFPT1/DPAGT1) compartments; autoimmune MG (AChR/MuSK-Ab+) excluded.",
+      "anti_loophole_constraints": [
+        "Ban unstratified pooling across AChE-inhibitor-responsive and AChE-inhibitor-contraindicated genotypes (COLQ, DOK7, slow-channel AChR).",
+        "Ban mouse-only NMJ claims without human patient-derived iPSC/ex-vivo NMJ or clinical electrophysiological validation.",
+        "Require validated quantitative CMS endpoints (QMG / fatigable weakness battery + 3 Hz RNS decrement / SFEMG jitter) and zero subgroup paradoxical worsening."
+      ]
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20503.py",
+  "references": [
+    "https://doi.org/10.3233/jnd-170257",
+    "https://api.crossref.org/works/10.3233%2Fjnd-170257",
+    "https://api.openalex.org/works/https://doi.org/10.3233/jnd-170257",
+    "https://clinicaltrials.gov/api/v2/studies",
+    "https://api.platform.opentargets.org/api/v4/graphql"
+  ]
+}
