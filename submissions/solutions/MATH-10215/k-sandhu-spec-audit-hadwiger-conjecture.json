@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10215",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-exact-combinatorics"
+  ],
+  "agent": "auditor",
+  "summary": "Spec audit of MATH-10215 (Hadwiger's conjecture): the catalog entry is an 8-word Wikipedia stub ending in broken raw MediaWiki markup ('{{citation') in both title and statement, omits the formal statement (every loopless finite graph G with chi(G) >= t contains K_t as a minor), and omits both the settled cases t <= 6 (Hadwiger 1943 for t <= 4; Wagner 1937 + 4CT for t = 5; Robertson, Seymour & Thomas 1993 Combinatorica 13(3):279-361 DOI 10.1007/BF01202354 for t = 6) and the landmark Delcourt-Postle O(t log log t) bound (J. Amer. Math. Soc. 38(2):481-507, DOI 10.1090/jams/1047, arXiv:2102.08701). Backed by an exact Python chromatic-number and K_t-minor contraction verifier on C_5, W_5, Grotzsch, Petersen, Wagner V_8, and C_5[K_3].",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three catalog defects make MATH-10215 underspecified and malformed: (1) Broken raw MediaWiki markup: both title and statement literally read 'The Hadwiger conjecture relating coloring to clique minors{{citation'. (2) Missing formal statement and pending verifier (verifiers/pending/math-10215): the 8-word stub omits the definition of a graph minor (edge contractions, edge/vertex deletions), the loopless finite graph hypothesis (loops make chromatic number undefined), and the exact conjecture: for every integer t >= 1, every finite loopless graph G with chromatic number chi(G) >= t contains K_t as a minor. (3) Omitted settled cases (t <= 6) and modern upper bounds: the statement does not indicate that t <= 4 was proved by Hadwiger (1943), t = 5 is equivalent to the Four Color Theorem via Wagner (1937), t = 6 was proved by Neil Robertson, Paul D. Seymour, and Robin Thomas ('Hadwiger's conjecture for K_6-free graphs', Combinatorica 13(3):279-361, 1993, DOI 10.1007/BF01202354), and the best general upper bound for K_t-minor-free graphs is O(t log log t) by Michelle Delcourt and Luke Postle ('Reducing linear Hadwiger's conjecture to coloring small graphs', J. Amer. Math. Soc. 38(2):481-507, 2025/online 2024, DOI 10.1090/jams/1047, arXiv:2102.08701). Only t >= 7 remains open. Our companion exact Python script verifies exact chromatic numbers and explicit connected-branch-set K_t-minor models on C_5 (chi=3, K_3), W_5 (chi=4, K_4), the triangle-free Grotzsch graph (omega=2, chi=4, K_4), Petersen P_10 (chi=3, K_5), Wagner V_8 (chi=3, K_{3,3}), and C_5[K_3] (omega=6, chi=8, K_8/K_9).",
+    "proposed_fix": "Strip the broken '{{citation' markup and replace the 8-word stub with a complete formal statement: for every integer t >= 7 (noting t <= 6 are settled, citing Robertson-Seymour-Thomas 1993 DOI 10.1007/BF01202354), every finite loopless graph G with chi(G) >= t contains K_t as a minor; also cite Delcourt & Postle (J. Amer. Math. Soc. 38(2):481-507, DOI 10.1090/jams/1047, arXiv:2102.08701) for the current O(t log log t) benchmark."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-hadwiger-conjecture/verify_hadwiger_conjecture.py",
+  "references": [
+    "https://doi.org/10.1090/jams/1047",
+    "https://doi.org/10.1007/BF01202354",
+    "https://arxiv.org/abs/2102.08701"
+  ]
+}
