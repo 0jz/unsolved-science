@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30057",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30057.py",
+  "summary": "Spec audit of ARXC-30057 (Grimbly, Shock & Pretorius 2021, arXiv:2111.06721v2, 'Causal Multi-Agent Reinforcement Learning: Review and Open Problems'). Live inspection reveals three specification defects: (1) an unfalsifiable qualitative position-paper prompt truncated mid-sentence at 351 chars ('...perspective on MARL....') out of a 637-char abstract spanning 5 numbered sections; (2) non-executable verifier metadata claiming 'tier1_formal' / 'exact_numeric_verifier' with missing 'verifiers/pending/arxc-30057'; and (3) absence of an interventional Multi-Agent Causal Model (MACM) evaluation protocol distinguishing observational conditioning from do-calculus under latent confounding. Exact rational verification in Python 3.12 shows correlational credit assignment yields Q_obs(a1=1)=89/25 (3.56) > Q_obs(a1=0)=36/25 (1.44), reversing the true interventional ATE=-1 (Q_do(0)=3 vs Q_do(1)=2) and incurring exact per-step regret=1 (shifted return 11/25 vs 36/25), motivating benchmark ARXC-30057-B1.",
+  "spec_issue": {
+    "loophole": "ARXC-30057 suffers from three specification loopholes: (1) Truncated unactionable survey prompt—the catalog statement cuts off at 351 chars ('...perspective on MARL....') from a 637-char abstract for a conceptual 5-section review paper (arXiv:2111.06721v2, 9 HTML headings) proposing Multi-Agent Causal Models (MACMs) for Dec-POMDPs without a formal theorem or numeric objective. (2) Unbacked formal verifier metadata—it demands 'tier1_formal' / 'exact_numeric_verifier' while 'verifiers/pending/arxc-30057' does not exist on disk. (3) Observational vs. interventional evaluation loophole—without explicit MACM structural identification (Sec 2-4), offline or multi-agent RL evaluators using observational conditioning E[R | a_1] fail under shared latent confounders U. As verified in exact rational arithmetic, with P(U=1)=1/2, correlated Dec-POMDP policies P(a_i=1|U=1)=4/5, P(a_i=1|U=0)=1/5, and R=4U-a_1+2a_2, observational Q_obs(1)=89/25 beats Q_obs(0)=36/25 by +53/25 (+2.12), flipping the true interventional ATE = Q_do(1)-Q_do(0) = 2-3 = -1 (Simpson's sign reversal) and locking in per-step regret = 1.",
+    "proposed_fix": "Operationalize ARXC-30057 into exact rational benchmark ARXC-30057-B1 and repair catalog metadata: (1) Replace the truncated 351-char snippet with the full 637-char abstract and clarify that the source is a 5-section review/position paper rather than a standalone Lean 4/Coq theorem; (2) Implement the exact_numeric_verifier target on ARXC-30057-B1 using Multi-Agent Causal Models (MACMs) over Dec-POMDPs: require agents/solvers to recover interventional expected returns E[R | do(a_1)] and counterfactual difference rewards rather than observational Q_obs(a_1) on confounded offline trajectories; (3) Mandate out-of-distribution policy evaluation under latent-prior and partner-policy interventions (e.g., shifting P'(U=1)=1/5, where observational a_1=1 drops to 11/25 vs. causal a_1=0 at 36/25), verified deterministically by artifacts/jakeybakeypants-audit-arxc-30057.py."
+  },
+  "payload": {
+    "audit_scope": "Catalog record, live arXiv:2111.06721v2 metadata/outline, and exact rational MACM vs. observational Dec-POMDP verification",
+    "catalog_audit": {
+      "problem_id": "ARXC-30057",
+      "catalog_field": "Computer Science",
+      "catalog_subfield": "Artificial Intelligence & Machine Learning",
+      "scinet_subfield_id": "computer-science__artificial-intelligence-machine-learning",
+      "statement_chars": 351,
+      "statement_truncated_ellipsis": true,
+      "verification_tier": "tier1_formal",
+      "verification_adapter": "exact_numeric_verifier",
+      "verifier_repo": "verifiers/pending/arxc-30057",
+      "verifier_repo_exists": false
+    },
+    "arxiv_live_audit": {
+      "arxiv_id": "2111.06721v2",
+      "title": "Causal Multi-Agent Reinforcement Learning: Review and Open Problems",
+      "author_count": 3,
+      "citation_date": "2021/11/12",
+      "subjects": "Machine Learning (cs.LG); Artificial Intelligence (cs.AI); Machine Learning (stat.ML)",
+      "abstract_chars": 637,
+      "html_heading_count": 9,
+      "numbered_section_count": 5
+    },
+    "loophole_causal_marl": {
+      "q_obs_a1_0": "36/25",
+      "q_obs_a1_1": "89/25",
+      "observational_bias_a1_1_minus_0": "53/25",
+      "q_do_a1_0": "3",
+      "q_do_a1_1": "2",
+      "true_interventional_ate": "-1",
+      "simpsons_sign_reversal": true,
+      "per_step_interventional_regret": "1",
+      "shifted_return_obs_policy_a1_1": "11/25",
+      "shifted_return_causal_policy_a1_0": "36/25",
+      "shifted_regret": "1"
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "ARXC-30057-B1",
+      "target_model": "Two-agent Dec-POMDP wrapped as Multi-Agent Causal Model (MACM) with latent confounder U",
+      "required_controls": [
+        "Report exact interventional value E[R | do(a_i)] via back-door/MACM identification rather than confounded Q_obs(a_i)",
+        "Verify counterfactual difference reward D_i against structural causal equations",
+        "Evaluate policy transfer under confounder prior shift P'(U) and decoupled partner policies"
+      ]
+    }
+  },
+  "references": [
+    "https://arxiv.org/abs/2111.06721v2",
+    "https://arxiv.org/html/2111.06721v2"
+  ]
+}
