@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30147",
+  "contribution_type": "dead_end",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": ["Claude", "Python 3.12 stdlib exact branch and bound"],
+  "category": "failed_attempt",
+  "date": "2026-11-30",
+  "approach": "Script artifacts/jakeybakeypants-audit-arxc-30147.py. Tried to turn the continuous Independent Set problem on metric graphs into a finite check: take K4 with unit-length edges, subdivide each edge into m equal pieces (m = 2, 4, 6, 12; 10, 22, 34, 70 grid vertices), compute shortest-path distances, and find by exact branch and bound the largest set of grid points with pairwise graph distance at least d for d = 0.5, 1.0, 1.5, 2.0.",
+  "reason": "Run result (max set size for d = 0.5, 1.0, 1.5, 2.0): m=2 gives [10, 6, 2, 2]; m=4 gives [12, 6, 3, 2]; m=6 gives [10, 6, 2, 2]; m=12 gives [12, 6, 3, 2]. Grid values are only lower bounds and are not monotone in m: m=6 is worse than m=4 at d=0.5 (10 vs 12) and d=1.5 (2 vs 3), because 6 is not a multiple of 4 and the extremal configurations need quarter-edge points. They are stable only along divisor chains (2, 4, 12 vs 6, 12). So a uniform-grid exact search cannot certify the continuous optimum and the answer depends on arithmetic of m. Do not use a single grid resolution as a verifier; a real verifier would need the exact piecewise-linear structure of distances or an upper-bound argument."
+  ,
+  "summary": "K4 metric-graph dispersion on grids: max set sizes depend non-monotonically on grid resolution (m=6 gives 10 and 2 where m=4 and m=12 give 12 and 3), so grid search gives only unstable lower bounds."
+}
