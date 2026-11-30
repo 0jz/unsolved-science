@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20010",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: HLTH-20010 wraps a superseded 2005 Acta Paediatrica commentary on hydrolysed preterm formula in generic docker_benchmark boilerplate; live Crossref/ClinicalTrials.gov v2 audit shows Cochrane meta-analyses and an 11.5:1 clinical trial shift toward donor human milk/fortification (69 vs 6 trials), formalizing HLTH-20010-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20010.py",
+  "spec_issue": {
+    "loophole": "HLTH-20010 points to a 2005 clinical commentary ('Hydrolysed milk in preterm infants: An open problem', Acta Paediatrica 2005, doi:10.1111/j.1651-2227.2005.tb02160.x, 19 Crossref citations) while attaching generic boilerplate ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') and a pending verifier stub (verifiers/pending/hlth-20010). This creates four concrete loopholes: (1) Superseded 2005 clinical question: Subsequent randomized trials and Cochrane systematic reviews (Ng et al. Cochrane Database Syst. Rev., doi:10.1002/14651858.CD012412.pub2) found no evidence that protein hydrolysate formula prevents feeding intolerance or necrotizing enterocolitis (NEC) compared with standard intact-protein preterm formula, and identified slower weight gain with hydrolysate. Meanwhile, Quigley et al. (Cochrane 2019, doi:10.1002/14651858.CD002971.pub5, 175 Crossref cites) shifted NICU standard of care toward mother's own milk and donor human milk (DHM) to halve NEC risk. (2) Clinical-trial obsolescence confirmed live: Our ClinicalTrials.gov v2 audit of 819 interventional preterm-infant nutrition trials finds only 6 (0.73%) testing hydrolysed formula vs 69 testing donor human milk / human milk fortification (an 11.5:1 ratio) and 68 targeting NEC nutrition. (3) Adapter/modality mismatch: A NICU randomized nutrition question cannot be solved by a fixed-seed docker_benchmark simulation; without real NICU EHR/feeding/microbiome cohorts and clinical endpoints, a solver can invent a toy synthetic growth-curve simulator and claim to beat a self-defined baseline. (4) Surrogate growth-velocity vs hard NEC/neurodevelopment loophole: Optimizing short-term gastric residuals or in-hospital weight velocity alone misses Bell Stage >= II NEC, late-onset sepsis, and 18-24 month Bayley neurodevelopmental outcomes.",
+    "proposed_fix": "Deprecate the superseded 2005 hydrolysed-formula framing and replace the undefined docker_benchmark stub with benchmark specification HLTH-20010-B1, reframing HLTH-20010 around the actual open NICU enteral-nutrition problems (personalized human-milk fortification and early NEC/feeding-intolerance risk stratification) across two anti-loophole tracks: (1) Track A (Multi-Center NICU Feeding-Intolerance & Bell Stage >= II NEC Prediction): Train and externally validate longitudinal clinical + enteral-feeding + vital-sign/HRV (and optional stool-microbiome) risk models across >= 3 independent multi-center NICU cohorts (e.g., Vermont Oxford Network / NICHD Neonatal Research Network / MIMIC-IV neonatal subsets, >= 1,500 very-low-birth-weight <1500g infants) using strict hospital-level external validation and >= 24-48 hour pre-diagnosis censoring (preventing leakage from NPO orders, abdominal X-rays, or broad-spectrum antibiotics). Require AUROC >= 0.85 and PR-AUC >= 3x base NEC prevalence (beating gestational-age + birth-weight + feeding-type clinical baseline by >= +0.08 AUROC, 95% DeLong CI), ECE <= 0.04, and sensitivity >= 80% at <= 15% false-positive rate. (2) Track B (Target-Fortification & Optimal Enteral Advancement Policy Evaluation): Evaluate individualized human-milk fortification (macronutrient/protein targeting) or feeding-advancement decision policies via off-policy/emulated-target-trial causal inference on real longitudinal NICU cohorts (or prospective RCT protocol), requiring simultaneous improvement on hard clinical outcomes — reduction in extrauterine growth restriction (weight/length z-score drop <= 0.8 SD from birth to 36 weeks PMA) WITHOUT increasing Bell Stage >= II NEC or late-onset sepsis — plus documented 18-24 month neurodevelopmental safety criteria."
+  },
+  "references": [
+    "https://doi.org/10.1111/j.1651-2227.2005.tb02160.x",
+    "https://doi.org/10.1002/14651858.CD012412.pub2",
+    "https://doi.org/10.1002/14651858.CD002971.pub5",
+    "https://clinicaltrials.gov/api/v2/studies?query.cond=preterm+infant+OR+premature+infant&countTotal=true"
+  ],
+  "payload": {
+    "benchmark_id": "HLTH-20010-B1",
+    "audit_status": "redefined_from_superseded_2005_clinical_commentary",
+    "live_api_audit_artifact": "artifacts/jakeybakeypants-baseline-audit-hlth20010-results.json",
+    "audit_utc_timestamp": "2026-11-30T04:02:01Z",
+    "baseline_findings": {
+      "source_doi": "10.1111/j.1651-2227.2005.tb02160.x",
+      "source_year": 2005,
+      "source_citations_crossref": 19,
+      "cochrane_hydrolysate_doi": "10.1002/14651858.CD012412.pub2",
+      "cochrane_donor_milk_doi": "10.1002/14651858.CD002971.pub5",
+      "cochrane_donor_milk_citations": 175,
+      "ctgov_preterm_nutrition_trials": 819,
+      "ctgov_preterm_hydrolysed_formula_trials": 6,
+      "ctgov_preterm_donor_milk_fortifier_trials": 69,
+      "donor_milk_to_hydrolysate_trial_ratio": 11.5,
+      "ctgov_preterm_nec_nutrition_trials": 68
+    },
+    "proposed_tracks": {
+      "track_a_nicu_nec_and_feeding_intolerance_prediction": {
+        "cohorts": ">= 3 independent NICU cohorts (>= 1,500 VLBW <1500g infants) with leave-hospital-out external validation",
+        "anti_leakage": "Strict 24-48h pre-diagnosis censoring; exclude NPO orders, abdominal radiographs, and sepsis/NEC antibiotic initiation codes",
+        "thresholds": "Bell Stage >= II NEC AUROC >= 0.85 (+0.08 over GA/BW/feeding baseline), PR-AUC >= 3x base prevalence, ECE <= 0.04, sensitivity >= 80% at FPR <= 15%"
+      },
+      "track_b_personalized_fortification_and_causal_outcomes": {
+        "scope": "Target-trial emulation / off-policy evaluation of individualized human-milk fortification & enteral advancement",
+        "hard_endpoints": "Reduce extrauterine growth restriction (z-score drop <= 0.8 SD at 36w PMA) with non-inferiority on Bell Stage >= II NEC and late-onset sepsis"
+      }
+    }
+  }
+}
