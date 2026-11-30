@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20043",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit and live Crossref + dermoscopy shortcut/skin-tone subgroup baseline audit of HLTH-20043: exposes unmeasurable OpenAlex boilerplate and proves via N=2,000 internal/external simulation that a shortcut model hits 0.9453 internal ISIC AUROC yet drops to 0.7832 externally with Fitzpatrick V-VI melanoma sensitivity collapsing to 5.4%, formalized into benchmark HLTH-20043-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-hlth20043.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20043.py",
+  "payload": {
+    "problem_id": "HLTH-20043",
+    "title": "Validation of artificial intelligence prediction models for skin cancer diagnosis using dermoscopy images: the 2019 International Skin Imaging Collaboration Grand Challenge",
+    "method": "Audited HLTH-20043 (The Lancet Digital Health 2022; doi:10.1016/s2589-7500(22)00021-8), then executed a reproducible zero-dependency Python 3.12 baseline audit querying Crossref live and running a deterministic dermoscopy shortcut & Fitzpatrick I-VI subgroup simulation (N=2,000 internal ISIC-like lesions with surgical ink/ruler correlation and 8% FST V-VI vs N=2,000 clean external multi-center clinic lesions with 30% FST V-VI), computing exact Mann-Whitney AUROC and sensitivity at fixed 85% internal specificity.",
+    "result": "Spec audit and simulation baseline only (not a dermoscopy classifier). Confirms HLTH-20043 is generic OpenAlex boilerplate pointing to the 2022 ISIC 2019 validation paper (141 Crossref citations) with no registered verifier (verifiers/pending/hlth-20043). In simulation, a shortcut-exploiting model achieves 0.9453 overall internal ISIC AUROC yet collapses to 0.7832 AUROC on clean external clinics (-0.1621 drop), with Fitzpatrick V-VI melanoma sensitivity plunging to 5.4% (vs 81.7% for the artifact-invariant target). Formalized into external multi-center, FST-stratified, OOD-aware benchmark HLTH-20043-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (10.1016/s2589-7500(22)00021-8), queried live 2026-11-30",
+        "Deterministic dermoscopy shortcut & Fitzpatrick I-VI simulation (Python 3.12 stdlib, N=2,000 internal + N=2,000 external lesions, seeds 200431-200434)"
+      ],
+      "caveats": [
+        "The simulation models surgical-ink/ruler confounding and FST V-VI domain shift analytically to demonstrate why aggregate internal ISIC AUROC is gameable; real clinical validation requires biopsy-verified multi-center dermoscopy cohorts with dermatopathologist consensus.",
+        "This submission formalizes a loophole-free dermoscopy AI validation benchmark and does not train or claim a skin-cancer diagnostic model."
+      ]
+    },
+    "key_numbers": {
+      "source_paper_year": 2022,
+      "source_paper_citations": 141,
+      "n_internal_lesions": 2000,
+      "n_external_lesions": 2000,
+      "shortcut_internal_overall_auroc": 0.9453,
+      "shortcut_external_overall_auroc": 0.7832,
+      "shortcut_external_auroc_drop": 0.1621,
+      "shortcut_external_fst56_sensitivity": 0.054,
+      "invariant_external_overall_auroc": 0.9105,
+      "invariant_external_fst56_sensitivity": 0.817,
+      "registered_machine_verifier": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20043-B1",
+      "name": "Artifact-Invariant, Skin-Tone-Stratified & OOD-Aware External Dermoscopy AI Validation Benchmark",
+      "data_and_split_hygiene": [
+        "Strict patient-level AND clinic/dermoscope-device-level external holdout: zero patients, lesions, or imaging centers shared between training and external test sets (eliminating duplicate-lesion leakage).",
+        "Histopathology ground-truth standard: all malignant lesions confirmed by blinded dermatopathology consensus (with benign ground truth stratified into biopsy-confirmed vs >= 12-month sequential digital dermoscopy follow-up to control verification bias).",
+        "Fitzpatrick skin-type (FST) & anatomical coverage: external test cohort must include >= 200 biopsy-verified lesions in Fitzpatrick IV-VI (including acral lentiginous melanoma) and >= 200 out-of-distribution (OOD / non-training) dermatologic conditions."
+      ],
+      "co_primary_pass_criteria": [
+        "External multi-center melanoma discrimination: overall external AUROC >= 0.90 AND melanoma sensitivity >= 0.90 at >= 0.80 specificity using a frozen pre-specified operating threshold (no test-set threshold retuning).",
+        "Skin-tone equity floor: Fitzpatrick IV-VI melanoma sensitivity >= 0.85 at the SAME frozen operating threshold (max FST subgroup gap <= 0.07 vs FST I-III, bootstrap 95% CI reported).",
+        "Artifact invariance stress test: counterfactual surgical-ink / ruler / gel-bubble / dark-corner perturbation shifts predicted melanoma probability by <= 0.03 mean absolute delta and <= 0.02 AUROC drop.",
+        "Out-of-distribution (OOD) abstention: OOD detection AUROC >= 0.85 on unseen dermatoses/rare malignancies so the model abstains to human review rather than misclassifying with high confidence.",
+        "Calibration & clinical-reader utility: Expected Calibration Error (ECE) <= 0.05 on external sites, and prospective reader-study non-inferiority/superiority over board-certified dermatologists."
+      ],
+      "verifier_requirement": "Register a deterministic verifier in tools/unsolved.py (replacing verifiers/pending/hlth-20043) checking patient/site-disjoint external splits, frozen-threshold melanoma sensitivity overall and in FST IV-VI, counterfactual ink/ruler invariance delta, OOD abstention AUROC, and ECE.",
+      "explicit_non_passes": [
+        "Reporting only aggregate internal ISIC cross-validation AUROC without patient/clinic-disjoint external test sites.",
+        "Retuning decision thresholds post-hoc on the external test set or omitting Fitzpatrick IV-VI / acral melanoma subgroup sensitivity.",
+        "Failing counterfactual surgical-ink/ruler invariance (exploiting biopsy-marking shortcuts).",
+        "Evaluating closed-set 8-class accuracy without out-of-distribution (OOD) unknown-lesion abstention.",
+        "Splitting images randomly across train and test when multiple dermoscopic views of the same lesion or patient exist."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/HLTH-20043/artifacts/jakeybakeypants-baseline-audit-hlth20043.py (Python 3.12 stdlib only, zero external dependencies). Queries Crossref live, runs the N=2,000 internal / N=2,000 external dermoscopy shortcut & FST subgroup simulation, writes jakeybakeypants-baseline-results-hlth20043.json, and exits 0.",
+    "limitations": "This is a specification audit and simulation baseline only. It does not train a dermoscopy CNN/ViT, process clinical images, or claim a skin-cancer diagnostic breakthrough."
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20043's catalog statement is generic OpenAlex boilerplate pointing to the 2022 ISIC 2019 validation paper (The Lancet Digital Health, doi:10.1016/s2589-7500(22)00021-8, 141 Crossref citations) with no registered verifier (verifiers/pending/hlth-20043), no external-site requirement, no Fitzpatrick skin-tone floor, no artifact-invariance test, and no OOD abstention metric. Five specific loopholes make it trivially gameable: (1) Surgical-ink/ruler shortcut & FST V-VI collapse: our N=2,000 internal / N=2,000 external simulation proves a shortcut model achieves 0.9453 aggregate internal ISIC AUROC yet drops to 0.7832 AUROC on clean external clinics (-0.1621), with Fitzpatrick V-VI melanoma sensitivity collapsing to 5.4% (vs 81.7% for an artifact-invariant target). (2) Patient/lesion duplicate leakage across random ISIC splits. (3) Closed-set OOD blind spot: models trained on 8 ISIC classes fail silently on unseen dermatoses/rare malignancies without abstention scoring. (4) Post-hoc threshold retuning & miscalibration across clinics/dermoscopes. (5) Verification bias from conflating unbiopsied benign lesions with histopathology-confirmed excisions.",
+    "proposed_fix": "Register a deterministic verifier in tools/unsolved.py and formalize benchmark HLTH-20043-B1 enforcing strict patient- and clinic/device-disjoint external holdouts with histopathology-verified malignancies, >=200 Fitzpatrick IV-VI lesions (including acral melanoma), and >=200 OOD lesions: (1) External melanoma AUROC >= 0.90 and sensitivity >= 0.90 at >= 0.80 specificity using a frozen pre-specified threshold. (2) Fitzpatrick IV-VI melanoma sensitivity >= 0.85 at the same frozen threshold (subgroup gap <= 0.07 vs FST I-III). (3) Counterfactual surgical-ink/ruler/vignette invariance (mean |delta p| <= 0.03, AUROC drop <= 0.02). (4) OOD unknown-class abstention AUROC >= 0.85 and external ECE <= 0.05. Explicitly reject internal-only ISIC AUROC, random image-level splits, unstratified FST reporting, closed-set-only evaluation, and post-hoc threshold retuning."
+  },
+  "references": [
+    "https://doi.org/10.1016/s2589-7500(22)00021-8"
+  ]
+}

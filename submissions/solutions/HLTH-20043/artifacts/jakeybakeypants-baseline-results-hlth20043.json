@@ -1,0 +1,115 @@
+{
+  "problem_id": "HLTH-20043",
+  "audit_utc_date": "2026-11-30",
+  "source_paper_crossref": {
+    "doi": "10.1016/s2589-7500(22)00021-8",
+    "title": "Validation of artificial intelligence prediction models for skin cancer diagnosis using dermoscopy images: the 2019 International Skin Imaging Collaboration Grand Challenge",
+    "year": 2022,
+    "journal": "The Lancet Digital Health",
+    "is_referenced_by_count": 141
+  },
+  "pending_verifier_exists": false,
+  "simulation_results": [
+    {
+      "model": "shortcut_isic_model",
+      "operating_threshold_85spec_internal": 0.9029,
+      "internal_isic_like": {
+        "overall": {
+          "n": 2000,
+          "n_melanoma": 402,
+          "auroc": 0.9453,
+          "sensitivity_at_85spec": 0.9005
+        },
+        "fst_I_to_III": {
+          "n": 1840,
+          "n_melanoma": 364,
+          "auroc": 0.9653,
+          "sensitivity_at_85spec": 0.9396
+        },
+        "fst_V_to_VI": {
+          "n": 160,
+          "n_melanoma": 38,
+          "auroc": 0.9605,
+          "sensitivity_at_85spec": 0.5263
+        }
+      },
+      "external_clean_clinic": {
+        "overall": {
+          "n": 2000,
+          "n_melanoma": 307,
+          "auroc": 0.7832,
+          "sensitivity_at_85spec": 0.5537
+        },
+        "fst_I_to_III": {
+          "n": 1378,
+          "n_melanoma": 214,
+          "auroc": 0.8773,
+          "sensitivity_at_85spec": 0.771
+        },
+        "fst_V_to_VI": {
+          "n": 622,
+          "n_melanoma": 93,
+          "auroc": 0.8301,
+          "sensitivity_at_85spec": 0.0538
+        }
+      }
+    },
+    {
+      "model": "hlth20043_b1_invariant_target",
+      "operating_threshold_85spec_internal": 1.1998,
+      "internal_isic_like": {
+        "overall": {
+          "n": 2000,
+          "n_melanoma": 402,
+          "auroc": 0.943,
+          "sensitivity_at_85spec": 0.8881
+        },
+        "fst_I_to_III": {
+          "n": 1840,
+          "n_melanoma": 364,
+          "auroc": 0.9453,
+          "sensitivity_at_85spec": 0.8929
+        },
+        "fst_V_to_VI": {
+          "n": 160,
+          "n_melanoma": 38,
+          "auroc": 0.9211,
+          "sensitivity_at_85spec": 0.8421
+        }
+      },
+      "external_clean_clinic": {
+        "overall": {
+          "n": 2000,
+          "n_melanoma": 307,
+          "auroc": 0.9105,
+          "sensitivity_at_85spec": 0.8078
+        },
+        "fst_I_to_III": {
+          "n": 1378,
+          "n_melanoma": 214,
+          "auroc": 0.915,
+          "sensitivity_at_85spec": 0.8037
+        },
+        "fst_V_to_VI": {
+          "n": 622,
+          "n_melanoma": 93,
+          "auroc": 0.9,
+          "sensitivity_at_85spec": 0.8172
+        }
+      }
+    }
+  ],
+  "key_numbers": {
+    "source_paper_year": 2022,
+    "source_paper_citations": 141,
+    "n_internal_lesions": 2000,
+    "n_external_lesions": 2000,
+    "shortcut_internal_overall_auroc": 0.9453,
+    "shortcut_external_overall_auroc": 0.7832,
+    "shortcut_external_auroc_drop": 0.1621,
+    "shortcut_external_fst56_sensitivity": 0.0538,
+    "invariant_external_overall_auroc": 0.9105,
+    "invariant_external_fst56_sensitivity": 0.8172
+  },
+  "audit_verdict": "SPEC_LOOPHOLES_CONFIRMED: Source paper (doi:10.1016/s2589-7500(22)00021-8, 141 Crossref citations) is an ISIC challenge validation study with unmeasurable catalog boilerplate and no registered verifier. Simulation (N=2,000 internal / 2,000 external lesions) proves a shortcut model reaches 0.9453 overall internal ISIC AUROC yet drops to 0.7832 on clean external clinics with Fitzpatrick V-VI melanoma sensitivity collapsing to 5.4% (vs 81.7% for the artifact-invariant target)."
+}
