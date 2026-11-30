@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "NEURO-10009",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of NEURO-10009: the Wikipedia prompt pairs a broad definitional question with an unfalsifiable metaphysical clause ('Can consciousness exist after death?') and has no verifier. Live Crossref (World Brain Death Project JAMA 2020, DCD autoresuscitation NEJM 2021, BrainEx Nature 2019), ClinicalTrials.gov v2 (259 BD, 19 DCD/NRP, 58 cardiac-arrest EEG trials), and exact Clopper-Pearson bounds (N=50 allows 5.82% FP; <=0.1% FP requires N>=2,995) formalize operational death-determination benchmark NEURO-10009-B1.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-neuro10009.py",
+  "payload": {
+    "problem_id": "NEURO-10009",
+    "title": "How can death be defined?",
+    "method": "Audited the NEURO-10009 catalog entry (web/data/shards/life-sciences.json) and repository verifier registry (verifiers/), then ran a zero-dependency Python 3.12 script querying live Crossref metadata for three landmark clinical/neurobiological papers (World Brain Death Project JAMA 2020, DCD Autoresuscitation NEJM 2021, BrainEx Nature 2019), ClinicalTrials.gov REST API v2 across brain-death/DCD/cardiac-arrest EEG trials, and exact one-sided 95% Clopper-Pearson upper bounds on zero-false-positive death-determination specificity.",
+    "result": "Spec audit, not a philosophical or clinical resolution: NEURO-10009 is unfalsifiable as written ('Can consciousness exist after death?') with non-existent verifier_repo 'verifiers/pending/neuro-10009'. Live evidence across 259 brain-death determination trials, 19 DCD/NRP trials, and 58 cardiac-arrest EEG neuroprognostication trials—plus exact Clopper-Pearson math showing 0/50 false positives still permits a 5.82% false-positive rate (requiring N >= 2,995 for <= 0.10% FP at 95% CI)—motivates replacing the metaphysical prompt with an operational clinical/neurobiological benchmark (NEURO-10009-B1).",
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (10.1001/jama.2020.11586, 10.1056/NEJMoa2022713, 10.1038/s41586-019-1099-1), ClinicalTrials.gov REST API v2, and exact Clopper-Pearson binomial confidence calculations, queried 2026-11-30T02:44:54Z.",
+      "caveats": [
+        "Philosophical, legal, and cultural definitions of personhood and afterlife lie outside empirical scientific falsification; NEURO-10009-B1 explicitly scopes the verifiable problem to operational biological/clinical irreversibility of brain and circulatory function.",
+        "Zero-false-positive specificity bounds assume independent patient adjudication and require ruling out self-fulfilling-prophecy bias (withdrawal of life-sustaining therapy triggered by the very test being validated)."
+      ]
+    },
+    "key_numbers": {
+      "audit_timestamp_utc": "2026-11-30T02:44:54Z",
+      "world_brain_death_project_2020_cites": 609,
+      "dcd_autoresuscitation_nejm_2021_cites": 131,
+      "brainex_nature_2019_cites": 241,
+      "ctgov_brain_death_determination_trials": 259,
+      "ctgov_dcd_autoresuscitation_nrp_trials": 19,
+      "ctgov_cardiac_arrest_eeg_neuroprog_trials": 58,
+      "zero_fp_upper95_at_n50_pct": 5.816,
+      "zero_fp_upper95_at_n100_pct": 2.951,
+      "zero_fp_upper95_at_n1000_pct": 0.299,
+      "required_n_for_fp_le_0_1_pct_at_95ci": 2995,
+      "verifier_repo_present_in_repo": false
+    },
+    "loophole_free_spec": {
+      "id": "NEURO-10009-B1",
+      "name": "Operational Clinical & Neurobiological Irreversibility (BD/DNC, DCD & Ischemia-Reperfusion) Benchmark",
+      "scope_clarification": "Remove the unfalsifiable metaphysical clause ('Can consciousness exist after death?') and split empirical death determination into three falsifiable clinical/neurobiological tracks with zero-false-positive specificity.",
+      "track_a_brain_death_ancillary_diagnostics": "For Brain Death / Death by Neurologic Criteria (BD/DNC) ancillary diagnostics (quantitative EEG, transcranial Doppler TCD, CT/MR angiography, nuclear perfusion, or multimodal biomarkers): prospective multicenter validation (N >= 1,000 comatose ICU patients across >= 5 centers, blinded to treating clinicians to eliminate self-fulfilling-prophecy WLST bias, stratified for confounders: therapeutic hypothermia < 36 C, sedatives/neuromuscular blockers, ECMO, decompressive craniectomy, and high cervical cord injury) achieving 100% observed specificity (0 false-positive death declarations, one-sided 95% upper FP bound <= 0.30%, and <= 0.10% in pooled validation N >= 2,995) AND >= 95% sensitivity against the World Brain Death Project / AAN 2023 clinical + apnea-test gold standard.",
+      "track_b_dcd_autoresuscitation_and_nrp": "For Donation after Circulatory Death (DCD) permanence/irreversibility criteria: prospective multicenter continuous arterial-line + ECG + cerebral-oximetry/EEG monitoring (extending Dhanani et al. NEJM 2021) defining the exact hands-off observation window with upper 95% CI <= 0.10% probability of spontaneous autoresuscitation or residual cortical network activity, plus explicit hemodynamic/perfusion verification ruling out cerebral reperfusion during thoracoabdominal Normothermic Regional Perfusion (TA-NRP).",
+      "track_c_ischemia_reperfusion_irreversibility": "For cellular vs. network-level biological irreversibility (extending BrainEx, Nature 2019): controlled mammalian ischemia-reperfusion experiments mapping the quantitative warm-ischemia time threshold beyond which global thalamocortical electroencephalographic organization and integrated network responsiveness (e.g., Perturbational Complexity Index PCI) cannot be restored despite cellular metabolic recovery.",
+      "explicit_non_passes": [
+        "Philosophical essays, theological arguments, or anecdotal near-death-experience (NDE) surveys claiming to answer 'Can consciousness exist after death?'",
+        "Unblinded ICU neuroprognostication studies where clinicians withdraw life-sustaining therapy (WLST) based on the index test (self-fulfilling-prophecy circularity)",
+        "Small single-center ancillary EEG/TCD/CTA cohorts (N <= 100, where 0/N false positives still permits 3.0%-5.8% false-positive brain-death declarations at 95% CI)",
+        "Evaluating brain-death biomarkers without explicitly testing known confounders (sedation, hypothermia, ECMO, craniectomy, metabolic coma)",
+        "Equating ex-vivo cellular metabolic/synaptic recovery (e.g., BrainEx) with intact organismal consciousness without global cortical network/PCI evidence"
+      ]
+    },
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/NEURO-10009/artifacts/jakeybakeypants-baseline-audit-neuro10009.py` (Python 3.12 standard library only, zero external dependencies). It queries live Crossref metadata for WBDP (JAMA 2020), DCD autoresuscitation (NEJM 2021), and BrainEx (Nature 2019), ClinicalTrials.gov v2 trial counts, and computes exact Clopper-Pearson zero-FP upper 95% bounds, writing `jakeybakeypants-baseline-results-neuro10009.json`.",
+    "limitations": "This is a specification formalization, live literature/registry audit, and statistical specificity-bound calculation only. It does not conduct a clinical ICU study or mammalian perfusion experiment, and does not claim progress toward solving NEURO-10009."
+  },
+  "spec_issue": {
+    "loophole": "NEURO-10009 ('How can death be defined? Can consciousness exist after death?') has three major specification loopholes: (1) Unfalsifiable metaphysical clause: 'Can consciousness exist after death?' has no empirical test or falsification criterion, allowing philosophical essays or anecdotal NDE narratives to claim a pass, while verifier_repo 'verifiers/pending/neuro-10009' does not exist. (2) Conflation of distinct operational frontiers: clinical/biological death determination spans three different empirical domains documented in our live Crossref + ClinicalTrials.gov v2 audit—Brain Death/DNC ancillary diagnostics (World Brain Death Project JAMA 2020, 609 cites; 259 CT.gov trials), DCD circulatory autoresuscitation & NRP (NEJM 2021, 131 cites; 19 CT.gov trials), and ex-vivo cellular ischemia-reperfusion (BrainEx Nature 2019, 241 cites; 58 cardiac-arrest EEG neuroprognostication trials). (3) Severe specificity-power & self-fulfilling-prophecy loopholes: our exact Clopper-Pearson calculation proves that 0/50 observed false positives still allows up to 5.82% false-positive death declarations at 95% confidence (0/100 allows 2.95%), whereas proving <=0.10% false-positive rate requires N>=2,995 blinded patients; unblinded ICU studies also suffer circular withdrawal-of-life-sustaining-therapy (WLST) bias and sedation/hypothermia/ECMO confounders.",
+    "proposed_fix": "Remove the unfalsifiable metaphysical clause and formalize NEURO-10009 as three-track empirical benchmark NEURO-10009-B1: (1) Track A (BD/DNC Ancillary Diagnostics): prospective multicenter validation (N>=1,000, >=5 centers, blinded to treating clinicians to prevent WLST self-fulfilling prophecy, explicitly stratified for hypothermia, sedatives, ECMO, craniectomy, and cervical cord injury) achieving 0 false-positive death declarations (upper 95% FP bound <=0.30%, and <=0.10% in pooled N>=2,995) and >=95% sensitivity vs. WBDP/AAN 2023 clinical+apnea gold standard. (2) Track B (DCD Autoresuscitation & TA-NRP): prospective multicenter arterial-line/ECG/EEG monitoring establishing a hands-off window with <=0.10% upper 95% CI autoresuscitation probability and verified absence of cerebral reperfusion during TA-NRP. (3) Track C (Ischemia-Reperfusion Irreversibility): controlled mammalian models quantifying the warm-ischemia threshold beyond which global thalamocortical EEG/PCI network integration cannot be restored despite cellular metabolic recovery. Explicit non-passes: metaphysical/NDE essays, unblinded WLST-confounded ICU cohorts, small N<=100 specificity claims, and unstratified confounder testing."
+  },
+  "references": [
+    "https://doi.org/10.1001/jama.2020.11586",
+    "https://doi.org/10.1056/NEJMoa2022713",
+    "https://doi.org/10.1038/s41586-019-1099-1",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
