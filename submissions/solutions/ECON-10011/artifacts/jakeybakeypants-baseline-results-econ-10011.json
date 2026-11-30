@@ -1,0 +1,220 @@
+{
+  "problem_id": "ECON-10011",
+  "source": {
+    "url": "https://api.worldbank.org/v2/country/AUS;CAN;CHE;CHL;CZE;GBR;ISL;JPN;MEX;NOR;NZL;SWE;USA;ZAF/indicator/PX.REX.REER?source=2&date=1991:2024&format=json&per_page=1000",
+    "provider_last_updated": "2026-11-11",
+    "observations": 476,
+    "observation_sha256": "8278067d9d67841326a853802cc9652b35cf88521a0ecfdcde3c58eee45be52a"
+  },
+  "design": {
+    "input": "annual WDI real effective exchange rate index, transformed to 100*ln(index)",
+    "volatility": "unweighted mean of country sample SDs of within-window annual changes",
+    "persistence": "pooled AR(1) slope on within-window adjacent levels with country intercepts",
+    "relative_volatility_tolerance": 0.2,
+    "absolute_ar1_tolerance": 0.08,
+    "persistence_control_scale": 0.01,
+    "controls": "deliberately invalid transformations of the observed paths, not fitted models"
+  },
+  "cells": {
+    "calibration": {
+      "countries": [
+        "AUS",
+        "CAN",
+        "CHE",
+        "GBR",
+        "JPN",
+        "NOR",
+        "SWE",
+        "USA"
+      ],
+      "years_inclusive": [
+        1991,
+        2007
+      ],
+      "country_years": 136,
+      "within_window_transitions": 128,
+      "observed": {
+        "mean_country_annual_change_sd_log_points": 5.402204983467827,
+        "pooled_country_intercept_ar1": 0.7924695524262974,
+        "ar1_implied_half_life_years_if_0_lt_phi_lt_1": 2.9799811848429107
+      },
+      "persistence_only": {
+        "moments": {
+          "mean_country_annual_change_sd_log_points": 0.054022049834678273,
+          "pooled_country_intercept_ar1": 0.7924695524262975,
+          "ar1_implied_half_life_years_if_0_lt_phi_lt_1": 2.9799811848429125
+        },
+        "scores": {
+          "relative_volatility_error": 0.99,
+          "absolute_persistence_error": 1.1102230246251565e-16,
+          "volatility_pass": false,
+          "persistence_pass": true,
+          "joint_pass": false
+        }
+      },
+      "volatility_only": {
+        "moments": {
+          "mean_country_annual_change_sd_log_points": 5.4022049834678265,
+          "pooled_country_intercept_ar1": -1.0,
+          "ar1_implied_half_life_years_if_0_lt_phi_lt_1": null
+        },
+        "scores": {
+          "relative_volatility_error": 1.1102230246251565e-16,
+          "absolute_persistence_error": 1.7924695524262972,
+          "volatility_pass": true,
+          "persistence_pass": false,
+          "joint_pass": false
+        }
+      }
+    },
+    "temporal_holdout": {
+      "countries": [
+        "AUS",
+        "CAN",
+        "CHE",
+        "GBR",
+        "JPN",
+        "NOR",
+        "SWE",
+        "USA"
+      ],
+      "years_inclusive": [
+        2008,
+        2024
+      ],
+      "country_years": 136,
+      "within_window_transitions": 128,
+      "observed": {
+        "mean_country_annual_change_sd_log_points": 5.018725637207872,
+        "pooled_country_intercept_ar1": 0.9071472120511067,
+        "ar1_implied_half_life_years_if_0_lt_phi_lt_1": 7.112810382974416
+      },
+      "persistence_only": {
+        "moments": {
+          "mean_country_annual_change_sd_log_points": 0.05018725637207872,
+          "pooled_country_intercept_ar1": 0.9071472120511066,
+          "ar1_implied_half_life_years_if_0_lt_phi_lt_1": 7.112810382974407
+        },
+        "scores": {
+          "relative_volatility_error": 0.99,
+          "absolute_persistence_error": 1.1102230246251565e-16,
+          "volatility_pass": false,
+          "persistence_pass": true,
+          "joint_pass": false
+        }
+      },
+      "volatility_only": {
+        "moments": {
+          "mean_country_annual_change_sd_log_points": 5.018725637207872,
+          "pooled_country_intercept_ar1": -1.0,
+          "ar1_implied_half_life_years_if_0_lt_phi_lt_1": null
+        },
+        "scores": {
+          "relative_volatility_error": 0.0,
+          "absolute_persistence_error": 1.9071472120511066,
+          "volatility_pass": true,
+          "persistence_pass": false,
+          "joint_pass": false
+        }
+      }
+    },
+    "geographic_holdout": {
+      "countries": [
+        "CHL",
+        "CZE",
+        "ISL",
+        "MEX",
+        "NZL",
+        "ZAF"
+      ],
+      "years_inclusive": [
+        1991,
+        2007
+      ],
+      "country_years": 102,
+      "within_window_transitions": 96,
+      "observed": {
+        "mean_country_annual_change_sd_log_points": 7.644583751034515,
+        "pooled_country_intercept_ar1": 0.793829573190705,
+        "ar1_implied_half_life_years_if_0_lt_phi_lt_1": 3.0021124156719496
+      },
+      "persistence_only": {
+        "moments": {
+          "mean_country_annual_change_sd_log_points": 0.07644583751034516,
+          "pooled_country_intercept_ar1": 0.793829573190705,
+          "ar1_implied_half_life_years_if_0_lt_phi_lt_1": 3.0021124156719496
+        },
+        "scores": {
+          "relative_volatility_error": 0.99,
+          "absolute_persistence_error": 0.0,
+          "volatility_pass": false,
+          "persistence_pass": true,
+          "joint_pass": false
+        }
+      },
+      "volatility_only": {
+        "moments": {
+          "mean_country_annual_change_sd_log_points": 7.6445837510345145,
+          "pooled_country_intercept_ar1": -1.0,
+          "ar1_implied_half_life_years_if_0_lt_phi_lt_1": null
+        },
+        "scores": {
+          "relative_volatility_error": 1.1102230246251565e-16,
+          "absolute_persistence_error": 1.793829573190705,
+          "volatility_pass": true,
+          "persistence_pass": false,
+          "joint_pass": false
+        }
+      }
+    },
+    "joint_holdout": {
+      "countries": [
+        "CHL",
+        "CZE",
+        "ISL",
+        "MEX",
+        "NZL",
+        "ZAF"
+      ],
+      "years_inclusive": [
+        2008,
+        2024
+      ],
+      "country_years": 102,
+      "within_window_transitions": 96,
+      "observed": {
+        "mean_country_annual_change_sd_log_points": 6.354934818635203,
+        "pooled_country_intercept_ar1": 0.7957199122572792,
+        "ar1_implied_half_life_years_if_0_lt_phi_lt_1": 3.0333603528605644
+      },
+      "persistence_only": {
+        "moments": {
+          "mean_country_annual_change_sd_log_points": 0.06354934818635204,
+          "pooled_country_intercept_ar1": 0.7957199122572792,
+          "ar1_implied_half_life_years_if_0_lt_phi_lt_1": 3.0333603528605644
+        },
+        "scores": {
+          "relative_volatility_error": 0.99,
+          "absolute_persistence_error": 0.0,
+          "volatility_pass": false,
+          "persistence_pass": true,
+          "joint_pass": false
+        }
+      },
+      "volatility_only": {
+        "moments": {
+          "mean_country_annual_change_sd_log_points": 6.354934818635202,
+          "pooled_country_intercept_ar1": -1.0,
+          "ar1_implied_half_life_years_if_0_lt_phi_lt_1": null
+        },
+        "scores": {
+          "relative_volatility_error": 1.1102230246251565e-16,
+          "absolute_persistence_error": 1.7957199122572791,
+          "volatility_pass": true,
+          "persistence_pass": false,
+          "joint_pass": false
+        }
+      }
+    }
+  }
+}

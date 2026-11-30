@@ -1,0 +1,218 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ECON-10011",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "World Bank data show that either PPP moment can be matched in isolation while the other fails, motivating a joint held-out benchmark.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": {
+      "source": {
+        "url": "https://api.worldbank.org/v2/country/AUS;CAN;CHE;CHL;CZE;GBR;ISL;JPN;MEX;NOR;NZL;SWE;USA;ZAF/indicator/PX.REX.REER?source=2&date=1991:2024&format=json&per_page=1000",
+        "provider_last_updated": "2026-11-11",
+        "observations": 476,
+        "observation_sha256": "8278067d9d67841326a853802cc9652b35cf88521a0ecfdcde3c58eee45be52a"
+      },
+      "problem_mapping": "Rogoff's PPP puzzle asks how short-run real exchange rate volatility coexists with persistent deviations. The catalog's exact-verification rule leaves both moments unspecified.",
+      "observed_paths": "Annual WDI real effective exchange rate indices transformed to x = 100 * ln(index). Every country-year in the fixed panel is present. Annual REER is a trade-weighted real index, with the published CPI-based adjustment.",
+      "persistence_control": "Within each country and time window, center its log path and multiply by 0.01. The common scale multiplies both the numerator and denominator of the within-country pooled coefficient by the same factor squared.",
+      "volatility_control": "Replace each path with deterministic alternating +a and -a values. Choose a using the ratio of the observed and unit alternating paths' annual-change sample SDs. This matches the SD independently in each country while setting the pooled AR(1) coefficient to -1.",
+      "interpretation": "The controls are deterministic counterexamples to one-moment scoring. Both constructions have access to observations for the audit and would be disallowed as submissions to B1."
+    },
+    "key_numbers": {
+      "observations": 476,
+      "cells": {
+        "calibration": {
+          "observed": {
+            "mean_country_annual_change_sd_log_points": 5.402204983467827,
+            "pooled_country_intercept_ar1": 0.7924695524262974
+          },
+          "persistence_only": {
+            "volatility_relative_error": 0.99,
+            "persistence_absolute_error": 1.1102230246251565e-16,
+            "joint_pass": false
+          },
+          "volatility_only": {
+            "volatility_relative_error": 1.1102230246251565e-16,
+            "persistence_absolute_error": 1.7924695524262972,
+            "joint_pass": false
+          }
+        },
+        "temporal_holdout": {
+          "observed": {
+            "mean_country_annual_change_sd_log_points": 5.018725637207872,
+            "pooled_country_intercept_ar1": 0.9071472120511067
+          },
+          "persistence_only": {
+            "volatility_relative_error": 0.99,
+            "persistence_absolute_error": 1.1102230246251565e-16,
+            "joint_pass": false
+          },
+          "volatility_only": {
+            "volatility_relative_error": 0.0,
+            "persistence_absolute_error": 1.9071472120511066,
+            "joint_pass": false
+          }
+        },
+        "geographic_holdout": {
+          "observed": {
+            "mean_country_annual_change_sd_log_points": 7.644583751034515,
+            "pooled_country_intercept_ar1": 0.793829573190705
+          },
+          "persistence_only": {
+            "volatility_relative_error": 0.99,
+            "persistence_absolute_error": 0.0,
+            "joint_pass": false
+          },
+          "volatility_only": {
+            "volatility_relative_error": 1.1102230246251565e-16,
+            "persistence_absolute_error": 1.793829573190705,
+            "joint_pass": false
+          }
+        },
+        "joint_holdout": {
+          "observed": {
+            "mean_country_annual_change_sd_log_points": 6.354934818635203,
+            "pooled_country_intercept_ar1": 0.7957199122572792
+          },
+          "persistence_only": {
+            "volatility_relative_error": 0.99,
+            "persistence_absolute_error": 0.0,
+            "joint_pass": false
+          },
+          "volatility_only": {
+            "volatility_relative_error": 1.1102230246251565e-16,
+            "persistence_absolute_error": 1.7957199122572791,
+            "joint_pass": false
+          }
+        }
+      }
+    },
+    "loophole_free_spec": {
+      "id": "ECON-10011-B1",
+      "name": "Joint annual real effective exchange rate volatility and persistence",
+      "scope": "Score the ability of a stochastic model to reproduce the two empirical features jointly. Use case-study scope for the listed countries and annual frequency.",
+      "dataset": {
+        "source": "World Development Indicators, indicator PX.REX.REER, using the audit's API URL.",
+        "pinning": "The evaluator archives the 476 country-year values in a frozen fixture and records the provider update and canonical observation SHA-256 before evaluation. Use the artifact fingerprint for the audit vintage. API updates are separate vintages and require a versioned fixture.",
+        "preprocessing": "Use x = 100 * ln(positive index). Require every listed country-year exactly once. Reject missing, nonpositive or nonfinite series and compute adjacent pairs within each window."
+      },
+      "splits": {
+        "calibration": {
+          "countries": [
+            "AUS",
+            "CAN",
+            "CHE",
+            "GBR",
+            "JPN",
+            "NOR",
+            "SWE",
+            "USA"
+          ],
+          "years_inclusive": [
+            1991,
+            2007
+          ]
+        },
+        "temporal_holdout": {
+          "countries": [
+            "AUS",
+            "CAN",
+            "CHE",
+            "GBR",
+            "JPN",
+            "NOR",
+            "SWE",
+            "USA"
+          ],
+          "years_inclusive": [
+            2008,
+            2024
+          ]
+        },
+        "geographic_holdout": {
+          "countries": [
+            "CHL",
+            "CZE",
+            "ISL",
+            "MEX",
+            "NZL",
+            "ZAF"
+          ],
+          "years_inclusive": [
+            1991,
+            2007
+          ]
+        },
+        "joint_holdout": {
+          "countries": [
+            "CHL",
+            "CZE",
+            "ISL",
+            "MEX",
+            "NZL",
+            "ZAF"
+          ],
+          "years_inclusive": [
+            2008,
+            2024
+          ]
+        }
+      },
+      "candidate_contract": [
+        "Pre-register equations, parameters, initial-state generation, any country covariates and all code in a commit before scoring. Use calibration-cell REER for fit and pre-1991 published country covariates if any. The evaluator supplies only the country IDs, fixed calibration-era inputs, the simulation length and a random seed. No evaluation label, WDI holdout data, hand-coded holdout parameters or network access is permitted at scoring.",
+        "The evaluator takes 1,000 predetermined independent seeds drawn after code freeze, takes one simulated balanced 1991–2024 panel per seed, and applies exactly the same transformation and country/year slices to simulation and observations. Draw complete panels jointly from the same estimator and configuration, with any burn-in pre-registered. Record the seeds and full distribution with the verification output.",
+        "A simulation returns all 476 finite positive index levels as specified by the pre-registration. Malformed draws and undefined moment estimates fail verification rather than being discarded."
+      ],
+      "co_primary_metrics": {
+        "volatility": "For each country compute the sample SD (denominator n-1) of the 16 first differences of x in that cell. Take the arithmetic mean across countries with equal weights.",
+        "persistence": "Regress x_t on x_(t-1) with separate country intercepts and one common slope. Demean the 16 pairs' lagged and current values separately within each country. Pool the cross-products and divide by the pooled lagged sum of squares. A zero denominator is invalid. The AR(1)-implied half-life is diagnostic for 0 < slope < 1."
+      },
+      "pass_rule": [
+        "In each of the three holdout cells, the median over the 1,000 simulated volatility values must have absolute relative error <= 0.20 versus the observed volatility, and the median simulated persistence slope must differ by <= 0.08 from the observed slope.",
+        "In each of the three holdout cells, at least 250 of 1,000 individual draws must meet both tolerances jointly using the same simulated path. Count this separately in every cell and retain the paired scores for all seeds.",
+        "The tolerances are proposed acceptance margins in observable units rather than inferential confidence levels. They and the joint-pass count must be locked before model evaluation."
+      ],
+      "explicit_non_passes": [
+        "A persistence-only fit, including a rescaled observed path with vanishing annual-change volatility.",
+        "A volatility-only fit, including an alternating log index, or an undefined pooled slope from constant paths.",
+        "An exact identity or a proof about an assumed coefficient with no jointly scored empirical moments.",
+        "Matching the metrics in different candidate models or combining simulation draws that never match both together.",
+        "Simulating prices or trade weights from held-out REER values, embedding observed targets in code or parameters, or choosing seeds after inspecting scores.",
+        "Replacing REER with a nominal exchange rate, the bilateral USD rate, or a purchasing-power-parity conversion factor.",
+        "Dropping economies or periods, inserting observations, pooling across scoring cells, or counting a transition across the split.",
+        "Treating a two-moment fit as causal identification of a nominal shock, price rigidity, or any other mechanism."
+      ]
+    },
+    "explicit_non_passes": [
+      "A persistence-only fit, including a rescaled observed path with vanishing annual-change volatility.",
+      "A volatility-only fit, including an alternating log index, or an undefined pooled slope from constant paths.",
+      "An exact identity or a proof about an assumed coefficient with no jointly scored empirical moments.",
+      "Matching the metrics in different candidate models or combining simulation draws that never match both together.",
+      "Simulating prices or trade weights from held-out REER values, embedding observed targets in code or parameters, or choosing seeds after inspecting scores.",
+      "Replacing REER with a nominal exchange rate, the bilateral USD rate, or a purchasing-power-parity conversion factor.",
+      "Dropping economies or periods, inserting observations, pooling across scoring cells, or counting a transition across the split.",
+      "Treating a two-moment fit as causal identification of a nominal shock, price rigidity, or any other mechanism."
+    ],
+    "how_to_reproduce": "From the repository root, run python3 submissions/solutions/ECON-10011/artifacts/jakeybakeypants-baseline-audit-econ-10011.py. The standard-library script fetches the live World Bank API, verifies panel completeness, writes the sibling JSON and prints the same bytes. Compare observation_sha256 with the tracked artifact to detect provider revisions. To keep the tracked file unchanged, supply --output /tmp/econ-10011-report.json and compare that file.",
+    "limitations": [
+      "Annual effective rates aggregate currencies and mask high-frequency bilateral dynamics. The annual within-panel AR(1) slope is a descriptive persistence statistic that can be biased in short windows. Its implied half-life is model-dependent.",
+      "WDI values may be revised. Public historical splits test discipline and geographical transfer under a frozen protocol, but cannot establish that an analyst never saw the outcomes. Confirmatory claims require a prospectively sequestered dataset or future observations following code freeze.",
+      "The balanced coverage sample is not representative of all countries. The audit does not estimate a monetary shock or show that any mechanism explains persistence. The two-moment benchmark is a test of empirical model fit."
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-econ-10011.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-econ-10011.py",
+  "spec_issue": {
+    "loophole": "The catalog asks for an exact proof or numeric check but names no data, sampling window, or joint volatility and persistence criterion. A country log-REER path can be centered and divided by 100, preserving its pooled AR(1) coefficient while removing 99% of annual-change volatility. An alternating log index can also be scaled to reproduce each country's observed annual-change standard deviation while forcing the pooled AR(1) coefficient to -1. These controls match whichever of the two moments a one-moment verifier measures.",
+    "proposed_fix": "Adopt ECON-10011-B1 as an empirical model-fit benchmark. Freeze the WDI REER source and full data panel before scoring, fit on the calibration countries and years, and require both annual-change volatility and pooled AR(1) persistence to meet their tolerances in each temporal, geographic, and joint holdout. Use the same frozen model and joint simulation draws for both metrics throughout."
+  },
+  "references": [
+    "https://economia.uc3m.es/jgonzalo/teaching/AppliedEconomics/RogoffSurvey.pdf",
+    "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/PX.REX.REER",
+    "https://api.worldbank.org/v2/country/AUS;CAN;CHE;CHL;CZE;GBR;ISL;JPN;MEX;NOR;NZL;SWE;USA;ZAF/indicator/PX.REX.REER?source=2&date=1991:2024&format=json&per_page=1000"
+  ]
+}
