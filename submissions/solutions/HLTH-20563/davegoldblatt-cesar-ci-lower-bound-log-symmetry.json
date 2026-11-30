@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20563",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "Under a log-symmetric interval, RR 0.69 with upper limit 0.97 implies a lower limit of about 0.49 (0.48–0.50 across the rounding of the displayed values) and a two-sided p of about 0.033, matching the printed p = 0.03. The printed lower limit of 0.05 would instead imply p of about 0.78. The same check reproduces the EOLIA row (midpoint 0.756, p about 0.091 versus printed 0.76 and 0.09).",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-cesar-ci-lower-bound-log-symmetry/audit.md",
+  "spec_issue": {
+    "loophole": "Table 1 gives CESAR as 'RR (95% CI) 0.69 (0.05 to 0.97); (p = 0.03)'. A ratio interval is normally symmetric on the log scale, so the point estimate should sit near the geometric mean of the limits. Here the geometric mean is 0.22, far from 0.69. Taken literally, the interval spans a 19-fold range and suggests the trial could barely exclude a 95% risk reduction, which changes how imprecise the result looks. The printed lower limit is about one tenth of the value the other three numbers imply.",
+    "proposed_fix": "Treat the CESAR lower limit in this table as unverified until checked against the trial report; this audit did not consult it. For any evidence table of ratio estimates, a screening test is: (a) the point estimate lies within rounding of sqrt(lower*upper), and (b) the p-value rebuilt from each half-width on the log scale agrees with the printed p to its displayed precision. A failure flags a row for checking and does not prove an error, because trials may use other interval or test methods. The EOLIA row passes both parts. The CESAR row fails part (a); in part (b) its upper half-width reproduces the printed p and its lower half-width does not."
+  },
+  "references": [
+    "https://doi.org/10.3390/membranes11030172",
+    "https://pubmed.ncbi.nlm.nih.gov/33670987/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC7997339/",
+    "https://pubmed.ncbi.nlm.nih.gov/19762075/"
+  ]
+}

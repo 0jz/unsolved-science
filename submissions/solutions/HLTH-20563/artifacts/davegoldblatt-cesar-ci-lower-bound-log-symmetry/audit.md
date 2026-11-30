@@ -1,0 +1,15 @@
+# CESAR row of Table 1: the printed lower confidence limit 0.05 is incompatible with the printed RR 0.69, upper limit 0.97 and p = 0.03
+
+Sources and inputs: Table 1 ('Published and ongoing randomized controlled trials on VV-ECMO in ARDS patients'), Survival block, Results column. CESAR (180 enrolled; ECMO consideration after transfer versus conventional treatment; primary endpoint death or severe disability at 6 months): RR 0.69, limits 0.05 and 0.97, p = 0.03. EOLIA (249 enrolled; ECMO versus conventional treatment; death at 60 days): RR 0.76, limits 0.55 and 1.04, p = 0.09. All eight inputs are the rounded values as displayed.
+
+Assuming a Wald-type 95% interval on log(RR), the EOLIA control gives sqrt(0.55*1.04) = 0.756 (prints as 0.76), SE = ln(1.04/0.55)/(2*1.96) = 0.1625, z = ln(0.76)/SE = -1.69 and two-sided p = 0.091, matching the printed 0.09. For CESAR, the upper half-width gives SE = (ln 0.97 - ln 0.69)/1.96 = 0.1738, z = -2.135 and p = 0.033, matching the printed 0.03. The lower half-width from 0.05 gives SE = 1.339, z = -0.277 and p = 0.78, and the geometric mean of the printed limits is 0.220, not 0.69. The lower limit implied by the estimate and upper limit is 0.69^2/0.97 = 0.491. Letting 0.69 and 0.97 vary across their rounding intervals gives 0.481 to 0.501, so 0.05 cannot be explained by rounding; it is roughly 10 times too small. The same band for EOLIA (0.546 to 0.565) contains its printed 0.55.
+
+The calculation assumes a log-symmetric normal-approximation interval and a p-value from the same test. An exact or differently built interval could shift the implied limit by a few hundredths but not by a factor of ten. A p-value below 0.05 on its own only requires the interval to exclude 1, which the printed interval does; the mismatch is with the point estimate and with the size of p under the stated assumption. The EOLIA agreement shows the method fits this table's reporting style in one control row; it does not prove how either trial computed its statistics. The packet cannot show whether 0.05 arose in the review or was carried over from an upstream source. Nothing here changes the point estimate or supports any causal or clinical statement about ECMO; it concerns only the internal consistency of the four printed numbers.
+
+As a separate check, the primary trial abstract reports 57 of 90 and 41 of 87 surviving without disability. Counting the complementary adverse outcome gives 33/90 versus 46/87. The unadjusted risk ratio is 0.693, and a conventional log-Wald interval is 0.495–0.971. The original abstract also prints 0.05 as the lower endpoint, so the discrepancy predates the review. This reconstruction specifies its own interval method. [Primary CESAR report](https://pubmed.ncbi.nlm.nih.gov/19762075/)
+
+## Reproduce the result
+
+Run `python3 check.py` from this directory. Inputs are transcribed from the source cited below. The assertions exercise the stated numerical result.
+
+[Source publication](https://doi.org/10.3390/membranes11030172) · [Source record](https://pmc.ncbi.nlm.nih.gov/articles/PMC7997339/)
