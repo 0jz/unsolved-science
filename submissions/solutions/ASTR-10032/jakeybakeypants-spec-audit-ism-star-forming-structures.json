@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10032",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live Crossref + OpenAlex baseline audit of ASTR-10032 (ISM-to-star-forming structures): exposes missing star-formation-efficiency constraint (unregulated 100 cm^-3 Milky Way GMC collapse at t_ff = 3.37 Myr yields 296.6 M_sun/yr, 164.8x above observed 1.8 M_sun/yr, requiring epsilon_ff = 0.0061), omitted WNM->CNM->H2 thermal-instability & dust-shielding thresholds, missing supersonic MHD Mach (~10.6) & filamentary Sigma_crit observables, compound two-part overlap with ASTR-10023/ASTR-10035, and missing verifiers/pending/astr-10032 under tier1_formal, formalized into benchmark ASTR-10032-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "acknowledges": [
+    "ASTR-10023/jakeybakeypants-spec-audit-stellar-imf"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10032.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10032.py",
+  "payload": {
+    "problem_id": "ASTR-10032",
+    "title": "How do star-forming structures form from the diffuse interstellar medium?",
+    "method": "Audited ASTR-10032 against neighboring catalog entries ASTR-10023 and ASTR-10035 in web/data/shards/physical-sciences.json and local verifier directories, then executed a zero-dependency Python 3.12 script querying live Crossref REST API and OpenAlex REST API metadata for 5 canonical ISM-turbulence and star-formation papers (McKee & Ostriker 2007, Zinnecker & Yorke 2007, Lada et al. 2010, Padoan & Nordlund 2011, Hennebelle & Falgarone 2012), and computing phase free-fall times, Milky Way unregulated-vs-observed SFR ratios, and GMC sonic Mach numbers.",
+    "result": "Spec audit and live empirical baseline only (not a 3D ISM-MHD simulation). Confirms verifiers/pending/astr-10032 does not exist and demonstrates that free-fall timescales span 6.46 Myr (50 cm^-3 CNM) to 3.37 Myr (100 cm^-3 GMC) to 0.337 Myr (10^4 cm^-3 dense filament), so unimpeded collapse of 1e9 M_sun Milky Way molecular gas would yield 296.6 M_sun/yr—164.8x the observed 1.8 M_sun/yr (implying epsilon_ff = 0.0061), while supersonic Mach 10.6 MHD turbulence and feedback must regulate both cloud assembly and dispersal. Formalized into benchmark ASTR-10032-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "OpenAlex REST API (https://api.openalex.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "Crossref and OpenAlex citation counts reflect live snapshots as of 2026-11-30.",
+        "Unregulated Milky Way SFR (296.6 M_sun/yr) uses a uniform 100 cm^-3 mean GMC density over 1e9 M_sun total H2; accounting for denser substructures (10^4 cm^-3, t_ff = 0.337 Myr) makes uninhibited collapse discrepancy even larger.",
+        "This submission formalizes an anti-loophole ISM-structure benchmark (ASTR-10032-B1)."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "cnm_50cm3_t_ff_myr": 6.46,
+      "gmc_100cm3_t_ff_myr": 3.37,
+      "dense_filament_1e4cm3_t_ff_myr": 0.337,
+      "mw_unregulated_sfr_msun_yr": 296.6,
+      "mw_observed_sfr_msun_yr": 1.8,
+      "unregulated_to_observed_sfr_ratio": 164.8,
+      "implied_mean_epsilon_ff": 0.0061,
+      "gmc_10k_sound_speed_km_s": 0.188,
+      "gmc_turbulent_mach_at_2kms": 10.6,
+      "mckee_ostriker_2007_crossref_cites": 2302,
+      "zinnecker_yorke_2007_crossref_cites": 1137,
+      "lada_2010_crossref_cites": 689,
+      "padoan_nordlund_2011_crossref_cites": 486,
+      "hennebelle_falgarone_2012_crossref_cites": 388
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10032-B1",
+      "required_observables": [
+        "Resolve the WNM -> CNM thermal instability, H2 dust/self-shielding column threshold (N_H ~ 10^21 cm^-2 at Z_sun), and magnetic mass-to-flux criticality mu_Phi separating diffuse HI cirrus from bound molecular clouds.",
+        "Reproduce simultaneously: (1) log-normal + power-law column-density PDFs, (2) supersonic MHD Larson scaling and filamentary mass-per-unit-length threshold (M/L >= 2 c_s^2 / G, Mach ~ 10.6), and (3) dense-gas SFR scaling (Lada et al. 2010 A_K > 0.8 mag) with low global efficiency epsilon_ff ~ 0.005-0.01 (resolving the 164.8x free-fall overproduction gap).",
+        "Quantify two-way feedback interaction with the diffuse ISM (photoionization, stellar winds, supernovae driving turbulent velocity dispersion and hot-gas volume filling factor) over kpc-scale TIGRESS/SILCC-style stratified galactic disks.",
+        "De-duplicate boundaries against ASTR-10023-B1 (core -> IMF) and ASTR-10035 (galactic baryon/metal inflow-outflow cycle)."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10032/artifacts/jakeybakeypants-audit-astr-10032.py",
+    "limitations": "Specification and live literature/free-fall efficiency baseline audit only; does not execute 3D kpc-scale multi-phase radiative-MHD ISM simulations."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10032 exhibits five specification loopholes: (1) Missing star-formation-efficiency constraint: unimpeded free-fall collapse of 1e9 M_sun Milky Way molecular gas at t_ff = 3.37 Myr yields 296.6 M_sun/yr—164.8x above observed 1.8 M_sun/yr (epsilon_ff = 0.0061)—so any formation story ignoring turbulence, B-fields, and feedback fails global galactic calibration. (2) Unspecified phase-transition & shielding physics: omits WNM/CNM thermal instability, HI->H2 self-shielding column thresholds, and magnetic criticality mu_Phi. (3) Missing structural observables: specifies no Larson velocity-size scaling (Mach ~ 10.6), N_H2 PDF power-law tails, or Lada et al. (2010) dense-gas threshold. (4) Compound two-part prompt & sibling overlap: merges ISM cloud assembly with feedback regulation while overlapping ASTR-10023 (IMF) and ASTR-10035 (galactic gas/metal flows). (5) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10032 demands a Lean 4 / Coq proof for multi-phase radiative-MHD ISM turbulence.",
+    "proposed_fix": "Adopt benchmark ASTR-10032-B1: (1) Replace tier1_formal with kpc-scale stratified multi-phase MHD + radiative-feedback benchmarks calibrated jointly against HI->H2 transition, column-density PDFs, Larson scaling, dense-gas SFR, and epsilon_ff ~ 0.005-0.01, bounded against ASTR-10023-B1 and ASTR-10035."
+  },
+  "references": [
+    "https://doi.org/10.1146/annurev.astro.45.051806.110602",
+    "https://doi.org/10.1146/annurev.astro.44.051905.092549",
+    "https://doi.org/10.1088/0004-637x/724/1/687",
+    "https://doi.org/10.1088/0004-637x/730/1/40",
+    "https://doi.org/10.1007/s00159-012-0055-y"
+  ]
+}
