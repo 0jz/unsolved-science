@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10002",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Specification audit of CS-10002 ('What is the relationship between BQP and NP?') exposing five loopholes: (1) missing verifier verifiers/pending/cs-10002 paired with an incompatible exact_numeric_verifier adapter, (2) open-ended question phrasing conflating four distinct inclusion/separation claims (BQP subset NP, NP subset BQP, BQP=NP, incomparability), (3) relativization loophole allowing oracle separations (BBBV 1997, Raz-Tal 2019) or PSPACE-oracle collapses to masquerade as unrelativized proofs, (4) physical/computational-model loopholes (nonlinear quantum mechanics, postselection/PostBQP=PP, promise-vs-decision class mismatch), and (5) subfield misfiling under Cybersecurity & Cryptography. Reproducible Python 3.12 script verifies exact 1-query Forrelation separation witnesses (Phi=1.0, accept prob 1.0 vs. 0.507812 at n=6) and BBBV Grover query ceilings (803 queries at N=1,048,576), formalizing benchmark CS-10002-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-cs-10002.py",
+  "spec_issue": {
+    "loophole": "CS-10002 has five compounding specification loopholes verified against the repository and live Crossref/arXiv records: (1) Phantom verifier & adapter mismatch: verifiers/pending/cs-10002 does not exist on disk, and exact_numeric_verifier expects a scalar number rather than a formal proof (Lean 4 / Coq) of a complexity-class inclusion or separation. (2) Unfalsifiable multi-claim phrasing: 'What is the relationship between BQP and NP?' states no falsifiable proposition and conflates four independent statements (BQP subset NP, NP subset BQP, BQP = NP, and incomparability), as well as promise-problem PromiseBQP vs. decision-language NP. (3) Relativization loophole: in the black-box/oracle setting, both separations are already proved—Bernstein & Vazirani (1997, DOI 10.1137/S0097539796300921, 1,135 citations) and Raz & Tal (2019, DOI 10.1145/3313276.3316315, 34 citations) give BQP^A not-subset PH^A (and NP^A), while BBBV (1997, DOI 10.1137/S0097539796300933, 980 citations) gives NP^A not-subset BQP^A, and a PSPACE oracle collapses both—letting relativized proofs evade the unrelativized open question. (4) Model-modification loopholes: non-standard models like nonlinear QM (arXiv:quant-ph/9804025) or postselection (PostBQP = PP) artificially yield NP subset BQP. (5) Subfield misfiling: filed under Cybersecurity & Cryptography (conflating Shor's factoring in BQP cap NP cap coNP with NP-completeness) instead of Computational Complexity. Live Python script computes exact Forrelation (n=6, N=64: Phi=1.0, 1-query prob=1.0 vs. 0.507812) and BBBV Grover ceilings (n=20, N=1,048,576: 803 queries, prob=0.999998).",
+    "proposed_fix": "Adopt anti-loophole benchmark CS-10002-B1 and replace exact_numeric_verifier with a formal proof verifier (Lean 4 / Coq): (1) Reclassify subfield to Computational Complexity Theory and split the target into two explicit, separately verifiable unrelativized theorems: (a) BQP vs. NP upper/lower inclusion (prove or refute BQP subset NP), and (b) NP vs. BQP inclusion (prove or refute NP subset BQP). (2) Pin the exact standard machine definitions: uniform polynomial-size quantum circuit family with standard unitary gates + projective computational-basis measurement (no postselection, no nonlinear evolution, no advice strings / non-uniformity, no oracle black boxes) vs. deterministic nondeterministic Turing machine NP. (3) Explicitly reject oracle/relativized separations (Forrelation/BBBV), conditional collapses (P=NP, PH collapse), or restricted-depth/gate-set results as full solutions. (4) Require formal proofs to preserve known unrelativized inclusions (P subset BPP subset BQP subset PP subset PSPACE and NP subset PP) and pass the CS-10002-B1 sanity regression checks on Forrelation (Phi=1.0 at n=2,4,6) and Grover/BBBV query bounds (12, 49, 200, 803 queries for n=8,12,16,20)."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_computer_science#Computational_complexity",
+    "https://doi.org/10.1137/S0097539796300921",
+    "https://doi.org/10.1137/S0097539796300933",
+    "https://doi.org/10.1145/3313276.3316315",
+    "https://arxiv.org/abs/quant-ph/9804025",
+    "https://arxiv.org/abs/2111.10409"
+  ]
+}
