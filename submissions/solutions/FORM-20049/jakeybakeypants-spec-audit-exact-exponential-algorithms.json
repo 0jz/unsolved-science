@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20049",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: FORM-20049 wraps Gerhard Woeginger's 2008 exact-exponential algorithms survey ('Open problems around exact algorithms', Discrete Appl. Math., doi:10.1016/j.dam.2007.03.023; 104 OpenAlex / 50 Crossref cites) in an ungrounded tier1_formal exact_numeric_verifier stub (verifiers/pending/form-20049) specifying no NP-hard problem, worst-case input density, or exponential base c < 2 target. Live Python 3.12 checks (seed 20049) expose two loopholes: (1) on n=22 Subset Sum, small-weight easy instances finish in 154 backtracking nodes vs 1,719,751 nodes on 48-bit cryptographic-density instances (11,167x gap, empirical base 1.9247 vs Horowitz-Sahni MITM 4,081 states / base 1.4160); (2) on 23-vertex 3-Coloring, triangle-free Mycielski M5 forces 472 recursive calls vs 286 on random G(23, 0.5) (1.7x blow-up). Formalizes FORM-20049-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20049.py",
+  "references": [
+    "https://doi.org/10.1016/j.dam.2007.03.023",
+    "https://openalex.org/W2168336253",
+    "https://api.crossref.org/works/10.1016/j.dam.2007.03.023"
+  ],
+  "spec_issue": {
+    "loophole": "FORM-20049 cites Woeginger (2008, 'Open problems around exact algorithms', Discrete Appl. Math., doi:10.1016/j.dam.2007.03.023; 104 OpenAlex / 50 Crossref citations)—a multi-problem survey covering O*((2-eps)^n) TSP/Hamiltonicity, Subset Sum, Chromatic Number, Feedback Vertex Set, and Treewidth—under tier1_formal / exact_numeric_verifier (verifiers/pending/form-20049) without pinning a problem, worst-case family, or complexity-base target. Three loopholes break naive verifiers: (1) Small-weight / low-density Subset Sum gaming: across n in {14, 18, 22} (seed 20049), suffix-pruned backtracking solves small-weight instances (weights <=50, T=100) in only [25, 90, 154] nodes, whereas 48-bit cryptographic-density unsatisfiable instances explore [9145, 125305, 1719751] nodes (11,167x gap at n=22; empirical base 1.9247 vs Horowitz-Sahni Meet-in-the-Middle [250, 1015, 4081] states, base 1.4160, 421.4x speedup). (2) Random-graph clique pruning in 3-Coloring: random G(23, 0.5) fails early via K_4 cliques (286 calls) while 23-vertex triangle-free Mycielski M_5 (omega=2, chi=5) requires 472 calls (1.7x). (3) Empirical timing without worst-case proof: small-n runtimes cannot certify O*(c^n) worst-case upper bounds.",
+    "proposed_fix": "Decompose FORM-20049 into specific open exact-exponential conjectures (e.g., Subset Sum in O*(2^{(0.5-eps)n}), Directed Hamiltonicity in O*((2-eps)^n), Chromatic Number in O*((2-eps)^n)) and formalize benchmark FORM-20049-B1: (1) Require formal worst-case recurrence / branching-vector certificates (tau-number <= c < 2) or SETH-conditional lower bounds in Lean 4; (2) For empirical verification, enforce adversarial worst-case inputs—48-bit+ dense Subset Sum (b >= 2n bits/weight, defeating O(nT) pseudo-polynomial DP) and triangle-free Mycielski/critical non-colorable graphs—scored by exact operation counts across n >= 22..28 so exponential base c is separated cleanly."
+  }
+}
