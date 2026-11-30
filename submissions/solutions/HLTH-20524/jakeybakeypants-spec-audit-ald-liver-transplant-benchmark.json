@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20524",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20524 cites a pre-ACCELERATE-AH 2011 Digestive and Liver Disease review tagged tier2_simulation/docker_benchmark with a boilerplate statement and missing verifier. Live ClinicalTrials.gov v2 (5/56 posted results) and 6-month immortal-time/PEth checks formalize HLTH-20524-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20524 has three specification defects: (1) Pre-2011-NEJM review & verification-tier mismatch: Crossref and OpenAlex confirm doi:10.1016/j.dld.2011.03.011 (Gramenzi et al., Dig. Liver Dis. 43(11):843-849, Nov 2011; 18 Crossref / 24 OpenAlex citations) is an OpenAlex 'review' predating modern early liver-transplantation trials for steroid-refractory alcoholic hepatitis, tagged docker_benchmark (verifiers/pending/hlth-20524 missing) instead of tier3_hybrid_lab. (2) Clinical-trial reporting gap: ClinicalTrials.gov v2 lists 56 ALD/alcoholic-hepatitis liver transplant studies (24 completed, 7 terminated/withdrawn), with only 7 Phase 3 trials and 5/56 (8.9%) with posted results. (3) 6-month sobriety immortal-time bias & self-report relapse loopholes: our deterministic check (n=500, seed 20524) shows a mandatory 6-month wait in severe Lille-nonresponsive alcoholic hepatitis kills 71.0% prior to listing—making 6-month-survivor 1-yr survival appear 83.45% while Day-0 ITT 1-yr survival is 24.2%; post-LT self-report also undercounts PEth-verified alcohol relapse (17.0%) by 34.12% (11.2%).",
+    "proposed_fix": "Reclassify verification tier to tier3_hybrid_lab and formalize HLTH-20524 as HLTH-20524-B1 (Day-0 ITT, PEth-Verified Alcohol-Associated Liver Transplantation Benchmark): evaluate from Day 0 of severe steroid-nonresponsive (Lille >= 0.45) alcohol-associated hepatitis or decompensated ALD listing (banning post-6-month-survivor immortal-time cohorts); separate acute alcohol-associated hepatitis (early LT) from chronic decompensated alcoholic cirrhosis; require objective blood phosphatidylethanol (PEth) or urinary EtG relapse tracking alongside AUD treatment integration; and measure co-primary 1-year and 3-year ITT patient/graft survival and harmful-relapse-free survival."
+  },
+  "payload": {
+    "problem_id": "HLTH-20524",
+    "title": "Liver transplantation for patients with alcoholic liver disease: An open question",
+    "source_paper": {
+      "citation": "Gramenzi A, Gitto S, Caputo F, Biselli M, Lorenzini S, Bernardi M, Andreone P. Liver transplantation for patients with alcoholic liver disease: An open question. Dig. Liver Dis. 43(11):843-849 (2011). doi:10.1016/j.dld.2011.03.011",
+      "openalex_type": "review",
+      "openalex_primary_topic": "T10999 (Organ Transplantation Techniques and Outcomes, Surgery)",
+      "crossref_citations": 18,
+      "openalex_citations": 24
+    },
+    "clinicaltrials_v2_audit": {
+      "total_count": 56,
+      "interventional_count": 39,
+      "observational_count": 17,
+      "phase3_count": 7,
+      "studies_with_posted_results": 5
+    },
+    "loophole_simulation_n500": {
+      "seed": 20524,
+      "six_month_wait_pre_listing_mortality_rate": 0.71,
+      "true_itt_1yr_survival_under_6m_rule": 0.242,
+      "biased_conditional_1yr_survival_of_6m_survivors": 0.8345,
+      "true_peth_relapse_rate": 0.17,
+      "self_report_relapse_rate": 0.112,
+      "relapse_undercount_by_self_report_pct": 34.12
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20524-B1",
+      "name": "Day-0 ITT, PEth-Verified Alcohol-Associated Liver Transplantation Benchmark",
+      "anti_loophole_constraints": [
+        "Ban conditional post-6-month-sobriety survival claims that omit pre-listing waitlist/medical mortality (immortal-time bias).",
+        "Separate severe steroid-refractory acute alcohol-associated hepatitis (Maddrey DF >= 32, Lille >= 0.45) from chronic decompensated ALD cirrhosis.",
+        "Ban self-report-only alcohol relapse assessment; mandate objective blood PEth/urinary EtG monitoring and 1-to-3-year ITT patient/graft survival."
+      ]
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20524.py",
+  "references": [
+    "https://doi.org/10.1016/j.dld.2011.03.011",
+    "https://api.crossref.org/works/10.1016%2Fj.dld.2011.03.011",
+    "https://api.openalex.org/works/https://doi.org/10.1016/j.dld.2011.03.011",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
