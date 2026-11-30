@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20109",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit of FORM-20109: catalog ingests Juraj Hromkovic's 2002 position/survey essay ('Descriptional Complexity of Finite Automata: Concepts and Open Problems', JALC 7(4):519-531; doi:10.25596/jalc-2002-519) as a tier1_formal exact_numeric_verifier stub, despite its DataCite abstract framing it as a programmatic call for 'a renaissance of automata theory', Crossref returning 404, JALC fulltext being login-gated despite OpenAlex oa_status=green, and zero specification of automaton model (DFA/NFA/2DFA/UFA) or target conjecture; formalized as FORM-20109-B1 with live OpenAlex/DataCite/Crossref/JALC checks (40 citations) and exact Moore-minimization witnesses.",
+  "references": [
+    "https://doi.org/10.25596/jalc-2002-519",
+    "https://api.openalex.org/works/W42926958",
+    "https://api.datacite.org/dois/10.25596/jalc-2002-519"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20109.py",
+  "spec_issue": {
+    "loophole": "FORM-20109 is an OpenAlex stub for Juraj Hromkovic (2002, doi:10.25596/jalc-2002-519, OpenAlex W42926958) with adapter='exact_numeric_verifier' (verifiers/pending/form-20109), exhibiting four loopholes: (1) Position-essay / non-problem stub: DataCite's abstract explicitly characterizes the 13-page article as an opinion/outline advocating a 'renaissance of automata theory' by returning to classical automata problems rather than stating one verifiable theorem; (2) Gated fulltext & metadata mismatch: Crossref returns HTTP 404 (DataCite-only DOI), and although OpenAlex tags oa_status='green', the resolved JALC page (jalc.de) gates fulltext/pp-519-531.pdf behind a personal login ('Fulltext is accessible with your personal account'); (3) Missing automaton-model specification: descriptional complexity varies exponentially across finite-automaton models—our Moore minimization check on L_k (k-th bit from end is 1) shows minimal DFA size is 2^k (4, 8, 16 for k=2,3,4) vs. k+1 NFA states (3, 4, 5), and omitting DFA/NFA/UFA/2DFA/alternating-FA or complexity-measure (states vs. transitions vs. fooling sets) makes any bound ambiguous; (4) Verifier mismatch: asymptotic lower/upper bounds in descriptional complexity require formal proofs (Lean 4 / Coq), not exact_numeric_verifier alone.",
+    "proposed_fix": "Retire FORM-20109 as an unformalized position/survey stub or re-scope FORM-20109-B1 to a single explicit open problem from Hromkovic (2002) (e.g., a concrete 2DFA vs. 2NFA / Sakoda-Sipser state-tradeoff or communication-complexity lower bound), specifying: (i) exact source/destination automaton models (complete DFA, NFA, UFA, 2DFA, 2NFA), (ii) alphabet size |Sigma|, (iii) size metric (states vs. transitions), and (iv) a Lean 4 / Coq formal-proof criterion under a formal_proof adapter."
+  }
+}
