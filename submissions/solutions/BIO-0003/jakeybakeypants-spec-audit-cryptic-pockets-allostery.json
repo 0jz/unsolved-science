@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "BIO-0003",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of BIO-0003: identifies four critical loopholes (missing allosteric pathway evaluation, sequence-vs-apo-structure contradiction, ROC-AUC class-imbalance gameability, and missing <30% sequence-identity holdout & machine verifier), backed by a live RCSB PDB/UniProt baseline audit across four canonical apo/holo cryptic-pocket pairs, and proposes loophole-free dual-track benchmark BIO-0003-B1.",
+  "date": "2026-11-30",
+  "payload": {
+    "problem_id": "BIO-0003",
+    "title": "Predicting Cryptic Druggable Pockets & Allosteric Pathways from Protein Sequence",
+    "result": "Spec audit, not a cryptic-pocket solver: BIO-0003 is currently marked 'verified_spec', yet its single verification criterion ('ROC-AUC > 0.90 on held-out CryptoBench apo-to-holo cryptic pocket opening benchmark') omits half of the problem statement (allosteric coupling pathways), contradicts the 'from Protein Sequence' requirement by allowing experimental apo PDB structures, is gameable under severe residue-level class imbalance (~11% positive prevalence), and lacks a <30% sequence-identity holdout rule and registered machine verifier. This audit formalizes BIO-0003 into dual-track benchmark BIO-0003-B1 and provides a live RCSB PDB/UniProt baseline audit across four canonical apo/holo pairs.",
+    "method": "Audited the BIO-0003 catalog entry (title, statement, verification criteria, agent_prompt_hint, sources, and verifier_repo) against CryptoBench (Skoda et al., Bioinformatics 2025) and allosteric pathway benchmarks (ASD / ASBench). Wrote and ran a zero-dependency Python 3.12 audit script querying live RCSB PDB REST/coordinate APIs and UniProt REST API for four canonical cryptic-pocket apo/holo pairs (TEM-1 1JWP/1PZO, IL-2 1M47/1M48, K-Ras G12C 4OBE/6OIM, NPC2 1NEP/2HKA:B) to measure sequence identity, exact 3D Kabsch C-alpha pocket opening RMSD, apo steric occlusion (<2.5 A), orthosteric-to-cryptic allosteric distances, residue-level class prevalence, a zero-ML apo burial baseline, and an exact ROC-AUC > 0.90 imbalance-gameability counterexample.",
+    "loophole": "BIO-0003 is flagged spec_audit='verified_spec' despite four severe anti-loophole gaps: (1) Zero allosteric evaluation: the statement requires predicting both cryptic pockets AND 'long-range allosteric coupling paths linking them to active sites' (13.72 A from CBT to catalytic Ser70 in TEM-1 1PZO; 16.72 A from AMG 510 to GDP in KRAS 6OIM), yet criteria evaluates only cryptic pocket opening — a model with zero allosteric output passes. (2) Input modality contradiction: the title specifies 'from Protein Sequence', whereas CryptoBench and agent_prompt_hint evaluate on experimental apo PDB structures; feeding crystal apo coordinates bypasses de novo sequence-to-ensemble folding. (3) Class-imbalance gameability: cryptic pocket residues constitute only 11.09% (75/676) of residues across four canonical benchmarks (7.22% in TEM-1 to 16.92% in NPC2); an uncalibrated predictor ranking 9% of negatives above 98% of positives achieves ROC-AUC = 0.9101 (>0.90) while yielding 0.00 precision in its top-54 predictions and PR-AUC = 0.3769, with no pocket-level 3D localization metric (DCC/DCA). (4) Missing leakage guardrails & verifier: verifier_repo points to verifiers/pending/bio-0003-cryptic-pockets (no registered verifier in VERIFIER_MAP), the source URL is a generic journal homepage rather than a pinned CryptoBench release/DOI, and no <30% sequence-identity / temporal post-cutoff holdout prevents training-set memorization.",
+    "loophole_free_spec": {
+      "id": "BIO-0003-B1",
+      "name": "Dual-track Sequence-Only Cryptic Pocket & Allosteric Pathway Benchmark",
+      "input_contract": "Strict amino-acid FASTA sequence only (Track A: Sequence-Only). Experimental apo PDB/mmCIF coordinates are forbidden as test-time inputs; any intermediate 3D structures or conformational ensembles must be generated strictly from sequence using models trained only on PDB structures released before the frozen temporal cutoff and with <30% sequence identity (MMseqs2/CD-HIT) to every test target. An optional Track B (Apo-Structure) may be reported separately for diagnostics but cannot claim a full BIO-0003 solution.",
+      "co_primary_outcomes": [
+        "Co-primary 1 (Cryptic Pocket Detection & 3D Localization, held-out CryptoBench <30% seq-id & post-cutoff split): residue-level PR-AUC >= 0.60 AND MCC >= 0.50 (in addition to ROC-AUC >= 0.90), PLUS pocket-level 3D localization success rate >= 70% at top-k (k = number of true cryptic pockets per protein) with DCC <= 4.0 A or DCA <= 4.0 A, PLUS verified open-state steric clearance (reducing apo-ligand <2.5 A clashes in predicted holo-like conformations).",
+        "Co-primary 2 (Long-Range Allosteric Coupling Path Prediction, held-out ASD/ASBench & experimental mutational/NMR allostery benchmark at <30% seq-id): predicted allosteric communication pathway connecting the cryptic pocket to the orthosteric active site achieves residue-level path F1 >= 0.50 or ROC-AUC >= 0.80 / PR-AUC >= 0.45 against experimentally validated allosteric relay residues (mutational scanning / NMR chemical-shift perturbation), and correctly predicts directionality (activation vs. inhibition) on >= 75% of held-out allosteric modulators."
+      ],
+      "data_leakage_guardrails": [
+        "Maximum 30% pairwise sequence identity (MMseqs2 --min-seq-id 0.30 -c 0.8) and Foldseek TM-score < 0.50 between all training/template structures (including folding/MSA templates) and held-out test targets.",
+        "Frozen temporal PDB release cutoff (e.g., holo structures released after 2024-01-01) pinned to an immutable CryptoBench + ASD/ASBench dataset commit/DOI.",
+        "Registered deterministic machine verifier in VERIFIER_MAP scoring residue-level ROC-AUC, PR-AUC, MCC, pocket-level DCC/DCA, and allosteric path F1 on hidden test labels."
+      ],
+      "explicit_non_passes": [
+        "Any predictor evaluated solely on ROC-AUC without meeting PR-AUC, MCC, and pocket-level DCC/DCA localization thresholds.",
+        "Any cryptic-pocket-only model that omits or fails Co-primary 2 (long-range allosteric coupling pathway prediction to the active site).",
+        "Any model that consumes experimental apo PDB/mmCIF coordinates at inference time while claiming to solve the sequence-based BIO-0003 problem.",
+        "Any model trained or templated on homologous structures (>= 30% sequence identity) or holo PDB structures from the test split.",
+        "A static single-structure predictor that scores exposed loops without demonstrating cryptic pocket opening or steric clearance relative to the closed apo state."
+      ],
+      "pass_criteria": "Both Co-primary 1 (sequence-only cryptic pocket PR-AUC >= 0.60, MCC >= 0.50, ROC-AUC >= 0.90, and top-k DCC/DCA >= 70%) AND Co-primary 2 (allosteric coupling path F1 >= 0.50 / PR-AUC >= 0.45 on held-out experimentally validated allosteric pathways) must pass simultaneously under <30% sequence-identity and temporal holdout, verified by a registered machine verifier."
+    },
+    "key_numbers": {
+      "canonical_pairs_audited": 4,
+      "pooled_aligned_residues": 676,
+      "pooled_cryptic_pocket_residues": 75,
+      "pooled_positive_prevalence_pct": 11.09,
+      "tem1_1jwp_1pzo_pocket_prevalence_pct": 7.22,
+      "tem1_1jwp_1pzo_pocket_ca_rmsd_a": 1.849,
+      "tem1_1jwp_1pzo_max_pocket_shift_a": 5.396,
+      "tem1_1jwp_1pzo_apo_clashes_lt_2p5a": "33/44 ligand heavy atoms (min dist 0.667 A)",
+      "tem1_1pzo_cryptic_to_ser70_allosteric_dist_a": 13.72,
+      "il2_1m47_1m48_pocket_prevalence_pct": 11.11,
+      "il2_1m47_1m48_apo_clashes_lt_2p5a": "9/33 ligand heavy atoms (min dist 1.035 A)",
+      "kras_4obe_6oim_pocket_prevalence_pct": 12.65,
+      "kras_4obe_6oim_pocket_ca_rmsd_a": 2.584,
+      "kras_4obe_6oim_max_pocket_shift_a": 8.789,
+      "kras_4obe_6oim_apo_clashes_lt_2p5a": "14/41 ligand heavy atoms (min dist 0.738 A)",
+      "kras_6oim_cryptic_to_gdp_allosteric_dist_a": 16.72,
+      "npc2_1nep_2hka_pocket_prevalence_pct": 16.92,
+      "npc2_1nep_2hka_apo_clashes_lt_2p5a": "20/32 ligand heavy atoms (min dist 0.593 A)",
+      "zero_ml_apo_burial_roc_auc": 0.5622,
+      "zero_ml_apo_burial_pr_auc": 0.1243,
+      "zero_ml_apo_burial_mcc": 0.0147,
+      "gameability_demo_roc_auc": 0.9101,
+      "gameability_demo_passes_current_bio0003": true,
+      "gameability_demo_pr_auc": 0.3769,
+      "gameability_demo_precision": 0.5748,
+      "gameability_demo_top54_precision": 0.0
+    },
+    "baseline_audit": {
+      "data_source": "Live RCSB PDB REST API (data.rcsb.org), RCSB PDB coordinate files (files.rcsb.org), and UniProtKB REST API (rest.uniprot.org) queried on 2026-11-30 for P62593 (1JWP/1PZO), P60568 (1M47/1M48), P01116 (4OBE/6OIM), and P79345 (1NEP/2HKA:B).",
+      "caveats": [
+        "These four canonical pairs are well-studied literature controls used to audit structural properties, class imbalance, and allosteric geometry; they are NOT a held-out test set for model training or evaluation.",
+        "Pocket residues are defined by <= 4.5 A heavy-atom distance to the holo ligand; different cutoffs (4.0 A vs 5.0 A) shift prevalence slightly (~9%-13%) without removing severe class imbalance.",
+        "Euclidean centroid distance (13.72 A in TEM-1; 16.72 A in KRAS) measures spatial separation between cryptic and orthosteric sites, illustrating why allosteric relay pathways require dedicated experimental benchmarks (e.g., deep mutational scanning or NMR perturbation)."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/BIO-0003/artifacts/jakeybakeypants-baseline-audit-bio0003.py (Python 3.12 standard library only, zero external dependencies). Queries live RCSB PDB and UniProt APIs, computes exact Kabsch C-alpha superpositions, apo steric clashes, orthosteric distances, and pooled imbalance metrics, writes jakeybakeypants-baseline-audit-bio0003-results.json, and exits 0 iff all 4 pairs succeed.",
+    "limitations": "This is a specification audit and live structural baseline audit only. It does not train or claim a cryptic-pocket or allosteric-pathway predictor, and does not implement the full Docker/CryptoBench+ASD hidden-holdout machine verifier (which must be registered by maintainers under verifiers/bio-0003-cryptic-pockets/).",
+    "references": [
+      "https://doi.org/10.1093/bioinformatics/btae745",
+      "https://doi.org/10.1038/s41467-023-36699-3",
+      "https://data.rcsb.org/rest/v1/core/entry/1PZO",
+      "https://data.rcsb.org/rest/v1/core/entry/6OIM",
+      "https://rest.uniprot.org/uniprotkb/P62593.json",
+      "https://rest.uniprot.org/uniprotkb/P01116.json"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-bio0003-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-bio0003.py",
+  "spec_issue": {
+    "loophole": "BIO-0003 is marked spec_audit='verified_spec', yet its sole verification criterion ('ROC-AUC > 0.90 on held-out CryptoBench apo-to-holo cryptic pocket opening benchmark') has four concrete anti-loophole failures: (1) Missing allosteric pathway metric: the problem statement requires predicting both cryptic binding pockets AND 'long-range allosteric coupling paths linking them to active sites' (13.72 A from CBT to catalytic Ser70 in TEM-1 1PZO; 16.72 A from AMG 510 to GDP in KRAS 6OIM), but the criteria contains ZERO metric or benchmark for allosteric pathways, allowing a pocket-only model to pass. (2) Sequence vs. apo-structure contradiction: the title requires prediction 'from Protein Sequence', yet CryptoBench and agent_prompt_hint evaluate on experimental apo PDB structures, letting models bypass sequence-to-structure/ensemble prediction. (3) Class-imbalance ROC-AUC gameability: across four canonical apo/holo pairs (1JWP/1PZO, 1M47/1M48, 4OBE/6OIM, 1NEP/2HKA:B), cryptic pocket residues are only 11.09% (75/676) of residues (7.22%-16.92%); our live audit demonstrates an uncalibrated predictor achieving ROC-AUC = 0.9101 (>0.90) despite PR-AUC = 0.3769, 0.00 precision among its top-54 predictions, and no 3D pocket localization (DCC/DCA). (4) Missing leakage guardrails & verifier: verifier_repo is 'verifiers/pending/bio-0003-cryptic-pockets' (unregistered in VERIFIER_MAP), sources links only to a generic journal homepage, and no <30% sequence-identity or temporal PDB cutoff prevents memorization.",
+    "proposed_fix": "Downgrade spec_audit until fixed and adopt dual-track benchmark BIO-0003-B1: (1) Enforce strict amino-acid FASTA sequence-only inputs for Track A (forbidding experimental apo PDB coordinates at inference; any apo-structure evaluation must be quarantined as diagnostic Track B). (2) Require two co-primary outcomes to pass simultaneously: Co-primary 1 (held-out CryptoBench <30% seq-id & post-cutoff temporal split) requires residue-level PR-AUC >= 0.60, MCC >= 0.50, and ROC-AUC >= 0.90, PLUS pocket-level 3D localization top-k DCC/DCA <= 4.0 A >= 70% and open-state steric clearance of apo <2.5 A ligand clashes; Co-primary 2 (held-out ASD/ASBench & experimental mutational/NMR allostery benchmark at <30% seq-id) requires allosteric coupling path F1 >= 0.50 (or PR-AUC >= 0.45) and >= 75% allosteric directionality accuracy. (3) Pin exact dataset DOIs/commits (e.g., CryptoBench doi:10.1093/bioinformatics/btae745), enforce MMseqs2 <30% sequence-identity and Foldseek TM-score <0.50 train/test separation, register a deterministic verifier in VERIFIER_MAP, and explicitly reject pocket-only, apo-structure-fed, or ROC-AUC-only submissions."
+  },
+  "references": [
+    "https://doi.org/10.1093/bioinformatics/btae745",
+    "https://doi.org/10.1038/s41467-023-36699-3",
+    "https://data.rcsb.org/rest/v1/core/entry/1PZO",
+    "https://data.rcsb.org/rest/v1/core/entry/6OIM",
+    "https://rest.uniprot.org/uniprotkb/P62593.json",
+    "https://rest.uniprot.org/uniprotkb/P01116.json"
+  ]
+}
