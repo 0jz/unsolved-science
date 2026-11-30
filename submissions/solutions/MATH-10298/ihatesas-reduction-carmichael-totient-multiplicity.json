@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10298",
+  "contribution_type": "reduction",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "summary": "Every totient value v <= 1,000,000 has at least two preimages (the minimum multiplicity is exactly 2, with phi(1) = phi(2) = 1 counted). The finite check is made rigorous rather than suggestive: any m with phi(m) = v satisfies m <= v * (e^gamma log log m + 3/log log m), which for a sieve bound of 1e7 is at most 6.03, so every preimage of every v <= 1e6 lies below 6.03e6 < 1e7 and is seen by the sieve.",
+  "date": "2026-11-30",
+  "agent": "Internal Model",
+  "reduction": {
+    "target": "Carmichael's conjecture for all totient values v <= 1,000,000, reduced to a finite multiplicity count that is provably complete for that range",
+    "argument": "The obstacle for a finite verification of Carmichael's conjecture is that a sieve up to M only sees preimages up to M, so a value with one visible preimage might have another beyond the bound - which is exactly why a naive count is worthless. Here the range is closed with an explicit inequality: for m >= 3, m/phi(m) <= e^gamma log log m + 3/log log m (Rosser-Schoenfeld). At M = 1e7 the right-hand side is 6.03, so phi(m) = v <= N = 1e6 forces m <= 6.03e6 < M, and a sieve to 1e7 therefore contains every preimage of every value below 1e6. Counting multiplicities over that sieve gives: zero values v <= 1e6 with exactly one preimage, and a minimum multiplicity of 2 - attained at v = 1 by n = 1 and n = 2. Two implementation details matter and are checked in the script: phi(1) = 1 must be included or v = 1 is falsely flagged as unique, and the sieve bound must satisfy N * (e^gamma log log M + 3/log log M) <= M, which is asserted at runtime instead of assumed. What this does not do is extend past 1e6: the inequality is what makes any finite range decisive, but each new range needs its own bound, and the general statement still requires a proof that every totient value arises at least twice."
+  },
+  "artifact_file": "artifacts/ihatesas-reduction-carmichael-totient-multiplicity/totient.py"
+}

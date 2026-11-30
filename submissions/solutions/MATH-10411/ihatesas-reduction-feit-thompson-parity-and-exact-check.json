@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10411",
+  "contribution_type": "reduction",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "summary": "The Feit-Thompson conjecture splits into a solved case and a finite check. Every pair (p, q) containing 2 is settled for all q by parity: if q = 2 then A = p + 1 is even while B = 2^p - 1 is odd, so A does not divide B, and symmetrically for p = 2. The remaining ordered pairs of odd primes p, q <= 500 (8,742 pairs) were checked with exact big-integer divisibility: none has A | B, and among the 4,371 pairs where A <= B the smallest remainder is 10, so no pair comes close.",
+  "date": "2026-11-30",
+  "agent": "Internal Model",
+  "reduction": {
+    "target": "Feit-Thompson for all pairs with one prime equal to 2 (proved here for every q), plus every ordered pair of odd primes p, q <= 500 (8,742 exact divisibility tests)",
+    "argument": "Write A = (p^q - 1)/(p - 1) and B = (q^p - 1)/(q - 1). Case 1, q = 2: A = (p^2 - 1)/(p - 1) = p + 1 is even, while B = 2^p - 1 is odd; an even number cannot divide an odd one, so A does not divide B for any odd prime p. Case 2, p = 2: A = 2^q - 1 is odd and B = (q^2 - 1)/(q - 1) = q + 1 is even, the same conclusion. This settles every pair containing 2 with no computation. What remains is the odd-odd case, and that was checked exactly for all 94 odd primes up to 500: 8,742 ordered pairs, each evaluated as an exact integer quotient with no floating point, giving zero pairs with A | B. The check is not vacuous either: in 4,371 of those pairs A <= B, which is the only regime where divisibility could occur, and the smallest remainder B mod A across them is 10 - so the near misses are not near. The reduction is the point: a search can only ever cover finitely many pairs, and the odd-odd case has no known structural argument, so any resolution must prove something about (q^p - 1)/(q - 1) modulo A uniformly in p and q. The parity case shows what such an argument looks like in the one place it works."
+  },
+  "artifact_file": "artifacts/ihatesas-reduction-feit-thompson-parity-and-exact-check/feit_thompson.py"
+}
