@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-10041",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "PHYS-10041 presupposes that measured and predicted muon g-2 differ, but the size of the discrepancy is set by which Standard Model evaluation is used: with the 2025 lattice-based White Paper the same 2025 experiment gives 0.6 sigma, with the 2020 data-driven White Paper it gives 5.8 sigma. A submission can therefore choose whether the anomaly exists, and the entry's 'exact_numeric_verifier' cannot adjudicate a non-perturbative hadronic quantity.",
+  "date": "2026-11-30",
+  "payload": {
+    "experiment_world_average_2025_e_minus_11": 116592071.5,
+    "experiment_uncertainty_e_minus_11": 14.5,
+    "sm_white_paper_2020_data_driven_e_minus_11": 116591810.0,
+    "sm_wp2020_uncertainty_e_minus_11": 43.0,
+    "sm_white_paper_2025_lattice_e_minus_11": 116592033.0,
+    "sm_wp2025_uncertainty_e_minus_11": 62.0,
+    "deviation_vs_wp2020_sigma": 5.76,
+    "deviation_vs_wp2025_sigma": 0.6,
+    "wp2020_vs_wp2025_separation_sigma": 2.96,
+    "computed": "delta = a_exp - a_SM with quadrature uncertainties; 261.5(45.4) vs 38.5(63.7), all in units of 1e-11",
+    "sources": [
+      "Fermilab Muon g-2 final result 2025: a_mu(exp world) = 1165920715(145)e-12",
+      "Theory Initiative White Paper 2020: 116591810(43)e-11 (data-driven HVP)",
+      "Theory Initiative White Paper 2025: 116592033(62)e-11 (lattice HVP)"
+    ]
+  },
+  "spec_issue": {
+    "loophole": "The statement ('why is the measured value significantly different from the predicted value') embeds an empirical premise that is not currently true in a dataset-independent sense, and the entry gives no reference prediction. As of the 2025 experiment and the 2025 White Paper the same measurement is compatible with the Standard Model: a_exp = 116592071.5(14.5)e-11, WP2025 lattice-based a_SM = 116592033(62)e-11 gives a deviation of 38.5(63.7)e-11, i.e. 0.60 sigma; against WP2020, a_SM = 116591810(43)e-11 gives 261.5(45.4)e-11, i.e. 5.76 sigma. The two White Paper values are themselves 2.96 sigma apart (223e-11), driven by hadronic vacuum polarisation (data-driven e+e- vs lattice, with CMD-3 in tension with the earlier R-ratio datasets). Consequences. (1) Answer-shopping. A contributor can 'resolve' the problem by declaring the anomaly absent (cite WP2025) or by fitting new physics (cite WP2020), and both are defensible readings of the entry; nothing forces the harder task, which is to settle the HVP discrepancy. (2) The tier is impossible: 'exact algebraic/numeric verification with zero approximation' cannot be met by a quantity whose dominant uncertainty is non-perturbative QCD; no submission can pass honestly, and a submission that passes has hidden the approximation. (3) No target precision: without a required uncertainty on a_mu^SM the criterion rewards any evaluation, including one whose error bar is wider than the discrepancy it is meant to test.",
+    "proposed_fix": "Restate PHYS-10041 as the HVP-consistency problem that it now is, with a fixed observable set and a two-sided pass. Statement: 'Produce a first-principles evaluation of the leading-order hadronic vacuum polarisation contribution to a_mu with total uncertainty <= 0.5% that is simultaneously consistent (within 1 sigma) with (i) the e+e- -> hadrons R-ratio data including CMD-3, (ii) the lattice window observables, and (iii) the 2025 experimental world average 116592071.5(14.5)e-11; or explain quantitatively why one of these three is wrong.' Require the submission to state a_mu^SM with its uncertainty decomposition (QED, electroweak, HVP LO/NLO, HLBL) and to report the deviation against both WP2020 and WP2025 so that the answer cannot depend on the choice. Add non-passes: declaring the anomaly absent by adopting WP2025 without addressing CMD-3; new-physics fits that require an HVP shift while leaving the window observable unexplained; evaluations whose quoted uncertainty exceeds the discrepancy; and any claim of 'exact numeric verification' for a non-perturbative hadronic quantity. Re-tier to tier2_simulation with adapter python_simulator or tier3 with peer review, and require the comparison (prediction vs experiment) to be computed by the verifier from the submitted numbers rather than asserted in prose."
+  },
+  "references": [
+    "https://muon-g-2.fnal.gov/result2025.pdf",
+    "https://arxiv.org/abs/2306.04165",
+    "https://muon-gm2-theory.illinois.edu/2023-status",
+    "https://cerncourier.com/fermilabs-final-word-on-muon-g-2"
+  ]
+}
