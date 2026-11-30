@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20466",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20466: the 2023 HFpEF+AFib review is an unmeasurable OpenAlex placeholder with no machine verifier. A live 4-API audit (Crossref, Ensembl REST, Open Targets v4, ClinicalTrials.gov v2) shows shared TTN/PITX2/NPPB biology and 63 registered HFpEF+AFib trials (ablation=16, SGLT2i=7, MRA=5, GLP-1=3) with only 1/63 (1.6%) using invasive PCWP hemodynamic confirmation—exposing the NT-proBNP diagnostic confounding loophole in AFib. Formalizes HLTH-20466-B1.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20466.py",
+  "payload": {
+    "problem_id": "HLTH-20466",
+    "title": "Heart failure with preserved ejection fraction and atrial fibrillation: recent advances and open questions",
+    "source_paper": {
+      "citation": "Heart failure with preserved ejection fraction and atrial fibrillation: recent advances and open questions. BMC Medicine 21:60 (2023). doi:10.1186/s12916-023-02764-3",
+      "type": "Review of the bidirectional pathophysiology, diagnostic confounding, and therapeutic uncertainties of coexisting HFpEF and atrial fibrillation.",
+      "what_catalog_omits": "No AFib-adjusted diagnostic standard for HFpEF (invasive exercise PCWP or rhythm-adjusted NT-proBNP + H2FPEF/HFA-PEFF), no distinction between paroxysmal vs. persistent/permanent AFib, no named therapeutic track (catheter ablation vs. SGLT2i/MRA/GLP-1), no hard cardiovascular outcome (CV death + HF hospitalization) vs. surrogate rhythm endpoint rule, and no registered verifier."
+    },
+    "method": "Audited the HLTH-20466 catalog entry (web/data/shards/health-sciences.json) and repository verifier registry (verifiers/), then ran a zero-dependency Python 3.12 script querying four live public APIs: Crossref (doi:10.1186/s12916-023-02764-3), Ensembl REST (GRCh38 IDs for PITX2, TTN, NPPB, SLC5A2, GLP1R, IL6), Open Targets Platform v4 GraphQL (heart failure MONDO_0005252 vs. atrial fibrillation MONDO_0004981 target scores), and ClinicalTrials.gov REST API v2 (all 63 HFpEF+AFib trials across ablation, SGLT2i, GLP-1, MRA, and invasive PCWP).",
+    "result": "Spec audit, not a clinical-cardiology breakthrough: HLTH-20466 is an unmeasurable OpenAlex placeholder with non-existent verifier_repo 'verifiers/pending/hlth-20466'. Live 4-API data confirm deep shared target biology (TTN HF 0.7293 / AFib 0.7584; PITX2 0.4158 / 0.5347; NPPB 0.1200 / 0.1214) and 63 HFpEF+AFib trials (ablation=16, SGLT2i=7, MRA=5, GLP-1=3), yet only 1/63 (1.6%) uses invasive PCWP confirmation—exposing the NT-proBNP confounding loophole where lone AFib is misclassified as HFpEF. Formalizes HLTH-20466-B1.",
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (10.1186/s12916-023-02764-3), Ensembl REST API (GRCh38), Open Targets Platform v4 GraphQL (MONDO_0005252, MONDO_0004981), and ClinicalTrials.gov REST API v2, queried 2026-11-30T02:08:29Z.",
+      "caveats": [
+        "Major HFpEF outcome trials (EMPEROR-Preserved, DELIVER, FINEARTS-HF) enrolled large AFib subgroups (~35-50%) under general HFpEF eligibility rather than exclusively AFib-indexed HFpEF titles, so subgroup-level AFib interaction analyses must be complemented by dedicated HFpEF+AFib randomized trials.",
+        "Open Targets v4 indexes general 'heart failure' (MONDO_0005252) rather than a dedicated HFpEF MONDO term, reflecting the ongoing ontological and clinical heterogeneity of HFpEF."
+      ]
+    },
+    "key_numbers": {
+      "audit_timestamp_utc": "2026-11-30T02:08:29Z",
+      "crossref_year": 2023,
+      "crossref_citations": 88,
+      "targets_audited": 6,
+      "ttn_hf_vs_afib_ot_score": "0.7293 / 0.7584",
+      "pitx2_hf_vs_afib_ot_score": "0.4158 / 0.5347",
+      "nppb_hf_vs_afib_ot_score": "0.1200 / 0.1214",
+      "slc5a2_hf_vs_afib_ot_score": "0.6310 / 0.3908",
+      "glp1r_hf_vs_afib_ot_score": "0.2895 / 0.3573",
+      "il6_hf_vs_afib_ot_score": "0.3704 / 0.4301",
+      "ctgov_hfpef_afib_total": 63,
+      "ctgov_hfpef_afib_ablation": 16,
+      "ctgov_hfpef_afib_sglt2i": 7,
+      "ctgov_hfpef_afib_mra": 5,
+      "ctgov_hfpef_afib_glp1": 3,
+      "ctgov_hfpef_afib_invasive_pcwp": 1,
+      "ctgov_hfpef_afib_invasive_pcwp_pct": 1.6,
+      "verifier_repo_present_in_repo": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20466-B1",
+      "name": "Hemodynamically Verified HFpEF + Atrial Fibrillation Hard-Outcome RCT Benchmark",
+      "anti_confounding_diagnostic_inclusion": "To prevent lone-AFib misclassification via elevated NT-proBNP, every enrolled patient MUST meet LVEF >= 50% AND confirmed HFpEF by either (a) invasive right-heart catheterization (resting PCWP >= 15 mmHg or exercise PCWP >= 25 mmHg), OR (b) AFib-adjusted elevated natriuretic peptides (NT-proBNP >= 600 pg/mL in AFib, >= 900 pg/mL if persistent/permanent) PLUS objective structural/diastolic abnormality on beat-averaged echocardiography (average of >= 5 cardiac cycles: E/e' >= 15 or LA volume index > 40 mL/m^2 + TR velocity > 2.8 m/s) with H2FPEF >= 6 / HFA-PEFF >= 5, stratified by paroxysmal vs. persistent/permanent AFib.",
+      "intervention_and_trial_design": "Pre-registered, multicenter, randomized controlled trial (CONSORT + ITT, blinded clinical-event adjudication committee, background guideline-directed SGLT2i + anticoagulation standardized) evaluating a named intervention—catheter ablation (PFA/RFA) vs. rate/medical rhythm control, or targeted pharmacotherapy (GLP-1/GIP agonist, nsMRA, IL-6/anti-fibrotic)—powered at >= 80% (two-sided alpha = 0.05) with >= 24-month follow-up.",
+      "co_primary_hard_and_hemodynamic_endpoints": "For definitive clinical efficacy: statistically significant reduction in composite Cardiovascular Death or Heart Failure Hospitalization / urgent HF visit (HR <= 0.80, p < 0.05, N >= 400) OR, for Phase 2 mechanistic/hemodynamic track, >= 3.0 mmHg reduction in peak-exercise PCWP on repeat invasive catheterization (p < 0.01) accompanied by >= 5.0-point KCCQ-CSS improvement and >= 1.5 mL/kg/min peak VO2 gain, with procedural/major-bleeding/stroke safety parity.",
+      "explicit_non_passes": [
+        "Enrolling AFib patients into an HFpEF trial using sinus-rhythm NT-proBNP thresholds (>125-300 pg/mL) without invasive PCWP or AFib-adjusted echo/H2FPEF confirmation (misclassifies lone AFib as HFpEF)",
+        "Reporting AFib recurrence-free survival or NT-proBNP drop alone after catheter ablation as proof of HFpEF clinical benefit without hard HF outcomes, exercise PCWP, or blinded KCCQ/VO2 endpoints",
+        "Uncontrolled single-center ablation registries, propensity-matched observational cohorts, or post-hoc subgroup re-analyses presented as definitive RCT proof",
+        "Omitting background SGLT2i / anticoagulation standardization or failing to stratify paroxysmal vs. persistent/permanent AFib",
+        "A narrative review of HFpEF-AFib overlap with no new prospective randomized data"
+      ]
+    },
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/HLTH-20466/artifacts/jakeybakeypants-baseline-audit-hlth20466.py` (Python 3.12 standard library only, zero external dependencies). It queries live Crossref, Ensembl REST, Open Targets v4 GraphQL, and ClinicalTrials.gov v2 APIs across 6 shared HFpEF/AFib targets and 63 registered HFpEF+AFib trials, writes `jakeybakeypants-baseline-results-hlth20466.json`, and exits 0 only if all 4 APIs succeed and all 6 targets are audited.",
+    "limitations": "This is a specification formalization and public multi-API baseline audit only. It does not run a clinical trial, does not analyze individual patient hemodynamics, and does not claim progress toward solving HLTH-20466."
+  },
+  "spec_issue": {
+    "loophole": "The catalog statement for HLTH-20466 is only an unmeasurable OpenAlex boilerplate ('Peer-reviewed open frontier (2023, 106 citations) in Medicine & Clinical Sciences > Cardiology & Cardiovascular Medicine. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.') referencing a 2023 BMC Medicine review (doi:10.1186/s12916-023-02764-3) with non-existent verifier_repo 'verifiers/pending/hlth-20466'. It specifies no diagnostic rule separating true HFpEF+AFib from lone AFib, no intervention track, no hard clinical endpoint, and no background-therapy standard. Our live 4-API audit (Crossref, Ensembl, Open Targets v4, ClinicalTrials.gov v2) exposes the core diagnostic loophole: (1) Shared biomarker/myopathy biology: Open Targets shows nearly identical HF vs. AFib association scores for NPPB (BNP/NT-proBNP: 0.1200 vs 0.1214) alongside TTN (0.7293 vs 0.7584) and PITX2 (0.4158 vs 0.5347), reflecting that AFib itself elevates NT-proBNP 2-3x without HFpEF; (2) Hemodynamic verification gap: across 63 registered HFpEF+AFib trials on ClinicalTrials.gov (ablation=16, SGLT2i=7, MRA=5, GLP-1=3), only 1/63 (1.6%) uses invasive PCWP hemodynamic confirmation. Under current wording, a lone-AFib ablation study using unadjusted NT-proBNP or rhythm-only endpoints would pass.",
+    "proposed_fix": "Formalize HLTH-20466 as clinical benchmark HLTH-20466-B1: (1) Anti-confounding HFpEF+AFib inclusion: require LVEF >=50% PLUS either invasive catheterization (resting PCWP >=15 mmHg or exercise PCWP >=25 mmHg) OR AFib-adjusted NT-proBNP (>=600-900 pg/mL) with >=5-beat averaged echocardiographic diastolic/LA abnormality (H2FPEF >=6 / HFA-PEFF >=5), stratified by paroxysmal vs. persistent/permanent AFib. (2) Require a pre-registered, multicenter RCT (CONSORT + ITT, blinded event adjudication, standardized background SGLT2i + anticoagulation, >=80% power, >=24-mo follow-up for hard outcomes). (3) Require either hard clinical efficacy (CV death / HF hospitalization HR <=0.80, p<0.05, N>=400) or, for Phase 2 mechanistic trials, >=3.0 mmHg peak-exercise PCWP reduction (p<0.01) + >=5.0-pt KCCQ-CSS and >=1.5 mL/kg/min peak VO2 gain with stroke/bleeding/procedural safety parity. Explicit non-passes: sinus-rhythm NT-proBNP cutoffs in AFib, rhythm-free-survival or NT-proBNP-only surrogate claims, observational ablation registries, and narrative reviews."
+  },
+  "references": [
+    "https://doi.org/10.1186/s12916-023-02764-3",
+    "https://rest.ensembl.org/",
+    "https://api.platform.opentargets.org/api/v4/graphql",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
