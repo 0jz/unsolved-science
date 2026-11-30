@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20048",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: FORM-20048 wraps Bose & Smid's 2013 Computational Geometry survey ('On plane geometric spanners: A survey and open problems', doi:10.1016/j.comgeo.2013.04.002; 104 OpenAlex / 60 Crossref cites) in an ungrounded tier1_formal exact_numeric_verifier stub (verifiers/pending/form-20048) specifying no point-set adversarial family, crossing-free check, degree cap, or spanning-ratio bound. Live Python 3.12 geometric audits expose three loopholes: (1) on a 40-gon, MST has 0 crossings and mean stretch 1.696 yet worst-case stretch 39.0; (2) on a 42-point circle perturbation, Delaunay triangulation reaches max_degree=41 and worst-case stretch 1.47324 (vs mean 1.0794); (3) on 28 random points (seed 20048), unguarded greedy t=1.2 achieves stretch 1.19733 only by introducing 6 edge crossings, vs plane greedy t=1.6 (0 crossings, stretch 1.58676). Formalizes FORM-20048-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20048.py",
+  "references": [
+    "https://doi.org/10.1016/j.comgeo.2013.04.002",
+    "https://openalex.org/W2006095056",
+    "https://api.crossref.org/works/10.1016/j.comgeo.2013.04.002",
+    "http://arxiv.org/abs/1103.4361v2",
+    "http://arxiv.org/abs/2211.11987v2"
+  ],
+  "spec_issue": {
+    "loophole": "FORM-20048 cites Bose & Smid (2013, 'On plane geometric spanners: A survey and open problems', Comput. Geom., doi:10.1016/j.comgeo.2013.04.002; 104 OpenAlex / 60 Crossref citations)—a survey covering Delaunay spanning ratio, bounded-degree plane spanners, Yao/Theta_6 graphs, and lightness—under tier1_formal / exact_numeric_verifier (verifiers/pending/form-20048) without pinning an adversarial point set, planarity predicate, degree bound, or target stretch t. Three quantitative loopholes defeat naive checks: (1) Mean-stretch & MST illusion: on a 40-point circle, the Euclidean MST has crossings=0, max_degree=2, and low mean_stretch=1.696, hiding worst_case_stretch=39.0 (and 4.70439 on 28 random points). (2) Adversarial Delaunay degree/stretch blow-up: on a 42-point perturbed semicircle + anchor, exact Delaunay triangulation achieves mean_stretch=1.0794 while spiking to max_degree=41 and worst_case_stretch=1.47324. (3) Planarity omission gaming: on 28 random points (seed 20048), unguarded greedy t=1.2 scores worst_case_stretch=1.19733 by creating 6 improper segment crossings, whereas plane greedy t=1.6 preserves crossings=0 at worst_case_stretch=1.58676.",
+    "proposed_fix": "Decompose FORM-20048 by open spanner problem (Delaunay tight stretch vs bounded-degree plane spanner vs plane lightness) and formalize benchmark FORM-20048-B1: (1) Mandate exact segment-intersection verification (crossings == 0 strictly for all non-incident edge pairs) so non-planar greedy/Yao shortcuts fail immediately; (2) Require adversarial convex/circle/perturbed-arc point suites alongside random sets, scoring worst-case all-pairs Euclidean stretch t_max (rejecting mean-stretch-only checks); (3) Enforce explicit maximum-degree (Delta <= 4..6) and lightness constraints for bounded-degree plane spanner submissions, or exact symbolic/interval lower-bound certificates for Delaunay stretch."
+  }
+}
