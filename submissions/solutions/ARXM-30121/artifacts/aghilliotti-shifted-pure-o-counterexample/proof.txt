@@ -1,0 +1,95 @@
+A counterexample to the differentiable shifted-sum assertion for pure O-sequences
+ARXM-30121, Assumption (B) in Migliore, Nagel and Zanello, §3
+
+The answer to Assumption (B) is negative. Take the pure O-sequences
+
+  h  = (1, 2, 2,  2, 2, 1),
+  h′ = (1, 4, 7, 10, 4).
+
+Their shifted sum is H = (1, 3, 6, 9, 12, 5). Its first differences
+on the nondecreasing initial segment are (1, 2, 3, 3, 3), an O-sequence.
+However, no pure monomial order ideal has rank counts H.
+
+1. Constructing the two pure sequences and checking differentiability
+
+A pure monomial order ideal consists of all divisors of a finite set
+of monomials of the same total degree, its maximal elements. Its
+O-sequence counts its monomials in each degree.
+
+The divisors of x⁴y give h. For h′, the four maximal monomials in the
+four variables x,y,z,w are zw³, y²zw, xyw², and xy³. Counting their
+distinct divisors gives h′. In particular the socle degrees are 5 and
+4, exactly e and e−1 in (B). The degree-j entry of H for j≥1 is h_j
+plus h′_(j−1). The initial nondecreasing segment ends with 12 in
+degree 4. Its first difference counts the distinct divisors of
+x⁴, x³y and x²y². Thus it is an O-sequence, as required in (B).
+
+2. Why the shifted sum is not pure
+
+There are exactly three degree-one monomials, so every monomial uses
+only these three variables. A purported pure ideal with profile H
+consists of all divisors of five quintics. There are ten possible
+cubics and nine in the ideal, so exactly one cubic is missing. Its
+three quartic multiples are missing. Because the ideal contains
+12 of the 15 possible quartics, all other quartics must be covered
+by the five quintics. The missing cubic has one of three types up
+to relabeling.
+
+If xyz is missing, each permissible quintic has support in at most
+two variables. It has at most two distinct quartic divisors, so
+five quintics cover at most ten quartics.
+
+If x²y is missing, five required quartics have x-exponent zero,
+four have x-exponent one, and three have x-exponent at least two.
+Write a, b and c for the counts of selected quintics in these groups.
+Only the third group can cover the three quartics with x-exponent
+at least two. Each such quintic has y-exponent zero and covers at
+most two of those quartics, hence c≥2. The five quartics with
+x-exponent zero require 2a+b≥5. Since a+b+c=5 these constraints
+force c=2 and b≤1. A quintic in the third group can cover a quartic
+with x-exponent one only if it is x²z³. The second group covers at
+most 2b quartics with x-exponent one, hence all selected quintics
+together cover at most 2b+1≤3 there. Four are required.
+
+If x³ is missing, the same quartic group sizes apply, with the third
+group now exactly x-exponent two. Again c≥2 and 2a+b≥5, forcing c=2
+and b≤1. The middle group needs 2b+c≥4, so b=1. For the two selected
+quintics with x-exponent two, let p<q be their y-exponents. Each has
+p or q in {0,1,2,3}. Their quartic divisors with x-exponent two must
+cover all y-exponents {0,1,2}. The only pairs (p,q) achieving this
+are (0,2), (1,2), and (1,3). The quartic divisors obtained by removing
+x have x-exponent one and y-exponents p and q. The other two required
+y-exponents in that group must be covered by the one quintic with
+x-exponent one. Its two quartic divisors in this group would have
+consecutive y-exponents, but the complements of {0,2}, {1,2} and
+{1,3} in {0,1,2,3} are {1,3}, {0,3} and {0,2}. This is impossible.
+
+All three types are impossible. This disproves Assumption (B).
+
+3. Scope and reproduction
+
+The claim addresses the shifted-sum assertion stated in the survey.
+Hà, Stokes and Zanello’s separately stated Conjecture 3.1 imposes
+coordinatewise dominance h′_i≤h_i and early first-difference dominance.
+That conjecture and Stanley’s conjecture about matroid h-vectors are
+outside the claim.
+
+Run `python3 verify.py` to count the input divisor sets and independently
+check every five-element subset of the 21 degree-five monomials.
+
+Counterexample.lean verifies the input profiles and first differences.
+It proves that no finite quintic-generator set in three variables
+can have profile H. It uses a separate exact weight certificate.
+For each missing cubic, the 12 remaining quartics carry total weight
+52, 55, or 60, depending on its shape. Each allowed quintic covers
+quartics of total weight at most 10, so five cannot cover them all.
+Lean checks those finite weight bounds and the double-counting proof.
+The degree-one support argument in §2 reduces arbitrary ambient
+variable counts to the formalized three-variable case.
+
+Migliore, Nagel and Zanello, Pure O-sequences: known results,
+applications, and open problems, §3, Assumption (B), PDF p. 14.
+https://arxiv.org/pdf/1204.5247v2#page=14
+
+Hà, Stokes and Zanello, Pure O-sequences and matroid h-vectors,
+Conjecture 3.1, PDF p. 5. https://arxiv.org/pdf/1006.0325#page=5
