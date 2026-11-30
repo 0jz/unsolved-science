@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20039",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: FORM-20039 wraps Colombo, di Bernardo, Hogan & Jeffrey's 2012 multi-class survey on discontinuity-induced bifurcations ('Bifurcations of piecewise smooth flows: Perspectives, methodologies and open problems', Physica D, doi:10.1016/j.physd.2011.09.017; 126 OpenAlex / 106 Crossref cites) in an ungrounded tier1_formal exact_numeric_verifier stub (verifiers/pending/form-20039) specifying no Filippov/grazing vector field, switching manifold, or solver convention. Live Python 3.12 audits expose three loopholes: (1) on Filippov sliding flow dy/dt=-1.5y (y_exact(2)=0.03983, x=0), fixed-step RK4 degrades to empirical order 1.024 with chattering |x|<=0.06576; (2) tanh(x/0.1) regularization induces 24.0% relative error (0.030274 vs 0.03983) even at dt=0.01; (3) smooth linearization (eigenvalue -0.5) misses Nordmark sqrt-grazing instability at mu=+0.05 (spread 2.47782 vs 0.0 at mu=-0.05). Formalizes FORM-20039-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20039.py",
+  "references": [
+    "https://doi.org/10.1016/j.physd.2011.09.017",
+    "https://openalex.org/W2125161896",
+    "https://api.crossref.org/works/10.1016/j.physd.2011.09.017",
+    "http://arxiv.org/abs/1210.7528v1",
+    "http://arxiv.org/abs/2604.06570v1"
+  ],
+  "spec_issue": {
+    "loophole": "FORM-20039 cites Colombo, di Bernardo, Hogan & Jeffrey (2012, 'Bifurcations of piecewise smooth flows: Perspectives, methodologies and open problems', Physica D, doi:10.1016/j.physd.2011.09.017; 126 OpenAlex / 106 Crossref citations)—a broad review spanning Filippov sliding systems, continuous PWS flows, impacting maps, and two-fold singularities—under tier1_formal / exact_numeric_verifier (verifiers/pending/form-20039) without pinning a system, switching surface Sigma, or bifurcation target. Three quantitative loopholes defeat naive verifiers: (1) Fixed-step RK4 order collapse & chatter: on our 2D Filippov sliding system (exact sliding solution x=0, y(2)=0.03983), RK4 across dt in {0.1, 0.05, 0.025} produces errors [0.02135, 0.003117, 0.001533], dropping empirical convergence order to 1.024 (instead of 4.0) with persistent chattering |x| up to 0.06576. (2) Smooth regularization bias: smoothing sgn(x) via tanh(x/0.1) at dt=0.01 yields y(2)=0.030274 (0.009556 error, 24.0% bias) and off-manifold slip |x|=0.06757. (3) Smooth-Jacobian DIB blindness: on a Nordmark square-root grazing map with constant smooth eigenvalue -0.5 on x<=0, crossing mu=-0.05 to +0.05 triggers an immediate oscillation spread of 2.47782 ([-1.61855, 0.85927]) invisible to standard eigenvalue linearization.",
+    "proposed_fix": "Decompose FORM-20039 by PWS smoothness degree (Filippov sliding vs grazing/impacting vs continuous border-collision) and formalize benchmark FORM-20039-B1: (1) Pin concrete canonical systems (e.g., 3D two-fold Filippov singularity and Nordmark grazing-impact oscillator) with explicit switching surfaces Sigma={H(x)=0} and Utkin/Filippov convex-hull sliding rules; (2) Require event-driven switching detection (banning unguarded fixed-step RK4 or uncalibrated tanh smoothing, enforcing off-manifold drift |H(x)| <= 1e-10 during sliding and sliding-flow error <= 1e-8); (3) Evaluate discontinuity-induced bifurcation thresholds (saltation-matrix Floquet multipliers and square-root grazing onset) rather than smooth Jacobian eigenvalues."
+  }
+}
