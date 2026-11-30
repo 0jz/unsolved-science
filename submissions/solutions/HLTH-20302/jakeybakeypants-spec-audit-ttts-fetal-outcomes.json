@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20302",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20302 ('The Twin-Twin Transfusion Syndrome - An Unsolved Problem', 2002, doi:10.1055/s-2002-25193, 3 live Crossref citations). Live Crossref and ClinicalTrials.gov v2 queries expose four severe loopholes in the boilerplate tier2_simulation/docker_benchmark criteria: (1) historical obsolescence — the 2002 review predates both the Eurofetus RCT (Senat et al. 2004, NEJM, 1,194 citations, establishing fetoscopic laser photocoagulation over amnioreduction) and the Solomon RCT (Slaghekke et al. 2014, Lancet, 312 citations, slashing recurrent TTTS and post-laser TAPS); (2) tier/adapter mismatch — 'docker_benchmark' with pending verifier 'verifiers/pending/hlth-20302' has no human fetal-surgery dataset or baseline, letting toy hemodynamic ODEs claim victory; (3) short-term live-birth survival loophole — of only 28 TTTS clinical trials on ClinicalTrials.gov (9 randomized), just 5 (17.9%) track neurodevelopmental outcomes (Bayley/cerebral palsy), missing the true burden of severe neurodevelopmental impairment (NDI) and iatrogenic PPROM/preterm birth (11 Stage I/PPROM trials); and (4) missing early-prediction and Solomon-laser head-to-head controls. Formalizes anti-loophole benchmark HLTH-20302-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hlth20302-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20302.py",
+  "payload": {
+    "audit_verdict": "PRE_EUROFETUS_OBSOLESCENCE_AND_SURVIVAL_ENDPOINT_LOOPHOLES",
+    "key_numbers": {
+      "source_doi": "10.1055/s-2002-25193",
+      "source_year": 2002,
+      "source_crossref_citations": 3,
+      "eurofetus_2004_nejm_citations": 1194,
+      "solomon_2014_lancet_citations": 312,
+      "ctgov_ttts_all_trials": 28,
+      "ctgov_ttts_randomized_trials": 9,
+      "ctgov_ttts_neurodevelopment_trials": 5,
+      "ctgov_ttts_stage1_or_pprom_trials": 11
+    },
+    "baseline_audit": {
+      "method": "Zero-dependency Python 3.12 script querying live Crossref REST API (2002 pre-Eurofetus source; Senat et al. 2004 NEJM Eurofetus RCT; Slaghekke et al. 2014 Lancet Solomon RCT) and ClinicalTrials.gov v2 API (total TTTS trials, randomized trials, neurodevelopmental-outcome trials, and Stage I/PPROM trials).",
+      "findings": [
+        "2002 pre-laser obsolescence: The source review (3 citations) predates both Eurofetus (1,194 citations, establishing fetoscopic laser surgery) and Solomon (312 citations, establishing equatorial dichorionization to reduce recurrent TTTS/TAPS).",
+        "Neurodevelopmental endpoint scarcity: Across 28 TTTS trials on ClinicalTrials.gov (9 randomized), only 5 (17.9%) track neurodevelopmental outcomes (Bayley/cerebral palsy), exposing a major loophole where delivery live-birth rate masks 2-year neurodevelopmental impairment.",
+        "Tier mismatch: Assigning tier2_simulation/docker_benchmark to maternal-fetal surgery without human clinical cohorts allows toy vascular-anastomosis simulations to pass without clinical validity."
+      ]
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "HLTH-20302-B1",
+      "evaluation_tracks": [
+        "Track 1 (Early MCDA risk stratification before Quintero Stage II-IV): Multi-center prospective first/early-second-trimester ultrasound + Doppler + placental-mapping cohorts predicting progression to Quintero Stage >= II TTTS or selective FGR, requiring external-center AUROC >= 0.85 and calibrated sensitivity >= 85% at <= 20% false-positive rate.",
+        "Track 2 (Surgical / PPROM-prevention & neuroprotection clinical trials): Multi-center randomized trials benchmarked head-to-head against Solomon fetoscopic laser standard of care, with mandatory composite primary endpoint of dual-twin survival free of severe neurodevelopmental impairment (NDI; Bayley-III >= 85, no cerebral palsy GMFCS >= 2, no severe sensory loss) at 24 months corrected age, plus secondary endpoints of iatrogenic PPROM < 32 weeks, gestational age at delivery, and post-laser TAPS.",
+        "Track 3 (Stage I management clarity): Explicit stratification by Quintero stage (I vs. II-IV) and cervical length / anterior placenta status."
+      ],
+      "primary_metrics": [
+        "Dual-twin survival free of severe NDI at 24 months corrected age (superiority over Solomon laser baseline, 95% CI excluding 0).",
+        "Iatrogenic PPROM < 32 weeks and recurrent TTTS / post-laser TAPS rates <= 5%.",
+        "External-center early-prediction AUROC >= 0.85 before Stage II progression."
+      ]
+    },
+    "explicit_non_passes": [
+      "Toy hemodynamic/placental ODE simulations in a Docker container without human prospective maternal-fetal validation.",
+      "Surgical or medical interventions reporting only live-birth survival or single-twin survival without 24-month neurodevelopmental (Bayley/CP) follow-up.",
+      "Comparisons against obsolete pre-2004 serial amnioreduction rather than Solomon fetoscopic laser standard of care.",
+      "Single-center retrospective case series without Quintero-stage stratification or external validation."
+    ],
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/HLTH-20302/artifacts/jakeybakeypants-baseline-audit-hlth20302.py` from repo root (Python 3.12 stdlib only, live Crossref + ClinicalTrials.gov v2 APIs). Regenerates `jakeybakeypants-baseline-audit-hlth20302-results.json` and exits 0.",
+    "limitations": [
+      "Live Crossref and ClinicalTrials.gov v2 counts reflect database state as of 2026-11-30.",
+      "ClinicalTrials.gov searches for neurodevelopment and Stage I/PPROM rely on registered protocol metadata and may exclude unregistered European/Asian registries."
+    ]
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20302 ('The Twin-Twin Transfusion Syndrome - An Unsolved Problem', 2002, doi:10.1055/s-2002-25193, 3 live Crossref citations) is mis-specified with boilerplate tier2_simulation/docker_benchmark criteria and pending verifier 'verifiers/pending/hlth-20302' with four major loopholes: (1) Historical obsolescence: the 2002 source predates both the Eurofetus RCT (Senat et al. 2004, NEJM, 1,194 citations, proving fetoscopic laser photocoagulation superior to amnioreduction) and the Solomon RCT (Slaghekke et al. 2014, Lancet, 312 citations, slashing recurrent TTTS and post-laser TAPS); (2) Tier mismatch: no human fetal-surgery dataset or baseline exists, allowing toy vascular ODE containers to pass; (3) Short-term survival loophole: across 28 ClinicalTrials.gov TTTS trials (9 randomized), only 5 (17.9%) track neurodevelopmental outcomes (Bayley/cerebral palsy), allowing delivery live-birth rates to mask severe 2-year neurodevelopmental impairment (NDI) and iatrogenic PPROM/preterm birth (11 Stage I/PPROM trials); and (4) Missing Quintero-stage stratification and Solomon-laser comparators.",
+    "proposed_fix": "Upgrade HLTH-20302 to maternal-fetal clinical benchmark HLTH-20302-B1 anchored in post-Solomon standard of care: (1) Early-prediction track: multi-center prospective MCDA twin cohorts predicting progression to Quintero Stage >= II TTTS requiring external-center AUROC >= 0.85; (2) Interventional track: multi-center randomized trials compared head-to-head against Solomon fetoscopic laser with mandatory primary endpoint of dual-twin survival free of severe neurodevelopmental impairment (Bayley-III >= 85, no CP GMFCS >= 2) at 24 months corrected age, plus iatrogenic PPROM < 32 weeks and post-laser TAPS <= 5%; and (3) Explicitly disqualify toy Docker ODE simulations, comparisons against obsolete pre-2004 amnioreduction, and delivery-only survival reports lacking 2-year neurodevelopmental follow-up."
+  },
+  "references": [
+    "https://doi.org/10.1055/s-2002-25193",
+    "https://doi.org/10.1056/NEJMoa032597",
+    "https://doi.org/10.1016/S0140-6736(13)62419-8",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
