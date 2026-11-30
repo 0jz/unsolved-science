@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10038",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "date": "2026-11-30",
+  "summary": "Spec audit: CS-10038 asks for all n as a function of two free parameters (b, k) - 136 pairs for 2 <= b <= 16 - without fixing one or stating known cases, and leaves 'character' undefined between digit symbols and decimal characters. It is also filed under Cybersecurity & Cryptography. Proposed fixing the parameters, defining the alphabet and a search bound, and retagging.",
+  "spec_issue": {
+    "loophole": "The problem is a two-parameter family, not one question: 'Determine all positive integers n such that the concatenation of n and n^2 in base b uses at most k distinct characters, for fixed b and k.' Both b and k are left free, so the answer is asked for countably many parameter pairs at once (for 2 <= b <= 16 and 1 <= k <= b there are 136 pairs), without saying which pair is wanted or what is already known for any of them. 'Character' is also undefined: it can mean digit symbols of the base-b expansion, or characters of the decimal rendering of that expansion, which changes the answer. And the entry is filed under Cybersecurity & Cryptography although it is combinatorics on words; the exact_numeric adapter has no stated range and verifiers/pending/cs-10038 does not exist.",
+    "proposed_fix": "Fix the parameter pair (or state a range with known results for each pair), define 'character' as digit symbols in the base-b expansion, and give the search bound (e.g. n <= 10^6) so an exact-numeric submission has a well-defined finite check. Retag to combinatorics/number theory and remove the cryptography label."
+  },
+  "proof_file": "artifacts/ihatesas-two-free-parameters-and-ambiguous-alphabet/batch7_numbers.py"
+}
