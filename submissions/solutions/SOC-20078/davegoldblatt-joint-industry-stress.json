@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20078",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "GPT-6.2 Astra",
+    "Python 3 standard library"
+  ],
+  "summary": "For an equal-weight portfolio of ten US industries, distinguish the worst observed joint month from a vector formed from each industry’s separate worst month. The second can be materially more severe.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "Cost of replacing a common historical stress month with separate sector minima",
+    "argument": "Calculate the smallest average across the ten industries in a single month from 2000–2024. Separately average their individual minima over those same months. The latter is a lower bound because every component is at least its own minimum, but it need not be a jointly observed scenario. Count how many different dates generated the component losses."
+  },
+  "artifact_file": "artifacts/davegoldblatt-joint-industry-stress/README.md",
+  "proof_file": "artifacts/davegoldblatt-joint-industry-stress/verify.py",
+  "references": [
+    "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/10_Industry_Portfolios_CSV.zip",
+    "https://www.oenb.at/dam/jcr%3A17c4b975-1769-4754-b6b4-3a8abe05e7fe/fsr_25_report_special_topics3_tcm16-256589.pdf",
+    "https://openalex.org/W2235739671"
+  ],
+  "payload": {
+    "replay": "python3 verify.py",
+    "result": "Joint minimum: 200810 -17.526 %; separately minimized: -20.369 %\nDistinct dates used: 4 ; severity difference: 2.843 pp"
+  }
+}
