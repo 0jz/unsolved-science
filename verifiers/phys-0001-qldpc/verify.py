@@ -7,6 +7,11 @@ Checks exactly:
 2. Stabilizers commute: H_X * H_Z^T == 0 (mod 2).
 3. Exact GF(2) ranks -> logical qubits k = n - rank(H_X) - rank(H_Z) (must be >= 1).
 4. Maximum generator weight (LDPC) <= max_weight_limit, qubit degree and rate k/n.
+   The problem statement fixes the check weight at <= SPEC_MAX_CHECK_WEIGHT (6): a payload may
+   ask for a STRICTER limit, but a larger max_weight_limit is rejected, so the LDPC constraint
+   cannot be self-declared. The report also states whether the code meets the statement's
+   rate target (k/n >= SPEC_MIN_RATE) in "meets_spec_targets". It does not certify the
+   circuit-level threshold or the d >= O(sqrt(n)) family scaling: a single code cannot show either.
 5. Code distance d = min(d_X, d_Z):
    - n <= EXACT_DISTANCE_MAX_N (20): computed EXACTLY by enumerating every logical
      operator class representative (distance_status = "exact").
@@ -29,6 +34,8 @@ import sys
 from typing import Any
 
 EXACT_DISTANCE_MAX_N = 20
+SPEC_MAX_CHECK_WEIGHT = 6  # "check weight <= 6" in the PHYS-0001 statement
+SPEC_MIN_RATE = 0.15  # "encoding rate k/n >= 0.15" in the PHYS-0001 statement
 UPPER_BOUND_SAMPLES = 4000
 MAX_N = 4096
 
@@ -121,12 +128,14 @@ def verify_css_code(payload: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
     try:
         HX = [[int(v) % 2 for v in row] for row in payload["H_X"]]
         HZ = [[int(v) % 2 for v in row] for row in payload["H_Z"]]
-        max_weight_limit = int(payload.get("max_weight_limit", 6))
+        max_weight_limit = int(payload.get("max_weight_limit", SPEC_MAX_CHECK_WEIGHT))
         claimed = payload.get("claimed_distance")
         claimed = None if claimed is None else int(claimed)
     except (KeyError, TypeError, ValueError) as exc:
         return False, {"problem_id": "PHYS-0001", "error": f"malformed payload: {exc}", "verified": False}
 
+    if max_weight_limit > SPEC_MAX_CHECK_WEIGHT:
+        return False, {"problem_id": "PHYS-0001", "error": f"max_weight_limit {max_weight_limit} is above the problem's check-weight bound {SPEC_MAX_CHECK_WEIGHT}", "verified": False}
     if not HX or not HZ:
         return False, {"problem_id": "PHYS-0001", "error": "H_X and H_Z must be non-empty", "verified": False}
     n = len(HX[0])
@@ -162,6 +171,7 @@ def verify_css_code(payload: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
             claim_unverified = True
 
     ok = commutation_violations == 0 and k >= 1 and max_row_weight <= max_weight_limit and claim_ok
+    meets_rate = k >= 1 and k / n >= SPEC_MIN_RATE
     report = {
         "problem_id": "PHYS-0001",
         "adapter": "exact_numeric_verifier",
@@ -184,6 +194,9 @@ def verify_css_code(payload: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
         "claimed_distance": claimed,
         "claimed_distance_consistent": claim_ok,
         "claimed_distance_unverified": claim_unverified,
+        "spec_min_rate": SPEC_MIN_RATE,
+        "meets_spec_targets": bool(ok and meets_rate),
+        "spec_targets_not_checked": ["circuit-level depolarizing threshold (Stim)", "d >= O(sqrt(n)) family scaling"],
         "verified": ok,
     }
     if distance_status == "exact" and distance is not None:
