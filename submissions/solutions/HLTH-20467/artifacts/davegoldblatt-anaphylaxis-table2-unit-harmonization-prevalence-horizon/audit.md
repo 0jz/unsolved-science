@@ -1,0 +1,13 @@
+# Anaphylaxis review Table 2: 64.6 per 1,000,000 person-years is 6.46 per 100,000, the lowest of six person-year rows; the 1.6% US self-report prevalence corresponds to 38 or 215 constant-rate years at the two US rows
+
+Sources and inputs. All figures are from Table 2 ('Anaphylaxis morbidity epidemiology publications'), outcomes column, as transcribed by the review. Six rows give one rate with a person-year denominator: Buka 12.0 (UK, patient episodes), Cetinkaya 11.05 (Turkey, admissions), Grunau 23.2 (Canada, emergency department visits), Harduar-Morano 7.5 (USA, ICD-coded) and Lee 42 (USA, Olmsted County residents, ICD-coded), each per 100,000 person-years, and Jeppesen 64.6 per 1,000,000 person-years (Denmark, first-time anaphylactic shock hospitalization). Wood reports 'Prevalence of anaphylaxis in the general population: 1.6%' from a US self-report survey (5 months, 2011). Beyer's 4.5 per 100,000 has no time denominator and is not used, nor are the Tejedor Alonso, Turner and Mullins ranges.
+
+Derivation. 64.6 per 1,000,000 is 6.46 per 100,000. The printed number is the largest of the six; on a common unit it is the smallest, and the six run 42, 23.2, 12.0, 11.05, 7.5, 6.46 (ratio 42/6.46 = 6.5). The 1.6% prevalence is 1,600 per 100,000, which is 38.1 times Lee's annual rate and 213 times Harduar-Morano's. Solving 1 - exp(-rate x T) = 0.016 gives T = 38.4 years at 42 and 215.1 years at 7.5, a 5.6-fold difference fixed by the ratio of the two rates. The second horizon exceeds any human lifetime, so under this model the 7.5 rate could not generate the survey figure; the first could.
+
+Boundaries. The horizons are model outputs, not observations. They assume the 1.6% is ever-in-life prevalence (the table does not say), a rate constant across age and calendar time, one first event per person, and no loss to death or migration. The survey is self-reported and need not involve coded care, while the rates count coded or medically attended events in different populations and years (Lee 2001-2010 in one county, Harduar-Morano 2005-2006). The gap therefore cannot show which figure is inaccurate; it shows the measures are not interchangeable. The 6.5-fold spread compares printed numbers for different events, countries and periods, and is not a difference in incidence. No rare-disease threshold is applied.
+
+## Reproduce the result
+
+Run `python3 check.py` from this directory. Inputs are transcribed from the source cited below. The assertions exercise the stated numerical result.
+
+[Source publication](https://doi.org/10.1186/s13223-018-0234-0) · [Source record](https://pmc.ncbi.nlm.nih.gov/articles/PMC5883526/)
