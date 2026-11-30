@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ECON-10006",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "The equal-weight high-minus-zero-dividend spread switches from positive to negative when cash distributions are excluded in the held-out period.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": "Fetch the Kenneth French matched dividend-to-price CSVs with and without dividend distributions. In each annual table, subtract the <= 0 group from the Hi 30 group and retain both value-weighted and equal-weighted results. Match calendar years and fixed windows, reporting means and annual sign changes. The return gap is a diagnostic of outcome substitution. The high-yield group represents the highest 30% among dividend payers using the provider’s June sorting convention.",
+    "loophole_free_spec": {
+      "id": "ECON-10006-B1",
+      "scope": "U.S. common stock valuation and payout measurement at an annual calendar snapshot, with separate future return controls.",
+      "data": "Require an independently archived release of CRSP U.S. monthly stock data and Compustat annual fundamentals for NYSE, AMEX and NASDAQ common shares (CRSP share codes 10/11). Use the July portfolio-start date and immediately preceding June closing market equity. Define eligible dividends by CRSP cash distribution codes for regular common dividends during the preceding 12 months, excluding special dividends and repurchases. For public reproduction, publish the valuation/return moment panel, counts and hashed eligibility manifest, and provide provenance for any licensed input to an independent reviewer. Pin both public Kenneth French return archives for the benchmark diagnostic.",
+      "moment_definition": "Use the latest positive Fama–French book equity for the calendar year ended at least six months before the valuation date. Identify payer as positive trailing regular dividend dollars and nonpayer as zero, recording source coverage. Within year, form a raw log market-to-book gap (payer minus nonpayer), equal-weighted across firms. For an adjusted gap, regress log market-to-book on a payer indicator and lagged log total assets, operating profitability relative to book equity and asset growth, with two-digit SIC intercepts. Use unweighted OLS with a fixed observed universe and 1st/99th percentile winsorization of the numeric control variables within each valuation year. Report coefficients, standard errors clustered by SIC and the share of the initial universe retained. The dates, exact CRSP distribution code set and book-equity field precedence are locked in the published data dictionary before scoring.",
+      "split": "Use 1963–1989 development and 1990–2004 validation; freeze model, matching, exclusions and preprocessing before evaluating 2005–2014 and 2015–2025 separately. Exclude valuation-future returns, holdout valuation labels and holdout payout outcomes from model fitting and predictions.",
+      "co_primary_pass_criteria": [
+        "Mean absolute error of the modeled annual raw log market-to-book payer gap at most 0.10 log units in each holdout period.",
+        "Mean absolute error of the modeled annual adjusted payer coefficient at most 0.10 log units in each holdout period, using the same firms and prescribed regression as the observed counterpart."
+      ],
+      "guardrails": "Require one finite valuation output per eligible firm-year and at least 100 payers and 100 nonpayers in every scored year. Report sign and both weighted summaries. Publish and replay the total- and ex-dividend portfolio diagnostics. Did a candidate claim an explanation? Require an explicit model of market equity, a predeclared friction-removal ablation with both valuation outcomes and at least 20% improvement in the joint average absolute gap error versus ablation, and an independent identification review. A descriptive fit supports a measurement claim."
+    },
+    "explicit_non_passes": [
+      "Using subsequent total or ex-dividend returns, dividend yield, or raw market capitalization to stand in for a contemporaneous market-to-book gap.",
+      "Handpicking weighting, payout events, book-equity definitions or years after inspecting the return or valuation results.",
+      "Treating a positive return contrast as evidence of a higher contemporaneous valuation or equating a conditional valuation association with a causal payout effect.",
+      "Excluding difficult firms or years after freeze, using mismatched denominators or sharing information from the holdout."
+    ],
+    "limitations": "The attached public return archive supplies a matched negative control and does not contain firm-level market-to-book values. The proposed valuation track requires archival data access and independent review before its thresholds can be exercised. Published yearly portfolio return differences are rounded and the total-minus-ex-dividend contrast is not a direct dividend yield.",
+    "key_numbers": {
+      "value_weight": {
+        "development": {
+          "calendar_years": 27,
+          "mean_high_minus_zero_total_return_pp": 0.883333,
+          "mean_high_minus_zero_ex_dividend_return_pp": -5.670741,
+          "mean_total_minus_ex_dividend_spread_pp": 6.554074,
+          "years_total_positive_but_ex_dividend_negative": [
+            1968,
+            1976,
+            1985,
+            1989
+          ],
+          "years_total_and_ex_dividend_spread_opposite_signs": 4
+        },
+        "validation": {
+          "calendar_years": 15,
+          "mean_high_minus_zero_total_return_pp": 0.49,
+          "mean_high_minus_zero_ex_dividend_return_pp": -4.244,
+          "mean_total_minus_ex_dividend_spread_pp": 4.734,
+          "years_total_positive_but_ex_dividend_negative": [
+            1992,
+            1994,
+            1995,
+            1996,
+            2004
+          ],
+          "years_total_and_ex_dividend_spread_opposite_signs": 5
+        },
+        "holdout": {
+          "calendar_years": 21,
+          "mean_high_minus_zero_total_return_pp": -4.255238,
+          "mean_high_minus_zero_ex_dividend_return_pp": -8.306667,
+          "mean_total_minus_ex_dividend_spread_pp": 4.051429,
+          "years_total_positive_but_ex_dividend_negative": [
+            2014
+          ],
+          "years_total_and_ex_dividend_spread_opposite_signs": 1
+        }
+      },
+      "equal_weight": {
+        "development": {
+          "calendar_years": 27,
+          "mean_high_minus_zero_total_return_pp": -0.921481,
+          "mean_high_minus_zero_ex_dividend_return_pp": -7.135556,
+          "mean_total_minus_ex_dividend_spread_pp": 6.214074,
+          "years_total_positive_but_ex_dividend_negative": [
+            1964,
+            1966,
+            1983,
+            1988,
+            1989
+          ],
+          "years_total_and_ex_dividend_spread_opposite_signs": 5
+        },
+        "validation": {
+          "calendar_years": 15,
+          "mean_high_minus_zero_total_return_pp": -1.417333,
+          "mean_high_minus_zero_ex_dividend_return_pp": -6.319333,
+          "mean_total_minus_ex_dividend_spread_pp": 4.902,
+          "years_total_positive_but_ex_dividend_negative": [
+            1992,
+            2001
+          ],
+          "years_total_and_ex_dividend_spread_opposite_signs": 2
+        },
+        "holdout": {
+          "calendar_years": 21,
+          "mean_high_minus_zero_total_return_pp": 1.486667,
+          "mean_high_minus_zero_ex_dividend_return_pp": -2.594286,
+          "mean_total_minus_ex_dividend_spread_pp": 4.080952,
+          "years_total_positive_but_ex_dividend_negative": [
+            2005,
+            2019,
+            2025
+          ],
+          "years_total_and_ex_dividend_spread_opposite_signs": 3
+        }
+      }
+    },
+    "how_to_reproduce": "From the repository root, run python3 submissions/solutions/ECON-10006/artifacts/jakeybakeypants-baseline-audit-econ-10006.py with Python 3.10+ and network access. The standard-library script fetches the public data and writes the adjacent JSON. Compare input fingerprints and record source revisions."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-econ-10006.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-econ-10006.py",
+  "spec_issue": {
+    "loophole": "The catalog asks about contemporaneous valuation and specifies a public baseline without identifying one. A return benchmark can substitute subsequent total returns for market-to-book valuations and then count cash distributions as an apparent price premium. In the same 2005–2025 equal-weight portfolios, the mean high-minus-zero dividend yield spread is +1.487 percentage points in total returns and −2.594 points when returns exclude dividends. The value-weight total-return spread is −4.255 points.",
+    "proposed_fix": "Fix the valuation date, book-equity denominator, payout definition and weighting. Score a contemporaneous valuation difference with explicit profitability and size controls, and require a separate matched return diagnostic that cannot substitute for the valuation target."
+  },
+  "references": [
+    "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library/det_port_form_dp.html",
+    "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html",
+    "https://www.nber.org/papers/w9542"
+  ]
+}
