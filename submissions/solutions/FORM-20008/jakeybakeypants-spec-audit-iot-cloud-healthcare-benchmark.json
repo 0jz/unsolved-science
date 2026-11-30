@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20008",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: FORM-20008 wraps a qualitative 2017 IoT-cloud healthcare survey (Darwish et al., doi:10.1007/s12652-017-0659-1; 519 OpenAlex / 339 Crossref citations) in an inapplicable tier1_formal exact_numeric_verifier stub and misfiles it under AI & ML. Deterministic queueing/AEAD audits expose three gameable holes: (1) at 2 Mbps WAN burst rho=0.97, M/M/1 mean sojourn stays 62.067 ms while exact p99 spikes to 123.595 ms (vs 47.925 ms under 80% fog filtering); (2) on mixed 5% 128 B alarms + 95% 4096 B bulk traffic (rho=0.8419), FIFO yields 54.47% critical 25 ms SLA misses (p99=207.041 ms) while overall mean shifts only 56.887 to 55.168 ms under strict priority (0.0% misses); (3) mandatory 32 B AEAD framing flips rho=0.85 to unstable rho=1.0625. Formalizes anti-loophole benchmark FORM-20008-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20008.py",
+  "references": [
+    "https://doi.org/10.1007/s12652-017-0659-1",
+    "https://openalex.org/W2777477306",
+    "https://api.crossref.org/works/10.1007/s12652-017-0659-1"
+  ],
+  "spec_issue": {
+    "loophole": "FORM-20008 cites a broad qualitative survey ('The impact of the hybrid platform of internet of things and cloud computing on healthcare systems: opportunities, challenges, and open problems', Darwish et al., J. Ambient Intell. Humaniz. Comput., Dec 2017, doi:10.1007/s12652-017-0659-1; 519 OpenAlex / 339 Crossref cites) under tier1_formal / exact_numeric_verifier (verifiers/pending/form-20008) and misclassifies it as AI & ML (OpenAlex topics are Information Systems T13038, IoT/Edge-Fog Networks T10273, and Health Information Management T13243). Four specification loopholes allow trivial passes: (1) Survey-as-theorem mismatch: the paper states no mathematical conjecture or exact scalar target, so any toy algebraic check on synthetic sensor numbers can claim Lean/numeric verification. (2) Mean-latency & low-load gaming: on a 2 Mbps WAN link (mu=1953.125 pkt/s, 128 B packets, 45 ms RTT), exact M/M/1 mean sojourn at rho=0.25 is 45.683 ms (p99=48.144 ms) and even at rho=0.97 stays 62.067 ms (sim 59.607 ms), masking an exact p99 explosion to 123.595 ms (sim 109.093 ms). (3) Aggregate-metric SLA blindness: on mixed 2 Mbps clinical traffic (rho=0.8419; 5% 128 B cardiac alarms, 95% 4096 B bulk telemetry), aggregate mean latency is nearly invariant between FIFO (56.887 ms) and non-preemptive priority (55.168 ms), yet FIFO suffers 43.548 ms exact critical wait (sim p99=207.041 ms, 54.47% >25 ms SLA misses) vs 6.895 ms exact critical wait (sim p99=16.712 ms, 0.0% misses) under priority scheduling. (4) Unencrypted baseline bias: omitting mandatory HIPAA/GDPR AEAD framing (+32 B per 128 B frame, dropping mu from 1953.125 to 1562.5 pkt/s) makes an unstable workload (rho_enc=1.0625) look stable (rho_raw=0.85).",
+    "proposed_fix": "Reclassify FORM-20008 from tier1_formal / exact_numeric_verifier (and AI & ML) to a tier2_simulation systems/networking benchmark (docker_benchmark) and formalize anti-loophole benchmark FORM-20008-B1: (1) Mandatory tiered Cloud-Fog-Edge topology with fixed WAN bottleneck (e.g., 2 Mbps uplink, 45 ms RTT) and encrypted-on-the-wire frames (mandatory >=32 B AEAD/TLS overhead included in service-time and energy accounting); (2) Dual-class clinical workload sweep up to burst utilization rho >= 0.92 with >=5% critical alarm streams mixed with >=95% bulk telemetry/imaging bursts; (3) Per-class tail SLA & stability pass criteria requiring critical-alarm p99 end-to-end latency <=25 ms (0% SLA miss rate at rho_enc <=0.90), bounded bulk p99 latency, and verified queue stability rho_enc < 1 under full cryptographic overhead, beating a class-blind cloud-only FIFO baseline across fixed seeds."
+  }
+}
