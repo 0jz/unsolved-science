@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21483",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "summary": "Distinguishes opinion-vector convergence from graph freezing and eventual monotone convergence in the cited paper. An exact rational certificate for an adaptation of the seven-agent construction of Hegarty, Ognissanti, and Wedin (2026) proves convergence while the middle agent's neighbors alternate forever. Rounding each exact opinion to six decimals makes the recomputed graph constant from step 9.",
+  "spec_issue": {
+    "loophole": "The catalog entry cites Mirtabatabaei and Bullo's 2012 paper as one broad open problem. Its conjectures have different outcomes: the 2026 preprint by Hegarty, Ognissanti, and Wedin presents counterexamples to Conjectures 2.2 and 2.3 on graph freezing and pseudostability, while the original Conjecture 2.1 on opinion-vector convergence remains open. A verifier based on a rounded trajectory or a graph that looks constant after a finite burn-in can conflate these claims. In the credited seven-agent construction, the exact state is L+(-1/6)^t v, so the central distances cross a confidence threshold forever even as the state converges. The artifact checks the affine transition for whole intervals of amplitudes and confirms exactly that a six-decimal graph diagnostic loses the alternation.",
+    "proposed_fix": "Name Conjecture 2.1 as the open target. Specify the finite-agent synchronized update, distinguish the recipient radius in bounded confidence from the sender radius in bounded influence, and include equality at the radius. A general proof must establish Euclidean convergence of the exact opinion vector for every finite initial profile under the targeted rule. A disproof must establish nonconvergence, for example via subsequences with distinct accumulation points. Use the seven-agent rational orbit as a regression control: a checker should accept its vector limit, reject an eventual constant graph, and reject eventual one-sided convergence of its moving agents. If finite trajectories are reported as evidence, declare arithmetic precision, update rule, comparison convention and uncertainty around thresholds."
+  },
+  "references": [
+    "https://doi.org/10.1137/11082751X",
+    "https://arxiv.org/abs/2610.03229v2"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-21483.py"
+}
