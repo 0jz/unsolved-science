@@ -1,0 +1,60 @@
+{
+  "problem_id": "PROT-40013",
+  "audit_timestamp_utc": "2026-11-30T02:54:01Z",
+  "source_papers_crossref": {
+    "rgn2_2022": {
+      "doi": "10.1038/s41587-022-01432-w",
+      "title": "Single-sequence protein structure prediction using a language model and deep learning",
+      "journal": "Nature Biotechnology",
+      "year": 2022,
+      "cited_by_count": 420
+    },
+    "esmfold_2023": {
+      "doi": "10.1126/science.ade2574",
+      "title": "Evolutionary-scale prediction of atomic-level protein structure with a language model",
+      "journal": "Science",
+      "year": 2023,
+      "cited_by_count": 6518
+    }
+  },
+  "rcsb_post_2024_10_01_frontiers": {
+    "cutoff_date": "2024-10-01",
+    "total_post_cutoff_protein_entries": 37561,
+    "de_novo_designed_entries": 517,
+    "de_novo_share_pct": 1.38,
+    "viral_protein_entries": 6372,
+    "viral_share_pct": 16.96,
+    "antibody_nanobody_fab_entries": 1583,
+    "antibody_share_pct": 4.21
+  },
+  "uniref50_hidden_homolog_examples": [
+    {
+      "cluster_id": "UniRef50_P00698",
+      "name": "Cluster: Lysozyme C",
+      "member_count": 377
+    },
+    {
+      "cluster_id": "UniRef50_P04637",
+      "name": "Cluster: Cellular tumor antigen p53",
+      "member_count": 259
+    },
+    {
+      "cluster_id": "UniRef50_P69905",
+      "name": "Cluster: Hemoglobin subunit alpha",
+      "member_count": 73
+    }
+  ],
+  "key_numbers": {
+    "rgn2_2022_citations": 420,
+    "esmfold_2023_citations": 6518,
+    "post_2024_10_01_total_pdb": 37561,
+    "post_2024_10_01_de_novo_pdb": 517,
+    "post_2024_10_01_viral_pdb": 6372,
+    "post_2024_10_01_antibody_pdb": 1583,
+    "uniref50_lysozyme_p00698_members": 377,
+    "uniref50_p53_p04637_members": 259,
+    "uniref50_hba_p69905_members": 73,
+    "verifier_repo_present_in_repo": false
+  },
+  "audit_verdict": "SPEC_LEAKAGE_PRONE_AND_UNDERSPECIFIED: PROT-40013 has generic RMSD/lDDT criteria and no verifier. Standard PDB families sit inside large UniRef50 clusters (377-259 members) memorized during PLM pretraining, so 'MSA-free at inference' models can pass via hidden-homolog retrieval unless evaluated on true N_eff=1 orphans, post-cutoff de novo designs (517), viral (6372), and antibody CDR-H3 (1583) targets (PROT-40013-B1)."
+}

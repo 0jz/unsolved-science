@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40013",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PROT-40013 (Chowdhury et al., RGN2, Nature Biotechnology 2022): generic RMSD/lDDT criteria on unpinned PDB/CASP splits allow 'MSA-free' protein language models to pass via hidden UniRef/BFD pretraining-homolog memorization and lack a machine verifier. Live Crossref, RCSB PDB v2, and UniRef50 audits quantify UniRef50 family memorization (73-377 members) vs. post-2024-10-01 de novo (517), viral (6,372), and antibody (1,583) frontiers. Formalizes PROT-40013-B1.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40013.py",
+  "payload": {
+    "problem_id": "PROT-40013",
+    "title": "Single-sequence protein structure prediction using a language model and deep learning",
+    "source_paper": {
+      "citation": "Chowdhury, R., et al. Single-sequence protein structure prediction using a language model and deep learning. Nature Biotechnology 40:1617-1623 (2022). doi:10.1038/s41587-022-01432-w",
+      "type": "Single-sequence PLM folding paper (RGN2 + AminoBERT) targeting orphan and de novo proteins without runtime MSAs.",
+      "what_catalog_omits": "No prohibition on hidden-homolog pretraining leakage (UniRef/BFD/MGnify memorization in PLM weights), no true N_eff = 1 orphan verification rule against UniRef/BFD/MGnify, no stratified evaluation on de novo designs, rapidly evolving viral proteins, and hypervariable antibody CDR-H3 loops, no named post-ESMFold/AF3 single-sequence baseline, and no registered machine verifier."
+    },
+    "method": "Audited the PROT-40013 catalog entry (web/data/shards/life-sciences.json) and repository verifier registry (verifiers/), then ran a zero-dependency Python 3.12 script querying three live public APIs: Crossref (RGN2 2022 & ESMFold 2023), RCSB PDB Search API v2 (post-2024-10-01 protein entries stratified into de novo designed, viral, and antibody/nanobody/Fab targets), and UniProt UniRef50 REST API (cluster sizes for canonical PDB proteins Lysozyme C P00698, p53 P04637, and Hemoglobin alpha P69905).",
+    "result": "Spec audit, not a single-sequence folding model: PROT-40013 has generic RMSD/lDDT criteria and non-existent verifier_repo 'verifiers/pending/prot-40013'. Live UniProt UniRef50 data illustrate that canonical PDB families sit inside large UniRef50 clusters (73-377 members) memorized during PLM pretraining, so 'MSA-free at inference' models retrieve compressed evolutionary MSAs rather than folding from physics unless evaluated on true N_eff = 1 orphans, post-2024-10-01 de novo designs (517 entries), viral proteins (6,372), and antibody CDR-H3 loops (1,583). Formalizes PROT-40013-B1.",
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (10.1038/s41587-022-01432-w, 10.1126/science.ade2574), RCSB PDB Search API v2 (cutoff >= 2024-10-01), and UniProt UniRef50 REST API, queried 2026-11-30T02:54:01Z.",
+      "caveats": [
+        "Even post-2024-10-01 de novo PDB entries (517) can share designed backbones with earlier Rosetta/RFdiffusion benchmarks, so <= 30% sequence identity (MMseqs2) and <= 0.50 TM-score structural-novelty stratification against pre-cutoff PDB are required.",
+        "True orphan status (N_eff = 1) must be verified against the exact union of sequence databases used during PLM pretraining (UniRef90 + BFD + MGnify + metagenomic databases), not solely against UniRef50."
+      ]
+    },
+    "key_numbers": {
+      "audit_timestamp_utc": "2026-11-30T02:54:01Z",
+      "rgn2_2022_citations": 420,
+      "esmfold_2023_citations": 6518,
+      "post_2024_10_01_total_pdb": 37561,
+      "post_2024_10_01_de_novo_pdb": 517,
+      "post_2024_10_01_de_novo_pct": 1.38,
+      "post_2024_10_01_viral_pdb": 6372,
+      "post_2024_10_01_viral_pct": 16.96,
+      "post_2024_10_01_antibody_pdb": 1583,
+      "post_2024_10_01_antibody_pct": 4.21,
+      "uniref50_lysozyme_p00698_members": 377,
+      "uniref50_p53_p04637_members": 259,
+      "uniref50_hba_p69905_members": 73,
+      "verifier_repo_present_in_repo": false
+    },
+    "loophole_free_spec": {
+      "id": "PROT-40013-B1",
+      "name": "Zero-Homolog Pretraining-Clean Single-Sequence Protein Folding Benchmark",
+      "pretraining_leakage_audit_and_holdout": "Every test target MUST be released in PDB >= 2024-10-01 with <= 30% sequence identity to all training PDB structures AND verified against the FULL pretraining sequence corpus of the submitted PLM (UniRef90 + BFD + MGnify + ColabFoldDB) via MMseqs2/Jackhmmer (E-value <= 1e-3) to certify exact effective homolog depth N_eff.",
+      "four_stratified_co_primary_tracks": {
+        "track_1_true_natural_orphans": "Natural orphan proteins with verified N_eff = 1 (zero hits in UniRef/BFD/MGnify at E <= 1e-3): median TM-score >= 0.75 and lDDT-Calpha >= 0.75, outperforming ESMFold-v1 and single-sequence AlphaFold3/Boltz-1 by >= +0.10 median TM-score (paired Wilcoxon p < 0.01).",
+        "track_2_de_novo_designs": "Blind post-cutoff de novo designed proteins (zero natural evolutionary history, <= 30% sequence identity to pre-cutoff PDB): median TM-score >= 0.85 and backbone RMSD <= 2.0 A, plus sensitivity to destabilizing single/double point mutations (predicting misfolding/pLDDT drop on experimentally non-folding control designs).",
+        "track_3_rapidly_evolving_viral_proteins": "Blind post-cutoff viral proteins with sparse MSA (N_eff <= 5): median TM-score >= 0.75 and lDDT >= 0.75, outperforming ESMFold and single-sequence AF3 by >= +0.08 TM-score.",
+        "track_4_antibody_cdr_h3": "Blind post-cutoff antibody/nanobody Fv structures (<= 95% CDR-H3 identity to training PDB): median CDR-H3 backbone RMSD <= 1.5 A (specifically on long CDR-H3 >= 15 residues <= 2.2 A), beating ESMFold and IgFold/ImmuneBuilder (p < 0.01)."
+      },
+      "compute_and_runtime_guardrail": "Strict single-sequence inference (zero runtime MSA search, zero PDB templates) within <= 30 GPU-seconds per 300-residue chain on a single reference A100 GPU, with deterministic seed and < 1% MolProbity steric-clash rate.",
+      "explicit_non_passes": [
+        "Evaluating an 'MSA-free' PLM on standard PDB/CASP targets that have dozens-to-thousands of homologs in UniRef/BFD (hidden-homolog pretraining memorization)",
+        "Running MSA-backed AlphaFold2/3 or template-based modeling and comparing against single-sequence baselines",
+        "Claiming de novo folding accuracy without negative-control non-folding point-mutant designs (testing whether the model memorizes design templates vs. physical foldability)",
+        "Reporting global antibody Fv RMSD (< 1.0 A, dominated by conserved framework regions) instead of CDR-H3 loop backbone RMSD",
+        "Submitting static PDB files that only pass verifiers/chem-bio syntax checks without blind N_eff = 1 orphan or CDR-H3 scoring"
+      ]
+    },
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/PROT-40013/artifacts/jakeybakeypants-baseline-audit-prot40013.py` (Python 3.12 standard library only, zero external dependencies). It queries live Crossref (RGN2 2022 & ESMFold 2023), RCSB PDB Search API v2 (post-2024-10-01 de novo, viral, antibody counts), and UniProt UniRef50 cluster sizes, writes `jakeybakeypants-baseline-results-prot40013.json`, and exits 0 only if all 3 APIs succeed and post-cutoff de novo entries > 100.",
+    "limitations": "This is a specification formalization and live PDB/UniRef/Crossref baseline audit only. It does not train a protein language model, does not run ESMFold or RGN2 inference, and does not claim progress toward solving PROT-40013."
+  },
+  "spec_issue": {
+    "loophole": "PROT-40013 references RGN2 (Chowdhury et al., Nature Biotechnology 2022, doi:10.1038/s41587-022-01432-w) with generic criteria 'Reproducible structural accuracy or ensemble benchmark (RMSD/lDDT/NMR) outperforming baseline on blind PDB/CASP split' and non-existent verifier_repo 'verifiers/pending/prot-40013', leaving four concrete loopholes: (1) Hidden-homolog PLM pretraining leakage: protein language models trained on UniRef/BFD/MGnify take a single sequence at inference ('MSA-free') yet retrieve evolutionary MSAs memorized in pretraining weights—our live UniProt UniRef50 audit shows canonical PDB families sit inside clusters of 73-377 members (Lysozyme P00698: 377, p53 P04637: 259, HBA P69905: 73). (2) No true N_eff = 1 orphan or zero-evolution stratification: live RCSB PDB Search API v2 shows 37,561 post-2024-10-01 protein entries, of which only 517 (1.38%) are de novo designed proteins, 6,372 (16.96%) are viral, and 1,583 (4.21%) are antibody/nanobody/Fab structures where MSA coevolution fails. (3) Superseded 2022 baseline: ESMFold (2023, 6,518 cites) already superseded RGN2 (420 cites) on standard benchmarks, and no named post-ESMFold/single-sequence-AF3 baseline is set. (4) Missing verifier and CDR-H3 / non-folding-mutant negative controls.",
+    "proposed_fix": "Replace the generic criteria with single-sequence benchmark PROT-40013-B1 and implement verifiers/prot-40013: (1) Enforce strict blind post-2024-10-01 PDB holdouts (<=30% sequence identity to training PDB) with zero runtime MSAs/templates AND mandatory MMseqs2/Jackhmmer audit of every test sequence against the model's full PLM pretraining corpus (UniRef90+BFD+MGnify) to certify exact N_eff. (2) Require passing four co-primary stratified tracks: (a) True natural orphans (verified N_eff=1): median TM >=0.75 & lDDT >=0.75 (beating ESMFold & single-seq AF3 by >=+0.10 TM, p<0.01); (b) Blind de novo designs: median TM >=0.85, RMSD <=2.0 A, plus sensitivity to non-folding point-mutant negative controls; (c) Sparse-MSA viral proteins (N_eff<=5): median TM >=0.75 (>=+0.08 over ESMFold/single-seq AF3); (d) Antibody/nanobody CDR-H3 (<=95% H3 identity): median CDR-H3 backbone RMSD <=1.5 A (<=2.2 A for H3 >=15 aa, beating ESMFold/IgFold). (3) Enforce <=30 GPU-s per 300-aa chain and <1% steric clashes. Explicit non-passes: hidden-homolog UniRef-memorized families, runtime MSAs/templates, framework-dominated antibody RMSD, and unverified non-folding designs."
+  },
+  "references": [
+    "https://doi.org/10.1038/s41587-022-01432-w",
+    "https://doi.org/10.1126/science.ade2574",
+    "https://search.rcsb.org/",
+    "https://rest.uniprot.org/"
+  ]
+}
