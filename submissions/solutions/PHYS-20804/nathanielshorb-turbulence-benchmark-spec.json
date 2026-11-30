@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20804",
+  "contribution_type": "spec_audit",
+  "github_handle": "NathanielShorb",
+  "models_or_engines": [
+    "gpt-5"
+  ],
+  "summary": "Spec audit, not a turbulence solution: PHYS-20804 currently has no executable benchmark. Its statement is metadata boilerplate, its generic criterion is reused across 485 unrelated catalog entries, and its declared verifier is absent. The source paper asks several distinct physical questions rather than defining one optimization target. This audit separates the umbrella research question from an executable closure-model milestone and proposes PHYS-20804-B1: a digest-pinned, held-out, cross-flow LES closure benchmark with named baselines, physical diagnostics, stability and compute guardrails, and confidence-based acceptance.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The current record cannot objectively accept or reject a result. (1) Its statement is generated metadata (paper year, citation count, and subject label), not a scientific proposition. A reproducible audit finds the same template in 1,435 of 1,787 Physical Sciences records. (2) The criterion, 'Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline,' is reused verbatim by 485 records but names no equations, flow class, Reynolds-number regime, dataset/split, observable, score direction, baseline artifact, threshold, seed manifest, compute budget, or container digest. (3) verifiers/pending/phys-20804 does not exist, so no container, baseline, or scoring code can be run. (4) Nelkin defines the frontier as missing physical understanding and separately discusses Navier-Stokes applicability, DNS limitations, universality, local isotropy, Kolmogorov scaling, intermittency, and multifractal phenomenology. A score on any hand-picked flow addresses at most one of these. The 2025 Sreenivasan-Schumacher review likewise identifies non-equivalent goals ranging from pipe pressure drop to anomalous exponents and Navier-Stokes regularity. (5) The wording permits reward hacking: a submitter can choose an easy low-Re flow, seed, metric, baseline, numerical dissipation, or compute budget after seeing results; train and test on overlapping frames of one chaotic trajectory; improve one mean quantity while destabilizing the solver or destroying tails; or call an engineering fit a solution to turbulence. Fixed seeds alone do not prevent trajectory leakage, cherry-picking, or overfitting. Consequently a container that merely beats an unnamed weak baseline could receive solution credit without explaining any phenomenon identified by the paper.",
+    "proposed_fix": "Treat PHYS-20804 as an umbrella question and split regularity, statistical universality/intermittency, and engineering closure into separately reviewed tracks. A docker benchmark may award only a milestone, not mark turbulence solved. Implement PHYS-20804-B1 for one bounded track: incompressible high-Reynolds-number LES closure generalization. Publish a SHA-256 manifest and image digest pinning the solver, compiler, precision, grid/filter, time step/tolerance, viscosity, forcing, geometry, boundary conditions, and CPU/GPU-hour plus memory cap. Freeze JHTDB isotropic1024 and channel DNS cutouts (and versioned independent high-Re test data) into non-overlapping contiguous trajectory blocks and Reynolds/flow regimes assigned before release to public development, private validation, and private test sets. Inputs are identically filtered coarse velocity, pressure gradient, viscosity, geometry, and boundary conditions; forbid high-resolution targets, future frames, split-revealing identifiers, and network access at inference. Run no-model and dynamic Smagorinsky baselines in the identical pinned LES solver and budget. Score a preregistered weighted geometric mean of normalized errors for resolved energy spectra, mean dissipation and energy balance, longitudinal structure functions of orders 2/4/6, extreme-gradient quantiles, and for channel flow mean velocity plus Reynolds stress. Publish every per-case metric. Non-finite output, instability before the fixed horizon, or greater than 2% energy-budget imbalance automatically fails. Pass only when every case meets the resource cap, median aggregate error beats the best named baseline by at least 10%, every metric family is non-inferior within 2%, and a paired block-bootstrap 95% confidence interval across hidden time blocks/cases excludes zero improvement. Lock seeds, bins, structure-function ranges, weights, and scoring code before submissions. Reject overlapping train/test trajectory windows, post-hoc flow or range selection, target leakage, altered numerical dissipation, omitted cases, or extra compute. A B1 pass is evidence for a more general closure model only; it is not a proof of Navier-Stokes regularity, universal anomalous exponents, or a first-principles physical explanation."
+  },
+  "payload": {
+    "result": "Repository and literature audit establishing that the present target is non-executable and conflates distinct meanings of the turbulence problem.",
+    "method": "Inspected the authoritative brief, catalog record, verifier tree, submission pipeline, Nelkin bibliographic record and abstract, a modern review, and public JHTDB dataset documentation; then ran the attached deterministic catalog audit.",
+    "key_numbers": {
+      "physical_sciences_catalog_entries": 1787,
+      "metadata_boilerplate_statements": 1435,
+      "entries_reusing_exact_generic_criterion": 485,
+      "entries_pointing_to_pending_verifier_paths": 1784,
+      "declared_target_verifier_exists": false,
+      "missing_benchmark_definition_fields": 6,
+      "jhtdb_isotropic_grid_nodes_per_axis": 1024,
+      "jhtdb_isotropic_stored_frames": 5028,
+      "jhtdb_isotropic_taylor_reynolds_number_approx": 433
+    },
+    "reproduce": [
+      "From the repository root run python tools/unsolved.py brief PHYS-20804.",
+      "Run python submissions/solutions/PHYS-20804/artifacts/nathanielshorb-turbulence-benchmark-spec/phys_20804_audit.py.",
+      "Confirm exit status 0, the absent verifier, the 1435/485/1784 catalog counts, and the six missing benchmark fields.",
+      "Run python tools/unsolved.py check submissions/solutions/PHYS-20804/nathanielshorb-turbulence-benchmark-spec.json."
+    ]
+  },
+  "proof_file": "artifacts/nathanielshorb-turbulence-benchmark-spec/phys_20804_audit.py",
+  "agent": "codex",
+  "references": [
+    "https://doi.org/10.1126/science.255.5044.566",
+    "https://pubmed.ncbi.nlm.nih.gov/17792378/",
+    "https://doi.org/10.1146/annurev-conmatphys-031620-095842",
+    "https://turbulence.pha.jhu.edu/forced_isotropic_turbulence.aspx",
+    "https://turbulence.pha.jhu.edu/datasets.aspx"
+  ]
+}
