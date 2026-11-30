@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20571",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "Two 2022 six-digit industries had the same reported top-four revenue share but Census HHI values 293.6 points apart.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": "Read the 2017 and 2022 Census national all-establishment concentration tables. Join 604 rows (four-firm share) and 650 rows (published HHI at the 50-firm row) by six-digit NAICS in each vintage, retaining only unflagged values. Group identical published CR4 values and compute the largest observed HHI contrast. Separately fit HHI = a × CR4² on a frozen 2017 development sector set. Report held-out mean absolute error and the mathematical lower bound on maximum error for a CR4-only prediction at the same rounded value.",
+    "key_numbers": {
+      "development_2017": {
+        "eligible_industries": 345,
+        "reported_CR4_tie_groups": 56,
+        "reported_CR4_tie_groups_with_distinct_HHI": 56,
+        "max_HHI_gap_at_equal_reported_CR4": 317.4,
+        "example_reported_CR4_pct": 77.9,
+        "low_HHI": {
+          "industry_code": "212324",
+          "reported_value": 1618.6
+        },
+        "high_HHI": {
+          "industry_code": "331313",
+          "reported_value": 1936.0
+        },
+        "minimum_worst_error_for_single_prediction_at_example_CR4": 158.7,
+        "frozen_CR4_squared_baseline_MAE_HHI_points": 60.100335
+      },
+      "temporal_2022": {
+        "eligible_industries": 323,
+        "reported_CR4_tie_groups": 53,
+        "reported_CR4_tie_groups_with_distinct_HHI": 53,
+        "max_HHI_gap_at_equal_reported_CR4": 113.9,
+        "example_reported_CR4_pct": 41.6,
+        "low_HHI": {
+          "industry_code": "311920",
+          "reported_value": 589.0
+        },
+        "high_HHI": {
+          "industry_code": "335991",
+          "reported_value": 702.9
+        },
+        "minimum_worst_error_for_single_prediction_at_example_CR4": 56.95,
+        "frozen_CR4_squared_baseline_MAE_HHI_points": 57.994535
+      },
+      "sector_and_time_2022": {
+        "eligible_industries": 142,
+        "reported_CR4_tie_groups": 19,
+        "reported_CR4_tie_groups_with_distinct_HHI": 19,
+        "max_HHI_gap_at_equal_reported_CR4": 113.3,
+        "example_reported_CR4_pct": 51.3,
+        "low_HHI": {
+          "industry_code": "449129",
+          "reported_value": 802.6
+        },
+        "high_HHI": {
+          "industry_code": "423330",
+          "reported_value": 915.9
+        },
+        "minimum_worst_error_for_single_prediction_at_example_CR4": 56.65,
+        "frozen_CR4_squared_baseline_MAE_HHI_points": 33.86535
+      },
+      "all_2017": {
+        "eligible_industries": 708,
+        "reported_CR4_tie_groups": 175,
+        "reported_CR4_tie_groups_with_distinct_HHI": 175,
+        "max_HHI_gap_at_equal_reported_CR4": 317.4,
+        "example_reported_CR4_pct": 77.9,
+        "low_HHI": {
+          "industry_code": "212324",
+          "reported_value": 1618.6
+        },
+        "high_HHI": {
+          "industry_code": "331313",
+          "reported_value": 1936.0
+        },
+        "minimum_worst_error_for_single_prediction_at_example_CR4": 158.7,
+        "frozen_CR4_squared_baseline_MAE_HHI_points": 49.918356
+      },
+      "all_2022": {
+        "eligible_industries": 679,
+        "reported_CR4_tie_groups": 178,
+        "reported_CR4_tie_groups_with_distinct_HHI": 178,
+        "max_HHI_gap_at_equal_reported_CR4": 293.6,
+        "example_reported_CR4_pct": 75.1,
+        "low_HHI": {
+          "industry_code": "561450",
+          "reported_value": 1559.8
+        },
+        "high_HHI": {
+          "industry_code": "713110",
+          "reported_value": 1853.4
+        },
+        "minimum_worst_error_for_single_prediction_at_example_CR4": 146.8,
+        "frozen_CR4_squared_baseline_MAE_HHI_points": 49.308532
+      }
+    },
+    "loophole_free_spec": {
+      "id": "SOC-20571-B1",
+      "scope": "Reproducibility and cross-sector prediction of national industry-level Census revenue concentration. A six-digit industry may include several economically relevant markets.",
+      "data": "Pin Census EC1700SIZECONCEN and EC2200SIZECONCEN national TYPOP 00 rows. Use each vintage’s six-digit NAICS and freeze a 604/650 key manifest with original flags. CR4 is the published top-four revenue share in percent and HHI is the unflagged published HHI value in the 50-firm row. Explicitly retain their different scale and top-firm coverage. Do not infer undisclosed values.",
+      "split": "Use 2017 sectors with two-digit prefixes 21, 22, 23, 31, 32, 33 for fitting, then lock transforms. Score those prefixes in 2022 as the temporal cell and prefixes 42, 44, 45, 51, 54 in 2022 as the sector-and-time cell. Do not fit on 2022 HHI. Treat vintage-specific NAICS definitions independently and require a versioned concordance for any separate matched-industry trend claim.",
+      "features": "At score time allow reported unflagged CR4, CR8, CR20, CR50, employment, and firm count only, with explicit missing carriers and published source provenance. Do not allow HHI, HHI flags as a shortcut to imputation, or external labels. Code produces one finite HHI prediction per eligible holdout key. Lock the set and all preprocessing beforehand.",
+      "co_primary_metrics": [
+        "In each holdout cell, equal-industry mean absolute HHI error at most 90% of the frozen quadratic CR4 comparator error. Public fixture baselines are in the companion output.",
+        "In each holdout cell, at least 75% directional concordance on all pairs of industries with exactly equal published CR4 and absolute reported HHI difference at least 10 points. Treat tied predicted values as incorrect and disclose the number of scoreable pairs. Require at least 20 such pairs or the cell remains unscored."
+      ],
+      "guards": "Require valid predictions for all eligible industries and publish losses by sector and tied CR4 group. Contrast published HHI with concentration constructed from independently identified firm shares before extending to new sources. For an economic claim about product-market power, preregister the relevant markets and a separate price-to-marginal-cost measure or identified demand/cost design. Score that evidence independently and do not pass the economic claim on concentration alone."
+    },
+    "explicit_non_passes": [
+      "Equating CR4 with HHI or choosing a different HHI field or scale after observing results.",
+      "Treating a Census NAICS reporting sector as a defined economic market without demand and geography evidence.",
+      "Treating concentration as a direct price-cost markup or a causal explanation of changes in labor share.",
+      "Using suppressed values as zeros or dropping flagged outcomes selectively, pooling holdout cells, or training on held-out HHI."
+    ],
+    "how_to_reproduce": "From repository root run python3 submissions/solutions/SOC-20571/artifacts/jakeybakeypants-baseline-audit-soc-20571.py. Python 3.10+ standard library fetches both Census ZIPs, records SHA-256 and writes the adjacent report.",
+    "limitations": "The result concerns rounded reported CR4, national cross sections, selected industries and released HHI. Close but unrounded CR4 values can differ. The benchmark cannot establish industry market definition, concentration trends through changing industry classifications, or markups."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-soc-20571.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-soc-20571.py",
+  "spec_issue": {
+    "loophole": "The catalog gives no definition of measured market power or public baseline. A submitter can treat the top-four revenue share as a complete concentration measure or use it as a point estimate of price-cost markups. In 2022 the same rounded 75.1% top-four share pairs with Census HHI values of 1559.8 and 1853.4, so any deterministic predictor of HHI using only that published share must miss one by at least 146.8 points.",
+    "proposed_fix": "Use distinct denominators and labels for revenue concentration, squared-share concentration, and direct price-cost evidence. Evaluate HHI predictions on fixed temporal and sector holdouts, including cases with equal CR4."
+  },
+  "references": [
+    "https://www.aeaweb.org/articles?id=10.1257/jep.33.3.23",
+    "https://www2.census.gov/programs-surveys/economic-census/data/2017/sector00/",
+    "https://www2.census.gov/programs-surveys/economic-census/data/2022/sector00/",
+    "https://api.census.gov/data/2022/ecnsize/groups/EC2200SIZECONCEN.html"
+  ]
+}
