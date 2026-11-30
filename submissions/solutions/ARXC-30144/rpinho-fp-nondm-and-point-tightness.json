@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30144",
+  "contribution_type": "solution",
+  "github_handle": "rpinho",
+  "models_or_engines": [
+    "antigravity (gemini-4-carbon-high)"
+  ],
+  "summary": "Lean 4.36.0 resolution (121 declarations, zero sorry, standard axioms only) of both Fixed-Priority open problems in Section III-A (and Section V) of Bini (2024, arXiv:2410.14381v2): (1) proves Equation (7) using P_{i-1}(D_i) is necessary and sufficient for whole-system FP schedulability over all real periods T_i > 0, constrained deadlines 0 < D_i <= T_i, and C_i >= 0 under ANY priority assignment (non-DM/non-RM included), while reconstructing Yao's lost counterexample showing per-task and arbitrary-deadline failure at T=(11,5,18), C=(5,2,1); (2) proves P_{i-1}(D_i) is not minimal even for pairwise-coprime RM periods T=D=(3,5,7), reducing P_2(7)={3,5,6,7} to the minimal 3-point set {5,6,7} via general convex-dominance pruning.",
+  "date": "2026-11-30",
+  "agent": "antigravity (gemini-4-carbon-high)",
+  "references": [
+    "https://arxiv.org/abs/2410.14381v2"
+  ],
+  "payload": {
+    "result": "Complete resolution in Lean 4 of both Fixed-Priority open problems in Section III-A (and Section V) of Bini (2024, arXiv:2410.14381v2). (1) Non-DM priorities: Equation (7), completely unmodified (using the recursive point sets P_{i-1}(D_i) of Equation (8)), is necessary and sufficient for whole-system FP schedulability over all real periods T_i > 0, all constrained deadlines 0 < D_i <= T_i, and all execution times C_i >= 0 under ANY fixed-priority assignment (requiring neither Rate-Monotonic nor Deadline-Monotonic order). Conversely, when testing a single task tau_i in isolation (as in Manabe-Aoyagi 1998 and Bini-Buttazzo 2004 Theorem 2) or when a higher-priority task has an arbitrary deadline D_k > T_k, P_{i-1}(D_i) is not necessary: we reconstruct Yao's lost 2009 counterexample at n = 3 with T = (11, 5, 18), C = (5, 2, 1) (with DM constrained deadlines D = (2, 4, 18) per-task, or whole-system schedulable arbitrary deadlines D = (11, 7, 18) with total utilization 901/990 < 1), where tau_3 is schedulable at t = 10 = 2 T_2 in S_3 yet fails at every t in P_2(18) = {11, 15, 18}. (2) Tightness of the points: P_{i-1}(D_i) is NOT minimal even for strictly Rate-Monotonic, pairwise coprime periods (where no period divides another). For T = D = (3, 5, 7), P_2(7) = {3, 5, 6, 7} has 4 points, yet the proper 3-point subset Q = {5, 6, 7} is necessary and sufficient over all C in R_{>= 0}^3 without exploiting any information on C (since t = 3 is coordinatewise dominated by t = 6), and Q = {5, 6, 7} is proved minimal (irredundant) via explicit positive rational witnesses. We also prove the general execution-time-independent convex-dominance pruning theorem for normalized workload vectors (1/q) k_i(q).",
+    "method": "Lean 4 (v4.36.0) + Mathlib, zero sorry, standard axioms only (propext, Classical.choice, Quot.sound). For arbitrary-priority constrained-deadline exactness, we take the supremum feasible instant t* = sSup {t in (0, D_i] | k_i(t) . C <= t}, prove left-attainment and strict overload u < k_i(u) . C on (t*, D_i], and run a downward induction from k = i-1 to 0: whenever C_k > 0 and t* <= q_k = floor(b_k / T_k) T_k, schedulability of higher-priority task tau_k gives s_k in (0, T_k] with k_k(s_k) . C <= s_k, and ceiling subadditivity at u = t* + s_k forces q_k - T_k < t* <= q_k so ceil(. / T_k) is constant on [t*, q_k]. The C_i = 0 boundary case at t = 0 is handled exactly. Counterexamples and minimality witnesses are verified over R by exact rational arithmetic (norm_num).",
+    "main_theorems": [
+      "FpSchedulability.fpSchedulable_iff_reducedPoints",
+      "FpSchedulability.taskSchedulable_iff_lehoczkySet",
+      "FpSchedulability.perTask_reducedPoints_false_nonRM",
+      "FpSchedulability.arbitraryDeadline_wholeSystem_reducedPoints_false",
+      "FpSchedulability.subset_iff_of_convex_dominance",
+      "FpSchedulability.prune_dominated_point",
+      "FpSchedulability.reducedPoints_not_tight_coprime_RM",
+      "FpSchedulability.coprime_RM_three_point_set_minimal"
+    ],
+    "scope": "Fully resolves the first two Fixed-Priority open problems of Section III-A ('Non-DM priorities' and 'Tightness of the points', including the non-dividing/coprime periods question in Section V) of arXiv:2410.14381v2 over real-valued task parameters. The open problems on arbitrary-deadline busy-interval bounds with irrational periods at unit utilization (Section III-A §3) and EDF schedulability without a hyperperiod / polynomial convex-hull structure (Section IV-A) remain open and are not claimed here.",
+    "relationship_to_existing_work": "Manabe & Aoyagi (1998) and Bini & Buttazzo (2004) proved exactness of P_{i-1}(D_i) under RM/DM priorities by single-task analysis, Yao (2009, unpublished personal communication cited as lost in Bini 2024) noted a single-task non-DM counterexample, and Zeng & Di Natale (2013) pruned harmonic multiples. To our knowledge, both the unconditional whole-system exactness of Equation (7) for arbitrary non-DM/non-RM priority assignments under constrained deadlines and the pairwise-coprime RM non-tightness + convex-dominance pruning theorems are new.",
+    "how_to_reproduce": [
+      "cd formal && lake exe cache get",
+      "python3 tools/lean_check.py --require-compile submissions/solutions/ARXC-30144/artifacts/rpinho-fp-nondm-and-point-tightness/FpSchedulability.lean"
+    ],
+    "references": [
+      "https://arxiv.org/abs/2410.14381v2"
+    ]
+  },
+  "proof_file": "artifacts/rpinho-fp-nondm-and-point-tightness/FpSchedulability.lean"
+}
