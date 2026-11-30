@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10003",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "CS-10003 asks 'Is public-key cryptography possible?' with no model, no assumption and no qualifier, immediately after the separate entry 'Do one-way functions exist?'. Read literally the answer has been yes since Diffie-Hellman (1976) and RSA (1978), so a submission can discharge the entry with a citation; the intended open question (whether public-key encryption can be based on one-way functions alone, or needs structured assumptions) is a different problem, is only partly settled by the Impagliazzo-Rudich black-box separation, and is never stated. exact_numeric_verifier is attached to a question with no numeric answer.",
+  "date": "2026-11-30",
+  "payload": {
+    "tier": "tier1_formal",
+    "adapter": "exact_numeric_verifier",
+    "verifier_path": null,
+    "answer_type": "proof or separation, not a number",
+    "literal_answer": "yes (Diffie-Hellman 1976, RSA 1978)",
+    "intended_open_question": "public-key encryption from one-way functions",
+    "context": "listed next to 'Do one-way functions exist?'"
+  },
+  "spec_issue": {
+    "loophole": "The entry is one interrogative sentence and admits at least three answers. (a) Informally, public-key cryptography exists: Diffie-Hellman key exchange (1976) and RSA (1978) are deployed systems, so 'yes' is correct and a contributor can answer the entry by pointing at them. (b) Information-theoretically, public-key encryption with unconditional security is impossible, so 'no' is also correct under that reading. (c) The reading that is actually open, and that the neighbouring bullet 'Do one-way functions exist?' implies: whether public-key encryption can be constructed from any one-way function, or whether it inherently needs structured assumptions such as trapdoor permutations or the hardness of factoring. Impagliazzo and Rudich (STOC 1989) rule out black-box constructions of key agreement from one-way functions, so the black-box answer is no, while the non-black-box question remains open. The entry states none of this, so three mutually contradictory submissions all count as answering it, and none of them can be checked against the text. The verifier is also mismatched: exact_numeric_verifier has nothing to evaluate, and 'verifiers/pending/cs-10003' is not a verifier.",
+    "proposed_fix": "Ask the open question. Replace the statement with: 'Does public-key encryption exist whenever one-way functions exist? Either give a construction of a public-key encryption scheme from an arbitrary one-way function (black-box or non-black-box), or prove that no such construction exists.' Add the context the entry is missing: black-box constructions are ruled out by Impagliazzo-Rudich (1989); Diffie-Hellman and RSA give schemes from structured assumptions, not from one-way functions alone. If the intended question is instead 'do one-way functions exist?', delete this entry and keep the existing one, since it is already in the list. Replace exact_numeric_verifier with a proof-checking adapter, or with a reduction checker that verifies a claimed construction against a stated primitive interface. This also removes the duplicate with the adjacent bullet and makes the answer falsifiable."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_computer_science",
+    "https://eprint.iacr.org/2017/365.pdf",
+    "https://eprint.iacr.org/2018/555"
+  ]
+}
