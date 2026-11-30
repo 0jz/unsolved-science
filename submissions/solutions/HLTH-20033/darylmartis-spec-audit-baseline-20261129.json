@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20033",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: HLTH-20033 is unmeasurable as written; formalized as chronic-NCD mortality and smoking benchmark.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "Premature NCD mortality is a population outcome, not a grand-challenge solution: it says nothing about which of the paper's 20 challenges was solved, so a challenge-level claim is a required intervention criterion in B1, not a population series.",
+        "The World Bank NCD-mortality series ends in 2021 in the API response, and the smoking series is sparse (survey years only: 2007, 2010, 2015, 2020, 2022, 2023, 2024), so a sustained two-year pass cannot yet be assessed on the latest data alone; both lags are stated, not hidden.",
+        "The NCD-mortality indicator aggregates cardiovascular disease with cancer, diabetes and chronic respiratory disease, so it is a broad proxy for the paper's CNCD argument, not a disease-specific series; the smoking co-primary is the paper's named modifiable risk factor.",
+        "World Bank mortality values are modelled estimates, not headcounts, and are revised retrospectively; the B1 thresholds (25% relative reductions) are set well above year-to-year revision noise.",
+        "Life expectancy fell in 2020-2021 (72.18, then 71.22 years) before recovering to 73.33 in 2023 and 73.48 in 2024, so single-year comparisons around the pandemic can mislead.",
+        "Global trends do not attribute causation to any single policy, programme or challenge; B1 therefore separates the benchmark (are premature NCD deaths and smoking falling?) from an intervention claim (did X cause it?)."
+      ],
+      "data_source": "World Bank Open Data API, country=WLD, 2007-2024, indicators SH.DYN.NCOM.ZS, SH.PRV.SMOK, SP.DYN.LE00.IN; last updated 2026-11-11 in the API response. NCD-mortality series ends 2021; smoking series is sparse."
+    },
+    "how_to_reproduce": "python3 baseline_audit_hlth20033.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_hlth20033.json, and exits 0 only if the NCD-mortality series has 2007 and 2021 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions.",
+    "key_numbers": {
+      "benchmark_pass": "NOT MET: premature NCD mortality fell only 10.65% relative (20.47% in 2007 to 18.29% in 2021), far short of the 25% reduction to 15.35% required, so the co-primary pair fails even though smoking fell 31.16% relative (29.46% to 20.28%). The NCD series ends in 2021 and the smoking series is sparse, so a sustained two-year pass cannot yet be assessed.",
+      "life_expectancy_2007": 69.8,
+      "life_expectancy_2023": 73.33,
+      "ncd_change_2007_to_2021": -2.18,
+      "ncd_change_pct_rel_2007_to_2021": -10.65,
+      "ncd_mortality_2007": 20.47,
+      "ncd_mortality_2021": 18.29,
+      "ncd_target_25pct_below_2007": 15.35,
+      "smoking_2007": 29.46,
+      "smoking_2024": 20.28,
+      "smoking_change_2007_to_2024": -9.18,
+      "smoking_change_pct_rel_2007_to_2024": -31.16,
+      "smoking_target_25pct_below_2007": 22.09
+    },
+    "limitations": "This is a formalization and baseline audit only. It does not test any of the paper's 20 grand challenges, does not run a trial or a policy evaluation, and does not claim a breakthrough in chronic-disease prevention or treatment. Lab confirmation / expert review is still required for any future intervention claim under tier2_simulation.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2007, 807 citations) in Public Health & Epidemiology > Global Health & Health Equity. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no single testable hypothesis, population, intervention, outcome, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a policy proposal with no evaluation, a single-country prevention programme presented as a world result, a trial powered only for a biomarker, a cost model with no health outcome, a review of the 20 challenges with no new data, or a smoking-cessation app with no population outcome. The tier is tier2_simulation / docker_benchmark with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "loophole_free_spec": {
+      "baseline_year": 2007,
+      "co_primary_outcomes": [
+        "Mortality from cardiovascular disease, cancer, diabetes or chronic respiratory disease between exact ages 30 and 70 (%), World Bank SH.DYN.NCOM.ZS",
+        "Prevalence of current tobacco use, ages 15+ (%), World Bank SH.PRV.SMOK"
+      ],
+      "explicit_non_passes": [
+        "A policy proposal or Delphi ranking with no evaluation and no outcome data",
+        "A single-country prevention programme presented as a world result",
+        "A trial powered only for a biomarker with no clinical or population outcome",
+        "A cost or economic model with no health outcome",
+        "A review of the 20 challenges with no new data or pre-registered test",
+        "A smoking-cessation app or product with no population-level outcome"
+      ],
+      "guardrail": "Life expectancy at birth (World Bank SP.DYN.LE00.IN) must not fall below its 2007 level of 69.80 years in the pass years.",
+      "id": "HLTH-20033-B1",
+      "integration_track": "Individual grand challenges from the paper's inventory of 20 are separate narrow tracks with their own pre-registered protocol, named challenge, named population and intervention, named primary endpoint and evaluation design, not substitutes for the population benchmark (see pass_criteria_intervention).",
+      "name": "Chronic NCD mortality and smoking benchmark",
+      "paper_year": 2007,
+      "pass_criteria_benchmark_only": "Mortality from CVD, cancer, diabetes or chronic respiratory disease between ages 30 and 70 (World Bank SH.DYN.NCOM.ZS) down at least 25% relative to 2007 (to 15.35% or below) AND prevalence of current tobacco use ages 15+ (World Bank SH.PRV.SMOK) down at least 25% relative to 2007 (to 22.09% or below), both sustained for two consecutive years, with the life-expectancy guardrail met. A one-year dip does not pass, and meeting only one co-primary does not pass.",
+      "pass_criteria_intervention": "A pre-registered randomised trial or a pre-registered quasi-experiment with a stated identification strategy, for a named challenge from the paper's inventory, in a named population, showing a pre-specified effect on a hard clinical or population outcome (premature NCD death, a validated disease endpoint, or a sustained population-level risk-factor reduction with a health outcome), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Biomarker-only trials, post-hoc subgroups and unregistered analyses do not pass.",
+      "population": "World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world"
+    },
+    "method": "Read the source paper 'Grand challenges in chronic non-communicable diseases', Nature 450:494-496 (2007), doi:10.1038/450494a, in full. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the premature NCD-mortality indicator and the smoking-prevalence indicator the paper's argument is about, with life expectancy as guardrail. No challenge, policy or intervention was tested and none is claimed.",
+    "problem_id": "HLTH-20033",
+    "references": [
+      "https://doi.org/10.1038/450494a",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.DYN.NCOM.ZS?format=json&date=2007:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.PRV.SMOK?format=json&date=2007:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SP.DYN.LE00.IN?format=json&date=2007:2024"
+    ],
+    "result": "Spec audit, not a clinical solution: the catalog entry for HLTH-20033 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free chronic-NCD benchmark (HLTH-20033-B1) with two co-primary outcomes, and computes its 2007 baseline from public data. Premature NCD mortality fell only from 20.47% to 18.29% (2007 to 2021, -10.65%), far short of the 25% reduction to 15.35% required, even though smoking fell 31.16% - so the problem remains open.",
+    "source_paper": {
+      "citation": "Daar et al., Grand challenges in chronic non-communicable diseases. Nature 450:494-496 (2007). doi:10.1038/450494a",
+      "headline_challenges": [
+        "Chronic non-communicable diseases cause around 60% of all deaths worldwide and 44% of premature deaths; 80% of chronic-disease deaths occur in low- and middle-income countries",
+        "Without concerted action, 388 million people worldwide would die of CNCDs in the next 10 years; with concerted action, at least 36 million premature deaths (17 million under age 70) could be averted by 2015",
+        "Up to 80% of premature deaths from heart disease, stroke and diabetes can be averted with known behavioural and pharmaceutical interventions",
+        "A Delphi process with 155 stakeholders from 50 countries distilled 1,854 ideas into an inventory of 20 grand challenges under 6 goals",
+        "CNCDs were projected to cost China, India and the UK $558 billion, $237 billion and $33 billion respectively in national income over 10 years"
+      ],
+      "type": "Delphi consensus / grand-challenge inventory paper, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no named intervention for any one challenge, no population, no outcome measure, no baseline, no effect-size threshold, no time horizon, and no falsification criterion for the inventory as a whole."
+    },
+    "title": "Grand challenges in chronic non-communicable diseases"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_hlth20033.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2007, 807 citations) in Public Health & Epidemiology > Global Health & Health Equity. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no single testable hypothesis, population, intervention, outcome, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a policy proposal with no evaluation, a single-country prevention programme presented as a world result, a trial powered only for a biomarker, a cost model with no health outcome, a review of the 20 challenges with no new data, or a smoking-cessation app with no population outcome. The tier is tier2_simulation / docker_benchmark with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "proposed_fix": "Formalize the problem as benchmark HLTH-20033-B1 (Chronic NCD mortality and smoking benchmark): population World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world; baseline year 2007; primary outcome(s) Mortality from cardiovascular disease, cancer, diabetes or chronic respiratory disease between exact ages 30 and 70 (%), World Bank SH.DYN.NCOM.ZS; Prevalence of current tobacco use, ages 15+ (%), World Bank SH.PRV.SMOK; pass criteria: Mortality from CVD, cancer, diabetes or chronic respiratory disease between ages 30 and 70 (World Bank SH.DYN.NCOM.ZS) down at least 25% relative to 2007 (to 15.35% or below) AND prevalence of current tobacco use ages 15+ (World Bank SH.PRV.SMOK) down at least 25% relative to 2007 (to 22.09% or below), both sustained for two consecutive years, with the life-expectancy guardrail met. A one-year dip does not pass, and meeting only one co-primary does not pass. Intervention claims must meet: A pre-registered randomised trial or a pre-registered quasi-experiment with a stated identification strategy, for a named challenge from the paper's inventory, in a named population, showing a pre-specified effect on a hard clinical or population outcome (premature NCD death, a validated disease endpoint, or a sustained population-level risk-factor reduction with a health outcome), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Biomarker-only trials, post-hoc subgroups and unregistered analyses do not pass. Explicit non-passes: A policy proposal or Delphi ranking with no evaluation and no outcome data; A single-country prevention programme presented as a world result; A trial powered only for a biomarker with no clinical or population outcome; A cost or economic model with no health outcome; A review of the 20 challenges with no new data or pre-registered test; A smoking-cessation app or product with no population-level outcome"
+  },
+  "references": [
+    "https://doi.org/10.1038/450494a"
+  ]
+}
