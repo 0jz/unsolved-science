@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20068",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of LIFE-20068: live Crossref, OpenAlex, and World Bank verification confirms the sole source (Lauer et al. 2012, doi:10.2135/cropsci2011.12.0668) is a 10-reference, 18-author Crop Science Society of America policy agenda listing six broad strategic pillars rather than a falsifiable problem, with no implemented verifier (verifiers/pending/life-20068 missing). Formalizes LIFE-20068 into multi-environment genomic-selection & stress-resilient yield stability benchmark LIFE-20068-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-life-20068.py",
+  "spec_issue": {
+    "loophole": "LIFE-20068 has three verified specification loopholes: (1) Society policy-agenda non-problem: its sole source (Joseph G. Lauer et al. 2012, Crop Science, doi:10.2135/cropsci2011.12.0668, OpenAlex W2030187447) has only 10 Crossref references (1 in OpenAlex), includes the ASA/CSSA/SSSA Science Policy Office among its 18 authors, and enumerates six sweeping policy priorities — (i) Crop adaptation to climate change, (ii) Resistance to biotic stresses, (iii) Management for resource limited systems, (iv) Crop management systems, (v) Biofuels, and (vi) Bioresources — explicitly concluding that 'Available funding and national prioritization will determine the rate that they will be addressed'; (2) Unbounded statement and missing verifier: verifiers/pending/life-20068 does not exist in the repository and the catalog statement specifies no crop species, environment, genotype-by-environment (GxE) test, or quantitative yield metric, allowing any generic agronomy summary or single-pillar claim to pose as a solution; (3) High-input trial & GxE leakage confounders: while global average cereal yield rose from 3,611.67 kg/ha (2012) to 4,229.28 kg/ha (2023) per World Bank AG.YLD.CREL.KG, irrigated/high-fertilizer research-station trials and random within-site cross-validation mask severe GxE collapse under drought/heat stress, low-input soils, and unseen growing seasons.",
+    "proposed_fix": "Split LIFE-20068's six CSSA policy pillars into discrete sub-problems and formalize its core crop-adaptation/bioresources challenge as benchmark LIFE-20068-B1 (Multi-Environment Genomic-Selection & Stress-Resilient Crop Yield Stability Benchmark): evaluate a defined crop species (e.g., maize, wheat, rice, or soybean) using public/open multi-environment trial (MET) datasets (>=200 genotyped accessions evaluated across >=6 site-year environments spanning both optimal and drought/heat/low-input stress regimes) under strict leave-one-environment-out (LOEO) and leave-one-genotype-family-out cross-validation, requiring: (i) GxE-aware genomic prediction achieving >= +0.08 Pearson r improvement (p < 0.01) over an additive GBLUP baseline on unseen stressed site-years; (ii) prospective multi-location field validation (>=2 stress seasons, >=3 blocks/site) demonstrating >=10% yield stability gain under water/nitrogen limitation with zero yield drag under optimal conditions; and (iii) full input-use efficiency (N/water/land) and soil-carbon accounting. Explicitly reject policy manifestos, single-site irrigated greenhouse trials, and random plot-level CV splits leaking shared environment/pedigree structure."
+  },
+  "references": [
+    "https://doi.org/10.2135/cropsci2011.12.0668",
+    "https://openalex.org/W2030187447",
+    "https://api.worldbank.org/v2/country/WLD/indicator/AG.YLD.CREL.KG?format=json&date=2012:2023"
+  ]
+}
