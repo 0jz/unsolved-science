@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20505",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20505 cites a 2022 Hormones and Behavior review tagged tier2_simulation/docker_benchmark with a boilerplate statement and missing verifier. Live ClinicalTrials.gov v2 (6 pubertal-timing studies, 0 interventional, 0 with posted results) and a passive rGE confounding check formalize HLTH-20505-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20505 has three specification defects: (1) Review-article & verification-tier mismatch: Crossref and OpenAlex confirm doi:10.1016/j.yhbeh.2021.105101 (Pham, DiLalla, Corley, Dorn & Berenbaum, Hormones and Behavior 138:105101, Feb 2022; 28 Crossref / 39 OpenAlex citations) is an OpenAlex 'review' requiring genetically informed human longitudinal cohorts (tier3_hybrid_lab), not an isolated docker_benchmark simulation (verifiers/pending/hlth-20505 does not exist). (2) Clinical-study vacuum: ClinicalTrials.gov v2 lists only 6 studies matching 'pubertal timing' (3 adding family/adversity/stress)—all 6 observational, 0 interventional, and 0 with posted results. (3) Passive gene-environment correlation (rGE) & sex-measurement loopholes: in a deterministic check (n=1000/cohort, seed 20505) with true direct environmental effect beta_env=0.0, naive biological singleton OLS yields a spurious -0.2799 years/SD acceleration (r=-0.2499, t=-8.15) solely from shared parent-child genetics, whereas an adoptive control recovers null (slope=-0.0393, r=-0.035, t=-1.11); additionally, menarche-only or self-report endpoints exclude boys and conflate adrenarche with gonadarche.",
+    "proposed_fix": "Reclassify verification tier to tier3_hybrid_lab and formalize HLTH-20505 as HLTH-20505-B1 (Genetically Informed, Sex-Stratified Longitudinal Pubertal Timing Benchmark): require genetically informed designs (MZ/DZ twin discordance, sibling comparison, adoption, or parent-offspring trio polygenic-score adjustment) to separate passive/evocative rGE from direct family environmental causation; mandate sex-stratified longitudinal clinician Tanner staging (gonadarche/thelarche/testicular volume) and endocrine markers (LH, FSH, estradiol/testosterone, DHEAS) distinguishing adrenarche from gonadarche rather than self-report or female-only menarche; and require pre-pubertal exposure ascertainment to prevent reverse causation."
+  },
+  "payload": {
+    "problem_id": "HLTH-20505",
+    "title": "Family environmental antecedents of pubertal timing in girls and boys: A review and open questions",
+    "source_paper": {
+      "citation": "Pham HT, DiLalla LF, Corley RP, Dorn LD, Berenbaum SA. Family environmental antecedents of pubertal timing in girls and boys: A review and open questions. Hormones and Behavior 138:105101 (2022). doi:10.1016/j.yhbeh.2021.105101",
+      "openalex_type": "review",
+      "openalex_primary_topic": "T10960 (Hypothalamic control of reproductive hormones, Reproductive Medicine)",
+      "crossref_citations": 28,
+      "openalex_citations": 39
+    },
+    "clinicaltrials_v2_audit": {
+      "pubertal_timing_all": {
+        "total_count": 6,
+        "interventional_count": 0,
+        "observational_count": 6,
+        "studies_with_posted_results": 0
+      },
+      "pubertal_timing_and_family_stress": {
+        "total_count": 3,
+        "interventional_count": 0,
+        "observational_count": 3,
+        "studies_with_posted_results": 0
+      }
+    },
+    "loophole_simulation_n1000": {
+      "seed": 20505,
+      "true_direct_environmental_beta": 0.0,
+      "naive_biological_singleton": {
+        "ols_slope_years_per_sd": -0.2799,
+        "pearson_r": -0.2499,
+        "t_stat": -8.15
+      },
+      "genetically_unrelated_adoptive": {
+        "ols_slope_years_per_sd": -0.0393,
+        "pearson_r": -0.035,
+        "t_stat": -1.11
+      }
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20505-B1",
+      "name": "Genetically Informed, Sex-Stratified Longitudinal Pubertal Timing Benchmark",
+      "causal_identification_design": "Mandatory genetically informative human cohort (twin discordance, adoption, sibling-fixed-effects, or genotyped parent-offspring trio controlling for transmitted and non-transmitted polygenic scores) with pre-pubertal exposure timing.",
+      "anti_loophole_constraints": [
+        "Ban unadjusted biological-singleton observational associations that conflate passive gene-environment correlation (rGE) with environmental causation.",
+        "Ban female-only age-at-menarche proxies or uncalibrated self-report timing scores as full solutions for both sexes.",
+        "Require sex-stratified longitudinal clinician Tanner staging (gonadarche/thelarche/testicular volume >= 4 mL) and endocrine biomarkers separating adrenarche from HPG-axis gonadarche."
+      ]
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20505.py",
+  "references": [
+    "https://doi.org/10.1016/j.yhbeh.2021.105101",
+    "https://api.crossref.org/works/10.1016%2Fj.yhbeh.2021.105101",
+    "https://api.openalex.org/works/https://doi.org/10.1016/j.yhbeh.2021.105101",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
