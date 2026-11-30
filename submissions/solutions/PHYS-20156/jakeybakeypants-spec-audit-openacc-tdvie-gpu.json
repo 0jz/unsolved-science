@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20156",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20156 (Feki et al., IEEE AP Mag 2014): exposes '[open problems in cem]' column-tag false positive for a completed 2014 OpenACC GPU software-porting study (30x CPU speedup via legacy CAPS/PGI compilers), missing green-OA handle link, unimplemented verifier (verifiers/pending/phys-20156), and super-CFL / O(N^2) loopholes, formalizing PHYS-20156-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20156.py",
+  "payload": {
+    "problem_id": "PHYS-20156",
+    "title": "Porting an explicit time-domain volume-integral-equation solver on gpus with openacc [open problems in cem]",
+    "formalized_benchmark_id": "PHYS-20156-B1",
+    "source_paper": {
+      "doi": "10.1109/map.2014.6837098",
+      "authors": [
+        "Saber Feki",
+        "Ahmed Al-Jarro",
+        "Alain Clo",
+        "Hakan Bagci"
+      ],
+      "journal": "IEEE Antennas and Propagation Magazine",
+      "volume": "56",
+      "issue": "2",
+      "pages": "265-277",
+      "published": "2014-04",
+      "openalex_id": "https://openalex.org/W2030237900",
+      "crossref_cited_by_count": 3,
+      "openalex_cited_by_count": 7,
+      "openalex_oa_status": "green",
+      "openalex_oa_url": "https://hdl.handle.net/11511/37685"
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20156-B1",
+      "target_task": "Retire/reclassify the '[open problems in cem]' software-porting column entry or formalize it as a reproducible FFT/PWTD-accelerated MOT-TDVIE electromagnetic scattering benchmark verified against analytical Mie/FDTD waveforms over >= 1,000 late-time steps in FP64.",
+      "required_guarantees": [
+        "Late-time stability & FP64 precision: run >= 1,000 time steps past pulse exit without exponential ringing (explicit super-CFL extrapolation must be rejected or proven stable).",
+        "Algorithmic O(N log N) acceleration: achieve FFT/PWTD-accelerated volumetric scaling rather than brute-force O(N^2) GPU parallelization alone.",
+        "Reproducible hardware-normalized metric: report both GFLOP/s / GB/s roofline utilization and <= 1% waveform L2 error against analytical 3D Mie / high-order FDTD reference."
+      ],
+      "explicit_non_passes": [
+        "Treating a completed 2014 OpenACC compiler-porting case study ('30x speedup against sequential CPU' on CAPS/PGI) as an unsolved physics problem",
+        "Short-window (<= 20 steps) GPU speedup claims that omit late-time stability (at CFL=1.25, explicit extrapolation looks finite at step 15 with RMS=6.670 but explodes >1e6 at step 74)",
+        "Brute-force O(N^2) GPU porting on dense MOT-TDVIE kernels (trailed by 752.6x at N=10^4 and 50,171.7x at N=10^6 voxels by O(N log N) FFT/PWTD methods)"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20156-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20156/artifacts/jakeybakeypants-audit-phys-20156.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20156 has four specification loopholes: (1) False-positive column-tag ingestion: '[open problems in cem]' is an IEEE Antennas & Propagation Magazine column header on a completed 2014 OpenACC GPU software-porting paper by Feki, Al-Jarro, Clo & Bagci (56(2):265-277, DOI 10.1109/map.2014.6837098, green OA hdl.handle.net/11511/37685), whose abstract reports implementation/tuning details for legacy CAPS/PGI OpenACC compilers achieving 30x CPU speedup and 3x energy gain — NOT an unsolved physics frontier; (2) Its 169-character boilerplate omits the OA handle, problem size, hardware baseline, and accuracy metric, while verifiers/pending/phys-20156 is unimplemented; (3) Our live retarded-potential MOT-TDVIE simulation (24 cells, 300 steps) shows super-CFL explicit extrapolation (CFL=1.25) remains finite at step 15 (RMS=6.670) before blowing up >1e6 at step 74, allowing short-horizon GPU benchmarks to hide instability; (4) Dense O(N^2) MOT kernels lag O(N log N) FFT/PWTD by 752.6x at 10^4 voxels and 50,171.7x at 10^6 voxels.",
+    "proposed_fix": "Flag PHYS-20156 as an '[open problems in cem]' column-tag false positive (2014 OpenACC software-engineering case study), attach the METU green-OA handle (hdl.handle.net/11511/37685), and formalize benchmark PHYS-20156-B1: evaluate FP64 FFT/PWTD-accelerated MOT-TDVIE solvers against analytical Mie scattering over >= 1,000 time steps with <= 1% waveform L2 error and roofline-normalized throughput."
+  },
+  "references": [
+    "https://doi.org/10.1109/map.2014.6837098",
+    "https://hdl.handle.net/11511/37685",
+    "https://api.crossref.org/works/10.1109/map.2014.6837098",
+    "https://api.openalex.org/works/https://doi.org/10.1109/map.2014.6837098"
+  ]
+}
