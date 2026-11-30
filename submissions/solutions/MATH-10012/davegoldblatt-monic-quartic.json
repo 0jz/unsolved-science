@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10012",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "GPT-6.2 Astra",
+    "Lean 4.36.0 with Mathlib",
+    "Python 3.12"
+  ],
+  "agent": "Codex",
+  "summary": "The literal Casas–Alvero conclusion fails over the rationals without monicity: −X² shares X with its derivative and cannot be a polynomial square. Supply the normalization, a Lean-checked counterexample and characteristic-zero centered quartic elimination, plus exact characteristic 3, 5 and 7 Hasse-derivative regression cases from the known quartic classification.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The card quantifies over polynomials over a characteristic-zero field but asks for an exact d-th power over that field without normalizing its leading coefficient. Over Q the polynomial −X² satisfies the common-factor premise and evaluation at X=1 rules out every polynomial square.",
+    "proposed_fix": "Require a monic f with positive-degree gcd(f,f^(i)) for each i=1,…,d−1, and conclude f=(X−r)^d. Equivalently allow arbitrary leading coefficient c≠0 and conclude f=c(X−r)^d. When comparing finite-characteristic tests specify Hasse derivatives and the algebraic closure. The included known quartic classifications are regression tests for these conventions."
+  },
+  "artifact_file": "artifacts/davegoldblatt-monic-quartic/audit.md",
+  "proof_file": "artifacts/davegoldblatt-monic-quartic/Quartic.lean",
+  "references": [
+    "https://math.univ-angers.fr/~tanlei/papers/english-reading/Casa-conj-pages29-33.pdf",
+    "https://arxiv.org/abs/math/0605090",
+    "https://math-unibe.ch/jdraisma/publications/erratumcasasalvero.pdf"
+  ]
+}
