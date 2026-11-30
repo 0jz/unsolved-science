@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30006",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30006 (arXiv:1102.5727v1, Open problems in Costas arrays): exposes Software Engineering subfield misclassification (vs. math.CO/cs.DM), missing verifiers/pending/arxc-30006, 140-char problem-collection vagueness, and trivial small-n / algebraic-order loopholes via exact Costas enumeration (n=1..9) and Welch/Golomb construction checks up to n=40. Formalizes anti-loophole benchmark ARXC-30006-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30006.py",
+  "payload": {
+    "problem_id": "ARXC-30006",
+    "title": "Open problems in Costas arrays",
+    "arxiv_metadata": {
+      "arxiv_id": "1102.5727",
+      "published": "2011-02-28T18:32:53Z",
+      "author_count": 1,
+      "primary_category": "math.CO",
+      "categories": [
+        "math.CO",
+        "cs.DM"
+      ],
+      "comment": "24 pages",
+      "abstract_char_count": 140
+    },
+    "catalog_audit": {
+      "catalog_field": "Computer Science",
+      "catalog_subfield": "Software Engineering",
+      "catalog_scinet_subfield_id": "computer-science__software-engineering",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30006",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 140
+    },
+    "exact_costas_counts_n1_to_n9": {
+      "1": 1,
+      "2": 2,
+      "3": 4,
+      "4": 12,
+      "5": 40,
+      "6": 116,
+      "7": 200,
+      "8": 444,
+      "9": 760
+    },
+    "algebraic_coverage_up_to_40": {
+      "verified_welch_orders_p_minus_1": [2, 4, 6, 10, 12, 16, 18, 22, 28, 30, 36, 40],
+      "verified_welch_corner_deleted_p_minus_2": [1, 3, 5, 9, 11, 15, 17, 21, 27, 29, 35, 39],
+      "verified_prime_golomb_orders_p_minus_2": [3, 5, 9, 11, 15, 17, 21, 27, 29, 35, 39],
+      "prime_power_golomb_q_minus_2_in_1_40": [2, 3, 5, 6, 7, 9, 11, 14, 15, 17, 21, 23, 25, 27, 29, 30, 35, 39],
+      "orders_in_1_40_not_in_welch_or_q_minus_2": [8, 13, 19, 20, 24, 26, 31, 32, 33, 34, 37, 38],
+      "notable_open_orders_in_literature": [32, 33]
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30006-B1",
+      "name": "Costas Array Open-Order Witness & Asymptotic Existence Benchmark",
+      "target_decomposition": "Replace the single 140-character survey reference with explicit checkable sub-targets from Drakakis (2011): (M1) Constructive existence witness for an open order n >= 32 (smallest open orders: n=32, n=33; note n in {1..40} not covered by Welch p-1/p-2 or Golomb q-2 are [8, 13, 19, 20, 24, 26, 31, 32, 33, 34, 37, 38], with <=31 already resolved); (M2) Universal existence theorem (for all n >= 1) or smallest counterexample n in Lean 4 / Coq; (M3) Exact enumeration C(n) beyond current exhaustive frontiers (n >= 30) with deterministic proof certificate.",
+      "exact_verifier_rules": [
+        "For witness claims (M1): submit a permutation pi of {1, ..., n} with n in open orders (n >= 32, or any n >= 1 not covered by Welch/Golomb algebraic families and not already known in literature); verifier checks exact bijectivity and distinctness of all row differences pi[i+d] - pi[i] for 1 <= d < n.",
+        "For formal theorem claims (M2): require Lean 4 / Coq proof of Costas existence for all n >= 1 or an explicit counterexample order n.",
+        "Explicit non-passes: re-submitting Welch (p-1, p-2) or Lempel-Golomb (q-2, q-3) constructions, or small-n enumerations (such as n=1..9 giving C(n)=1,2,4,12,40,116,200,444,760)."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30006 ('Open problems in Costas arrays', arXiv:1102.5727v1 by Konstantinos Drakakis, 2011, 24 pages) has four concrete specification loopholes verified by our audit script: (1) Extreme taxonomic misclassification: the catalog files ARXC-30006 under Computer Science / Software Engineering (computer-science__software-engineering), whereas live arXiv metadata lists primary_category='math.CO' and categories=['math.CO', 'cs.DM'] (Combinatorics / Discrete Mathematics). (2) Collection-level vagueness: the entire catalog statement is 140 characters ('A collection of open problems in Costas arrays is presented, classified into several categories, along with the context in which they arise.'), naming zero specific open conjectures or target orders. (3) Missing verifier: verifier_repo='verifiers/pending/arxc-30006' does not exist in the repository, and the generic criteria ('Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation') fail to specify which conjecture or order n constitutes a valid solution. (4) Known-order / small-n gaming loophole: in 0.382s our exact solver enumerates C(1..9) = [1, 2, 4, 12, 40, 116, 200, 444, 760] and verifies Welch (p-1, p-2) and prime-field Lempel-Golomb (p-2) arrays up to n=40; without excluding already-solved algebraic families and n <= 31, a trivial algebraic generator or small-n search could pass an unanchored exact_numeric_verifier.",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30006-B1 and update the ARXC-30006 catalog entry: (1) Reclassify field/subfield from Software Engineering to Combinatorics / Discrete Mathematics (matching arXiv math.CO / cs.DM). (2) Decompose the 24-page survey into explicit verifiable targets: (a) an explicit Costas permutation witness of an open order (smallest open orders: n=32, n=33; excluding Welch p-1/p-2, Golomb q-2/q-3, and already-known orders <=31), checked by an implemented difference-triangle verifier in verifiers/pending/arxc-30006; (b) a machine-checked Lean 4 / Coq proof of universal existence for all n >= 1 (or a verified non-existence proof for some n); or (c) certified exhaustive count C(n) beyond known frontiers. (3) Explicitly reject small-n enumerations (n <= 29) and standard Welch/Golomb algebraic instances as solutions."
+  },
+  "references": [
+    "http://arxiv.org/abs/1102.5727v1",
+    "https://export.arxiv.org/api/query?id_list=1102.5727",
+    "https://oeis.org/A008404"
+  ]
+}
