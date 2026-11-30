@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40028",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini-3-Pro",
+    "Python-3.12-urllib (Crossref, RCSB PDB v2)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit for PROT-40028 ('Machine learning in protein structure prediction', AlQuraishi, Curr. Opin. Chem. Biol. 2021) exposing the obsolete pre-AF2/AF3 review-article ingestion, unnamed-baseline loophole, and post-2024 multimodal complex shift across 44,176 strictly post-AF3 RCSB PDB entries (36.23% heteromultimers, 10.04% protein-nucleic-acid complexes, 75.44% ligand-bound); formalizes the post-AF3 multi-regime benchmark PROT-40028-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-prot40028.py",
+  "spec_issue": {
+    "loophole": "PROT-40028 suffers from three structural specification loopholes. (1) Obsolete 2021 review-article ingestion and unnamed baseline: the source paper (Mohammed AlQuraishi, Current Opinion in Chemical Biology 2021, DOI 10.1016/j.cbpa.2021.04.005; 254 Crossref citations) is a pre-AlphaFold2-open-source / pre-AlphaFold-3 perspective review, yet the problem card inherits boilerplate CASP/PDB/PED criteria ('outperforming baseline on blind PDB/CASP split') and a non-existent verifier ('verifiers/pending/prot-40028'). Because no baseline model, training cutoff, or target split is named, any modern model trivially outperforms 2021-era monomer baselines (trRosetta/RaptorX) on historical CASP13/14 splits. (2) Temporal-leakage and training-cutoff loophole: our live RCSB PDB v2 audit shows 82,910 of 258,547 (32.07%) protein PDB entries were released on or after 2021-07-01 (AF2 release) and 44,176 on or after 2024-05-01 (AF3 release). Evaluating against an undated 'blind PDB/CASP split' permits severe sequence/template memorization of post-2021 structures already ingested by AF2-Multimer, ESMFold, OpenFold, RoseTTAFold-All-Atom, Boltz-1, and AF3. (3) Monomer-only RMSD/lDDT blind spot against the post-2024 biomolecular complex frontier: among the 44,176 strictly post-AF3 (>=2024-05-01) protein PDB entries, 16,003 (36.23%) are heteromultimers (>=2 protein entities), 4,437 (10.04%) are protein-nucleic-acid complexes, and 33,325 (75.44%) contain bound non-polymer ligands. Single-chain monomer RMSD/lDDT misses the actual unsolved ML regimes: antibody-antigen interfaces, novel small-molecule pose accuracy (PB-valid), orphan/shallow-MSA folds, and alternative conformational states.",
+    "proposed_fix": "Replace the placeholder verifier and unnamed-baseline CASP criteria with the pinned post-AF3 multi-regime benchmark PROT-40028-B1. Stage 1 (Strict Temporal Cutoff & Pinned Open-Weights Baseline Gate): evaluate strictly on >= 300 blind PDB structures released after the model's declared training cutoff (default >= 2024-05-01, <= 30% sequence identity to training/template databases, zero mutable remote MSA servers), benchmarked head-to-head against pinned open-weight AlphaFold2/ColabFold and Boltz-1/Chai-1/Protenix baselines under identical MSA/template budgets. Stage 2 (Four-Regime Hard-Frontier Acceptance Gate): require statistically significant gains across four stratified post-cutoff regimes rather than aggregate monomer RMSD: (a) orphan/shallow-MSA monomers (N_eff < 30; median lDDT >= 78, >= +6 lDDT over pinned AF2), (b) antibody-antigen & low-homology heteromultimers (DockQ >= 0.49 on >= 60% of interfaces, >= +10 pp over pinned AF2-Multimer/Boltz-1), (c) novel protein-ligand & protein-nucleic-acid complexes (ligand RMSD <= 2.0 A AND PoseBusters-valid on >= 65% of unseen ligands; interface lDDT >= 70 on protein-RNA/DNA), and (d) multi-conformation/fold-switching pairs (dual-state TM-score >= 0.80 to both apo/holo or alternate conformations with inter-state RMSD >= 3.0 A)."
+  },
+  "payload": {
+    "benchmark_id": "PROT-40028-B1",
+    "audit_script": "submissions/solutions/PROT-40028/artifacts/jakeybakeypants-baseline-audit-prot40028.py",
+    "audit_results": "submissions/solutions/PROT-40028/artifacts/jakeybakeypants-baseline-results-prot40028.json",
+    "live_api_summary": {
+      "audit_timestamp_utc": "2026-11-30T03:53:27Z",
+      "crossref_primary_citations": 254,
+      "crossref_alphafold2_citations": 47853,
+      "crossref_alphafold3_citations": 19151,
+      "rcsb_total_protein_entries": 258547,
+      "rcsb_post_af2_2021_07_01_entries": 82910,
+      "rcsb_post_af2_share_pct": 32.07,
+      "rcsb_post_af3_2024_05_01_entries": 44176,
+      "rcsb_post_af3_heteromultimers": 16003,
+      "rcsb_post_af3_heteromultimer_pct": 36.23,
+      "rcsb_post_af3_protein_nucleic_acid": 4437,
+      "rcsb_post_af3_protein_nucleic_acid_pct": 10.04,
+      "rcsb_post_af3_ligand_bound": 33325,
+      "rcsb_post_af3_ligand_bound_pct": 75.44
+    },
+    "proposed_acceptance_gates": {
+      "stage1_temporal_and_pinned_baselines": ">= 300 strictly post-cutoff (>=2024-05-01, <=30% seq-id) targets vs pinned AF2/Boltz-1/Chai-1/Protenix",
+      "stage2_shallow_msa": "N_eff < 30: median lDDT >= 78 (>= +6 over pinned AF2)",
+      "stage2_heteromultimer_ab_ag": "DockQ >= 0.49 on >= 60% of interfaces (>= +10 pp over pinned baseline)",
+      "stage2_ligand_and_nucleic": "Ligand RMSD <= 2.0 A & PoseBusters-valid >= 65%; protein-RNA/DNA interface lDDT >= 70",
+      "stage2_multistate": "Dual-state TM-score >= 0.80 on apo/holo or fold-switching pairs (inter-state RMSD >= 3.0 A)"
+    }
+  },
+  "references": [
+    "https://doi.org/10.1016/j.cbpa.2021.04.005",
+    "https://doi.org/10.1038/s41586-021-03819-2",
+    "https://doi.org/10.1038/s41586-024-07487-w"
+  ]
+}
