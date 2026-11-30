@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30023",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30023 (arXiv:1111.2259v1, A Survey on Open Problems for Mobile Robots): exposes Software Engineering misclassification (vs. cs.RO/cs.MA), truncated 361-char statement omitting both core open problems, 2-problem conflation, and missing verifiers/pending/arxc-30023 via exact opaque fat-robot FOV occlusion (66.67%-83.33% at n=5,6) and patrolling idleness (2.0x) metrics. Formalizes ARXC-30023-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30023.py",
+  "payload": {
+    "problem_id": "ARXC-30023",
+    "title": "A Survey on Open Problems for Mobile Robots",
+    "arxiv_metadata": {
+      "arxiv_id": "1111.2259v1",
+      "citation_date": "2011/11/07",
+      "author_count": 3,
+      "subjects": "Robotics (cs.RO); Multiagent Systems (cs.MA)",
+      "abstract_char_count": 1075
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 17
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Software Engineering",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30023",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 361,
+      "catalog_statement_truncated": true
+    },
+    "mobile_robot_loophole_metrics": {
+      "fat_robot_n4_max_tangent_occluded_pct": 50.0,
+      "fat_robot_n5_max_tangent_occluded_pct": 66.67,
+      "fat_robot_n6_max_tangent_occluded_pct": 83.33,
+      "patrol_L100_k4_cyclic_idleness": 25.0,
+      "patrol_L100_k4_bounce_idleness": 50.0,
+      "patrol_bounce_over_cyclic_ratio": 2.0
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30023-B1",
+      "name": "Opaque Fat-Robot Gathering (n > 4) & Polygonal Boundary Patrolling Benchmark",
+      "problem_split": "Decompose ARXC-30023 into two independent verifiable tracks matching Sections 2 and 3: (M1) Gathering n > 4 opaque unit-disk ('fat') robots in the asynchronous CORDA Look-Compute-Move model; (M2) Min-max boundary patrolling idleness for k speed-and-visibility-bounded robots in polygonal environments with obstacles.",
+      "formal_and_algorithmic_criteria": [
+        "1. Track M1 (Fat-Robot Gathering, Section 2): require Lean 4 / Coq proof (or explicit asynchronous adversarial-scheduler state-transition certificate) for ALL n >= 5 unit-disk robots with strict non-overlapping collision avoidance (dist >= 2r) and exact opaque-disk line-of-sight occlusion (blocking 2*arcsin(r/d) per peer, up to 66.67%-83.33% FOV for n=5,6), rejecting point-robot (r=0) or n <= 4 solutions.",
+        "2. Track M2 (Boundary Patrolling, Section 3): specify exact polygon class (simple vs. with holes/obstacles), visibility radius r_vis, speed cap v_max, and centralized vs. distributed synchronization; require worst-case idleness <= benchmark bound across adversarial polygonal bottlenecks and obstacle geometries, blocking L/k cyclic-only assumptions and 2.0x-suboptimal segment-bounce shortcuts."
+      ],
+      "explicit_non_passes": [
+        "Submitting gathering algorithms for point robots (r=0) or n <= 4 fat robots (already solved in the 2011 survey).",
+        "Claiming boundary-patrolling optimality without specifying visibility radius, obstacle topology, and worst-case point-idleness across all boundary points.",
+        "Running against non-existent verifiers/pending/arxc-30023."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30023 ('A Survey on Open Problems for Mobile Robots', arXiv:1111.2259v1 by Bandettini, Luporini, and Viglietta) has four concrete specification loopholes verified live: (1) Taxonomic misclassification: catalog files ARXC-30023 under Computer Science / Software Engineering (computer-science__software-engineering), whereas arXiv subjects are Robotics (cs.RO) and Multiagent Systems (cs.MA). (2) Truncated statement hiding both open problems: statement cuts off at 361 characters ('...Moreover, it can...') vs. the 1,075-char abstract, omitting both the n > 4 opaque fat-robot CORDA gathering question (Sec 2) and the Boundary Patrolling problem (Sec 3). (3) Two-problem conflation and missing verifier: verifier_repo='verifiers/pending/arxc-30023' does not exist, and a single exact_numeric_verifier cannot verify asynchronous distributed protocols across unbounded configurations or disparate problems. (4) Model-assumption loopholes: our exact geometry calculation shows n <= 4 fat robots (already solved) occlude <= 50.0% FOV at tangent distance, whereas n=5,6 reach 66.67%-83.33% occlusion; and in boundary patrolling (L=100, v=1, k=4), naive segment bouncing incurs 2.0x worst-case idleness (50.0 vs. 25.0) while polygon/obstacle/visibility parameters remain unspecified.",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30023-B1 and update ARXC-30023: (1) Reclassify subfield from Software Engineering to Robotics / Multiagent Systems (cs.RO / cs.MA) and restore the full 1,075-character abstract. (2) Split into two explicit milestones: (M1) Lean 4 / Coq or adversarial-scheduler verification of n >= 5 opaque unit-disk gathering under collision avoidance and line-of-sight occlusion (excluding r=0 and n <= 4), and (M2) min-max idleness verification for k-robot boundary patrolling parameterized by explicit polygon obstacles, visibility radius r_vis, and v_max."
+  },
+  "references": [
+    "https://arxiv.org/abs/1111.2259v1",
+    "https://arxiv.org/html/1111.2259v1"
+  ]
+}
