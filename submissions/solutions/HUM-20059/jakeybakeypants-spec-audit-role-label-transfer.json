@@ -1,0 +1,217 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HUM-20059",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "This audit measures how much a syntax-only lookup can appear to solve semantic-role labeling despite weak exact performance on less frequent roles, and proposes separated frame and corpus holdouts.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": {
+      "source_scope": "Kittilä and Zúñiga examine how semantic relations relate to formal coding, including whether identical morphosyntactic coding warrants treating different participants as one role. The audit asks whether fine-grained role labels already annotated by humans can be recovered beyond a fixed syntactic relation lookup.",
+      "corpora": "Hand-labeled Universal Proposition Bank gold data from Polish TrOntonotes and Vietnamese Tatoeba, taken from the official repositories at pinned commits and verified by whole-file SHA-256.",
+      "method": "Use the gold predicate sense and argument head to isolate labeling. Train a majority-role rule and a lookup conditioned on the basic dependency relation and whether the argument head attaches directly to its predicate. Freeze both on the Polish development sample. Evaluate exact role labels under both a Polish frame-lemma holdout and an independent Vietnamese corpus holdout.",
+      "result": "The Polish held-out frame panel yields syntax lookup micro-F1 0.50485437 and non-A0/A1 macro-F1 0.26666667. On the Vietnamese corpus the same lookup yields 0.61142857 and 0.12141672 respectively. Even given identical direct-subject syntax, annotators use multiple semantic roles. The lower non-A0/A1 scores demonstrate how an evaluation dominated by A0 and A1 can obscure errors."
+    },
+    "key_numbers": {
+      "input_transparency": {
+        "polish": {
+          "deduplicated_identical_arcs": 0,
+          "items_excluded_invalid_frames": 0,
+          "items_excluded_invalid_roles_or_heads": 0,
+          "sentences": 100
+        },
+        "vietnamese": {
+          "deduplicated_identical_arcs": 1,
+          "items_excluded_invalid_frames": 26,
+          "items_excluded_invalid_roles_or_heads": 6,
+          "sentences": 378
+        }
+      },
+      "polish_development_pairs": 264,
+      "polish_development_unique_frame_lemmas": 75,
+      "polish_heldout_frame_lemmas": {
+        "gold_arcs": 103,
+        "gold_arcs_on_direct_nsubj_by_role": {
+          "A0": 10,
+          "A1": 5,
+          "A2": 1,
+          "R-A1": 1
+        },
+        "gold_argument_head_oracle_unlabeled_f1": 1.0,
+        "gold_role_counts": {
+          "A0": 20,
+          "A1": 39,
+          "A2": 11,
+          "A4": 1,
+          "AM-ADJ": 1,
+          "AM-ADV": 2,
+          "AM-DIS": 3,
+          "AM-EXT": 1,
+          "AM-LOC": 3,
+          "AM-MNR": 4,
+          "AM-MOD": 3,
+          "AM-NEG": 4,
+          "AM-TMP": 7,
+          "R-A1": 3,
+          "R-AM-LOC": 1
+        },
+        "majority_role_with_gold_heads": {
+          "correct_arcs": 39,
+          "exact_tag_micro_f1": 0.37864078,
+          "non_a0_a1_exact_tag_macro_f1": 0.0,
+          "predicted_arcs": 103,
+          "scored_non_a0_a1_labels": [
+            "A2",
+            "AM-TMP"
+          ]
+        },
+        "predicate_head_pairs": 103,
+        "syntax_lookup_with_gold_heads": {
+          "correct_arcs": 52,
+          "exact_tag_micro_f1": 0.50485437,
+          "non_a0_a1_exact_tag_macro_f1": 0.26666667,
+          "predicted_arcs": 103,
+          "scored_non_a0_a1_labels": [
+            "A2",
+            "AM-TMP"
+          ]
+        },
+        "unique_frame_lemmas": 34
+      },
+      "polish_reserved_distinct_sentence_token_sequences": 39,
+      "vietnamese_heldout_corpus": {
+        "gold_arcs": 1752,
+        "gold_arcs_on_direct_nsubj_by_role": {
+          "A0": 438,
+          "A1": 21
+        },
+        "gold_argument_head_oracle_unlabeled_f1": 1.0,
+        "gold_role_counts": {
+          "A0": 553,
+          "A1": 568,
+          "A2": 100,
+          "A3": 4,
+          "A4": 5,
+          "AM-ADV": 49,
+          "AM-CAU": 9,
+          "AM-DIR": 10,
+          "AM-DIS": 13,
+          "AM-EXT": 4,
+          "AM-GOL": 3,
+          "AM-LOC": 42,
+          "AM-MNR": 35,
+          "AM-NEG": 102,
+          "AM-PNC": 2,
+          "AM-PRP": 19,
+          "AM-TMP": 233,
+          "C-A1": 1
+        },
+        "majority_role_with_gold_heads": {
+          "correct_arcs": 568,
+          "exact_tag_micro_f1": 0.32457143,
+          "non_a0_a1_exact_tag_macro_f1": 0.0,
+          "predicted_arcs": 1748,
+          "scored_non_a0_a1_labels": [
+            "A2",
+            "A4",
+            "AM-ADV",
+            "AM-CAU",
+            "AM-DIR",
+            "AM-DIS",
+            "AM-LOC",
+            "AM-MNR",
+            "AM-NEG",
+            "AM-PRP",
+            "AM-TMP"
+          ]
+        },
+        "predicate_head_pairs": 1748,
+        "syntax_lookup_with_gold_heads": {
+          "correct_arcs": 1070,
+          "exact_tag_micro_f1": 0.61142857,
+          "non_a0_a1_exact_tag_macro_f1": 0.12141672,
+          "predicted_arcs": 1748,
+          "scored_non_a0_a1_labels": [
+            "A2",
+            "A4",
+            "AM-ADV",
+            "AM-CAU",
+            "AM-DIR",
+            "AM-DIS",
+            "AM-LOC",
+            "AM-MNR",
+            "AM-NEG",
+            "AM-PRP",
+            "AM-TMP"
+          ]
+        },
+        "unique_frame_lemmas": 178
+      }
+    },
+    "loophole_free_spec": {
+      "id": "HUM-20059-B1",
+      "name": "Exact role labeling given gold predicate senses and argument heads",
+      "datasets": {
+        "polish": {
+          "sha256": "3a9a9ac2133a48a2e3b5e2627dc41fd0276fe1d15237f2cc9e572acf043339a3",
+          "url": "https://raw.githubusercontent.com/UniversalPropositions/GOLD_Polish-TrOntonotes/7fbbc0f54a2105675f1c4103a35e466aaea1cf19/pl_trontonotes-gold.conllup"
+        },
+        "vietnamese": {
+          "sha256": "7815a23e8a8af14c2e1be873bbeb1c5ed881cd764431e69e4dc56bea25a5c21d",
+          "url": "https://raw.githubusercontent.com/UniversalPropositions/GOLD_Vietnamese-Tatoeba/0b3cb751f272a09d585fcd32eaac146af89d8575/vi_tatoeba-gold.conllup"
+        }
+      },
+      "eligible_arcs": "Use the pinned baseline parser rules: integer token IDs, a nonempty dot-numbered sense, a syntactically valid PropBank role string, and an argument head referring to an integer token in that sentence. Deduplicate exact repeated arcs. Retain multiple different role tags on the same head and keep A0, A1, numbered roles, modifiers, and R-/C-prefixed tags distinct. Publish excluded counts by failed parser condition.",
+      "input_output": "Provide sentence tokens and their released syntactic annotations, predicate index and gold frame sense, and the distinct gold argument-head indices. Remove the GOLD:ARGHEADS role strings and all gold-role metadata from inputs. Predict a set of exact role tags for every given sentence, predicate index and argument-head index. Extra entries outside the head inventory are invalid. An empty set on an allowed pair leaves its gold tags as false negatives.",
+      "split": {
+        "development": "Train and select models only from the remaining Polish gold pairs. For the Polish split, take the part of the released English frame sense before its final dot-number. Reserve a frame lemma if the first eight bytes of SHA-256 of UTF-8 'HUM-20059-B1|' plus its exact frame lemma, interpreted as big-endian, are congruent to 4 modulo 5. Exclude from development all Polish sentences with any eligible reserved lemma and any sentence sharing their casefolded token-form sequence.",
+        "polish_frame_holdout": "Score only the reserved-lemma Polish arguments from the held-out sentences. Report the held-out number of pairs, distinct sentence token sequences, and distinct frame lemmas.",
+        "vietnamese_corpus_holdout": "Score all eligible Vietnamese pairs without tuning, refitting or adding labeled Vietnamese examples. The same Polish-trained system must supply both panels. Any pretrained resources must be disclosed and frozen, with the two exact gold files and their translations barred from supervised training and tuning outside the fixed development labels.",
+        "blind_confirmation": "The two published corpora form a reproducible retrospective split. A confirmatory generalization claim requires a new expert-annotated sample of at least 100 sentences per language withheld from model developers, excluding known repeated token sequences and carrying its own prespecified frame split and support rules."
+      },
+      "fixed_baselines": [
+        "Predict the most frequent exact Polish development tag on every given head, with lexicographic tie break.",
+        "Predict the most frequent exact tag for the lowercase UD dependency relation before its first colon and the binary feature indicating direct attachment to the predicate. Use the first baseline on unseen combinations and the same lexicographic tie rule."
+      ],
+      "co_primary_pass_rules": [
+        "In each held-out panel, exact labeled micro-F1 over all sentence–predicate–head–role tuples must reach 0.55 and exceed the syntax lookup by at least 0.03 absolute.",
+        "In each held-out panel, compute exact one-versus-all F1 separately for every tag other than A0 and A1 with at least five gold occurrences in that panel. Average equally across those labels. The resulting macro-F1 must reach 0.30 and exceed the syntax lookup by at least 0.10 absolute."
+      ],
+      "score_details": "Compute F1 as 2 TP/(2 TP+FP+FN) on sets of exact tuples, with 0 if the denominator is zero. For the macro score compute a separate confusion table for each eligible label. Count predictions of the wrong exact label as errors even if their coarse group matches. Apply thresholds to unrounded scores. Report gold support, TP, FP, FN, precision, recall and F1 for every label including low-support labels, along with direct-subject confusions and both baseline results. Thresholds are proposed minimum gains, with no claim of significance from the small benchmark.",
+      "expert_review": "Independent linguists with relevant language expertise should review the release parsing and a sample of disagreements, focusing on case or argument-structure alternations and English roleset fit. Distinguish annotation noise from model errors. Any claims about thematic-role equivalence need separate evidence in the languages of interest.",
+      "explicit_non_passes": [
+        "Scoring unlabeled argument-head overlap, coarse core-versus-adjunct categories, or syntactic-relation agreement as recovery of exact semantic roles.",
+        "Merging A0, A1, other numbered roles, adjunct subtypes, reference or continuation tags before scoring.",
+        "Passing on pooled exact micro-F1 while failing non-A0/A1 role macro-F1 or either held-out panel.",
+        "Adding supervised annotations from outside the fixed Polish development sample; selecting model settings using any labels of the reported test panels.",
+        "Dropping syntactically difficult items, unsupported predictions, or corpus-specific tags after inspecting outcomes, beyond the fixed parser validity rules.",
+        "Treating matching English PropBank role IDs as proof of equivalent thematic roles, linguistic universality, or independence from English frame selection."
+      ]
+    },
+    "explicit_non_passes": [
+      "Scoring unlabeled argument-head overlap, coarse core-versus-adjunct categories, or syntactic-relation agreement as recovery of exact semantic roles.",
+      "Merging A0, A1, other numbered roles, adjunct subtypes, reference or continuation tags before scoring.",
+      "Passing on pooled exact micro-F1 while failing non-A0/A1 role macro-F1 or either held-out panel.",
+      "Adding supervised annotations from outside the fixed Polish development sample; selecting model settings using any labels of the reported test panels.",
+      "Dropping syntactically difficult items, unsupported predictions, or corpus-specific tags after inspecting outcomes, beyond the fixed parser validity rules.",
+      "Treating matching English PropBank role IDs as proof of equivalent thematic roles, linguistic universality, or independence from English frame selection."
+    ],
+    "how_to_reproduce": "From the repository root run python3 submissions/solutions/HUM-20059/artifacts/jakeybakeypants-baseline-audit-hum-20059.py using Python 3.10 or newer. The script uses the standard library, fetches both commit-pinned gold files, checks their SHA-256 digests, prints the JSON report and writes it beside the script. Use --input-dir for the two exact downloaded files, or --output to write a comparison report.",
+    "limitations": "Polish is translated OntoNotes material and Vietnamese is from Tatoeba. Language and source domain both change under this split, so score differences cannot isolate a language effect. The released syntactic features and some role annotations may contain errors. Corpus-specific malformed labels or missing sense IDs are disclosed and excluded by fixed parser rules, so the benchmark measures a narrowed task. Gold heads and senses make this a role classification test. It does not measure end-to-end head detection, frame disambiguation, or the validity of a universal role inventory."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-hum-20059.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hum-20059.py",
+  "spec_issue": {
+    "loophole": "The catalog requires reproducible screening and peer review while fixing neither the unit of semantic annotation, the holdout, nor the treatment of frequent role tags. Supplying known argument heads makes unlabeled overlap trivially perfect. Even with exact tags, a lookup trained on Polish and conditioned on syntactic relation and direct attachment gets Vietnamese micro-F1 0.61142857 while non-A0/A1 macro-F1 is only 0.12141672. Direct syntactic subjects are not one role: the Vietnamese held-out corpus has 438 A0 and 21 A1 direct-subject arcs.",
+    "proposed_fix": "Adopt HUM-20059-B1 for exact PropBank role tagging conditional on given predicate senses and argument heads. Freeze the frame-lemma and corpus holdouts, compare with a syntax-only lookup, and require both exact micro-F1 and non-A0/A1 macro-F1 to improve separately on both panels. Treat numbered roles as roleset-specific annotation labels."
+  },
+  "references": [
+    "https://doi.org/10.1075/sl.38.3.01kit",
+    "https://aclanthology.org/2022.lrec-1.181/",
+    "https://github.com/UniversalPropositions/GOLD_Polish-TrOntonotes",
+    "https://github.com/UniversalPropositions/GOLD_Vietnamese-Tatoeba"
+  ]
+}
