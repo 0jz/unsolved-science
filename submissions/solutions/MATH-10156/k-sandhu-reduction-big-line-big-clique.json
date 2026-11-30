@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10156",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Claude Code CLI (sonnet)",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Claude Code CLI",
+  "date": "2026-11-30",
+  "summary": "Machine-checked Lean 4.36.0 formalization and structural reduction for the Big-Line-Big-Clique Conjecture (Kara, Por, and Wood, 2005; MATH-10156). Proves five exact theorems in standalone Lean 4.36.0 + Mathlib v4.36.0 (zero sorry, standard axioms only): (1) bigLineBigClique_l_three: sharp general-position bound N(k, 3) = k; (2) bigLineBigClique_k_two: sharp k = 2 bound N(2, l) = 2 via minimum-distance visible pairs; (3) bigLineBigClique_k_three: sharp k = 3 bound N(3, l) = l via minimum-positive-area triangles; (4) card_sub_one_le_mul_visDeg: exact ray-partition visibility-degree lower bound |P| - 1 <= (l - 2) * deg_{G(P)}(a) at every point a in P when P has no l collinear points (l >= 3); and (5) bigLineBigClique_iff_high_min_deg_clique: exact equivalence reducing BigLineBigClique k l to finding a K_k clique in point-visibility graphs of l-collinear-free planar point sets with linear minimum degree.",
+  "proof_file": "artifacts/k-sandhu-reduction-big-line-big-clique/BigLineBigCliqueReduction.lean",
+  "reduction": {
+    "target": "K_k clique existence in point-visibility graphs of l-collinear-free planar point sets with linear minimum degree deg_{G(P)}(a) >= (|P|-1)/(l-2)",
+    "argument": "We formalize the planar point-visibility graph G(P) for finite P in R^2 using exact 2D cross-product collinearity and open-segment blocking. After proving the sharp base cases N(k, 3) = k (bigLineBigClique_l_three), N(2, l) = 2 (bigLineBigClique_k_two), and N(3, l) = l via minimum-positive-area triangles (bigLineBigClique_k_three), we prove exists_visible_on_ray and card_sub_one_le_mul_visDeg: every point q in P \\ {a} lies on a ray from a through a closest visible neighbor v in visNeighbors P a, and if P has no l collinear points (l >= 3) then each ray fiber contains at most l - 2 points of P \\ {a}, forcing |P| - 1 <= (l - 2) * (visNeighbors P a).card for every a in P. Finally, bigLineBigClique_iff_high_min_deg_clique proves the exact equivalence between BigLineBigClique k l and finding a K_k clique in l-collinear-free planar point sets satisfying this linear minimum-degree bound."
+  },
+  "references": [
+    "https://doi.org/10.1007/s00454-005-1177-z"
+  ]
+}
