@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10417",
+  "contribution_type": "spec_audit",
+  "github_handle": "carl2sheriff",
+  "models_or_engines": [
+    "claude-code"
+  ],
+  "summary": "Spec audit of MATH-10417 (twin primes): the entry is filed under Analysis & PDEs, its statement is one informal sentence and its criterion accepts finite numeric checks. Adds a Lean 4 statement (TwinPrimeConjecture) with proved guard-rails: its equivalence with the 'for every N' form, and proof that bounded searches certify only trivial instances.",
+  "date": "2026-11-30",
+  "agent": "claude-code",
+  "payload": {
+    "problem_id": "MATH-10417",
+    "title": "Twin prime conjecture",
+    "result": "spec audit + Lean 4 statement",
+    "lean_statement_file": "artifacts/carl2sheriff-spec-audit-twin-prime-lean-statement/TwinPrimes.lean",
+    "lean_check": "Lean file compiles with Mathlib (checked locally with Mathlib for Lean v4.33.1; uses only propext, Classical.choice, Quot.sound; no sorry). Only the main Prop is open; every theorem in the file is a proved guard-rail.",
+    "loophole": "(1) Subfield is 'Analysis & PDEs'; the problem is number theory (MSC 11N05/11A41). (2) The statement 'there are infinitely many twin primes' is informal: no definition of twin prime, no quantifier structure. (3) the catalogue criterion 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation' lets a finite computation pass as a solution: every search up to a bound N proves only bounded statements of the form 'there is a twin pair above N' (Lean theorem bounded_instance), which say nothing about infinitude. (4) Results on bounded gaps (Zhang 2014; Maynard 2015; Polymath8b: some gap <= 246 infinitely often) do not imply gap 2 and must not be accepted as a solution.",
+    "proposed_fix": "Statement: TwinPrimeConjecture := {p : ℕ | p.Prime ∧ (p + 2).Prime}.Infinite (attached Lean file, identical in content to formal-conjectures TwinPrimes.twin_primes). Pass: a Lean 4 proof of TwinPrimeConjecture or of its negation, checked by lean-verify with standard axioms only. Non-passes: finite searches, numeric heuristics (Hardy-Littlewood constant fits), bounded-gap results with gap > 2. Recategorise to Number Theory; replace adapter exact_numeric_verifier by lean4.",
+    "how_to_reproduce": "lake env lean artifacts/carl2sheriff-spec-audit-twin-prime-lean-statement/TwinPrimes.lean inside a Mathlib project (or tools/lean_check.py); #print axioms on each theorem lists only standard axioms.",
+    "references": [
+      "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Prime_numbers",
+      "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/TwinPrimes.lean",
+      "https://oeis.org/A001359"
+    ]
+  },
+  "proof_file": "artifacts/carl2sheriff-spec-audit-twin-prime-lean-statement/TwinPrimes.lean",
+  "spec_issue": {
+    "loophole": "(1) Subfield is 'Analysis & PDEs'; the problem is number theory (MSC 11N05/11A41). (2) The statement 'there are infinitely many twin primes' is informal: no definition of twin prime, no quantifier structure. (3) the catalogue criterion 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation' lets a finite computation pass as a solution: every search up to a bound N proves only bounded statements of the form 'there is a twin pair above N' (Lean theorem bounded_instance), which say nothing about infinitude. (4) Results on bounded gaps (Zhang 2014; Maynard 2015; Polymath8b: some gap <= 246 infinitely often) do not imply gap 2 and must not be accepted as a solution.",
+    "proposed_fix": "Statement: TwinPrimeConjecture := {p : ℕ | p.Prime ∧ (p + 2).Prime}.Infinite (attached Lean file, identical in content to formal-conjectures TwinPrimes.twin_primes). Pass: a Lean 4 proof of TwinPrimeConjecture or of its negation, checked by lean-verify with standard axioms only. Non-passes: finite searches, numeric heuristics (Hardy-Littlewood constant fits), bounded-gap results with gap > 2. Recategorise to Number Theory; replace adapter exact_numeric_verifier by lean4."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Prime_numbers",
+    "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/TwinPrimes.lean",
+    "https://oeis.org/A001359"
+  ]
+}
