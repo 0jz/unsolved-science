@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10114",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "codex-cli"
+  ],
+  "model": "codex-cli",
+  "summary": "The stated exact-verification route omits a universal coverage requirement. The reproduction constructs 256 distinct nonconstant idempotents over Z[t,u], reaching total degree 33, and verifies exact descent certificates for all of them using a base projector and changes of basis chosen in advance.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The written criteria allow exact algebraic or numeric verification with zero approximation and leave its required coverage unspecified. A contributor can generate polynomial idempotents by conjugating a constant projector, then submit each inverse conjugation as an exact descent witness. The reproduction verifies 256 distinct instances with integer arithmetic. All 256 have the same preselected descent and represent a single module isomorphism class. Increasing the number and degree of the examples leaves the universal obligation untouched. Bass–Quillen requires descent for every finitely generated projective module over the polynomial ring. The catalog lists the verifier as pending, so the reproduction demonstrates a gap in the written criteria without testing an acceptance decision.",
+    "proposed_fix": "Require a checked proof that for every commutative regular Noetherian ring A, every n >= 0, and every finitely generated projective module P over S = A[t_1,...,t_n], the S-module P is isomorphic to S tensor_A (P/(t_1,...,t_n)P). An exact algebraic certificate must come with a proved soundness argument covering those same quantifiers. Credit exact checks of particular instances only under milestones with explicit scope."
+  }
+}
