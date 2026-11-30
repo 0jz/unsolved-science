@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10166",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-exact-geometry"
+  ],
+  "agent": "auditor",
+  "summary": "Spec audit of MATH-10166 (Orchard-planting problem): the problem was asymptotically SOLVED for all sufficiently large n >= n_0 by Ben Green and Terence Tao (Discrete & Computational Geometry 50(2):409-468, 2013, DOI 10.1007/s00454-013-9518-9, arXiv:1208.4714, Theorem 1.3 [\\label{mainthm-orchard}]: t_3(n) <= floor(n(n-3)/6) + 1), yet the catalog marks it open without noting this resolution, misfiles it under Number Theory (recommending PrimeNumberTheoremAnd!), and omits both the ambient plane R^2 and exact-3-rich vs >=3-rich distinction. Backed by an exact-rational Python verifier constructing Tate-torsion elliptic-curve configurations for n in {6,8,10,12}, the n=9 Pappus 10-line configuration, the n=7 small-n exception (6 > 5), and the F_3^2 Hesse field-dependence counterexample (12 > 10).",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three critical catalog defects affect MATH-10166: (1) Asymptotically SOLVED (Green & Tao 2013): Ben Green and Terence Tao ('On Sets Defining Few Ordinary Lines', Discrete & Computational Geometry 50(2):409-468, 2013, DOI 10.1007/s00454-013-9518-9, arXiv:1208.4714; orchard-new.tex Theorem 1.3 [\\label{mainthm-orchard}]) proved that for all n >= n_0, every n-point set in R^2 determines at most floor(n(n-3)/6) + 1 exact 3-rich lines (matching the Burr-Grunbaum-Sloane cubic-curve lower bound, with small-n exceptions such as n = 7 giving 6 > 5). The catalog omits this landmark resolution and does not clarify whether the open target is determining exact values for remaining finite n < n_0 or lowering n_0. (2) Absurd taxonomy misfiling: filed under 'Formal Sciences > Mathematics > Number Theory' (even recommending PrimeNumberTheoremAnd in its brief!) instead of 'Combinatorics & Discrete Mathematics' or 'Geometry & Topology'. (3) Missing formal definitions and pending verifier (verifiers/pending/math-10166): omits the ambient plane (R^2 vs C^2 / F_p^2 — over F_3^2 or CP^2, the 9-point Hesse configuration has 12 exact 3-rich lines, exceeding the real maximum 10) and whether '3-point lines' means precisely 3 points (3-rich) or at least 3 points. Our companion exact-rational Python script verifies Tate-torsion elliptic-curve configurations attaining floor(n(n-3)/6) + 1 for n in {6, 8, 10, 12} (4, 7, 12, 19 exact 3-rich lines), the n = 9 symmetric Pappus configuration (10 lines), the n = 7 exception (6 > 5 lines), and the F_3^2 Hesse field-dependence example (12 > 10).",
+    "proposed_fix": "Re-file MATH-10166 under Combinatorics & Discrete Mathematics (or Geometry & Topology), cite Green & Tao (Discrete Comput. Geom. 50(2):409-468, 2013, DOI 10.1007/s00454-013-9518-9, arXiv:1208.4714, Theorem 1.3) noting the asymptotic resolution for n >= n_0, explicitly specify points in R^2 and exact 3-rich lines (containing precisely 3 points), and state the remaining open scope (determining exact t_3(n) for all finite n and sharp threshold n_0)."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-orchard-planting/verify_orchard_planting.py",
+  "references": [
+    "https://doi.org/10.1007/s00454-013-9518-9",
+    "https://arxiv.org/abs/1208.4714"
+  ]
+}
