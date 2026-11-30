@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10016",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Specification audit of CS-10016 ('Hilbert's tenth problem over the field of rational numbers') exposing four critical loopholes: (1) noun-phrase stub statement with missing verifier verifiers/pending/cs-10016 and incompatible scalar exact_numeric_verifier adapter, (2) quantifier-prefix loophole—Koenigsmann (Annals 2016) already gave a universal (forall) definition of Z in Q making exists-forall formulas undecidable, whereas HTP(Q) requires pure existential (exists) solvability, (3) already-decidable low-degree/local-global loopholes (degree <= 2 is decidable via Hasse-Minkowski, whereas Selmer's cubic 3x^3+4y^3+5z^3=0 violates the Hasse principle), and (4) ring-vs-field substitution (HTP(Z) DPRM 1970, HTP(C) Nullstellensatz, or O_K). Reproducible Python 3.12 script verifies Hasse-Minkowski degree-2 witnesses and Selmer's cubic (Hensel-smooth locally for p <= 19 yet 0 rational hits up to height 40), formalizing benchmark CS-10016-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-cs-10016.py",
+  "spec_issue": {
+    "loophole": "CS-10016 has four compounding specification loopholes verified against the repository and live Crossref records: (1) Noun-phrase stub, missing verifier & adapter mismatch: statement is an unquantified noun phrase ('Hilbert's tenth problem over the field of rational numbers'), verifiers/pending/cs-10016 does not exist on disk, and exact_numeric_verifier expects a scalar number rather than a formal decidability/undecidability proof in Lean 4 / Coq. (2) Existential vs. forall-exists quantifier loophole: Julia Robinson (1949) showed Th(Q) is undecidable via forall-exists, and Koenigsmann (Annals of Math 2016, DOI 10.4007/annals.2016.183.1.2, 30 citations) defined Z universally in Q, making exists-forall Diophantine formulas undecidable; HTP(Q) specifically asks only about pure existential solvability (exists x in Q^n, f(x)=0). (3) Degree <= 2 Hasse-Minkowski & local-global loopholes: linear (d=1) and quadratic (d=2) forms over Q are already decidable via Hasse-Minkowski, whereas degree >= 3 breaks local-global decidability. Live script jakeybakeypants-audit-cs-10016.py verifies x^2+y^2-3z^2=0 has 0 nonzero mod-3 pairs and x^2+y^2-5z^2=0 has (1,2,1), while Selmer's cubic 3x^3+4y^3+5z^3=0 has Hensel-smooth local witnesses for all p in {2,3,5,7,11,13,17,19} (including mod 27 generalized Hensel at p=3) yet 0 nonzero rational solutions for |x|,|y|,|z| <= 40. (4) Domain & Mazur-conjecture loopholes: omits fixing Q (excluding Z, C, R, and O_K) and leaves unstated whether Mazur's topology conjecture can be contradicted.",
+    "proposed_fix": "Adopt anti-loophole benchmark CS-10016-B1 and replace exact_numeric_verifier with a formal decidability/reduction verifier: (1) Pin the exact decision problem HTP(Q): given a finite polynomial f in Z[x_1,...,x_n] with unbounded variables n and unbounded degree d >= 3, decide whether there exists (x_1,...,x_n) in Q^n such that f(x_1,...,x_n) = 0 (pure existential prefix, no universal quantifiers). (2) Require either an unconditional terminating decision algorithm for all (n, d) or an unconditional many-one reduction from an undecidable problem (e.g. HTP(Z)) defining Z existentially (without universal quantifiers or unproved conjectures). (3) Explicitly forbid degree <= 2 / genus-0 solvers, exists-forall or full first-order Th(Q) undecidability proofs (Koenigsmann 2016), and domain substitutions (Z, R, C, or rings of integers O_K), and require passing CS-10016-B1 checks (deciding ternary quadratic forms and rejecting Selmer's cubic 3x^3+4y^3+5z^3=0 despite local Hensel smoothness)."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_computer_science#Algorithmic_number_theory",
+    "https://doi.org/10.4007/annals.2016.183.1.2"
+  ]
+}
