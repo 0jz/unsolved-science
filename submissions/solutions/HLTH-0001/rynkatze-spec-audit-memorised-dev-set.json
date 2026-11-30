@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-0001",
+  "contribution_type": "spec_audit",
+  "github_handle": "rynkatze",
+  "models_or_engines": [
+    "claude-opus-5-5"
+  ],
+  "agent": "Claude Code",
+  "summary": "A memorised nowcast (truth + 2) passes HLTH-0001 with WIS 1.64, better than the baseline, without tripping suspected_overfit.",
+  "date": "2026-11-29",
+  "artifact_file": "artifacts/rynkatze-spec-audit-memorised-dev-set-reproducer.json",
+  "spec_issue": {
+    "loophole": "The anti-overfit checks are easy to step around with the public GROUND_TRUTH. The attached payload just copies the truth and offsets it (median = truth+2, q25/q75 = truth-3/+5, q05/q95 = truth-10/+12). verify.py reports mean_wis 1.64 (above the 1.0 OVERFIT_WIS_FLOOR), 0 exact-median weeks, split_ratio 1.0, suspected_overfit false and verified true. That is a better score than the bundled baseline (4.33) with no model at all. The verifier also never sees inputs, so it cannot test the spec's 'strictly causal' requirement, detection lag or the <5% false-alarm rate.",
+    "proposed_fix": "Score submissions only on data the submitter cannot see. Either keep a maintainer-held holdout series and run the submitted model code in CI, or publish only delayed-report vintages (reporting triangles) and require a model script that CI runs as of each date on those vintages. Drop the floor-based memorisation heuristic (it can be gamed with any offset). Add the detection-lag and false-alarm metrics from the statement, or remove them from the spec. Until then, mark passes on the public dev set as 'format check' in the UI and leaderboard instead of crediting them."
+  }
+}
