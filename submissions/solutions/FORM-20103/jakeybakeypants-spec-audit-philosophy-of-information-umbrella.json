@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20103",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit of FORM-20103: catalog treats Dodig-Crnkovic & Hofkirchner (Information 2(2):327-359, 2011; doi:10.3390/info2020327) as a single tier1_formal 'Databases & Information Retrieval' problem with an exact_numeric_verifier, when it is actually a qualitative philosophy-of-information review of Floridi's 18 open problems (OpenAlex top topics: 'Scientific Research and Philosophical Inquiry', 'Cybernetics and Technology in Society', 'Information Society and Technology Trends'); formalized as FORM-20103-B1 with live Crossref/OpenAlex/arXiv checks (20/44 citations, 6 arXiv hits) and a Bar-Hillel-Carnap vs. Floridi TSSI ambiguity check.",
+  "references": [
+    "https://doi.org/10.3390/info2020327",
+    "https://api.crossref.org/works/10.3390/info2020327",
+    "https://api.openalex.org/works/W2158510049"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20103.py",
+  "spec_issue": {
+    "loophole": "FORM-20103 is an OpenAlex stub for a 33-page qualitative survey paper ('Floridi's \"Open Problems in Philosophy of Information\", Ten Years Later', Dodig Crnkovic & Hofkirchner 2011, doi:10.3390/info2020327) misfiled under Computer Science > Databases & Information Retrieval with tier1_formal and adapter='exact_numeric_verifier' (verifiers/pending/form-20103). This creates four fatal specification loopholes: (1) 18-in-1 umbrella ambiguity: the paper reviews eighteen open problems across five philosophical areas (information definition, semantics, intelligence/cognition, informational universe/nature, values/ethics) without selecting any single problem or theorem; (2) Non-formalizability / non-falsifiability: philosophical questions such as 'What is information?' or 'How is information ethics grounded?' have no objective ground truth for Lean 4 / Coq or an exact_numeric_verifier; (3) Definition-shopping reward hack: even restricting to quantitative semantic information (Problems 1-2), leaving the formal axioms unspecified lets an agent pick whichever measure suits a desired claim—for instance, on a contradiction (P=0.0), Bar-Hillel-Carnap gives cont=1.00 / inf=inf whereas Floridi's TSSI gives iota=0.00; (4) Domain misclassification: OpenAlex top topics are Philosophy/Cybernetics/Information Society, not Databases & Information Retrieval.",
+    "proposed_fix": "Retire or quarantine FORM-20103 from the tier1_formal exact_numeric_verifier queue as an unformalized philosophical survey umbrella; if retained as FORM-20103-B1, split out only genuinely mathematical sub-problems (e.g., formalizing Bar-Hillel-Carnap vs. Floridi TSSI axiomatically in Lean 4 / Coq, or concrete algorithmic information / symbol-grounding reductions) into distinct problem entries with explicit axiom systems, target theorems, and a formal-proof or non-numeric verifier, and reclassify the parent entry out of Databases & Information Retrieval."
+  }
+}
