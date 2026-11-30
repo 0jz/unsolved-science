@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30051",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30051 (arXiv:2503.22732v2, Reasoning Beyond Limits: Advances and Open Problems for LLMs): exposes Robotics misclassification (vs. cs.LG/cs.CL), 145-heading 27-LLM review conflation, truncated 359-char statement, and missing verifiers/pending/arxc-30051 via chained-step decay (95%->7.69% at L=50), 32x token-budget distortion, and 18pp contamination inflation calculations. Formalizes ARXC-30051-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30051.py",
+  "payload": {
+    "problem_id": "ARXC-30051",
+    "title": "Reasoning Beyond Limits: Advances and Open Problems for LLMs",
+    "arxiv_metadata": {
+      "arxiv_id": "2503.22732v2",
+      "citation_date": "2025/03/26",
+      "author_count": 3,
+      "subjects": "Machine Learning (cs.LG); Computation and Language (cs.CL)",
+      "abstract_char_count": 1841
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 145,
+      "reviewed_llm_subsection_count": 25
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Robotics",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30051",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 359,
+      "catalog_statement_truncated": true
+    },
+    "llm_reasoning_loophole_metrics": {
+      "step95_L10_chain_acc_pct": 59.87,
+      "step95_L20_chain_acc_pct": 35.85,
+      "step95_L50_chain_acc_pct": 7.69,
+      "short500_vs_long16000_token_multiplier": 32,
+      "efficiency_drop_ratio": 27.32,
+      "contamination_30pct_inflation_pts": 18.0
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30051-B1",
+      "name": "Dynamic Uncontaminated Multi-Step LLM Reasoning & Token-Budgeted Scaling Benchmark",
+      "scope_decomposition": "Separate descriptive literature cataloging of 27 2023-2025 models, MLLMs, SSMs, and MoE architectures from computable reasoning benchmarks targeting the paper's four open challenges (unsupervised multi-step reasoning, chained-task execution, structured/generative balance, long-context tool integration).",
+      "co_primary_evaluation": [
+        "1. Deep chained-task execution (L in {10, 20, 50} steps): evaluate end-to-end exact trajectory correctness on procedurally generated, parameterized tasks rather than single-step or L <= 3 proxies (exposing 95%->7.69% L=50 exponential decay).",
+        "2. Token- and FLOP-budgeted Pareto frontier: score accuracy across matched output-token caps B in {512, 2048, 8192, 16384} against compute-matched baselines, preventing 32x token blowups (27.32x efficiency drop) from masquerading as architectural reasoning gains.",
+        "3. Fresh post-cutoff procedural generation: generate novel randomized problem instances at test time with zero static-benchmark memorization (blocking +18.0 pp contamination inflation)."
+      ],
+      "explicit_non_passes": [
+        "Evaluating reasoning on static pretraining-contaminated benchmarks (e.g. unparameterized GSM8K/MATH splits).",
+        "Comparing unbounded 16k-token reasoning traces against 500-token baselines without token/compute normalization.",
+        "Submitting tier1_formal / exact_numeric_verifier proofs against non-existent verifiers/pending/arxc-30051 for a 145-heading LLM survey."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30051 ('Reasoning Beyond Limits: Advances and Open Problems for LLMs', arXiv:2503.22732v2 by Ferrag et al., 2025) has four concrete specification loopholes verified live: (1) Extreme taxonomic misclassification: catalog files ARXC-30051 under Computer Science / Robotics (computer-science__robotics), whereas arXiv subjects are Machine Learning (cs.LG) and Computation and Language (cs.CL). (2) 145-heading descriptive-review conflation: live HTML inspection reveals 145 headings reviewing 27 LLMs (25 Section III subsections), MLLMs, SSMs, MoE, and RAG with no formal conjecture, yet the catalog tags it tier1_formal / exact_numeric_verifier with missing verifier_repo='verifiers/pending/arxc-30051'. (3) Severely truncated statement: catalog cuts off at 359 chars ('...and distillation have...') vs. the 1,841-char abstract, omitting all four open challenges. (4) Chained-step, token-budget, and contamination loopholes: 95.0% step accuracy decays exponentially to 59.87% (L=10), 35.85% (L=20), and 7.69% (L=50); 32x CoT token scaling (500->16,000 tokens for 70%->82%) cuts accuracy/1k-tokens 27.32x; and 30% benchmark contamination inflates 40% clean accuracy to 58% (+18.0 pp).",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30051-B1 and update ARXC-30051: (1) Reclassify subfield from Robotics to Machine Learning / NLP (cs.LG / cs.CL), restore the full 1,841-character abstract, and reclassify verification from tier1_formal / exact_numeric_verifier to docker_benchmark scoped to the four open reasoning challenges. (2) Implement verifiers/pending/arxc-30051 enforcing procedurally generated post-cutoff multi-step chains (L in {10, 20, 50}) evaluated across matched token-budget Pareto curves B in {512, 2048, 8192, 16384}."
+  },
+  "references": [
+    "https://arxiv.org/abs/2503.22732v2",
+    "https://arxiv.org/html/2503.22732v2"
+  ]
+}
