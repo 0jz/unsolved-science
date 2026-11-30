@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40011",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PROT-40011: exposes historical benchmark leakage & obsolescence (CASP14 static monomer folding was solved by AlphaFold2 in 2020 and all 185,385 pre-2022 PDB entries are inside modern training sets), missing CASP16+ open frontiers (RNA, ligand co-folding, large heteromultimers, conformational ensembles), and an unregistered verifier; backed by live Crossref + RCSB PDB Search v2 counts (49,722 post-2024 entries), formalizing PROT-40011-B1.",
+  "date": "2026-11-30",
+  "payload": {
+    "problem_id": "PROT-40011",
+    "title": "Critical assessment of methods of protein structure prediction (CASP)--Round XIV",
+    "result": "Spec audit and live RCSB PDB / Crossref baseline, not a structure predictor: PROT-40011 is currently an OpenAlex stub for the 2021 retrospective CASP14 assessment paper (Kryshtafovych et al., Proteins 2021, doi:10.1002/prot.26237), with generic criteria ('Reproducible structural accuracy or ensemble benchmark (RMSD/lDDT/NMR) outperforming baseline on blind PDB/CASP split') and an unregistered verifier ('verifiers/pending/prot-40011'). Because CASP14 (2020) was the round where AlphaFold2 solved single-domain static monomer folding—and all 185,385 pre-2022 PDB entries (including every CASP14 target) are now inside modern post-2021 training and template sets—evaluating on historical CASP14 monomer GDT_TS is both superseded and 100% leaked. Our live RCSB PDB Search v2 audit quantifies the 49,722 post-2024 prospective entries spanning the genuine CASP16+ open frontiers (3,290 RNA-containing structures, 36,899 protein-ligand complexes, 10,163 large >=3-entity heteromultimers) and formalizes prospective multi-modality benchmark PROT-40011-B1.",
+    "method": "Audited the PROT-40011 catalog entry and implemented a zero-dependency Python 3.12 script querying live Crossref REST API (CASP14 assessment doi:10.1002/prot.26237; CASP15 assessment doi:10.1002/prot.26617) and live RCSB PDB Search v2 API for pre-2022 leaked PDB entries (185,385) vs. post-2024-01-01 prospective entries (49,722 total; 3,290 RNA-containing; 36,899 protein-ligand; 10,163 large heteromultimers with >=3 distinct protein entities).",
+    "loophole": "PROT-40011 has four critical anti-loophole failures: (1) Historical & superseded benchmark leakage: CASP14 (2020) static single-domain monomer folding was solved by AlphaFold2 (median GDT_TS > 90), and all 185,385 pre-2022 PDB structures—including every CASP14 target—have been public for 5+ years and memorized by post-2021 models (OpenFold, ESMFold, AlphaFold3, Boltz-1, Chai-1). Running any modern model on CASP14 trivially 'outperforms' pre-AF2 baselines via leakage. (2) Omission of genuine CASP15/CASP16+ open frontiers: static monomer RMSD/GDT_TS completely ignores the unsolved biomolecular frontiers—RNA 3D folding, non-homologous protein-ligand co-folding, large heteromultimers/antibody-antigen assemblies, and multi-state conformational ensembles. (3) No prospective blind registration protocol: retrospective 'blind PDB splits' without frozen post-submission release dates allow cherry-picking or post-hoc template leakage. (4) Unregistered verifier: verifier_repo points to 'verifiers/pending/prot-40011' (absent from VERIFIER_MAP).",
+    "loophole_free_spec": {
+      "id": "PROT-40011-B1",
+      "name": "Prospective Blind CASP16+ Multi-Modality Biomolecular Structure & Ensemble Benchmark",
+      "source_paper": {
+        "citation": "Kryshtafovych A, Schwede T, Topf M, Fidelis K, Moult J. Critical assessment of methods of protein structure prediction (CASP)--Round XIV. Proteins 89(12):1607-1617 (2021). doi:10.1002/prot.26237",
+        "successor_anchor": "Kryshtafovych A et al. Critical assessment of methods of protein structure prediction (CASP)--Round XV. Proteins 91(12):1539-1550 (2023). doi:10.1002/prot.26617"
+      },
+      "blindness_and_anti_leakage_contract": "Strict prospective blind evaluation (official CASP16+/CAMEO pre-release target submissions timestamped before PDB release, OR a frozen rolling post-cutoff PDB split released strictly AFTER model weight freeze, filtered to < 30% sequence identity for proteins, < 80% for RNA, and Tanimoto < 0.50 for novel small-molecule ligands). Historical CASP14/pre-2022 targets are strictly disqualified.",
+      "co_primary_outcomes": [
+        "Co-primary 1 (RNA & Protein-RNA 3D Structure): On blind prospective RNA targets (N >= 25), achieve mean RNA TM-score >= 0.65 and lDDT >= 0.70 (beating AlphaFold3 / CASP15-16 top baselines by >= +0.05 TM-score).",
+        "Co-primary 2 (Non-Homologous Protein-Ligand Co-Folding): On blind prospective protein-ligand complexes with novel pockets/ligands (Tanimoto < 0.50 to training ligands, N >= 50), achieve >= 75% pocket-aligned ligand RMSD <= 2.0 A AND mean lDDT-PLI >= 0.80 without violating physical stereochemistry/clash checks (PoseBusters pass rate >= 90%).",
+        "Co-primary 3 (Large Heteromultimers & Multi-State Conformational Ensembles): On blind large heteromultimers (>= 3 distinct chains / antibody-antigen complexes, N >= 40), achieve mean DockQ >= 0.55 (+0.05 over baseline); AND on multi-state/fold-switching targets (N >= 15), predict BOTH alternative experimental conformations within <= 2.5 A TM/RMSD (ensemble recall >= 70%) rather than collapsing to a single static crystal state."
+      ],
+      "explicit_non_passes": [
+        "Evaluating on historical CASP14 (2020) or pre-2022 PDB targets (100% leaked and superseded).",
+        "Static single-domain monomer GDT_TS / RMSD benchmarks alone without RNA, novel-ligand PoseBusters co-folding, large heteromultimer DockQ, or multi-state ensemble evaluation.",
+        "Retrospective unblinded PDB evaluations lacking a verified model-weight freeze timestamp predating target PDB release dates.",
+        "Physically invalid ligand poses (steric clashes, broken bond lengths/chirality failing PoseBusters) achieving low raw RMSD."
+      ],
+      "pass_criteria": "Prospective blind evaluation (timestamped pre-release CASP16+/CAMEO or strictly post-weight-freeze PDB split with < 30% protein / < 0.50 ligand Tanimoto holdout) passing Co-primary 1 (RNA), Co-primary 2 (PoseBusters-valid novel ligand co-folding), and Co-primary 3 (large heteromultimer DockQ & multi-state ensemble recall) inside a registered deterministic verifier in VERIFIER_MAP."
+    },
+    "key_numbers": {
+      "crossref_casp14_2021_citations": 563,
+      "crossref_casp15_2023_citations": 179,
+      "rcsb_pre2022_casp14_era_entries": 185385,
+      "rcsb_post2024_prospective_entries": 49722,
+      "rcsb_post2024_rna_entries": 3290,
+      "rcsb_post2024_protein_ligand_entries": 36899,
+      "rcsb_post2024_large_heteromultimers_ge3": 10163
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (doi:10.1002/prot.26237, doi:10.1002/prot.26617) and live RCSB PDB Search v2 API queried on 2026-11-30.",
+      "caveats": [
+        "Post-2024 RCSB PDB counts represent raw prospective candidate pools before <30% protein sequence identity, <80% RNA identity, and <0.50 ligand Tanimoto novelty filtering."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/PROT-40011/artifacts/jakeybakeypants-baseline-audit-prot40011.py (Python 3.12 standard library only, zero external dependencies). Queries live Crossref and RCSB PDB Search v2 APIs for pre-2022 vs. post-2024 RNA, protein-ligand, and large-heteromultimer pools, writes jakeybakeypants-baseline-audit-prot40011-results.json, and exits 0 iff all API queries succeed.",
+    "limitations": "This is a specification audit and live RCSB PDB / Crossref baseline only. It does not train a biomolecular structure predictor and does not register a verifier under verifiers/prot-40011/.",
+    "references": [
+      "https://doi.org/10.1002/prot.26237",
+      "https://doi.org/10.1002/prot.26617",
+      "https://search.rcsb.org/rcsbsearch/v2/query"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-prot40011-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40011.py",
+  "spec_issue": {
+    "loophole": "PROT-40011 is an OpenAlex stub for the 2021 retrospective CASP14 assessment report (Kryshtafovych et al., Proteins 2021, doi:10.1002/prot.26237), with generic criteria ('Reproducible structural accuracy or ensemble benchmark (RMSD/lDDT/NMR) outperforming baseline on blind PDB/CASP split') and an unregistered verifier ('verifiers/pending/prot-40011'). It has three fatal loopholes: (1) Historical & superseded leakage: CASP14 (2020) static monomer folding was solved by AlphaFold2 (median GDT_TS > 90), and all 185,385 pre-2022 PDB entries (including every CASP14 target) are inside modern post-2021 training sets—so re-running any modern model on CASP14 trivially 'beats' pre-AF2 baselines via leakage. (2) Omission of CASP16+ open frontiers: static monomer RMSD ignores the genuine unsolved biomolecular frontiers—RNA 3D folding (3,290 post-2024 PDB entries), novel protein-ligand co-folding (36,899 post-2024 entries), large >=3-entity heteromultimers (10,163 post-2024 entries), and multi-state conformational ensembles. (3) No verified pre-release / post-weight-freeze timestamp protocol.",
+    "proposed_fix": "Replace historical CASP14 monomer evaluation with prospective blind CASP16+ multi-modality benchmark PROT-40011-B1: (1) Strictly disqualify pre-2022/CASP14 targets; require timestamped prospective CASP16+/CAMEO submissions or strictly post-weight-freeze PDB splits filtered to < 30% protein seq-id, < 80% RNA identity, and < 0.50 ligand Tanimoto. (2) Require Co-primary 1 (RNA): mean RNA TM-score >= 0.65 & lDDT >= 0.70 (+0.05 over baseline, N >= 25). (3) Require Co-primary 2 (Novel ligand co-folding): >= 75% pocket-aligned ligand RMSD <= 2.0 A, mean lDDT-PLI >= 0.80, and >= 90% PoseBusters physical validity (N >= 50). (4) Require Co-primary 3 (Large heteromultimers & ensembles): mean DockQ >= 0.55 on >= 3-entity complexes (N >= 40) AND >= 70% dual-state recall (<= 2.5 A) on multi-state conformational switchers (N >= 15), verified by a registered verifier in VERIFIER_MAP."
+  },
+  "references": [
+    "https://doi.org/10.1002/prot.26237",
+    "https://doi.org/10.1002/prot.26617"
+  ]
+}
