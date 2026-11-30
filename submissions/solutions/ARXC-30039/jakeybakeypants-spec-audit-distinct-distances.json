@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30039",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30039 (arXiv:1406.1949v3, Distinct Distances: Open Problems and Current Bounds): exposes 39-problem survey conflation (Problems 1-39), 106-char statement vagueness, missing verifiers/pending/arxc-30039, math.CO/cs.CG misclassification, and finite-lattice exact_numeric_verifier loopholes via exact 2D (430 at N=1024) and 3D (211 at N=1728) lattice calculations. Formalizes ARXC-30039-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30039.py",
+  "payload": {
+    "problem_id": "ARXC-30039",
+    "title": "Distinct Distances: Open Problems and Current Bounds",
+    "arxiv_metadata": {
+      "arxiv_id": "1406.1949v3",
+      "citation_date": "2014/06/08",
+      "author_count": 1,
+      "subjects": "Combinatorics (math.CO); Computational Geometry (cs.CG)",
+      "abstract_char_count": 110
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 13,
+      "numbered_problem_count": 39,
+      "numbered_problem_range": [
+        1,
+        39
+      ]
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Algorithms & Theory of Computation",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30039",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 106,
+      "catalog_impact_rank": "nobel"
+    },
+    "distinct_distance_metrics": {
+      "grid_2d_n32_N1024_distinct_distances": 430,
+      "grid_2d_n32_ratio_over_N_div_sqrt_lnN": 1.105557,
+      "grid_2d_n32_ratio_over_N_div_lnN": 2.910677,
+      "grid_3d_n12_N1728_distinct_distances": 211,
+      "grid_3d_n12_ratio_over_N_pow_2_3": 1.465278
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30039-B1",
+      "name": "Erdo\u0308s Distinct Distances 39-Problem Scoped Lean 4 Benchmark",
+      "problem_decomposition": "Decompose ARXC-30039 into 39 individually numbered milestones (ARXC-30039.M1 .. M39) matching Problems 1-39 in Sheffer (2014), separating already-proved Guth-Katz 2D Omega(N/log N) bounds from genuinely open variants (2D structural characterizations, R^d for d >= 3, bipartite, restricted/general-position, and local distinct-distance problems).",
+      "formal_verification_rules": [
+        "1. Universal Lean 4 / Coq formalization only for asymptotic lower/upper bounds (e.g., closing the sqrt(log N) factor in R^2 or proving Omega(N^(2/d - eps)) in R^d for d >= 3), quantified over ALL point sets P of size N -> infinity.",
+        "2. Explicit construction counterexamples (e.g., restricted point sets or additive-combinatorics constructions) verified symbolically over an infinite family parameterized by N, not a single finite lattice.",
+        "3. Prohibit finite-N lattice/grid checks (such as 2D N<=1024 giving 430 distances or 3D N<=1728 giving 211 distances) from counting as solutions under exact_numeric_verifier."
+      ],
+      "explicit_non_passes": [
+        "Submitting finite-N lattice distance counts (e.g. N <= 1728) as proof of asymptotic distinct-distance bounds.",
+        "Re-proving the 2010/2015 Guth-Katz Omega(N / log N) 2D bound as if it were still open.",
+        "Claiming resolution of ARXC-30039 without specifying which of Problems 1-39 is addressed."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30039 ('Distinct Distances: Open Problems and Current Bounds', arXiv:1406.1949v3 by Adam Sheffer, 2014) has four concrete specification loopholes verified live: (1) 39-problem survey conflation: live HTML inspection reveals 39 distinct numbered problems (Problem 1..Problem 39 across 13 sections: structure of point sets, restricted 2D sets, higher dimensions R^d, bipartite problems, repeated-distance-free subsets, local properties, additive combinatorics), yet the catalog collapses all 39 into one entry with impact_rank='nobel'. (2) 106-character vagueness: the catalog statement ('We survey the variants of Erdos' distinct distances problem and the current best bounds for each of those.') names zero problems or bounds. (3) Missing verifier and adapter mismatch: verifier_repo='verifiers/pending/arxc-30039' does not exist, and exact_numeric_verifier cannot adjudicate asymptotic Big-Omega/Big-O statements. (4) Finite-lattice numeric loophole: our exact lattice solver computes 430 distinct distances on 32x32 (N=1024, ratio 1.105557 over N/sqrt(ln N) and 2.910677 over N/ln N) and 211 on 12x12x12 (N=1728, ratio 1.465278 over N^(2/3)), showing finite checks cannot distinguish asymptotic logarithmic or dimensional exponents.",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30039-B1 and update ARXC-30039: (1) Reclassify subfield to Combinatorics / Computational Geometry (math.CO / cs.CG) and adjust impact_rank if scoped per-problem. (2) Decompose into Problems 1-39 (ARXC-30039.M1..M39) with explicit mathematical statements and post-2015 status notes (distinguishing proved Guth-Katz Omega(N/log N) from open R^d, structural, and bipartite conjectures). (3) Require universally quantified Lean 4 / Coq asymptotic proofs or infinite-family symbolic constructions, barring finite-N lattice enumerations."
+  },
+  "references": [
+    "https://arxiv.org/abs/1406.1949v3",
+    "https://arxiv.org/html/1406.1949v3"
+  ]
+}
