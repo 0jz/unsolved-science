@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10124",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "GPT-6.2 Astra",
+    "Claude Fable 5.2 (high)",
+    "Claude Opus 5.5 (high)",
+    "Python 3.12 / Poppler pdftotext"
+  ],
+  "agent": "Codex",
+  "date": "2026-11-30",
+  "summary": "Dated preprint claims d·sqrt(r) > sum of multiplicities for every plane curve through r ≥ 10 very general complex points, with unequal multiplicities allowed.",
+  "spec_issue": {
+    "loophole": "The card speaks of a 'minimal degree required' with no threshold on the number of points, no field, and no meaning for 'very general'. Theorem 1.1 of the OpenAI preprint dated September 23, 2026 is a strict lower bound on degree for r ≥ 10 complex points, not a formula for the least degree of each multiplicity vector.",
+    "proposed_fix": "Record the claim of Theorem 1.1 (PDF page 1): for each integer r ≥ 10 there is a countable union E_r of proper Zariski-closed subsets of the space of r distinct points of the complex projective plane, with nonempty complement, such that for every tuple outside E_r the following holds. Every nonzero effective plane curve C of degree d ≥ 1, possibly reducible or nonreduced, with multiplicity at least m_i ≥ 0 at p_i satisfies d·sqrt(r) > m_1+...+m_r. Success means the strict inequality with one exceptional set E_r serving all degrees and all multiplicity vectors at once. Attribute it to the dated preprint as a reported, not independently certified, result. At r = 9 a nonzero cubic passes through any nine points. With d = 3 and all m_i = 1 this gives d·sqrt(r) = 9 = m_1+...+m_9, so the strict inequality fails and the range must start at r = 10. The excerpt credits Nagata with the cases where r is a perfect square at least 16. A check confined to those r therefore does not test the preprint's new claim; the distinguishing cases include r = 10 through 15 and every nonsquare r. Attribute this result to the cited preprint and record independent proof review separately."
+  },
+  "artifact_file": "artifacts/davegoldblatt-nagata-strict-inequality-ten-or-more-very-general-points/source_check.py",
+  "references": [
+    "https://raw.githubusercontent.com/openai/math/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Nagatas-Conjecture-for-Plane-Curves-September-23-2026/main.pdf",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Algebraic_geometry"
+  ]
+}
