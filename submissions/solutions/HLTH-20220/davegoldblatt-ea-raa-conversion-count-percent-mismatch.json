@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20220",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "Among the 47 patients whose right aortic arch was found at right thoracotomy, the abstract gives 29 (61.7%) repaired through the same approach and 15 (38.3%) converted. 29 + 15 = 44, not 47; 15/47 is 31.9%, and 38.3% of 47 corresponds to 18 patients.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-ea-raa-conversion-count-percent-mismatch/audit.md",
+  "spec_issue": {
+    "loophole": "The Results paragraph of the abstract splits the 47-patient subgroup into two outcomes whose percentages sum to 100.0% but whose counts sum to 44. The 61.7% is reproduced only by 29/47. No denominator from 15 to 54 turns a numerator of 15 into 38.3%, and at denominator 47 only a numerator of 18 displays as 38.3%. So either the conversion count is 18, or the count is 15 and three patients followed a pathway the abstract does not describe. The pooled conversion rate a reader extracts is 31.9% or 38.3% depending on which printed number is trusted.",
+    "proposed_fix": "An acceptance test for this review should require the 47-patient subgroup to be fully partitioned: same-approach repairs + conversions + any other pathway = 47, with each percentage recomputed from its count and a stated denominator. The per-study extraction table should then be checked to decide between 18 conversions and 15 conversions plus 3 separately described patients. Until that is resolved, quote the conversion proportion as 15/47 to 18/47 (31.9% to 38.3%), not as a single value."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.jpedsurg.2015.10.043",
+    "https://pubmed.ncbi.nlm.nih.gov/26592954/"
+  ]
+}
