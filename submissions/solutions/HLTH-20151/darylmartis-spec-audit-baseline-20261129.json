@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20151",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: eating-behavior / obesity grand challenge has no testable claim; formalize as halt-the-rise benchmark HLTH-20151-B1 (overweight share and diabetes death rate at or below 2017 levels, sustained 2 years)",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "The overweight share and the diabetes death rate are population outcome proxies, not measures of eating-behaviour research; B1 states this gap and does not present a halt in the obesity epidemic as a measured advance in nudges, eHealth or food-policy interventions.",
+        "The diabetes series ends in 2021 (WHO Global Health Estimates 2000-2021), so no post-2021 evaluation of that co-primary is possible yet; the overweight series runs to 2024. A pass would need both co-primaries at target in the same two consecutive years, so the diabetes lag binds the earliest possible pass year to 2021 data.",
+        "The overweight share is age-standardized and covers adults 18+ of both sexes; the diabetes death rate is a crude rate, not age-standardized, so it rises partly as the population ages. Both series have risen every year in their ranges, so the 'halt the rise' target is demanding, not a soft floor."
+      ],
+      "data_source": "Our World in Data grapher, share-of-adults-who-are-overweight.csv (WHO / NCD-RisC, age-standardized, adults 18+) and death-rate-from-diabetes-ghe.csv (WHO Global Health Estimates, both sexes, World 2000-2021), ?v=1&csvType=full&useColumnShortNames=false, User-Agent Mozilla/5.0 (spec-audit).",
+      "key_numbers": {
+        "benchmark_pass": "NOT MET: the share of adults who are overweight was 44.60% in 2024 (target at or below the 2017 level of 40.03%; it has risen every year since 1980) and the diabetes death rate was 20.36 per 100,000 in 2021 (target at or below the 2017 level of 18.46 per 100,000), so the WHO 'halt the rise in diabetes and obesity' target is met on neither co-primary. No sustained two-year pass can be assessed.",
+        "diabetes_death_rate_2017": 18.46,
+        "diabetes_death_rate_2021": 20.36,
+        "diabetes_death_rate_change_pct_rel_2017_to_latest": 10.32,
+        "diabetes_death_rate_target_per_100k": 18.46,
+        "overweight_share_2017_pct": 40.03,
+        "overweight_share_2024_pct": 44.6,
+        "overweight_share_change_pct_rel_2017_to_latest": 11.42,
+        "overweight_share_target_pct": 40.03
+      }
+    },
+    "how_to_reproduce": "python3 baseline_audit_hlth20151.py (standard library only, in the submission artifacts). It fetches the Our World in Data overweight-share CSV and the WHO Global Health Estimates diabetes death-rate CSV live, prints the full tables, writes baseline_results_hlth20151.json, and exits 0 only if the overweight share has World values for 2017 and 2024 and the diabetes death rate has World values for 2017 and 2021. Re-run with the same sources to get the same numbers, subject to WHO / NCD-RisC revisions.",
+    "limitations": "This is a formalization and baseline audit only. It does not test any eating-behaviour intervention, does not run a trial, and does not claim a breakthrough in obesity prevention, nudge design, eHealth or food policy. Lab confirmation / expert review is still required for any future intervention claim under tier3_hybrid_lab.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2017, 6 citations) in Nutrition & Dietetics › Public Health & Community Nutrition. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a narrative review of eating-behaviour research with no new data; a weight-loss result in one trial cohort presented as a world result; a one-year dip in one country's overweight share with no sustained pass; meeting only one co-primary while the other worsens or is unreported; a publication-count or citation-count claim presented as solving obesity; or a nudge/eHealth study with no measured weight outcome.",
+    "loophole_free_spec": {
+      "baseline_year": 2017,
+      "co_primary_outcomes": [
+        "Share of adults (18+) who are overweight, age-standardized, percent, Our World in Data / WHO / NCD-RisC",
+        "Death rate from diabetes mellitus, both sexes, per 100,000, Our World in Data / WHO Global Health Estimates"
+      ],
+      "explicit_non_passes": [
+        "A weight-loss result in one trial cohort presented as a world result",
+        "A one-year dip with no sustained two-year pass",
+        "Meeting only one co-primary while the other worsens or is unreported",
+        "A publication-count or citation-count claim presented as solving obesity",
+        "A nudge or eHealth study with no measured weight outcome",
+        "A narrative review with no new data or pre-registered test",
+        "An overweight-share improvement driven by a change in measurement or age-standardization rather than by population weight"
+      ],
+      "guardrail": "None beyond the two co-primaries: both must be at or below their 2017 levels in the pass years. Undernourishment is reported as context (it is the HLTH-20161-B1 co-primary) and is not a guardrail here.",
+      "id": "HLTH-20151-B1",
+      "integration_track": "Eating-behaviour mechanisms, nudges, boosts, eHealth interventions and food-environment policies named in the paper have no global indicator series and are separate tracks with their own pre-registered protocols and measured weight outcomes, not substitutes for the overweight/diabetes co-primaries.",
+      "name": "Halt the rise in overweight and diabetes benchmark",
+      "paper_year": 2017,
+      "pass_criteria_benchmark_only": "Share of adults overweight at or below its 2017 level of 40.03% AND diabetes death rate at or below its 2017 level of 18.46 per 100,000, both sustained for two consecutive years in the same years. A one-year crossing does not pass, and meeting only one co-primary does not pass.",
+      "pass_criteria_intervention": "A pre-registered trial or quasi-experiment (with a stated identification strategy) for a named eating-behaviour intervention or food policy (nudge, boost, eHealth programme, sugar-sweetened-beverage tax, advertising restriction, or food-environment change), in a named population, showing a pre-specified effect on a validated weight outcome (BMI, overweight/obesity prevalence, or sustained weight maintenance) with the other co-primary reported and not significantly worsened, powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Publication counts, citation counts and post-hoc analyses do not pass.",
+      "population": "World (OWID World aggregate for both series)",
+      "primary_outcome": "Share of adults (18+) who are overweight, age-standardized, percent, Our World in Data / WHO / NCD-RisC"
+    },
+    "method": "Read the source paper, Grand Challenges in Eating Behavior Research: Preventing Weight Gain, Facilitating Long-Term Weight Maintenance, Front. Psychol. 8:388 (2017), doi:10.3389/fpsyg.2017.00388, in full: obesity as a global pandemic, weight regain after behavioural programmes, eHealth and nudge/food-environment approaches, and the need for tailored population-based prevention. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the Our World in Data overweight-share series and the WHO Global Health Estimates diabetes death-rate series the paper's argument is about, testing the WHO 'halt the rise in diabetes and obesity' target. No intervention was tested and none is claimed.",
+    "problem_id": "HLTH-20151",
+    "references": [
+      "https://doi.org/10.3389/fpsyg.2017.00388",
+      "https://ourworldindata.org/grapher/share-of-adults-who-are-overweight.csv?v=1&csvType=full&useColumnShortNames=false",
+      "https://ourworldindata.org/grapher/death-rate-from-diabetes-ghe.csv?v=1&csvType=full&useColumnShortNames=false"
+    ],
+    "result": "Spec audit, not an obesity solution: the catalog entry for HLTH-20151 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free halt-the-rise benchmark (HLTH-20151-B1) and computes its 2017 baseline from public data. The share of adults who are overweight was 44.60% in 2024 (target at or below 40.03% in 2017) and the diabetes death rate was 20.36 per 100,000 in 2021 (target at or below 18.46 in 2017) - so the problem remains open.",
+    "source_paper": {
+      "citation": "Grand Challenges in Eating Behavior Research: Preventing Weight Gain, Facilitating Long-Term Weight Maintenance, Front. Psychol. 8:388 (2017), doi:10.3389/fpsyg.2017.00388",
+      "headline_challenges": [
+        "Obesity is a global pandemic of excessive fat accumulation; prevalence has risen so extensively over recent decades that it is now a major public health problem",
+        "Weight lost in behavioural programmes is usually regained, often exceeding the initial weight, so long-term maintenance - not short-term loss - is the challenge",
+        "New approaches must need minimal individual effort (nudges, food-environment change, eHealth) because self-regulation-dependent treatments fail in an obesogenic environment, and must be tailored because obese individuals are a heterogeneous population"
+      ],
+      "type": "Peer-reviewed specialty grand-challenge editorial, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no named intervention with a pre-specified effect, no outcome measure, no baseline, no effect-size threshold, no time horizon, and no falsification criterion."
+    },
+    "title": "Grand Challenges in Eating Behavior Research: Preventing Weight Gain, Facilitating Long-Term Weight Maintenance"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_hlth20151.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2017, 6 citations) in Nutrition & Dietetics › Public Health & Community Nutrition. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a narrative review of eating-behaviour research with no new data; a weight-loss result in one trial cohort presented as a world result; a one-year dip in one country's overweight share with no sustained pass; meeting only one co-primary while the other worsens or is unreported; a publication-count or citation-count claim presented as solving obesity; or a nudge/eHealth study with no measured weight outcome.",
+    "proposed_fix": "Formalize the problem as benchmark HLTH-20151-B1 (Halt the rise in overweight and diabetes benchmark): population World (OWID World aggregate for both series); baseline year 2017; primary outcome(s) Share of adults (18+) who are overweight, age-standardized, percent, Our World in Data / WHO / NCD-RisC; Death rate from diabetes mellitus, both sexes, per 100,000, Our World in Data / WHO Global Health Estimates; pass criteria: Share of adults overweight at or below its 2017 level of 40.03% AND diabetes death rate at or below its 2017 level of 18.46 per 100,000, both sustained for two consecutive years in the same years. A one-year crossing does not pass, and meeting only one co-primary does not pass. Intervention claims must meet: A pre-registered trial or quasi-experiment (with a stated identification strategy) for a named eating-behaviour intervention or food policy (nudge, boost, eHealth programme, sugar-sweetened-beverage tax, advertising restriction, or food-environment change), in a named population, showing a pre-specified effect on a validated weight outcome (BMI, overweight/obesity prevalence, or sustained weight maintenance) with the other co-primary reported and not significantly worsened, powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Publication counts, citation counts and post-hoc analyses do not pass. Explicit non-passes: A weight-loss result in one trial cohort presented as a world result; A one-year dip with no sustained two-year pass; Meeting only one co-primary while the other worsens or is unreported; A publication-count or citation-count claim presented as solving obesity; A nudge or eHealth study with no measured weight outcome; A narrative review with no new data or pre-registered test; An overweight-share improvement driven by a change in measurement or age-standardization rather than by population weight"
+  },
+  "references": [
+    "https://doi.org/10.3389/fpsyg.2017.00388"
+  ]
+}
