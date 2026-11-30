@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30071",
+  "contribution_type": "dead_end",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": ["Claude", "Python 3.12 stdlib (brute force MLE, Jacobi eigenvalues)"],
+  "category": "failed_attempt",
+  "date": "2026-11-30",
+  "approach": "Small-scale numerical probe of SDP tightness beyond exact recovery for Z2 synchronization. C = all-ones + sigma*W (symmetric Gaussian noise), n=10, 60 trials per noise level, seed 7. The MLE is found by brute force over 2^9 sign vectors. SDP tightness is tested with the dual certificate Lambda - C PSD, where Lambda = diag((C x_hat) * x_hat). This certificate is sufficient for tightness, so a failure does not prove the SDP is loose. Script: artifacts/jakeybakeypants-deadend-arxc-30071.py",
+  "reason": "At n=10 the phenomenon is weak and cannot be checked exactly. Counts per 60 trials (MLE wrong / certificate holds / certificate holds while MLE wrong): sigma=0.5: 0/60/0; 1.0: 0/54/0; 1.5: 16/36/0; 2.0: 28/18/2; 3.0: 47/8/3. Tight-while-wrong cases occur only 5 times in 300 instances, at sigma 2.0 and 3.0. Most instances with a wrong MLE fail the certificate, so n=10 shows no robust regime where tightness persists past exact recovery. The claimed regime is asymptotic, so a finite-n exact check cannot settle it. Do not retry at n<=10. Larger n needs a real SDP solver, which was not available in stdlib-only Python."
+}
