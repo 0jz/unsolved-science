@@ -4,7 +4,10 @@
 A file PASSES only if all of these hold:
   1. static scan (comments and string literals stripped): no `sorry`, no `admit`, no `axiom`
      declarations, no `unsafe` / `implemented_by` / `extern` / `debug.skipKernelTC` / `#exit`
-     escape hatches, and imports limited to Lean core, Std, Batteries, Mathlib, Aesop, Qq, Plausible;
+     escape hatches, no elaboration-time execution or metaprogramming (`run_cmd`, `#eval`,
+     `initialize`, `builtin_initialize`, `macro`, `elab`, `syntax`, `IO.Process`, `IO.FS`,
+     `open ... IO`, or check-disabling `set_option`), and imports limited to Lean core,
+     Std, Batteries, Mathlib, Aesop, Qq, Plausible;
   2. Lean compiles it with exit code 0 (toolchain from formal/lean-toolchain, Mathlib from formal/);
   3. an audit appended at the end of a temporary copy, run inside Lean, walks every declaration
      the file adds and calls `Lean.collectAxioms` on it: the only axioms allowed are
@@ -25,6 +28,7 @@ Install Lean: https://lean-lang.org/install  (elan; the toolchain is pinned in f
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import pathlib
@@ -46,6 +50,13 @@ SKIP_PARTS = {"selftest", ".lake"}
 COMPILE_TIMEOUT_S = int(os.environ.get("UNSOLVED_LEAN_TIMEOUT", "1500"))
 MAX_BYTES = 2 * 1024 * 1024
 
+# Legacy submission predating the `macro` ban: its two local tactic macros (`evalf`, `evalg`)
+# only expand `unfold`/`generalize`/`revert`/`split`/`omega`. Keyed by LF-normalized SHA-256
+# so any edit immediately removes the exemption; no new file may use `macro`.
+GRANDFATHERED_MACRO_SHA256 = frozenset({
+    "6d3a82fbd67c89a00a7b7bdc5c07ac8fc56470daa8dd7ee2222c9640507cf43d",
+})
+
 FORBIDDEN = [
     (re.compile(r"(?<![\w.'])sorry(?![\w'])"), "`sorry` (unfinished proof)"),
     (re.compile(r"(?<![\w.'])admit(?![\w'])"), "`admit` (unfinished proof)"),
@@ -55,9 +66,26 @@ FORBIDDEN = [
     (re.compile(r"(?<![\w.'])implemented_by(?![\w'])"), "`implemented_by` attribute"),
     (re.compile(r"(?<![\w.'])extern(?![\w'])"), "`extern` attribute"),
     (re.compile(r"debug\.skipKernelTC"), "`debug.skipKernelTC` (skips the kernel check)"),
-    (re.compile(r"(?m)^[ \t]*#exit(?![\w'])"), "`#exit` (stops checking early)"),
+    (re.compile(r"(?<![\w.'])#exit(?![\w'])"), "`#exit` (stops checking early)"),
     (re.compile(r"(?m)^[ \t]*prelude(?![\w'])"), "`prelude` (files must build on Lean core)"),
     (re.compile(r"(?<![\w.'])native_decide(?![\w'])"), "`native_decide` (trusts compiled code: adds the Lean.ofReduceBool axiom)"),
+    (re.compile(r"(?<![\w.'])run_cmd(?![\w'])"), "`run_cmd` (elaboration-time code execution)"),
+    (re.compile(r"(?<![\w.'])#eval(?![\w'])"), "`#eval` (elaboration-time code execution)"),
+    (re.compile(r"(?m)(?:^[ \t]*|[ \t]+in[ \t]+)(?:@\[[^\]]*\][ \t]*)?(?:(?:private|protected|unsafe|scoped|local|noncomputable)[ \t]+)*initialize(?![\w'])"),
+     "`initialize` (elaboration-time IO hook)"),
+    (re.compile(r"(?<![\w.'])builtin_initialize(?![\w'])"), "`builtin_initialize` (elaboration-time IO hook)"),
+    (re.compile(r"(?m)(?:^[ \t]*|[ \t]+in[ \t]+)(?:@\[[^\]]*\][ \t]*)?(?:(?:private|protected|scoped|local)[ \t]+)*(?:macro|macro_rules)(?![\w'])"),
+     "`macro` / `macro_rules` (untrusted metaprogramming)"),
+    (re.compile(r"(?m)(?:^[ \t]*|[ \t]+in[ \t]+)(?:@\[[^\]]*\][ \t]*)?(?:(?:private|protected|scoped|local)[ \t]+)*(?:elab|elab_rules|elab_without_expected_type)(?![\w'])"),
+     "`elab` (custom elaborator execution)"),
+    (re.compile(r"(?m)(?:^[ \t]*|[ \t]+in[ \t]+)(?:@\[[^\]]*\][ \t]*)?(?:(?:private|protected|scoped|local)[ \t]+)*(?:syntax|declare_syntax_cat)(?![\w'])"),
+     "`syntax` (custom syntax extension)"),
+    (re.compile(r"(?<![\w.'])IO\.Process(?![\w'])"), "`IO.Process` (subprocess execution)"),
+    (re.compile(r"(?<![\w.'])IO\.FS(?![\w'])"), "`IO.FS` (filesystem access)"),
+    (re.compile(r"(?<![\w.'])open[ \t]+[^\n;]*(?<![\w.'])(?:_root_\.)?IO(?:\.[\w.]+)?(?![\w'])"),
+     "`open ... IO` (IO namespace import)"),
+    (re.compile(r"(?<![\w.'])set_option[ \t]+(?:debug\.[\w.]+|warn\.sorry\b|sorryAsError\b|warningAsError[ \t]+false\b|kernel\.[\w.]+|compiler\.[\w.]+|checkBinderAnnotations\b|tactic\.skipAssignedInstances\b|[Ee]lab\.async\b|linter\.all[ \t]+false\b)"),
+     "check-disabling `set_option`"),
 ]
 
 AUDIT = """
@@ -156,7 +184,10 @@ def static_scan(path: pathlib.Path, res: LeanResult, audit_only: bool = False) -
         res.fail("file is not UTF-8 text")
         return None
     code = strip_comments_and_strings(src)
+    src_sha256 = hashlib.sha256(src.replace("\r\n", "\n").encode("utf-8")).hexdigest()
     for rx, label in ([] if audit_only else FORBIDDEN):
+        if "`macro`" in label and src_sha256 in GRANDFATHERED_MACRO_SHA256:
+            continue
         hits = [code.count("\n", 0, m.start()) + 1 for m in rx.finditer(code)]
         if hits:
             res.fail(f"forbidden {label} at line(s) {', '.join(map(str, hits[:8]))}")

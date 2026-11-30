@@ -112,9 +112,56 @@ class StaticGate(unittest.TestCase):
             self.assertTrue(self.scan(f).ok, f)
 
     def test_bad_files_rejected_statically(self) -> None:
-        for name in ("Sorry", "Admit", "CustomAxiom", "NativeDecide", "ExitEarly", "FakeAuditLine"):
+        for name in (
+            "Sorry", "Admit", "CustomAxiom", "NativeDecide", "ExitEarly", "FakeAuditLine",
+            "RunCmd", "Eval", "Initialize", "BuiltinInitialize", "Macro", "Elab", "Syntax",
+            "Extern", "ImplementedBy", "Unsafe", "IOProcess", "IOFS", "OpenIO",
+            "SetOptionDisableCheck",
+        ):
             r = self.scan(ROOT / f"formal/selftest/should_fail/{name}.lean")
             self.assertFalse(r.ok, name)
+
+    def test_rce_set_option_variants_rejected(self) -> None:
+        cases = [
+            "set_option debug.skipKernelTC true\ntheorem t : 1 + 1 = 2 := rfl\n",
+            "set_option warn.sorry false\ntheorem t : 1 + 1 = 2 := rfl\n",
+            "set_option sorryAsError false\ntheorem t : 1 + 1 = 2 := rfl\n",
+            "set_option Elab.async true\ntheorem t : 1 + 1 = 2 := rfl\n",
+            "set_option linter.all false\ntheorem t : 1 + 1 = 2 := rfl\n",
+            "open Lean IO\ntheorem t : 1 + 1 = 2 := rfl\n",
+            "open scoped IO.FS\ntheorem t : 1 + 1 = 2 := rfl\n",
+            "local macro \"x\" : tactic => `(tactic| rfl)\ntheorem t : 1 + 1 = 2 := rfl\n",
+        ]
+        tmp = ROOT / "formal" / "selftest" / "_tmp_rce_variant.lean"
+        try:
+            for src in cases:
+                tmp.write_text(src, encoding="utf-8")
+                r = self.scan(tmp)
+                self.assertFalse(r.ok, f"should reject: {src!r}")
+        finally:
+            tmp.unlink(missing_ok=True)
+
+    def test_benign_set_options_still_pass(self) -> None:
+        tmp = ROOT / "formal" / "selftest" / "_tmp_benign_opt.lean"
+        try:
+            tmp.write_text(
+                "set_option maxHeartbeats 400000 in\n"
+                "set_option maxRecDepth 2000 in\n"
+                "theorem t : 1 + 1 = 2 := rfl\n",
+                encoding="utf-8",
+            )
+            r = self.scan(tmp)
+            self.assertTrue(r.ok, r.errors)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+    def test_all_existing_lean_files_pass_static(self) -> None:
+        bad = []
+        for f in lean_check.all_lean():
+            r = self.scan(f)
+            if not r.ok:
+                bad.append((r.path, r.errors))
+        self.assertEqual(bad, [], f"existing Lean files failed static gate: {bad[:5]}")
 
     def test_comments_and_strings_ignored(self) -> None:
         code = lean_check.strip_comments_and_strings('-- sorry\n/- admit /- nested sorry -/ -/\ndef s := "sorry"\ntheorem h\' : True := trivial\n')
