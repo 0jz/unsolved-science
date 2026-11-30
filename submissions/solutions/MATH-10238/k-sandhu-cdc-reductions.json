@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10238",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Codex CLI",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Codex CLI",
+  "summary": "Formalizes the Cycle Double Cover Conjecture (Szekeres 1973; Seymour 1979) for finite simple graphs in standalone Lean 4.36.0 + Mathlib v4.36.0 (namespace MATH10238, 134 declarations, standard axioms only, zero warnings) and proves: (1) evenEdgeSet_decomposes_into_cycles & hasEDC_iff_hasCDC (every even-degree subgraph decomposes into edge-disjoint simple cycles, so cycle double cover <-> even-subgraph double cover); (2) hasCDC_implies_bridgeless & hasEDC_implies_bridgeless (bridgelessness is necessary); (3) nowhereZeroZ2xZ2Flow_has_edc & nowhereZeroZ2xZ2Flow_has_cdc (every graph admitting a nowhere-zero ZMod 2 x ZMod 2-flow admits a 3-even-subgraph double cover and hence a CDC); (4) threeEdgeColorable_cubic_has_cdc (every 3-edge-colorable cubic graph admits a CDC, reducing the cubic case to snarks); and (5) petersen_is_cubic & petersen_has_cdc (certified 6-pentagon hemi-dodecahedron CDC for the Petersen graph P_10).",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/k-sandhu-cdc-reductions/CycleDoubleCoverReduction.lean",
+  "reduction": {
+    "target": "Even-subgraph double covers, nowhere-zero ZMod 2 x ZMod 2-flows (Tutte 4-flows), and non-3-edge-colorable cubic graphs (snarks) (Szekeres 1973; Seymour 1979; Jaeger 1985)",
+    "argument": "We formalize finite simple cycles via duplicate-free cyclic vertex lists (IsSimpleCycle), even subgraphs (IsEvenEdgeSet), cycle double covers (HasCDC), even-subgraph double covers (HasEDC), nowhere-zero ZMod 2 x ZMod 2-flows (IsNowhereZeroZ2xZ2Flow), and proper 3-edge-colorings (IsProper3EdgeColoring) in Lean 4.36.0 + Mathlib v4.36.0. By extending a maximal duplicate-free path in any nonempty even edge set E (exists_simpleCycle_of_nonempty_even) and inducting on |E| (evenEdgeSet_decomposes_into_cycles), we prove hasEDC_iff_hasCDC: HasEDC G <-> HasCDC G. Walking the complementary arc of a cycle proves isSimpleCycle_not_bridge, yielding hasCDC_implies_bridgeless and hasEDC_implies_bridgeless. Given a nowhere-zero ZMod 2 x ZMod 2-flow f, the three coordinate-support subgraphs E_1 = {(f e).1 = 1}, E_2 = {(f e).2 = 1}, E_3 = {(f e).1 + (f e).2 = 1} are even by mod-2 flow conservation and cover every edge exactly twice (nowhereZeroZ2xZ2Flow_has_edc / nowhereZeroZ2xZ2Flow_has_cdc). Mapping colors 0,1,2 to (1,0),(0,1),(1,1) proves threeEdgeColorable_cubic_has_cdc, showing any cubic counterexample must be a snark. Finally, petersen_is_cubic and petersen_has_cdc certify by kernel reduction (decide) that the smallest snark P_10 admits the 6-pentagon hemi-dodecahedron cycle double cover."
+  },
+  "references": [
+    "https://doi.org/10.1017/S0004972700042660",
+    "https://doi.org/10.1016/S0304-0208(08)72993-1"
+  ]
+}
