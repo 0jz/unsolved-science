@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40047",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PROT-40047 ('De novo protein design enables the precise induction of RSV-neutralizing antibodies', Sesterhenn et al., Science 2020, doi:10.1126/science.aay5051, 202 live Crossref citations). Live Crossref, RCSB PDB v2, and ClinicalTrials.gov v2 queries expose three major specification loopholes in the boilerplate CASP/PDB RMSD/lDDT criteria: (1) folding a static epitope scaffold to <1.0 A RMSD is routine (61 epitope-scaffold PDB entries; 144 RSV fusion entries, 52 post-2024) and does not predict epitope-specific B-cell activation or neutralize RSV; (2) in-vitro ELISA/SPR binding to a single mature reference mAb or polyclonal anti-scaffold IgG titers cannot substitute for functional live-virus neutralization (IC50/NT50) and germline BCR engagement; and (3) despite 230 RSV vaccine clinical trials (62 Phase 3, 33 prefusion F), 0 ClinicalTrials.gov RSV trials use de novo epitope-scaffold immunogens, highlighting a major mouse/NHP-to-human translation gap. Formalizes anti-loophole benchmark PROT-40047-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-prot40047-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40047.py",
+  "payload": {
+    "audit_verdict": "BOILERPLATE_METRIC_MISMATCH_AND_TRANSLATIONAL_LOOPHOLES",
+    "key_numbers": {
+      "source_doi": "10.1126/science.aay5051",
+      "source_year": 2020,
+      "source_crossref_citations": 202,
+      "correia_2014_crossref_citations": 557,
+      "mclellan_2013_dscav1_crossref_citations": 1125,
+      "rcsb_rsv_fusion_all_pdb": 144,
+      "rcsb_rsv_antibody_fab_complexes": 16,
+      "rcsb_epitope_scaffold_all_pdb": 61,
+      "rcsb_rsv_fusion_post_2024": 52,
+      "ctgov_rsv_vaccine_all_trials": 230,
+      "ctgov_rsv_vaccine_phase3_trials": 62,
+      "ctgov_rsv_prefusion_f_trials": 33,
+      "ctgov_rsv_denovo_epitope_scaffold_trials": 0
+    },
+    "baseline_audit": {
+      "method": "Zero-dependency Python 3.12 script querying Crossref REST API (3 landmark RSV immunogen papers), RCSB PDB v2 Search API (4 structural queries across RSV fusion, antibody/Fab co-complexes, epitope scaffolds, and post-2024 releases), and ClinicalTrials.gov v2 API (4 RSV vaccine clinical-translation queries).",
+      "findings": [
+        "Metric mismatch: PROT-40047 asks for 'RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split', which evaluates static monomer folding rather than de novo epitope-focused immunogen design (Sesterhenn et al., Science 2020, 202 citations).",
+        "Structural saturation vs. immunological failure: RCSB PDB already holds 144 RSV fusion structures (52 released since 2024-01-01), 16 RSV antibody/Fab co-complexes, and 61 epitope-scaffold structures; accurate backbone folding (<1.0 A RMSD) is a necessary prerequisite, not proof of neutralizing-antibody induction.",
+        "Preclinical-to-human translation gap: ClinicalTrials.gov lists 230 RSV vaccine trials (62 Phase 3, 33 prefusion F vaccines derived from DS-Cav1, McLellan et al. 2013, 1,125 citations) versus 0 clinical trials mentioning 'de novo', 'epitope scaffold', or 'epitope-focused' RSV immunogens."
+      ]
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "PROT-40047-B1",
+      "staged_verification_gates": [
+        "Stage 1 (In-silico structural & epitope-presentation gate): Orthogonal structure-prediction self-consistency (scRMSD <= 1.5 A, epitope motif backbone RMSD <= 1.0 A, all-atom epitope side-chain RMSD <= 1.5 A) with zero steric clash against >=2 distinct neutralizing reference Fabs per target site (e.g., RSV F sites 0, II, IV) and <=30% sequence identity to native viral scaffolds.",
+        "Stage 2 (Biophysical & germline-engagement gate): Soluble monomeric/multimeric expression with verified thermal stability (Tm >= 60 C), experimental cryo-EM/X-ray confirmation of epitope conformation, and SPR/BLI binding (KD <= 10 nM to mature neutralizing mAbs AND measurable affinity to inferred unmutated common ancestor / germline BCRs, plus negative-control knockout mutant showing >=100x binding loss).",
+        "Stage 3 (Functional live-virus neutralization & breadth gate): Blinded in-vivo immunization (naive + pre-immune models, or human tonsil organoids) reporting both epitope-specific serum fraction (depletion-verified) and functional live-virus neutralization (IC50/NT50 against diverse RSV A and RSV B clinical isolates), benchmarked head-to-head against prefusion-stabilized RSV F (DS-Cav1) comparator.",
+        "Stage 4 (Clinical translation gate for paradigm-level claims): Human Phase 1/2 safety, neutralizing geometric mean titer (GMT) non-inferiority vs. licensed preF vaccines, and >=6-month durability."
+      ]
+    },
+    "explicit_non_passes": [
+      "Monomer structure-prediction RMSD/lDDT/pLDDT scores on blind CASP/PDB targets without de novo immunogen design or functional antibody evaluation.",
+      "High anti-scaffold ELISA titers or SPR binding to a single mature reference mAb without live-virus neutralization (IC50/NT50) and epitope-knockout specificity controls.",
+      "Boost-only serology in pre-exposed animals presented as de novo naive neutralizing-antibody induction without naive-cohort and DS-Cav1 prefusion-F comparator arms.",
+      "Preclinical mouse-only neutralization claims extrapolated as human clinical vaccine efficacy."
+    ],
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/PROT-40047/artifacts/jakeybakeypants-baseline-audit-prot40047.py` from repo root (Python 3.12 stdlib only, live Crossref + RCSB PDB v2 + ClinicalTrials.gov v2 APIs). Regenerates `jakeybakeypants-baseline-audit-prot40047-results.json` and exits 0.",
+    "limitations": [
+      "Live API counts (Crossref, RCSB PDB v2, ClinicalTrials.gov v2) reflect database state as of 2026-11-30; clinical trials using proprietary code names without 'de novo' or 'epitope scaffold' keywords in public metadata would not match the text query.",
+      "This audit formalizes the anti-loophole verification protocol (PROT-40047-B1) rather than executing wet-lab immunization assays."
+    ]
+  },
+  "spec_issue": {
+    "loophole": "PROT-40047 ('De novo protein design enables the precise induction of RSV-neutralizing antibodies', Sesterhenn et al., Science 2020, doi:10.1126/science.aay5051, 202 citations) has boilerplate tier2_simulation criteria ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split') and a pending verifier ('verifiers/pending/prot-40047') that suffer three severe loopholes: (1) CASP/PDB monomer folding mismatch: static backbone accuracy (<1.0 A RMSD) is already routine across 61 epitope-scaffold and 144 RSV fusion PDB entries (52 released post-2024), yet accurately folded scaffolds routinely fail to elicit neutralizing antibodies due to side-chain rotamer strain, steric occlusion, or immunodominant off-target scaffold epitopes; (2) Binding-ELISA vs. neutralization loophole: high SPR affinity to a single mature reference mAb or high polyclonal ELISA titers against the scaffold does not guarantee germline BCR activation or functional live-virus neutralization (IC50/NT50) across RSV A/B strains; and (3) Animal-to-human translation gap: ClinicalTrials.gov lists 230 RSV vaccine trials (62 Phase 3, 33 prefusion F) vs. 0 trials mentioning de novo or epitope-focused scaffolds, showing that mouse/NHP prime-boost readouts do not yet translate to human clinical non-inferiority against prefusion-stabilized RSV F (DS-Cav1, McLellan et al. 2013, 1,125 citations).",
+    "proposed_fix": "Replace the mismatched CASP/PDB monomer folding criteria with staged anti-loophole benchmark PROT-40047-B1 for de novo epitope-focused immunogen design: (1) In-silico gate: orthogonal-predictor self-consistency (scRMSD <= 1.5 A, epitope backbone RMSD <= 1.0 A, all-atom epitope side-chain RMSD <= 1.5 A) with clash-free docking against >=2 distinct neutralizing Fabs per site and <=30% sequence identity to native viral scaffolds; (2) Biophysical gate: soluble expression (Tm >= 60 C), experimental crystal/cryo-EM verification, SPR/BLI binding (KD <= 10 nM) to both mature neutralizing mAbs and inferred germline BCRs, plus a point-mutant epitope-knockout negative control (>=100x KD loss); (3) Functional neutralization gate: blinded in-vivo immunization (naive and pre-immune cohorts) reporting epitope-specific serum fraction and live-virus neutralization IC50/NT50 against diverse RSV A/B isolates head-to-head against a prefusion-stabilized RSV F (DS-Cav1) comparator; (4) Explicitly disqualify CASP monomer folding submissions, ELISA-only binding titers without live-virus neutralization, and mouse-only studies claiming clinical equivalence."
+  },
+  "references": [
+    "https://doi.org/10.1126/science.aay5051",
+    "https://doi.org/10.1038/nature12966",
+    "https://doi.org/10.1126/science.1243283",
+    "https://search.rcsb.org/rcsbsearch/v2/query",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
