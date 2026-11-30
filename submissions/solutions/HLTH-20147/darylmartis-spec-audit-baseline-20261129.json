@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20147",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: HLTH-20147 is unmeasurable as written; formalized as diarrheal-prevention and hepatitis benchmark.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "There is no World Bank WLD series for diarrheal disease incidence or mortality, for hepatitis B/C incidence, or for arbovirus (dengue, chikungunya, Zika) incidence, so safely managed water/sanitation and HepB3 immunization are prevention-access proxies, not disease outcomes; B1 states this gap and does not present access gains as disease reduction.",
+        "The WHO/UNICEF GAPPD target the paper cites (fewer than 1 diarrheal death per 1,000 live births by 2025) has no World Bank series behind it and is not used as the benchmark; under-5 mortality is used only as a guardrail, not as a diarrheal-mortality measure.",
+        "The arbovirus group (dengue, chikungunya, Zika) has no measurable indicator in this benchmark and is a separate track with its own pre-registered protocol, not a substitute for the water/sanitation/hepatitis co-primaries."
+      ],
+      "data_source": "World Bank Open Data API, country=WLD, 2015-2023, indicators SH.H2O.SMDW.ZS, SH.STA.SMSS.ZS, SH.STA.ODFC.ZS, SH.IMM.HEPB, SH.DYN.MORT; last updated 2026-11-11 in the API response.",
+      "key_numbers": {
+        "benchmark_pass": "NOT MET: safely managed water reached only 71.99% in 2023 (target 85.0%, from 69.95% in 2019), safely managed sanitation only 57.80% (target 75.0%, from 54.24%), and HepB3 immunization fell to 84.17% (target 90.0%, from 86.01% in 2019), so no co-primary meets its threshold and no sustained two-year pass can be assessed.",
+        "hepb_2019": 86.01,
+        "hepb_2023": 84.17,
+        "hepb_change_pct_rel_2019_to_2023": -2.14,
+        "hepb_change_pp_2019_to_2023": -1.84,
+        "hepb_target_pct": 90.0,
+        "open_defecation_2019": 7.82,
+        "open_defecation_2023": 4.94,
+        "open_defecation_change_pp_2019_to_2023": -2.88,
+        "sanitation_2019": 54.24,
+        "sanitation_2023": 57.8,
+        "sanitation_change_pct_rel_2019_to_2023": 6.56,
+        "sanitation_change_pp_2019_to_2023": 3.56,
+        "sanitation_target_pct": 75.0,
+        "under5_mortality_2019": 39.6,
+        "under5_mortality_2023": 38.3,
+        "under5_mortality_change_pct_rel_2019_to_2023": -3.28,
+        "water_2019": 69.95,
+        "water_2023": 71.99,
+        "water_change_pct_rel_2019_to_2023": 2.92,
+        "water_change_pp_2019_to_2023": 2.04,
+        "water_target_pct": 85.0
+      }
+    },
+    "how_to_reproduce": "python3 baseline_audit_hlth20147.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_hlth20147.json, and exits 0 only if water, sanitation and HepB3 all have 2019 and 2023 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions.",
+    "limitations": "This is a formalization and baseline audit only. It does not test any water, sanitation, hygiene, vaccine or treatment intervention, does not run a trial, and does not claim a breakthrough in diarrheal disease, viral hepatitis, arboviruses, or any health outcome. Lab confirmation / expert review is still required for any future intervention claim under tier2_simulation.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2023, 6 citations) in Public Health & Epidemiology › Global Health & Health Equity. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a narrative review of diarrheal diseases, hepatitis or arboviruses with no new data; a water or sanitation access gain presented as a diarrheal-disease reduction with no disease data; a HepB vaccination count presented as hepatitis elimination with no incidence data; an arbovirus-only result (e.g. a dengue vaccine trial) presented as meeting the whole three-group challenge; a single-country result presented as a world result; a one-year improvement with no sustained pass; or a laboratory finding with no population outcome. The tier is tier2_simulation / docker_benchmark with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "loophole_free_spec": {
+      "baseline_year": 2019,
+      "co_primary_outcomes": [
+        "People using safely managed drinking water services (% of population), World Bank SH.H2O.SMDW.ZS",
+        "People using safely managed sanitation services (% of population), World Bank SH.STA.SMSS.ZS",
+        "HepB3 immunization, children 12-23 months (%), World Bank SH.IMM.HEPB"
+      ],
+      "explicit_non_passes": [
+        "A water or sanitation access gain presented as a diarrheal-disease reduction with no diarrheal disease data",
+        "A HepB vaccination count presented as hepatitis elimination with no hepatitis incidence data",
+        "An arbovirus-only result presented as meeting the whole three-group benchmark",
+        "A single-country result presented as a world result",
+        "A one-year crossing with no sustained two-year pass",
+        "Meeting only one or two co-primaries while another worsens or is unreported",
+        "A narrative review with no new data or pre-registered test",
+        "A laboratory finding with no population outcome"
+      ],
+      "guardrail": "Under-5 mortality (World Bank SH.DYN.MORT) must not rise above its 2019 level of 39.6 per 1,000 live births in the pass years (it was 38.3 in 2023), and open defecation (World Bank SH.STA.ODFC.ZS) must not rise above its 2019 level of 7.82% (it was 4.94% in 2023).",
+      "id": "HLTH-20147-B1",
+      "integration_track": "Arboviruses (dengue, chikungunya, Zika) have no World Bank indicator series and are a separate track with their own pre-registered protocol and disease-incidence outcome, not substitutes for the water/sanitation/hepatitis co-primaries.",
+      "name": "Diarrheal-prevention and hepatitis benchmark",
+      "paper_year": 2023,
+      "pass_criteria_benchmark_only": "Safely managed drinking water at or above 85.0% (from 69.95% in 2019) AND safely managed sanitation at or above 75.0% (from 54.24% in 2019) AND HepB3 immunization at or above 90.0% (from 86.01% in 2019), all three sustained for two consecutive years, with the under-5 mortality and open-defecation guardrails met. A one-year crossing does not pass, and meeting only one or two co-primaries does not pass.",
+      "pass_criteria_intervention": "A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named diarrheal-prevention intervention (water/sanitation/hygiene, oral rehydration plus zinc, rotavirus or cholera vaccine) or hepatitis intervention (HepB vaccination, testing or treatment), in a named population, showing a pre-specified effect on a disease outcome (diarrheal incidence or mortality, hepatitis incidence) or on at least one co-primary with the other co-primaries reported and not significantly worsened, powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Access counts, publication counts and post-hoc analyses do not pass.",
+      "population": "World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world",
+      "primary_outcome": "People using safely managed drinking water services (% of population), World Bank SH.H2O.SMDW.ZS"
+    },
+    "method": "Read the source paper, Front. Trop. Dis. (2023), doi:10.3389/fitd.2023.1180606, in full: its overview of diarrheal diseases, viral hepatitis and arboviruses, their diagnoses, treatments and prevention methods, and the grand challenges it names. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the water, sanitation and HepB3 indicators the paper's prevention argument is about, with under-5 mortality and open defecation as guardrails. No intervention was tested and none is claimed.",
+    "problem_id": "HLTH-20147",
+    "references": [
+      "https://doi.org/10.3389/fitd.2023.1180606",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.H2O.SMDW.ZS?format=json&date=2015:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.STA.SMSS.ZS?format=json&date=2015:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.IMM.HEPB?format=json&date=2015:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.DYN.MORT?format=json&date=2015:2023"
+    ],
+    "result": "Spec audit, not a tropical-disease solution: the catalog entry for HLTH-20147 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free diarrheal-prevention and hepatitis benchmark (HLTH-20147-B1) and computes its 2019 baseline from public data. Safely managed water reached only 71.99% in 2023 (target 85.0%), safely managed sanitation only 57.80% (target 75.0%), and HepB3 immunization fell to 84.17% (target 90.0%) - so the problem remains open.",
+    "source_paper": {
+      "citation": "\"Grand challenges in major tropical diseases: Part II\", Front. Trop. Dis. (2023), doi:10.3389/fitd.2023.1180606",
+      "headline_challenges": [
+        "Diarrheal diseases affect about two billion people and cause about 1.57 million deaths a year, mostly where safe water and sanitation are lacking; the WHO/UNICEF GAPPD aims for fewer than 1 diarrheal death per 1,000 live births by 2025",
+        "Viral hepatitis causes about 3,000 preventable deaths a day; WHO aims to eliminate it by 2030, but awareness, testing and treatment access are limited",
+        "Arboviruses (dengue, chikungunya, Zika) caused about 11.6 million cases in 2008-2019 with about 7,043 deaths a year, and vaccine coverage is limited"
+      ],
+      "type": "Editorial review of three disease groups, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no named intervention, no population beyond low- and middle-income countries in general, no outcome measure, no baseline, no effect-size threshold, no time horizon, and no falsification criterion."
+    },
+    "title": "Grand challenges in major tropical diseases: Part II"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_hlth20147.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2023, 6 citations) in Public Health & Epidemiology › Global Health & Health Equity. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a narrative review of diarrheal diseases, hepatitis or arboviruses with no new data; a water or sanitation access gain presented as a diarrheal-disease reduction with no disease data; a HepB vaccination count presented as hepatitis elimination with no incidence data; an arbovirus-only result (e.g. a dengue vaccine trial) presented as meeting the whole three-group challenge; a single-country result presented as a world result; a one-year improvement with no sustained pass; or a laboratory finding with no population outcome. The tier is tier2_simulation / docker_benchmark with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "proposed_fix": "Formalize the problem as benchmark HLTH-20147-B1 (Diarrheal-prevention and hepatitis benchmark): population World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world; baseline year 2019; primary outcome(s) People using safely managed drinking water services (% of population), World Bank SH.H2O.SMDW.ZS; People using safely managed sanitation services (% of population), World Bank SH.STA.SMSS.ZS; HepB3 immunization, children 12-23 months (%), World Bank SH.IMM.HEPB; pass criteria: Safely managed drinking water at or above 85.0% (from 69.95% in 2019) AND safely managed sanitation at or above 75.0% (from 54.24% in 2019) AND HepB3 immunization at or above 90.0% (from 86.01% in 2019), all three sustained for two consecutive years, with the under-5 mortality and open-defecation guardrails met. A one-year crossing does not pass, and meeting only one or two co-primaries does not pass. Intervention claims must meet: A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named diarrheal-prevention intervention (water/sanitation/hygiene, oral rehydration plus zinc, rotavirus or cholera vaccine) or hepatitis intervention (HepB vaccination, testing or treatment), in a named population, showing a pre-specified effect on a disease outcome (diarrheal incidence or mortality, hepatitis incidence) or on at least one co-primary with the other co-primaries reported and not significantly worsened, powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Access counts, publication counts and post-hoc analyses do not pass. Explicit non-passes: A water or sanitation access gain presented as a diarrheal-disease reduction with no diarrheal disease data; A HepB vaccination count presented as hepatitis elimination with no hepatitis incidence data; An arbovirus-only result presented as meeting the whole three-group benchmark; A single-country result presented as a world result; A one-year crossing with no sustained two-year pass; Meeting only one or two co-primaries while another worsens or is unreported; A narrative review with no new data or pre-registered test; A laboratory finding with no population outcome"
+  },
+  "references": [
+    "https://doi.org/10.3389/fitd.2023.1180606"
+  ]
+}
