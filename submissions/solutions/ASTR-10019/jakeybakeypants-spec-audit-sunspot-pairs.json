@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10019",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live NOAA SWPC solar_regions + Crossref baseline audit of ASTR-10019: exposes inverted 'sometimes form in pairs' framing (div B = 0 guarantees bipolar Omega-loop emergence; 86/151 classified live NOAA regions are B/BG/BGD vs 64 unipolar Alpha remnants), settled Hale/Parker/Babcock baseline vs genuinely open super-equipartition (10^5 G, Ro = 0.831, 9.1 d rise vs 10^4 G Ro = 0.083, 90.7 d) & leading-trailing asymmetry, missing Joy's-law tilt observables, and tier1_formal category error (missing verifiers/pending/astr-10019), formalized into benchmark ASTR-10019-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "acknowledges": [
+    "ASTR-10013/jakeybakeypants-spec-audit-solar-dynamo"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10019.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10019.py",
+  "payload": {
+    "problem_id": "ASTR-10019",
+    "title": "Why sunspots sometimes form in pairs?",
+    "method": "Audited the ASTR-10019 catalog entry against parent solar-dynamo entry ASTR-10013 and local verifier paths, then executed a zero-dependency Python 3.12 script querying live NOAA SWPC solar_regions.json (206 active-region entries) and Crossref REST API metadata for 5 canonical Hale/Parker/Babcock/flux-emergence papers, plus Parker (1955) magnetic-buoyancy rise speeds and Coriolis Rossby numbers at the solar tachocline.",
+    "result": "Spec audit and live empirical baseline only (not an MHD emergence simulation). Confirms verifiers/pending/astr-10019 does not exist and demonstrates that live NOAA SWPC solar regions show 86 bipolar/complex (B/BG/BGD = 41.75% of 206 total, 57.0% of 151 magnetically classified) vs 64 unipolar Alpha (31.07% total) regions—reversing the prompt's 'sometimes' premise, because div B = 0 requires bipolar Omega-loop emergence and unipolar Alpha spots reflect faster trailing-polarity dispersal. Tachocline buoyancy calculations show 10^4 G equipartition tubes take 90.7 d (Ro = 0.083, Coriolis-deflected) vs 9.1 d (Ro = 0.831) at 10^5 G. Formalized into benchmark ASTR-10019-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "NOAA SWPC Solar Regions JSON (https://services.swpc.noaa.gov/json/solar_regions.json), queried live 2026-11-30",
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "NOAA SWPC solar_regions.json (206 entries, 55 UNKNOWN/unclassified, 86 Beta/complex, 64 Alpha) reflects live multi-day active-region records as of 2026-11-29/30.",
+        "Crossref citation counts reflect live snapshots as of 2026-11-30.",
+        "This submission formalizes an anti-loophole flux-emergence benchmark (ASTR-10019-B1) complementing ASTR-10013-B1."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "inverted_framing_sometimes": true,
+      "noaa_total_region_entries": 206,
+      "noaa_bipolar_or_complex_count": 86,
+      "noaa_bipolar_or_complex_pct": 41.75,
+      "noaa_unipolar_alpha_count": 64,
+      "noaa_unipolar_alpha_pct": 31.07,
+      "equipartition_1e4g_buoy_m_s": 26.7,
+      "equipartition_1e4g_rise_days": 90.7,
+      "equipartition_1e4g_coriolis_ro": 0.083,
+      "super_eq_1e5g_buoy_m_s": 266.6,
+      "super_eq_1e5g_rise_days": 9.1,
+      "super_eq_1e5g_coriolis_ro": 0.831,
+      "hale_1925_citations": 176,
+      "parker_1955_citations": 562,
+      "babcock_1961_citations": 1282,
+      "cheung_isobe_2014_citations": 180,
+      "fan_2021_citations": 73
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10019-B1",
+      "required_observables": [
+        "Reframe the settled qualitative premise ('sometimes form in pairs', explained by div B = 0 and Hale/Parker/Babcock) onto the genuinely open quantitative questions: (1) how tachocline toroidal fields reach ~10^5 G (Ro ~ 0.831, 9.1 d rise) instead of 10^4 G equipartition (Ro ~ 0.083, 90.7 d poleward deflection), and (2) what sets leading-spot compactness vs trailing-polarity fragmentation (producing 64 unipolar Alpha vs 86 Beta/complex regions in live NOAA data).",
+        "Require 3D anelastic/radiative-MHD flux-emergence simulations to simultaneously match Hale's polarity law, Joy's law tilt-latitude slope (d alpha / d lambda), East-West leading/trailing flux asymmetry, and low-latitude butterfly-diagram emergence.",
+        "Benchmark predicted surface magnetogram evolution against SDO/HMI vector magnetograms and NOAA/Debrecen active-region Alpha-vs-Beta lifetimes.",
+        "De-duplicate against ASTR-10013-B1 (global solar dynamo) by isolating the convective-envelope emergence and photospheric spot-coalescence stage."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10019/artifacts/jakeybakeypants-audit-astr-10019.py",
+    "limitations": "Specification and live solar-region/buoyancy baseline audit only; does not execute 3D radiative-MHD flux-emergence simulations."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10019 exhibits five specification loopholes: (1) Inverted 'sometimes' framing: asks why sunspots 'sometimes' form in pairs as if unipolar spots were primary, whereas div B = 0 guarantees bipolar Omega-loop emergence (86 of 151 classified live NOAA regions are B/BG/BGD; 64 Alpha spots occur when trailing flux stays diffuse). (2) Settled-history vs open-physics mismatch: qualitative pair formation was resolved by Hale & Nicholson (1925), Parker (1955), and Babcock (1961), while the real open problem is super-equipartition 10^5 G amplification (Ro = 0.831, 9.1 d rise vs 10^4 G Ro = 0.083, 90.7 d rise) and leading-vs-trailing morphological asymmetry. (3) Missing quantitative observables: specifies no Joy's-law tilt, Hale polarity reversal, or Alpha-vs-Beta lifetime ratios. (4) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10019 demands a Lean 4 / Coq proof. (5) Sibling overlap: duplicates the Babcock-Leighton emergence stage of ASTR-10013.",
+    "proposed_fix": "Adopt benchmark ASTR-10019-B1: (1) Reframe ASTR-10019 from qualitative pair formation to quantitative tachocline amplification (~10^5 G) and leading-trailing flux asymmetry, anchored to ASTR-10013-B1. (2) Replace tier1_formal with 3D MHD flux-emergence verification against Joy's law, Hale's law, and SDO/HMI + NOAA Alpha/Beta active-region statistics."
+  },
+  "references": [
+    "https://doi.org/10.1086/142933",
+    "https://doi.org/10.1086/146010",
+    "https://doi.org/10.1086/147060",
+    "https://doi.org/10.12942/lrsp-2014-3",
+    "https://doi.org/10.1007/s41116-021-00031-2",
+    "https://services.swpc.noaa.gov/json/solar_regions.json"
+  ]
+}
