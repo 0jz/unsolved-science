@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20180",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20180.py",
+  "summary": "Spec audit of PHYS-20180 (DOI 10.1007/s11424-015-4182-1, Li, Wang, & Yu 2016, Journal of Systems Science and Complexity 29(2):289-299). Both Crossref and OpenAlex (W2322261145, 4 citations, closed access) omit the abstract, leaving the target open question out of the generic catalog statement. Our exact Routh-Hurwitz and Parity Interlacing Property (PIP) verifier exposes three loopholes: conflating decidable 2-plant PIP with undecidable/NP-hard k>=3 simultaneous stabilization, unstable pole-zero cancellations hiding behind reduced sensitivity denominators, and pairwise-stabilizable triples lacking a common controller.",
+  "payload": {
+    "formalization_id": "PHYS-20180-B1",
+    "verified_metadata": {
+      "doi": "10.1007/s11424-015-4182-1",
+      "crossref_title": "Some Open Problems on Simultaneous Stabilization of Linear Systems",
+      "authors": [
+        "Wang Li",
+        "Long Wang",
+        "Wensheng Yu"
+      ],
+      "journal": "Journal of Systems Science and Complexity",
+      "volume": "29",
+      "issue": "2",
+      "pages": "289-299",
+      "published": [
+        2016,
+        1,
+        21
+      ],
+      "crossref_cited_by_count": 4,
+      "crossref_references_count": 40,
+      "openalex_id": "https://openalex.org/W2322261145",
+      "openalex_open_access_status": "closed",
+      "has_crossref_abstract": false,
+      "has_openalex_abstract": false
+    },
+    "audit_findings": {
+      "pip_obstruction_example": {
+        "P0": "0",
+        "P1": "(s-1)(s-3)/((s-2)(s+1))",
+        "D_P1_at_z1": -2.0,
+        "D_P1_at_z3": 4.0,
+        "sign_product": -8.0,
+        "P1_individual_controller": "(-27s - 27)/(s^2 + 32s - 41)",
+        "P1_closed_loop_char_poly": [
+          1.0,
+          4.0,
+          6.0,
+          4.0,
+          1.0
+        ],
+        "P1_char_poly_is_hurwitz": true,
+        "K1_is_stable": false
+      },
+      "unstable_pole_zero_cancellation_example": {
+        "plant": "(s-1)/(s-2)",
+        "controller": "(s-2)/(s+3)",
+        "true_char_poly": [
+          2.0,
+          -2.0,
+          -4.0
+        ],
+        "internally_stable": false
+      },
+      "non_transitive_triple": {
+        "K=3.0": {
+          "P_A": true,
+          "P_B": true,
+          "P_C": false
+        },
+        "K=-3.0": {
+          "P_A": true,
+          "P_B": false,
+          "P_C": true
+        }
+      }
+    }
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20180 inherits only a generic catalog stub with no mathematical specification, while both Crossref and OpenAlex (W2322261145, closed OA) lack an abstract to identify which of Li, Wang, & Yu (2016)'s open problems on simultaneous stabilization of linear systems is targeted. Without anti-loophole formalization, an exact_numeric_verifier faces three fatal traps: (1) conflating 2-plant simultaneous stabilization (decidable via Vidyasagar-Viswanadham PIP, e.g. P0=0 and P1=(s-1)(s-3)/((s-2)(s+1)) gives D_P1(1)*D_P1(3)=-8.0<0 even though P1 alone is stabilized to (s+1)^4 by the unstable controller (-27s-27)/(s^2+32s-41)) with k>=3-plant simultaneous stabilization (where no rational decidability test exists and fixed-order stabilization is NP-hard); (2) naive sensitivity checks that allow unstable RHP pole-zero cancellations such as P=(s-1)/(s-2) with K=(s-2)/(s+3), whose true Gang-of-Four polynomial 2s^2-2s-4 is non-Hurwitz; and (3) accepting pairwise stabilization witnesses (e.g. K=3.0 for {P_A,P_B} and K=-3.0 for {P_A,P_C}) as simultaneous stabilization of the full triple {P_A,P_B,P_C}.",
+    "proposed_fix": "Formalize PHYS-20180-B1 with an explicit k-tuple of SISO/MIMO LTI plants (P_1,...,P_k) over Q(s) and specify exact verification requirements for any candidate rational controller K(s)=N_K(s)/D_K(s) (or fixed-order bound deg(D_K)<=m): (1) reject improper or degree-dropping controllers unless specified, and require explicit coprime factorizations (N_i, D_i) in RH_infinity or exact coprime polynomial pairs; (2) enforce internal stability of every plant P_i without RHP pole-zero cancellations by checking that the full unreduced closed-loop characteristic polynomial D_i(s)D_K(s)+N_i(s)N_K(s) is strictly Hurwitz via exact Routh-Hurwitz determinants (and all four Gang-of-Four transfer functions lie in RH_infinity); (3) for negative / infeasibility claims when k>=3 or bounded order m is tested, require either an algebraic PIP obstruction certificate (for k=2 / strong stabilization reductions), a sum-of-squares / Sturm real-algebraic infeasibility certificate for fixed-order K, or an explicit open-problem sub-claim citation tied to Li, Wang, & Yu (2016) pp. 289-299."
+  },
+  "references": [
+    "https://doi.org/10.1007/s11424-015-4182-1",
+    "https://api.crossref.org/works/10.1007/s11424-015-4182-1",
+    "https://openalex.org/W2322261145"
+  ]
+}
