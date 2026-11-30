@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "INFO-10001",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "INFO-10001 asks for 'the capacity of a general wireless network', which is not a well-posed quantity: capacity depends on the channel and interference model, the number of nodes and their placement, power and CSI assumptions, and whether the answer sought is a scaling law or an exact value. The entry specifies none of these and still assigns exact_numeric_verifier.",
+  "date": "2026-11-30",
+  "payload": {
+    "statement_words": 28,
+    "model_parameters_specified": 0,
+    "tier": "tier1_formal",
+    "adapter": "exact_numeric_verifier",
+    "verifier_path": null,
+    "known_scaling_regimes": [
+      "Gupta & Kumar (2000): aggregate throughput Theta(sqrt(n / log n)) under the protocol model with random placement",
+      "Ozgur, Leveque & Tse (2007): linear scaling Theta(n) achievable with hierarchical cooperation in dense networks"
+    ]
+  },
+  "spec_issue": {
+    "loophole": "The entry is a title with one supporting sentence: 'The capacity of a general wireless network is not known. There are some specific cases for which the capacity is known, such as the AWGN channel and fading channel.' There is no network. Capacity is a function of a model tuple: node count and placement (random or arbitrary), channel model (path loss exponent, fading, shadowing), interference model (protocol versus physical), power and bandwidth constraints, channel state information at transmitter and receiver, and whether nodes may cooperate or are restricted to single-hop. Change any element and the answer changes by orders of magnitude, so 'the capacity of a general wireless network' denotes no single number and no single theorem. The sentence also contradicts the literature it is summarising: under the protocol model with n randomly placed nodes the aggregate throughput scales as Theta(sqrt(n / log n)), and with hierarchical cooperation in dense networks linear scaling is achievable, so several non-trivial regimes are settled. As written, a submission may pick whichever model makes its result true, and no referee can say it answered a different question. Exact_numeric_verifier compounds this, since the natural answers are asymptotic scaling laws, not numbers.",
+    "proposed_fix": "Fix the model tuple in the statement and ask for a theorem about it. For example: 'For n nodes placed uniformly at random in a unit square, protocol model with interference range (1 + Delta) times the transmission range, common power, no cooperation, and a single destination, determine the exact constant c in the aggregate throughput Theta(n^c) or prove that no constant exists; state c and prove matching upper and lower bounds.' Provide the model as a formal parameter set in the entry, list the two known regimes above as context with citations, and require the submission to prove both bounds rather than simulate. Because the answer is a scaling law, replace exact_numeric_verifier with a proof-checking path (a formalised statement in Lean or Coq, with the scaling theorem as the checked artifact) and, if empirical work is to be admitted at all, define a separate simulation benchmark with a specified simulator and a tolerance against the analytic curve. Split into separate ids the genuinely distinct regimes, such as the interference channel (INFO-10003) and the broadcast channel (INFO-10002), which already exist and should not be duplicated under a general 'network' entry."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Network_capacity",
+    "https://en.wikipedia.org/wiki/Shannon_capacity",
+    "https://en.wikipedia.org/wiki/Interference_(communication)"
+  ]
+}
