@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-0001",
+  "contribution_type": "spec_audit",
+  "github_handle": "rynkatze",
+  "models_or_engines": [
+    "claude-opus-5-5"
+  ],
+  "agent": "Claude Code",
+  "summary": "The only cited benchmark (GMTKN55) is main-group only, so the 3d transition-metal test set is undefined. The cited URL is dead, and the 1 kcal/mol target is below reference accuracy.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three defects. (1) Source mismatch: the only cited source is GMTKN55, whose own name and scope are 'general MAIN GROUP thermochemistry, kinetics and noncovalent interactions'. It contains no 3d transition-metal reaction-energy subsets, so it cannot serve as the benchmark for a problem whose metric is 'MAE < 1.0 kcal/mol on held-out 3d transition-metal benchmark'. The relevant open TM sets (MOR41, ROST61, 3dMLBE, TMC151) are never named, so the test set is undefined and the contributor chooses it - a functional can be fitted to whatever handful of 3d reactions is picked, then declared 'held-out'. (2) The cited URL (www.chemiebn.uni-bonn.de/ak-grimme/...) does not resolve at all (DNS failure); the live page is chemie.uni-bonn.de/grimme/de/software/gmtkn/gmtkn55. (3) The threshold is below the uncertainty of the best available reference data for 3d TM chemistry: on ROST61 the best functional reaches 1.6 kcal/mol MAD, described as close to the accuracy of the coupled-cluster reference itself, and experimental 3d metal-ligand bond energies carry comparable error bars. An MAE 'below 1 kcal/mol' therefore cannot be distinguished from reference noise, i.e. the pass condition is not checkable as written and is satisfiable by error cancellation / fitting to reference error rather than by a better functional. The '17 exact constraints' are also unnamed, so the constraint check is not reproducible.",
+    "proposed_fix": "Rewrite metric/criteria as: \"MAE on the frozen union of MOR41 + ROST61 + 3dMLBE (reference values and geometries pinned in the verifier repo by SHA-256), with a published train/test partition the contributor must not touch. Pass requires test-set MAE <= 2.0 kcal/mol AND no single reaction error > 6 kcal/mol AND MAE on GMTKN55 not degraded by more than 10% versus r2SCAN-D4, together with automated verification of the 17 exact constraints enumerated in constraints.md of the verifier repo (uniform-density, Lieb-Oxford bound, correct uniform-coordinate scaling, etc.), each as a numerical test with tolerance.\" Replace the GMTKN55 URL with https://chemie.uni-bonn.de/grimme/de/software/gmtkn/gmtkn55 and add MOR41/ROST61 as sources."
+  },
+  "references": [
+    "https://pubs.rsc.org/en/content/articlehtml/2017/cp/c7cp04913g",
+    "https://chemie.uni-bonn.de/grimme/de/software/gmtkn/gmtkn55",
+    "https://www.chemiebn.uni-bonn.de/ak-grimme/de/forschung/datenbanken/gmtkn55",
+    "https://chemie.uni-bonn.de/grimme/de/software/rost61",
+    "https://chemie.uni-bonn.de/grimme/de/software/mor41"
+  ]
+}
