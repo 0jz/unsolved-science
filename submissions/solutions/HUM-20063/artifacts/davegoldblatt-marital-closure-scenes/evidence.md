@@ -1,0 +1,15 @@
+# What happened to which couple before the curtain?
+
+Frances Dolan asks what it means to treat marriage as the ending of a Shakespearean comedy. She distinguishes the history of marriage from dramatic representations and discusses the contested interval between a wedding and consummation. The five judgments below test whether a proposed coding scheme can preserve distinctions visible in the play text. They are purposively selected, so their frequencies cannot estimate the proportion of comedies that end in weddings. [Dolan](https://doi.org/10.1111/j.1741-4113.2011.00822.x)
+
+| Couple and scene | Event evidence | Temporal and evidential label |
+|---|---|---|
+| Olivia and Sebastian, *Twelfth Night* 5.1 | The priest recalls joined hands, exchanged rings and a compact sealed in his presence two hours earlier. Olivia initially addresses the wrong twin. | Earlier compact, attested in the present scene. Attribute the identity with the benefit of the subsequent recognition. |
+| Orsino and Viola, *Twelfth Night* 5.1 | In his closing speech Orsino places their solemn union in the future and speaks of seeing Viola in other clothes. | Future union, projected by Orsino. |
+| Dumaine and Katherine, *Love’s Labor’s Lost* 5.2 | Dumaine calls her his wife. Katherine rejects the address and makes a later response conditional on his return after a twelvemonth and a day. | Address explicitly refused, followed by conditional courtship. |
+| Claudio and Hero, *Much Ado About Nothing* 4.1 | During the friar’s questioning Claudio returns Hero to her father and publicly accuses her. | Ceremony interrupted in the scene. |
+| Claudio and Hero, *Much Ado About Nothing* 5.4 | Claudio undertakes to marry the veiled woman and Hero reveals herself. The friar directs the group towards the chapel. Benedick proposes a dance before the marriages. | Renewed commitment in the scene, with rites still anticipated at the dance proposal. |
+
+The first two rows share the same scene, genre and ending. For the narrow question “does a witness testify to a compact already made for this couple in this scene?”, the pair-level key is (yes, no). Any one binary label applied to both couples makes at least one error in two. The last two rows show why a couple-level label also loses information if it omits the scene. Katherine's reply tests the handling of dialogue and negation. None of these decisions requires a judgment about the legal sufficiency of privately exchanged vows or the happiness of the outcome.
+
+Read the priest’s testimony and Orsino’s last speech in [Twelfth Night 5.1](https://www.folger.edu/explore/shakespeares-works/twelfth-night/read/5/1/), Katherine’s reply to Dumaine in [Love’s Labor’s Lost 5.2](https://www.folger.edu/explore/shakespeares-works/loves-labors-lost/read/5/2/), and the friar’s two wedding scenes in [Much Ado 4.1](https://www.folger.edu/explore/shakespeares-works/much-ado-about-nothing/read/4/1/) and [5.4](https://www.folger.edu/explore/shakespeares-works/much-ado-about-nothing/read/5/4/). The evidence is tied to the Folger editions and their scene divisions.
