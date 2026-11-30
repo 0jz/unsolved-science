@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20148",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: HLTH-20148 is unmeasurable as written; formalized as viral-disease prevention benchmark.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "There is no World Bank WLD series for viral disease incidence (COVID-19, dengue, Zika, HPV, influenza, etc.), for diagnostic or surveillance coverage, or for pandemic preparedness, so HepB3 and measles immunization are vaccine-prevention proxies, not measures of viral-disease investigation or control; B1 states this gap and does not present vaccination coverage as viral-disease elimination.",
+        "HepB3 also appears as a co-primary in HLTH-20147-B1 and measles also appears in HLTH-20061-B1 and HLTH-20143-B1; this benchmark differs in its co-primary pair (HepB3 + measles) and in its intervention track (viral-disease investigation: diagnostics, surveillance, antivirals and vaccines for emerging viruses), and the overlap is stated here rather than hidden.",
+        "Both immunization series fell from their 2019 peaks during the COVID-19 pandemic years (2020-2021); the benchmark uses the 2019 baseline as published, not a pandemic-adjusted baseline."
+      ],
+      "data_source": "World Bank Open Data API, country=WLD, 2015-2023, indicators SH.IMM.HEPB, SH.IMM.MEAS, SP.DYN.LE00.IN; last updated 2026-11-11 in the API response.",
+      "key_numbers": {
+        "benchmark_pass": "NOT MET: HepB3 immunization fell to 84.17% in 2023 (target 90.0%, from 86.01% in 2019) and measles immunization fell to 83.01% (target 90.0%, from 86.23% in 2019), so neither co-primary meets its threshold and no sustained two-year pass can be assessed.",
+        "hepb_2019": 86.01,
+        "hepb_2023": 84.17,
+        "hepb_change_pct_rel_2019_to_2023": -2.14,
+        "hepb_change_pp_2019_to_2023": -1.84,
+        "hepb_target_pct": 90.0,
+        "life_expectancy_2019": 72.87,
+        "life_expectancy_2023": 73.33,
+        "measles_2019": 86.23,
+        "measles_2023": 83.01,
+        "measles_change_pct_rel_2019_to_2023": -3.73,
+        "measles_change_pp_2019_to_2023": -3.22,
+        "measles_target_pct": 90.0
+      }
+    },
+    "how_to_reproduce": "python3 baseline_audit_hlth20148.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_hlth20148.json, and exits 0 only if HepB3 and measles both have 2019 and 2023 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions.",
+    "limitations": "This is a formalization and baseline audit only. It does not test any vaccine, antiviral, diagnostic or surveillance intervention, does not run a trial, and does not claim a breakthrough in viral disease investigation, pandemic preparedness, or any health outcome. Lab confirmation / expert review is still required for any future intervention claim under tier2_simulation.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2021, 6 citations) in Medicine & Clinical Sciences › Internal Medicine & General Practice. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a narrative review of virology with no new data; a vaccination count presented as viral-disease elimination with no incidence data; a single-virus result (e.g. a COVID-19 vaccine trial) presented as meeting the whole endless viral-disease challenge; a new diagnostic test with no clinical outcome; a single-country result presented as a world result; a one-year improvement with no sustained pass; or a laboratory finding with no population outcome. The tier is tier2_simulation / docker_benchmark with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "loophole_free_spec": {
+      "baseline_year": 2019,
+      "co_primary_outcomes": [
+        "HepB3 immunization, children 12-23 months (%), World Bank SH.IMM.HEPB",
+        "Measles immunization, children 12-23 months (%), World Bank SH.IMM.MEAS"
+      ],
+      "explicit_non_passes": [
+        "A vaccination count presented as viral-disease elimination with no viral incidence data",
+        "A single-virus result presented as meeting the whole viral-disease challenge",
+        "A new diagnostic test with no clinical outcome",
+        "A single-country result presented as a world result",
+        "A one-year crossing with no sustained two-year pass",
+        "Meeting only one co-primary while the other worsens or is unreported",
+        "A narrative review with no new data or pre-registered test",
+        "A laboratory finding with no population outcome"
+      ],
+      "guardrail": "Life expectancy at birth (World Bank SP.DYN.LE00.IN) must not fall below its 2019 level of 72.87 years in the pass years; it was 73.33 in 2023.",
+      "id": "HLTH-20148-B1",
+      "integration_track": "Emerging-virus investigation (diagnostics, surveillance, antivirals for a named virus) is a separate track with its own pre-registered protocol and disease-incidence outcome, not a substitute for the HepB3/measles co-primaries.",
+      "name": "Viral-disease prevention benchmark",
+      "paper_year": 2021,
+      "pass_criteria_benchmark_only": "HepB3 immunization at or above 90.0% (from 86.01% in 2019) AND measles immunization at or above 90.0% (from 86.23% in 2019), both sustained for two consecutive years, with the life-expectancy guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass.",
+      "pass_criteria_intervention": "A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named viral-disease intervention (vaccine, antiviral, diagnostic or surveillance programme for a named virus), in a named population, showing a pre-specified effect on a validated outcome (viral incidence, severity, mortality, or a co-primary immunization outcome with viral incidence reported), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Vaccination counts, publication counts and post-hoc analyses do not pass.",
+      "population": "World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world",
+      "primary_outcome": "HepB3 immunization, children 12-23 months (%), World Bank SH.IMM.HEPB"
+    },
+    "method": "Read the source paper, Front. Virol. 1:692105 (2021), doi:10.3389/fviro.2021.692105, in full: its account of emerged pandemics, the human virome, viral oncogenesis and immunosuppression, and the multidisciplinary investigation it calls for. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the HepB3 and measles immunization indicators the paper's vaccine-prevention argument is about, with life expectancy as guardrail. No intervention was tested and none is claimed.",
+    "problem_id": "HLTH-20148",
+    "references": [
+      "https://doi.org/10.3389/fviro.2021.692105",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.IMM.HEPB?format=json&date=2015:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.IMM.MEAS?format=json&date=2015:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SP.DYN.LE00.IN?format=json&date=2015:2023"
+    ],
+    "result": "Spec audit, not a viral-disease solution: the catalog entry for HLTH-20148 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free viral-disease prevention benchmark (HLTH-20148-B1) and computes its 2019 baseline from public data. HepB3 immunization fell to 84.17% in 2023 (target 90.0%) and measles immunization fell to 83.01% (target 90.0%) - so the problem remains open.",
+    "source_paper": {
+      "citation": "\"Grand Challenge in Viral Disease Investigation: An Endless Endeavor\", Front. Virol. 1:692105 (2021), doi:10.3389/fviro.2021.692105",
+      "headline_challenges": [
+        "Emerged viral diseases causing pandemics (AIDS, 2009 H1N1, COVID-19) are a permanent defiance for human health; viruses continuously evolve and change their pathogenic potential",
+        "The human virome, viral oncogenesis and viral immunosuppression are poorly understood, and viral pathogenesis has many observations but scarce mechanistic insights",
+        "Measles has a basic reproduction number of 12-18, so very high vaccination coverage is needed to control it; some tumors of viral etiology can be prevented by vaccination (HBV, HPV 16/18)"
+      ],
+      "type": "Specialty grand-challenge editorial, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no named intervention, no population beyond humans in general, no outcome measure, no baseline, no effect-size threshold, no time horizon, and no falsification criterion."
+    },
+    "title": "Grand Challenge in Viral Disease Investigation: An Endless Endeavor"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_hlth20148.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2021, 6 citations) in Medicine & Clinical Sciences › Internal Medicine & General Practice. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a narrative review of virology with no new data; a vaccination count presented as viral-disease elimination with no incidence data; a single-virus result (e.g. a COVID-19 vaccine trial) presented as meeting the whole endless viral-disease challenge; a new diagnostic test with no clinical outcome; a single-country result presented as a world result; a one-year improvement with no sustained pass; or a laboratory finding with no population outcome. The tier is tier2_simulation / docker_benchmark with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "proposed_fix": "Formalize the problem as benchmark HLTH-20148-B1 (Viral-disease prevention benchmark): population World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world; baseline year 2019; primary outcome(s) HepB3 immunization, children 12-23 months (%), World Bank SH.IMM.HEPB; Measles immunization, children 12-23 months (%), World Bank SH.IMM.MEAS; pass criteria: HepB3 immunization at or above 90.0% (from 86.01% in 2019) AND measles immunization at or above 90.0% (from 86.23% in 2019), both sustained for two consecutive years, with the life-expectancy guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass. Intervention claims must meet: A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named viral-disease intervention (vaccine, antiviral, diagnostic or surveillance programme for a named virus), in a named population, showing a pre-specified effect on a validated outcome (viral incidence, severity, mortality, or a co-primary immunization outcome with viral incidence reported), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Vaccination counts, publication counts and post-hoc analyses do not pass. Explicit non-passes: A vaccination count presented as viral-disease elimination with no viral incidence data; A single-virus result presented as meeting the whole viral-disease challenge; A new diagnostic test with no clinical outcome; A single-country result presented as a world result; A one-year crossing with no sustained two-year pass; Meeting only one co-primary while the other worsens or is unreported; A narrative review with no new data or pre-registered test; A laboratory finding with no population outcome"
+  },
+  "references": [
+    "https://doi.org/10.3389/fviro.2021.692105"
+  ]
+}
