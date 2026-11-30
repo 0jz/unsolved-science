@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30001",
+  "contribution_type": "dead_end",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": ["Claude", "Python 3.12 stdlib"],
+  "category": "failed_attempt",
+  "date": "2026-11-30",
+  "approach": "The entry is a survey of open problems in DAOs with no single precise statement. As a testable proxy I simulated 1000 token holders with Pareto balances (shape alpha 1.0, 1.5, 2.5, seed 1) and compared the size of the smallest 50% voting coalition under token-weighted and square-root (quadratic-style) weighting. I then let the largest holder split into 10 identities. Script: artifacts/jakeybakeypants-deadend-arxc-30001.py",
+  "reason": "Square-root weighting does dilute plutocracy: coalition size goes from 38 to 260 (alpha 1.0), 164 to 354 (1.5) and 318 to 420 (2.5). But the guarantee depends on identity: a 10-way Sybil split triples the whale's share (0.0117 to 0.0360 at alpha 1.0, 0.0054 to 0.0168 at 1.5, 0.0028 to 0.0088 at 2.5), roughly the sqrt(10) factor times the loss of other-holder weight. The coalition-size metric barely moves under a split because only one holder is affected. So a mechanism-level claim needs a Sybil-resistance assumption (proof of personhood or privacy primitives), which is outside any exact numeric check. Do not retry sqrt-weighting simulations without an identity model."
+}
