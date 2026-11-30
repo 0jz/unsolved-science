@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20337",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PHYS-20337 mislabels a closed 2026 ResearchGate 'Theory of Everything' upload (10.13140/rg.2.2.21837.60649; OpenAlex W7154006011 is_oa=false, no abstract, Crossref HTTP 404) as a 'Peer-reviewed open frontier' with zero concrete problem statement and a pending exact_numeric_verifier; formalized into PHYS-20337-B1 anchored to Planck 2018 FLRW and PPN constraints.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20337.py",
+  "payload": {
+    "problem_id": "PHYS-20337",
+    "title": "Clean Cosmological Unified Theory (Clean CUT): A Comprehensive Mathematical Resolution to the Fundamental Open Problems in Physics",
+    "benchmark_id": "PHYS-20337-B1",
+    "audit_findings": {
+      "gated_researchgate_source_and_false_peer_review": "Catalog statement claims 'Peer-reviewed open frontier (2026, 0 citations)', whereas OpenAlex (W7154006011) reports is_oa=false, oa_url=null, has_abstract_in_openalex=false, and Crossref returns HTTP 404 for https://doi.org/10.13140/rg.2.2.21837.60649.",
+      "omnibus_toe_claim_and_empty_boilerplate": "The title claims to resolve 'the Fundamental Open Problems in Physics' simultaneously while the catalog statement supplies only 164-char boilerplate with zero specific action/Lagrangian, field equation, or target observable.",
+      "openalex_and_planck2018_provenance": {
+        "openalex_id": "https://openalex.org/W7154006011",
+        "author": "Oussama Basta",
+        "is_oa": false,
+        "has_abstract": false,
+        "crossref_status": "HTTP_404",
+        "planck2018_arxiv_ref": "1807.06209"
+      },
+      "lcdm_observational_anchor_planck2018": {
+        "H0_km_s_Mpc": 67.36,
+        "Omega_m": 0.3153,
+        "Omega_Lambda": 0.684608,
+        "deceleration_q0": -0.52687,
+        "flrw_age_Gyr": 13.795,
+        "log10_rho_Lambda_over_rho_Planck": -122.95
+      },
+      "verification_gap": "Assigned tier1_formal / exact_numeric_verifier with unimplemented verifiers/pending/phys-20337 and zero formal predicate."
+    },
+    "formalized_benchmark": {
+      "id": "PHYS-20337-B1",
+      "name": "Covariant Action Closure, PPN Solar-System Bounds & Planck-2018 Cosmological Likelihood Benchmark",
+      "track_a_formal_action_and_bianchi_consistency": {
+        "requirement": "Provide a machine-checked (Lean 4 / Coq) or exact symbolic verification of any proposed unified gravitational/cosmological action S[g, Psi]: prove diffeomorphism invariance (contracted Bianchi identity nabla^mu T_mu_nu = 0), absence of Ostrogradsky ghosts in linearized perturbations around Minkowski/de Sitter backgrounds, and exact recovery of General Relativity in the weak-field limit.",
+        "pass_criteria": "Certify exact ghost-free kinetic matrix positivity, PPN parameters |gamma - 1| <= 2.3e-5 and |beta - 1| <= 8e-5 (Cassini/LLR bounds), and tensor speed |c_GW/c - 1| <= 1e-15 (GW170817)."
+      },
+      "track_b_cosmological_and_vacuum_energy_prediction": {
+        "requirement": "Derive background expansion H(z) and linear perturbation growth f*sigma_8(z) from zero-free-parameter or explicitly bounded theory parameters without post-hoc fine-tuning of rho_Lambda/rho_Planck = 10^-122.95.",
+        "pass_criteria": "Match Planck 2018 (arXiv:1807.06209) TT+TE+EE+lowE+lensing distance-prior and FLRW age (13.795 Gyr, q0 = -0.52687) + BAO/SNe Ia within delta chi^2 <= 2.0 relative to baseline Lambda-CDM."
+      },
+      "explicit_non_passes": [
+        "Gated ResearchGate 'Theory of Everything' preprints claiming to resolve all open problems in physics without a covariant action or observational chi^2 test",
+        "Catalog entries claiming 'Peer-reviewed open frontier' for non-OA, non-Crossref ResearchGate uploads",
+        "Dimensional-analysis coincidences reproducing rho_Lambda/rho_Planck ~ 10^-123 without deriving PPN and CMB acoustic spectra"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20337/artifacts/jakeybakeypants-audit-phys-20337.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20337 has three specification loopholes: (1) False peer-review provenance & closed source: the catalog claims 'Peer-reviewed open frontier (2026, 0 citations)', whereas OpenAlex (W7154006011) confirms https://doi.org/10.13140/rg.2.2.21837.60649 is a non-OA ResearchGate upload (is_oa=false, oa_url=null, no abstract) absent from Crossref (HTTP 404); (2) Omnibus 'resolve all open problems' title & empty boilerplate: the title purports to resolve 'the Fundamental Open Problems in Physics' at once while the 164-char boilerplate statement names zero equations, observables, or falsification predicates; (3) Missing exact_numeric_verifier & observational constraints: verifiers/pending/phys-20337 is unimplemented, with no test against Planck 2018 FLRW age (13.795 Gyr, q0=-0.52687, log10(rho_Lambda/rho_Planck)=-122.95 from arXiv:1807.06209) or PPN/GW170817 bounds.",
+    "proposed_fix": "Correct catalog provenance from 'Peer-reviewed open frontier' to 'Closed ResearchGate preprint (unverified omnibus claim)', and formalize PHYS-20337-B1: require machine-checked Bianchi/ghost-free action consistency, PPN (|gamma-1| <= 2.3e-5, |beta-1| <= 8e-5) and GW170817 (|c_GW/c - 1| <= 1e-15) bounds, and Planck 2018 (arXiv:1807.06209) FLRW/CMB fit (delta chi^2 <= 2.0 vs Lambda-CDM), explicitly rejecting unverified dimensional coincidences."
+  },
+  "references": [
+    "https://doi.org/10.13140/rg.2.2.21837.60649",
+    "https://api.openalex.org/works/https://doi.org/10.13140/rg.2.2.21837.60649",
+    "https://arxiv.org/abs/1807.06209"
+  ]
+}
