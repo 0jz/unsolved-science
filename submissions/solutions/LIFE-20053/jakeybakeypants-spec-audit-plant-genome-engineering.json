@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20053",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of LIFE-20053: live Crossref, OpenAlex, NCBI PubMed, and UniProtKB verification confirms the source paper (Sufyan et al. 2023, doi:10.1007/s10142-023-01036-w, PMID 37022538) is a 148-reference literature Review ('type: review', PubMed PublicationType 'Review') of plant/crop genome editing misfiled under Biomedical Sciences > Genetics & Genomic Medicine, with no implemented verifier (verifiers/pending/life-20053 missing). Formalizes LIFE-20053 into germline-transmissible, transgene-free crop editing benchmark LIFE-20053-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-life-20053.py",
+  "spec_issue": {
+    "loophole": "LIFE-20053 has four verified specification loopholes: (1) Secondary literature review misclassification: its sole source (Muhammad Sufyan et al. 2023, Functional & Integrative Genomics, doi:10.1007/s10142-023-01036-w, PMID 37022538, OpenAlex W4362657961) is a 148-reference Review article (OpenAlex type='review', PubMed PublicationType=['Journal Article','Review'], abstract explicitly stating 'The current review describes various genome editing techniques...') rather than a falsifiable research problem, and lacks abstracts in both Crossref and OpenAlex; (2) Taxonomy misfiling: PubMed MeSH terms are 100% agricultural plant biotechnology ('Plants, Genetically Modified', 'Genome, Plant', 'Plant Breeding', 'Crops, Agricultural') with zero human-medicine MeSH terms, yet the catalog places LIFE-20053 under Biomedical Sciences > Genetics & Genomic Medicine; (3) Unbounded statement and missing verifier: verifiers/pending/life-20053 does not exist in the repository and the catalog statement specifies no plant species, editing modality (NHEJ, base/prime editing, HDR), or quantitative accuracy bar; (4) Transient/T0 editing loopholes: plant CRISPR studies frequently report somatic protoplast/callus editing or T0 PDS albino reporter phenotypes (AtPDS3 Q07356 via SpCas9 Q99ZW2 or Cas12a U2UMQ6/A0Q7Q2) without proving T1/T2 germline Mendelian inheritance, T-DNA/plasmid-free segregation, or whole-genome off-target/somaclonal safety.",
+    "proposed_fix": "Reclassify LIFE-20053 from Biomedical Sciences > Genetics & Genomic Medicine into Plant Genetics / Agricultural Biotechnology and replace the review-summary prompt with formal benchmark LIFE-20053-B1 (Germline-Transmissible, Transgene-Free Crop Genome-Editing Benchmark): evaluate a defined editing system (e.g., RNP or Cas9/Cas12a/prime-editor vector) in >=1 recalcitrant or polyploid agricultural crop (targeting >=2 endogenous agronomic or paralogous gene-family loci), reporting: (i) T0 biallelic/homozygous editing efficiency >=30% by targeted amplicon NGS (>=1,000x depth) AND T1/T2 stable germline transmission confirmed in >=20 independent progeny plants; (ii) verified transgene-free (Cas/T-DNA-negative by PCR + junction/WGS coverage) edited lines with <=1% unintended indel/byproduct rate at precision-edited sites; (iii) genome-wide off-target and somaclonal SV audit via >=30x WGS against tissue-culture-regenerated wild-type controls (zero off-target edits above background at top-20 predicted sites); and (iv) measurable agronomic trait rescue/enhancement without yield or fertility penalty across >=2 growth cycles. Explicitly reject literature reviews, protoplast/leaf-disc transient assays, T0 somatic chimeras without T1 segregation, and PDS-only reporter knockouts."
+  },
+  "references": [
+    "https://doi.org/10.1007/s10142-023-01036-w",
+    "https://pubmed.ncbi.nlm.nih.gov/37022538/",
+    "https://openalex.org/W4362657961",
+    "https://www.uniprot.org/uniprotkb/Q99ZW2",
+    "https://www.uniprot.org/uniprotkb/U2UMQ6",
+    "https://www.uniprot.org/uniprotkb/A0Q7Q2",
+    "https://www.uniprot.org/uniprotkb/Q07356"
+  ]
+}
