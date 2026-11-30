@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10010",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Specification audit of CS-10010 ('Can parity games be solved in polynomial time?') exposing four loopholes: (1) missing verifier verifiers/pending/cs-10010 paired with an incompatible scalar exact_numeric_verifier adapter, (2) fixed-priority (d=O(1)) polynomiality vs. arbitrary linear-priority (d=Theta(|V|)) ambiguity, (3) quasipolynomial (O(n^{log d + 6}), Calude et al. 2017) and bounded-treewidth/random-graph empirical loopholes (evading Friedmann exponential worst-case families), and (4) UP cap co-UP lower-bound barrier (Jurdzinski 1998), making parity-game not-in-P harder than P != UP cap co-UP. Reproducible Python 3.12 script runs Zielonka's solver on concrete 4- and 6-vertex games, contrasts log2 scaling at n=4096 (24.0 fixed d=4 vs. 144.0 quasipoly vs. 36.0 poly n^3), and logs live Crossref metadata, formalizing benchmark CS-10010-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-cs-10010.py",
+  "spec_issue": {
+    "loophole": "CS-10010 has four compounding specification loopholes verified against the repository and live Crossref records: (1) Missing verifier & adapter mismatch: verifiers/pending/cs-10010 does not exist on disk, and exact_numeric_verifier checks a scalar numeric output rather than a formal complexity-theoretic proof (Lean 4 / Coq) or worst-case poly(|V|, |E|) parity-game decision algorithm. (2) Unpinned priority count d & quasipolynomial loophole: parity games with fixed priority count d=O(1) are already polynomial-time solvable (small progress measures O(d*m*(n/d)^{ceil(d/2)})), and Calude et al. (STOC 2017, DOI 10.1145/3055399.3055409, 90 citations) solved arbitrary d in quasipolynomial time n^{O(log d)}; without requiring worst-case time poly(|V|, |E|) uniformly when d = Theta(|V|), fixed-d FPT, bounded-treewidth, or quasipolynomial solvers appear fast on small inputs. (3) Random-graph vs. exponential worst-case evasion: Zielonka's recursive algorithm and strategy iteration run quickly on typical random games yet blow up exponentially on Friedmann's worst-case families. (4) Unstated conditional barrier: Jurdzinski (1998, DOI 10.1016/s0020-0190(98)00150-1, 227 citations) proved parity games lie in UP cap co-UP, so claiming parity games are not in P requires separating P from UP cap co-UP. Live script jakeybakeypants-audit-cs-10010.py certifies Zielonka solutions (4v_max_prio_trap W0=[3], W1=[0,1,2]; 6v_parity_alternation W0=[2,4], W1=[0,1,3,5]) and shows at n=4096, d=n that quasipolynomial n^{log2 d} scales as 2^{144} vs. 2^{36} for n^3 and 2^{24} for fixed d=4.",
+    "proposed_fix": "Adopt anti-loophole benchmark CS-10010-B1 and replace exact_numeric_verifier with a formal algorithmic/complexity verifier: (1) Define the exact decision problem PARITY-GAME: given finite directed arena G=(V0 union V1, E), priority map p: V -> {0,...,d-1} with d <= |V| unbounded, and start vertex v0, decide whether Player 0 (Even) has a winning strategy for the max-parity infinitary objective. (2) Specify two formal targets: (a) Constructive positive target: an explicit deterministic algorithm deciding PARITY-GAME in proven worst-case O((|V| + |E|)^c) time uniformly across all d <= |V| (no fixed-d, bounded-treewidth, or quasipolynomial n^{O(log d)} relaxation); or (b) Negative lower-bound target: a formal unconditional proof that PARITY-GAME is not in P (without assuming P != NP or P != UP cap co-UP). (3) Require any proposed solver to certify exact winning partitions (W0, W1) on CS-10010-B1 regression games (4v_max_prio_trap, 6v_parity_alternation) and defeat Friedmann-style exponential lower-bound families."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_computer_science#Polynomial_versus_nondeterministic-polynomial_time_for_specific_algorithmic_problems",
+    "https://doi.org/10.1016/s0020-0190(98)00150-1",
+    "https://doi.org/10.1145/3055399.3055409"
+  ]
+}
