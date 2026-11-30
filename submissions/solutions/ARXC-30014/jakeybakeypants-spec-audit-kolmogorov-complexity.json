@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30014",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30014 (arXiv:2203.15109v1, 27 Open Problems in Kolmogorov Complexity): exposes Cybersecurity misclassification (vs. cs.IT/cs.CC), 27-problem collection vagueness across 9 technical sections, missing verifiers/pending/arxc-30014, and uncomputable exact_numeric_verifier loopholes via compressor-surrogate expansion and Vamos/Zhang-Yeung cone checks. Formalizes ARXC-30014-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30014.py",
+  "payload": {
+    "problem_id": "ARXC-30014",
+    "title": "27 Open Problems in Kolmogorov Complexity",
+    "arxiv_metadata": {
+      "arxiv_id": "2203.15109v1",
+      "citation_date": "2022/03/28",
+      "author_count": 3,
+      "subjects": "Information Theory (cs.IT); Computational Complexity (cs.CC)",
+      "abstract_char_count": 189
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 17,
+      "technical_section_count": 9,
+      "technical_sections": [
+        "2 Profiles and inequalities",
+        "3 Information-theoretic properties",
+        "4 Extracting common information",
+        "5 The Ahlswede-Korner lemma and Kolmogorov complexity",
+        "6 Communication problems: Shannon and algorithmic version",
+        "7 Search-to-profile reductions",
+        "8 Secret key agreement",
+        "9 Kolmogorov complexity in bipartite graphs",
+        "10 Randomness deficiencies"
+      ]
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Cybersecurity & Cryptography",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30014",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 189
+    },
+    "kolmogorov_loophole_metrics": {
+      "zeros_64B_raw_bits": 512,
+      "zeros_64B_lzma_bits": 544,
+      "zeros_4096B_zlib_bits": 224,
+      "zeros_4096B_lzma_bits": 736,
+      "det_prng_4096B_zlib_ratio": 1.0027,
+      "vamos_satisfies_shannon_polymatroid": true,
+      "vamos_violates_zhang_yeung": true,
+      "zhang_yeung_violation_lhs_rhs": [
+        2,
+        1
+      ]
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30014-B1",
+      "name": "Kolmogorov Complexity 27-Problem Scoped Formal Theorem Benchmark",
+      "problem_decomposition": "Split ARXC-30014 into 27 individually numbered milestones across the 9 technical sections (Profiles & inequalities, Information-theoretic properties, Common information, Ahlswede-Korner, Communication, Search-to-profile reductions, Secret key agreement, Bipartite graphs, Randomness deficiencies) so no single sub-problem can claim full resolution.",
+      "formal_verification_rules": [
+        "1. Machine-checked proofs only (Lean 4 / Coq) parameterized over an explicit universal prefix Turing machine U (accounting explicitly for O(log n) or O(1) additive slack up to universal machine equivalence).",
+        "2. For non-Shannon / complexity-profile questions (Secs. 2-3): verify statements over n >= 4 variables using exact linear/matroid inequality separations (e.g., excluding Shannon-only n <= 3 polymatroids, since our audit verifies a 4-variable Vamos-type polymatroid satisfying all Shannon axioms while violating Zhang-Yeung 2 >= 1).",
+        "3. Explicitly bar finite empirical compressors (zlib, bz2, lzma) or bounded-program tables as exact surrogates for K(x), since standard compressors expand short structured strings (64B zeros -> 544 bits in lzma) and fail to compress deterministic PRNG streams (4096B SHA-256 -> 1.0027x in zlib)."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30014 ('27 Open Problems in Kolmogorov Complexity', arXiv:2203.15109v1 by Romashchenko, Shen, and Zimand) has four concrete specification loopholes verified live: (1) Extreme taxonomic misclassification: catalog places ARXC-30014 under Computer Science / Cybersecurity & Cryptography (computer-science__cybersecurity-cryptography), whereas arXiv subjects are Information Theory (cs.IT) and Computational Complexity (cs.CC). (2) 27-problem collection vagueness: the catalog statement is 189 characters naming zero specific problems, while live HTML inspection shows 9 distinct technical sections (Secs. 2-10) covering 27 open problems. (3) Missing verifier and uncomputable adapter: verifier_repo='verifiers/pending/arxc-30014' does not exist, and adapter='exact_numeric_verifier' cannot evaluate uncomputable Kolmogorov complexity K(x) or asymptotic O(log n) / O(1) inequalities. (4) Compressor-surrogate and n<=3 cone loopholes: our deterministic script shows stdlib compressors fail as K(x) surrogates (64B zeros expand to 544 bits under lzma; 4096B deterministic SHA-256 stream expands 1.0027x under zlib despite O(1) true K), and a 4-variable Vamos-type rank function satisfies 100% of Shannon polymatroid axioms while violating the Zhang-Yeung non-Shannon inequality (LHS=2 > RHS=1).",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30014-B1 and update ARXC-30014: (1) Reclassify subfield from Cybersecurity & Cryptography to Information Theory / Computational Complexity (cs.IT / cs.CC). (2) Decompose the 27 problems across Sections 2-10 into explicit numbered milestones (ARXC-30014.M1 .. M27) with full formal statements. (3) Replace exact_numeric_verifier with Lean 4 / Coq formal proof verification parameterized over a universal prefix Turing machine U with explicit O(1)/O(log n) slack bounds, explicitly rejecting finite compressor approximations (zlib/bz2/lzma) and n<=3 Shannon-only checks."
+  },
+  "references": [
+    "https://arxiv.org/abs/2203.15109v1",
+    "https://arxiv.org/html/2203.15109v1"
+  ]
+}
