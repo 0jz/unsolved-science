@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "BIO-10029",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "BIO-10029 is three overlapping questions about how organs reach their final shape and size, with one pathway named and no organism, stage, perturbation series or tolerance. 'Correct shape and size' is never defined, so no observation can be judged wrong, and the protocol_peer_review tier has no protocol behind it.",
+  "date": "2026-11-30",
+  "payload": {
+    "statement_words": 33,
+    "question_count": 3,
+    "organism_named": null,
+    "stage_named": null,
+    "quantitative_tolerance": null,
+    "tier": "tier3_hybrid_lab",
+    "adapter": "protocol_peer_review",
+    "verifier_path": null
+  },
+  "spec_issue": {
+    "loophole": "The entry names a phenomenon and asserts a mechanism, but poses no answerable question. 'How do organs grow to the correct shape and size?' and 'How are the final shape and size so reliably formed?' are the same question asked twice, and both contain the undefined phrase 'correct shape and size' - correct relative to what norm, measured how, with what tolerance? Reliability is likewise unquantified: no coefficient of variation, no across-individual spread, no statement of what counts as reliable. The one concrete element, 'These processes are in part controlled by the Hippo signaling pathway', is a hedge ('in part') with no cited evidence and no prediction, so a submission can invoke Hippo, or any other pathway, and nothing in the entry can exclude it. No organism, developmental stage, organ, or measurement modality is specified, which means a Drosophila wing disc study, a mouse liver regeneration study and a zebrafish fin study all appear to answer the same entry and none can be compared with another. With tier3_hybrid_lab and adapter protocol_peer_review but no protocol, no assay and no verifier path, the entry cannot distinguish a measurement from a model from an essay.",
+    "proposed_fix": "Make one organ, one stage and one measurable claim. For example: 'In the Drosophila wing disc, predict the final disc area and the anterior-posterior compartment ratio within 10% for a specified series of Hippo-pathway perturbations (yki overexpression, wts knockdown, ft loss of function) using a model whose parameters are fitted on control and single-perturbation discs and tested on held-out double perturbations; report prediction error per genotype and the spread across individuals.' That fixes the organism, the perturbations, the readout and the tolerance, and it makes a wrong model fail. Add the reliability claim as a separate, quantified item if wanted: 'measure the coefficient of variation of final organ size across isogenic individuals under stated conditions and explain the observed value with a model that predicts how it changes under the perturbation series.' Cite the evidence for the Hippo claim or delete the sentence, since an uncited 'in part' cannot guide a solver, and supply the peer-review protocol the tier asserts or lower the tier."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Hippo_signaling_pathway",
+    "https://en.wikipedia.org/wiki/Morphogenesis",
+    "https://en.wikipedia.org/wiki/Developmental_biology"
+  ]
+}
