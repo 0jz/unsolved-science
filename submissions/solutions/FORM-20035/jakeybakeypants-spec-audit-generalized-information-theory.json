@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20035",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: FORM-20035 wraps George J. Klir's 2004 Generalized Information Theory overview ('Generalized information theory: aims, results, and open problems', Reliab. Eng. Syst. Saf., doi:10.1016/j.ress.2004.03.003; 155 OpenAlex / 104 Crossref cites) in an ungrounded tier1_formal exact_numeric_verifier stub (verifiers/pending/form-20035) specifying no uncertainty measure, evidence-combination rule, or axiomatic target. Exact Python 3.12 arithmetic exposes two loopholes: (1) on Omega={a,b,c,d}, vacuous ignorance (m1), two disjoint pairs (m3), and uniform Bayes (m2) give identical upper entropy AU=2.0 bits, total N+S=2.0 bits, and pignistic BetP(a)=0.25 despite completely distinct (N,S) decompositions {(2,0),(1,1),(0,2)} and [Bel,Pl] intervals {[0,1],[0,0.5],[0.25,0.25]}; (2) Zadeh's conflict paradox yields conflict K=9999/10000 and Dempster belief mAB({b})=1 (100% certainty in a 1% singleton) vs Yager m({b})=1/10000. Formalizes FORM-20035-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20035.py",
+  "references": [
+    "https://doi.org/10.1016/j.ress.2004.03.003",
+    "https://openalex.org/W2100372595",
+    "https://api.crossref.org/works/10.1016/j.ress.2004.03.003",
+    "http://arxiv.org/abs/1801.00702v1",
+    "http://arxiv.org/abs/1310.2098v1"
+  ],
+  "spec_issue": {
+    "loophole": "FORM-20035 cites Klir (2004, 'Generalized information theory: aims, results, and open problems', Reliab. Eng. Syst. Saf., doi:10.1016/j.ress.2004.03.003; 155 OpenAlex / 104 Crossref citations)—a broad programmatic review of nonspecificity, discord/strife, upper/lower probabilities, and evidence theory—under tier1_formal / exact_numeric_verifier (verifiers/pending/form-20035) with no pinned measure, combination operator, or axiom set. Two exact loopholes make naive verifications vacuous: (1) Scalar total-uncertainty & pignistic collapse: on Omega={0,1,2,3}, vacuous ignorance m1(Omega)=1, two-pair m3({0,1}=0.5,{2,3}=0.5), and uniform Bayes m2 all yield identical AU(m)=2.0 bits, identical N(m)+S(m)=2.0 bits, and identical pignistic BetP(a)=0.25, completely erasing the distinction between pure ignorance (N=2.0, S=0.0, [Bel,Pl]=[0,1]) and known probabilistic risk (N=0.0, S=2.0, [0.25,0.25]). (2) Combination-rule paradox: under exact Fraction arithmetic for Zadeh's example mA({a}=99/100,{b}=1/100) and mB({c}=99/100,{b}=1/100), conflict K=9999/10000 causes normalized Dempster combination to output mAB({b})=1 (100% certainty in b), contradicting Yager/conflict-preserving combination (m({b})=1/10000, m(Omega)=9999/10000).",
+    "proposed_fix": "Replace the broad GIT survey stub with exact axiomatic benchmark FORM-20035-B1: (1) Separate total-uncertainty axiomatization from evidence-combination rules; (2) Require any candidate GIT uncertainty functional U(m) to report a strictly two-dimensional (or strictly monotone) decomposition separating Hartley nonspecificity N(m) from conflict/discord S(m) alongside exact credal intervals [Bel(A), Pl(A)], rejecting scalar AU(m) or pignistic BetP reductions that conflate m1, m2, and m3; (3) Pin explicit conflict-handling invariants (e.g., Yager/Dubois-Prade vs Dempster under K >= 0.99) in Lean 4 / exact Fraction checks."
+  }
+}
