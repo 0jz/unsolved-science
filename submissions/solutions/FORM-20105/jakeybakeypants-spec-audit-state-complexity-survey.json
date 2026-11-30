@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20105",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit of FORM-20105: catalog points only to a closed-access, DOI-less OpenAlex survey stub ('State Complexity: Recent Results and Open Problems', Sheng Yu, Fundamenta Informaticae 64, 2004/2005; W1851724702, 43 citations, 0 Crossref exact-title matches, oa_status=closed) without selecting a specific operation, automaton model, alphabet size |Sigma|, or sink-state convention; formalized as FORM-20105-B1 with live OpenAlex/Crossref/arXiv checks and an exact DFA subset-construction + Moore minimization witness showing n=3 reversal drops from 8 (=2^3) states at |Sigma|=2 to 3 (<=n) at |Sigma|=1.",
+  "references": [
+    "https://openalex.org/W1851724702",
+    "https://api.openalex.org/works/W1851724702",
+    "https://dblp.uni-trier.de/db/journals/fuin/fuin64.html#Yu05"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20105.py",
+  "spec_issue": {
+    "loophole": "FORM-20105 is an unformalized OpenAlex stub for Sheng Yu's survey paper ('State Complexity: Recent Results and Open Problems', Fundamenta Informaticae 64, 2004/2005) with adapter='exact_numeric_verifier' (verifiers/pending/form-20105), exhibiting four specification loopholes: (1) Inaccessible / DOI-less primary source: sources[0] links only to OpenAlex W1851724702 (doi=None, oa_status='closed', 0 Crossref exact-title matches, DBLP metadata stub only), so agents following agent_prompt_hint cannot read the paper; (2) Multi-problem survey umbrella: the abstract explicitly states the paper summarizes recent state complexity progress and suggests 'several future directions', without naming any single open conjecture; (3) Missing alphabet-size |Sigma| and automaton-model constraints: operational state complexity varies exponentially with |Sigma| and model (complete DFA vs. incomplete DFA vs. NFA vs. 2DFA)—our exact Moore-minimization witness on n=3 shows reversal L(A)^R attains 8 (=2^3) minimal DFA states at |Sigma|=2 (delta_a=[0,0,1], delta_b=[1,2,0], F={2}) versus only 3 (<=n) at |Sigma|=1, and omitting sink-state conventions shifts bounds by +-1 per operand; (4) Verifier mismatch: general tight state-complexity upper/lower-bound theorems over all n >= 1 require Lean 4 / Coq proofs, not finite exact_numeric_verifier checks alone.",
+    "proposed_fix": "Formalize FORM-20105-B1 by pinning a single well-defined open state-complexity conjecture (not the whole survey) with explicit parameters: (i) automaton model (complete DFA, counting the dead/sink state), (ii) fixed alphabet size |Sigma| (e.g., |Sigma|=1 unary vs. |Sigma|=2 binary vs. growing |Sigma|(n)), (iii) exact operation or combined-operation formula (e.g., open combined-operation tight bounds or magic-number conjectures for DFA->NFA/2DFA transitions), and (iv) a Lean 4 / Coq formal proof requirement paired with small-n exact witness checking, replacing the inaccessible W1851724702 stub and verifiers/pending/form-20105 placeholder."
+  }
+}
