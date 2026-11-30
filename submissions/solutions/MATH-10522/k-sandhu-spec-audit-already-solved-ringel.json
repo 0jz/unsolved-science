@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10522",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-graph-decomposition"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10522 is a Wikipedia 'Problems solved since 1995' ingestion error with an unresolved finite/asymptotic scope ambiguity: its sole 1-sentence statement literally cites Richard Montgomery, Benny Sudakov, and Alexey Pokrovskiy (2020), who proved Ringel's conjecture for all sufficiently large n (arXiv:2001.02665, GAFA 31:663-720, 2021, Theorem 1.2 / \\label{main}; independently proved for large n by Keevash & Staden 2020, arXiv:2004.09947), yet the problem is cataloged as open with no formal definition of edge-disjoint graph decomposition and without clarifying whether the remaining finite gap (35 <= n < n_0, i.e., 34 < n < n_0 edges) is the intended target. An independent Python script generates all 24 non-isomorphic trees on n edges for n = 1..6 (matching OEIS A000055: 1,1,2,3,6,11), finds an explicit graceful labeling / rainbow Near-Distance copy in K_{2n+1} for every tree, and verifies that its 2n+1 cyclic shifts partition E(K_{2n+1}) into 2n+1 edge-disjoint isomorphic copies.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Two critical catalog defects make MATH-10522 defective as an open problem: (1) Already solved for all sufficiently large n / Wikipedia 'Problems solved since 1995' ingestion error: the entry's sole statement reads 'Ringel's conjecture that the complete graph K_{2n+1} can be decomposed into 2n+1 copies of any tree with n edges (Richard Montgomery, Benny Sudakov, Alexey Pokrovskiy, 2020).' Montgomery, Pokrovskiy, and Sudakov (arXiv:2001.02665; GAFA 31:663-720, 2021) proved Ringel's 1963 conjecture (Conjecture 1.1 / \\label{ringelconj}) for all sufficiently large n in Theorem 1.2 (\\label{main}), deduced from the stronger Kotzig rainbow-tree statement in the Near-Distance colouring of K_{2n+1} proved in Theorem 2.1 (\\label{Theorem_Ringel_proof}) (independently established for large n by Keevash and Staden, arXiv:2004.09947). (2) Missing formal specification and finite-gap ambiguity: the 1-line stub omits the definition of edge-disjoint isomorphic decomposition, has no machine verifier, and does not specify whether the catalog considers Ringel's conjecture settled (matching its Wikipedia 'Solved since 1995' source) or intends the still-open effective/small-n problem of closing the finite gap between the known small-tree verifications (n <= 34 edges / <= 35 vertices cited in main.tex) and the asymptotic threshold n_0 (i.e., 35 <= n < n_0). Our companion Python script independently verifies exact cyclic/rainbow decompositions of K_{2n+1} for all 24 non-isomorphic trees with 1 <= n <= 6 edges.",
+    "proposed_fix": "Mark MATH-10522 as already solved (asymptotically) / retired in the catalog with citations to Montgomery, Pokrovskiy, and Sudakov (2021, arXiv:2001.02665, DOI 10.1007/s00039-021-00576-2) and Keevash and Staden (2020, arXiv:2004.09947). If an open problem in this family is desired, replace it with either (a) explicitly proving Ringel's conjecture for all n >= 1 by closing the finite gap n < n_0 with an effective threshold, or (b) Rosa's 1967 Graceful Tree Conjecture (that every tree on n edges admits a graceful labeling into {0,...,n}), which remains genuinely open even for large n."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-ringel/verify_ringel_conjecture.py",
+  "references": [
+    "https://arxiv.org/abs/2001.02665",
+    "https://doi.org/10.1007/s00039-021-00576-2",
+    "https://arxiv.org/abs/2004.09947"
+  ]
+}
