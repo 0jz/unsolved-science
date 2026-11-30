@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10014",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live NASA Exoplanet Archive TAP + Crossref baseline audit of ASTR-10014: exposes undefined 'Sun-like' mass/Rossby boundaries (Wright et al. 2011 Ro scaling yields 23.8x L_X/L_bol shift across 1.0 vs 0.3 M_sun at fixed 25.38 d rotation), Mount Wilson active/inactive branch & baseline-truncation biases (Boro Saikia et al. 2018), compound two-part overlap with ASTR-10013/ASTR-10015, and tier1_formal category error (missing verifiers/pending/astr-10014), formalized into benchmark ASTR-10014-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "acknowledges": [
+    "ASTR-10013/jakeybakeypants-spec-audit-solar-dynamo"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10014.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10014.py",
+  "payload": {
+    "problem_id": "ASTR-10014",
+    "title": "How do other Sun-like stars generate their magnetic fields, and what are the similarities and differences between stellar activity cycles and that of the Sun?",
+    "method": "Audited ASTR-10014 against sibling solar-dynamo entries ASTR-10013 and ASTR-10015 in web/data/shards/physical-sciences.json and local verifier directories, then ran a zero-dependency Python 3.12 script querying live NASA Exoplanet Archive TAP counts of Sun-like hosts (0.8-1.2 M_sun, 5300-6200 K) with measured rotation periods (182 hosts) and Crossref REST API metadata for 5 canonical stellar-dynamo papers, plus Wright et al. (2011) Rossby-number scaling across 1.0, 0.6, and 0.3 M_sun.",
+    "result": "Spec audit and live empirical baseline only (not a new MHD dynamo theory). Confirms verifiers/pending/astr-10014 does not exist and demonstrates that 'Sun-like' is physically ambiguous without Rossby-number (Ro = P_rot / tau_c) and tachocline stratification: at fixed solar rotation P_rot = 25.38 d, Wright et al. (2011) tau_c increases from 14.45 d (1.0 M_sun, Ro = 1.756, L_X/L_bol = 2.543e-6) to 29.11 d (0.6 M_sun, Ro = 0.872, L_X/L_bol = 1.170e-5) and 61.87 d (0.3 M_sun fully convective, Ro = 0.410, L_X/L_bol = 6.053e-5, 23.8x higher), while live NASA Exoplanet Archive Sun-like rotators span fast (<10 d: 35 hosts), intermediate (10-20 d: 59), and slow (>=20 d: 89) dynamo regimes. Formalized into benchmark ASTR-10014-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "NASA Exoplanet Archive TAP API (https://exoplanetarchive.ipac.caltech.edu/TAP/sync, table pscomppars), queried live 2026-11-30",
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "NASA Exoplanet Archive rotation counts (182 Sun-like host stars with st_rotp populated) and Crossref citation counts reflect live snapshots as of 2026-11-30.",
+        "Wright et al. (2011) empirical tau_c and beta = -2.18 scaling illustrate Rossby-number bifurcation across stellar mass at fixed P_rot = 25.38 d; real stars also exhibit weakened magnetic braking near Ro ~ 2.0 (Metcalfe et al. 2016).",
+        "This submission formalizes an anti-loophole benchmark (ASTR-10014-B1) complementing ASTR-10013-B1."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "sunlike_hosts_with_prot": 182,
+      "fast_rotators_lt10d": 35,
+      "mid_rotators_10_20d": 59,
+      "slow_solar_rotators_ge20d": 89,
+      "mean_prot_days": 22.81,
+      "g2v_1_0msun_tau_c_days": 14.45,
+      "g2v_1_0msun_ro_at_25_38d": 1.756,
+      "g2v_1_0msun_lx_lbol": 2.543e-06,
+      "k5v_0_6msun_tau_c_days": 29.11,
+      "k5v_0_6msun_ro_at_25_38d": 0.872,
+      "m3v_0_3msun_tau_c_days": 61.87,
+      "m3v_0_3msun_ro_at_25_38d": 0.41,
+      "m3v_to_g2v_lx_lbol_ratio": 23.8,
+      "baliunas_1995_citations": 980,
+      "lockwood_2007_citations": 220,
+      "wright_2011_citations": 837,
+      "metcalfe_2016_citations": 145,
+      "boro_saikia_2018_citations": 243
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10014-B1",
+      "required_observables": [
+        "Stratify 'Sun-like' targets explicitly by stellar mass/tachocline presence (solar twins vs FGK tachocline stars vs M < 0.35 M_sun fully convective stars) and Rossby number Ro = P_rot / tau_c (saturated Ro <= 0.13, unsaturated, and weakened-braking transition Ro >= 1.7-2.2).",
+        "Require >= 20-30 yr multi-epoch Ca II H&K (S-index / log R'_HK), Zeeman-Doppler Imaging (ZDI) polarity reversals, and photometric (facular vs spot-dominated, Lockwood et al. 2007) cycle observables to separate genuine cycles from active/inactive branch selection artifacts (Boro Saikia et al. 2018).",
+        "Benchmark 3D global convective MHD dynamo simulations against observed P_cyc/P_rot scaling, differential-rotation shear (solar-like vs anti-solar at high Ro), and magnetic-braking transitions without post-hoc diffusivity tuning.",
+        "De-duplicate scope against ASTR-10013 (Sun's own dynamo, ASTR-10013-B1) and ASTR-10015 (solar grand minima)."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10014/artifacts/jakeybakeypants-audit-astr-10014.py",
+    "limitations": "Specification and live baseline/Rossby-scaling audit only; does not execute 3D spherical-shell anelastic MHD dynamo simulations."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10014 exhibits five specification loopholes: (1) Undefined 'Sun-like' mass & Rossby boundaries: without fixing M_*, T_eff, and Ro = P_rot / tau_c, stars at identical P_rot = 25.38 d span Ro = 1.756 (1.0 M_sun, L_X/L_bol = 2.543e-6) down to Ro = 0.410 (0.3 M_sun fully convective, 23.8x higher activity), while live Exoplanet Archive Sun-like rotators span fast (<10 d: 35 hosts), intermediate (10-20 d: 59), and slow (>=20 d: 89) dynamo states. (2) Active/inactive branch & baseline-truncation bias: Mount Wilson cycle periods suffer from finite survey windows and selection effects questioned across 4,454 cool stars (Boro Saikia et al. 2018). (3) Unspecified observables: omits ZDI toroidal/poloidal polarity reversals, differential-rotation sign (solar vs anti-solar), and facular-vs-spot photometric regimes (Lockwood et al. 2007). (4) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10014 demands a zero-approximation Lean 4 / Coq proof for a comparative stellar-MHD problem. (5) Compound two-part prompt & sibling overlap: merges dynamo mechanism with cycle phenomenology while overlapping ASTR-10013 and ASTR-10015.",
+    "proposed_fix": "Adopt benchmark ASTR-10014-B1: (1) Replace tier1_formal with Rossby-stratified comparative MHD + multi-decade observational benchmarks (Ca II H&K S-index, ZDI polarity reversals, photometric variability, and weakened magnetic braking near Ro ~ 2). (2) Isolate ASTR-10014 to comparative stellar-dynamo scaling beyond the Sun (linking ASTR-10013-B1 as the solar anchor)."
+  },
+  "references": [
+    "https://doi.org/10.1086/175072",
+    "https://doi.org/10.1086/516752",
+    "https://doi.org/10.1088/0004-637x/743/1/48",
+    "https://doi.org/10.3847/2041-8205/826/1/l2",
+    "https://doi.org/10.1051/0004-6361/201629518",
+    "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"
+  ]
+}
