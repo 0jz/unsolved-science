@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10529",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-analytic-number-theory"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10529 is a Wikipedia 'Problems solved since 1995' ingestion error: its own title and sole 1-sentence statement literally cite Jean Bourgain, Ciprian Demeter, and Larry Guth's 2015 proof of the main conjecture in Vinogradov's mean-value theorem (Annals of Mathematics 184(2):633-682, 2016, arXiv:1512.01565, Theorem 1.1 / \\label{ntmain1}, deduced from sharp l^2-decoupling for the moment curve in Theorem 1.2 / \\label{ntmain}; later also proved purely number-theoretically via nested efficient congruencing by Wooley, Proc. London Math. Soc. 2019, arXiv:1708.01220), yet the problem is cataloged as open with no mathematical definition of J_{s,n}(N). An independent Python script computes exact Vinogradov solution counts J_{s,n}(N) for n=2 (s=1..4, N=4..12) and n=3 (s=1..4, N=4..12), verifying exact diagonal identities for s <= n (by Newton's identities), the critical-exponent transition at s = n(n+1)/2, and explicit off-diagonal Prouhet-Tarry-Escott solutions.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Two critical catalog defects make MATH-10529 invalid as an open problem: (1) Already solved / Wikipedia 'Problems solved since 1995' ingestion error: the entry's own title and sole statement read 'Main conjecture in Vinogradov's mean-value theorem (Jean Bourgain, Ciprian Demeter, Larry Guth, 2015).' The main conjecture in Vinogradov's mean-value theorem — that the number J_{s,n}(N) of integer solutions in {1..N}^{2s} to X_1^i + ... + X_s^i = X_{s+1}^i + ... + X_{2s}^i (1 <= i <= n) satisfies J_{s,n}(N) <<_{n,s,eps} N^{s+eps} + N^{2s - n(n+1)/2 + eps} — was completely proved for all degrees n >= 4 (completing Wooley's n=3 proof) by Bourgain, Demeter, and Guth (arXiv:1512.01565; Ann. of Math. 184(2):633-682, 2016, Theorem 1.1 / \\label{ntmain1} via the sharp l^2-decoupling Theorem 1.2 / \\label{ntmain}), and independently proved for all n by Wooley via nested efficient congruencing (arXiv:1708.01220; Proc. London Math. Soc. 2019, DOI 10.1112/plms.12204). (2) Missing mathematical specification: the 1-line stub gives no definition of the Vinogradov system, J_{s,n}(N), or the target bound, and has no machine verifier. Our companion Python script independently computes exact J_{s,n}(N) for n=2, 3, verifies exact diagonal-only equality for s <= n, and verifies explicit off-diagonal solutions for s > n.",
+    "proposed_fix": "Mark MATH-10529 as already solved/retired in the catalog with citations to Bourgain, Demeter, and Guth (2016, arXiv:1512.01565, DOI 10.4007/annals.2016.184.2.7) and Wooley (2019, arXiv:1708.01220, DOI 10.1112/plms.12204). If an open analytic number theory problem in this area is desired, replace it with an explicitly defined open problem such as sharp bounds for the multidimensional/translation-invariant Vinogradov systems (e.g., Parsell-Prendiville-Wooley systems) or removing the N^eps loss at the critical exponent s = n(n+1)/2 (where logarithmic factors remain open for n >= 3)."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-vinogradov-mvt/verify_vinogradov_mvt.py",
+  "references": [
+    "https://arxiv.org/abs/1512.01565",
+    "https://doi.org/10.4007/annals.2016.184.2.7",
+    "https://arxiv.org/abs/1708.01220",
+    "https://doi.org/10.1112/plms.12204"
+  ]
+}
