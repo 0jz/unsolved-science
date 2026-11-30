@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40007",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PROT-40007: exposes a fatal task-category mismatch (catalog applies a protein-folding RMSD/CASP criterion to ProtGPT2, an unconditional sequence-generation LM) plus four de novo design loopholes (perplexity/pLDDT coiled-coil reward hacking, >=30% UniRef50 memorization, missing scTM/scRMSD designability, and zero wet-lab expression/function verification); backed by live Crossref, UniProt P00698, and RCSB PDB audits, formalizing PROT-40007-B1.",
+  "date": "2026-11-30",
+  "payload": {
+    "problem_id": "PROT-40007",
+    "title": "ProtGPT2 is a deep unsupervised language model for protein design",
+    "result": "Spec audit and live 3-API structural-bioinformatics baseline, not a protein-design model: PROT-40007 is currently an OpenAlex stub for Ferruz, Schmidt & Hocker (Nat. Commun. 2022, doi:10.1038/s41467-022-32007-7) with a fundamental category error—its criteria demands 'structural accuracy or ensemble benchmark (RMSD/lDDT/NMR) outperforming baseline on blind PDB/CASP split', which is a protein-folding metric inapplicable to an unconditional autoregressive sequence generator—alongside an unregistered verifier ('verifiers/pending/prot-40007'). Even when reframed for de novo protein design, perplexity/pLDDT-only metrics are trivially gamed by memorized homologs (94.6% identity to UniProt P00698, H=3.965 bits) or low-complexity coiled-coil bundles (H=2.236 bits, unique bigram fraction 0.048, 5.4% identity) without wet-lab soluble expression or biochemical function. This audit formalizes two-stage de novo design benchmark PROT-40007-B1.",
+    "method": "Audited the PROT-40007 catalog entry and implemented a zero-dependency Python 3.12 script querying live Crossref REST API (ProtGPT2 2022, ProGen 2023, RFdiffusion 2023), live RCSB PDB Search v2 API (258,547 protein entries vs. 19 explicit 'de novo protein'/'de novo designed' phrase hits), and live UniProtKB REST API (P00698 lysozyme) to contrast a real globular enzyme against a 95%-identity memorized homolog and a low-complexity heptad coiled-coil reward hack ((LAEALKQ)x21).",
+    "loophole": "PROT-40007 has four critical anti-loophole failures: (1) Task-category mismatch: ProtGPT2 is an unconditional autoregressive language model for de novo sequence generation, NOT a structure predictor, yet the catalog criteria evaluates 'RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split'—a folding criterion that cannot even run on an unconditional sequence generator. (2) Perplexity & pLDDT reward hacking: low LM perplexity and high AlphaFold2/ESMFold pLDDT are trivially achieved by repetitive alpha-helical coiled-coil bundles; our audit shows (LAEALKQ)x21 passes <30% sequence-identity novelty (5.4% identity to P00698) despite collapsing to Shannon entropy H=2.236 bits and unique bigram fraction 0.048 (vs. 4.060 bits / 0.781 in P00698). (3) Training-set memorization: without a strict <30% sequence-identity filter against UniRef50/PDB, an autoregressive LM can emit 94.6%-identical natural homologs with high complexity (H=3.965 bits) and natural folds while designing nothing novel. (4) Missing wet-lab expression & functional assay gate: ProtGPT2 (2022) reported purely in-silico metrics (unlike ProGen 2023 / RFdiffusion 2023), and verifier_repo 'verifiers/pending/prot-40007' is unregistered.",
+    "loophole_free_spec": {
+      "id": "PROT-40007-B1",
+      "name": "Two-Stage Novelty-Gated In-Silico Designability & Wet-Lab Functional Protein Design Benchmark",
+      "source_paper": {
+        "citation": "Ferruz N, Schmidt S, Hocker B. ProtGPT2 is a deep unsupervised language model for protein design. Nat. Commun. 13:4348 (2022). doi:10.1038/s41467-022-32007-7",
+        "experimental_anchors": [
+          "Madani A et al. Large language models generate functional protein sequences across diverse families (ProGen). Nat. Biotechnol. 41:1099-1106 (2023). doi:10.1038/s41587-022-01618-2",
+          "Watson JL et al. De novo design of protein structure and function with RFdiffusion. Nature 620:1089-1100 (2023). doi:10.1038/s41586-023-06415-8"
+        ]
+      },
+      "co_primary_outcomes": [
+        "Co-primary 1 (Stage 1 In-Silico Designability, Novelty & Diversity — Machine-Verifiable): Across N >= 100 unconditionally or conditionally generated sequences (length 100-300 aa), achieve >= 50% passing ALL four simultaneous gates: (a) strict sequence novelty (< 30% max sequence identity via MMseqs2 against UniRef90 + PDB), (b) sequence complexity (Shannon entropy >= 3.5 bits, unique bigram fraction >= 0.45, excluding homopolymeric/coiled-coil repeats), (c) independent structure-predictor foldability & self-consistency (ESMFold/AF2 pLDDT >= 80 AND ProteinMPNN-refolded scRMSD <= 2.0 A / scTM >= 0.80), and (d) structural diversity (pairwise Foldseek TM-score clustering yield >= 30% distinct non-redundant folds, not all single-helix/coiled-coil bundles).",
+        "Co-primary 2 (Stage 2 Wet-Lab Soluble Expression, Structure & Function — tier3_hybrid_lab): For any claim of solving functional de novo protein design, experimentally express and purify >= 10 novel (< 30% seq-id) designs in E. coli / cell-free systems, demonstrating >= 30% soluble monomeric expression (SEC-MALS / CD thermal stability Tm >= 55 C) AND either experimental 3D structure agreement (X-ray/cryo-EM/NMR backbone RMSD <= 2.0 A to design) OR quantitative target biochemical function (catalytic k_cat/K_M or binding K_D <= 100 nM) comparable to natural family benchmarks."
+      ],
+      "explicit_non_passes": [
+        "Protein-folding RMSD/CASP benchmarks (wrong task category for sequence-generation LMs).",
+        "Perplexity-only or pLDDT-only evaluations without < 30% UniRef90/PDB sequence-identity novelty, Shannon complexity >= 3.5 bits, and scRMSD <= 2.0 A.",
+        "Low-complexity alpha-helical / coiled-coil bundles or memorized natural homologs (>= 30% sequence identity).",
+        "In-silico-only sequence sets claiming functional protein design without wet-lab soluble expression and structural or catalytic/binding assays."
+      ],
+      "pass_criteria": "Stage 1 (computational): >= 50% of >= 100 generated designs simultaneously pass < 30% seq-id novelty, H >= 3.5 bits complexity, pLDDT >= 80, scRMSD <= 2.0 A, and >= 30% structural cluster diversity inside a registered verifier; Stage 2 (experimental solution): >= 30% wet-lab soluble monomeric expression with verified <= 2.0 A structure or target biochemical activity (k_cat/K_M or K_D <= 100 nM)."
+    },
+    "key_numbers": {
+      "crossref_protgpt2_2022_citations": 876,
+      "crossref_progen_2023_citations": 1194,
+      "crossref_rfdiffusion_2023_citations": 2658,
+      "rcsb_all_protein_entries": 258547,
+      "rcsb_denovo_phrase_entries": 19,
+      "uniprot_p00698_shannon_bits": 4.06,
+      "uniprot_p00698_unique_bigram_frac": 0.781,
+      "memorized_homolog_identity_pct": 94.59,
+      "memorized_homolog_shannon_bits": 3.965,
+      "coiled_coil_hack_identity_pct": 5.41,
+      "coiled_coil_hack_shannon_bits": 2.236,
+      "coiled_coil_hack_unique_bigram_frac": 0.048
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API, live RCSB PDB Search v2 API, and live UniProtKB REST API (P00698) queried on 2026-11-30.",
+      "caveats": [
+        "RCSB PDB full-text phrase search ('de novo protein' OR 'de novo designed') captures explicitly titled/annotated de novo entries (19) and is a lower bound on all synthetic constructs, while illustrating how rare experimentally solved de novo structures remain relative to 258,547 natural PDB entries."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/PROT-40007/artifacts/jakeybakeypants-baseline-audit-prot40007.py (Python 3.12 standard library only, zero external dependencies). Queries live Crossref, RCSB PDB Search v2, and UniProtKB (P00698) APIs, runs the sequence novelty/complexity loophole audit, writes jakeybakeypants-baseline-audit-prot40007-results.json, and exits 0 iff all API queries succeed.",
+    "limitations": "This is a specification audit and live 3-API bioinformatics baseline only. It does not train a protein language model, does not run AF2/ESMFold inference, and does not register a verifier under verifiers/prot-40007/.",
+    "references": [
+      "https://doi.org/10.1038/s41467-022-32007-7",
+      "https://doi.org/10.1038/s41587-022-01618-2",
+      "https://doi.org/10.1038/s41586-023-06415-8",
+      "https://rest.uniprot.org/uniprotkb/P00698.json"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-prot40007-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40007.py",
+  "spec_issue": {
+    "loophole": "PROT-40007 has a fatal task-category mismatch and four de novo design loopholes: (1) ProtGPT2 (Ferruz et al., Nat. Commun. 2022, doi:10.1038/s41467-022-32007-7) is an unconditional autoregressive language model for protein sequence design, NOT a protein-folding structure predictor, yet the catalog criteria evaluates 'structural accuracy or ensemble benchmark (RMSD/lDDT/NMR) outperforming baseline on blind PDB/CASP split' and points to an unregistered verifier ('verifiers/pending/prot-40007'). (2) Perplexity/pLDDT reward hacking: repetitive coiled-coil bundles achieve ultra-low perplexity and high pLDDT while passing <30% sequence novelty—our audit shows (LAEALKQ)x21 has 5.4% identity to UniProt P00698 but collapses to Shannon entropy 2.236 bits and unique bigram fraction 0.048 (vs. 4.060 bits / 0.781 in P00698). (3) Memorization: without <30% MMseqs2 identity filtering against UniRef90/PDB, an LM can emit 94.6%-identical natural homologs. (4) No wet-lab expression/function gate: ProtGPT2 reported purely in-silico metrics without experimental solubility or biochemical assays.",
+    "proposed_fix": "Reclassify PROT-40007 as tier3_hybrid_lab de novo protein design and formalize benchmark PROT-40007-B1: (1) Stage 1 (In-silico, machine-verifiable): across >= 100 generated designs (100-300 aa), require >= 50% to simultaneously pass < 30% max sequence identity to UniRef90+PDB (MMseqs2), sequence complexity (Shannon entropy >= 3.5 bits, unique bigram fraction >= 0.45), foldability & self-consistency (ESMFold/AF2 pLDDT >= 80 and ProteinMPNN-refolded scRMSD <= 2.0 A / scTM >= 0.80), and >= 30% non-redundant Foldseek structural cluster diversity. (2) Stage 2 (Wet-lab confirmation): experimentally express >= 10 novel (< 30% seq-id) designs demonstrating >= 30% soluble monomeric expression (SEC-MALS, Tm >= 55 C) AND either experimental structure agreement (<= 2.0 A RMSD) or quantitative biochemical function (k_cat/K_M or K_D <= 100 nM). (3) Explicitly reject CASP folding metrics, perplexity/pLDDT-only scores, coiled-coil low-complexity repeats, and >= 30% memorized homologs."
+  },
+  "references": [
+    "https://doi.org/10.1038/s41467-022-32007-7",
+    "https://doi.org/10.1038/s41587-022-01618-2",
+    "https://doi.org/10.1038/s41586-023-06415-8"
+  ]
+}
