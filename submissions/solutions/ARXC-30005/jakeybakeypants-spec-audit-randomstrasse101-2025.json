@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30005",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30005 (arXiv:2603.29571v1, Randomstrasse101: Open Problems of 2025): exposes 7-entry anthology conflation (Entries 8-14), missing verifiers/pending/arxc-30005, math.PR-to-CS subfield misclassification, and small-instance exact_numeric_verifier loopholes via live Paley clique/Lovasz theta computations. Formalizes anti-loophole benchmark ARXC-30005-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30005.py",
+  "payload": {
+    "problem_id": "ARXC-30005",
+    "title": "Randomstrasse101: Open Problems of 2025",
+    "arxiv_metadata": {
+      "arxiv_id": "2603.29571",
+      "published": "2026-03-31T10:52:10Z",
+      "author_count": 5,
+      "primary_category": "math.PR",
+      "categories": [
+        "math.PR",
+        "cs.IT",
+        "math.CO",
+        "math.OC",
+        "math.ST"
+      ]
+    },
+    "anthology_entry_count": 7,
+    "anthology_entries": [
+      "Entry 8 Tensor Concentration Inequalities (KL)",
+      "Entry 9 The Lovasz number of random circulant graphs (DD)",
+      "Entry 10 Injectivity and Stability of Phase Retrieval (ASB)",
+      "Entry 11 Mutually Unbiased Bases, ETFs, and Zauner's Conjecture (ASB)",
+      "Entry 12 On the clique number of the Paley Graph (ASB)",
+      "Entry 13 The KLS Conjecture and Implications (AR)",
+      "Entry 14 Sharp Bounds for Graph Matrices (PNN)"
+    ],
+    "catalog_audit": {
+      "catalog_field": "Computer Science",
+      "catalog_subfield": "Algorithms & Theory of Computation",
+      "catalog_scinet_subfield_id": "computer-science__algorithms-theory-of-computation",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30005",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 358
+    },
+    "paley_entry12_vs_theta_entry9_small_q": [
+      {
+        "q": 5,
+        "omega_paley": 2,
+        "lovasz_theta_sqrt_q": 2.236068,
+        "theta_over_omega_gap": 1.118034,
+        "omega_over_log2_q": 0.861353
+      },
+      {
+        "q": 13,
+        "omega_paley": 3,
+        "lovasz_theta_sqrt_q": 3.605551,
+        "theta_over_omega_gap": 1.20185,
+        "omega_over_log2_q": 0.810714
+      },
+      {
+        "q": 41,
+        "omega_paley": 5,
+        "lovasz_theta_sqrt_q": 6.403124,
+        "theta_over_omega_gap": 1.280625,
+        "omega_over_log2_q": 0.933262
+      },
+      {
+        "q": 89,
+        "omega_paley": 5,
+        "lovasz_theta_sqrt_q": 9.433981,
+        "theta_over_omega_gap": 1.886796,
+        "omega_over_log2_q": 0.772113
+      },
+      {
+        "q": 97,
+        "omega_paley": 6,
+        "lovasz_theta_sqrt_q": 9.848858,
+        "theta_over_omega_gap": 1.641476,
+        "omega_over_log2_q": 0.909103
+      }
+    ],
+    "loophole_free_spec": {
+      "id": "ARXC-30005-B1",
+      "name": "Randomstrasse101 (2025) Entry-Scoped Formal & Algorithmic Verification Benchmark",
+      "entry_decomposition": "Split ARXC-30005 into 7 entry-scoped sub-targets (Entries 8-14) or explicit milestone IDs (ARXC-30005.M8 .. ARXC-30005.M14), prohibiting a single partial or numeric check on one entry from claiming full resolution.",
+      "verification_tracks": [
+        "1. Formal asymptotic track (Entries 8, 10, 12, 13, 14): require Lean 4 / Coq machine-checked proof of the stated asymptotic inequality (e.g., for Entry 12 Paley cliques: prove omega(P_q) <= C * q^(1/2 - eps) for explicit eps > 0 across all sufficiently large primes q = 1 mod 4, NOT finite enumeration for q <= 97 where omega(P_97)=6).",
+        "2. Finite algebraic witness track (Entry 11 Zauner's Conjecture / SIC-POVMs): exact symbolic/cyclotomic or certified interval-arithmetic fiducial vector in dimension d not previously certified (distinct from known small d), verified to satisfy |<psi|D_j Z^k|psi>|^2 = 1/(d+1) for all (j,k) != (0,0).",
+        "3. Randomized/SDP gap track (Entry 9 Lovasz theta of random circulant graphs): evaluate exact SDP theta(G_n) and clique/independence bounds across fixed seeded ensembles n in {64, 128, 256, 512, 1024} alongside formal concentration proof for asymptotic scaling."
+      ],
+      "anti_loophole_controls": [
+        "Reject small-q finite search (e.g., q <= 97 Paley clique numbers omega=2..6) as solving an asymptotic conjecture.",
+        "Require explicit target entry ID (Entry 8..14) in every submission.",
+        "Disallow heuristic/unverified floating-point claims for SIC-POVM / ETF existence without exact algebraic or certified interval bounds."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30005 ('Randomstrasse101: Open Problems of 2025', arXiv:2603.29571v1) has four concrete specification loopholes verified by our audit script: (1) 7-entry anthology conflation: live inspection of arXiv HTML shows the manuscript compiles 7 distinct open problems (Entries 8-14: Tensor Concentration Inequalities, Lovasz number of random circulant graphs, Phase Retrieval stability, MUBs/ETFs/Zauner's Conjecture, Paley graph clique number, KLS Conjecture, and Graph Matrices), whereas the catalog collapses the entire collection into a single undifferentiated problem with no target sub-problem. (2) Missing verifier: verifier_repo='verifiers/pending/arxc-30005' does not exist in the repository, and the generic criteria ('Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation') fail to distinguish asymptotic theorem-proving tasks (Entries 8, 12, 13, 14) from finite algebraic constructions (Entry 11) or random-graph SDP scaling (Entry 9). (3) Small-instance numeric loophole: our exact solver computes omega(P_q) vs Lovasz theta(P_q)=sqrt(q) for all 11 primes q = 1 (mod 4) up to q=97 (e.g., omega(P_5)=2, omega(P_13)=3, omega(P_41)=5, omega(P_89)=5 with theta/omega gap 1.886796, omega(P_97)=6 with omega/log2(q)=0.909103), showing that finite numeric verification is trivial and proves nothing about breaking the sqrt(q) barrier asymptotically. (4) Domain misclassification: arXiv primary_category is math.PR (with cs.IT, math.CO, math.OC, math.ST), not Computer Science / Algorithms & Theory of Computation.",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30005-B1: (1) Decompose ARXC-30005 into explicit entry-scoped milestones (Entries 8-14) and replace the 358-character blog-overview statement with the 7 entry titles and precise mathematical targets. (2) Enforce track-specific criteria: Lean 4 / Coq asymptotic proofs for Entries 8, 10, 12 (explicit eps > 0 below sqrt(q) for all large primes q = 1 mod 4), 13, and 14; exact cyclotomic/certified-interval fiducial verification for Entry 11 (novel dimensions d); and both formal scaling proof and seeded finite SDP checks for Entry 9. (3) Reclassify primary domain/subfield from Computer Science / Algorithms & Theory of Computation to Probability / Combinatorics (matching arXiv primary_category math.PR and math.CO), and explicitly bar small-q Paley enumeration (such as q <= 97) from counting as solution progress."
+  },
+  "references": [
+    "http://arxiv.org/abs/2603.29571v1",
+    "https://arxiv.org/html/2603.29571v1",
+    "https://export.arxiv.org/api/query?id_list=2603.29571"
+  ]
+}
