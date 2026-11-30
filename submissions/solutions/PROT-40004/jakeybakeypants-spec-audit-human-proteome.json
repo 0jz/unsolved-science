@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40004",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PROT-40004 is boilerplate-only and conflates solved canonical globular folding with open splice-isoform, PTM, IDP-ensemble, and clinical-variant-calibration frontiers; formalized as PROT-40004-B1 with live AlphaFold DB/UniProt/Crossref audit.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40004.py",
+  "payload": {
+    "problem_id": "PROT-40004",
+    "title": "Highly accurate protein structure prediction for the human proteome",
+    "result": "Spec audit, not a protein-folding model: PROT-40004 contains only generic boilerplate ('Protein folding & structural biology frontier (2021, 3,257 citations)...') and no implemented verifier (verifiers/pending/prot-40004), while its source paper (Tunyasuvunakool et al., Nature 2021) already solved static single-chain canonical-isoform folding for globular human domains. This submission formalizes PROT-40004 into a loophole-free multi-track post-AF2 human-proteome benchmark (PROT-40004-B1) covering IDP conformational ensembles, splice-isoform/PTM-state shifts, and clinically calibrated missense pathogenicity, backed by a live Crossref, AlphaFold DB, and UniProtKB audit.",
+    "method": "Audited PROT-40004 and verified live Crossref metadata for Tunyasuvunakool et al. (2021, Nature), Cheng et al. (2023, Science, AlphaMissense), and Abramson et al. (2024, Nature, AlphaFold 3). Implemented a zero-dependency Python 3.12 script querying live AlphaFold DB REST API and UniProtKB REST API across six canonical human proteins (CA2, TP53, MAPT/Tau, SNCA, FUS, APP) to quantify mean pLDDT, low-confidence (<70 pLDDT) dark-proteome fractions, unmodeled alternative splice isoforms, and curated PTM sites.",
+    "source_paper": {
+      "citation": "Tunyasuvunakool K, Adler J, Wu Z, et al. Highly accurate protein structure prediction for the human proteome. Nature 596:590-596 (2021). doi:10.1038/s41586-021-03828-1",
+      "type": "Landmark solved-milestone publication for canonical static single-chain human proteome folding (AlphaFold DB v1)",
+      "what_it_does_not_solve": "Alternative splice isoforms, dynamic PTM-induced conformational shifts (phosphorylation/glycosylation), conformational ensembles of intrinsically disordered proteins (IDPs), multi-state membrane/amyloid polymorphism, and clinically calibrated missense pathogenicity."
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (3 DOIs), AlphaFold DB REST API (alphafold.ebi.ac.uk/api/prediction/{acc}), and UniProtKB REST API, queried 2026-11-30.",
+      "artifact_results_file": "artifacts/jakeybakeypants-baseline-audit-prot40004-results.json",
+      "caveats": [
+        "Across just 6 human genes (CA2, TP53, MAPT, SNCA, FUS, APP), UniProt curates 35 splice isoforms (29 unmodeled by single-canonical-isoform AlphaFold DB) and 206 PTM sites, while dark-proteome low-confidence (<70 pLDDT) reaches 92.5% for MAPT (mean pLDDT 49.22), 76.8% for FUS (53.59), 44.5% for APP (67.38), and 40.2% for TP53 (75.06) vs 1.2% for globular control CA2 (97.38).",
+        "High pLDDT on a static apo monomer does not imply accurate multi-state conformation (e.g. SNCA has 75.19 mean pLDDT as a synthetic alpha-helix yet is intrinsically disordered in solution and forms distinct disease-specific amyloid polymorphs in vivo).",
+        "Evaluating structural predictors on pre-cutoff PDB structures or canonical single-chain globular domains alone is already solved and cannot measure progress on the remaining human proteome."
+      ]
+    },
+    "key_numbers": {
+      "proteins_audited": 6,
+      "ca2_globular_mean_plddt": 97.38,
+      "ca2_low_conf_lt70_pct": 1.2,
+      "mapt_tau_mean_plddt": 49.22,
+      "mapt_tau_low_conf_lt70_pct": 92.5,
+      "mapt_tau_isoforms": 9,
+      "mapt_tau_curated_ptms": 97,
+      "fus_mean_plddt": 53.59,
+      "fus_low_conf_lt70_pct": 76.8,
+      "tp53_low_conf_lt70_pct": 40.2,
+      "tp53_isoforms": 9,
+      "app_isoforms": 11,
+      "total_uniprot_isoforms_6_genes": 35,
+      "unmodeled_isoforms_6_genes": 29,
+      "total_curated_ptms_6_genes": 206,
+      "crossref_af_human_2021_cites": 3188,
+      "crossref_alphamissense_2023_cites": 2573,
+      "crossref_af3_2024_cites": 19151,
+      "benchmark_pass": "NOT MET: Static canonical globular folding is already solved (CA2 pLDDT=97.38), while 29/35 splice isoforms, 206 curated PTMs, and up to 92.5% low-confidence disordered/polymorphic regions across this 6-gene human panel remain outside single-chain static benchmarks."
+    },
+    "loophole": "PROT-40004 contains only boilerplate ('Protein folding & structural biology frontier (2021, 3,257 citations)...') with spec_audit=community_audit_needed and no implemented docker_benchmark verifier (verifiers/pending/prot-40004). Worse, its title and source paper (Tunyasuvunakool et al., Nature 2021) describe canonical static single-chain human proteome folding — which is ALREADY solved for globular domains (our live AlphaFold DB audit shows CA2 at 97.38 pLDDT with 1.2% <70). Meanwhile, across just 6 canonical human genes (CA2, TP53, MAPT, SNCA, FUS, APP), 29 of 35 UniProt splice isoforms are unmodeled by canonical AFDB, 206 curated PTM sites are absent from apo structures, and dark-proteome low-confidence (<70 pLDDT) reaches 92.5% (MAPT) and 76.8% (FUS). Without explicit post-AF2 anti-loophole criteria, re-benchmarking AF2/ESMFold on pre-cutoff globular PDB chains, reporting high pLDDT on static IDP helices (like SNCA), or citing uncalibrated VUS pathogenicity AUROCs could falsely claim a breakthrough.",
+    "loophole_free_spec": {
+      "id": "PROT-40004-B1",
+      "name": "Post-AF2 human proteome benchmark: IDP ensembles, PTM/isoform conformational shifts & calibrated clinical variant effects",
+      "strict_temporal_and_homology_split": "All structural evaluations must use strictly post-training-cutoff PDB/BMRB/PED releases (date-locked after model training cutoff) with <= 30% sequence identity to training clusters for novel-fold/complex tracks.",
+      "track_a_idp_conformational_ensembles": "Evaluate generated ensembles against experimental NMR chemical shifts, J-couplings, RDCs, and SAXS/PRE radius-of-gyration (R_g) on held-out Protein Ensemble Database (PED) human IDPs (e.g. Tau/MAPT, SNCA, FUS): require SAXS R_g relative error <= 10%, secondary-chemical-shift RMSE improvement >= 15% over static AF2/AF3 baseline, and Wasserstein/Jensen-Shannon divergence improvement on contact maps.",
+      "track_b_ptm_and_splice_isoform_shifts": "Predict experimental conformational changes between unmodified vs PTM-modified (phosphorylated/glycosylated) or alternative splice-isoform pairs on date-locked PDB/cryo-EM structures (delta-RMSD >= 2.0 A pairs), achieving >= 0.15 DockQ / >= 10% lDDT-PTM improvement over apo/canonical baselines.",
+      "track_c_calibrated_clinical_missense": "Evaluate structure-informed missense pathogenicity on prospective post-cutoff ClinVar + multiplexed assays of variant effect (ProteinGym/MAVE) across both globular AND disordered regions, requiring calibrated ACMG/AMP likelihood-ratio thresholds (ECE <= 0.03, explicit VUS-to-pathogenic/benign reclassification PPV >= 95% / NPV >= 95% on prospective ClinVar holdout, not uncalibrated global AUROC alone).",
+      "explicit_non_passes": [
+        "Evaluating single-chain canonical globular domains on pre-cutoff PDB structures already solved by AF2/AF3",
+        "Reporting high static pLDDT on IDPs (e.g. synthetic alpha-helices) without experimental NMR/SAXS ensemble agreement",
+        "Omitting splice isoforms, membrane bilayers, or PTM-state conformational shifts from 'human proteome' claims",
+        "Reporting uncalibrated missense AUROC without prospective ClinVar calibration (ECE) and ACMG/AMP PP3/BP4 likelihood-ratio verification"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PROT-40004/artifacts/jakeybakeypants-baseline-audit-prot40004.py (zero external dependencies; Python 3.12 stdlib only). Queries Crossref (3 DOIs), AlphaFold DB REST API, and UniProtKB REST API live for P00918, P04637, P10636, P37840, P35637, and P05067, writes jakeybakeypants-baseline-audit-prot40004-results.json, and exits 0 only if all three APIs resolve live.",
+    "limitations": "This is a specification audit and 6-gene public-database baseline only. It does not train a folding model, run molecular dynamics, or evaluate a blind CASP/PED submission.",
+    "references": [
+      "https://doi.org/10.1038/s41586-021-03828-1",
+      "https://doi.org/10.1126/science.adg7492",
+      "https://doi.org/10.1038/s41586-024-07487-w",
+      "https://alphafold.ebi.ac.uk/api/prediction/P10636",
+      "https://rest.uniprot.org/uniprotkb/P10636.json"
+    ]
+  },
+  "spec_issue": {
+    "loophole": "PROT-40004 contains only boilerplate ('Protein folding & structural biology frontier (2021, 3,257 citations)...') with spec_audit=community_audit_needed and no implemented docker_benchmark verifier (verifiers/pending/prot-40004). Its source paper (Tunyasuvunakool et al., Nature 2021) already solved static single-chain canonical globular folding, creating a huge scope loophole where re-running AF2/ESMFold on pre-cutoff globular PDB chains could claim a win. Our live AlphaFold DB + UniProtKB + Crossref audit across 6 canonical human genes (CA2, TP53, MAPT/Tau, SNCA, FUS, APP) quantifies the actual unsolved dark-proteome gaps: 29 of 35 UniProt splice isoforms are unmodeled by canonical AFDB, 206 curated PTM sites are absent from apo predictions, and low-confidence (<70 pLDDT) fractions reach 92.5% for MAPT (mean pLDDT 49.22), 76.8% for FUS (53.59), 44.5% for APP, and 40.2% for TP53 (vs 1.2% for globular control CA2). Static pLDDT on IDPs and uncalibrated global missense AUROCs also reward-hack clinical/structural utility.",
+    "proposed_fix": "Formalize PROT-40004 as post-AF2 multi-track benchmark PROT-40004-B1 with strict post-training-cutoff date-locked PDB/BMRB/PED splits (<=30% sequence identity for novel folds): (1) Track A (IDP Ensembles): evaluate against experimental NMR chemical shifts/RDCs and SAXS R_g on held-out human PED IDPs (SAXS R_g error <=10%, >=15% chemical-shift RMSE improvement over static AF2/AF3); (2) Track B (PTM & Splice-Isoform Shifts): predict experimental apo-vs-PTM or isoform conformational changes (delta-RMSD >=2.0 A) on date-locked PDB/cryo-EM pairs (>=0.15 DockQ or >=10% lDDT-PTM gain over apo/canonical baselines); (3) Track C (Calibrated Clinical Missense): prospective post-cutoff ClinVar + MAVE evaluation across both globular and disordered regions requiring ECE <=0.03 and ACMG/AMP PP3/BP4 likelihood-ratio calibration (PPV/NPV >=95%). Explicitly reject pre-cutoff globular PDB benchmarks, static IDP pLDDT scores, and uncalibrated missense AUROC-only claims."
+  },
+  "references": [
+    "https://doi.org/10.1038/s41586-021-03828-1",
+    "https://doi.org/10.1126/science.adg7492",
+    "https://doi.org/10.1038/s41586-024-07487-w",
+    "https://alphafold.ebi.ac.uk/api/prediction/P10636",
+    "https://rest.uniprot.org/uniprotkb/P10636.json"
+  ]
+}
