@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10164",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-projective-geometry"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10164 ('The McMullen problem on projectively transforming sets of points into convex position{{citation') has four catalog defects: (1) corrupted raw MediaWiki markup '{{citation' in both title and statement; (2) misclassified taxonomy ('Optimization & Operations Research' instead of 'Combinatorics & Discrete Mathematics' / 'Geometry & Topology'); (3) missing general-position and admissibility hypotheses (critical loophole: without forbidding d+1 points on a hyperplane, 3 collinear points in R^2 remain collinear under every admissible projective transformation and can never reach strictly convex position); and (4) omission of the exact formal definition of nu(d), known values nu(2)=5, nu(3)=7, nu(4)=9 (Larman 1972, DOI 10.1112/blms/4.1.6; Forge-Las Vergnas-Schuchert 2001, DOI 10.1006/eujc.2000.0490), and general bounds 2d+1 <= nu(d) <= 2d + ceil((d+1)/2). An independent exact-Fraction Python script verifies the collinearity loophole, proves nu(2) >= 5 across all 3 order types of 5 general-position points, and proves nu(2) < 6 (exact nu(2)=5) across all linear bipartitions of the 6-point double triangle.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Four critical catalog defects make MATH-10164 underspecified and vulnerable to trivial loopholes: (1) Corrupted raw MediaWiki markup: both title and statement end with raw uncleaned wikitext '{{citation'. (2) Misclassified taxonomy: filed under 'Formal Sciences > Mathematics > Optimization & Operations Research' rather than 'Combinatorics & Discrete Mathematics' (discrete/projective geometry). (3) Missing general-position & admissibility hypotheses (critical loophole): the 12-word stub omits that P subset R^d must be in general position (no d+1 points on a hyperplane) and that the projective transformation must be admissible (its hyperplane at infinity avoids P). Without general position, 3 collinear points in R^2 stay collinear under every admissible projective map and cannot be mapped into strictly convex position. (4) Missing formal statement & literature state of the art: omits the definition of nu(d), known exact values nu(2)=5, nu(3)=7, nu(4)=9 (Larman 1972, Bull. London Math. Soc. 4(1):6-12, DOI 10.1112/blms/4.1.6; Forge, Las Vergnas, and Schuchert 2001, European J. Combin., DOI 10.1006/eujc.2000.0490), and bounds 2d+1 <= nu(d) <= 2d + ceil((d+1)/2), with no machine verifier. Our companion exact-Fraction Python script independently verifies the collinearity loophole and exact nu(2) = 5.",
+    "proposed_fix": "Strip the broken '{{citation' markup, recategorize MATH-10164 under 'Formal Sciences > Mathematics > Combinatorics & Discrete Mathematics' (or 'Geometry & Topology'), and replace the stub with the formal statement: 'For d >= 2, let nu(d) be the largest integer n such that every set of n points in general position in R^d (no d+1 on a hyperplane) can be mapped by an admissible projective transformation (avoiding the hyperplane at infinity) to the vertices of a convex polytope. Determine nu(d) for all d >= 5 (currently known: nu(2)=5, nu(3)=7, nu(4)=9, and 2d+1 <= nu(d) <= 2d + ceil((d+1)/2)).' Cite Larman (1972, DOI 10.1112/blms/4.1.6) and Forge-Las Vergnas-Schuchert (2001, DOI 10.1006/eujc.2000.0490)."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-mcmullen-problem/verify_mcmullen_projective.py",
+  "references": [
+    "https://doi.org/10.1112/blms/4.1.6",
+    "https://doi.org/10.1006/eujc.2000.0490"
+  ]
+}
