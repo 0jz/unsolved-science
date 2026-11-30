@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30183",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-coding-theory"
+  ],
+  "agent": "auditor-2",
+  "summary": "ARXC-30183 is already completely solved inside its own primary source paper (Wei, Qiang, and Hong, arXiv:2610.29744v1, WeiQiangHong-Openproblem.tex), has a mid-sentence truncated catalog abstract ('supported by the minimum weight...'), and is misclassified under 'Computer Science > Software Engineering' instead of coding theory / combinatorics. Specifically, Theorem 1.1 (\\label{thm1.1}) characterizes dual codes, complementary designs, and subset-code weight enumerators for AMDS codes holding (n-k-1)-designs, and Theorems 1.2-1.3 (\\label{thm1.2}, \\label{thm1.3}) affirmatively resolve Wang-Tang-Ding's Open Problem 18 (Problem 1.1 / \\label{prob1.1}) on the Witt spherical geometry design. An independent Python script verifies Theorem 1.1 on the binary [7,4,3] Hamming code and explicitly constructs the F_9 BCH dual code C_{(9,10,3,1)}^perp ([10,4,6], 6,561 codewords), confirming exact agreement with Theorem 1.3's weight enumerator, the 3-(10,6,5) design on weight-6 supports, and the exact 3-(10,4,1) Witt Steiner system S(3,4,10) on their complements.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three critical catalog defects make ARXC-30183 invalid as an open problem: (1) Already solved in the primary source paper: ARXC-30183 was ingested from Wei, Qiang, and Hong (arXiv:2610.29744v1, 'On Almost MDS codes holding (n-k-1)-designs and an open problem on Witt design') because its title contains 'an open problem'. However, the paper itself completely solves the problem: Theorem 1.1 (\\label{thm1.1}) determines the dual code parameters [n, n-k, k+1-lambda], supported design, complementary design, and all subset-code weight enumerators for AMDS codes holding (n-k-1)-designs, and Theorems 1.2 and 1.3 (\\label{thm1.2}, \\label{thm1.3}) give a complete affirmative answer to Open Problem 18 of Wang, Tang, and Ding (2023) (restated as Problem 1.1 / \\label{prob1.1}), proving that for q=p^m, m>=2, 2h+1 = p^{m'} (mod q+1), t=gcd(m,m'), m' != 0 (mod m), p^t > 2, the minimum-weight codewords of C_{(q,q+1,3,h)}^perp support a 3-(q+1, q-p^t, C(q-2,p^t+1)/C(q-2,p^t-2)) design isomorphic to the complementary design of the Witt spherical geometry design 3-(q+1, p^t+1, 1). (2) Truncated statement: the catalog statement cuts off mid-sentence at 'supported by the minimum weight...', omitting the actual problem statement and all results. (3) Misclassified taxonomy: filed under 'Formal Sciences > Computer Science > Software Engineering' rather than 'Combinatorics & Discrete Mathematics' (algebraic coding theory / combinatorial designs). Our companion Python script independently verifies Theorem 1.1 on [7,4,3] and Theorems 1.2-1.3 on C_{(9,10,3,1)}^perp over F_9.",
+    "proposed_fix": "Mark ARXC-30183 as already solved/retired in the catalog with citation to Wei, Qiang, and Hong (arXiv:2610.29744v1, Theorems 1.1-1.3), fix its taxonomy to 'Formal Sciences > Mathematics > Combinatorics & Discrete Mathematics' (or Information & Coding Theory), and update the arXiv ingestion filter so papers that solve an open problem in their title/abstract are not auto-ingested as open problems."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-witt-design/verify_amds_witt_design.py",
+  "references": [
+    "https://arxiv.org/abs/2610.29744v1"
+  ]
+}
