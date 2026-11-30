@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20145",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: SOC-20145 is unmeasurable as written; formalized as innovation-capacity benchmark SOC-20145-B1.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "These are innovation-capacity input/output proxies only, not a measure of transformative policy: the paper's core claim is about transformative governance -- directionality, concertation, new actor constellations and 'creative corporatism' -- which no World Bank series measures. A rise in R&D spending or patent counts must not be presented as transformative innovation policy, and a capacity pass on this benchmark would not by itself mean the paper's challenge is met; the intervention track therefore requires a named transformative programme with measured system change.",
+        "Researchers in R&D per million people (SP.POP.SCIE.RD.P6) is context only, not a co-primary: it is collected intermittently (2015, 2018, 2020 in the World Bank WLD series), so a sustained two-year pass cannot be assessed from it. It was 1523.82 in 2018 and 1651.59 in 2020.",
+        "The renewable-energy guardrail series ends in 2020, so the guardrail cannot yet be checked for 2021-2023.",
+        "Global trends do not attribute causation to any single programme or policy; B1 therefore separates the benchmark (has innovation capacity reached the thresholds?) from an intervention claim (did a named transformative programme cause a measured system change?).",
+        "This benchmark differs from SOC-20267-B1 (renewables >=30% share and >=40% renewable electricity): here renewable energy share is only a guardrail at its 2018 level, and the co-primaries are R&D intensity and patent applications."
+      ],
+      "data_source": "World Bank Open Data API, country=WLD, 2015-2023, indicators GB.XPD.RSDV.GD.ZS, IP.PAT.RESD, EG.FEC.RNEW.ZS, SP.POP.SCIE.RD.P6; last updated 2026-11-11 in the API response.",
+      "key_numbers": {
+        "benchmark_pass": "NOT MET: R&D expenditure reached only 2.60% of GDP in 2023 (target 3.00%, from 2.22% in 2018) and resident patent applications only 2,530,000 (target 3,000,000, from 2,396,000 in 2018), so neither co-primary meets its threshold; renewable energy share was 19.74% in 2020 (guardrail 2018 level 18.11%, series ends 2020).",
+        "patent_applications_2018": 2396000,
+        "patent_applications_2023": 2530000,
+        "patent_applications_change_pct_rel_2018_to_2023": 5.59,
+        "patent_applications_target": 3000000,
+        "rd_expenditure_2018": 2.22,
+        "rd_expenditure_2023": 2.6,
+        "rd_expenditure_change_pct_rel_2018_to_2023": 17.12,
+        "rd_expenditure_target_pct_gdp": 3.0,
+        "renewable_energy_share_2018": 18.11,
+        "renewable_energy_share_2020": 19.74,
+        "researchers_per_million_2018": 1523.82,
+        "researchers_per_million_2020": 1651.59
+      }
+    },
+    "how_to_reproduce": "python3 baseline_audit_soc20145.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_soc20145.json, and exits 0 only if R&D expenditure and patent applications both have 2018 and 2023 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions. The script retries on HTTP 429 with a 30-second wait, up to 4 attempts per indicator, and sleeps 15 seconds between indicators.",
+    "limitations": "This is a formalization and baseline audit only. It does not test any innovation programme or policy, does not measure transformative change, directionality, concertation or new actor constellations, and does not claim a breakthrough in innovation policy, governance, or any Grand Challenge outcome. Expert review is still required for any future intervention claim under tier3_hybrid_lab.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2018, 643 citations) in Business & Management > Entrepreneurship & Innovation. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a rise in R&D spending presented as transformative policy, a patent-count increase with no system change, a single programme's participation or partnership count with no measured outcome, a policy framework or strategy document with no evaluation, a single-country case study presented as a world result, or a review of innovation-policy literature with no new data. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "loophole_free_spec": {
+      "baseline_year": 2018,
+      "co_primary_outcomes": [
+        "Research and development expenditure (% of GDP), World Bank GB.XPD.RSDV.GD.ZS",
+        "Patent applications, residents, World Bank IP.PAT.RESD"
+      ],
+      "explicit_non_passes": [
+        "A rise in R&D spending alone, presented as transformative innovation policy",
+        "A rise in patent applications alone, with no measured system change",
+        "A programme reporting participation, partnerships or strategy documents with no measured outcome",
+        "A policy framework with no evaluated programme and no measured effect",
+        "A review of innovation-policy literature with no new data or pre-registered test",
+        "A single-country case study presented as a world result",
+        "An innovation-capacity gain achieved while the renewable-energy guardrail is breached"
+      ],
+      "guardrail": "Renewable energy consumption (% of total final energy consumption, World Bank EG.FEC.RNEW.ZS) must not fall below its 2018 level of 18.11% in the pass years; it was 19.74% in 2020, the last year in the series.",
+      "id": "SOC-20145-B1",
+      "integration_track": "Transformative-change questions -- directionality, concertation, new actor constellations, creative corporatism -- are a separate narrow track with their own pre-registered protocols, named programmes, named populations, named system-change endpoints and evaluation designs, not substitutes for the innovation-capacity benchmark (see pass_criteria_intervention).",
+      "name": "Innovation-capacity benchmark for next-generation innovation policy",
+      "paper_year": 2018,
+      "pass_criteria_benchmark_only": "R&D expenditure at or above 3.00% of GDP AND resident patent applications at or above 3,000,000, both sustained for two consecutive years, with the renewable-energy guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass. A capacity pass is a necessary condition only: it does not by itself establish that transformative innovation policy exists.",
+      "pass_criteria_intervention": "A pre-registered evaluation (or a pre-registered quasi-experiment with a stated identification strategy) for a named transformative innovation programme, in a named population, showing a pre-specified effect on a measured system change (new actor constellations, concerted action, directionality toward a Grand Challenge outcome) and on a validated outcome (not spending or patent counts alone), powered at 80% for the stated effect, with CONSORT-style reporting, intention-to-treat analysis where applicable, and independent replication or a hidden-holdout re-analysis. Spending-only, patent-only, participation-only, framework-only and post-hoc analyses do not pass.",
+      "population": "World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world",
+      "primary_outcome": "Research and development expenditure (% of GDP), World Bank GB.XPD.RSDV.GD.ZS"
+    },
+    "method": "Read the source paper 'Next-Generation Innovation Policy and Grand Challenges', Kuhlmann & Rip, Science and Public Policy 45(4):448-454 (2018), doi:10.1093/scipol/scy011, in full (open-access PDF via the University of Twente repository). Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the innovation-capacity indicators the paper's argument is about, with renewable energy share as a directionality guardrail. No programme or policy was tested and none is claimed.",
+    "problem_id": "SOC-20145",
+    "references": [
+      "https://doi.org/10.1093/scipol/scy011",
+      "https://api.worldbank.org/v2/country/WLD/indicator/GB.XPD.RSDV.GD.ZS?format=json&date=2015:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/IP.PAT.RESD?format=json&date=2015:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/EG.FEC.RNEW.ZS?format=json&date=2015:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SP.POP.SCIE.RD.P6?format=json&date=2015:2023"
+    ],
+    "result": "Spec audit, not an innovation-policy solution: the catalog entry for SOC-20145 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free innovation-capacity benchmark (SOC-20145-B1) and computes its 2018 baseline from public data. R&D expenditure rose only from 2.22% to 2.60% of GDP (2018 to 2023, target 3.00%) and resident patent applications only from 2,396,000 to 2,530,000 (target 3,000,000) - so the problem remains open, and capacity alone would not establish transformative policy in any case.",
+    "source_paper": {
+      "citation": "Kuhlmann & Rip, Next-Generation Innovation Policy and Grand Challenges, Science and Public Policy 45(4):448-454 (2018), doi:10.1093/scipol/scy011",
+      "headline_challenges": [
+        "Grand Challenges are transformative, part of overall societal development, not just arguments for setting research priorities; addressing them is broader than excellent research (contra the 2015 Lund Declaration's assertion)",
+        "New actor constellations: agency is distributed, driven by institutional entrepreneurs including civil-society organisations, patient organisations and local energy initiatives, not only central government",
+        "Concertation: horizontal coordination by mutually taking others' actions into account, e.g. European Technology Platforms / Joint Technology Initiatives and German-Dutch e-mobility efforts, as a governance mode distinct from central orchestration",
+        "'Creative corporatism': governments or international alliances facilitating broader, more diverse varieties of cooperation among organised economic actors to invest in new supply-side resources, including venture capital, skill formation and research",
+        "Directionality as a resource: explicit directionality toward transformation can establish legitimacy and turn into strategies, but exceeds classical agenda-setting routines",
+        "Governance, not instruments: the analysis focuses on options and limitations of governance rather than on particular old or new policy instruments"
+      ],
+      "type": "Grand-challenge argument paper, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no named intervention, programme or policy, no population beyond advanced capitalist economies in general, no outcome measure, no baseline, no effect-size threshold, no time horizon, and no falsification criterion."
+    },
+    "title": "Next-Generation Innovation Policy and Grand Challenges"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_soc20145.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2018, 643 citations) in Business & Management > Entrepreneurship & Innovation. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a rise in R&D spending presented as transformative policy, a patent-count increase with no system change, a single programme's participation or partnership count with no measured outcome, a policy framework or strategy document with no evaluation, a single-country case study presented as a world result, or a review of innovation-policy literature with no new data. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "proposed_fix": "Formalize the problem as benchmark SOC-20145-B1 (Innovation-capacity benchmark for next-generation innovation policy): population World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world; baseline year 2018; primary outcome(s) Research and development expenditure (% of GDP), World Bank GB.XPD.RSDV.GD.ZS; Patent applications, residents, World Bank IP.PAT.RESD; pass criteria: R&D expenditure at or above 3.00% of GDP AND resident patent applications at or above 3,000,000, both sustained for two consecutive years, with the renewable-energy guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass. A capacity pass is a necessary condition only: it does not by itself establish that transformative innovation policy exists. Intervention claims must meet: A pre-registered evaluation (or a pre-registered quasi-experiment with a stated identification strategy) for a named transformative innovation programme, in a named population, showing a pre-specified effect on a measured system change (new actor constellations, concerted action, directionality toward a Grand Challenge outcome) and on a validated outcome (not spending or patent counts alone), powered at 80% for the stated effect, with CONSORT-style reporting, intention-to-treat analysis where applicable, and independent replication or a hidden-holdout re-analysis. Spending-only, patent-only, participation-only, framework-only and post-hoc analyses do not pass. Explicit non-passes: A rise in R&D spending alone, presented as transformative innovation policy; A rise in patent applications alone, with no measured system change; A programme reporting participation, partnerships or strategy documents with no measured outcome; A policy framework with no evaluated programme and no measured effect; A review of innovation-policy literature with no new data or pre-registered test; A single-country case study presented as a world result; An innovation-capacity gain achieved while the renewable-energy guardrail is breached"
+  },
+  "references": [
+    "https://doi.org/10.1093/scipol/scy011"
+  ]
+}
