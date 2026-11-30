@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20021",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20021 points to Meng & Zhang (2010, J. Phys. G, DOI 10.1088/0954-3899/37/6/064025; 138 Crossref / 148 OpenAlex citations) using generic boilerplate with zero target nuclide, triaxial deformation (beta, gamma), valence configuration, or electromagnetic B(M1)/B(E2) criteria under tier1_formal exact_numeric_verifier. Our exact hydrodynamic and algebraic checks show that energy-only criteria cannot separate static 3D nuclear chirality (gamma=30 deg MOI = (1.0, 0.25, 0.25), chiral volume 121.0 hbar^3) from planar/axial rotors (gamma=0 deg MOI = (0.75, 0.75, 0.0), chiral volume 0.0 hbar^3), because an ordinary axial rotor reproduces spin-independent S(I) = 15.0 keV with 0.0 spread across I=10..17. Formalizes anti-loophole benchmark PHYS-20021-B1.",
+  "references": [
+    "https://doi.org/10.1088/0954-3899/37/6/064025",
+    "https://openalex.org/W2061305650"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20021.py",
+  "payload": {
+    "benchmark_id": "PHYS-20021-B1",
+    "loophole": "Catalog entry PHYS-20021 wraps a 2010 review of open problems in nuclear chirality in generic OpenAlex boilerplate with zero nucleus, high-j orbital configuration, triaxiality parameter gamma, or B(M1)/B(E2) selection rules under an unsatisfiable tier1_formal exact_numeric_verifier ('zero approximation'). Evaluating only energy doublet spacing Delta_E(I) or constant S(I) = [E(I)-E(I-1)]/(2I) admits false positives: any axial I(I+1) rotor yields exact constant S(I) = 15.0 keV (0.0 spread) with zero chiral volume (0.0 vs. 121.0 hbar^3), failing to distinguish static chirality from chiral vibration or distinct-shape bands like 134Pr.",
+    "proposed_fix": "PHYS-20021-B1: Replace the review stub with a concrete triaxial particle-rotor / tilted-axis-cranking (TAC-RMF) benchmark across benchmark chiral-doublet nuclei (e.g. A~100, A~130 odd-odd and odd-A isotopes such as 128Cs, 134Pr, 104Rh) requiring simultaneous agreement on: (1) doublet energy splitting Delta_E(I) and S(I) staggering, (2) yrast-vs-side intraband B(E2) equality within experimental uncertainties (e.g. <= 30%), (3) odd-even B(M1)/B(E2) staggering phase, and (4) non-zero triaxial aplanarity / chiral volume.",
+    "key_numbers": {
+      "crossref_citations": 138,
+      "openalex_citations": 148,
+      "moi_gamma_0deg": [0.75, 0.75, 0.0],
+      "moi_gamma_30deg": [1.0, 0.25, 0.25],
+      "triaxial_moi_ratio": 4.0,
+      "axial_rotor_s_i_kev": 15.0,
+      "axial_rotor_s_i_spread": 0.0,
+      "chiral_vol_planar_hbar3": 0.0,
+      "chiral_vol_orthogonal_hbar3": 121.0
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20021/artifacts/jakeybakeypants-audit-phys-20021.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20021 cites a 2010 J. Phys. G review of nuclear chirality with generic boilerplate and zero nuclide, deformation, or B(M1)/B(E2) criteria under tier1_formal exact_numeric_verifier. Energy-only degeneracy or constant S(I) = 15.0 keV (0.0 spread) is satisfied identically by planar axial rotors (chiral volume 0.0 vs. 121.0 hbar^3) and cannot separate static chirality from distinct-shape doublets.",
+    "proposed_fix": "Formalize benchmark PHYS-20021-B1: require joint prediction of doublet Delta_E(I), S(I), yrast-vs-side B(E2) equality (<= 30%), odd-even B(M1)/B(E2) staggering, and nonzero triaxial chiral volume across A~100/130 nuclei."
+  }
+}
