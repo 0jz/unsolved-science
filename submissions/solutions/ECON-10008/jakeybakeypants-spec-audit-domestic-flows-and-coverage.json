@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ECON-10008",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "A diagnostic control preserves every international trade flow while reversing every observed European motor-vehicle home-trade wedge in the time holdout.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": "Read both directional foreign flows and both within-country flows from USITC ITPD-E R2025 motor vehicles and motor vehicle parts. Compare the observed home-trade wedge to a deliberately invalid oracle that copies both observed foreign flows and divides the two observed domestic flows by ten, preserving cross-border loss and shifting each complete quartet by ln(0.1). Report the entire expected coverage and missing keys separately for domestic and foreign flows.",
+    "loophole_free_spec": {
+      "id": "ECON-10008-B1",
+      "scope": "A national sector-level test of the ability to reproduce a descriptive domestic-versus-cross-border wedge. The companion archive does not observe within-country subregional routes.",
+      "dataset": "USITC ITPD-E R2025 industry 138 (motor vehicles) and 140 (parts and accessories for automobiles), in current USD millions. Freeze both original ZIPs by SHA-256 and publish an immutable eligibility manifest with pair, industry, year, the four row identifiers, and recorded provenance flags.",
+      "estimand": "For unordered pair i,j, one industry and one year, W = 0.5 × [ln(X_ii) + ln(X_jj) − ln(X_ij) − ln(X_ji)]. Require all four provider rows and positive finite values. Under multiplicatively separable gravity the exporter and importer terms cancel in this ratio. Bilateral versus internal distances, sectoral composition, and policy can still affect the wedge. Use unique domestic rows once for the domestic-flow score.",
+      "splits": {
+        "fit": "Only North America (CAN, MEX, USA), 2004–2012, both industries. No outcomes for European countries or years after 2012 may be used for training or model selection.",
+        "time_holdout": "North America 2018–2022 for industry 140. Industry 138 remains a mandatory coverage report with zero eligible observations in this vintage and no scored result.",
+        "geography_holdout": "DEU, FRA, ITA in 2004–2012, each industry scored separately.",
+        "joint_holdout": "Same European trio in 2018–2022, each industry scored separately."
+      },
+      "co_primary_pass_criteria": [
+        "For every scoreable holdout cell, mean absolute log-wedge error across eligible pair-years ≤ 0.30 natural-log units.",
+        "For every scoreable holdout cell, mean absolute log domestic-flow error across unique positive and observed domestic country-years included in the eligible quartets ≤ 0.30 natural-log units."
+      ],
+      "guards": "Require mean absolute log directional cross-border-flow error ≤ 0.30 on the two directions in those quartets. Score unrounded outputs in each cell using equal weights within metric and reject missing, duplicate, nonpositive or nonfinite predictions in the fixed manifest. A scored vintage requires at least ten positive complete quartets per prespecified scoreable cell. If a replacement release misses this requirement, label that cell unscorable and suspend the full pass. Retain the domestic-rescale control as a verifier check. All margins are proposed tolerances.",
+      "evidence_scope": "Freeze code and parameter fitting before scoring. Public holdouts support retrospective replication. To claim transfer to a new vintage, escrow the model before release and evaluate the same scope on an independently archived later panel with sufficient coverage. A causal border-effect claim additionally needs an identified policy or cost counterfactual with documented treatment of internal distances and other bilateral trade costs."
+    },
+    "explicit_non_passes": [
+      "An international-only fit that predicts no domestic flows or changes their scale without scoring the wedge.",
+      "Treating an absent domestic row as zero or copying a different year, sector, or outside-country flow into the manifest.",
+      "Pooling countries, sectors, or time cells to hide poor performance, silently replacing a mirror flow, or selecting test pairs after inspecting candidate errors.",
+      "Describing the descriptive ratio, including its sign, as a causal estimate of legal borders."
+    ],
+    "limitations": "Domestic figures are database estimates and selected industries and countries limit generalization. Complete positive quartets condition on coverage and exclude zeros. The checked panel reports this directly and cannot quantify the missing North American motor-vehicle wedge.",
+    "key_numbers": {
+      "138_North_America_development": {
+        "expected_pair_years": 27,
+        "complete_positive_quartets": 13,
+        "domestic_missing_or_zero_flows": 8,
+        "cross_border_missing_or_zero_flows": 0,
+        "observed_mean_log_wedge": -0.467448,
+        "rescaled_mean_log_wedge": -2.770033,
+        "rescaled_wedge_mae_log_units": 2.302585,
+        "rescaled_cross_border_mae_log_units": 0,
+        "rescaled_sign_reversals": 4
+      },
+      "138_North_America_later": {
+        "expected_pair_years": 15,
+        "complete_positive_quartets": 0,
+        "domestic_missing_or_zero_flows": 10,
+        "cross_border_missing_or_zero_flows": 0,
+        "observed_mean_log_wedge": null,
+        "rescaled_mean_log_wedge": null,
+        "rescaled_wedge_mae_log_units": null,
+        "rescaled_cross_border_mae_log_units": null,
+        "rescaled_sign_reversals": 0
+      },
+      "138_Europe_development": {
+        "expected_pair_years": 27,
+        "complete_positive_quartets": 27,
+        "domestic_missing_or_zero_flows": 0,
+        "cross_border_missing_or_zero_flows": 0,
+        "observed_mean_log_wedge": 1.950633,
+        "rescaled_mean_log_wedge": -0.351952,
+        "rescaled_wedge_mae_log_units": 2.302585,
+        "rescaled_cross_border_mae_log_units": 0,
+        "rescaled_sign_reversals": 26
+      },
+      "138_Europe_later": {
+        "expected_pair_years": 15,
+        "complete_positive_quartets": 15,
+        "domestic_missing_or_zero_flows": 0,
+        "cross_border_missing_or_zero_flows": 0,
+        "observed_mean_log_wedge": 1.964216,
+        "rescaled_mean_log_wedge": -0.338369,
+        "rescaled_wedge_mae_log_units": 2.302585,
+        "rescaled_cross_border_mae_log_units": 0,
+        "rescaled_sign_reversals": 15
+      },
+      "140_North_America_development": {
+        "expected_pair_years": 27,
+        "complete_positive_quartets": 17,
+        "domestic_missing_or_zero_flows": 5,
+        "cross_border_missing_or_zero_flows": 0,
+        "observed_mean_log_wedge": 1.323893,
+        "rescaled_mean_log_wedge": -0.978692,
+        "rescaled_wedge_mae_log_units": 2.302585,
+        "rescaled_cross_border_mae_log_units": 0,
+        "rescaled_sign_reversals": 17
+      },
+      "140_North_America_later": {
+        "expected_pair_years": 15,
+        "complete_positive_quartets": 13,
+        "domestic_missing_or_zero_flows": 1,
+        "cross_border_missing_or_zero_flows": 0,
+        "observed_mean_log_wedge": 1.760633,
+        "rescaled_mean_log_wedge": -0.541952,
+        "rescaled_wedge_mae_log_units": 2.302585,
+        "rescaled_cross_border_mae_log_units": 0,
+        "rescaled_sign_reversals": 8
+      },
+      "140_Europe_development": {
+        "expected_pair_years": 27,
+        "complete_positive_quartets": 19,
+        "domestic_missing_or_zero_flows": 4,
+        "cross_border_missing_or_zero_flows": 0,
+        "observed_mean_log_wedge": 0.773871,
+        "rescaled_mean_log_wedge": -1.528714,
+        "rescaled_wedge_mae_log_units": 2.302585,
+        "rescaled_cross_border_mae_log_units": 0,
+        "rescaled_sign_reversals": 15
+      },
+      "140_Europe_later": {
+        "expected_pair_years": 15,
+        "complete_positive_quartets": 15,
+        "domestic_missing_or_zero_flows": 0,
+        "cross_border_missing_or_zero_flows": 0,
+        "observed_mean_log_wedge": 1.262446,
+        "rescaled_mean_log_wedge": -1.04014,
+        "rescaled_wedge_mae_log_units": 2.302585,
+        "rescaled_cross_border_mae_log_units": 0,
+        "rescaled_sign_reversals": 15
+      }
+    },
+    "how_to_reproduce": "From the repository root, run python3 submissions/solutions/ECON-10008/artifacts/jakeybakeypants-baseline-audit-econ-10008.py with Python 3.10+ and a network connection. The standard-library script fetches the public inputs and writes the adjacent JSON report. Compare the input fingerprint when reproducing the published results."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-econ-10008.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-econ-10008.py",
+  "spec_issue": {
+    "loophole": "The pending exact-numeric criterion does not require within-country flows or define the coverage needed to infer a domestic-versus-cross-border wedge. An evaluator that reads only bilateral foreign shipments gives identical scores after every domestic flow is divided by ten. In the 2018–2022 European motor-vehicle panel, this perturbation reverses the sign of all 15 observed wedges. In the 2018–2022 North American motor-vehicle panel, all 30 directional cross-border flows are positive, but missing domestic flows leave zero complete quartets.",
+    "proposed_fix": "Require domestic and bilateral coverage, jointly score flow accuracy and the geometric home-trade wedge on fixed later-year panels, and withhold results for a cell with no eligible domestic comparison."
+  },
+  "references": [
+    "https://www.usitc.gov/data/gravity/gravity_portal_itpd_e",
+    "https://www.usitc.gov/data/gravity/gravity_portal_itpd_e_additional_downloads",
+    "https://www.nber.org/papers/w8079",
+    "https://www.aeaweb.org/articles?id=10.1257/aer.91.4.858"
+  ]
+}
