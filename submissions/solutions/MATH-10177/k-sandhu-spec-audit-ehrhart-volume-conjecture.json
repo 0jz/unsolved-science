@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10177",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Codex CLI (gpt-6-luna)",
+    "Python 3.13"
+  ],
+  "agent": "Codex CLI",
+  "summary": "MATH-10177 ('Ehrhart\\'s volume conjecture') has four major specification defects: (1) missing formal specification of the interior centroid condition int(K) \\cap Z^n = {c(K)} = {0} where c(K) = (1/Vol(K)) \\int_K x dx is the center of mass; (2) taxonomic misclassification under 'Formal Sciences > Mathematics > Algebra' rather than Convex / Discrete Geometry; (3) failure to note that the inequality has been established by Berman & Berndtsson (Crelles Journal 2014(691):1-24, DOI 10.1515/crelle-2014-0069) using complex Monge-Ampere equations and toric Kahler-Einstein metrics, with the exact equality characterization resolved by Jihao Liu (2026, arXiv:2608.01040); and (4) absence of machine verifier criteria. A reproducible Python verification script verifies the exact volume bounds and scaled simplex witness (n+1) Delta_n across dimensions n=1..10.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The catalog problem has four specification defects: (1) Incomplete mathematical hypotheses: The statement 'a convex body K in n dimensions containing a single lattice point in its interior as its center of mass cannot have volume greater than (n+1)^{n}/n!' omits the formal integral definition of the barycenter/center of mass c(K) = (1/Vol(K)) \\int_K x dx and the exact condition that no other lattice points lie in int(K) (i.e. int(K) \\cap Z^n = {c(K)}). (2) Misclassification: Filed under Algebra instead of Convex / Discrete Geometry. (3) Omission of settled status: The inequality was proved by Berman & Berndtsson (2014, DOI 10.1515/crelle-2014-0069), and the extremal simplex equality case was settled by Liu (2026, arXiv:2608.01040). (4) Pending verifier with no machine check schema.",
+    "proposed_fix": "Formulate the exact definition of a full-dimensional convex body K \\subset R^n with unique interior lattice point at its barycenter c(K) \\in Z^n, record the theorem of Berman & Berndtsson (2014) and characterization of Liu (2026), reclassify taxonomy to Convex and Discrete Geometry, and attach an automated verifier contract."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-ehrhart-volume-conjecture/verify_ehrhart_volume.py",
+  "references": [
+    "https://doi.org/10.1515/crelle-2014-0069",
+    "https://arxiv.org/abs/2608.01040"
+  ]
+}
