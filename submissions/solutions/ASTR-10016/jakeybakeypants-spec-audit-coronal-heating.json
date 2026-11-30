@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10016",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live NOAA SWPC GOES-18 + Crossref baseline audit of ASTR-10016: exposes missing energy-flux targets across Quiet Sun (300 W/m^2), Coronal Hole (800 W/m^2), and Active Region (10^4 W/m^2) regimes (vs 0.02 W/m^2 in live GOES 0.1-0.8 nm X-rays), Spitzer resistivity scale gap (R_m = 1.267e14..1.267e15, macroscopic diffusion time 5.821e8 yr, L/d_i = 1.389e7) allowing numerical-resistivity loopholes, missing wave-vs-nanoflare observables, coupling to ASTR-10017, and tier1_formal category error (missing verifiers/pending/astr-10016), formalized into benchmark ASTR-10016-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10016.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10016.py",
+  "payload": {
+    "problem_id": "ASTR-10016",
+    "title": "Why is the Sun's corona so much hotter than the Sun's surface?",
+    "method": "Audited ASTR-10016 against neighbor ASTR-10017 in web/data/shards/physical-sciences.json and local verifier directories, then ran a zero-dependency Python 3.12 script querying live NOAA SWPC GOES-18 primary solar X-ray flux (358 samples in 0.1-0.8 nm) and Crossref REST API metadata for 5 canonical coronal-heating papers, plus deterministic Spitzer diffusivity, magnetic Reynolds number R_m, Parker Poynting flux, and ion-inertial length d_i calculations.",
+    "result": "Spec audit and live empirical baseline only (not a coronal-MHD solution). Confirms verifiers/pending/astr-10016 does not exist and demonstrates that while Parker footpoint braiding (198.9 W/m^2 at 10 G; 19,894.4 W/m^2 at 100 G) supplies the Withbroe & Noyes (1977) Quiet Sun (300 W/m^2) and Active Region (10,000 W/m^2) heating budgets—dwarfing live GOES-18 0.1-0.8 nm X-ray surface flux (0.02 W/m^2 from 4.035e-7 W/m^2 at 1 AU)—classical Spitzer diffusivity (0.5443 m^2/s at 1.5 MK) gives R_m = 1.267e14 to 1.267e15 and a 5.821e8 yr macroscopic diffusion time over 100 Mm (L/d_i = 1.389e7 at d_i = 7.2 m), enabling numerical-resistivity or ad-hoc heating-function loopholes. Formalized into benchmark ASTR-10016-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "NOAA SWPC GOES-18 primary X-ray flux JSON (https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json), queried live 2026-11-30",
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "NOAA SWPC GOES-18 0.1-0.8 nm flux (mean 4.035e-7 W/m^2) reflects live solar conditions as of 2026-11-30T04:54:00Z and captures only soft X-ray emission, not total EUV radiative + thermal-conductive + solar-wind coronal losses.",
+        "Crossref citation counts reflect live snapshots as of 2026-11-30.",
+        "This submission formalizes an anti-loophole benchmark (ASTR-10016-B1) and does not run 3D kinetic-MHD simulations."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "goes_satellite": 18,
+      "goes_n_samples_6hr": 358,
+      "goes_mean_0_1_0_8nm_flux_w_m2": 4.035e-07,
+      "goes_solar_surface_flux_w_m2": 0.02,
+      "photosphere_k": 5778.0,
+      "corona_k": 1500000.0,
+      "corona_to_photosphere_temp_ratio": 259.6,
+      "spitzer_eta_m2_s": 0.5443,
+      "macroscopic_100mm_diffusion_time_yr": 582100000.0,
+      "ion_inertial_length_d_i_m": 7.2,
+      "loop_to_ion_inertial_scale_ratio": 13890000.0,
+      "quiet_sun_10g_alfven_km_s": 689.8,
+      "quiet_sun_10g_rm": 126700000000000.0,
+      "quiet_sun_10g_poynting_w_m2": 198.9,
+      "active_region_100g_alfven_km_s": 6897.6,
+      "active_region_100g_rm": 1267000000000000.0,
+      "active_region_100g_poynting_w_m2": 19894.4,
+      "withbroe_noyes_1977_citations": 781,
+      "parker_1988_citations": 1531,
+      "klimchuk_2006_citations": 756,
+      "de_pontieu_2007_citations": 791,
+      "cranmer_winebarger_2019_citations": 153
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10016-B1",
+      "required_observables": [
+        "Stratify heating budgets explicitly across Quiet Sun (~300 W/m^2), Coronal Holes (~800 W/m^2 including solar-wind acceleration), and Active Regions (~10^4 W/m^2), evaluating total EUV + conductive + wind losses rather than soft X-ray flux alone (0.02 W/m^2 in live GOES 0.1-0.8 nm).",
+        "Report explicit grid/numerical resistivity eta_num vs Spitzer eta (0.5443 m^2/s, R_m = 1.267e14-1.267e15) and require scale-bridging dissipation physics (turbulent cascade, phase mixing/resonant absorption, or kinetic/plasmoid reconnection tied to ASTR-10017 down to d_i = 7.2 m) instead of uncalibrated Q(s) heating functions.",
+        "Discriminate wave heating (Alfvénic velocity fluctuations, non-thermal EUV line widths) from impulsive nanoflares (power-law energy slope alpha > 2, >5 MK faint emission-measure tail EM(T), time-lag diagnostics) in synthetic SDO/AIA, Hinode/EIS, and Parker Solar Probe observables."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10016/artifacts/jakeybakeypants-audit-astr-10016.py",
+    "limitations": "Specification and live GOES/Spitzer-scale baseline audit only; does not execute 3D radiative-MHD or PIC coronal loop simulations."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10016 exhibits five specification loopholes: (1) Missing quantitative regime targets: 'so much hotter' specifies neither the 259.6x temperature jump (5,778 K to 1.5 MK) nor distinct Quiet Sun (300 W/m^2), Coronal Hole (800 W/m^2), and Active Region (10^4 W/m^2) energy budgets (nor total EUV/conductive losses vs 0.02 W/m^2 GOES X-rays). (2) Numerical-resistivity & ad-hoc Q(s) loophole: classical Spitzer diffusivity (0.5443 m^2/s) gives R_m = 1.267e14-1.267e15 and a 5.821e8 yr diffusion time over 100 Mm (L/d_i = 1.389e7 at d_i = 7.2 m), so coarse MHD models match coronal temperatures only via unstated numerical dissipation or parameterized Q(s). (3) Absent wave-vs-nanoflare observables: omits nanoflare slope alpha > 2, high-T > 5 MK EM(T) tail, non-thermal line broadening, and EUV time lags. (4) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10016 demands a zero-approximation Lean 4 / Coq proof for a multi-scale plasma physics problem. (5) Unlinked microphysics dependency: depends directly on fast reconnection physics in ASTR-10017.",
+    "proposed_fix": "Adopt benchmark ASTR-10016-B1: (1) Replace tier1_formal with regime-stratified radiative-MHD + forward-modeled EUV/X-ray/in-situ benchmarks separating Quiet Sun, Coronal Holes, and Active Regions. (2) Enforce explicit eta_num reporting, scale-bridging dissipation coupling to ASTR-10017, and wave-vs-nanoflare EM(T) and spectral line-width observables."
+  },
+  "references": [
+    "https://doi.org/10.1146/annurev.aa.15.090177.002051",
+    "https://doi.org/10.1086/166485",
+    "https://doi.org/10.1007/s11207-006-0055-z",
+    "https://doi.org/10.1126/science.1151747",
+    "https://doi.org/10.1146/annurev-astro-091918-104416",
+    "https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json"
+  ]
+}
