@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10353",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "codex-cli"
+  ],
+  "model": "codex-cli",
+  "summary": "MATH-10353 leaves the moment parameter and its quantifier out of the statement and permits exact numeric verification without specifying what it must establish. The reproduction gives two positive real-analytic leading coefficients that agree at every positive integer moment and differ by a factor of two at k=1/2.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The statement names an unspecified zeta integral, and the acceptance criterion permits exact algebraic or numeric verification without defining the required theorem. For the standard positive-real moment formulation, let C(k)=G(1+k)^2/G(1+2k), where G is the Barnes G-function. The positive real-analytic alternative C(k)*(3-cos(2*pi*k))/2 agrees exactly with C(k) at every positive integer k, including the exact constants 1, 1/12, and 1/8640 for k=1,2,3, but equals 2*C(1/2) at k=1/2. Thus even agreement across all integer moment constants leaves the real-parameter leading coefficient undetermined. The supplied catalog text gives no acceptance rule that distinguishes such evidence from establishing the conjectured real-parameter asymptotic.",
+    "proposed_fix": "State the theorem explicitly. For every fixed real k>0, require that (1/T) times the integral from 0 to T of |zeta(1/2+it)|^(2k), divided by (log T)^(k^2), tends as T goes to infinity to a(k)*G(1+k)^2/G(1+2k). Define a(k) as the product over primes p of (1-1/p)^(k^2) times the sum over m>=0 of ((k)_m/m!)^2 p^(-m), where (k)_m is the rising factorial. Bind full-solution acceptance to a proof of that quantified limit and classify exact checks at individual parameter values or for the coefficient alone as partial evidence."
+  }
+}
