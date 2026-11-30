@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ECON-10003",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "Exact GARP rejects four fully reconciled experimental panels, while 5% expenditure slack and one-good projection each make all panels pass and sharply reduce rejection of random choices.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": {
+      "catalog_issue": "The statement conflates ordering of purchases with preference identification and provides no alternative menus, exogenous variation, measurement rule, or null design. GARP is a test of whether a finite set of complete bundle choices satisfies rationalizability conditions.",
+      "data_definition": "The public Bruyneel, Cherchye and De Rock four-commodity workbook supplies the p and q_singles sheets. Each individual makes nine bundle choices at fixed experimental price vectors with wine, juice, M&Ms and cash. The cash unit costs one cent. The documented nominal total is 1,000 cents.",
+      "exact_and_tolerance_control": "Normalize spreadsheet serialization to nearby short rationals within 1e-10 and then use exact arithmetic. Count GARP passes in the same fully reconciled panels at e=1, e=0.95, with cash omitted, and in a wine-only projection. Projected arms use own expenditure in the retained goods to reconstruct an apparent budget. They are deliberate changes of estimand.",
+      "matched_random_control": "A fixed-seed null draws 500 panels with independent uniformly sampled whole-cent expenditure partitions on each observed price vector and the same known budget. Passing under this null measures the diagnostic's ability to distinguish these draws from rationalizable choices. It is not a real-world type I error rate.",
+      "order_counterfactual": "At each of the nine real product price vectors, a counterfactual binary menu offers at most one unit of each product and omits cash from utility. The budget makes all three units jointly affordable. All six assignments of distinct positive weights to the three products choose the whole basket. An exogenous order consequently has no identifying content in this construction."
+    },
+    "key_numbers": {
+      "individual_panels": 104,
+      "rounds_per_panel": 9,
+      "total_choice_rows": 936,
+      "nominal_budget_cents": 1000,
+      "rows_below_nominal_budget": 21,
+      "rows_above_nominal_budget": 16,
+      "rows_at_nominal_budget": 899,
+      "min_recorded_spend_cents": 488.0,
+      "max_recorded_spend_cents": 1242.0,
+      "complete_budget_reconciled_panels": 77,
+      "empirical_garp": {
+        "four_goods_exact": {
+          "panels": 77,
+          "passing": 73
+        },
+        "four_goods_e_0_95": {
+          "panels": 77,
+          "passing": 77
+        },
+        "three_goods_cash_omitted": {
+          "panels": 77,
+          "passing": 73
+        },
+        "wine_only": {
+          "panels": 77,
+          "passing": 77
+        }
+      },
+      "null_garp": {
+        "four_goods_exact": {
+          "panels": 500,
+          "passing": 119
+        },
+        "four_goods_e_0_95": {
+          "panels": 500,
+          "passing": 287
+        },
+        "three_goods_cash_omitted": {
+          "panels": 500,
+          "passing": 215
+        },
+        "wine_only": {
+          "panels": 500,
+          "passing": 500
+        }
+      },
+      "order_counterfactual": {
+        "observed_price_menus_in_binary_counterfactual": 9,
+        "menus_one_of_each_is_jointly_affordable": 9,
+        "strict_utility_rankings_considered_per_menu": 6,
+        "ranking_and_menu_pairs_selecting_all_three": 54
+      }
+    },
+    "loophole_free_spec": {
+      "id": "ECON-10003-B1",
+      "scope": "Measure two things on distinct tasks. Test the rationalizability of observed, full individual bundles where budget and prices reconcile. Separately test whether a stated choice protocol identifies a strict order over three goods in a finite ranking model.",
+      "datasets": {
+        "empirical": "Pin the primary four-commodity Bruyneel, Cherchye and De Rock toolkit workbook at the SHA-256 recorded in the audit artifact. Use p and q_singles only, all four goods, the exact normalized workbook prices, 1,000 cents, and every available round. Report prices, quantities, budgets and eligibility for each panel. Score only panels with all nine chosen bundles on the recorded budget, and count ineligible panels separately.",
+        "negative_control": "On the same nine price vectors, the evaluator draws 2,000 independent random panels using the audit's uniform whole-cent allocations and withheld random seed. Also generate 500 positive-control panels by solving a fixed positive linear utility function over all four goods across each panel's nine budgets, using a stable lexicographic tiebreak.",
+        "known_ranking_controls": "Generate balanced panel sets for all six permutations of distinct positive additive weights (3, 2, 1). The evaluator uniformly varies shopping order independently of the weights. The all-affordable arm offers the eight subsets of one unit each of three products, including the full set; the choice-only signal is the same across rankings. The pair-exclusive arm separately offers {A,B}, {A,C}, {B,C} as mutually exclusive choices with each alternative affordable. Participants in the generated task always choose the unique utility maximizer. The feasible sets and outcome rows are known to the evaluator."
+      },
+      "split": {
+        "development": "Expose rounds 1, 3, 5, 7 and 9 for empirical method development. The other four price regimes are evaluator-held during fitting. Freeze code and constants before evaluation.",
+        "evaluation": "Score the exact label for every budget-reconciled nine-round empirical panel after revealing the held-out choices to the frozen classifier. Recompute GARP across the full panel including comparisons that cross the split. Report held-out control performance under evaluator-selected seeds and item-label permutations. Workbook comparisons are public retrospective checks. For new experimental validation, split by entire lab households or sessions to prevent contamination by repeated choices from the same unit."
+      },
+      "co_primary_metrics_and_pass_thresholds": [
+        "Choice-set and budget fidelity. Require 100% agreement with exact GARP labels on the full reconciled empirical panels, 100% correct budget-coverage labels across all panels, and a reproducible path of weak comparisons with a strict reversal for every exact GARP failure. The full-budget test must reject at least 70% of held-out assigned random panels and accept at least 99% of held-out stable-utility positive controls. Recompute cross-affordability with exact arithmetic and e=1. Report e=0.95 and omitted-good arms as separate sensitivity tests.",
+        "Ranking identification. Require the exact set of compatible strict rankings in at least 99% of evaluable generated panels and zero false singleton claims in the all-affordable arm. The all-affordable target contains all six permutations; the complete pair-exclusive target contains exactly the known order. Use unique maximizers and exact menu availability to generate labels. A partially ordered or tied comparison yields a set of compatible rankings rather than forced strict order."
+      ],
+      "explicit_non_passes": [
+        "A result that replaces the experimenter's cash-inclusive budget with realized spending on a subset, removes cash, or merges one item with another after seeing the scores.",
+        "A GARP result that uses e=0.95 or a tuned tolerance in place of the predeclared exact test, or silently drops a failing round and still calls the panel complete.",
+        "Treating budget-inconsistent rows as established preference violations or claiming a population pass rate from the reconciled convenience subset.",
+        "Treating a purchased-quantity record or sequence as a complete list of feasible alternatives. A shopper who can buy every item may do so under any of the six strict additive rankings.",
+        "A strict ordinal conclusion from a tied or incomplete identifying comparison, or a ranking guessed from item order without a comparison model.",
+        "A diagnostic that declares every panel rational, rejects every panel, or learns hidden outcomes from the scored rounds."
+      ]
+    },
+    "explicit_non_passes": [
+      "A result that replaces the experimenter's cash-inclusive budget with realized spending on a subset, removes cash, or merges one item with another after seeing the scores.",
+      "A GARP result that uses e=0.95 or a tuned tolerance in place of the predeclared exact test, or silently drops a failing round and still calls the panel complete.",
+      "Treating budget-inconsistent rows as established preference violations or claiming a population pass rate from the reconciled convenience subset.",
+      "Treating a purchased-quantity record or sequence as a complete list of feasible alternatives. A shopper who can buy every item may do so under any of the six strict additive rankings.",
+      "A strict ordinal conclusion from a tied or incomplete identifying comparison, or a ranking guessed from item order without a comparison model.",
+      "A diagnostic that declares every panel rational, rejects every panel, or learns hidden outcomes from the scored rounds."
+    ],
+    "how_to_reproduce": {
+      "command": "python3 submissions/solutions/ECON-10003/artifacts/jakeybakeypants-baseline-audit-econ-10003.py",
+      "requirements": "Python 3.10+ standard library and access to the public toolkit workbook. The script does not require Excel or Stata.",
+      "output": "Writes jakeybakeypants-baseline-results-econ-10003.json next to the script and prints identical JSON. Replay a previously fetched workbook with --workbook PATH."
+    },
+    "limitations": [
+      "The benchmark distinguishes consistency from identification. A finite GARP pass is compatible with many utility functions, and the empirical workbook does not contain shopping order or ground-truth individual ranks.",
+      "The reason for recorded expenditures differing from the nominal budget is unknown. The audit records discrepancies and limits its exact GARP results to the reconciled subset rather than imputing missing cash or generalizing to every participant.",
+      "The null uniformly samples expenditure splits and has no behavioral interpretation beyond the declared comparison. The affordability and pair-exclusive rank tasks impose a static additive utility model for known-label verification.",
+      "The empirical choices come from one laboratory design. The benchmark does not determine preferences under habit formation, stockouts, sequencing costs, or menu-dependent tastes."
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-econ-10003.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-econ-10003.py",
+  "spec_issue": {
+    "loophole": "The exact-numeric criterion names no feasible set or observation unit. One can omit goods, redefine a budget as the amount spent on the remainder, or tune the allowed inefficiency. In the public four-commodity experiment, exact GARP passes 73 of 77 individuals whose nine recorded bundles match the stated budget. At e=0.95 all 77 pass, and acceptance of a matched random-budget control rises from 119 to 287 of 500. Keeping only wine passes all 500 controls. The workbook records complete bundle quantities, so the catalog's hypothesized purchase order supplies no identified item ranking here.",
+    "proposed_fix": "Adopt ECON-10003-B1. Pin full price vectors, experimenter budgets, and a fixed GARP decision rule, and score a separate rank-identification task that requires all observationally equivalent rankings for jointly affordable menus."
+  },
+  "references": [
+    "https://doi.org/10.1007/s11150-011-9125-6",
+    "https://www.revealedpreferences.org/experiment.html",
+    "https://www.revealedpreferences.org/assets/CodeAndData/Toolkit/4commodities.xlsx",
+    "https://doi.org/10.2307/2525382",
+    "https://doi.org/10.2307/1912771",
+    "https://doi.org/10.2307/1913608"
+  ]
+}
