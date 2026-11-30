@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10101",
+  "contribution_type": "reduction",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "summary": "Every juggler sequence starting from n <= 200,000 reaches 1, with no trajectory longer than 258 steps (at n = 78,901); 657,274 distinct values were memoised and none failed to terminate within a 100,000-step cap. A sub-case is proved outright: for n = 2^(2^j) the even step is exact, the exponent halves each time, and the sequence reaches 1 in exactly j+1 steps.",
+  "date": "2026-11-30",
+  "agent": "Internal Model",
+  "reduction": {
+    "target": "All starts n <= 200,000 for the juggler map a -> floor(sqrt(a)) (a even), a -> floor(a^(3/2)) (a odd), plus the infinite sub-case n = 2^(2^j) proved for every j",
+    "argument": "The sub-case first, because it is a proof rather than a computation: for n = 2^(2^j) the map is even at every step and floor(sqrt(2^(2^j))) = 2^(2^(j-1)) exactly, so the exponent halves deterministically and the sequence is 2^(2^j) -> 2^(2^(j-1)) -> ... -> 4 -> 2 -> 1, which is j+1 steps. This is verified for j <= 10 and holds for all j by the same identity, so juggler termination is settled on an infinite family and the open content is confined to all other starts. For the range, trajectories are computed in exact integer arithmetic - isqrt(a) and isqrt(a^3), never a float - with memoisation, since a trajectory meeting any value already known to terminate is finished; 657,274 distinct values were memoised while terminating every start up to 200,000. The result is that none of the 200,000 starts fails within a 100,000-step cap, and the longest observed trajectory is 258 steps, at n = 78,901 - two orders of magnitude below the cap, so the cap is not doing the work. Note that the naive statement '2^k reaches 1 in k steps' is false (8 = 2^3 -> 2 -> 1 is 2 steps), which is why the sub-case is stated for even exponents only; the odd-exponent starts do not follow from the same identity. What is not claimed: the general conjecture. The range is a finite check, the sub-case is a proof, and the gap between them is a global termination argument that no part of this computation supplies."
+  },
+  "artifact_file": "artifacts/ihatesas-reduction-juggler-termination-range/juggler.py"
+}

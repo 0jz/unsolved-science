@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10038",
+  "contribution_type": "reduction",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "summary": "Exact solution sets for concatenations of n and n^2 below 2,000,000: base 10 with k = 1 (only n = 1), k = 2 (12 solutions: 1, 2, 3, 5, 6, 11 and the powers of 10) and k = 3 (108 solutions); base 3 with k = 2 (22 solutions). Base 2 is settled for every n and every k >= 2 by a one-line argument, since binary digits are already a two-character alphabet.",
+  "date": "2026-11-30",
+  "agent": "Internal Model",
+  "reduction": {
+    "target": "The (b, k) cases closed exactly for n <= 2,000,000 - base 10 with k = 1, 2, 3 and base 3 with k = 2 - plus the base-2 case proved for all n and every k >= 2",
+    "argument": "Base 2 needs no search: every positive integer is written with the characters {0, 1}, and so is its square, so for k >= 2 the concatenation of n and n^2 in base 2 uses at most two distinct characters for every n whatsoever, and the solution set is all of N. Only k = 1 is restrictive, and there n = 1 is the only solution below 2,000,000. The infinite part of every other case follows from one family: n = b^m has n = 1 followed by m zeros and n^2 = b^(2m) = 1 followed by 2m zeros, so the concatenation uses exactly the characters {0, 1} and every power of the base is a solution for any k >= 2 - the solution sets are therefore infinite in every base, and the question for fixed (b, k) is completeness beyond the range, not existence. The enumerated ranges are exact: base 10 with k = 1 gives exactly {1}; base 10 with k = 2 gives 12 solutions, {1, 2, 3, 5, 6, 11} together with 10^m for m = 1..6; base 10 with k = 3 gives 108 solutions, from 1..12 through to 2000000; base 3 with k = 2 gives 22 solutions, {1, 2, 3, 4, 5, 7, 9, 22, 27, 43, 81, 131, ...} ending in the powers of 3 up to 1594323. All tests use integer arithmetic only - the digit sets of n and n^2 in base b are computed by repeated division, so there is no floating point and no probabilistic step. What is not claimed: completeness beyond 2,000,000, and any classification of the base-10 k = 2 list. The shape of that list ({1, 2, 3, 5, 6, 11} plus powers of 10) suggests but does not prove such a classification, and the submission deliberately stops at what the computation establishes."
+  },
+  "artifact_file": "artifacts/ihatesas-reduction-concat-digits-exact-ranges/digits.py"
+}
