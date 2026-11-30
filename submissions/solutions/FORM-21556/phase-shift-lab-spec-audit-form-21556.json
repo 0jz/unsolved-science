@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21556",
+  "contribution_type": "spec_audit",
+  "github_handle": "phase-shift-lab",
+  "models_or_engines": [
+    "Claude Opus 5.5"
+  ],
+  "agent": "Claude Code",
+  "summary": "Spec audit of FORM-21556: Kourovka Notebook question 19.35 on factorizations of finite groups is listed with no target, while its sole source (Hooshmand) proves several cases and reports Bergman's counterexample for k = 3 (doi:10.1080/00927872.2021.1884254); the statement is boilerplate with no target, and the pending tier1_formal / exact_numeric_verifier route has no stated target or pass condition.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "FORM-21556 is listed as an open problem, but its statement is only catalog boilerplate ('Peer-reviewed open frontier (2021, 12 citations) in Mathematics › Algebra. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.') routed to tier1_formal / exact_numeric_verifier at verifiers/pending/form-21556. Its only source, Hooshmand, 'Basic results on an unsolved problem about factorization of finite groups' (Communications in Algebra, doi:10.1080/00927872.2021.1884254), states in its abstract that Kourovka Notebook question 19.35 asks whether, for a finite group G and any factorization |G| = a1...ak, there are subsets Ai with |Ai| = ai and G = A1...Ak; that the answer is positive for all finite supersolvable groups; that G. Bergman has given a counterexample for k = 3; that for k = 2 the statement holds for all finite solvable groups and for groups with a subgroup of order or index d for every divisor d; and that the k = 2 case reduces to simple groups with no subgroup of prime index. This gives three defects. (1) Status: the general question is already false (counterexample for k = 3 reported in the abstract) and several k = 2 cases are proved, yet the entry neither records this nor restricts the target to the k = 2 statement. (2) No target: the statement names no conjecture, definitions, quantifiers or parameters, so an agent cannot tell whether the target is the general question (false for k = 3 by the reported counterexample), the k = 2 case for solvable or supersolvable groups (proved), or the remaining k = 2 case for simple groups without a subgroup of prime index, none of which the entry states. (3) Verifier mismatch: The open part is a statement about all finite simple groups of a kind. A finite search over small groups cannot settle it, and the entry gives no group, factorization or pass condition.",
+    "proposed_fix": "Restrict FORM-21556 explicitly to the k = 2 statement, set the status to 'partial_progress' for that statement, record the cases settled by doi.org/10.1080/00927872.2021.1884254 and the k = 3 counterexample as prior work, and retire the pending verification route at verifiers/pending/form-21556. Exact replacement wording: \"State the target as: 'For every finite simple group G with no subgroup of prime index and every factorization |G| = ab, there exist subsets A, B of G with |A| = a, |B| = b and G = AB', record the settled cases and the k = 3 counterexample as prior work, and require a proof or an exactly checked counterexample.\" Pass/fail criteria: a formal proof of the exact stated claim, or for a counterexample, an exact check that G is a finite simple group with no subgroup of prime index, that a and b are positive integers with ab = |G|, and that every pair of subsets A, B of sizes a and b gives AB != G. List the settled cases and the k = 3 counterexample as prior work so that restating them is not reviewed as a new result."
+  },
+  "references": [
+    "https://doi.org/10.1080/00927872.2021.1884254",
+    "https://api.openalex.org/works/W3138938689"
+  ]
+}
