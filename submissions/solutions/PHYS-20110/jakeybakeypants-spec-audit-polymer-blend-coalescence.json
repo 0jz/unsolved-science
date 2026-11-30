@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20110",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20110 (Fortelný, Macromolecular Symposia 2000): exposes 26-year-old paywalled symposium review boilerplate, 4-way plural open-problem ambiguity, unimplemented verifier (verifiers/pending/phys-20110), and 1,385x P_C interface-mobility / high-phi loopholes, formalizing PHYS-20110-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20110.py",
+  "payload": {
+    "problem_id": "PHYS-20110",
+    "title": "Coalescence in polymer blends: solved and open problems",
+    "formalized_benchmark_id": "PHYS-20110-B1",
+    "source_paper": {
+      "doi": "10.1002/1521-3900(200008)158:1<137::aid-masy137>3.0.co;2-s",
+      "author": "Ivan Fortelný",
+      "journal": "Macromolecular Symposia",
+      "volume": "158",
+      "issue": "1",
+      "pages": "137-148",
+      "published": "2000-08",
+      "openalex_id": "https://openalex.org/W2150668320",
+      "crossref_cited_by_count": 10,
+      "openalex_cited_by_count": 16,
+      "openalex_oa_status": "closed",
+      "crossref_references_count": 0
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20110-B1",
+      "target_task": "Dense-suspension microrheological coalescence benchmark predicting shear-flow droplet coalescence probability P_C(Ca, lambda, phi) and volume-averaged droplet radius R(t) in concentrated immiscible polymer blends (phi in [0.02, 0.35]).",
+      "required_guarantees": [
+        "Explicitly specify interface mobility boundary condition (immobile vs partially mobile vs fully mobile, viscosity ratio lambda = eta_d/eta_m, and Hamaker-derived rupture thickness h_c) rather than fitting an unconstrained prefactor.",
+        "Account for three-body shielding and concentrated-blend crowding (phi >= 0.10) calibrated against boundary-integral / multiphase DNS or time-resolved light-scattering/rheo-optical coarsening datasets.",
+        "Validate across at least three viscosity ratios (lambda in {0.1, 1.0, 5.0}) and three volume fractions (phi in {0.02, 0.15, 0.30}) with <= 15% RMSE on steady-state droplet radius R_eq."
+      ],
+      "explicit_non_passes": [
+        "Dilute binary Smoluchowski predictions extrapolated to concentrated blends (phi = 0.35, where contact crowding g_CS = 3.0041 and hydrodynamic hindrance = 0.3406 distort collision dynamics with O(0.35) three-body encounters)",
+        "Shear-flow P_C claims omitting viscosity ratio lambda and interface mobility regime (at Ca = 0.05, P_C spans 0.8628 at lambda=0.1 to 0.000623 at lambda=5.0 — a 1,385x swing vs immobile P_C = 0.0222)",
+        "Qualitative summaries of Fortelný's 2000 review without quantitative R(t) or P_C benchmark validation"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20110-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20110/artifacts/jakeybakeypants-audit-phys-20110.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20110 has four specification loopholes: (1) Its catalog statement is 172 characters of generic boilerplate for a paywalled year-2000 symposium review by Ivan Fortelný (Macromol. Symp. 158(1):137-148, oa_status='closed', 0 Crossref references indexed) that bundles at least four distinct open problems: Brownian coalescence rate, Brownian+van der Waals coupling, quiescent 3+-droplet interactions, and high-dispersed-phase-fraction many-body shear coalescence; (2) verification.verifier_repo points to unimplemented verifiers/pending/phys-20110 under tier3_hybrid_lab / protocol_peer_review with no specified polymer blend system, viscosity ratio, or quantitative error bound; (3) Our live Chesters-Fortelný drainage audit (R=2 um, sigma=5 mN/m, A_H=1e-20 J => h_c=5.419 nm) shows that at Ca=0.05, an unspecified interface mobility model allows P_C to swing 1,385x (from 0.8628 at partially-mobile lambda=0.1 to 0.000623 at lambda=5.0, vs immobile P_C=0.0222); (4) Extrapolating dilute binary Smoluchowski theory to concentrated blends (phi=0.35) ignores 3.004x Carnahan-Starling contact crowding, 0.341x hydrodynamic hindrance, and O(0.35) three-body interactions.",
+    "proposed_fix": "Replace the generic 2000-review boilerplate with benchmark PHYS-20110-B1 focused on concentrated polymer-blend shear coalescence: require explicit specification of interface mobility (immobile vs partially/fully mobile), viscosity ratio lambda in {0.1, 1.0, 5.0}, Hamaker rupture thickness h_c, and many-body corrections across phi in [0.02, 0.35], benchmarked against multiphase DNS or rheo-optical R(t) datasets to <= 15% steady-state droplet radius RMSE."
+  },
+  "references": [
+    "https://doi.org/10.1002/1521-3900(200008)158:1<137::aid-masy137>3.0.co;2-s",
+    "https://openalex.org/W2150668320",
+    "https://api.crossref.org/works/10.1002/1521-3900(200008)158:1%3C137::aid-masy137%3E3.0.co;2-s"
+  ]
+}
