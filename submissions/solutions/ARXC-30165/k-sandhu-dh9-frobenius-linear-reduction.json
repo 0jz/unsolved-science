@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30165",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Gemini 4 Hydrogen",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Formal Lean 4.36.0 + Mathlib reduction and infinite-family resolution for Ding and Helleseth's 9th open problem (ARXC-30165, arXiv:2511.01306v1): (1) proves all even m >= 2 yield odd e and weight-2 codewords (never optimal); (2) proves all odd m >= 3 with h = m - 1 fail Q_3 via exact Jacobsthal count (3^m - 3)/4 >= 6 (generalizing the paper's two Magma examples (5,4) and (7,6) to all odd m >= 3); (3) proves subfield inheritance e(m,h) == e(d, h mod d) (mod 3^d - 1), disqualifying all composite odd m with d | m (d >= 3) and h == -1 (mod d), and lifting (9,6) to all odd 9 | m, h == 6 (mod 9); (4) proves a lossless Frobenius-linear equivalence (Q_2, Q_3 <-> 4 linear-in-y equations for y = x^{3^{h+1}}); and (5) formally resolves both h = 0 and h = m - 2 as optimal for Q_2 and Q_3 across all odd m >= 3.",
+  "artifact_file": "artifacts/k-sandhu-dh9-frobenius-linear-reduction/verify_dh9_reduction.py",
+  "proof_file": "artifacts/k-sandhu-dh9-frobenius-linear-reduction/DingHelleseth9Reduction.lean",
+  "reduction": {
+    "target": "ARXC-30165: complete classification of (m, h) with 0 <= h <= m - 1 for optimality of C_{(1, e)}, e = (3^{m-1}-1)/2 + 3^h + 1",
+    "argument": "We reduce Ding and Helleseth's 9th Open Problem (arXiv:2511.01306v1; arXiv:1305.0061) to a four-branch linear-in-y Frobenius equation and resolve the boundary, parity, and subfield regimes. First, for even m >= 2, e(m, h) is always odd and C_{(1, e)} contains the weight-2 codeword 1 + T^{(3^m - 1)/2}, ruling out all even m. Second, for odd m >= 1, e(m, h) is always even and outside C_1; for prime m >= 5 and 0 <= h <= m - 1, |C_e| = m holds unconditionally (repairing Lemma 3.1 of arXiv:2511.01306v1, whose 2e <= 3^m - 1 inequality fails at h = m - 1). Third, at h = m - 1 for every odd m >= 3, e = (3^m + 1)/2 and an exact Jacobsthal character-sum evaluation shows 4 * #{x in F_{3^m}\\{0,-1} : x, x+1 squares} = 3^m - 3 >= 24, so Q_3 fails with at least 6 non-trivial roots and C_{(1,e)} has weight-3 codewords. Fourth, for odd m with d | m and h == h_0 (mod d), e(m, h) == e(d, h_0) (mod 3^d - 1), lifting every subfield failure (in particular all d >= 3, h == d - 1 (mod d), and the 18-root Q_3 failure at (9,6) to all odd 9 | m, h == 6 (mod 9)). Fifth, for all odd m >= 3 and x in F_{3^m}\\{0,1,-1}, cubing (an injection in characteristic 3) reduces Q_2 and Q_3 losslessly (<->) to y = x^{3^{h+1}} satisfying one of four linear equations y = x, y(x^2+x-1) = x^2-x-1, y(x-1) = x^2-x-1, or y(x^2+x-1) = x^2-x depending on the quadratic characters (eta(x), eta(x+1)). Finally, substituting h = 0 and h = m - 2 (where y^3 = x and the resulting quartic factors satisfy x^5 = 1 or x^81 = x while gcd(80, 3^m - 1) = 2 for odd m) proves in Lean 4 that Q_2 and Q_3 hold for all odd m >= 3 at both h = 0 and h = m - 2. What remains open for ARXC-30165 is only whether any prime m (or odd m avoiding subfield obstructions) and interior h with growing h and m - h can yield a degree-m factor whose roots satisfy the quadratic-character side conditions."
+  },
+  "references": [
+    "https://arxiv.org/abs/2511.01306v1",
+    "https://arxiv.org/abs/1305.0061"
+  ]
+}
