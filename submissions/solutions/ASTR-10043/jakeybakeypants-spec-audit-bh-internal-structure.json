@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10043",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live Crossref baseline audit of ASTR-10043 ('Do black holes have an internal structure? If so, how might the internal structure be probed?'): exposes classical-GR causal censoring paradox (interior probes impossible without specifying horizon-replacing ECOs, regular BHs, or Hawking unitarity), Poisson-Israel Cauchy-horizon mass inflation (0.222 ms e-folding at r_- = 0.2668 r_g for a 62 M_sun, a_* = 0.68 Kerr BH), unconstrained GW echo reflectivity/offset (112.5-225.0 ms echo delay, 56.2x the ~4 ms ringdown), overlap with ASTR-10042/10049/10051/10052, and missing verifiers/pending/astr-10043 under tier1_formal, formalized into benchmark ASTR-10043-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10043.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10043.py",
+  "payload": {
+    "problem_id": "ASTR-10043",
+    "title": "Do black holes have an internal structure?",
+    "method": "Audited ASTR-10043 against overlapping black-hole entries ASTR-10042, ASTR-10049, ASTR-10051, and ASTR-10052 in web/data/shards/physical-sciences.json and local verifier directories, then ran a zero-dependency Python 3.12 script querying live Crossref REST API metadata for 5 canonical singularity, Hawking-radiation, Poisson-Israel mass-inflation, LIGO GW150914, and GW ringdown-echo papers, and computing Kerr Cauchy-horizon mass-inflation e-folding and Planck-scale ECO GW echo delays.",
+    "result": "Spec audit and live empirical baseline only (not a quantum-gravity interior solution). Confirms verifiers/pending/astr-10043 does not exist and demonstrates that for a 62 M_sun, a_* = 0.68 Kerr black hole (r_g = 91.55 km, r_+ = 1.7332 r_g, r_- = 0.2668 r_g), classical GR triggers Poisson-Israel Cauchy-horizon mass inflation on a 0.222 ms e-folding timescale while causally censoring interior signals; meanwhile probing horizon-scale deviations via GW echoes (Cardoso et al. 2016) produces 112.5 ms (coordinate l_Pl, eps = 1.019e-40) to 225.0 ms (proper l_Pl) echo delays—56.2x the ~4 ms ringdown damping time—leaving observability degenerate unless reflectivity |R(omega)| and LVK/ET SNR detection thresholds are explicitly specified. Formalized into benchmark ASTR-10043-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "Crossref citation counts reflect live snapshots as of 2026-11-30.",
+        "Echo delay Delta_t ~ 4 * t_g * ln(1/eps) uses the non-spinning Schwarzschild tortoise-coordinate scaling as a first-order baseline; Kerr spin a_* = 0.68 modifies the tortoise integral and introduces superradiant ergoregion instabilities unless horizon reflectivity is frequency-dependent.",
+        "This submission formalizes an anti-loophole black-hole-interior benchmark (ASTR-10043-B1)."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "remnant_mass_msun": 62.0,
+      "kerr_spin_a_star": 0.68,
+      "r_g_km": 91.55,
+      "r_plus_in_rg": 1.7332,
+      "r_cauchy_minus_in_rg": 0.2668,
+      "mass_inflation_efold_ms": 0.222,
+      "planck_coord_eps": 1.019e-40,
+      "gw_echo_delay_coord_lp_ms": 112.5,
+      "gw_echo_delay_proper_lp_ms": 225.0,
+      "echo_delay_to_4ms_ringdown_ratio": 56.2,
+      "penrose_1965_cites": 2452,
+      "hawking_1975_cites": 11472,
+      "poisson_israel_1990_cites": 684,
+      "ligo_2016_cites": 12174,
+      "cardoso_2016_cites": 756
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10043-B1",
+      "required_observables": [
+        "Separate classical-GR interior instabilities (Poisson-Israel Cauchy-horizon mass inflation at r_- = 0.2668 r_g, 0.222 ms e-folding, and Penrose singularity) from quantum-gravity / horizon-altering hypotheses (fuzzballs, gravastars, regular BHs, entanglement islands), specifying which observables can escape r_+.",
+        "For GW ringdown/echo probes (Cardoso et al. 2016), fix explicit surface offset eps (e.g. 1e-40 to 1e-80), frequency-dependent reflectivity |R(omega)| (avoiding ergoregion superradiant instability), echo delay (112.5-225.0 ms for 62 M_sun), and Bayes-factor / false-alarm thresholds on LVK O1-O4 and Einstein Telescope injections.",
+        "Include complementary horizon-scale falsifiers: tidal Love numbers k_2 (must approach 0 for classical Kerr vs non-zero for ECOs), EHT shadow photon-ring substructure, and tidal-disruption / X-ray thermalization bounds on solid surfaces.",
+        "De-duplicate scope against ASTR-10042 (singularities), ASTR-10049 (BH information/radiation), ASTR-10051 (information storage), and ASTR-10052 (firewalls)."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10043/artifacts/jakeybakeypants-audit-astr-10043.py",
+    "limitations": "Specification and live literature/Kerr-interior baseline audit only; does not perform Bayesian echo template matching on LIGO strain data or quantum-gravity path-integral calculations."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10043 exhibits five specification loopholes: (1) Classical-GR causal censoring paradox: in classical GR no signal escapes r_+ = 1.7332 r_g, making 'how might the internal structure be probed?' ill-posed unless non-classical horizon-modifying physics (ECOs/fuzzballs/islands) is specified. (2) Unaddressed Cauchy-horizon mass inflation: at r_- = 0.2668 r_g (62 M_sun, a_* = 0.68), Poisson-Israel mass inflation blows up on a 0.222 ms e-folding time, precluding stable classical interior structures. (3) Unconstrained echo-probe detectability: Planck-scale ECOs delay GW echoes by 112.5-225.0 ms (56.2x the ~4 ms ringdown), yet without fixing reflectivity |R(omega)|, tidal Love numbers k_2, and EHT/LVK SNR thresholds, any model can hide below detection limits. (4) Catalog redundancy: directly overlaps ASTR-10042 (singularities), ASTR-10049, ASTR-10051, and ASTR-10052 (information paradox/firewalls). (5) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10043 demands a Lean 4 / Coq proof without specifying any quantum-gravity axioms.",
+    "proposed_fix": "Adopt benchmark ASTR-10043-B1: (1) Replace tier1_formal with falsifiable observational horizon-probe criteria (LVK/ET ringdown echoes with explicit eps and |R(omega)|, tidal Love numbers k_2, and EHT photon-ring constraints) and theoretical regular-interior consistency conditions, de-duplicated against ASTR-10042, ASTR-10049, ASTR-10051, and ASTR-10052."
+  },
+  "references": [
+    "https://doi.org/10.1103/physrevlett.14.57",
+    "https://doi.org/10.1007/bf02345020",
+    "https://doi.org/10.1103/PhysRevD.41.1796",
+    "https://doi.org/10.1103/physrevlett.116.061102",
+    "https://doi.org/10.1103/PhysRevLett.116.171101"
+  ]
+}
