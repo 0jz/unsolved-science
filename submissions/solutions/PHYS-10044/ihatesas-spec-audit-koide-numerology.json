@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-10044",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "PHYS-10044 asks why the charged-lepton Koide ratio equals 2/3, a question with no proof obligation attached, while the entry demands 'exact algebraic/numeric verification with zero approximation'. The ratio is only known to about 1e-5 relative, which is the same size as the shift produced by the 0.12 MeV uncertainty on the tau mass, so 'exact' and 'to within one standard deviation' are mutually inconsistent, and a submission can pass by restating the numerical coincidence.",
+  "date": "2026-11-30",
+  "payload": {
+    "Q_computed": 0.66666051,
+    "two_thirds": 0.6666666667,
+    "relative_deviation": -9.2e-06,
+    "masses_mev": {
+      "e": 0.51099895,
+      "mu": 105.6583755,
+      "tau": 1776.86
+    },
+    "tau_mass_uncertainty_mev": 0.12,
+    "dlnQ_dln_mtau": 0.1505,
+    "computed": "Q = (me+mmu+mtau)/(sqrt(me)+sqrt(mmu)+sqrt(mtau))^2 from PDG 2022 pole masses; dQ/Q per unit dln(mtau) is 0.1505, so the 0.12 MeV tau-mass error moves Q by 1.02e-5 relative, the size of the observed deviation."
+  },
+  "spec_issue": {
+    "loophole": "The entry asks 'why' a numerical coincidence holds, which is an explanatory request with no truth condition, and pairs it with a verifier that can only check arithmetic. (1) No proof obligation. 'How such a simple value comes about' can be answered by any narrative that reproduces 2/3, including a restatement of the formula itself, a symmetry assertion with no Lagrangian, or a parameter-free-looking formula whose phase was fixed by the lepton masses. Nothing in the entry requires a derivation, so a submission that recomputes Q from the masses and calls the agreement significant passes the numeric check. (2) Precision is inconsistent with 'exact'. Q computed from PDG 2022 pole masses is 0.666660, i.e. 1.0e-5 below 2/3, and the sensitivity dlnQ/dln(m_tau) ~ 0.15 means the 0.12 MeV tau-mass uncertainty alone moves Q by about 1e-5 relative - exactly the size of the deviation. So the relation is verified at roughly the 1 sigma level, not exactly, and 'exact algebraic/numeric verification with zero approximation' is unsatisfiable for a quantity with this uncertainty. (3) Scheme ambiguity. The statement does not say whether pole masses or running MS-bar masses are meant; Q drifts under renormalisation-group running, so the target value depends on an unstated scale, which lets a submission pick the scheme where 2/3 holds best. (4) Look-elsewhere. The space of simple closed forms in three masses is large and the quark and neutrino sectors have been fitted with generalisations of the same formula; a submission that fits the charged-lepton sector only and declares 2/3 explained has not accounted for how many formulas were tried.",
+    "proposed_fix": "Split the entry into a definition and a prediction. Definition (tier1, machine-checkable): formalise Q = (sum m)/(sum sqrt m)^2 and prove in Lean 4, sorry-free, that Q = 2/3 exactly for the charged leptons implies one linear relation among the three masses, and that Q is invariant under a common rescaling (so the relation constrains two ratios only). Prediction (tier2/tier3): a submission that claims to derive 2/3 must (i) state the Lagrangian and the symmetry that fixes the phase, with zero parameters fitted to lepton masses; (ii) pre-register a SHA-256 hash of the predicted values for at least one independent observable before comparison - the neutrino mass ratio, a quark-sector Q, or a branching ratio; (iii) fix the mass scheme at pole masses and report the MS-bar running of Q at 1 and 10 GeV; (iv) enumerate the family of formulas searched and report a look-elsewhere count. Non-passes to list: recomputing Q from the measured masses; any derivation with a coefficient fixed by the data; agreement quoted only for the charged-lepton sector; and 'exact' claims whose uncertainty exceeds the 0.12 MeV tau-mass error. Change the tier away from exact_numeric_verifier, since no exact numeric statement exists for a 1e-5 relation."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Koide_formula",
+    "https://pdg.lbl.gov/",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_physics#High-energy/particle_physics"
+  ]
+}
