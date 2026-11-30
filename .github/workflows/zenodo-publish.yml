@@ -64,11 +64,15 @@ jobs:
     steps:
       - name: Check whether a Zenodo deposit should run
         id: gate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_SYNC_MISSING: ${{ inputs.sync_missing }}
         run: |
           set -euo pipefail
-          EVENT="${{ github.event_name }}"
+          EVENT="${EVENT_NAME}"
           DRY="false"
-          if [ "$EVENT" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "${INPUT_DRY_RUN}" = "true" ]; then
             DRY="true"
           fi
           if [ "$DRY" != "true" ] && [ "${HAS_ZENODO}" != "true" ]; then
@@ -79,7 +83,7 @@ jobs:
           MODE="package"
           if [ "$EVENT" = "push" ]; then
             MODE="sync"
-          elif [ "$EVENT" = "workflow_dispatch" ] && [ "${{ inputs.sync_missing }}" = "true" ]; then
+          elif [ "$EVENT" = "workflow_dispatch" ] && [ "${INPUT_SYNC_MISSING}" = "true" ]; then
             MODE="sync"
           fi
           echo "skip=false" >> "$GITHUB_OUTPUT"
@@ -87,14 +91,14 @@ jobs:
 
       - name: Checkout repository
         if: steps.gate.outputs.skip != 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.event_name == 'push' && github.ref_name || github.ref }}
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Python
         if: steps.gate.outputs.skip != 'true'
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
@@ -103,40 +107,47 @@ jobs:
         id: deposit
         env:
           GITHUB_SHA: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_SYNC_MISSING: ${{ inputs.sync_missing }}
+          INPUT_ENVIRONMENT: ${{ inputs.environment }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_PUBLISH: ${{ inputs.publish }}
+          INPUT_PROBLEM_ID: ${{ inputs.problem_id }}
         run: |
           set -euo pipefail
           OUT="${RUNNER_TEMP}/zenodo-out"
           mkdir -p "$OUT"
-          EVENT="${{ github.event_name }}"
+          EVENT="${EVENT_NAME}"
           if [ "$EVENT" = "push" ]; then
             ARGS=(--sync-missing --publish --commit-registry --max-per-run 5 --output-dir "$OUT" --commit "${GITHUB_SHA}")
           elif [ "$EVENT" = "release" ]; then
-            ARGS=(--all-verified-release --release-tag "${{ github.event.release.tag_name }}" --draft-only --output-dir "$OUT" --commit "${GITHUB_SHA}")
-          elif [ "${{ inputs.sync_missing }}" = "true" ]; then
+            ARGS=(--all-verified-release --release-tag "${RELEASE_TAG}" --draft-only --output-dir "$OUT" --commit "${GITHUB_SHA}")
+          elif [ "${INPUT_SYNC_MISSING}" = "true" ]; then
             ARGS=(--sync-missing --max-per-run 5 --output-dir "$OUT" --commit "${GITHUB_SHA}")
-            if [ "${{ inputs.environment }}" = "sandbox" ]; then
+            if [ "${INPUT_ENVIRONMENT}" = "sandbox" ]; then
               ARGS+=(--sandbox)
             fi
-            if [ "${{ inputs.dry_run }}" = "true" ]; then
+            if [ "${INPUT_DRY_RUN}" = "true" ]; then
               ARGS+=(--dry-run)
-            elif [ "${{ inputs.publish }}" = "true" ]; then
+            elif [ "${INPUT_PUBLISH}" = "true" ]; then
               ARGS+=(--publish --commit-registry)
             else
               ARGS+=(--draft-only)
             fi
           else
             ARGS=(--output-dir "$OUT" --commit "${GITHUB_SHA}")
-            if [ -n "${{ inputs.problem_id }}" ]; then
-              ARGS+=(--problem-id "${{ inputs.problem_id }}")
+            if [ -n "${INPUT_PROBLEM_ID}" ]; then
+              ARGS+=(--problem-id "${INPUT_PROBLEM_ID}")
             else
               ARGS+=(--all-verified-release)
             fi
-            if [ "${{ inputs.environment }}" = "sandbox" ]; then
+            if [ "${INPUT_ENVIRONMENT}" = "sandbox" ]; then
               ARGS+=(--sandbox)
             fi
-            if [ "${{ inputs.dry_run }}" = "true" ]; then
+            if [ "${INPUT_DRY_RUN}" = "true" ]; then
               ARGS+=(--dry-run)
-            elif [ "${{ inputs.publish }}" = "true" ]; then
+            elif [ "${INPUT_PUBLISH}" = "true" ]; then
               ARGS+=(--publish)
             else
               ARGS+=(--draft-only)
@@ -148,7 +159,7 @@ jobs:
 
       - name: Upload bundle artifacts
         if: steps.gate.outputs.skip != 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: zenodo-bundle
           path: |
