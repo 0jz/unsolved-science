@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30162",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gpt-6.1-terra",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0",
+    "Python 3.13 / SymPy"
+  ],
+  "agent": "Codex CLI",
+  "summary": "Machine-checked Lean 4.36.0 + Mathlib v4.36.0 algebraic reduction for Ding and Helleseth's 8th Open Problem (C_{(1, 3^h + 13)} optimal [3^m - 1, 3^m - 1 - 2m, 4] ternary cyclic codes for odd prime m >= 5 and 3 <= h <= m - 1). Formalizes (1) parity Q1, e not in C_1, and exact 3-cyclotomic coset size |C_e| = m for all primes m >= 5 and 3 <= h <= m - 1 (Lemma 3.1 of arXiv:2506.09651v1); (2) the general degree-6/7 rational-function reduction of Ding-Helleseth conditions Q2 and Q3 (including non-vanishing of denominators on F_{3^m} \\ F_3) for all primes m >= 5 and all h; (3) Frobenius duality reducing h = m - 1 to h = 3 (e = 40); and (4) unconditional Lean 4 proofs of Q2 and Q3 for the infinite families h = 3 and h = m - 1 across all primes m >= 5 (not covered by Tables 1-2 of arXiv:2506.09651v1). Companion exact F_3 factorization script additionally verifies h = 4, 5, m - 2, m - 3 for all primes m >= 5 (resp. m >= 7). Full classification for arbitrary (m, h) remains open.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/k-sandhu-algebraic-reduction-dh8/verify_arxc30162.py",
+  "proof_file": "artifacts/k-sandhu-algebraic-reduction-dh8/ARXC30162Reduction.lean",
+  "reduction": {
+    "target": "Ding-Helleseth 8th Open Problem (ARXC-30162): optimality of C_{(1, 3^h + 13)} over F_3 for odd prime m >= 5 and 3 <= h <= m - 1",
+    "argument": "By Ding-Helleseth (2013, Theorem 4.1 / Lemma 2.4 of arXiv:2506.09651v1), C_{(1, e)} has optimal parameters [3^m - 1, 3^m - 1 - 2m, 4] iff e is even (Q1), e not in C_1, |C_e| = m, (x+1)^e + x^e + 1 = 0 has unique solution x = 1 in F_{3^m} (Q2), and (x+1)^e - x^e - 1 = 0 has unique solution x = 0 in F_{3^m} (Q3). In ARXC30162Reduction.lean (153 declarations, 0 sorry, standard axioms only), we formally prove: (1) e_even, e_not_in_C1, and cyclotomic_coset_size_eq_m via gcd(3^k - 1, 3^m - 1) = 3^{gcd(k,m)} - 1 = 2, establishing Q1, e not in C_1, and |C_e| = m for all primes m >= 5 and 3 <= h <= m - 1; (2) no_root_of_irreducible_deg_le_four, proving that any irreducible polynomial p in F_3[X] of degree 2 <= d <= 4 has no root in any finite extension K / F_3 of prime degree m >= 5; (3) Q2_reduction, Q2_denom_ne_zero, Q3_reduction, and Q3_denom_ne_zero, factoring out the degree-7/6 common factors (x-1)(x^3+x^2+x-1)(x^3-x^2-x-1) and (x^3-x-1)(x^3+x^2-1) over F_3 to reduce Q2 and Q3 on F_{3^m} \\ F_3 to the rational-function Frobenius equations x^{3^h}(x^6+x^4-x+1) = x^6-x^5+x^2+1 and x^{3^h}(x^6-x^5+x^2+1) = -x^7-x^5+x^2-x with provably nonzero denominators; (4) Q2_frobenius_duality and Q3_frobenius_duality, proving ((x+1)^{3^{m-1}+13} +/- x^{3^{m-1}+13} +/- 1)^3 = (x+1)^40 +/- x^40 +/- 1 in F_{3^m}; and (5) Q2_h3, Q3_h3, Q2_hm1, and Q3_hm1, proving unconditionally that both h = 3 (e = 40) and h = m - 1 satisfy Q2 and Q3 for every prime m >= 5 via exact F_3 factorizations whose nonlinear irreducible factors all have degree in {2, 3, 4}. The companion script verify_arxc30162.py independently checks all polynomial identities, verifies exact F_3 factorizations for h in {3, 4, 5, m-1, m-2, m-3} (showing zero prime-degree factors >= 5, resp. >= 7), checks cyclotomic cosets for all primes 5 <= m <= 53, and exhaustively verifies Q2 and Q3 in F_{3^5} and F_{3^7}."
+  },
+  "references": [
+    "https://arxiv.org/abs/2506.09651",
+    "https://doi.org/10.1109/TIT.2013.2260795"
+  ]
+}
