@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20165",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "Household-weighted averages of county Ginis understate some published multicounty community Ginis and change which communities fall in the highest-inequality quartile.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": "The cited study used annual ACS Gini for 245 MSAs in 2006–2012. This audit tests the outcome construction separately from that historical model. From the 2015–2019 and 2020–2024 table-based ACS, take published household Gini B19083 and total households B11001 for counties and CBSAs. Identify county components using 313 summary-level rows and require exact agreement between summed whole-county and published CBSA household counts independently in both windows. Restrict to 221 multicounty CBSAs with unchanged county FIPS membership and exclude Puerto Rico. Compute sum(n_county × Gini_county) divided by sum(n_county), compare with the direct CBSA estimate, and apply a deterministic CBSA hash split. Summarize errors and screening-rank changes. The cited paper used the negative of a welfare nonprofit revenue HHI as its density variable, which is distinct from a count of nonprofits per capita.",
+    "key_numbers": {
+      "all_stable_cbsa": {
+        "per_vintage": {
+          "2019": {
+            "n_cbsa": 221,
+            "mae": 0.00256337,
+            "bias_true_minus_proxy": 0.00256334,
+            "n_absolute_error_gt_0_005": 34,
+            "highest_inequality_quartile_size": 56,
+            "highest_inequality_quartile_missed_by_proxy": 5,
+            "worst_cbsa": "12020",
+            "worst_true_gini": 0.5092,
+            "worst_weighted_county_gini": 0.49032009
+          },
+          "2024": {
+            "n_cbsa": 221,
+            "mae": 0.00254232,
+            "bias_true_minus_proxy": 0.00254232,
+            "n_absolute_error_gt_0_005": 33,
+            "highest_inequality_quartile_size": 56,
+            "highest_inequality_quartile_missed_by_proxy": 2,
+            "worst_cbsa": "12020",
+            "worst_true_gini": 0.5029,
+            "worst_weighted_county_gini": 0.47919931
+          }
+        },
+        "nonoverlapping_window_change": {
+          "n_material_direct_changes_gt_0_005": 122,
+          "n_material_direction_errors": 0,
+          "mean_absolute_change_error": 0.00090509
+        }
+      },
+      "development_geographies": {
+        "per_vintage": {
+          "2019": {
+            "n_cbsa": 137,
+            "mae": 0.0023327,
+            "bias_true_minus_proxy": 0.0023327,
+            "n_absolute_error_gt_0_005": 15,
+            "highest_inequality_quartile_size": 35,
+            "highest_inequality_quartile_missed_by_proxy": 1,
+            "worst_cbsa": "12020",
+            "worst_true_gini": 0.5092,
+            "worst_weighted_county_gini": 0.49032009
+          },
+          "2024": {
+            "n_cbsa": 137,
+            "mae": 0.00245365,
+            "bias_true_minus_proxy": 0.00245365,
+            "n_absolute_error_gt_0_005": 17,
+            "highest_inequality_quartile_size": 35,
+            "highest_inequality_quartile_missed_by_proxy": 2,
+            "worst_cbsa": "12020",
+            "worst_true_gini": 0.5029,
+            "worst_weighted_county_gini": 0.47919931
+          }
+        },
+        "nonoverlapping_window_change": {
+          "n_material_direct_changes_gt_0_005": 80,
+          "n_material_direction_errors": 0,
+          "mean_absolute_change_error": 0.00078039
+        }
+      },
+      "geographic_holdout": {
+        "per_vintage": {
+          "2019": {
+            "n_cbsa": 84,
+            "mae": 0.00293958,
+            "bias_true_minus_proxy": 0.00293949,
+            "n_absolute_error_gt_0_005": 19,
+            "highest_inequality_quartile_size": 21,
+            "highest_inequality_quartile_missed_by_proxy": 2,
+            "worst_cbsa": "33340",
+            "worst_true_gini": 0.4762,
+            "worst_weighted_county_gini": 0.46299651
+          },
+          "2024": {
+            "n_cbsa": 84,
+            "mae": 0.00268693,
+            "bias_true_minus_proxy": 0.00268693,
+            "n_absolute_error_gt_0_005": 16,
+            "highest_inequality_quartile_size": 21,
+            "highest_inequality_quartile_missed_by_proxy": 2,
+            "worst_cbsa": "48180",
+            "worst_true_gini": 0.4688,
+            "worst_weighted_county_gini": 0.4584204
+          }
+        },
+        "nonoverlapping_window_change": {
+          "n_material_direct_changes_gt_0_005": 42,
+          "n_material_direction_errors": 0,
+          "mean_absolute_change_error": 0.00110848
+        }
+      }
+    },
+    "loophole_free_spec": {
+      "id": "SOC-20165-B1",
+      "scope": "Validate community Gini reconstruction and screening on reproducible multicounty CBSAs before interpreting associations with welfare nonprofit concentration. This audit addresses a measurement prerequisite. It does not replicate the original study's MSA panel or measure nonprofit effects.",
+      "data": "Pin the SHA-256 and URLs of both ACS five-year releases of B19083 and B11001 in the report. Use summary level 310 for direct CBSA estimates, 050 for whole-county estimates and household denominators, and 313 for county membership. Freeze eligibility from the independent release manifests before scoring. Require at least two member counties, full nonnegative estimable B19083 and positive household counts, exact total-household reconciliation, identical county FIPS membership across the two releases, and exclusion of Puerto Rico. Review county boundary changes using the Census relationship and change files and flag any cases needing independent validation.",
+      "splits": "Take SHA-256 of the five ASCII CBSA digits, interpret the digest as an unsigned integer, and reduce modulo 5. Residues 2–4 are development geography using 2015–2019 only. That geography using 2020–2024 forms the temporal holdout. Residues 0–1 in both vintages are held out from fitting or tuning and evaluated in one 2015–2019 geographic cell and one 2020–2024 joint cell. Freeze transformations before each scored cell. Independent prospective replication uses a later nonoverlapping ACS five-year vintage and retained stable geographies under the frozen protocol.",
+      "output_contract": "Return one finite [0,1] household Gini per frozen CBSA and vintage, provenance, all mapped county FIPS codes and total-household reconciliation. A direct transcription must match the archived 310 table and may serve as the reference. Evaluate any proposed reconstruction independently without lookup of the held-out 310 Gini labels; permit legitimately available household-distribution microdata or grouped estimates documented with sampling and boundary treatment. Provide a manifest of unscorable cases and reasons before score access.",
+      "co_primary_pass_criteria": [
+        "For each holdout cell, equal-CBSA mean absolute deviation of the reconstruction from the published CBSA B19083 estimate must be at most 0.0020 Gini units.",
+        "For each holdout cell, recovery of the published high-inequality quartile must be at least 95%. In each ranking take the top ceil(n/4) values, breaking ties by ascending CBSA code. Use identical expected rows and denominators for the reconstructed and reference rankings."
+      ],
+      "guards": "Require at least 25 communities in each cell and full eligible coverage. Publish the number of absolute errors greater than 0.005, paired change MAE, errors by county count, reference ACS margins of error, and a coverage/eligibility table for both vintages. Compare the same rows with the household-weighted county-Gini negative control. The tolerances are operational distances to a published point estimate, not tests of statistical separation or estimates of sampling uncertainty.",
+      "requirements_for_nonprofit_claims": "Use the same CBSA boundaries for a predeclared nonprofit exposure and income outcome. To align with the cited study, specify the exact NTEE human-services inclusion codes, Form 990/990-EZ frame, filing threshold, deduplication, reporting period and address-to-geography assignment, then compute negative revenue HHI as minus the sum of squared revenue shares within each CBSA-period. Report headcount density and service-location exposure separately if measured. Any causal interpretation additionally requires independent review of placement endogeneity, temporal ordering, plausible confounders, migration/spillovers, and the credibility and sensitivity of a specified design. Neither the audit scores nor a cross-sectional association identify causal nonprofit effects."
+    },
+    "explicit_non_passes": [
+      "Substituting household-weighted component Ginis for the parent area's Gini as an identity, without validation.",
+      "Comparing county, metropolitan division, county-only CBSA, or differently delineated CBSA figures as though their household populations were identical.",
+      "Using overlapping ACS five-year windows as an independent out-of-time test or post-selecting complete areas based on observed error.",
+      "Choosing a headline Gini change or ranking without the frozen coverage and score reports, or treating classification on published point estimates as evidence of statistical separation.",
+      "Using registry head counts, fiscal headquarters, or a merged county revenue share as a substitute for the paper's within-area revenue concentration without documenting the new construct.",
+      "Calling a validated outcome, an ecological correlation, or area-level concentration an effect on the individuals served or on community Gini."
+    ],
+    "how_to_reproduce": "From the repository root, run python3 submissions/solutions/SOC-20165/artifacts/jakeybakeypants-baseline-audit-soc-20165.py with Python 3.10+ and internet access. It fetches roughly 105 MB of official pipe-delimited Census tables and writes the adjacent JSON. For exact archived replay use --source-directory with the four original .dat filenames, and --output to select an alternate report. Compare source SHA-256 values before comparing scores.",
+    "limitations": "The 221-area sample is a selected set of multicounty metropolitan and micropolitan CBSAs, not all U.S. communities. It uses five-year point estimates and reported component memberships. The original study used single-year MSA estimates and a different period. The audit does not reproduce its nonprofit variables, effect estimates or inference. The baseline missed some ranks but did not reverse the sign of any direct change exceeding 0.005 in this panel."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-soc-20165.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-soc-20165.py",
+  "spec_issue": {
+    "loophole": "The catalog does not define the community boundary or the household-income outcome. An implementation can compute a household-weighted average of county Ginis and present it as the Gini of all households in a multicounty CBSA. That shortcut omits comparisons of household incomes across county boundaries and does not use a single CBSA income normalizer. In the 2020–2024 ACS it missed the published estimate by more than 0.005 in 33 out of 221 stable, reconciled CBSAs, and missed two of the 21 highest-inequality CBSAs among the geographically held-out set.",
+    "proposed_fix": "Use the released ACS CBSA-wide B19083 value with a fixed vintage and geographic membership, or a validated household-distribution reconstruction. Require accuracy and correct highest-quartile classification on nonoverlapping time and CBSA holdouts before interpreting nonprofit associations."
+  },
+  "references": [
+    "https://doi.org/10.5465/amj.2015.0746",
+    "https://www.census.gov/programs-surveys/acs/data/summary-file.2019.html",
+    "https://www.census.gov/programs-surveys/acs/data/summary-file.2024.html",
+    "https://api.census.gov/data/2024/acs/acs5/geography.html",
+    "https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes.html"
+  ]
+}
