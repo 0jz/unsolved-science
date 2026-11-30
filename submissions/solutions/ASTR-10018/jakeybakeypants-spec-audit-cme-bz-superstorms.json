@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10018",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live NOAA SWPC L1/Kyoto-Dst + Crossref baseline audit of ASTR-10018: exposes GSM-coordinate vs solar-origin conflation (Russell-McPherron sin 30 deg = 0.5 By->Bz projection), the L1 nowcast loophole (1,800 km/s Carrington-class super-storm gives only 13.9 min L1 lead time vs 23.1 hr Sun-Earth transit, Burton 6-hr Dst = -1,641.2 nT), missing super-storm threshold & false-alarm skill metrics, compound two-part prompt, and tier1_formal category error (missing verifiers/pending/astr-10018), formalized into benchmark ASTR-10018-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10018.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10018.py",
+  "payload": {
+    "problem_id": "ASTR-10018",
+    "title": "How does the Sun produce strong southward-pointing magnetic fields in solar coronal mass ejections that lead to geomagnetic storms?",
+    "method": "Audited the ASTR-10018 catalog entry and local verifier path, then ran a zero-dependency Python 3.12 script querying live NOAA SWPC L1 real-time solar wind (rtsw_mag_1m.json, rtsw_wind_1m.json) and Kyoto Dst (kyoto-dst.json) plus Crossref REST API metadata for 5 canonical reconnection/Dst/CME-Bz/super-storm papers, and computing L1 vs solar-disk lead times and Burton et al. (1975) Dst integrations.",
+    "result": "Spec audit and live empirical baseline only (not an MHD forecast engine). Confirms verifiers/pending/astr-10018 does not exist and contrasts live quiet solar wind (Bt = 3.6 nT, Bz_GSM = -1.36 nT, V = 393.0 km/s, 63.6 min L1 lead, Dst = -19 nT) against a 1,800 km/s, Bs = 50 nT super-storm: Burton 6-hr Dst reaches -1,641.2 nT (Ey = 90.0 mV/m) with a 23.1 hr Sun-Earth transit, yet L1 upstream monitoring yields only 13.9 min warning, exposing the L1-nowcast vs 24-hr solar-disk Bz-prediction loophole. Formalized into benchmark ASTR-10018-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "NOAA SWPC Real-Time Solar Wind L1 (rtsw_mag_1m.json, rtsw_wind_1m.json) and Kyoto Dst (kyoto-dst.json), queried live 2026-11-30",
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "NOAA SWPC L1 and Kyoto Dst values reflect live ambient conditions as of 2026-11-30T04:55:00Z (Dst = -19 nT, 7-day min -39 nT).",
+        "Burton et al. (1975) constant-tau (7.7 hr) ODE is an analytic ring-current baseline; extreme super-storms also involve magnetopause compression, solar-wind dynamic pressure, and saturation of polar cap potential.",
+        "This submission formalizes an anti-loophole benchmark (ASTR-10018-B1) and does not deploy an operational space-weather forecast model."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "live_l1_bt_nt": 3.6,
+      "live_l1_bz_gsm_nt": -1.36,
+      "live_l1_proton_speed_km_s": 393.0,
+      "live_kyoto_dst_nt": -19,
+      "live_l1_lead_min": 63.6,
+      "moderate_icme_l1_lead_min": 33.3,
+      "moderate_icme_burton_dst_6hr_nt": -265.9,
+      "superstorm_1800kms_l1_lead_min": 13.9,
+      "superstorm_sun_earth_transit_hr": 23.1,
+      "superstorm_ey_mv_m": 90.0,
+      "superstorm_burton_dst_6hr_nt": -1641.2,
+      "superstorm_burton_dst_eq_nt": -3032.3,
+      "russell_mcpherron_by_to_bz_max_sin30": 0.5,
+      "dungey_1961_citations": 3801,
+      "burton_1975_citations": 1295,
+      "may_1997_mc_citations": 175,
+      "riley_2012_citations": 180,
+      "savani_2015_citations": 79
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10018-B1",
+      "required_observables": [
+        "Decouple solar flux-rope origin (Bothmer-Schwenn hemispheric helicity, eruptive-sigmoid tilt, sheath pileup, and CME-CME compression) from 1-AU GSM projection (Russell-McPherron seasonal dipole tilt up to sin 30 deg = 0.50 By->Bz conversion).",
+        "Enforce strict lead-time stratification forbidding L1-in-situ leakage: distinguish ~14-64 min L1 nowcasting from >= 18-24 hr solar-disk/coronagraph forecasting (e.g. 23.1 hr transit at 1,800 km/s) using only pre-eruption / SDO-HMI vector magnetograms and coronagraph kinematics.",
+        "Define quantitative super-storm endpoints (Dst <= -250 nT extreme, Dst <= -850 nT Carrington-class, Kp = 9, and surface dB/dt geomagnetically induced current metrics) alongside out-of-sample Brier / True Skill Statistic (TSS) scores balancing rare hits against false alarms.",
+        "Evaluate flux-rope Bz(t) profile RMSE and southward-duration integral int(V * Bs dt) against historical geoeffective ICME catalogs (e.g., May 1997, Halloween 2003, May 2024)."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10018/artifacts/jakeybakeypants-audit-astr-10018.py",
+    "limitations": "Specification and live L1/Dst/Burton-ODE baseline audit only; does not run 3D heliospheric MHD propagation (e.g. ENLIL/EUHFORIA) over SDO/HMI vector magnetograms."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10018 exhibits five specification loopholes: (1) Solar-origin vs GSM-frame conflation: CMEs are 3D twisted flux ropes rather than intrinsically 'southward-pointing' ejecta; up to 0.50 (sin 30 deg) of ecliptic By projects into geoeffective Bz_GSM via the seasonal Russell-McPherron effect, alongside interplanetary rotation and sheath compression. (2) L1-nowcast vs solar-prediction leakage: forecasting using L1 inputs gives only 13.9 min lead time for an 1,800 km/s Carrington-class super-storm (vs 23.1 hr Sun-Earth transit), letting short-horizon L1 models masquerade as solar-storm predictors. (3) Missing super-storm definition & imbalanced-event skill metrics: omits Dst/Kp/dB_dt thresholds and false-alarm-penalized TSS/Brier scoring for extreme tail events. (4) Compound two-part prompt: merges physical Bz generation with operational super-storm prediction. (5) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10018 demands a zero-approximation Lean 4 / Coq proof for coupled solar-heliospheric-magnetospheric forecasting.",
+    "proposed_fix": "Adopt benchmark ASTR-10018-B1: (1) Replace tier1_formal with lead-time-stratified (>= 18-24 hr solar-disk vs L1 nowcast) MHD + flux-rope vector verification against historical ICME Bz(t) and Dst <= -250 nT / -850 nT super-storm catalogs, scored with out-of-sample TSS/Brier skill and zero L1-in-situ leakage."
+  },
+  "references": [
+    "https://doi.org/10.1103/PhysRevLett.6.47",
+    "https://doi.org/10.1029/JA080i031p04204",
+    "https://doi.org/10.1029/2000ja000021",
+    "https://doi.org/10.1029/2011sw000734",
+    "https://doi.org/10.1002/2015sw001171",
+    "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json",
+    "https://services.swpc.noaa.gov/products/kyoto-dst.json"
+  ]
+}
