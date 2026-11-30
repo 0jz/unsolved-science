@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40053",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PROT-40053 ('Recent advances in understanding catalysis of protein folding by molecular chaperones', Balchin, Hayer-Hartl & Hartl, FEBS Letters 2020, doi:10.1002/1873-3468.13844, 182 live Crossref citations). Live Crossref, RCSB PDB v2, and a deterministic 4-state kinetic partitioning ODE expose four loopholes in the boilerplate CASP/PDB RMSD/lDDT criteria: (1) the source paper is a narrative review rather than a benchmark dataset; (2) RCSB PDB already holds 10,606 GroEL/Hsp70/Hsp90/chaperonin structures (2,467 with substrate/client annotations; 1,721 post-2024), yet static native-state RMSD cannot distinguish spontaneous folders from obligate chaperone clients; (3) in our kinetic partitioning ODE ([U]0=10 uM, t=600 s) where native N is the global thermodynamic minimum, spontaneous folding collapses into 88.1% aggregates (11.5% native yield) while ATP-driven chaperone catalysis recovers 98.3% native yield (1.7% aggregates, t_1/2=22.6 s, +86.8 pct-pt lift); and (4) dilute single-chain equilibrium MD misses bimolecular aggregation competition and non-equilibrium ATP hydrolysis. Formalizes anti-loophole benchmark PROT-40053-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-prot40053-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40053.py",
+  "payload": {
+    "audit_verdict": "BOILERPLATE_STATIC_FOLDING_MISMATCH_AND_KINETIC_CATALYSIS_LOOPHOLES",
+    "key_numbers": {
+      "source_doi": "10.1002/1873-3468.13844",
+      "source_year": 2020,
+      "source_crossref_citations": 182,
+      "hartl_2011_nature_citations": 3406,
+      "kerner_2005_cell_groel_citations": 603,
+      "rcsb_chaperone_all_pdb": 10606,
+      "rcsb_chaperone_client_complexes_pdb": 2467,
+      "rcsb_chaperone_post_2024_pdb": 1721,
+      "ode_spontaneous_native_yield_pct": 11.5,
+      "ode_spontaneous_aggregate_yield_pct": 88.1,
+      "ode_chaperone_native_yield_pct": 98.3,
+      "ode_chaperone_aggregate_yield_pct": 1.7,
+      "ode_chaperone_t_half_s": 22.6,
+      "ode_native_yield_lift_pct_pts": 86.8
+    },
+    "baseline_audit": {
+      "method": "Zero-dependency Python 3.12 script querying live Crossref REST API (Balchin et al. 2020 source review; Hartl et al. 2011 Nature; Kerner et al. 2005 Cell GroEL substrate census), RCSB PDB v2 Search API (structured OR queries for GroEL/Hsp70/Hsp90/chaperonin, substrate/client complexes, and post-2024 releases), plus RK2 integration of a 4-state kinetic partitioning ODE (U <-> M -> A bimolecular aggregation vs. U -> N native folding, [U]0=10 uM, t=600 s).",
+      "findings": [
+        "Static-coordinate saturation vs. kinetic catalysis gap: RCSB PDB holds 10,606 chaperone entries (2,467 substrate/client complexes, 1,721 post-2024); predicting the static native crystal fold of an obligate client (e.g., Rubisco, DapA) to <1 A RMSD completely ignores whether the protein can fold on biological timescales without GroEL/ES or Hsp70.",
+        "Non-equilibrium kinetic partitioning demonstration: Even when the native state N is the global thermodynamic minimum, spontaneous folding at [U]0=10 uM collapses to 11.5% native yield and 88.1% irreversible aggregates (never reaching t_1/2), whereas ATP-driven chaperone rescue/shielding achieves 98.3% native yield (1.7% aggregates, t_1/2=22.6 s, +86.8 percentage-point lift).",
+        "Review-paper non-benchmark status: doi:10.1002/1873-3468.13844 is a narrative FEBS Letters review; empirical proteome-wide client-dependency ground truth must be anchored in experimental datasets such as Kerner et al. (2005, Cell, 603 citations) GroEL Class I/II/III substrates and stopped-flow / single-molecule FRET / HDX-MS refolding kinetics."
+      ]
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "PROT-40053-B1",
+      "evaluation_tracks": [
+        "Track 1 (Proteome-wide obligate client classification): Predict chaperone dependency classes (e.g., E. coli GroEL/GroES Class I/II/III from Kerner et al. 2005 and DnaK/Trigger Factor interactomes) on homology-reduced (<=30% sequence identity) splits, reporting macro-F1 and AUROC.",
+        "Track 2 (Quantitative folding-rate & yield catalysis prediction): Predict experimentally measured chaperone-mediated refolding acceleration (log10[k_fold,+chap / k_fold,-chap]) and native recovery yield across concentration series (where bimolecular aggregation competes with folding) for ATP-dependent (GroEL/ES, Hsp70/JDP/NEF) and ATP-independent (Spy, Trigger Factor) systems.",
+        "Track 3 (Mechanistic non-equilibrium ablation): Models claiming mechanistic catalysis must reproduce experimental ATPase-dead / confinement-mutant negative controls (e.g., GroEL SR1 single-ring, DnaK ATPase mutants) where folding catalysis is abolished."
+      ],
+      "primary_metrics": [
+        "Homology-split (<=30% seq-id) client-dependency AUROC >= 0.80 and macro-F1 >= 0.70.",
+        "Spearman rho >= 0.65 and MAE <= 0.5 log10 units on held-out experimental folding-rate acceleration (k_fold,+chap / k_fold,-chap) and native yield.",
+        "Zero false-positive catalysis predicted on ATPase-dead / cavity-charge negative-control chaperone mutants."
+      ]
+    },
+    "explicit_non_passes": [
+      "Static native-state CASP/PDB RMSD, lDDT, or pLDDT predictions of chaperones or substrates without kinetic folding-rate, yield, or client-dependency evaluation.",
+      "Equilibrium thermodynamic stability (Delta-G_fold) or static binding-affinity scores that cannot represent non-equilibrium ATP-driven rescue from kinetic misfolding traps.",
+      "Dilute single-chain folding simulations that omit bimolecular off-pathway aggregation competition.",
+      "Client-classification splits without <=30% sequence-identity homology clustering (which leak TIM-barrel / beta-propeller fold memorization)."
+    ],
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/PROT-40053/artifacts/jakeybakeypants-baseline-audit-prot40053.py` from repo root (Python 3.12 stdlib only, live Crossref + RCSB PDB v2 APIs + deterministic RK2 kinetic ODE). Regenerates `jakeybakeypants-baseline-audit-prot40053-results.json` and exits 0.",
+    "limitations": [
+      "The 4-state kinetic partitioning ODE uses representative biophysical rate constants to demonstrate why native-state stability does not imply spontaneous folding; full verifier evaluation requires curated experimental refolding kinetics and Kerner et al. / proteome-wide client datasets.",
+      "RCSB PDB counts reflect live archive totals as of 2026-11-30."
+    ]
+  },
+  "spec_issue": {
+    "loophole": "PROT-40053 ('Recent advances in understanding catalysis of protein folding by molecular chaperones', Balchin, Hayer-Hartl & Hartl, FEBS Letters 2020, doi:10.1002/1873-3468.13844, 182 citations) is a narrative review mis-specified with boilerplate CASP/PDB static folding criteria ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split') and a pending verifier ('verifiers/pending/prot-40053'). This creates four major loopholes: (1) Static native-state mismatch: RCSB PDB already holds 10,606 GroEL/Hsp70/Hsp90/chaperonin structures (2,467 with substrate/client annotations; 1,721 post-2024), yet predicting a substrate's static native structure to <1 A RMSD cannot tell whether it folds spontaneously or is an obligate chaperone client; (2) Kinetic trapping & aggregation omission: in our deterministic 4-state kinetic partitioning ODE ([U]0=10 uM, t=600 s) where native N is the global thermodynamic minimum, spontaneous folding collapses into 88.1% irreversible aggregates (11.5% native yield), whereas ATP-driven chaperone catalysis yields 98.3% native protein (1.7% aggregates, t_1/2=22.6 s, +86.8 pct-pt lift); (3) Non-equilibrium ATPase omission: equilibrium Delta-G scoring cannot model ATP-driven unfoldase cycles; and (4) No homology-controlled client dataset is attached.",
+    "proposed_fix": "Replace the boilerplate CASP/PDB static RMSD/lDDT criteria with kinetic & proteome-wide chaperone-catalysis benchmark PROT-40053-B1 featuring three tracks: (1) Homology-reduced (<=30% sequence identity) obligate chaperone-client classification anchored in experimental censuses (e.g., Kerner et al. 2005 Cell GroEL/GroES Class I/II/III substrates, 603 citations; DnaK/Trigger Factor interactomes) requiring AUROC >= 0.80 and macro-F1 >= 0.70; (2) Quantitative prediction of experimental chaperone-mediated refolding acceleration (log10[k_fold,+chap / k_fold,-chap]) and native recovery yield across concentration regimes where bimolecular aggregation competes with folding (Spearman rho >= 0.65, MAE <= 0.5 log10 units); and (3) Mandatory mechanistic negative controls verifying abolished catalysis on ATPase-dead or cavity-charge chaperone mutants. Explicitly disqualify static CASP monomer RMSD/lDDT submissions and dilute equilibrium-only folding scores."
+  },
+  "references": [
+    "https://doi.org/10.1002/1873-3468.13844",
+    "https://doi.org/10.1038/nature10317",
+    "https://doi.org/10.1016/j.cell.2005.05.028",
+    "https://search.rcsb.org/rcsbsearch/v2/query"
+  ]
+}
