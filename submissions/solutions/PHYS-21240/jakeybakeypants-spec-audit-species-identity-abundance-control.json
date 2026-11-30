@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21240",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "models_or_engines": [
+    "GPT-6.2",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Communities with the same species, richness, abundance distribution, and diversity under every label-invariant abundance metric can have Bray\u2013Curtis dissimilarity 3/4.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-21240.py",
+  "spec_issue": {
+    "loophole": "Magurran calls for comparative data on species identity and abundance when interpreting disturbance. Magurran and Henderson track annual diversity and pairwise dissimilarity in a long-term fish assemblage. In the synthetic fixture, the baseline and two candidate communities have identical sorted counts (1,7) and both species are present. One candidate preserves their counts and the other exchanges the identities of the dominant and rare species. A label-invariant diversity score therefore ties both candidates, while species-aligned Bray\u2013Curtis dissimilarity to baseline is 0 versus 3/4.",
+    "proposed_fix": "For a benchmark claiming abundance-composition recovery, declare the taxonomic identities, sampling protocol and baseline and include an identity-aligned abundance measure. Require the per-species vector or a predeclared Bray\u2013Curtis threshold, alongside any label-invariant diversity score. On the fixture, exact baseline composition requires dissimilarity zero."
+  },
+  "references": [
+    "https://doi.org/10.1186/1741-7007-11-118",
+    "https://doi.org/10.1098/rstb.2010.0285"
+  ]
+}
