@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20857",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "summary": "Makes Islam's competing diffusion closures testable. Constant diffusivity and constant mobility against an ideal chemical-potential gradient match a single calibrated steady flux exactly, yet predict distinct midpoint concentrations and a fourfold difference in the flux on a scaled holdout protocol.",
+  "spec_issue": {
+    "loophole": "The source compares a constant diffusivity closure against a constant mobility closure, while the catalog's generic simulation criterion specifies neither a constitutive class nor an observable. For an ideal isothermal concentration field, mu=mu0+RT*log(c), a general Fickian closure with D(c) is identical to a chemical-potential closure with M(c)=c*D(c)/(RT) by the chain rule. A benchmark cannot discriminate these unrestricted parameterizations. Even when the coefficients are constrained to be constant in their respective laws, an endpoint-flux fit under a single steady forcing is underdetermined between models. In an exact unit-length slab with boundary values 1 and 4, take D=1 and M*RT=3/log(4). Both flux magnitudes are 3. The linear and log-linear profiles predict midpoint concentrations 5/2 and 2 respectively. At held-out boundary values 4 and 16, the fluxes are 12 and 3.",
+    "proposed_fix": "For the ideal isothermal slab subproblem, specify the material or synthetic truth, activity law, boundary concentrations, length, steady-state criterion, and the two parameter classes. Fit the constant coefficients only on the designated first forcing. Hold out at least one interior concentration and a second boundary protocol with the same ratio and a different overall concentration scale. Compare both predictions under published tolerances without refitting, since the two closures predict different scaling under the same ratio. Report which constant-coefficient model fits the specified regime. Use the unit-slab values as an exact control for the verifier."
+  },
+  "references": [
+    "https://doi.org/10.1088/0031-8949/70/2-3/007",
+    "https://dspace.bracu.ac.bd/items/c53a42ff-c1fd-445b-9f54-9170080e7711"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20857.py"
+}
