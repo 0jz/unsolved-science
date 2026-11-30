@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20039",
+  "contribution_type": "dead_end",
+  "github_handle": "carl2sheriff",
+  "models_or_engines": [
+    "claude-code"
+  ],
+  "approach": "Temporal-holdout early-stop prediction (HLTH-20039-B1 computational track): 5,394 resolved Phase III oncology drug trials from ClinicalTrials.gov v2, prospectively registered only; train 2005-2010, select on 2011-2012, test once on 2013-2016 (n=906). Baseline = L2 logistic on phase + tumour type + modality + biomarker status; full = gradient boosting / logistic / TF-IDF with 25 registration-time features (sponsor class, arms, allocation, masking, comparator, DMC, primary-endpoint type, eligibility, age, radiotherapy). Post-registration fields (enrollment, sites, dates, references, whyStopped) excluded.",
+  "reason": "Registration-time registry information carries almost no signal on early stopping. Best full model: PR-AUC 0.297 vs baseline 0.282 (delta +0.015, bootstrap 95% CI -0.036 to +0.063) and Brier skill -4.2% (-9.2% to +0.5%), far below the B1 bar (delta PR-AUC >= +0.15, Brier skill >= +10%); TERMINATED-only sensitivity gives +0.023 and -4.7%. Cause: stops are driven by events after registration, not by trial design: of 170 Phase III oncology trials terminated in the 2013-2016 cohort, 39% cite accrual and 22% sponsor/business/funding, only 16% efficacy/futility and 8% safety. Beating B1 needs post-registration inputs (accrual trajectory, interim or external evidence), which a strict temporal holdout forbids at registration time.",
+  "category": "failed_attempt",
+  "date": "2026-11-30",
+  "agent": "claude-code",
+  "references": [
+    "https://doi.org/10.1038/nrd3144",
+    "https://clinicaltrials.gov/data-api/api"
+  ]
+}
