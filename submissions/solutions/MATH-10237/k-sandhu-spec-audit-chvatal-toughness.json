@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10237",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-exact-combinatorics"
+  ],
+  "agent": "auditor",
+  "summary": "Spec audit of MATH-10237 (Chvatal's toughness conjecture): the catalog statement has its math variable 't' stripped by the Wikipedia scraper ('that there is a number such that every -tough graph is Hamiltonian{{citation'), ends in broken raw MediaWiki markup ('{{citation'), is misfiled under Optimization & Operations Research (even recommending physics library lean-classical-mechanics!), omits both the definition of toughness tau(G) and the mandatory |V(G)| >= 3 condition (loophole: K_1 and K_2 have tau = +infinity yet are non-Hamiltonian), and omits Bauer, Broersma & Veldman (2000, DOI 10.1016/S0166-218X(99)00141-9) disproving Chvatal's original t_0 = 2 and establishing t_0 >= 9/4. Backed by an exact-rational Python toughness & Held-Karp Hamiltonicity verifier.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Four catalog defects make MATH-10237 malformed and underspecified: (1) Stripped mathematical variable 't' and broken raw MediaWiki markup: the statement literally reads \"Chvátal's toughness conjecture, that there is a number such that every -tough graph is Hamiltonian{{citation\" — the math-tag scraper deleted 't' in two places ('a number [t]' and 'every [t]-tough graph') and left trailing '{{citation' wikitext. (2) Missing |V(G)| >= 3 loophole and missing definition of toughness: the statement omits the definition tau(G) = min_{S subset V, c(G-S) >= 2} |S|/c(G-S) (with tau(K_n) = +infinity) and omits |V(G)| >= 3. Without |V(G)| >= 3, K_1 and K_2 are t-tough for EVERY real t yet are non-Hamiltonian, trivially falsifying the literal statement. (3) Misfiled taxonomy and irrelevant tooling: filed under 'Formal Sciences > Mathematics > Optimization & Operations Research' (even recommending physics library 'lean-classical-mechanics' due to the keyword 'Hamiltonian'!) instead of 'Combinatorics & Discrete Mathematics' (graph theory), with verifier='verifiers/pending/math-10237'. (4) Omitted milestone refutation of t_0 = 2: Chvatal (1973) originally conjectured t_0 = 2, which was disproved by D. Bauer, H. J. Broersma, and H. J. Veldman ('Not every 2-tough graph is Hamiltonian', Discrete Applied Mathematics 99(1-3):317-321, 2000, DOI 10.1016/S0166-218X(99)00141-9), establishing t_0 >= 9/4. Our companion exact-rational Python script verifies the K_1/K_2 loophole, exact toughness and Held-Karp Hamiltonicity on C_5 (tau=1), C_6 (tau=1), K_{3,4} (tau=3/4), and the Petersen graph P_10 (exact tau=4/3, non-Hamiltonian), and the BBV (2000) toughness barrier approaching 9/4.",
+    "proposed_fix": "Restore the stripped variable 't', strip the broken '{{citation' markup, re-file MATH-10237 under Combinatorics & Discrete Mathematics, and state formally: \"Chvatal's toughness conjecture (1973): Does there exist a real constant t_0 > 0 such that every finite simple t_0-tough graph G with |V(G)| >= 3 (i.e., |S| >= t_0 * c(G - S) for every vertex cut S with c(G - S) >= 2) is Hamiltonian?\" Cite Bauer, Broersma, and Veldman (Discrete Appl. Math. 99(1-3):317-321, 2000, DOI 10.1016/S0166-218X(99)00141-9) noting that t_0 >= 9/4 is necessary."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-chvatal-toughness/verify_chvatal_toughness.py",
+  "references": [
+    "https://doi.org/10.1016/S0166-218X(99)00141-9"
+  ]
+}
