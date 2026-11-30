@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0001",
+  "contribution_type": "dead_end",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "approach": "Exhaustive enumeration of the complete weight-6 bivariate-bicycle normal form (A = x^a + y^b + y^c, B = y^d + x^e + x^f, H_X = [A|B], H_Z = [B^T|A^T], l*m = n/2) at n = 72, 90 and 108, looking for a finite code that beats the known [[72,12,6]] under PHYS-0001's rate floor: a higher rate at d = 6, or any distance above 6 at k/n >= 0.15. All 255,474 parameter instances over every factorization n = 2lm were ranked exactly over GF(2) (k = n - rank H_X - rank H_Z); the 507 with k/n >= 0.15 were distance-tested exactly up to d = 6 by meet in the middle over supports, and two payloads were re-checked with verifiers/phys-0001-qldpc/verify.py.",
+  "reason": "Nothing in this family beats the known code. Exact frontier, maximum k at each exact distance: n=72: d=2 -> k=32, d=3 -> k=16, d=4 -> k=16, d=6 -> k=12; n=90: d=2 -> k=40, d=3 -> k=20, d=4 -> k=20; n=108: d=2 -> k=48, d=3 -> k=24, d=4 -> k=24. Distance 5 and every distance >= 7 do not occur among rate-qualified members, and d=6 occurs only for l=m=6 with k=12, which is the known [[72,12,6]] (A = x^3 + y + y^2, B = y^3 + x + x^2). The rate floor is what closes the door: every member with k > 16 at n=72, k > 20 at n=90 and k > 24 at n=108 has d <= 2, while the distance-10 code [[90,8,10]] sits at rate 0.089, below the 0.15 floor. So the stated targets have a unique fixed point inside this family, the code already merged as M1, and no finite-size record is available at n <= 108. This is the finite-size counterpart of the abelian two-block bound k*d^(2/(D-1)) = O(n) (Postema and Kokkelmans, arXiv:2502.17052) recorded by borisalmonacid: the family fails at small n for the same reason it fails asymptotically, and the failure is quantitative, not a matter of search effort. verifiers/phys-0001-qldpc/verify.py confirms both endpoints: [[72,12,6]] with distance_status=exact, d=6, and [[72,16,4]] with distance_status=exact, d=4, rate 0.222.",
+  "category": "optimization_trap",
+  "summary": "All 255,474 weight-6 bivariate-bicycle codes at n = 72, 90, 108 (every factorization n = 2lm) were ranked exactly over GF(2), and the 507 that meet rate k/n >= 0.15 had their distance computed exactly up to 6. No rate-qualified member exceeds d = 6, and only the known [[72,12,6]] reaches it; at n = 90 and n = 108 the best is d = 4. Maximizing the stated rate inside this family drives the distance down (k = 32/72, 40/90, 48/108 all have d = 2), so the target pair has a unique fixed point, already claimed as M1, and no finite-size improvement exists here at n <= 108.",
+  "date": "2026-11-30",
+  "reference_url": "https://arxiv.org/abs/2502.17052",
+  "references": [
+    "https://arxiv.org/abs/2308.07915",
+    "https://doi.org/10.1038/s41586-024-07107-7",
+    "https://arxiv.org/abs/2502.17052"
+  ]
+}
