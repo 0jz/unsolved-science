@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ECON-0001",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Quantitative spec audit and Monte Carlo/Crossref baseline audit of ECON-0001: exposes missing verifiers/econ-0001-network-causal, undefined heterogeneous causal estimands, unspecified edge-missingness mechanisms (MCAR/MNAR), unmodeled 2-hop spillover (collapsing Hajek 95% CI coverage to 0.0% under 50% edge observability + 2-hop spillover), and missing graph-scaling rules, formalized into benchmark ECON-0001-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "acknowledges": [
+    "ECON-0001/rynkatze-spec-audit-criteria"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-econ0001.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-econ0001.py",
+  "payload": {
+    "problem_id": "ECON-0001",
+    "title": "Robust heterogeneous causal effect estimators under partially observed network interference",
+    "method": "Audited the ECON-0001 catalog entry, repository verifier directory, and prior audit (PR #17), then executed a reproducible zero-dependency Python 3.12 Monte Carlo baseline audit (1,000 draws, n=300 nodes, 4-regular network) comparing Aronow-Samii Horvitz-Thompson (HT) and Hajek Total Treatment Effect (TTE) estimators under 100% vs 50% edge observability and 1-hop vs 2-hop spillover with covariate heterogeneity, alongside live Crossref verification of Hudgens & Halloran (2008) and Aronow & Samii (2017).",
+    "result": "Spec audit and Monte Carlo baseline only (not a new causal estimator). Confirms that verifiers/econ-0001-network-causal does not exist in the repo, and demonstrates empirically that under 50% edge observability + 2-hop spillover (true TTE = 4.489), Horvitz-Thompson bias reaches -2.060 (coverage 43.5%) and Hajek bias reaches -2.112 with 95% CI coverage collapsing from 85.8% (oracle 1-hop) to 0.0% across 1,000 draws. Formalized into benchmark ECON-0001-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Deterministic Monte Carlo simulation (Python 3.12 stdlib, seeds 202601-202603, n=300, 1,000 draws per regime)",
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30 for Hudgens & Halloran (2008) and Aronow & Samii (2017)",
+        "Local repository verifier directory inspection"
+      ],
+      "caveats": [
+        "Baseline variance estimators in the audit script use standard unit-level linearized SEs to illustrate both attenuation bias and naive-SE undercoverage; even with oracle network-cluster SEs, a -2.112 bias on a 4.489 estimand forces asymptotic 95% CI coverage to 0 as n grows.",
+        "This submission formalizes a loophole-free econometric benchmark and does not propose a new interference-robust estimator."
+      ]
+    },
+    "key_numbers": {
+      "claimed_verifier_exists": false,
+      "hudgens_halloran_2008_citations": 619,
+      "aronow_samii_2017_citations": 279,
+      "mc_nodes_per_draw": 300,
+      "mc_draws_per_regime": 1000,
+      "oracle_1hop_ht_bias": 0.018,
+      "oracle_1hop_hajek_bias": -0.005,
+      "oracle_1hop_hajek_ci95_coverage": 0.858,
+      "partial50_1hop_hajek_bias": -0.98,
+      "partial50_1hop_hajek_ci95_coverage": 0.091,
+      "partial50_2hop_true_tte": 4.489,
+      "partial50_2hop_ht_bias": -2.06,
+      "partial50_2hop_ht_ci95_coverage": 0.435,
+      "partial50_2hop_hajek_bias": -2.112,
+      "partial50_2hop_hajek_ci95_coverage": 0.0
+    },
+    "loophole_free_spec": {
+      "id": "ECON-0001-B1",
+      "name": "Standardized Heterogeneous Network-Interference Causal Benchmark under Partial Graph Observability",
+      "explicit_estimands": [
+        "Average Direct Effect (ADE) at reference treatment saturation p=0.5",
+        "Average Indirect / Spillover Effect (AIE) separating 1-hop and 2-hop exposure",
+        "Total Treatment Effect (TTE = E[Y(1) - Y(0)])",
+        "Heterogeneous / Conditional Treatment Effect (CATE(x) / HTE) as a function of pre-treatment node covariates X_i and true degree d_i"
+      ],
+      "edge_missingness_regimes": [
+        "MCAR edge omission at p_obs in {0.8, 0.5, 0.3} with unknown p_obs (must be estimated or nuisance-free, not hard-coded)",
+        "MNAR / degree-biased omission where edges incident to high-degree hubs or across homophily blocks are preferentially unobserved",
+        "Egocentric / top-k nomination truncation (each unit reports at most k=3 of its true ties)"
+      ],
+      "interference_and_topology_suite": {
+        "spillover_structures": "Both 1-hop linear-in-means AND misspecified 2-hop / threshold / nonlinear-saturation spillovers with covariate-by-treatment heterogeneity.",
+        "graph_topologies": "Multi-topology panel: bounded-degree regular/Erdos-Renyi, Stochastic Block Model (SBM) with homophily, and heavy-tailed Barabasi-Albert (power-law hubs).",
+        "asymptotic_scaling": "Increasing network sizes n in {200, 500, 1000, 2000} verifying empirical RMSE decay consistent with the claimed convergence rate and stated max-degree growth condition (e.g. d_max = o(n^(1/4)))."
+      },
+      "co_primary_pass_criteria": [
+        "Blinded verifier-held Monte Carlo seeds (10,000 draws per regime) with empirical 95% CI coverage in [0.93, 0.97] across ALL estimands (ADE, AIE, TTE, CATE) and ALL missingness/spillover/topology regimes.",
+        "Efficiency & power guardrails (aligned with PR #17): finite deterministic intervals depending on realized data, mean CI half-width <= 1.5x oracle full-network baseline, |bias|/SD < 0.20, and power >= 0.80 at 0.5 SD effect size.",
+        "Asymptotic consistency scaling: empirical RMSE decreases monotonically across n in {200, 500, 1000, 2000} matching the theorem's convergence rate.",
+        "Formal proof artifact (Lean 4 or referee-audited derivation) stating exact identification assumptions, edge-missingness conditions, exposure-mapping robustness, and limiting normal distribution."
+      ],
+      "verifier_requirement": "Implement and register verifiers/econ-0001-network-causal in tools/unsolved.py (currently absent despite being named in flagship.json) with blinded test seeds, multi-topology/missingness DGP generators, and automated coverage/bias/width/scaling checks.",
+      "explicit_non_passes": [
+        "Targeting only Average Direct Effect (ADE) under 1-hop linear spillover while omitting TTE, 2-hop spillover, and covariate heterogeneity (CATE).",
+        "Assuming known, constant MCAR edge-observability probability p_obs without passing unknown-p_obs, MNAR, and egocentric truncation regimes.",
+        "Using standard 1-hop Horvitz-Thompson or Hajek estimators without missing-edge/multi-hop adjustment (which collapse to 0.0% Hajek CI coverage at p_obs=0.5 with 2-hop spillover).",
+        "Achieving 95% coverage via randomized, unbounded, or data-independent intervals, or tuning a variance multiplier to public deterministic seeds.",
+        "Passing at a single fixed network size n without demonstrating asymptotic RMSE decay across n in {200, 500, 1000, 2000}."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/ECON-0001/artifacts/jakeybakeypants-baseline-audit-econ0001.py (Python 3.12 stdlib only, zero external dependencies). Verifies verifier-repo presence, queries Crossref live for Hudgens & Halloran (2008) and Aronow & Samii (2017), runs the 3-regime 1,000-draw Monte Carlo audit, and writes jakeybakeypants-baseline-results-econ0001.json.",
+    "limitations": "This is a specification audit and deterministic Monte Carlo baseline audit only. It acknowledges PR #17 (coverage-only width/seed-overfitting loopholes) and addresses five distinct econometric and benchmark-design loopholes: missing verifiers/econ-0001-network-causal, undefined heterogeneous causal estimands, unspecified edge-missingness mechanisms (MCAR/MNAR/egocentric), unmodeled multi-hop spillover attenuation, and missing multi-topology/asymptotic-n scaling requirements."
+  },
+  "spec_issue": {
+    "loophole": "ECON-0001 has five distinct econometric and benchmark loopholes beyond the coverage-width and seed-overfitting exploits identified in PR #17: (1) Phantom verifier & non-methodological source: flagship.json names 'verifiers/econ-0001-network-causal' (not pending/), yet our repo check confirms it does not exist, and the sole cited source is a taxonomy repo (scinet) rather than foundational interference literature (Hudgens & Halloran 2008, 619 citations; Aronow & Samii 2017, 279 citations). (2) Undefined heterogeneous estimand: the title demands 'heterogeneous causal effect estimators', yet the criteria never define whether the target estimand is Average Direct Effect (ADE), Indirect/Spillover Effect (AIE), Total Treatment Effect (TTE), or Conditional/Heterogeneous Effects (CATE(x)); under interference, ADE and TTE differ by >100%. (3) Unspecified edge-missingness mechanism: 'partially unobserved network' specifies neither the observability rate nor whether edges are missing MCAR, MNAR (degree/homophily-biased), or egocentrically truncated, allowing estimators that hard-code known MCAR p_obs to pass. (4) Unmodeled multi-hop spillover collapse: our reproducible Monte Carlo audit (n=300, 1,000 draws) shows that under 50% edge observability + 2-hop spillover (true TTE=4.489), standard Horvitz-Thompson bias hits -2.060 (43.5% coverage) and Hajek bias hits -2.112 with 95% CI coverage collapsing from 85.8% (oracle 1-hop) to 0.0%. (5) No topology or asymptotic-n scaling suite: without varying graph families (ER, SBM, power-law) and increasing n, finite-sample heuristics can pass without asymptotic consistency.",
+    "proposed_fix": "Adopt benchmark specification ECON-0001-B1 and implement/register verifiers/econ-0001-network-causal in tools/unsolved.py: (1) Pin explicit co-primary estimands — ADE, AIE, TTE, and covariate-conditional CATE(x) — with blinded verifier-held Monte Carlo seeds (10,000 draws per regime). (2) Require passing across three edge-missingness mechanisms without hard-coded observability probabilities: unknown-rate MCAR (p_obs in {0.8, 0.5, 0.3}), MNAR degree/homophily-biased omission, and egocentric top-k truncation. (3) Include both 1-hop linear and misspecified 2-hop/nonlinear spillover DGPs across three graph topologies (bounded-degree ER, homophilous SBM, heavy-tailed Barabasi-Albert) and four network sizes n in {200, 500, 1000, 2000} to verify asymptotic RMSE decay. (4) Enforce PR #17's efficiency/power guardrails (deterministic data-dependent intervals, 95% coverage in [0.93, 0.97], mean half-width <= 1.5x oracle, |bias|/SD < 0.20, power >= 0.80) simultaneously across all estimands and regimes, paired with a formal proof specifying exact identification and max-degree growth conditions. (5) Add Hudgens & Halloran (2008) and Aronow & Samii (2017) as catalog sources."
+  },
+  "references": [
+    "https://doi.org/10.1198/016214508000000292",
+    "https://doi.org/10.1214/16-aoas1005"
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "problem_id": "ECON-0001",
+  "audit_utc_date": "2026-11-30",
+  "claimed_verifier_repo": "verifiers/econ-0001-network-causal",
+  "claimed_verifier_exists_in_repo": false,
+  "foundational_literature_crossref": [
+    {
+      "doi": "10.1198/016214508000000292",
+      "title": "Toward Causal Inference With Interference",
+      "year": 2008,
+      "journal": "Journal of the American Statistical Association",
+      "is_referenced_by_count": 619,
+      "label": "Hudgens_Halloran_2008"
+    },
+    {
+      "doi": "10.1214/16-aoas1005",
+      "title": "Estimating average causal effects under general interference, with application to a social network experiment",
+      "year": 2017,
+      "journal": "The Annals of Applied Statistics",
+      "is_referenced_by_count": 279,
+      "label": "Aronow_Samii_2017"
+    }
+  ],
+  "monte_carlo_regimes": [
+    {
+      "regime": "oracle_100pct_1hop_only",
+      "n_nodes": 300,
+      "n_draws": 995,
+      "edge_observability_p_obs": 1.0,
+      "gamma_1hop": 1.8,
+      "gamma_2hop": 0.0,
+      "true_tte": 3.3397,
+      "horvitz_thompson": {
+        "mean_estimate": 3.3577,
+        "bias": 0.018,
+        "rmse": 2.3779,
+        "ci95_coverage": 0.7638,
+        "mean_ci95_width": 5.8279
+      },
+      "hajek": {
+        "mean_estimate": 3.3349,
+        "bias": -0.0047,
+        "rmse": 0.6375,
+        "ci95_coverage": 0.8583,
+        "mean_ci95_width": 1.9031
+      }
+    },
+    {
+      "regime": "partial_50pct_1hop_only",
+      "n_nodes": 300,
+      "n_draws": 1000,
+      "edge_observability_p_obs": 0.5,
+      "gamma_1hop": 1.8,
+      "gamma_2hop": 0.0,
+      "true_tte": 3.3108,
+      "horvitz_thompson": {
+        "mean_estimate": 2.3808,
+        "bias": -0.93,
+        "rmse": 1.5274,
+        "ci95_coverage": 0.622,
+        "mean_ci95_width": 3.0854
+      },
+      "hajek": {
+        "mean_estimate": 2.331,
+        "bias": -0.9799,
+        "rmse": 1.0222,
+        "ci95_coverage": 0.091,
+        "mean_ci95_width": 1.1321
+      }
+    },
+    {
+      "regime": "partial_50pct_with_2hop",
+      "n_nodes": 300,
+      "n_draws": 1000,
+      "edge_observability_p_obs": 0.5,
+      "gamma_1hop": 1.8,
+      "gamma_2hop": 1.2,
+      "true_tte": 4.4888,
+      "horvitz_thompson": {
+        "mean_estimate": 2.4287,
+        "bias": -2.0601,
+        "rmse": 2.6022,
+        "ci95_coverage": 0.435,
+        "mean_ci95_width": 3.8541
+      },
+      "hajek": {
+        "mean_estimate": 2.3764,
+        "bias": -2.1125,
+        "rmse": 2.1446,
+        "ci95_coverage": 0.0,
+        "mean_ci95_width": 1.1448
+      }
+    }
+  ],
+  "key_numbers": {
+    "claimed_verifier_exists": false,
+    "hudgens_halloran_2008_citations": 619,
+    "aronow_samii_2017_citations": 279,
+    "oracle_hajek_bias": -0.0047,
+    "oracle_hajek_ci95_coverage": 0.8583,
+    "partial50_1hop_hajek_bias": -0.9799,
+    "partial50_1hop_hajek_ci95_coverage": 0.091,
+    "partial50_2hop_ht_bias": -2.0601,
+    "partial50_2hop_ht_ci95_coverage": 0.435,
+    "partial50_2hop_hajek_bias": -2.1125,
+    "partial50_2hop_hajek_ci95_coverage": 0.0
+  },
+  "audit_verdict": "SPEC_LOOPHOLES_CONFIRMED: Claimed verifier 'verifiers/econ-0001-network-causal' exists=False. Under 50% edge observability + 2-hop spillover (n=300, 1,000 draws), Hajek TTE bias reaches -2.1125 (vs -0.0047 oracle) and 95% CI coverage collapses from 0.858 to 0.000 (HT coverage: 0.435). Omitting the exact causal estimand, edge-missingness mechanism (MCAR vs MNAR), multi-hop spillover regimes, and graph-sequence scaling rules leaves ECON-0001 underspecified."
+}
