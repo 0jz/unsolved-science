@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXP-30003",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit of ARXP-30003 formalizing ARXP-30003-B1: exposes a 358-char truncated abstract (38.66% of the 926-char arXiv 1409.3370v1 abstract by Capozziello & Lambiase, gr-qc/hep-th) ending mid-sentence with '...' that drops the Palatini gravity and Equivalence Principle thesis, zero numeric targets, and a missing verifier (verifiers/pending/arxp-30003), backed by a live Palatini f(R) vacuum-degeneracy and PPN-gamma loophole check.",
+  "spec_issue": {
+    "loophole": "ARXP-30003 truncates the 926-character abstract of S. Capozziello & G. Lambiase (2014, 'Open problems in gravitational physics', arXiv:1409.3370v1, gr-qc; hep-th) to 358 characters (38.66%) ending mid-sentence in '...' ('not trivially...'), omitting the entire Palatini metric-affine connection hypothesis, Weak/Strong Equivalence Principle (WEP/SEP) discrimination, and ground/space EP test discussion, while assigning tier1_formal / exact_numeric_verifier with missing verifiers/pending/arxp-30003. Four concrete loopholes result: (1) Truncation & missing target: numeric_tokens_in_statement=[], leaving no action functional f(R), coupling constant, or Eotvos ratio threshold eta. (2) Vacuum Palatini f(R) degeneracy loophole: our live Python 3.12 script proves that for f(R) = R + alpha*R^2 - 2*Lambda in vacuum (T=0), the trace equation f'(R)*R - 2*f(R) = 0 holds at R_0 = 4.0*Lambda identically across alpha in {0.0, 0.1, 1.0, 10.0, 100.0} (residual <= 8.88e-16), so any vacuum Palatini metric-affine claim trivially reduces to GR+Lambda with gamma_PPN = 1.0 unless non-vacuum matter-coupled regimes or gradient instabilities are tested. (3) Unscreened metric-vs-Palatini PPN loophole: unscreened metric f(R) (omega_BD = 0) yields gamma_PPN = 0.5, violating the Cassini Shapiro bound |gamma_PPN - 1| < 2.3e-5 by a factor of 21,739.1x, yet the catalog fails to specify whether chameleon screening or Solar System PPN constraints are enforced. (4) Experimental EP vs formal tier mismatch: evaluating ground/space Eotvos tests (e.g., MICROSCOPE eta bounds vs quantum WEP violations) requires statistical experimental constraints rather than an unparameterized 'zero approximation' formal proof.",
+    "proposed_fix": "Restore the full 926-character arXiv:1409.3370v1 problem context, align subfield metadata with gr-qc / hep-th, and formalize ARXP-30003-B1 as an exact metric-vs-Palatini Equivalence Principle and PPN theorem/benchmark with an implemented verifier (verifiers/arxp-30003): (1) Specify the exact action S = (1/2*kappa) int d^4x sqrt(-g) f(R) + S_m[g, psi] with independent connection Gamma vs Levi-Civita {g} and explicit matter stress-energy T != 0 (non-vacuum interior/stellar polytrope or cosmological fluid). (2) Require formal/exact derivation AND numeric evaluation of the Einstein-frame conformal mapping h_mu_nu = f'(R) g_mu_nu, effective PPN parameters (gamma_PPN, beta_PPN) matching |gamma_PPN - 1| < 2.3e-5, and explicit WEP Eotvos ratio eta(A,B) <= 1e-15 (or explicit violation scale). (3) Explicitly exclude truncated-abstract qualitative essays, vacuum-only Palatini f(R) claims that trivially reduce to GR+Lambda, and unscreened omega_BD=0 models violating Cassini bounds."
+  },
+  "references": [
+    "http://arxiv.org/abs/1409.3370v1"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxp-30003.py"
+}
