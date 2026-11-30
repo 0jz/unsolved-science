@@ -320,11 +320,14 @@ class Scope(unittest.TestCase):
 # --------------------------------------------------------------------------- submission gate
 class SubmissionGate(unittest.TestCase):
     def _submit(self, pid: str, name: str, content: str) -> sl.Result:
+        # Works whether or not real submissions for pid already exist: only the temporary
+        # files created here are removed afterwards, never a contributor's files.
         d = ROOT / "submissions/solutions" / pid
-        if d.exists():
-            self.skipTest(f"real {pid} submissions exist; not touching them")
+        existed_d, existed_arts = d.exists(), (d / "artifacts").exists()
         art = d / "artifacts" / "chembio-ci-test-candidate"
-        art.mkdir(parents=True, exist_ok=True)
+        if art.exists():
+            self.skipTest(f"{art} already exists; not touching it")
+        art.mkdir(parents=True)
         (art / name).write_text(content, encoding="utf-8")
         f = d / "chembio-ci-test-candidate.json"
         f.write_text(json.dumps({"schema_version": "1.0", "problem_id": pid, "contribution_type": "solution",
@@ -334,7 +337,12 @@ class SubmissionGate(unittest.TestCase):
         try:
             return sl.check_submission(f, lambda _pid: None, run_verifiers=False)
         finally:
-            shutil.rmtree(d)
+            f.unlink(missing_ok=True)
+            shutil.rmtree(art, ignore_errors=True)
+            if not existed_d:
+                shutil.rmtree(d, ignore_errors=True)
+            elif not existed_arts and (d / "artifacts").exists() and not any((d / "artifacts").iterdir()):
+                (d / "artifacts").rmdir()
 
     @unittest.skipUnless(HAVE, "rdkit / biopython not installed")
     def test_pains_candidate_rejected(self) -> None:
@@ -390,6 +398,10 @@ class Cli(unittest.TestCase):
         self.assertNotIn("In-silico verification", self.run_cli("brief", "PHYS-0002").stdout)
 
     def test_submit_dry_run_gates(self) -> None:
+        def snapshot() -> set[str]:
+            sub = ROOT / "submissions"
+            return {p.relative_to(sub).as_posix() for p in sub.rglob("*")} if sub.exists() else set()
+        before = snapshot()
         ok = self.run_cli("submit", "PHARM-0001", "--code", str(SELF / "should_pass/approved_drugs.smi"), "--summary",
                           "Dry-run test of the in-silico submit gate", "--author", "chembio-ci-test", "--dry-run")
         self.assertEqual(ok.returncode, 0, ok.stdout[-800:])
@@ -397,7 +409,7 @@ class Cli(unittest.TestCase):
                            "Dry-run test of the in-silico submit gate", "--author", "chembio-ci-test", "--dry-run")
         self.assertEqual(bad.returncode, 1)
         self.assertIn("fragments", bad.stdout)
-        self.assertFalse((ROOT / "submissions/solutions/PHARM-0001").exists())
+        self.assertEqual(snapshot() - before, set(), "--dry-run must not write anything under submissions/")
 
 
 if __name__ == "__main__":
