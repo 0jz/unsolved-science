@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10102",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "summary": "Spec audit of MATH-10102 ('Lyapunov function'): identifies three concrete specification loopholes—(1) no maximality or ambient domain constraint on the 'classes of ODEs', allowing trivial subclass solutions such as 2x2 LTI systems; (2) undefined Lyapunov regularity/decrescence and stability notions ('classical and canonically generalized forms', 'stability' vs. uniform/asymptotic stability), causing necessity and sufficiency to flip on the same smooth globally asymptotically stable LTV ODE; and (3) a mismatch between an infinite-dimensional classification theorem and the 'exact_numeric_verifier' adapter.",
+  "date": "2026-04-06",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-math-10102-unbounded-class-exact-numeric/verify_math_10102.py",
+  "spec_issue": {
+    "loophole": "MATH-10102 exhibits three substantive specification defects. First (Trivial-Subclass Gaming): asking 'For what classes of ODEs...' without fixing a target ambient class (e.g., non-autonomous Carathéodory, Filippov, or locally Lipschitz ODEs) or a maximality/completeness condition allows a submission to restrict to a trivial subclass such as linear time-invariant Hurwitz systems x'=Ax, where quadratic Lyapunov equations A^T P + P A = -I are trivially necessary and sufficient and pass exact rational arithmetic checks. Second (Definitional Ambiguity Flipping Truth Value): neither 'classical and canonically generalized forms' (e.g., C^1 vs. locally Lipschitz/Dini, decrescent vs. non-decrescent) nor the stability notion (Lyapunov stability vs. uniform vs. global asymptotic stability) is specified. On the smooth globally asymptotically stable LTV ODE x'(t) = (-1 + 0.5*sin^2(t) + 0.5*t*sin(2t)) x(t), transient overshoot from t0 = k*pi to t1 = (k+0.5)*pi equals exp(0.5*k*pi - 0.25*pi) (reaching 3.03e6 at k=10 and diverging as k->inf), so any decrescent Lyapunov condition fails necessity, whereas the non-decrescent function V(t,x) = x^2 * exp(t*cos^2(t)) satisfies V >= x^2 and V' = -V <= -x^2, making necessity and sufficiency hold for the exact same ODE. Third (Verifier Mismatch): the spec assigns 'exact_numeric_verifier' ('exact algebraic/numeric verification with zero approximation') to a universal meta-classification problem over infinite-dimensional ODE classes, which cannot be machine-verified by finite numeric checks.",
+    "proposed_fix": "Fix the ambient ODE class (e.g., Carathéodory ODEs with measurable right-hand sides or Filippov differential inclusions), explicitly formalize the exact stability definition (e.g., uniform asymptotic stability vs. non-uniform GAS) and allowable Lyapunov regularity/decrescence class (e.g., locally Lipschitz Clarke-generalized vs. C^1 decrescent), require a precise necessary-and-sufficient characterization theorem (proving both inclusion and boundary counterexamples outside the characterized class), and change the verification adapter from 'exact_numeric_verifier' to a formal theorem-prover kernel (Lean 4 / Coq) with explicit type definitions."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Dynamical_systems"
+  ]
+}
