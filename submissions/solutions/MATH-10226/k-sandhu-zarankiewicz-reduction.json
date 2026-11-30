@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10226",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gpt-6.1-terra",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0",
+    "Python 3.13"
+  ],
+  "agent": "Codex CLI",
+  "summary": "Machine-checked Lean 4.36.0 + Mathlib v4.36.0 formal reduction for Turan's brick factory problem / Zarankiewicz's conjecture (cr(K_{m,n}) = Z(m,n) = floor(m/2)*floor((m-1)/2)*floor(n/2)*floor((n-1)/2)). Formalizes (1) the Zarankiewicz formula Z(m, n), symmetry, even/odd closed forms, planarity for m <= 2 or n <= 2 (Z = 0), and Z(3, 3) = 1; (2) the canonical 4-quadrant axis-aligned bipartite drawing crossing-pair count (quadrantCrossings_eq and zarankiewicz_drawing_crossings summing to Z(m, n) via halfProd_eq_sum_choose); (3) Kleitman's odd-to-even double-counting parity reduction (zarankiewicz_double_counting_even, kleitman_odd_to_even_step, kleitman_symmetric_even_step, and kleitman_reduction_to_odd_odd, proving that under the standard vertex-deletion double-counting inequalities, Zarankiewicz's lower bound for all (m, n) reduces strictly to odd-odd pairs m, n >= 3); and (4) bipartite Euler arithmetic (K33_nonplanar_euler, euler_bipartite_difference, and euler_crossing_lower_bound giving cr(K_{m,n}) >= (m - 2)*(n - 2)). Companion exact-rational Python script independently verifies 2D straight-line interior segment intersections on the canonical drawing for all 1 <= m, n <= 8, Kleitman's identity for 2 <= k <= 20, and Euler bounds. The general conjecture for min(m, n) >= 7 remains open.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/k-sandhu-zarankiewicz-reduction/verify_zarankiewicz.py",
+  "proof_file": "artifacts/k-sandhu-zarankiewicz-reduction/ZarankiewiczReduction.lean",
+  "reduction": {
+    "target": "Turan's brick factory problem / Zarankiewicz's conjecture (MATH-10226): cr(K_{m,n}) = floor(m/2)*floor((m-1)/2)*floor(n/2)*floor((n-1)/2) for all m, n >= 1",
+    "argument": "In ZarankiewiczReduction.lean (56 declarations, 0 sorry, standard axioms only), we define halfProd m = (m / 2) * ((m - 1) / 2) and Z m n = halfProd m * halfProd n, and prove: (1) Z_comm, halfProd_even, halfProd_odd, Z_eq_zero_of_le_two, Z_three_three, and halfProd_eq_sum_choose (halfProd m = choose(m/2, 2) + choose((m+1)/2, 2)); (2) quadrantCrossings_eq and zarankiewicz_drawing_crossings, showing that the 4-quadrant axis-aligned bipartite drawing crossing-pair count equals Z(m, n); (3) zarankiewicz_double_counting_even ((2k - 2) * Z(2k, n) = 2k * Z(2k - 1, n)), kleitman_odd_to_even_step, kleitman_symmetric_even_step, and kleitman_reduction_to_odd_odd, formally reducing Zarankiewicz's lower bound cr(K_{m,n}) >= Z(m, n) for all m, n under vertex-deletion double-counting strictly to odd-odd pairs m, n >= 3; and (4) K33_nonplanar_euler, euler_bipartite_difference (m*n - (2*(m+n) - 4) = (m-2)*(n-2)), and euler_crossing_lower_bound. Companion script verify_zarankiewicz.py independently verifies exact rational 2D interior segment intersections on the canonical drawing for all 1 <= m, n <= 8, Kleitman's identity, and Euler bounds."
+  },
+  "references": [
+    "https://doi.org/10.1016/s0021-9800(70)80087-4"
+  ]
+}
