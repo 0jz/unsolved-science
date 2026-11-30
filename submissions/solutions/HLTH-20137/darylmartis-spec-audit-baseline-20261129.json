@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20137",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: HLTH-20137 is unmeasurable as written; formalized as TB-and-malaria incidence benchmark HLTH-20137-B1.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "problem_id": "HLTH-20137",
+    "title": "Grand challenges in major tropical diseases",
+    "source_paper": {
+      "citation": "Grand challenges in major tropical diseases. Front. Trop. Dis. 3:1037913 (2022). doi:10.3389/fitd.2022.1037913",
+      "headline_challenges": [
+        "Approximately 15 million people die each year due to tropical diseases, which remain the world's leading cause of premature death, driven by poverty, poor living conditions, malnutrition and weak health infrastructure",
+        "HIV: 38.4 million people living with HIV, 650,000 deaths in 2021; ART reaches ~70% but is not curative, adherence for life is hard, and no vaccine exists",
+        "Tuberculosis: 1.6 million deaths in 2021, ~10 million new cases a year, a quarter of the world's population infected; diagnosis of latent infection is indirect, treatment is a minimum six-month four-drug regimen, adherence and drug resistance are major obstacles, and BCG prevents only severe childhood forms",
+        "Malaria: incidence down 27% and mortality down 50.8% over 20 years, then +14 million cases and 47,000 deaths in 2020 vs 2019 during COVID; 241 million cases and 627,000 deaths in 2020, mostly in sub-Saharan Africa",
+        "WHO aims to end TB by 2035, but tools must be highly effective, low cost and easy to apply in underdeveloped countries; new diagnostics in blood and urine, shorter less toxic treatment, and an effective TB vaccine are all still missing"
+      ],
+      "type": "Specialty grand-challenge editorial, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no intervention, no outcome measure, no baseline, no effect-size threshold, no time horizon, and no falsification criterion."
+    },
+    "method": "Read the source paper 'Grand challenges in major tropical diseases', Front. Trop. Dis. 3:1037913 (2022), doi:10.3389/fitd.2022.1037913, in full. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the tuberculosis and malaria incidence indicators the paper's argument is about, with HIV prevalence as guardrail. No intervention was tested and none is claimed.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2022, 7 citations) in Medicine & Clinical Sciences > Infectious Disease. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a TB diagnostic tested only on sputum from low-burden patients, a malaria drug with only in-vitro activity, a single-country TB result presented as global, a modelling paper with no data, a narrative review of the big three, or a vaccine candidate with only animal data. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "loophole_free_spec": {
+      "id": "HLTH-20137-B1",
+      "name": "Major tropical diseases (TB and malaria incidence) benchmark",
+      "paper_year": 2022,
+      "baseline_year": 2019,
+      "population": "World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world",
+      "primary_outcome": "Incidence of tuberculosis (per 100,000 population, World Bank SH.TBS.INCD)",
+      "co_primary_outcomes": [
+        "Incidence of tuberculosis (per 100,000 population, World Bank SH.TBS.INCD)",
+        "Incidence of malaria (per 1,000 population at risk, World Bank SH.MLR.INCD.P3)"
+      ],
+      "pass_criteria_benchmark_only": "Tuberculosis incidence down at least 25% relative to 2019 (to 100.50 per 100,000 or below) AND malaria incidence down at least 25% relative to 2019 (to 43.49 per 1,000 at risk or below), both sustained for two consecutive years, with the HIV-prevalence guardrail met. A one-year dip in either does not pass.",
+      "pass_criteria_intervention": "A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named tuberculosis or malaria intervention (drug, diagnostic, vaccine or vector-control tool), in a named population, showing a pre-specified effect on at least one co-primary outcome with the other reported and not significantly worsened, powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. In-vitro-only results, animal-only vaccine data, single-country results presented as global and unregistered analyses do not pass.",
+      "guardrail": "Prevalence of HIV, total (% of population ages 15-49, World Bank SH.DYN.AIDS.ZS) must not rise above its 2019 level of 0.8% in the pass years. HIV treatment itself is already benchmarked in HLTH-20046-B1, so it is a guardrail here, not a second benchmark.",
+      "explicit_non_passes": [
+        "A TB diagnostic tested only on sputum from low-burden patients, with no data on children, people living with HIV or extrapulmonary TB",
+        "A malaria or TB drug with only in-vitro activity and no clinical endpoint",
+        "A single-country result presented as a world result",
+        "A modelling paper or review with no new data or pre-registered test",
+        "A vaccine candidate with only animal data",
+        "An intervention that improves one co-primary outcome while the other significantly worsens"
+      ],
+      "integration_track": "HIV is a separate narrow track, already benchmarked in HLTH-20046-B1 (ART coverage and HIV prevalence); other tropical diseases (dengue, leishmaniasis, schistosomiasis) are separate narrow tracks with their own pre-registered protocols and named incidence outcomes, not substitutes for B1. Malaria incidence is shared with HLTH-20076-B1; the benchmarks differ in co-primary (TB here, malaria-only there) and in intervention track (TB treatment/diagnosis/vaccine here, vector control there)."
+    },
+    "baseline_audit": {
+      "data_source": "World Bank Open Data API, country=WLD, 2015-2023, indicators SH.TBS.INCD, SH.MLR.INCD.P3, SH.DYN.AIDS.ZS; last updated 2026-11-11 in the API response. Malaria series ends 2022 and has no 2021 or 2023 value.",
+      "key_numbers": {
+        "tb_incidence_2015": 150.0,
+        "tb_incidence_2019": 134.0,
+        "tb_incidence_2023": 134.0,
+        "tb_change_2019_to_2023": 0.0,
+        "tb_change_pct_rel_2019_to_2023": 0.0,
+        "tb_target_25pct_down": 100.5,
+        "malaria_incidence_2015": 59.01,
+        "malaria_incidence_2019": 57.99,
+        "malaria_incidence_2022": 60.73,
+        "malaria_change_2019_to_2022": 2.74,
+        "malaria_change_pct_rel_2019_to_2022": 4.72,
+        "malaria_target_25pct_down": 43.49,
+        "hiv_prevalence_2019": 0.8,
+        "hiv_prevalence_2023": 0.7,
+        "benchmark_pass": "NOT MET: TB incidence was flat at 0.0% relative (134 per 100,000 in 2019 to 134 in 2023), and malaria incidence rose 4.72% relative (57.99 per 1,000 at risk in 2019 to 60.73 in 2022) -- neither fell 25% (to 100.50 and 43.49 respectively)."
+      },
+      "caveats": [
+        "TB and malaria incidence are population outcomes, not intervention outcomes: they say nothing about whether a named drug, diagnostic, vaccine or vector-control tool exists or works, so the intervention is a required criterion in B1, not a population series.",
+        "Baseline is 2019, the last clean pre-pandemic year: both series were COVID-disrupted in 2020-2021 (malaria cases rose, TB notifications fell), so the paper year 2022 is not used as baseline.",
+        "The World Bank malaria series ends in 2022 in the API response and has no 2021 or 2023 value, so a sustained two-year pass cannot yet be fully assessed; this lag is stated, not hidden.",
+        "Malaria incidence is shared with HLTH-20076-B1; the benchmarks differ in co-primary and intervention track (see integration_track).",
+        "The paper's figure of 15 million tropical-disease deaths a year is its framing, not a World Bank series and not used in B1; B1 uses only the two incidence series above.",
+        "Global trends do not attribute causation to any single intervention or policy; B1 therefore separates the benchmark (are TB and malaria incidence falling?) from an intervention claim (did X cause it?)."
+      ]
+    },
+    "result": "Spec audit, not a clinical solution: the catalog entry for HLTH-20137 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free TB-and-malaria incidence benchmark (HLTH-20137-B1) and computes its 2019 baseline from public data. TB incidence was flat at 134 per 100,000 (2019 to 2023, 0.00%) and malaria incidence rose from 57.99 to 60.73 per 1,000 at risk (2019 to 2022, +4.72%), neither falling 25% (to 100.50 and 43.49) - so the problem remains open.",
+    "limitations": "This is a formalization and baseline audit only. It does not test any drug, diagnostic, vaccine or vector-control tool, does not run a trial, and does not claim a breakthrough in tuberculosis, malaria, HIV, or any other tropical disease. Lab confirmation / expert review is still required for any future intervention claim under tier3_hybrid_lab.",
+    "references": [
+      "https://doi.org/10.3389/fitd.2022.1037913",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.TBS.INCD?format=json&date=2015:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.MLR.INCD.P3?format=json&date=2015:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.DYN.AIDS.ZS?format=json&date=2015:2023"
+    ],
+    "how_to_reproduce": "python3 baseline_audit_hlth20137.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_hlth20137.json, and exits 0 only if TB incidence has 2019 and 2023 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions."
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_hlth20137.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2022, 7 citations) in Medicine & Clinical Sciences > Infectious Disease. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a TB diagnostic tested only on sputum from low-burden patients, a malaria drug with only in-vitro activity, a single-country TB result presented as global, a modelling paper with no data, a narrative review of the big three, or a vaccine candidate with only animal data. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "proposed_fix": "Formalize the problem as benchmark HLTH-20137-B1 (Major tropical diseases (TB and malaria incidence) benchmark): population World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world; baseline year 2019; primary outcome(s) Incidence of tuberculosis (per 100,000 population, World Bank SH.TBS.INCD); Incidence of malaria (per 1,000 population at risk, World Bank SH.MLR.INCD.P3); pass criteria: Tuberculosis incidence down at least 25% relative to 2019 (to 100.50 per 100,000 or below) AND malaria incidence down at least 25% relative to 2019 (to 43.49 per 1,000 at risk or below), both sustained for two consecutive years, with the HIV-prevalence guardrail met. A one-year dip in either does not pass. Intervention claims must meet: A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named tuberculosis or malaria intervention (drug, diagnostic, vaccine or vector-control tool), in a named population, showing a pre-specified effect on at least one co-primary outcome with the other reported and not significantly worsened, powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. In-vitro-only results, animal-only vaccine data, single-country results presented as global and unregistered analyses do not pass. Explicit non-passes: A TB diagnostic tested only on sputum from low-burden patients, with no data on children, people living with HIV or extrapulmonary TB; A malaria or TB drug with only in-vitro activity and no clinical endpoint; A single-country result presented as a world result; A modelling paper or review with no new data or pre-registered test; A vaccine candidate with only animal data; An intervention that improves one co-primary outcome while the other significantly worsens"
+  },
+  "references": [
+    "https://doi.org/10.3389/fitd.2022.1037913"
+  ]
+}
