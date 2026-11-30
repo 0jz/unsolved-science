@@ -1,0 +1,11 @@
+# Distinguishing single-digit balance from normality
+
+The catalog equates decimal normality of π with equal limiting frequencies for its ten individual digits. For decimal normality every length-k word must have limiting frequency 10⁻ᵏ among overlapping blocks, for every k ≥ 1. The authors of an empirical normality study of π use this block definition, distinguish finite evidence from an infinite limit, and distinguish a fixed base from normality in all bases. [Bailey et al., §1](https://doi.org/10.1080/10586458.2012.665333)
+
+A single period gives an exact counterexample to the equivalence. The rational decimal 0.01234567890123456789… has frequency 1/10 for every digit. Its block 00 never occurs. Its block 01 occurs with frequency 1/10, ten times the required frequency.
+
+**Counterexamples through any prescribed block length.** Fix K ≥ 1. Form the directed graph on decimal words of length K−1. Each length-K word is an edge from its prefix of length K−1 to its suffix of that length. Every vertex has ten incoming and ten outgoing edges, and appending the digits of any target word gives a path to it. An Euler circuit therefore spells a cyclic word of length 10ᴷ in which every K-word starts exactly once. For K = 1 the graph has one vertex and ten labelled loops. Repeating the word gives a rational decimal. Every j-word for j ≤ K starts exactly 10^(K−j) times per period, by counting its extensions to K digits. At most 10ᴷ of the 10^(K+1) words of length K+1 can occur. Thus even exact agreement at every length up to an arbitrary finite cutoff cannot certify normality. This is the classical de Bruijn construction. [de Bruijn, A combinatorial problem](https://research.tue.nl/en/publications/a-combinatorial-problem/) · [Good, Normal Recurring Decimals](https://doi.org/10.1112/jlms/s1-21.3.167)
+
+For the fixed-base question the verifier must quantify over all positive block lengths and count overlapping windows in the infinite decimal expansion of π. A finite digit-frequency table can support an empirical contribution. Absolute normality additionally quantifies over every integer base b ≥ 2.
+
+Run `python check.py`. The program constructs actual cyclic witnesses for K = 1, 2, 3, 4 and checks every shorter histogram, including windows across the period boundary.
