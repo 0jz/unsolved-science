@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10006",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Specification audit of CS-10006 ('Can the shortest vector of a lattice be computed in polynomial time on a classical or quantum computer?') exposing five loopholes: (1) severe subfield misfiling under Computer Vision instead of Lattice Cryptography / Computational Complexity, (2) missing verifier verifiers/pending/cs-10006 paired with an incompatible exact_numeric_verifier adapter, (3) exact-SVP vs. gamma(n)-approximate GapSVP conflation (exact l2-SVP is already NP-hard under randomized reductions per Ajtai 1998, whereas poly(n)-approximate GapSVP in NP cap coNP remains open classically and quantumly), (4) omitted norm p in l_p and fixed-dimension n=O(1) / LLL exponential-factor 2^{(n-1)/2} trivialization, and (5) unpinned classical vs. quantum query/sieving models. Reproducible Python 3.12 script verifies exact LLL hitting ratio 1.0 on small n=4,6 lattices while documenting 2^{299.01} classical vs. 2^{271.36} quantum sieving scaling at n=1024, formalizing benchmark CS-10006-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-cs-10006.py",
+  "spec_issue": {
+    "loophole": "CS-10006 contains five compounding specification loopholes verified against the repository and live Crossref/arXiv records: (1) Subfield misfiling: cataloged under 'Computer Vision' (computer-science__computer-vision) rather than Lattice Algorithms & Post-Quantum Cryptography. (2) Missing verifier & adapter mismatch: verifiers/pending/cs-10006 does not exist on disk, and exact_numeric_verifier checks a scalar number rather than a formal complexity-theoretic proof (Lean 4 / Coq). (3) Exact-SVP vs. GapSVP_gamma conflation: asking whether 'the shortest vector' can be computed in polynomial time conflates exact SVP (gamma=1), which is already NP-hard under randomized reductions in l2 (Ajtai 1998, DOI 10.1145/276698.276705, 242 citations), with the actual open problem—poly(n)-approximate GapSVP_gamma (e.g. gamma = sqrt(n) or n), which lies in NP cap coNP (Aharonov-Regev) and underpins LWE/SIS cryptography. (4) Exponential-approximation & fixed-dimension loopholes: LLL (1982, DOI 10.1007/bf01457454, 3,132 citations) already runs in polynomial time with approximation factor 2^{(n-1)/2}, and fixed dimension n=O(1) is polynomial-time solvable via Kannan enumeration; jakeybakeypants-audit-cs-10006.py confirms exact rational LLL hits ratio 1.0 on n=4 (norm 1.0) and n=6 (norm 1.4142) knapsack lattices, whereas at n=1024 LLL guarantees only 2^{511.5} while classical (2^{0.292n} = 2^{299.01}) and quantum (2^{0.265n} = 2^{271.36}) sieving remain exponential vs. 2^{30.0} for n^3. (5) Omitted l_p norm & classical/quantum separation: fails to specify l_2 vs. l_infinity vs. l_1 norm (arXiv:2211.07900) and merges P/BPP vs. BQP into one ambiguous question.",
+    "proposed_fix": "Adopt anti-loophole benchmark CS-10006-B1 and replace exact_numeric_verifier with a formal proof verifier: (1) Reclassify subfield to Computational Complexity & Post-Quantum Cryptography. (2) Split into explicit formal targets over standard integer lattice bases B in Z^{n x m} in the Euclidean l_2 norm with growing rank n -> infinity: (a) Exact SVP: formal proof resolving whether SVP_1 in BQP (noting NP-hardness under randomized reductions already rules out P/BPP unless NP subset BPP), and (b) Approximate GapSVP_{gamma(n)} for explicit polynomial factor gamma(n) = n (or sqrt(n)): formal proof either placing GapSVP_{poly(n)} in P/BPP/BQP or establishing unconditional/worst-case hardness. (3) Explicitly forbid fixed-dimension n=O(1) algorithms, exponential approximation factors gamma(n) >= 2^{eps*n} (LLL/BKZ-constant-block), and heuristic sieving constants as solutions. (4) Require any claimed algorithm to beat exponential sieving (2^{0.292n} classical / 2^{0.265n} quantum) across benchmark dimensions n in {64, 128, 256, 512, 1024} while passing CS-10006-B1 exact LLL regression checks at n=4,6."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_computer_science#Polynomial_versus_nondeterministic-polynomial_time_for_specific_algorithmic_problems",
+    "https://doi.org/10.1007/bf01457454",
+    "https://doi.org/10.1145/276698.276705",
+    "https://arxiv.org/abs/1806.04087",
+    "https://arxiv.org/abs/1909.01986",
+    "https://arxiv.org/abs/2211.07900"
+  ]
+}
