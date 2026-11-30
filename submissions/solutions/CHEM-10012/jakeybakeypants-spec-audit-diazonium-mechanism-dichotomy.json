@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10012",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10012 poses a false binary ('SN1 or radical') for aryl diazonium dediazotization without conditioning on nucleophile/reductant redox potential, solvent, or substrate substituents, while a missing verifier (verifiers/pending/chem-10012) lets either mechanism be cherry-picked; formalized into CHEM-10012-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10012.py",
+  "payload": {
+    "problem_id": "CHEM-10012",
+    "title": "Do replacement reactions of aryl diazonium salts (dediazotizations) predominantly undergo SN1 or a radical mechanism?",
+    "benchmark_id": "CHEM-10012-B1",
+    "audit_findings": {
+      "false_binary_dichotomy": "Dediazotization mechanism is not invariant across 'replacement reactions of aryl diazonium salts': heterolytic SN1 (aryl cation Ar+) dominates in non-reducing polar protic solvents (H2O, TFE, HFIP), whereas SET radical pathways (Ar*) dominate with halide/Cu(I)/reductant donors (Sandmeyer, iodide, Fe2+, photoredox).",
+      "crossref_literature_resolved": [
+        {
+          "doi": "10.1021/cr00087a004",
+          "title": "Radical reactions of arenediazonium ions: An easy entry into the chemistry of the aryl radical",
+          "journal": "Chemical Reviews",
+          "year": 1988,
+          "citations": 774
+        },
+        {
+          "doi": "10.1021/ja00837a017",
+          "title": "Aromatic hydrogen isotope effects in reactions of benzenediazonium salts",
+          "journal": "Journal of the American Chemical Society",
+          "year": 1975,
+          "citations": 47
+        }
+      ],
+      "pubchem_species_audited": [
+        {
+          "label": "benzenediazonium",
+          "cid": 9718,
+          "formula": "C6H5N2+",
+          "molecular_weight": 105.12
+        },
+        {
+          "label": "benzenediazonium_BF4",
+          "cid": 5284485,
+          "formula": "C6H5BF4N2",
+          "molecular_weight": 191.92
+        },
+        {
+          "label": "TFE",
+          "cid": 6409,
+          "formula": "C2H3F3O",
+          "molecular_weight": 100.04
+        },
+        {
+          "label": "KI",
+          "cid": 4875,
+          "formula": "IK",
+          "molecular_weight": 166.0028
+        }
+      ],
+      "eyring_sn1_vs_marcus_set_branching_298K": {
+        "water_nonreducing_2.00V": {
+          "k_SN1_s_inv": 2.501e-06,
+          "pseudo1_k_SET_s_inv": 2.942e-21,
+          "radical_branching_pct": 0.0
+        },
+        "weak_donor_1.15V": {
+          "pseudo1_k_SET_s_inv": 3.093e-05,
+          "radical_branching_pct": 92.5188
+        },
+        "iodide_0.55V": {
+          "pseudo1_k_SET_s_inv": 1788.0,
+          "radical_branching_pct": 100.0
+        },
+        "Cu_I_0.15V": {
+          "pseudo1_k_SET_s_inv": 6255000.0,
+          "radical_branching_pct": 100.0
+        }
+      },
+      "verification_gap": "Assigned tier3_hybrid_lab / protocol_peer_review with unimplemented verifiers/pending/chem-10012 and no mechanistic benchmark dataset."
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10012-B1",
+      "name": "Condition-Indexed SN1 vs. SET-Radical Branching Ratio & Kinetic Isotope Benchmark for Arenediazonium Dediazotization",
+      "track_a_quantitative_branching_map": {
+        "requirement": "Predict mechanistic branching fraction f_radical(Ar-X, Nu, solvent, T) and activation free energies dG_act across a >= 12-condition Hammett + redox matrix spanning electron-donating/withdrawing aryl substituents (4-OMe, H, 4-NO2) and nucleophile/solvent pairs (H2O, TFE, MeOH, I-, CuCl, Ascorbate/Ru(bpy)3).",
+        "pass_criteria": "Reproduce experimental rate laws (1st-order vs 2nd-order in [Nu]), 15N/14N and ortho/alpha-D kinetic isotope effects within <= 0.02 KIE units, and radical-trap (TEMPO/cyclization) yields within <= 10% across all matrix cells."
+      },
+      "track_b_mechanistic_spectroscopy_and_kie": {
+        "requirement": "Experimental determination of borderline regime branching using simultaneous radical-clock / TEMPO trapping, 15N KIE, and stopped-flow or EPR kinetics under controlled O2-free and trace-donor-free conditions.",
+        "pass_criteria": "Quantify transition boundary E_donor_crossover (to +/- 0.05 V vs SCE) separating heterolytic aryl-cation solvolysis from SET aryl-radical chain/cage pathways with >= 95% mass balance."
+      },
+      "explicit_non_passes": [
+        "Blanket 'SN1' or 'Radical' answers without specifying E_red(ArN2+), E_ox(Nu/solvent), [Nu], and solvent nucleophilicity/ionizing power",
+        "Literature citations to Galli (1988, DOI:10.1021/cr00087a004) or Swain et al. (1975, DOI:10.1021/ja00837a017) presented as an unconditioned binary verdict",
+        "Gas-phase static DFT barriers neglecting explicit solvent cage recombination and trace-reductant SET catalysis"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10012/artifacts/jakeybakeypants-audit-chem-10012.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10012 has three specification loopholes: (1) False binary dichotomy: asking whether aryl diazonium replacement reactions 'predominantly undergo SN1 or a radical mechanism' omits substrate substituent electronics (Hammett sigma), nucleophile/reductant oxidation potential, concentration [Nu], and solvent, even though dediazotizations bifurcate between heterolytic SN1 (Swain et al. 1975, DOI:10.1021/ja00837a017, 47 citations) and SET radical mechanisms (Galli 1988, DOI:10.1021/cr00087a004, 774 citations); (2) Cherry-picking loophole: our live Eyring-vs-Marcus calculation at 298.15 K shows radical branching swings from 0.0% in non-reducing water (E_donor=2.00 V vs SCE, k_SN1=2.501e-6 s^-1 vs k_SET=2.942e-21 s^-1) to 92.52% at E_donor=1.15 V and 100.0% with I- (0.55 V) or Cu(I) (0.15 V), so either binary answer is trivially defensible by picking one reaction class; (3) Missing verifier: verifiers/pending/chem-10012 is unimplemented and PubChem lacks redox/KIE data.",
+    "proposed_fix": "Replace the unconditioned binary dichotomy with anti-loophole benchmark CHEM-10012-B1: require a condition-indexed mechanistic branching map f_radical(Ar-X, Nu, solvent, T) across a >= 12-condition Hammett x redox/solvent matrix predicting rate orders, 15N/D kinetic isotope effects (<= 0.02 KIE units), radical-clock/TEMPO trapping yields (<= 10%), and the experimental E_donor crossover boundary (+/- 0.05 V vs SCE), explicitly rejecting unconditioned 'SN1' or 'Radical' generalizations."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Organic_chemistry_problems",
+    "https://doi.org/10.1021/cr00087a004",
+    "https://doi.org/10.1021/ja00837a017",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/9718"
+  ]
+}
