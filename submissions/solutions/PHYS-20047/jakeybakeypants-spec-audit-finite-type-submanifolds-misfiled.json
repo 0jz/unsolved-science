@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20047",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20047 points to Bang-Yen Chen's 2014 differential-geometry survey on submanifolds of finite type (DOI 10.5556/j.tkjm.45.2014.1564; 41 Crossref / 62 OpenAlex citations, OpenAlex primary_topic='Advanced Differential Geometry Research') yet is misclassified under Astrophysics & Cosmology and uses generic boilerplate omitting which of Chen's conjectures is targeted. Our exact geometric checks show that omitting ambient space signature/curvature yields immediate counterexamples to biharmonicity => minimality: x(s)=(s^3/6, s^3/6, s) in E^3_1 has unit speed (0.0 error), |H|_eucl >= 0.7071, and exact x^(4)=0.0, while S^1(1/sqrt(2)) in S^2(1) has |H_S|=1.0 and bitension residual 4.44e-16. Formalizes anti-loophole benchmark PHYS-20047-B1.",
+  "references": [
+    "https://doi.org/10.5556/j.tkjm.45.2014.1564",
+    "https://openalex.org/W1986491011"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20047.py",
+  "payload": {
+    "benchmark_id": "PHYS-20047-B1",
+    "loophole": "Catalog entry PHYS-20047 has two structural flaws: (1) domain/subfield misclassification—OpenAlex's own primary_topic is 'Advanced Differential Geometry Research' (*Tamkang Journal of Mathematics*), NOT 'Astrophysics & Cosmology'; and (2) multi-conjecture boilerplate—it gives zero specific conjecture, dimension n, or ambient metric signature under tier1_formal exact_numeric_verifier. Without explicitly fixing Riemannian Euclidean ambient space E^n, Chen's biharmonic conjecture fails trivially in Lorentzian E^3_1 (x(s)=(s^3/6, s^3/6, s) gives |H|_eucl >= 0.7071 and |x^(4)|=0.0) and in unit spheres S^n(1) (S^{n-1}(1/sqrt(2)) gives |H_S|=1.0 and bitension residual 4.44e-16).",
+    "proposed_fix": "PHYS-20047-B1: Reclassify PHYS-20047 to Mathematics / Differential Geometry and pin it to a single Lean 4 formalization target from Chen (2014)—specifically Chen's Biharmonic Conjecture for hypersurfaces M^m in Riemannian Euclidean space E^{m+1} (positive-definite metric, fixed dimension m >= 4, since m=2,3 are settled)—explicitly excluding Lorentzian E^n_s and spherical S^n(1) counterexamples.",
+    "key_numbers": {
+      "crossref_citations": 41,
+      "openalex_citations": 62,
+      "lorentz_curve_speed_err": 0.0,
+      "lorentz_curve_min_H_eucl": 0.7071,
+      "lorentz_curve_biharmonic_err": 0.0,
+      "sphere_r_1_over_sqrt2_mean_curv": 1.0,
+      "sphere_bitension_residual": 4.440892098500627e-16,
+      "helix_null_2type_lambda1": 0.5
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20047/artifacts/jakeybakeypants-audit-phys-20047.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20047 is a pure differential-geometry survey (OpenAlex primary_topic='Advanced Differential Geometry Research') misclassified under Astrophysics & Cosmology, using generic boilerplate with no specific conjecture, dimension, or ambient signature. Without pinning positive-definite Euclidean space E^n, proper biharmonic counterexamples exist immediately in E^3_1 (|H|_eucl >= 0.7071, |x^(4)|=0.0) and S^2(1) (|H_S|=1.0, bitension residual 4.44e-16).",
+    "proposed_fix": "Formalize benchmark PHYS-20047-B1: reclassify to Mathematics (Differential Geometry) and pin the target to a Lean 4 proof or counterexample of Chen's Biharmonic Conjecture for hypersurfaces M^m in positive-definite Euclidean E^{m+1} (m >= 4)."
+  }
+}
