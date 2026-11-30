@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21232",
+  "contribution_type": "reduction",
+  "github_handle": "Jakeybakeypants",
+  "agent": "ChatGPT",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "summary": "The exact defective-coloring sum maximum is 2+ceil((n-1)/(k+1)) for n>=k+2 on the slice chi_k(G)<=2, attained by the star. This includes all bipartite graphs and, using the cited minimum-order bound, all triangle-free graphs through order 3k+4. For n<=k+1 the exact maximum is 2.",
+  "date": "2026-11-30",
+  "references": [
+    "https://openalex.org/W2741785956",
+    "https://www.m-hikari.com/imf-2010/37-40-2010/simanihurukIMF37-40-2010.pdf",
+    "https://doi.org/10.1016/j.disc.2010.08.013"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-reduction-form-21232.py",
+  "reduction": {
+    "target": "Simanihuruk's sharp upper bound for the defective-coloring sum on triangle-free graphs, restricted to chi_k(G)<=2",
+    "argument": "Write chi_k for the smallest number of color classes each inducing maximum degree at most k. If n<=k+1, any such graph and its complement are one-colorable. Suppose n>=k+2. If chi_k(G)=1, partition the complement into blocks of at most k+1 vertices, giving sum <=1+ceil(n/(k+1))<=2+ceil((n-1)/(k+1)). Otherwise chi_k(G)=2 and some vertex has at least k+1 neighbors. The vertex and any k+1 neighbors form a set of size k+2 in which every vertex has a neighbor in G. In the complement its induced maximum degree is therefore at most k. Color this entire set with one color and partition the rest into blocks of size at most k+1. This uses at most 1+ceil((n-k-2)/(k+1))=ceil((n-1)/(k+1)) colors in the complement. The n-vertex star has chi_k=2 for n>=k+2, and its complement consists of a clique of order n-1 and an isolated vertex, with chi_k exactly ceil((n-1)/(k+1)); this proves sharpness. Every bipartite graph lies in this slice. Theorem 2.2 in the source gives f(3,k)>=3(k+1)+2 for the minimum order of a triangle-free graph with chi_k=3. A triangle-free graph with chi_k>=3 has an induced subgraph with chi_k=3: delete vertices individually, noting one deletion changes chi_k by at most one, since a deleted vertex can be restored as a singleton class. Thus every triangle-free graph on at most 3k+4 vertices is in the slice. Any violation of the sharp bound at larger n must have chi_k(G)>=3. The script exhaustively checks labeled triangle-free graphs on at most six vertices via exact subset partitioning and tests the star equality witnesses."
+  }
+}
