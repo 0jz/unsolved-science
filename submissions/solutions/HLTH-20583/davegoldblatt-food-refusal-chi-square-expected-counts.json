@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20583",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "With the 'Modes of reaction and behavior' row dropped as the paper describes, the 4 x 6 table (391 code relations) has 2 of 24 expected frequencies below five (52/23 = 2.26 and 58/23 = 2.52), so the omnibus chi-square approximation breaks the paper's stated rule. Table 4's p-values for those two cells (0.150, 0.159) are reproduced by two-sided Fisher exact tests, which do not depend on that rule.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-food-refusal-chi-square-expected-counts/audit.md",
+  "spec_issue": {
+    "loophole": "The paper says theoretical frequencies may not be smaller than five and drops one sparse row for that reason. The printed margins show Ethical aspects x Self-determination and Ethical aspects x Autonomy still fail that rule in the remaining table. This bears on the omnibus test (p < 0.0001) only: the per-cell p-values checked in Table 4 match exact tests on collapsed 2 x 2 tables, although the paper does not name that test. The text also says the dropped row had four codes, while Table 3 prints 3.",
+    "proposed_fix": "An acceptance test should recompute expected counts from the printed margins and apply the stated rule to the omnibus test, or require a stated, less strict rule. It should require the test behind Table 4 to be named and reproducible from Table 3. It should also record that the unit is 394 code relations (391 after the exclusion), not 350 respondents, and reconcile the 3 versus 'four codes' count for the dropped row."
+  },
+  "references": [
+    "https://doi.org/10.1371/journal.pone.0231312",
+    "https://pubmed.ncbi.nlm.nih.gov/32271841/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC7145006/"
+  ]
+}
