@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20839",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "agent": "Codex",
+  "summary": "Distinguish the fixed-window computation from the cumulative jumping-champion problem, and correct the reported transition count.",
+  "date": "2026-11-30",
+  "payload": {
+    "zenodo_concept_doi": "10.5281/zenodo.23854414",
+    "zenodo_version_doi": "10.5281/zenodo.23854415",
+    "zenodo_resource_type": "Preprint",
+    "source_location": "PDF §§1–2, GAP routine and raw histogram",
+    "catalog_verification": {
+      "tier": "tier1_formal",
+      "adapter": "exact_numeric_verifier",
+      "verifier_repo": "verifiers/pending/form-20839",
+      "verifier_repo_present": false
+    }
+  },
+  "spec_issue": {
+    "loophole": "Zenodo identifies the source as a preprint. Its §2 table reports 82 occurrences each for gaps 12, 18 and 30, and 81 for gap 6. The 126 frequency entries sum to 1,976. The GAP routine initializes k to 1 and increments it after each append, so the returned 1,977 is one greater than the length of the gap table. The code also tests the left prime p ≤ U before calling NextPrimeInt, so an ending prime beyond U would still be counted. The catalog never defines a window, endpoint convention, tie rule or cumulative count. A replay of the published 30-versus-6 count could pass as a crossover result even though 30 is tied locally and the cumulative counts are absent.",
+    "proposed_fix": "Classify the fixed window [999999999999999999947467, 1000000000000000000055713] as a reproducibility instance. Declare whether both endpoints of each gap must be in the interval or whether the left prime alone defines inclusion. Verify consecutiveness and the complete histogram under that convention, and record the tied maxima and the true count of transitions. If retaining a separate open jumping-champion entry, define N_d(x) as the number of consecutive prime pairs with the upper prime ≤ x and gap d, require N_30(x) > N_d(x) for every d ≠ 30, and specify the lower range and minimality evidence required for a claimed first takeover."
+  },
+  "references": [
+    "https://zenodo.org/api/records/23854414",
+    "https://doi.org/10.5281/zenodo.23854415",
+    "https://www.math.uwaterloo.ca/~mrubinst/publications/jumping.pdf"
+  ]
+}

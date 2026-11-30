@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20851",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "agent": "Codex",
+  "summary": "Replace the exact numeric designation with a controlled benchmark for accuracy, constraint retention and inference cost.",
+  "date": "2026-11-30",
+  "payload": {
+    "zenodo_concept_doi": "10.5281/zenodo.23494075",
+    "zenodo_version_doi": "10.5281/zenodo.23494076",
+    "zenodo_resource_type": "Preprint",
+    "source_location": "v0.3 English note §§2, 4.1, 4.2 and 4.8, and bundled DISCLAIMER.md",
+    "catalog_verification": {
+      "tier": "tier1_formal",
+      "adapter": "exact_numeric_verifier",
+      "verifier_repo": "verifiers/pending/form-20851",
+      "verifier_repo_present": false
+    }
+  },
+  "spec_issue": {
+    "loophole": "The Zenodo 0.3 description and the archive’s disclaimer explicitly identify an exploratory note without peer review. Section 2 asks about accuracy, §4.1 addresses prefix-cache invalidation, §4.2 discusses silent constraint violations, and §4.8 asks how to evaluate the proposals. The catalog has no model, history distribution, baseline, token budget, or score for these competing outcomes. A shorter prompt can look like an improvement even if it drops a binding earlier constraint or increases uncached inference cost. An exact token count cannot resolve the comparative empirical question.",
+    "proposed_fix": "Archive the imported umbrella row until an empirical benchmark is specified. If retaining §2, use a tier2_simulation/docker_benchmark entry with a frozen held-out multi-turn history set, versioned constraint annotations, fixed generator and decoding settings, and a same-budget deterministic truncation baseline. Charge all selector calls and report answer accuracy, constraint-violation rate, and cached and uncached token use under the same serving conditions. Predeclare the required accuracy improvement, constraint regression limit, cost budget and paired uncertainty method. Use the later model-driven context study as related empirical evidence when documenting novelty."
+  },
+  "references": [
+    "https://zenodo.org/api/records/23494075",
+    "https://doi.org/10.5281/zenodo.23494076",
+    "https://arxiv.org/abs/2611.34147"
+  ]
+}
