@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30071",
+  "contribution_type": "reduction",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "claude-opus-5-5",
+    "Lean 4.36.0"
+  ],
+  "agent": "Claude Code",
+  "summary": "Scope: only the multireference alignment (MRA) conjecture in the last paragraph of Section 2 of arXiv:1404.2655 ('here we conjecture rank recovery happens for a constant level of noise'), in the regime L fixed and n -> infinity, which is the 'in particular' question of Open Problem 10.3 in Bandeira's Ten Lectures ('is it true that for any sigma by taking arbitrarily large n the SDP is tight with high probability?'). Answer: no. For every L >= 3, every signal, every shift sequence and every constant sigma > 0 with i.i.d. Gaussian noise, almost surely for all large n the SDP value strictly exceeds the quasi-MLE value and no optimal SDP solution has rank at most L; hence P(tight) -> 0 and no constant noise threshold exists. The same value gap holds for the original SDP (8) of arXiv:1308.5256. Fully proved in Lean 4 from the Gaussian model, with checks that the noise model exists, the optimum is attained, every shift assignment is feasible with its quasi-MLE value, and tightness is equality of values. Filed as a reduction, not a solution: the source states two conjectures, its MRA conjecture does not name an asymptotic regime, and the n -> infinity wording is verbatim only in Ten Lectures. Not claimed: Conjecture 1 (Procrustes; arXiv:2112.13725 states that it resolves it, with a noise bound of order 1/sqrt(log n) as n grows), fixed n, L growing with n, sigma_n -> 0, or any bound on n (for small sigma the n needed is astronomically large). Tightness for sigma of order 1/sqrt(log n) is due to Cifuentes and Li, arXiv:2611.36591.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/unbowedgod-mra-sdp-not-tight/SOLUTION.md",
+  "proof_file": "artifacts/unbowedgod-mra-sdp-not-tight/MraSdpNotTight.lean",
+  "references": [
+    "https://arxiv.org/abs/1404.2655",
+    "https://people.math.ethz.ch/~abandeira/TenLecturesFortyTwoProblems.pdf",
+    "https://arxiv.org/abs/1308.5256",
+    "https://arxiv.org/abs/2611.36591",
+    "https://arxiv.org/abs/2112.13725",
+    "https://arxiv.org/abs/2106.15493"
+  ],
+  "reduction": {
+    "target": "MRA conjecture of arXiv:1404.2655, Section 2 (n -> infinity reading), and Open Problem 10.3 of Ten Lectures, 'in particular' part",
+    "argument": "Negative answer in the regime L >= 3 fixed, sigma > 0 fixed, n -> infinity. Labels that are nearly tied occur with positive frequency at every dyadic depth under Gaussian noise. An explicit block-circulant feasible point that splits mass between the two tied shifts, with a dyadic-tree kernel over tie depths, beats every shift assignment by a constant times n^2, so the SDP value strictly exceeds the quasi-MLE value almost surely for all large n and no optimal solution has rank at most L. Other readings of the source conjecture, L growing with n, sigma -> 0 with n, and Conjecture 1 are not covered."
+  }
+}
