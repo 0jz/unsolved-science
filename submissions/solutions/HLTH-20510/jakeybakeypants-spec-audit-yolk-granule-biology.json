@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20510",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20510 misfiles an oviparous developmental-biology review under Medicine & Clinical Sciences > Obstetrics & Gynecology (0 ClinicalTrials.gov matches; 0 reviewed human vitellogenins in UniProtKB vs 5 chicken, 4 frog, 5 fly) and mislabels it tier2_simulation with no verifier. Formalized as HLTH-20510-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20510 has three specification defects: (1) Severe domain/subfield misfiling: catalog places doi:10.1002/mrd.23555 (Ramos, Machado, Masuda & Gomes, Mol. Reprod. Dev. 89(2):86-94, Feb 2022; 28 Crossref / 32 OpenAlex citations) in Medicine & Clinical Sciences > Obstetrics & Gynecology, whereas its abstract explicitly scopes yolk granules (Ygs) to oviparous (egg-laying) animals. Live ClinicalTrials.gov v2 queries return 0 studies for 'yolk granules' and 0 for 'vitellogenin'; UniProtKB Swiss-Prot (reviewed:true) returns 0 human vitellogenin/yolk proteins vs 5 in Gallus gallus, 4 in Xenopus laevis, and 5 in Drosophila melanogaster; and OpenAlex's T10364 topic score is only 0.6973 alongside Life Sciences topics T10268 and T10584. (2) Review-article & tier2 mismatch: OpenAlex classifies it as 'review', yet catalog specifies docker_benchmark (verifiers/pending/hlth-20510 does not exist). (3) Whole-embryo lysate loophole: bulk acidic homogenization inflates dormant cathepsin activity 6.9x (0.145->1.0) and collapses a true 5.59x developmental mobilization dynamic range to 1.0x.",
+    "proposed_fix": "Reclassify domain/subfield to Life Sciences > Molecular & Developmental Biology (removing Obstetrics & Gynecology) and verification tier to tier3_hybrid_lab, and formalize HLTH-20510 as HLTH-20510-B1 (Intact-Organelle Oviparous Yolk-Granule Mobilization & Cargo Benchmark): specify a concrete oviparous model organism (e.g. zebrafish, Xenopus, Drosophila, or triatomine/tick vector); require intact-organelle isolation and live in-embryo pH/V-ATPase acidification reporters (LysoSensor/pHluorin) plus stage-resolved proteomics/RIP-seq proving regulated mobilization of non-nutritional cargoes (mRNA, endosymbionts, paracrine factors); ban bulk homogenate proteolysis or human/mammalian placental claims; and require V-ATPase/cathepsin perturbation controls measuring embryonic viability."
+  },
+  "payload": {
+    "problem_id": "HLTH-20510",
+    "title": "Open questions on the functional biology of the yolk granules during embryo development",
+    "source_paper": {
+      "citation": "Ramos I, Machado E, Masuda H, Gomes F. Open questions on the functional biology of the yolk granules during embryo development. Mol. Reprod. Dev. 89(2):86-94 (2022). doi:10.1002/mrd.23555",
+      "openalex_type": "review",
+      "openalex_primary_topic": "T10364 (score 0.6973)",
+      "openalex_life_sciences_topics": [
+        "T10268 (Developmental Biology and Gene Regulation, Molecular Biology)",
+        "T10584 (Reproductive Physiology in Livestock, Animal Science and Zoology)"
+      ],
+      "catalog_subfield": "Obstetrics & Gynecology",
+      "crossref_citations": 28,
+      "openalex_citations": 32
+    },
+    "clinicaltrials_v2_relevance": {
+      "yolk_granules_total_count": 0,
+      "vitellogenin_total_count": 0
+    },
+    "uniprot_swissprot_vitellogenin_counts": {
+      "Homo_sapiens_9606": 0,
+      "Gallus_gallus_9031": 5,
+      "Xenopus_laevis_8355": 4,
+      "Drosophila_melanogaster_7227": 5
+    },
+    "loophole_simulation": {
+      "early_unmobilized_intact_flux": 0.145,
+      "mid_mobilized_intact_flux": 0.81,
+      "bulk_acid_lysate_flux": 1.0,
+      "early_lysate_inflation_factor": 6.9,
+      "true_biological_dynamic_range_fold": 5.59,
+      "bulk_lysate_apparent_dynamic_range_fold": 1.0
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20510-B1",
+      "name": "Intact-Organelle Oviparous Yolk-Granule Mobilization & Cargo Benchmark",
+      "target_organism_scope": "Explicitly anchored to an oviparous model system (e.g. Danio rerio, Xenopus laevis, Drosophila melanogaster, or oviparous arthropod); placental mammals excluded.",
+      "anti_loophole_constraints": [
+        "Ban Obstetrics & Gynecology / human clinical extrapolation.",
+        "Ban whole-embryo acidic homogenate protease assays that destroy compartment pH-gating and collapse developmental dynamic range.",
+        "Require intact density-gradient Yg isolation plus live intra-organelle pH/V-ATPase reporters and targeted genetic/pharmacological loss-of-function perturbation linked to stage-specific embryonic viability."
+      ]
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20510.py",
+  "references": [
+    "https://doi.org/10.1002/mrd.23555",
+    "https://api.crossref.org/works/10.1002%2Fmrd.23555",
+    "https://api.openalex.org/works/https://doi.org/10.1002/mrd.23555",
+    "https://clinicaltrials.gov/api/v2/studies",
+    "https://rest.uniprot.org/uniprotkb/search"
+  ]
+}
