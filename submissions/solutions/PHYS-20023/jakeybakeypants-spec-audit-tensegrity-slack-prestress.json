@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20023",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20023 points to a 2008/2009 Mechanism and Machine Theory review on tensegrity dynamics (DOI 10.1016/j.mechmachtheory.2008.06.008; 120 Crossref / 145 OpenAlex citations) using generic boilerplate while referencing a nonexistent docker_benchmark container (verifiers/pending/phys-20023) with zero tensegrity topology, prestress force density, cable-slackening constraint, or dynamic impact target. Our exact and RK4 checks expose two tensegrity dynamics loopholes: (1) bilateral-spring linearization allows -60.0 N cable compression at x=0.08 m (above x_slack=0.02 m), inflating restoring force +60.0% (160.0 N vs. 100.0 N) and shifting oscillation period by +23.4339% (0.140496 s vs. 0.17342 s), and (2) linear material-stiffness solvers omit geometric stress-stiffness K_G=100.0 N/m, predicting 0 Hz collapse on infinitesimal mechanisms (1.5915 Hz real). Formalizes anti-loophole benchmark PHYS-20023-B1.",
+  "references": [
+    "https://doi.org/10.1016/j.mechmachtheory.2008.06.008",
+    "https://openalex.org/W2089279464"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20023.py",
+  "payload": {
+    "benchmark_id": "PHYS-20023-B1",
+    "loophole": "Catalog entry PHYS-20023 wraps a 2008/2009 tensegrity dynamics review in generic OpenAlex boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20023) with zero tensegrity connectivity, prestress force-density state q, or nonlinear contact/slackening physics. Without enforcing unilateral cable tension (T >= 0), finite-rotation geometric stress-stiffness K_G(q), and Euler-buckling limits on struts, linear bilateral truss models apply unphysical -60.0 N cable compression (+60.0% force error, +23.4339% period error at x=0.08 m) while K_E-only linearizations collapse on infinitesimal mechanisms (0 Hz vs. 1.5915 Hz).",
+    "proposed_fix": "PHYS-20023-B1: Publish a concrete fixed-seed nonlinear Class-1 / Class-k tensegrity dynamics benchmark container (e.g. prestressed 3-strut Snelson prism and multi-stage tensegrity tower under large-amplitude impact/deployment) enforcing: (1) unilateral tension-only cable constitutive law (T_i >= 0, zero compressive capacity), (2) full finite-strain geometric stiffness K_G(q) and strut Euler buckling check, (3) energy conservation / Rayleigh-damping benchmark accuracy (<= 1e-4 drift in conservative tests), and (4) modal frequency + post-slack transient agreement against an exact nonlinear ODE baseline.",
+    "key_numbers": {
+      "crossref_citations": 120,
+      "openalex_citations": 145,
+      "x_slack_m": 0.02,
+      "x_test_m": 0.08,
+      "t_right_unphysical_n": -60.0,
+      "f_real_n": 100.0,
+      "f_bilateral_n": 160.0,
+      "force_overestimate_pct": 60.0,
+      "period_bilateral_s": 0.140496,
+      "period_unilateral_s": 0.17342,
+      "period_shift_pct": 23.4339,
+      "k_e_mechanism": 0.0,
+      "k_g_mechanism_n_per_m": 100.0,
+      "omega_mechanism_rad_s": 10.0,
+      "freq_mechanism_hz": 1.5915
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20023/artifacts/jakeybakeypants-audit-phys-20023.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20023 cites a 2008/2009 review on tensegrity dynamics with generic boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20023) with zero topology, prestress, or unilateral cable physics. Bilateral-spring approximations permit -60.0 N unphysical cable compression (+60.0% force error, +23.4339% period error), while omitting geometric stiffness K_G predicts 0 Hz singular collapse on infinitesimal mechanisms (1.5915 Hz real).",
+    "proposed_fix": "Formalize benchmark PHYS-20023-B1: specify a nonlinear Class-1/Class-k tensegrity impact and deployment container enforcing unilateral cable tension (T_i >= 0), finite-strain geometric stress-stiffness K_G(q), strut buckling checks, and post-slack transient accuracy."
+  }
+}
