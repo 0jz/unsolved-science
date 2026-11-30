@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40008",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PROT-40008 is a pre-AF2 2019 review stub vulnerable to solved monomer-folding and in-silico scRMSD-only loopholes; formalized as wet-lab allosteric/ligand-coupled & catalytic design benchmark PROT-40008-B1 with live Crossref & RCSB PDB v2 audit.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40008.py",
+  "payload": {
+    "problem_id": "PROT-40008",
+    "title": "Advances in protein structure prediction and design",
+    "result": "Spec audit, not a protein-design model: PROT-40008 contains only generic boilerplate ('Protein folding & structural biology frontier (2019, 968 citations)...') pointing to a pre-AlphaFold2 review (Kuhlman & Bradley 2019) with no implemented verifier (verifiers/pending/prot-40008). Static monomer structure prediction and apo backbone designability are now largely solved (AlphaFold2, RFdiffusion + ProteinMPNN). This submission formalizes the genuinely open frontier into PROT-40008-B1 (wet-lab ligand-coupled allosteric switches, small-molecule binders, and multi-turnover de novo catalysts) backed by a live Crossref & RCSB PDB v2 audit.",
+    "method": "Audited PROT-40008 and verified live Crossref metadata for Kuhlman & Bradley (2019, NRMBC), Jumper et al. (2021, Nature, AlphaFold2), and Watson et al. (2023, Nature, RFdiffusion). Implemented a zero-dependency Python 3.12 script querying live RCSB PDB Search API v2 and RCSB Core API to quantify total protein PDB entries vs DE NOVO PROTEIN entries, de novo entries with non-polymer ligands, and de novo entries carrying EC enzyme classifications, alongside four canonical de novo milestones (1QYS Top7, 6MRR LOCKR, 7JZM LCB1, 2RKX KE07).",
+    "source_paper": {
+      "citation": "Kuhlman B, Bradley P. Advances in protein structure prediction and design. Nat. Rev. Mol. Cell Biol. 20:681-697 (2019). doi:10.1038/s41580-019-0163-x",
+      "type": "Pre-AlphaFold2 review article summarizing prediction & design before deep-learning structure revolution",
+      "what_it_does_not_contain": "No single post-AF2 quantitative benchmark, no wet-lab experimental success-rate threshold, no allosteric switching-ratio or binding-affinity Kd target, and no falsification criterion."
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (3 DOIs), RCSB PDB Search API v2 (search.rcsb.org/rcsbsearch/v2/query), and RCSB Core API, queried 2026-11-30.",
+      "artifact_results_file": "artifacts/jakeybakeypants-baseline-audit-prot40008-results.json",
+      "caveats": [
+        "Out of 258,547 protein entries in RCSB PDB, only 2,141 (0.828%) are annotated DE NOVO PROTEIN, only 1,036 (0.401%) are de novo with any non-polymer ligand (many of which are crystallization buffer ions/solvents rather than designed functional ligands), and only 81 (0.0313%) carry an EC enzyme lineage.",
+        "In-silico self-consistency metrics (AF2/ESMFold scRMSD < 2.0 A, pLDDT > 90, ipAE < 10) measure backbone designability, NOT experimental solubility, binding affinity (Kd), conformational switching free-energy (delta-delta-G), or catalytic turnover (k_cat/K_M).",
+        "Because PROT-40008 is a 2019 pre-AF2 review with tier2_simulation/docker_benchmark criteria, any in-silico folding or apo-designability benchmark would reward-hack already-solved monomer prediction."
+      ]
+    },
+    "key_numbers": {
+      "rcsb_all_protein_entries": 258547,
+      "rcsb_de_novo_protein_entries": 2141,
+      "rcsb_de_novo_pct_of_pdb": 0.828,
+      "rcsb_de_novo_with_ligand_entries": 1036,
+      "rcsb_de_novo_with_ligand_pct_of_pdb": 0.401,
+      "rcsb_de_novo_with_ec_enzyme_entries": 81,
+      "rcsb_de_novo_with_ec_enzyme_pct_of_pdb": 0.0313,
+      "crossref_kuhlman2019_cites": 792,
+      "crossref_af2_2021_cites": 47853,
+      "crossref_rfdiffusion_2023_cites": 2658,
+      "benchmark_pass": "NOT MET: Only 0.828% of PDB entries are de novo proteins and 0.0313% (81/258,547) carry EC enzyme annotations; PROT-40008 lacks wet-lab functional hit-rate, affinity, and allosteric-switching criteria."
+    },
+    "loophole": "PROT-40008 contains only boilerplate ('Protein folding & structural biology frontier (2019, 968 citations)...') pointing to a pre-AlphaFold2 review (Kuhlman & Bradley 2019) with spec_audit=community_audit_needed and no implemented docker_benchmark verifier (verifiers/pending/prot-40008). Because static monomer structure prediction (AlphaFold2, 47,853 cites) and apo de novo backbone design (RFdiffusion, 2,658 cites) are now largely solved, grading PROT-40008 on RMSD/lDDT or in-silico self-consistency (scRMSD < 2 A) creates massive reward-hacking loopholes: (1) re-benchmarking monomer folding on pre-cutoff PDB splits; (2) reporting high in-silico designability (scRMSD/pLDDT) without wet-lab expression, solubility, or functional activity; (3) claiming 'de novo design' by mutating natural scaffolds (>30% sequence identity to PDB/UniRef90); or (4) omitting experimental hit-rate denominators (cherry-picking 1 binder from 10^5 yeast-display clones without reporting zero-shot computational hit rate).",
+    "loophole_free_spec": {
+      "id": "PROT-40008-B1",
+      "name": "Post-AF2 functional de novo protein design benchmark: allosteric switches, small-molecule binders & wet-lab hit rates",
+      "mandatory_novelty_and_denominator_rules": [
+        "Sequence novelty: <= 30% global sequence identity against UniRef90, NCBI nr, and RCSB PDB.",
+        "Zero-shot experimental hit-rate denominator: pre-register the exact pool of <= 96 computationally designed sequences (no hidden library screening of 10^4-10^7 random mutants) and report exact expression, monodisperse SEC solubility, and functional hit rate across all tested designs."
+      ],
+      "track_a_allosteric_ligand_switch": "Design a de novo multi-state allosteric protein switch toggling between two distinct experimentally verified conformations (delta-RMSD >= 3.0 A by X-ray/cryo-EM/NMR) upon binding a specified small-molecule effector, achieving >= 50-fold functional/reporter dynamic range, K_d <= 1 uM (ITC/SPR/BLI), and >= 10% experimental hit rate within <= 96 tested designs.",
+      "track_b_de_novo_small_molecule_binder": "Design a de novo binder (<= 30% sequence identity to natural binders) for a non-heme, polar/flexible drug-like small molecule (MW 200-600 Da) achieving K_d <= 100 nM by ITC/SPR, >= 100-fold selectivity against a close structural analog, experimental co-crystal/cryo-EM structure within <= 1.5 A ligand-pocket heavy-atom RMSD of the design, and >= 10% experimental hit rate.",
+      "track_c_wet_lab_catalysis": "Design a de novo enzyme (<= 30% sequence identity, <= 96 tested designs, no directed evolution) achieving multi-turnover Michaelis-Menten catalysis (TTN >= 100, k_cat/K_M >= 10^4 M^-1 s^-1, k_cat/k_uncat >= 10^5) with >= 95% purity and active-site knockout control (>= 90% activity loss).",
+      "explicit_non_passes": [
+        "Monomer structure-prediction RMSD/lDDT benchmarks on pre-cutoff PDB chains already solved by AF2/AF3",
+        "In-silico-only designability metrics (scRMSD < 2 A, pLDDT > 90, pAE < 10) without wet-lab expression, binding (Kd), or catalysis measurements",
+        "Cherry-picking a single functional variant from >10^4 directed-evolution/display clones without reporting zero-shot computational hit rate",
+        "Mutating natural enzyme/binding scaffolds (>30% sequence identity) presented as de novo design"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PROT-40008/artifacts/jakeybakeypants-baseline-audit-prot40008.py (zero external dependencies; Python 3.12 stdlib only). Queries Crossref (3 DOIs), RCSB PDB Search API v2 (4 global counts), and RCSB Core API (1QYS, 6MRR, 7JZM, 2RKX) live, writes jakeybakeypants-baseline-audit-prot40008-results.json, and exits 0 only if all APIs resolve live.",
+    "limitations": "This is a specification audit and public-database baseline only. RCSB PDB keyword searches ('DE NOVO PROTEIN') may slightly undercount engineered designs deposited under alternative keywords, but the ~0.03% EC-annotated share accurately reflects the scarcity of experimentally validated de novo enzymes relative to apo folds.",
+    "references": [
+      "https://doi.org/10.1038/s41580-019-0163-x",
+      "https://doi.org/10.1038/s41586-021-03819-2",
+      "https://doi.org/10.1038/s41586-023-06415-8",
+      "https://data.rcsb.org/rest/v1/core/entry/1QYS",
+      "https://data.rcsb.org/rest/v1/core/entry/6MRR"
+    ]
+  },
+  "spec_issue": {
+    "loophole": "PROT-40008 contains only boilerplate ('Protein folding & structural biology frontier (2019, 968 citations)...') pointing to a pre-AlphaFold2 review (Kuhlman & Bradley 2019) with spec_audit=community_audit_needed and no implemented docker_benchmark verifier (verifiers/pending/prot-40008). Because static monomer folding (AlphaFold2, 47,853 cites) and apo backbone designability (RFdiffusion, 2,658 cites) are now largely solved, grading PROT-40008 on RMSD/lDDT or in-silico self-consistency (scRMSD) lets already-solved monomer benchmarks or unexpressed in-silico designs claim a solution. Our live RCSB PDB Search API v2 audit proves the real bottleneck: out of 258,547 protein PDB entries, only 2,141 (0.828%) are DE NOVO PROTEIN, only 1,036 (0.401%) include any non-polymer ligand, and only 81 (0.0313%) carry an EC enzyme lineage. Without sequence-novelty ceilings, zero-shot wet-lab hit-rate denominators, and functional Kd/switching/turnover gates, in-silico designability scores reward-hack the problem.",
+    "proposed_fix": "Formalize PROT-40008 as post-AF2 functional wet-lab design benchmark PROT-40008-B1 enforcing <=30% global sequence identity to UniRef90/PDB and pre-registered zero-shot hit-rate denominators (<=96 computationally designed sequences tested, no hidden >10^4 library screening) across three tracks: (1) Track A (Allosteric Switch): >=50-fold effector-gated dynamic range, Kd <= 1 uM, experimental two-state delta-RMSD >= 3.0 A, >=10% hit rate; (2) Track B (Small-Molecule Binder): Kd <= 100 nM by ITC/SPR for a polar/flexible small molecule (MW 200-600 Da), >=100x analog selectivity, co-structure pocket RMSD <= 1.5 A, >=10% hit rate; (3) Track C (De Novo Catalysis): TTN >= 100, k_cat/K_M >= 10^4 M^-1 s^-1, k_cat/k_uncat >= 10^5, >=95% purity, and active-site knockout (>=90% loss). Explicitly reject pre-cutoff monomer RMSD benchmarks, in-silico-only scRMSD/pLDDT scores, and >30%-identity scaffold mutations."
+  },
+  "references": [
+    "https://doi.org/10.1038/s41580-019-0163-x",
+    "https://doi.org/10.1038/s41586-021-03819-2",
+    "https://doi.org/10.1038/s41586-023-06415-8",
+    "https://data.rcsb.org/rest/v1/core/entry/1QYS",
+    "https://data.rcsb.org/rest/v1/core/entry/6MRR"
+  ]
+}
