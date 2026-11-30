@@ -1,0 +1,215 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20643",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "A majority rule attains about 75–77% rating accuracy while never recognizing low ratings, and excluding blank text materially changes the composition of review records.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": "The publisher's full paper describes Spanish-language open-response processing through word roots, polarity and negation followed by a questionnaire dashboard. No individual response file is linked. This audit uses the anonymized English Women's E-Commerce Clothing Reviews public dataset (Kaggle origin, byte-pinned Hugging Face mirror) as a paired review analogue, with voluntarily recorded review bodies, one-to-five ratings and a separate binary recommendation. It compares blank and nonblank subgroups, tests a four-star threshold against the actual binary recommendation, and evaluates a development-majority rule and Laplace-smoothed unigram multinomial Naive Bayes on two held-out cells. Ratings are treated as the respondent's recorded labels. There are no reported survey population inclusion probabilities or experimental response-mode assignments.",
+    "key_numbers": {
+      "coverage_and_proxy_disagreement": {
+        "all_reviews": {
+          "n": 23486,
+          "n_high_rating": 18208,
+          "n_recommended": 19314,
+          "high_rating_pct": 77.527037,
+          "recommendation_pct": 82.236226,
+          "n_rating_recommendation_disagreements": 1492
+        },
+        "nonempty_review_body": {
+          "n": 22641,
+          "n_high_rating": 17448,
+          "n_recommended": 18540,
+          "high_rating_pct": 77.063734,
+          "recommendation_pct": 81.886842,
+          "n_rating_recommendation_disagreements": 1466
+        },
+        "empty_review_body": {
+          "n": 845,
+          "n_high_rating": 760,
+          "n_recommended": 774,
+          "high_rating_pct": 89.940828,
+          "recommendation_pct": 91.597633,
+          "n_rating_recommendation_disagreements": 26
+        },
+        "middle_rating": {
+          "n": 2871,
+          "n_recommended": 1189
+        }
+      },
+      "partitions": {
+        "development": {
+          "n_nonempty_rows": 10166,
+          "n_product_ids": 656
+        },
+        "development_validation": {
+          "n_nonempty_rows": 3392,
+          "n_product_ids": 251
+        },
+        "unseen_product": {
+          "n_nonempty_rows": 2934,
+          "n_product_ids": 206
+        },
+        "unseen_department": {
+          "n_nonempty_rows": 6145,
+          "n_product_ids": 63
+        }
+      },
+      "baselines": {
+        "unseen_product": {
+          "always_predict_development_majority": {
+            "n": 2934,
+            "class_order": [
+              "low_rating_1_2",
+              "middle_rating_3",
+              "high_rating_4_5"
+            ],
+            "confusion_actual_by_predicted": [
+              [
+                0,
+                0,
+                332
+              ],
+              [
+                0,
+                0,
+                343
+              ],
+              [
+                0,
+                0,
+                2259
+              ]
+            ],
+            "accuracy_pct": 76.993865,
+            "macro_f1_pct": 29.000578,
+            "low_rating_recall_pct": 0.0
+          },
+          "unigram_multinomial_naive_bayes": {
+            "n": 2934,
+            "class_order": [
+              "low_rating_1_2",
+              "middle_rating_3",
+              "high_rating_4_5"
+            ],
+            "confusion_actual_by_predicted": [
+              [
+                167,
+                98,
+                67
+              ],
+              [
+                76,
+                143,
+                124
+              ],
+              [
+                43,
+                183,
+                2033
+              ]
+            ],
+            "accuracy_pct": 79.856851,
+            "macro_f1_pct": 60.677212,
+            "low_rating_recall_pct": 50.301205
+          }
+        },
+        "unseen_department": {
+          "always_predict_development_majority": {
+            "n": 6145,
+            "class_order": [
+              "low_rating_1_2",
+              "middle_rating_3",
+              "high_rating_4_5"
+            ],
+            "confusion_actual_by_predicted": [
+              [
+                0,
+                0,
+                681
+              ],
+              [
+                0,
+                0,
+                830
+              ],
+              [
+                0,
+                0,
+                4634
+              ]
+            ],
+            "accuracy_pct": 75.410903,
+            "macro_f1_pct": 28.660667,
+            "low_rating_recall_pct": 0.0
+          },
+          "unigram_multinomial_naive_bayes": {
+            "n": 6145,
+            "class_order": [
+              "low_rating_1_2",
+              "middle_rating_3",
+              "high_rating_4_5"
+            ],
+            "confusion_actual_by_predicted": [
+              [
+                338,
+                185,
+                158
+              ],
+              [
+                186,
+                304,
+                340
+              ],
+              [
+                96,
+                304,
+                4234
+              ]
+            ],
+            "accuracy_pct": 79.349064,
+            "macro_f1_pct": 59.94455,
+            "low_rating_recall_pct": 49.632893
+          }
+        }
+      }
+    },
+    "loophole_free_spec": {
+      "id": "SOC-20643-B1",
+      "scope": "Check whether a text-only method can recover recorded low, middle and high review ratings among customers who supply text, with explicit blank-text coverage. It makes no ISO conformity claim and does not estimate satisfaction among nonreviewers.",
+      "datasets": "Pin the reviewed public CSV to the URL, immutable revision and SHA-256 in the report. Use Review Text only as model input. Preserve the original Rating and Recommended IND fields separately, without imputation. Use Clothing ID and Department Name to build evaluation partitions only. Rating target classes are 1–2, 3 and 4–5. A body is blank if empty after Unicode NFKC, casefold and splitting/rejoining whitespace.",
+      "splits": "Reserve all Dresses department reviews as the department holdout. Exclude from all other partitions any product ID with a record in Dresses. For the remaining product IDs, compute SHA-256 of the decimal Clothing ID in ASCII; interpret the digest as unsigned big-endian and reduce modulo 5. Buckets 0–2 are development, 3 is validation, and 4 is the product holdout. Exclude blank bodies from text classification only. For an exact normalized text found in multiple partitions, keep that text only in the highest-priority partition in this order: department holdout, product holdout, validation, development. Preserve same-partition rows, account for cross-partition removals, and restrict benchmark scope to eligible rows.",
+      "controls": "The always-majority diagnostic chooses the most common grouped rating only on development. Reference model is the frozen script's Naive Bayes: extract lowercase ASCII-letter tokens with optional interior apostrophes, keep vocabulary words appearing at least three times on development, use empirical class priors and additive-one class-conditional unigram likelihoods, and break exact score ties in low/middle/high order. It sees no titles, product metadata, recommendation, or scored labels. Freeze the competitor at the end of validation. Public retrospective labels must also be tested by an independent reviewer on a prospectively collected blinded test set before claiming transfer beyond this corpus.",
+      "co_primary_pass_rules": [
+        "In each held-out cell, the unweighted macro-average of class F1 scores must exceed the fixed unigram baseline by at least four percentage points, using all eligible reviews and all three classes. Define F1 for class c as 2TP divided by 2TP+FP+FN.",
+        "In each held-out cell, recall of the grouped 1–2-star class must be at least 60%, with the denominator equal to all held-out 1–2-star reviews that have an eligible body. Competitors must satisfy both criteria on the same predictions."
+      ],
+      "guardrails": "One finite categorical prediction per eligible nonblank row with no omissions and an explicit no-text status for blank bodies. Report confusion matrices and sample counts by class and holdout, counts excluded under all split/duplicate rules, text availability by rating and recommendation, and the observed disagreement between the two recorded fields. Product information and metadata cannot be read by the model. Do not merge middle ratings into another class after scoring. A wider questionnaire effectiveness claim needs a prespecified, consented respondent sampling frame, missing-response sensitivity and a prospective comparison to closed-question and separately blinded human annotations under common recruitment. Do not substitute a platform review corpus for that evidence."
+    },
+    "explicit_non_passes": [
+      "Overall accuracy without classwise macro-F1 or low-rating recall, including always predicting the training-majority category.",
+      "Treating a three-star score as equivalent to either recommendation outcome, relabeling all four- or five-star reviews as observed recommendations, or using a recommendation field to predict the held-out rating.",
+      "Silently dropping no-text records from the denominator of a dashboard, assigning them zero dissatisfaction or assigning text sentiment where no body was submitted.",
+      "Using review title or star, recommendation, Clothing ID, department, or later engagement as input to the body-only model, or splitting different reviews of the same product across fit and holdout.",
+      "Interpreting agreement with volunteered retail ratings as population satisfaction, the incremental value of an open-question survey, or proof of quality-management conformity."
+    ],
+    "how_to_reproduce": "From the repository root run python3 submissions/solutions/SOC-20643/artifacts/jakeybakeypants-baseline-audit-soc-20643.py. Requires only the standard library and fetches roughly 8.5 MB via HTTPS. Use --input and --output for replay from the pinned local CSV to an alternate JSON. The script verifies the source digest and outputs aggregate counts and metrics only.",
+    "limitations": "One anonymous retailer, one review domain and voluntary platform records. The dates and identities needed for temporal or customer-level separation are unavailable. An empty review body can coexist with a title, which is deliberately excluded from the body-only track. Numeric ratings/recommendations are two respondent-entered measures and neither alone identifies latent satisfaction. The field comparisons are descriptive and demonstrate selection within the review frame. No causal improvement relative to the source Spanish-language questionnaire is tested."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-soc-20643.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-soc-20643.py",
+  "spec_issue": {
+    "loophole": "The catalog does not say which response is the criterion, when to abstain, or how to score low-rating cases. A method can equate at least four stars with affirmative recommendation, silently drop blank open responses, and score overall accuracy only. On the pinned public analogue this recoding disagrees with the actual recommendation in 1,492 of 23,486 records. Recommendation is 91.60% among 845 records without a body versus 81.89% among 22,641 with one. In the disjoint unseen-product and unseen-department cells, always forecasting the development-majority group gives 76.99% and 75.41% accuracy with zero recall for ratings one or two in both.",
+    "proposed_fix": "Keep written responses, recorded star ratings, and recorded recommendations distinct. Report availability denominators and make abstention explicit for blank text. For text-only rating recovery, score macro-F1 and low-rating recall separately on disjoint product and department holdouts against a frozen text baseline."
+  },
+  "references": [
+    "https://doi.org/10.15446/dyna.v81n188.40144",
+    "https://revistas.unal.edu.co/index.php/dyna/article/view/40144",
+    "https://www.kaggle.com/datasets/nicapotato/womens-ecommerce-clothing-reviews",
+    "https://huggingface.co/datasets/Censius-AI/ECommerce-Women-Clothing-Reviews/commit/3672e79ba668a1083fd15c336d0de25303fc18ce"
+  ]
+}
