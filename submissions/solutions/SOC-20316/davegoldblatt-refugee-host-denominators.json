@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20316",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "GPT-6.2 Astra",
+    "Python 3 standard library"
+  ],
+  "summary": "End-2018 UNHCR refugee counts and population denominators rank Turkey above Lebanon in absolute terms and below it per resident. A two-component index has an explicit weighting threshold for the reversal.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "When two ways to weight host-country exposure give opposite priorities",
+    "argument": "Within this two-country comparison, normalize each country’s count by the two-country total. Separately calculate refugees per resident then normalize those two rates to sum to one. Mix the two resulting Turkey shares with weight w on the count-based allocation. Solve for w at which Turkey and Lebanon tie. Print per-1,000 estimates and verify the endpoint reversal."
+  },
+  "artifact_file": "artifacts/davegoldblatt-refugee-host-denominators/README.md",
+  "proof_file": "artifacts/davegoldblatt-refugee-host-denominators/verify.py",
+  "references": [
+    "https://www.unhcr.org/wp-content/uploads/sites/27/2019/06/2019-06-07-Global-Trends-2018.pdf",
+    "https://api.worldbank.org/v2/country/TUR;LBN/indicator/SP.POP.TOTL?source=2&date=2018:2018&format=json&per_page=20000",
+    "https://doi.org/10.3389/fhumd.2019.00001"
+  ],
+  "payload": {
+    "replay": "python3 verify.py",
+    "result": "Refugees per 1,000 residents Turkey / Lebanon: 45.23 158.7\nTurkey share under count / rate normalizations: 0.7949 0.2218 weight on counts at tie: 0.4854"
+  }
+}
