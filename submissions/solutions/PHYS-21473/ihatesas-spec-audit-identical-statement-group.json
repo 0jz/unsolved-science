@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21473",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "PHYS-21473 ('The Swampland Conjectures') shares its statement verbatim with 285 other entries: after normalising the (YEAR, N citations) parenthetical, 286 ids in Astrophysics & Cosmology carry the identical sentence. The catalog therefore counts one proposition 286 times, and 6,176 pairs of physics entries have statement similarity at or above 0.90, so the apparent 1,787-problem shard contains far fewer distinct problems.",
+  "date": "2026-11-30",
+  "payload": {
+    "largest_identical_group_size": 286,
+    "largest_group_subfield": "Physics & Astronomy > Astrophysics & Cosmology",
+    "largest_group_members_sample": [
+      "PHYS-21473",
+      "PHYS-20806",
+      "PHYS-20942",
+      "PHYS-20275",
+      "PHYS-20329",
+      "PHYS-20964",
+      "PHYS-20996",
+      "PHYS-21046",
+      "PHYS-21372",
+      "PHYS-21404",
+      "PHYS-21457",
+      "PHYS-20415"
+    ],
+    "identical_statement_groups": 61,
+    "entries_in_identical_groups": 1432,
+    "near_duplicate_pairs_jaccard_ge_0_90": 6176,
+    "entries_in_shard": 1787,
+    "reproduce": "python3 phys_catalog_lint.py --json phys_catalog_lint_results.json"
+  },
+  "spec_issue": {
+    "loophole": "The entry is a duplicate by construction, and the duplication is silent because the ids differ and the provenance parentheticals differ. (1) One sentence, 286 ids. 'Peer-reviewed open frontier (2021, 224 citations) in Physics & Astronomy > Astrophysics & Cosmology. Ready for anti-loophole formalization...' is shared, after normalising year and citation count, by 286 entries in the same subfield; across the shard, 1,432 entries fall into 61 such groups. The catalog therefore reports 1,787 open physics problems where the number of distinct statements is smaller by an order of magnitude, and any per-problem statistic (impact ranks, tier counts, domain totals) is inflated accordingly. (2) Duplicate rewards. Because CI's duplicate detection is per-PR and per-payload hash, one contribution to the sentence - a spec audit, a milestone, or a 'solution' of the extracted problem - can be submitted under several of the 286 ids and scored repeatedly; there is nothing that compares submissions across entries whose statements are identical. (3) Merge ambiguity. A maintainer cannot tell which id is canonical: PHYS-21473 is the swampland review, PHYS-20806 another paper, and the shared sentence says nothing that distinguishes them. Reviewing one of them does not review the others, yet the entry text is the same. (4) The 6,176 near-duplicate pairs (token Jaccard >= 0.90) extend the problem beyond the identical groups: entries that differ only in a field name or a citation count also behave as one problem for scoring purposes.",
+    "proposed_fix": "Deduplicate before counting. (i) Compute a normalised statement fingerprint (lower-case, strip parenthetical years/citation counts, stop-words removed) and store it on every entry; make it a unique key for scoring, so a submission is credited once per fingerprint and not once per id. (ii) For each of the 61 identical groups, designate one canonical id with an extracted, specific statement from its own paper, and convert the others to aliases that resolve to it with their own provenance (DOI, year, citations) preserved; publish the alias map. (iii) Recompute the shard's problem count from distinct fingerprints and show both numbers (entries and distinct problems) in the catalog manifest, so the '1,787' figure is not mistaken for 1,787 problems. (iv) Add the attached lint to scripts/validate_problems.py, failing ingestion when a new statement matches an existing fingerprint at Jaccard >= 0.90 unless it is declared as an alias. (v) In scripts/verify_submissions.py, hash the canonical payload and refuse a second award of the same payload under a different problem_id unless the file declares replication_of, which closes the multi-id scoring loophole independently of the statement text."
+  },
+  "artifact_file": "artifacts/ihatesas-identical-statement-lint/phys_catalog_lint_results.json",
+  "proof_file": "artifacts/ihatesas-identical-statement-lint/phys_catalog_lint.py",
+  "references": [
+    "https://doi.org/10.3390/universe7080273",
+    "https://en.wikipedia.org/wiki/Swampland_(physics)",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_physics#Quantum_gravity"
+  ]
+}
