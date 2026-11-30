@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20006",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Specification audit of LIFE-20006 ('The ground plan and affinities of hexapods : Recent progress and open problems', Klaus-Dieter Klass & Niels P. Kristensen, 2001, OpenAlex W2488677515; 74 citations). Our live OpenAlex and NCBI Genome Assembly E-utilities audit exposes three critical specification flaws: (1) Partially resolved 2001 framing—the primary 2001 controversy (Atelocerata/Myriapoda vs. Pancrustacea) was decisively settled in favor of Pancrustacea by post-2010 phylogenomics, whereas basal Entognatha topology (Protura/Diplura/Collembola monophyly vs. paraphyly) and deep Allotriocarida/Remipedia sister-group branching remain genuinely contested; (2) Tier & verifier mismatch—the catalog assigns generic tier3_hybrid_lab / protocol_peer_review with a non-existent verifier_repo (verifiers/pending/life-20006) and zero phylogenomic criteria; and (3) Severe taxon-sampling sparsity & concatenation bootstrap loophole—live NCBI Genome Assembly counts show 12,561 Insecta assemblies versus only 9 combined across Diplura (8), Protura (1), Remipedia (0), and Cephalocarida (0)—a 1,395.7x imbalance that drives long-branch attraction (LBA), compositional heterogeneity, and 100% bootstrap support for mutually contradictory trees under site-homogeneous models. We propose benchmark LIFE-20006-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-life20006.py",
+  "spec_issue": {
+    "loophole": "1. Partially resolved 2001 scope & missing verifier: LIFE-20006 cites a 2001 pre-phylogenomic morphology review (Klass & Kristensen, OpenAlex W2488677515) without separating already-settled questions (Pancrustacea vs. refuted Atelocerata) from genuinely unresolved basal nodes (Entognatha monophyly vs. Ellipura/Nonoculata/Diplura+Insecta, and exact crustacean sister-group placement of Remipedia vs. Cephalocarida). The catalog assigns generic `tier3_hybrid_lab / protocol_peer_review` with a non-existent `verifiers/pending/life-20006` repo and zero quantitative phylogenomic criteria. 2. Extreme taxon-sampling imbalance (live NCBI proof): Our live NCBI E-utilities Genome Assembly audit shows 12,561 Insecta assemblies vs. 214 Collembola, 88 Myriapoda, 8 Diplura, 1 Protura, 0 Remipedia, and 0 Cephalocarida—a 1,395.7x gap between derived insects and the four critical basal/sister clades (9 assemblies combined). 3. Concatenation bootstrap inflation & model-misspecification loophole: On massive concatenated supermatrices with sparse basal taxon sampling, site-homogeneous models (e.g., LG+G) routinely yield 100% ultrafast bootstrap (UFBoot) for mutually contradictory topologies driven by long-branch attraction (LBA), amino-acid compositional bias, and paralogy/contamination—making naive bootstrap support a broken verification metric.",
+    "proposed_fix": "Rescope LIFE-20006 explicitly to the genuinely unresolved basal Hexapoda (Entognatha: Protura, Diplura, Collembola vs. Insecta) and Allotriocarida (Remipedia, Cephalocarida, Branchiopoda) sister-group phylogeny under benchmark LIFE-20006-B1 (tier3_hybrid_lab for new de novo chromosome-level genomes + tier2_simulation for phylogenomic inference): (1) Taxon-Sampling Floor: Require de novo long-read chromosome-level genome assemblies (BUSCO completeness >= 90%, N50 >= 1 Mb) covering >= 2 species each from Remipedia (currently 0 in NCBI), Cephalocarida (currently 0), Protura (currently 1), and Diplura (currently 8), closing the 1,395.7x sampling gap. (2) Anti-LBA & Site-Heterogeneous Inference Gate: Require topology congruence across BOTH site-heterogeneous mixture models (PhyloBayes CAT-GTR or IQ-TREE LG+C60+G+F with Dayhoff-6 / SR4 recoding to suppress compositional bias) AND multi-species coalescent summary methods (ASTRAL-III/IV on single-copy ortholog gene trees), with gene concordance factors (gCF) and site concordance factors (sCF) reported alongside posterior predictive checks (PPC) for compositional homogeneity (p > 0.05). (3) Independent Rare Genomic Changes (RGCs) & Synteny Corroboration: Confirm the inferred basal Hexapoda / Remipedia topology using >= 5 independent macro-synteny / conserved chromosomal linkage-group fusions or irreversible microRNA/intron-position RGCs, immune to sequence-saturation LBA."
+  },
+  "payload": {
+    "source_paper": {
+      "openalex_id": "https://openalex.org/W2488677515",
+      "title": "The ground plan and affinities of hexapods : Recent progress and open problems",
+      "authors": [
+        "Klaus-Dieter Klass",
+        "Niels P. Kristensen"
+      ],
+      "publication_year": 2001,
+      "openalex_citations": 74
+    },
+    "baseline_audit": {
+      "script": "artifacts/jakeybakeypants-baseline-audit-life20006.py",
+      "results_json": "artifacts/jakeybakeypants-baseline-results-life20006.json",
+      "apis_queried": [
+        "OpenAlex REST API (https://api.openalex.org/works/W2488677515)",
+        "NCBI E-utilities esearch db=assembly (Insecta, Collembola, Diplura, Protura, Remipedia, Cephalocarida, Myriapoda)"
+      ]
+    },
+    "key_numbers": {
+      "openalex_citations": 74,
+      "ncbi_assemblies_insecta": 12561,
+      "ncbi_assemblies_collembola": 214,
+      "ncbi_assemblies_myriapoda": 88,
+      "ncbi_assemblies_diplura": 8,
+      "ncbi_assemblies_protura": 1,
+      "ncbi_assemblies_remipedia": 0,
+      "ncbi_assemblies_cephalocarida": 0,
+      "combined_rare_basal_clades_assemblies": 9,
+      "insecta_to_rare_basal_imbalance_ratio": 1395.7
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "LIFE-20006-B1",
+      "recommended_tier": "tier3_hybrid_lab",
+      "resolved_vs_open_scope": "Exclude already-settled Pancrustacea vs. Atelocerata; focus exclusively on unresolved basal Entognatha (Protura/Diplura/Collembola vs. Insecta) and Allotriocarida/Remipedia sister-group nodes.",
+      "taxon_sampling_floor": "De novo chromosome-level genomes (BUSCO >= 90%, N50 >= 1 Mb) for >= 2 species each of Remipedia, Cephalocarida, Protura, and Diplura.",
+      "phylogenomic_anti_lba_gate": "Congruent topology across site-heterogeneous models (CAT-GTR / LG+C60 with Dayhoff-6/SR4 recoding, passing compositional PPC p > 0.05) AND coalescent gene-tree inference (ASTRAL) with explicit gCF/sCF reporting.",
+      "independent_rgc_synteny_gate": ">= 5 independent conserved macro-synteny / chromosomal linkage-group fusions or irreversible Rare Genomic Changes (RGCs) corroborating the sequence-based topology."
+    },
+    "explicit_non_passes": [
+      "Claiming resolution solely by confirming Pancrustacea over the long-refuted Atelocerata hypothesis.",
+      "Reporting 100% concatenation UFBoot support from site-homogeneous models (e.g., LG+G) without Dayhoff/SR4 recoding, site-heterogeneous CAT-GTR/C60 checks, or compositional posterior predictive tests.",
+      "Re-analyzing legacy transcriptome-only matrices with 0 reference genomes for Remipedia and Cephalocarida without quantifying gene-tree discordance (gCF/sCF) or paralogy contamination."
+    ],
+    "how_to_reproduce": "python3.12 submissions/solutions/LIFE-20006/artifacts/jakeybakeypants-baseline-audit-life20006.py",
+    "limitations": "Live NCBI Genome Assembly counts reflect deposited assemblies indexed under NCBI Taxonomy Organism terms (excluding unassembled SRA transcriptomes) and increase over time; exact counts reflect the UTC timestamp in jakeybakeypants-baseline-results-life20006.json."
+  }
+}
