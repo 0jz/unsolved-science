@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10247",
+  "contribution_type": "dead_end",
+  "github_handle": "borisalmonacid",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "approach": "Lengthening the listed record snakes of Q9-Q13 (lengths 191, 379, 750, 1480, 2946; MATH-10247) by exact single-segment rerouting with CP-SAT, windows of 75 and 90 edges.",
+  "reason": "No window yields a longer snake. Method: for each record snake from minortriad.com/snake (read 2026-11-30, checked as induced paths), remove w consecutive edges, keep every other vertex fixed, and let CP-SAT (OR-Tools 9.15.6755, 8 workers, no time limit) maximise the induced path joining the same two end vertices. Both ends of the snake are also tested, removing the first or last w edges and leaving that end vertex free. All windows returned OPTIMAL with maximum w. Windows solved (w=75 / w=90): n=9 119/104, n=10 307/292, n=11 678/663, n=12 1408/1393, n=13 2874/2859; 10697 in total. Hence, relying on the solver, replacing any single contiguous segment of at most 90 edges (inner segment with its end vertices kept, or end segment with a free end) cannot lengthen any of these five snakes. This is an empirical statement about these five paths, not an upper bound on the problem. Not covered: windows longer than 90, changing two or more segments at once, other snakes, cube-wide restructuring. No independent proof certificates were produced. Published constructions already use rerouting methods, so parts of this may be known to their authors. Artifacts: scripts, per-window log, and SHA-256 of each tested vertex list (the snakes are not copied; see the source page).",
+  "category": "failed_attempt",
+  "date": "2026-11-30",
+  "agent": "claude-code",
+  "reference_url": "https://www.minortriad.com/snake/"
+}
