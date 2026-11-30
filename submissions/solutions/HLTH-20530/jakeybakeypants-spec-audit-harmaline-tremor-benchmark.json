@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20530",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Specification audit of HLTH-20530 (DataCite DOI 10.7916/d83r0qvf, PMC3863988, PMID 24386609) exposing missing verifier_repo (verifiers/pending/hlth-20530), a 20-word unquantified video case report without sample sizes or randomization, sedation-induced false-positive suppression of action tremor (57.12% raw vs -18.95% activity-normalized), repeated-dose harmaline tachyphylaxis, and post-2013 ET trial staleness, formalized in HLTH-20530-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20530 points to a non-existent verifier_repo (verifiers/pending/hlth-20530), splits DOIs across DataCite (10.7916/d83r0qvf, 404 on Crossref) and PMC (10.7916/D8H993W3), and wraps a 2013 qualitative video note whose entire Methods section is 20 words with no sample size, blinding, randomization, or spectral quantification. Attempting a protocol_peer_review or predictive screen against unstandardized acute 20 mg/kg harmaline tremor enables four major loopholes: (1) Sedation cheating: because harmaline tremor is action/postural and peaks during locomotion, a non-specific CNS depressant that reduces active movement fraction from 0.6192 to 0.2292 achieves 57.12% raw 10-16 Hz power suppression in our seed-20530 simulation—outscoring a true olivocerebellar modulator (52.96% raw)—yet drops to -18.95% once normalized by active movement fraction (vs +49.75% for the true modulator); (2) Tachyphylaxis/crossover confounding: repeated harmaline exposure induces a 37.83% day-5 baseline drop in our model that mimics treatment efficacy unless saline-retested; (3) Pathologic mismatch: 2h acute 10-16 Hz harmaline oscillation omits chronic Purkinje cell axonal torpedoes and basket cell remodeling seen in human ET; and (4) 2013 translational staleness: ClinicalTrials.gov lists 283 Essential Tremor trials (79/100 sampled started post-2013; 79/100 DBS/MRgFUS neuromodulation; 12/100 T-type Ca2+/GABA pharma) with only 16/100 posting results.",
+    "proposed_fix": "Adopt benchmark specification HLTH-20530-B1 before enabling tier3_hybrid_lab / protocol_peer_review verification: (1) mandate randomized, blinded force-plate/accelerometer/EMG recording over a fixed 15-90 min post-injection window with quantitative spectral separation of tremor band (10-16 Hz in C57BL/6J) from baseline locomotion/velocity; (2) require co-primary motor-safety and normalization gates—agents pass only if activity-normalized tremor power falls significantly while open-field locomotion, rotarod latency, or rearing active fraction remains within a prespecified non-sedated tolerance band; (3) enforce single-exposure naive cohorts or explicit within-cohort repeated-dose vehicle tachyphylaxis controls with washout verification; and (4) pair acute harmaline pharmacodynamic screens with chronic Purkinje-cell/genetic ET neuropathology or post-2013 T-type/GABA/neuromodulation translational benchmarks."
+  },
+  "payload": {
+    "benchmark_id": "HLTH-20530-B1",
+    "catalog_and_bibliographic_audit": {
+      "missing_verifier_repo": "verifiers/pending/hlth-20530",
+      "catalog_doi": "10.7916/d83r0qvf",
+      "pmc_article_doi": "10.7916/D8H993W3",
+      "pmid": "24386609",
+      "pmcid": "PMC3863988",
+      "datacite_publisher": "Columbia University",
+      "published_year": 2013,
+      "openalex_type": "article",
+      "openalex_primary_topic": "Deep Brain Stimulation and Movement Disorders",
+      "openalex_subfield": "Clinical Neurology",
+      "openalex_cited_by_count": 22,
+      "pmc_methods_word_count": 20
+    },
+    "clinicaltrials_essential_tremor_evidence": {
+      "total_count": 283,
+      "fetched_count": 100,
+      "results_posted": 16,
+      "post_2013_started_in_sample": 79,
+      "device_fus_or_dbs_in_sample": 79,
+      "novel_t_type_or_gaba_pharma_in_sample": 12
+    },
+    "simulation_summary": {
+      "seed": 20530,
+      "n_per_arm": 60,
+      "vehicle_mean_active_frac": 0.6192,
+      "vehicle_raw_10_16hz_power": 0.6322,
+      "vehicle_activity_normalized_power": 1.0222,
+      "targeted_modulator_raw_suppression": 0.5296,
+      "targeted_modulator_normalized_suppression": 0.4975,
+      "sedative_mean_active_frac": 0.2292,
+      "sedative_raw_suppression_false_positive": 0.5712,
+      "sedative_activity_normalized_suppression": -0.1895,
+      "repeated_harmaline_day5_tachyphylaxis_drop": 0.3783
+    },
+    "benchmark_requirements_hlth_20530_b1": [
+      "Blinded, randomized accelerometer/force-plate/EMG acquisition in C57BL/6 mice (power spectral density 10-16 Hz)",
+      "Activity-normalized tremor power and simultaneous open-field/rotarod non-sedation gate",
+      "Single-dose naive cohort design or paired longitudinal vehicle tachyphylaxis control",
+      "Distinction between acute 2h IO-oscillation PD screening and chronic cerebellar Purkinje pathology"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20530.py",
+  "references": [
+    "https://doi.org/10.7916/d83r0qvf",
+    "https://api.datacite.org/dois/10.7916/d83r0qvf",
+    "https://api.openalex.org/works/https://doi.org/10.7916/d83r0qvf",
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=3863988&retmode=xml",
+    "https://clinicaltrials.gov/api/v2/studies?query.cond=Essential+Tremor"
+  ]
+}
