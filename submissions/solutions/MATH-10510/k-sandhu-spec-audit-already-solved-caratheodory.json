@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10510",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-differential-geometry"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10510 is a Wikipedia 'Problems solved since 1995' ingestion error: its own title and sole 1-sentence statement literally cite Brendan Guilfoyle and Wilhelm Klingenberg's resolution of the Caratheodory conjecture for C^4-smooth surfaces ('Proof of the Caratheodory Conjecture', arXiv:0808.0851 v4, 2024; with peer-reviewed component papers in Trans. Amer. Math. Soc. 372(9):6263-6281, 2019 and Ann. Fac. Sci. Toulouse Math. 29(3):565-576, 2020), yet the problem is cataloged as open with no mathematical definition of umbilic point, regularity class (C^{3+alpha} vs. C^4), or the lower bound of >= 2 umbilic points. An independent Python script computes exact principal curvatures and Poincare-Hopf umbilic indices on triaxial ellipsoids (4 umbilics of index +1/2 each, sum = 2 = chi(S^2)) and oblate/prolate axisymmetric spheroids (exactly 2 umbilics at the poles of index +1 each, attaining Caratheodory's sharp bound of 2).",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Two critical catalog defects make MATH-10510 invalid as an open problem: (1) Already solved / Wikipedia 'Problems solved since 1995' ingestion error: the entry's sole statement reads 'Caratheodory conjecture for surfaces of smoothness C^{4} (Brendan Guilfoyle and Wilhelm Klingenberg, 2025).' Guilfoyle and Klingenberg established the Caratheodory conjecture (that every sufficiently smooth closed convex surface in R^3 has at least two umbilic points) for C^{3+alpha}-smooth (hence C^4) surfaces via neutral-Kähler mean curvature flow and holomorphic discs in TS^2 in 'Proof of the Caratheodory Conjecture' (arXiv:0808.0851 v4, Oct 2024; with key peer-reviewed components in Trans. Amer. Math. Soc. 372(9):6263-6281, 2019, DOI 10.1090/tran/7766, and Ann. Fac. Sci. Toulouse Math. 29(3):565-576, 2020, DOI 10.5802/afst.1639). (2) Missing mathematical specification: the 1-line stub omits definitions of umbilic point (kappa_1 = kappa_2), convexity, smoothness class, and required verification target, and has no machine verifier. Our companion Python script independently verifies exact principal curvatures and Poincare-Hopf umbilic index sums on triaxial ellipsoids (4 umbilics, index +1/2) and oblate/prolate spheroids (2 umbilics, index +1, sharp bound).",
+    "proposed_fix": "Mark MATH-10510 as already solved/retired in the catalog (or note the peer-review status of the full C^{3+alpha} manuscript clearly rather than listing a 1-line 'Solved since 1995' stub as an open problem) with citations to Guilfoyle and Klingenberg (arXiv:0808.0851, DOI 10.1090/tran/7766, DOI 10.5802/afst.1639). If an open umbilic-point problem is desired, replace it with the explicitly stated Loewner conjecture (whether every isolated umbilic on a real-analytic / C^infinity surface has index <= 1) or the Caratheodory conjecture in lower regularity C^2 / C^3."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-caratheodory/verify_caratheodory_umbilics.py",
+  "references": [
+    "https://arxiv.org/abs/0808.0851",
+    "https://doi.org/10.1090/tran/7766",
+    "https://doi.org/10.5802/afst.1639"
+  ]
+}
