@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20342",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PHYS-20342 ('Fuzzy Community Detection in Complex Networks: A Survey of Theoretical Foundations, Algorithms, and Open Problems') assigns tier1_formal / exact_numeric_verifier (Lean 4/Coq) to a closed-access IEEE TCSS multi-problem clustering survey (is_oa=false, Crossref abstract=false, 194-char boilerplate), mistags it as Statistical Mechanics & Thermodynamics, and lacks anti-reward-hacking FCD evaluation constraints (exposing unnormalized Q_f=0.321641 and 1.0000 recall exploits); formalized into PHYS-20342-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20342.py",
+  "payload": {
+    "problem_id": "PHYS-20342",
+    "title": "Fuzzy Community Detection in Complex Networks: A Survey of Theoretical Foundations, Algorithms, and Open Problems",
+    "benchmark_id": "PHYS-20342-B1",
+    "audit_findings": {
+      "absurd_tier1_formal_mismatch": "Catalog claims tier1_formal / exact_numeric_verifier ('Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation') pointing to non-existent verifiers/pending/phys-20342 for an empirical/algorithmic survey spanning FCD, Constrained FCD (CFCD), and Higher-Order FCD (HFCD).",
+      "closed_paywall_boilerplate_and_subfield_mistagging": "OpenAlex (https://openalex.org/W7214665759; Jing Xiao, Sheng-yue Jiang, Xiao-Ke Xu; IEEE Transactions on Computational Social Systems, 2026, 0 citations) reports is_oa=false, oa_status='closed', oa_url=null, and Crossref reports abstract=false. Catalog replaces a concrete technical problem with 194-char boilerplate and files an IEEE computational social systems / clustering paper (T10064 + T10637) under Statistical Mechanics & Thermodynamics.",
+      "fcd_metric_reward_hacking": {
+        "graph": "Two K_6 cliques sharing 2 bridge nodes (N=10, M=29 edges)",
+        "ground_truth_Qf": 0.206897,
+        "ground_truth_Campello_FRI": 1.0,
+        "possibilistic_8_community_spam_Qf": 0.321641,
+        "possibilistic_8_community_spam_unidirectional_recall": 1.0,
+        "possibilistic_8_community_spam_reverse_precision": 0.7604,
+        "possibilistic_8_community_spam_Campello_FRI": 0.644444,
+        "uniform_dilution_Qf": 0.0,
+        "uniform_dilution_bridge_L1_error": 0.0,
+        "uniform_dilution_entropy_bits": 1.0,
+        "crisp_argmax_Qf": 0.189655,
+        "crisp_argmax_Campello_FRI": 0.8,
+        "crisp_argmax_bridge_L1_error": 1.0
+      },
+      "canonical_benchmark_anchor": {
+        "lfr_overlapping_openalex": "https://openalex.org/W1991408655",
+        "lfr_overlapping_doi": "https://doi.org/10.1103/physreve.80.016118",
+        "lfr_overlapping_citations": 1128,
+        "lfr_oa_pdf": "https://arxiv.org/pdf/0904.3940"
+      }
+    },
+    "formalized_benchmark": {
+      "id": "PHYS-20342-B1",
+      "name": "Row-Stochastic & Motif-Constrained Fuzzy Community Detection Benchmark (LFR-Fuzzy + Real Networks)",
+      "track_a_stochastic_fuzzy_recovery": {
+        "requirement": "Reclassify to tier2_simulation (docker_benchmark, fixed seed) and evaluate FCD, CFCD, and higher-order motif HFCD algorithms on overlapping LFR networks (DOI:10.1103/physreve.80.016118) with planted Dirichlet/simplex bridge memberships and empirical social/biological benchmarks under strict row-stochastic normalization (u_ic in [0,1], sum_c u_ic = 1).",
+        "pass_criteria": "Simultaneously achieve Campello Fuzzy Rand Index >= 0.90, normalized overlapping NMI_MGH >= 0.85, bidirectional cover F1 >= 0.85, and bridge-node membership L1 error <= 0.15 across mixing parameters mu in [0.1, 0.5] and overlapping fraction o_n <= 0.3, while rejecting degenerate K=1 or uniform entropy collapses."
+      },
+      "track_b_constrained_and_higher_order_fcd": {
+        "requirement": "Evaluate CFCD under must-link / cannot-link crisp constraints (violation rate == 0%) and HFCD on triangle/4-clique motif hypergraphs without leaking edge-only heuristics.",
+        "pass_criteria": "0% constraint violation rate on CFCD held-out pairs and >= 10% Campello FRI gain over edge-only FCD baselines on motif-driven HFCD synthetic benchmarks."
+      },
+      "explicit_non_passes": [
+        "Lean 4 / Coq formal proofs (tier1_formal) for heuristic/empirical fuzzy clustering algorithms",
+        "Unconstrained possibilistic cover spam inflating unnormalized Q_f (0.321641 > true 0.206897) or unidirectional recall (1.0000)",
+        "Uniform membership dilution (u_ic = 1/K, Q_f = 0.0) or crisp argmax truncation erasing bridge-node grades (L1 = 1.0)"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20342/artifacts/jakeybakeypants-audit-phys-20342.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20342 has four specification loopholes: (1) Absurd tier mismatch: assigns tier1_formal / exact_numeric_verifier ('Formal proof Lean 4/Coq or exact algebraic/numeric verification') pointing to unimplemented verifiers/pending/phys-20342 for an NP-hard fuzzy clustering survey; (2) Closed source & generic boilerplate: OpenAlex (W7214665759, IEEE TCSS 2026) shows is_oa=false, oa_url=null, Crossref abstract=false, yet the catalog gives only 194-char generic boilerplate covering three entire subfields (FCD, CFCD, HFCD); (3) Subfield mistagging: files an IEEE Computational Social Systems / clustering survey (T10064 + T10637) under Statistical Mechanics & Thermodynamics; (4) FCD metric reward-hacking: on a planted two-K_6 overlapping graph, unconstrained 8-community cover spam inflates fuzzy modularity Q_f to 0.321641 (above ground truth 0.206897) and saturates unidirectional recall to 1.0000 while Campello FRI drops to 0.644444, uniform [0.5,0.5] dilution gets 0.0 bridge L1 error at Q_f=0.0, and crisp argmax gets FRI=0.8000 while failing bridge recovery (L1=1.0).",
+    "proposed_fix": "Reclassify PHYS-20342 from Statistical Mechanics / tier1_formal to Network Science & Computer Science / tier2_simulation (docker_benchmark), split the survey into concrete FCD/CFCD/HFCD benchmarks anchored to LFR overlapping graphs (DOI:10.1103/physreve.80.016118, 1,128 citations), enforce row-stochastic normalization (sum_c u_ic = 1), and formalize PHYS-20342-B1 requiring simultaneous Campello FRI >= 0.90, NMI_MGH >= 0.85, bidirectional cover F1 >= 0.85, and bridge-node L1 error <= 0.15."
+  },
+  "references": [
+    "https://doi.org/10.1109/tcss.2026.3732144",
+    "https://api.openalex.org/works/https://doi.org/10.1109/tcss.2026.3732144",
+    "https://doi.org/10.1103/physreve.80.016118"
+  ]
+}
