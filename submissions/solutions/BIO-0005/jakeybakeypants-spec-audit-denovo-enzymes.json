@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "BIO-0005",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: BIO-0005 lacks reaction/EC lock, rate-acceleration floor, de novo sequence-identity ceiling, directed-evolution cap, multi-turnover kinetics, and host-contaminant controls; formalized as BIO-0005-B1 with live RCSB PDB/UniProt baseline audit.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-bio0005.py",
+  "payload": {
+    "problem_id": "BIO-0005",
+    "title": "De Novo Design of Artificial Enzymes Matching Natural Catalytic Efficiency (k_cat / K_M)",
+    "result": "Spec audit, not an enzyme design solution: BIO-0005 is marked verified_spec in the flagship catalog despite six concrete verification loopholes and an unimplemented verifier (verifiers/pending/bio-0005-denovo-enzymes). This submission formalizes BIO-0005 into a loophole-free two-stage specification (BIO-0005-B1) and runs a live RCSB PDB + UniProt baseline audit across six canonical designed and natural benchmark enzymes.",
+    "method": "Audited the BIO-0005 flagship catalog entry and verification criteria against enzymatic kinetics and protein-design standards, identifying six concrete reward-hacking loopholes. Implemented a reproducible zero-dependency Python 3.12 script querying live RCSB PDB (entry + polymer_entity) and UniProt REST APIs for three canonical designed/evolved enzymes (KE07/2RKX, HG3.17/4BS0, RA95.5-8F/5AN7) and three natural benchmarks (hCAII/2CBA, TIM/1TIM, IsPETase/6EQE), computing exact Needleman-Wunsch global sequence identities against natural parent scaffolds and comparing peer-reviewed kinetics to the 10^6 M^-1 s^-1 target.",
+    "baseline_audit": {
+      "data_source": "Live RCSB PDB REST API (data.rcsb.org/rest/v1/core/entry & polymer_entity) and UniProtKB REST API (rest.uniprot.org/uniprotkb/{acc}.json), queried 2026-11-30; kinetic constants from primary peer-reviewed publications.",
+      "artifact_results_file": "artifacts/jakeybakeypants-baseline-audit-bio0005-results.json",
+      "caveats": [
+        "Canonical 'de novo' enzymes in the literature (KE07, HG3.17, RA95.5-8F) were computationally designed onto natural enzyme scaffolds and retain 82.16%-93.73% global sequence identity to natural UniProt proteins (Q9X0C6, P23360, Q06121).",
+        "IsPETase (6EQE / A0A0K8P6T7, EC 3.1.1.101) acts at a solid-liquid polymer interface where homogeneous solution k_cat/K_M is ill-defined; plastic depolymerization claims cannot share a naive homogeneous k_cat/K_M threshold without a separate interfacial kinetics track.",
+        "Human carbonic anhydrase II (2CBA / P00918, EC 4.2.1.1) achieves k_cat/K_M = 1.5e8 M^-1 s^-1 for reversible CO2 hydration, which must not be conflated with multi-electron CO2 reduction (e.g. CO2 to CO, formate, or methanol)."
+      ]
+    },
+    "key_numbers": {
+      "target_kcat_over_km_M_inv_s_inv": 1000000.0,
+      "ke07_2rkx_vs_q9x0c6_global_identity_pct": 93.73,
+      "ke07_kcat_over_km_M_inv_s_inv": 12.2,
+      "hg3_17_4bs0_vs_p23360_global_identity_pct": 82.16,
+      "hg3_17_kcat_over_km_M_inv_s_inv": 230000.0,
+      "hg3_17_directed_evolution_rounds": 17,
+      "ra95_5_8f_5an7_vs_q06121_global_identity_pct": 84.11,
+      "ra95_5_8f_kcat_over_km_M_inv_s_inv": 34000.0,
+      "ra95_5_8f_directed_evolution_rounds": 13,
+      "hcaii_2cba_kcat_over_km_M_inv_s_inv": 150000000.0,
+      "tim_1tim_kcat_over_km_M_inv_s_inv": 240000000.0,
+      "ispetase_6eqe_vs_a0a0k8p6t7_global_identity_pct": 97.32,
+      "proposed_de_novo_identity_ceiling_pct": 30.0,
+      "gap_initial_design_orders_of_magnitude": 4.91,
+      "gap_evolved_design_orders_of_magnitude": 0.64,
+      "benchmark_pass": "NOT MET: Zero de novo designed enzymes meet k_cat/K_M >= 10^6 M^-1 s^-1 without extensive directed evolution (initial computational design KE07 is 4.91 orders of magnitude below target; even 17-round evolved HG3.17 reaches 2.3e5 M^-1 s^-1), and all three canonical designed benchmarks exceed a <=30% sequence-identity ceiling vs natural parent scaffolds (82.16%-93.73%)."
+    },
+    "loophole": "BIO-0005 is flagged verified_spec with no implemented verifier (verifiers/pending/bio-0005-denovo-enzymes) and leaves six critical terms undefined: (1) No fixed target reaction class, EC number, substrate, or assay conditions, conflating homogeneous solution k_cat/K_M with heterogeneous solid-polymer depolymerization (e.g. PET) and conflating reversible CO2 hydration with multi-electron CO2 reduction; (2) No minimum rate-acceleration floor (k_cat/k_uncat) or uncatalyzed background measurement k_uncat under identical buffer/pH/T, allowing high apparent k_cat/K_M on labile activated substrates (e.g. p-nitrophenyl esters); (3) No sequence-identity ceiling vs natural proteins and no quantitative cap on 'without extensive directed evolution' — as our live PDB/UniProt audit shows, canonical 'de novo' designs KE07 (2RKX), HG3.17 (4BS0), and RA95.5-8F (5AN7) retain 82.16%-93.73% global identity to natural scaffolds (Q9X0C6, P23360, Q06121) and required up to 17 evolution rounds; (4) No multi-turnover Michaelis-Menten kinetics requirement (TTN, [E]_0 << [S]_0, saturation curve, product MS/NMR), allowing single-turnover stoichiometric bursts or covalent traps to pass as catalysis; (5) No purity, solubility, buffer/boiled blank, or active-site knockout control, allowing co-purified host hydrolases or trace metal/buffer catalysis to mimic activity; (6) No quantitative Stage 1 QM/MM or folding stability thresholds.",
+    "loophole_free_spec": {
+      "id": "BIO-0005-B1",
+      "name": "Anti-loophole de novo enzyme efficiency specification",
+      "track_a_homogeneous": {
+        "reaction_lock": "Pre-specify exact non-natural reaction, substrate/product structures (SMILES/InChI), closest EC class, buffer/pH/temperature/cosolvent, and absence of any natural enzyme catalyzing the exact transformation with k_cat/K_M >= 10^4 M^-1 s^-1. Activated reporter esters (e.g. p-nitrophenyl acetate) and simple CO2 hydration (EC 4.2.1.1) are excluded.",
+        "kinetic_thresholds": "Steady-state k_cat/K_M >= 1.0e6 M^-1 s^-1 AND rate acceleration k_cat/k_uncat >= 1.0e6 measured in identical buffer/pH/temperature with explicit uncatalyzed k_uncat control.",
+        "multi_turnover_proof": "Total turnover number TTN >= 100 at [E]_0 <= 0.01 * [S]_0, full Michaelis-Menten saturation curve spanning at least 0.2*K_M to 5*K_M (>=8 substrate concentrations, biological triplicates, nonlinear fit with 95% CIs), and orthogonal product identity/stoichiometry confirmation by LC-MS or NMR."
+      },
+      "track_b_heterogeneous_polymer": {
+        "scope": "For solid-polymer depolymerization (e.g. crystalline/amorphous PET), report standardized interfacial kinetic metrics (specific monomer release rate in umol min^-1 mg^-1 enzyme, percent depolymerization at fixed crystallinity and surface-area-to-volume ratio, and T_m) rather than ill-defined solution k_cat/K_M."
+      },
+      "de_novo_novelty_and_evolution_cap": {
+        "sequence_identity_ceiling": "<= 30% global sequence identity (and BLAST/MMseqs2 E-value > 1e-3 or aligned identity <= 30% over >= 80% coverage) against UniRef90, NCBI nr, and RCSB PDB prior to submission date.",
+        "directed_evolution_cap": "Tier 0 (pure zero-shot de novo): 0 rounds of directed evolution and <= 24 experimentally tested computational designs. Tier 1 (minimal refinement): <= 2 rounds of targeted mutagenesis and <= 100 total variants assayed; >2 rounds or >100 variants does not pass 'without extensive directed evolution'."
+      },
+      "purity_and_contaminant_controls": [
+        "Purified protein >= 95% purity by SDS-PAGE and analytical SEC (confirming soluble monodisperse state) plus intact-mass ESI-MS or LC-MS/MS confirming designed sequence.",
+        "Active-site catalytic-residue knockout mutant (1-2 point mutations abolishing the catalytic motif) expressed and purified identically must reduce k_cat/K_M by >= 90% to rule out co-purified host enzyme contamination.",
+        "Buffer-only blank, heat-denatured enzyme blank, and metal-chelator (EDTA) control where non-metallo catalysis is claimed."
+      ],
+      "stage1_computational_gates": [
+        "Independent structure prediction (AlphaFold2/3 or ESMFold) reproducing the designed backbone with C-alpha RMSD <= 1.5 A, pLDDT >= 85, and catalytic-residue heavy-atom RMSD <= 1.0 A.",
+        "Reproducible QM/MM or DFT cluster transition-state barrier calculation showing >= 8 kcal/mol activation barrier reduction vs uncatalyzed reference reaction in water, with all input coordinates, force-field/functional parameters, and seeds archived."
+      ],
+      "explicit_non_passes": [
+        "Mutating or grafting active sites onto a natural enzyme scaffold with >30% global sequence identity to UniRef90/PDB",
+        "Running >2 rounds or >100 variants of directed evolution / random mutagenesis",
+        "Claiming k_cat/K_M >= 10^6 M^-1 s^-1 without demonstrating k_cat/k_uncat >= 10^6 over matched buffer background",
+        "Reporting single-turnover burst kinetics or stoichiometric covalent modification as multi-turnover catalysis (TTN < 100)",
+        "Activity assays on crude lysates or impure preparations without an active-site knockout control",
+        "Substituting reversible CO2 hydration (EC 4.2.1.1) for multi-electron CO2 reduction, or reporting solution k_cat/K_M on solid-polymer PET without interfacial metrics"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/BIO-0005/artifacts/jakeybakeypants-baseline-audit-bio0005.py (zero external dependencies; Python 3.12 stdlib only). Queries RCSB PDB and UniProt REST APIs live for 2RKX, 4BS0, 5AN7, 2CBA, 1TIM, 6EQE and parent UniProt accessions, computes exact Needleman-Wunsch global sequence identities, prints the comparison table, writes jakeybakeypants-baseline-audit-bio0005-results.json, and exits 0 only if all 6 PDB and 6 UniProt records are fetched and verified.",
+    "limitations": "This is a specification audit and public-database baseline only. It does not design, simulate, or experimentally assay a new enzyme, and does not claim progress toward solving BIO-0005. Any future solution still requires Stage 1 computational verification and Stage 2 independent wet-lab kinetic replication.",
+    "references": [
+      "https://doi.org/10.1038/nature06879",
+      "https://doi.org/10.1038/nature12623",
+      "https://doi.org/10.1038/nchem.2596",
+      "https://doi.org/10.1073/pnas.1718804115",
+      "https://data.rcsb.org/rest/v1/core/entry/2RKX",
+      "https://rest.uniprot.org/uniprotkb/P23360.json"
+    ]
+  },
+  "spec_issue": {
+    "loophole": "BIO-0005 is flagged verified_spec in the flagship catalog despite having no implemented verifier (verifiers/pending/bio-0005-denovo-enzymes) and six major anti-loophole gaps: (1) No fixed target reaction class, EC number, substrate, or assay conditions, conflating homogeneous solution k_cat/K_M with heterogeneous solid-polymer depolymerization (e.g., PET) and reversible CO2 hydration (EC 4.2.1.1) with multi-electron CO2 reduction; (2) No minimum rate-acceleration floor (k_cat/k_uncat) or uncatalyzed background rate k_uncat under identical buffer/pH/T, allowing high apparent k_cat/K_M on labile activated substrates (e.g., p-nitrophenyl esters); (3) No sequence-identity ceiling vs natural proteins and no quantitative budget for 'without extensive directed evolution' — our live RCSB PDB vs UniProt audit shows canonical 'de novo' benchmarks KE07 (2RKX), HG3.17 (4BS0), and RA95.5-8F (5AN7) retain 82.16%-93.73% global sequence identity to natural scaffolds (Q9X0C6, P23360, Q06121) and required up to 17 evolution rounds while still falling below 10^6 M^-1 s^-1; (4) No multi-turnover Michaelis-Menten kinetics requirement (TTN, [E]_0 << [S]_0, saturation curve, LC-MS/NMR product proof), allowing single-turnover bursts or stoichiometric traps to pass; (5) No purity, solubility, buffer/boiled blanks, or active-site knockout mutant control against co-purified E. coli host enzymes; (6) No quantitative Stage 1 QM/MM or folding stability thresholds.",
+    "proposed_fix": "Adopt specification BIO-0005-B1 with two explicit tracks and quantitative gates: (1) Reaction & kinetic floor: pre-specify exact non-natural reaction, substrate/product (SMILES/InChI), EC class, and assay buffer/pH/T; require k_cat/K_M >= 10^6 M^-1 s^-1 AND k_cat/k_uncat >= 10^6 with matched uncatalyzed k_uncat control for homogeneous reactions (excluding activated reporter esters and simple CO2 hydration), and require standardized interfacial metrics (specific monomer release rate at fixed crystallinity/surface-area-to-volume ratio) for solid-polymer depolymerization; (2) De novo novelty & evolution cap: enforce <=30% global sequence identity to UniRef90/NCBI nr/RCSB PDB and cap experimental refinement at 0 evolution rounds / <=24 tested designs (Tier 0) or <=2 rounds / <=100 total variants (Tier 1); (3) Multi-turnover proof: require TTN >= 100 at [E]_0 <= 0.01*[S]_0, nonlinear Michaelis-Menten saturation fit across 0.2-5*K_M (>=8 concentrations, triplicates, 95% CIs), and LC-MS/NMR product verification; (4) Purity & contaminant controls: require >=95% purity (SDS-PAGE + analytical SEC + intact-mass MS), matched buffer/boiled blanks, and an identically purified active-site knockout mutant showing >=90% activity loss; (5) Stage 1 computational gates: independent AF2/3 or ESMFold backbone RMSD <= 1.5 A, pLDDT >= 85, catalytic-site heavy-atom RMSD <= 1.0 A, and reproducible QM/MM barrier reduction >= 8 kcal/mol."
+  },
+  "references": [
+    "https://doi.org/10.1038/nature06879",
+    "https://doi.org/10.1038/nature12623",
+    "https://doi.org/10.1038/nchem.2596",
+    "https://doi.org/10.1073/pnas.1718804115",
+    "https://data.rcsb.org/rest/v1/core/entry/2RKX",
+    "https://rest.uniprot.org/uniprotkb/P23360.json"
+  ]
+}
