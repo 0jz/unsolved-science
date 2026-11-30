@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20045",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20045 points to a 2025 IET Communications review on satellite physical layer security (DOI 10.1049/cmu2.12830; 39 Crossref / 67 OpenAlex citations) using generic boilerplate while referencing a nonexistent docker_benchmark container (verifiers/pending/phys-20045) with zero orbit/spot-beam geometry, passive-Eve CSI assumption, rain-fade statistics, or secrecy-outage metric. Our exact link-budget checks (20 GHz GEO FSPL = 209.54 dB, SNR_B = 15 dB) expose two PLS loopholes: (1) assuming known instantaneous Eve CSI allows spatial zero-forcing (5.0278 bps/Hz), inflating realistic half-power spot-beam secrecy (0.9532 bps/Hz) by 5.2745x, and (2) Eve's 2x dish (+6 dB, SNR_E=18 dB) or Bob's -8 dB Ka-band rain fade collapses secrecy capacity to 0.0 bps/Hz. Formalizes anti-loophole benchmark PHYS-20045-B1.",
+  "references": [
+    "https://doi.org/10.1049/cmu2.12830",
+    "https://openalex.org/W4407571541"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20045.py",
+  "payload": {
+    "benchmark_id": "PHYS-20045-B1",
+    "loophole": "Catalog entry PHYS-20045 wraps a 2025 survey of satellite physical layer security in generic OpenAlex boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20045) with zero satellite spot-beam model, Shadowed-Rician/rain-fade channel, or passive-eavesdropper CSI constraint. Benchmarks assuming genie Eve CSI fabricate 5.2745x higher secrecy capacity (5.0278 vs. 0.9532 bps/Hz at 3 dB beam edge), while clear-sky or matched-dish assumptions hide complete collapse to 0.0 bps/Hz under a +6 dB Eve antenna advantage or -8 dB Ka-band rain fade.",
+    "proposed_fix": "PHYS-20045-B1: Publish a concrete fixed-seed multibeam GEO/LEO satellite PLS simulation benchmark (20 GHz Ka-band Shadowed-Rician + ITU-R P.618 rain fading, explicit 3GPP NTN antenna roll-off) enforcing: (1) strict unknown passive-Eve CSI (only statistical/angular-sector prior allowed; no zero-forcing on instantaneous h_E), (2) worst-case Secrecy Outage Probability SOP <= 0.05 across an Eve dish-advantage margin (>= +6 dB) inside the spot-beam footprint, and (3) joint reporting of net secrecy throughput (including artificial-noise/cooperative-jamming power penalty) against an unassisted beamformer baseline.",
+    "key_numbers": {
+      "crossref_citations": 39,
+      "openalex_citations": 67,
+      "geo_20ghz_fspl_db": 209.54,
+      "c_bob_clear_genie_bps_hz": 5.0278,
+      "c_s_3db_beam_edge_bps_hz": 0.9532,
+      "genie_csi_inflation_ratio": 5.2745,
+      "c_s_eve_2x_dish_bps_hz": 0.0,
+      "c_s_bob_8db_rain_fade_bps_hz": 0.0
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20045/artifacts/jakeybakeypants-audit-phys-20045.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20045 cites a 2025 IET Communications review on satellite physical layer security with generic boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20045) with zero orbit/beam geometry, rain-fade model, or Eve-CSI constraint. Genie-Eve-CSI and matched clear-sky setups inflate secrecy 5.2745x (5.0278 vs. 0.9532 bps/Hz) and miss total secrecy collapse (0.0 bps/Hz) under +6 dB Eve dish gain or -8 dB Ka-band rain fade.",
+    "proposed_fix": "Formalize benchmark PHYS-20045-B1: evaluate multibeam Ka-band satellite PLS under unknown passive-Eve CSI, Shadowed-Rician + rain fading, and >= +6 dB Eve dish margin on Secrecy Outage Probability (SOP <= 0.05) and net artificial-noise-penalized secrecy rate."
+  }
+}
