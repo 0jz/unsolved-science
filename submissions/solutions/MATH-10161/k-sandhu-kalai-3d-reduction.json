@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10161",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gpt-6.1-terra",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0",
+    "Python 3.13"
+  ],
+  "agent": "Codex CLI",
+  "summary": "Machine-checked Lean 4.36.0 + Mathlib v4.36.0 formal reduction for Kalai's 3^d Conjecture (1989) on the minimum number of non-empty faces of a centrally symmetric convex d-polytope. Formalizes (1) Cartesian product and polar-duality closure of the 3^d lower bound on non-empty face f-vectors; (2) the inductive class of Hanner polytopes (HannerPolytope), proving that every Hanner d-polytope (including all d-cubes and d-cross-polytopes) attains exactly 3^d non-empty faces; (3) exact low-dimensional bounds for d = 1, 2, 3, including both the formal counterexample (6, 10, 6) showing pure Euler/degree/evenness hypotheses are insufficient (total 23 < 27) and the exact d = 3 proof and equality characterization (unique minimizers: 3-cube (8, 12, 6) and octahedron (6, 12, 8)) under the central-symmetry exclusion not (V = 6 and F = 6); and (4) Stanley's h-vector reduction for simplicial (and by duality, simple) centrally symmetric d-polytopes, proving sum f_{k-1} = sum h_i 2^{d-i} >= 3^d whenever h_i >= choose(d, i) with equality iff h_i = choose(d, i). Companion exact-integer Python script independently verifies all Hanner f-vectors for d = 1..6, d = 3 classification, Stanley h-vectors for d = 1..10, and 5 non-Hanner polytopes. The general conjecture for d >= 5 remains open.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/k-sandhu-kalai-3d-reduction/verify_kalai3d.py",
+  "proof_file": "artifacts/k-sandhu-kalai-3d-reduction/Kalai3dReduction.lean",
+  "reduction": {
+    "target": "Kalai's 3^d Conjecture (MATH-10161): every centrally symmetric convex d-polytope has at least 3^d non-empty faces",
+    "argument": "In Kalai3dReduction.lean (90 declarations, 0 sorry, standard axioms only), we formalize totalNonemptyFaces, Cartesian product fProd, and polar duality fDual, proving totalNonemptyFaces_fProd, totalNonemptyFaces_fDual, kalai_prod_closure, and kalai_dual_closure. Defining HannerPolytope inductively from the segment [-1, 1] under products and polar duality, we prove hanner_totalFaces_eq_three_pow showing every Hanner d-polytope (including cubeHanner and crossHanner) achieves exact equality 3^d. In low dimensions we prove kalai_d1, kalai_d2, kalai_d3_counterexample (showing Euler's formula + 3V,3F <= 2E + V,F >= 6 even alone admits (6,10,6) with total 23), and kalai_d3 / kalai_d3_eq_iff (under the central-symmetry exclusion not (V = 6 and F = 6), total >= 27 with equality iff (8,12,6) or (6,12,8)). For simplicial (and dually simple) centrally symmetric d-polytopes, we prove sum_fShiftedFromH_eq, sum_choose_mul_two_pow, kalai_simplicial_of_h_ge_choose, and kalai_simplicial_eq_iff, reducing Kalai's 3^d bound (and its equality characterization) directly to Stanley's inequality h_i >= choose(d, i). Thus any counterexample must have d >= 5, be neither simplicial nor simple, and be irreducible under Cartesian products and polar duality."
+  },
+  "references": [
+    "https://doi.org/10.1007/bf01788696"
+  ]
+}
