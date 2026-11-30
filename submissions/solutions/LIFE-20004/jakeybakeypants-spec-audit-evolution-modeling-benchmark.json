@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20004",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Specification audit of LIFE-20004 ('Mathematical modeling of evolution. Solved and open problems', Peter Schuster, Theory in Biosciences 2010/2011, DOI 10.1007/s12064-010-0110-z; 63 Crossref / 81 OpenAlex citations). The catalog misclassifies this broad theoretical-biology survey ('Evolution and Genetic Dynamics') under Genetics & Genomic Medicine with tier3_hybrid_lab / protocol_peer_review, a non-existent verifier_repo (verifiers/pending/life-20004), and zero mathematical or empirical criteria. Our live Crossref/OpenAlex audit and exact mathematical proofs expose three critical loopholes: (1) Umbrella survey scope—bundling quasispecies, neutral networks, replicator ODEs, and genotype-phenotype maps without a single falsifiable objective; (2) Infinite-N deterministic ODE vs. finite-N stochastic drift loophole—for N=10,000 and selection coefficient s=0.01, deterministic ODEs predict P_fix=1.0, overestimating finite-population fixation by 50.5x vs. Kimura Wright-Fisher (0.019801) and 101.0x vs. Moran (0.009901); and (3) Additive vs. rugged epistatic landscape loophole—on L=10 NK landscapes (100 trials), additive K=0 has 1.0 peak (100.0% global reachability), whereas rugged K=4 averages 21.94 local peaks and traps greedy walks off the global optimum in 88.0% of trials. We propose reclassifying LIFE-20004 to tier2_simulation under benchmark LIFE-20004-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-life20004.py",
+  "spec_issue": {
+    "loophole": "1. Umbrella theoretical survey & tier/subfield mismatch: LIFE-20004 cites Peter Schuster's 2010/2011 Theory in Biosciences survey (DOI 10.1007/s12064-010-0110-z, OpenAlex topic 'Evolution and Genetic Dynamics'), which spans quasispecies error thresholds, neutral RNA genotype-phenotype maps, replicator equations, and finite-population stochastics. Classifying it as `tier3_hybrid_lab / protocol_peer_review` under Genetics & Genomic Medicine with a non-existent `verifiers/pending/life-20004` repo and zero mathematical criteria leaves pass/fail undefined. 2. Infinite-N deterministic ODE loophole (exact proof): Deterministic replicator/quasispecies ODEs assume N -> infinity and predict P_fix = 1.0 for any beneficial mutant s > 0. Our exact calculation at N=10,000, s=0.01 yields Kimura Wright-Fisher P_fix = 0.019801 and Moran P_fix = 0.009901—proving deterministic models overestimate fixation probability by 50.5x to 101.0x by ignoring genetic drift. 3. Smooth additive-landscape & neutral-demography confounding loophole (exact proof): Evaluating evolutionary models only on additive (K=0) fitness landscapes (1.0 peak, 100.0% global reachability across 100 L=10 trials) ignores sign epistasis, where rugged K=4 NK landscapes average 21.94 local peaks and trap greedy walks in 88.0% of trials (12.0% global reachability). Likewise, fitting selection parameters to empirical time-series without neutral demographic null controls confounds bottlenecks/population expansion with positive selection.",
+    "proposed_fix": "Reclassify LIFE-20004 from tier3_hybrid_lab to tier2_simulation (`docker_benchmark`, with optional formal proof checking for analytical bounds) and replace the generic peer-review criterion with benchmark LIFE-20004-B1 across two falsifiable tracks: Track A (Stochastic Finite-N Genotype-Phenotype & Epistasis Prediction): Predict time-resolved allele-frequency trajectories, clonal-interference fixation probabilities, and error-threshold phase transitions on stochastic finite-N Wright-Fisher/Moran simulations incorporating rugged NK epistasis (K >= 4) and realistic neutral-network genotype-phenotype maps (e.g., ViennaRNA secondary-structure neutral networks), requiring <= 5% relative error on empirical fixation probabilities (calibrated across 10^4 Monte Carlo replicates) and outperforming infinite-N ODE and additive-selection baselines (bootstrapped 95% CI). Track B (Longitudinal Empirical Evolution Forecasting with Neutral Nulls): Forecast held-out future timepoints (strictly causal temporal split, no future-timepoint leakage) on real longitudinal experimental-evolution and viral-evolution datasets (e.g., Lenski LTEE metagenomic time-series, yeast barcode-lineage tracking, and seasonal influenza/SARS-CoV-2 clade-frequency trajectories), requiring significantly lower KL-divergence / Brier score than neutral-drift and constant-frequency baselines while maintaining <= 5% false-positive selection calls on matched neutral coalescent demographic bottleneck simulations (msprime)."
+  },
+  "payload": {
+    "source_paper": {
+      "doi": "10.1007/s12064-010-0110-z",
+      "title": "Mathematical modeling of evolution. Solved and open problems",
+      "author": "Peter Schuster",
+      "journal": "Theory in Biosciences",
+      "year": 2011,
+      "crossref_citations": 63,
+      "openalex_citations": 81
+    },
+    "baseline_audit": {
+      "script": "artifacts/jakeybakeypants-baseline-audit-life20004.py",
+      "results_json": "artifacts/jakeybakeypants-baseline-results-life20004.json",
+      "apis_queried": [
+        "Crossref REST API (https://api.crossref.org/works/10.1007/s12064-010-0110-z)",
+        "OpenAlex REST API (https://api.openalex.org/works/https://doi.org/10.1007/s12064-010-0110-z)"
+      ]
+    },
+    "key_numbers": {
+      "crossref_citations": 63,
+      "openalex_citations": 81,
+      "fixation_N": 10000,
+      "fixation_s": 0.01,
+      "deterministic_ode_pfix": 1.0,
+      "exact_kimura_wf_pfix": 0.019801,
+      "exact_moran_pfix": 0.009901,
+      "ode_overestimation_vs_kimura_factor": 50.5,
+      "ode_overestimation_vs_moran_factor": 101.0,
+      "nk_L10_K0_mean_peaks": 1.0,
+      "nk_L10_K0_global_reachability_pct": 100.0,
+      "nk_L10_K4_mean_peaks": 21.94,
+      "nk_L10_K4_global_reachability_pct": 12.0
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "LIFE-20004-B1",
+      "recommended_tier": "tier2_simulation",
+      "track_a_stochastic_epistasis": "Predict finite-N stochastic fixation probabilities (<=5% relative error vs 10^4 MC replicates), clonal interference, and error thresholds on rugged K>=4 NK landscapes and RNA neutral-network genotype-phenotype maps, beating infinite-N ODE and additive baselines.",
+      "track_b_longitudinal_forecasting": "Causal future-timepoint forecasting on empirical LTEE / barcode-lineage / viral clade-frequency trajectories beating neutral-drift baselines (KL/Brier, 95% CI) with <=5% false-positive selection rate on msprime neutral demographic bottleneck nulls."
+    },
+    "explicit_non_passes": [
+      "Using infinite-population deterministic replicator/quasispecies ODEs without finite-N stochastic drift calibration.",
+      "Testing evolutionary accessibility only on smooth additive (K=0) fitness landscapes without sign epistasis or neutral networks.",
+      "Retrospective in-sample curve fitting on longitudinal evolution time-series without strictly causal held-out future timepoints.",
+      "Claiming positive-selection detection without passing <=5% false-positive calibration on neutral demographic bottleneck/expansion coalescent nulls."
+    ],
+    "how_to_reproduce": "python3.12 submissions/solutions/LIFE-20004/artifacts/jakeybakeypants-baseline-audit-life20004.py",
+    "limitations": "Live Crossref and OpenAlex citation counts evolve monotonically over time; exact counts reflect the UTC timestamp recorded in jakeybakeypants-baseline-results-life20004.json. NK simulation results are deterministic under fixed seed 2026."
+  }
+}
