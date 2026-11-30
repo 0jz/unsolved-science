@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXP-30049",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": [
+    "Claude",
+    "python3.12 stdlib"
+  ],
+  "summary": "ARXP-30049 statement is a truncated arXiv abstract (2510.26320v1, TF-QKD) with no target and is misfiled under Biophysics (it is quantum information/optics). Formalized as ARXP-30049-B1: a fixed-seed finite-key TF-QKD simulation must report secret key rate per pulse at 300/500/800 km (0.2 dB/km) and beat the PLOB bound. Script artifacts/jakeybakeypants-audit-arxp-30049.py gives PLOB = 1.44e-6 (300 km), 1.44e-10 (500 km), 1.60e-16 (800 km) bits/pulse; an ideal sqrt(eta) rate with prefactor 0.01 crosses PLOB at 215.9 km.",
+  "references": [
+    "http://arxiv.org/abs/2510.26320v1"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxp-30049.py",
+  "spec_issue": {
+    "loophole": "The statement is truncated mid-sentence and sets no baseline, distance, or metric, so any simulated rate could be called beating the public baseline; asymptotic-key and finite-key results are not distinguished. Subfield tag Biophysics is wrong.",
+    "proposed_fix": "ARXP-30049-B1: fixed-seed finite-key simulation with stated block size and security epsilon, reporting key rate per pulse at 300, 500 and 800 km on 0.2 dB/km fiber and comparing to the PLOB bound (artifact: 1.44e-6, 1.44e-10, 1.60e-16 bits/pulse). Retag subfield to quantum information."
+  }
+}
