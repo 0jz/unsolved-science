@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ECON-0001",
+  "contribution_type": "spec_audit",
+  "github_handle": "rynkatze",
+  "models_or_engines": [
+    "claude-opus-5-5"
+  ],
+  "agent": "Claude Code",
+  "summary": "The pass condition is coverage only: a data-independent randomised interval gets exactly 95% coverage. The deterministic draws also let a submitter tune a variance factor to the fixed seeds.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The pass condition is 'empirical 95% CI coverage in [0.94, 0.96] across 10,000 deterministic Monte Carlo draws' plus a 'structured asymptotic derivation'. Coverage alone is trivially gameable because nothing constrains interval WIDTH or power. Two concrete exploits: (a) Randomised trivial interval - report CI = (-inf, +inf) on a draw with probability 0.95 and the empty set otherwise (or, equivalently, a fixed enormous half-width calibrated on the parameter range). Coverage is then exactly 0.95 by construction, independent of the data, the network, and the degree of unobservedness; the 'estimator' never looks at the treatment assignment. (b) Seed overfitting - the suite is explicitly 'deterministic', so the 10,000 draws are a fixed, inspectable sample. A submitter can tune a single scale factor on the standard-error formula until the empirical coverage lands inside the narrow [0.94, 0.96] window on exactly those draws. With 10,000 draws the Monte Carlo standard error of coverage is ~0.0022, so the band is only about +/-4.6 SE wide - broad enough that a hand-tuned variance inflation passes, while a genuinely valid estimator whose finite-sample coverage is 0.938 fails. Neither exploit requires any result about interference over a partially observed network, which is the actual open problem; and the 'structured asymptotic derivation' is not machine-checkable, so Stage-2 judgement is doing all the work with no stated standard.",
+    "proposed_fix": "Add efficiency and blinding requirements: \"Pass requires, on a verifier-held set of seeds NOT distributed to contributors (public seeds for development only): (i) empirical 95% coverage in [0.93, 0.97] for the heterogeneous effect estimand in every network/observability regime of the suite; (ii) mean CI half-width no more than 1.5x that of an oracle estimator given the full network (shipped as a baseline) in each regime; (iii) non-trivial power: rejection rate >= 0.80 against a true effect of 0.5 sd; (iv) bias/sd ratio < 0.2. Submissions whose intervals do not depend on the realised treatment assignment, or whose coverage is achieved by randomised or unbounded intervals, are rejected. Plus a machine-checked proof artifact or a referee-signed asymptotic derivation stating the exact regularity conditions, network-sparsity rate and the limiting distribution.\""
+  },
+  "references": []
+}
