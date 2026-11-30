@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20529",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Specification audit of HLTH-20529 (DOI 10.1093/rpd/ncv155, May 2015 Radiation Protection Dosimetry review) exposing missing verifier_repo (verifiers/pending/hlth-20529), low-dose NTE saturation vs LNT high-dose extrapolation bias, broad-beam out-of-field scatter leakage mimicking bystander effects, phenotype conflation (acute RIBE vs delayed RIGI vs clinical abscopal immunotherapy), and post-2015 checkpoint-radiotherapy staleness, formalized in HLTH-20529-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20529 references a missing verifier_repo (verifiers/pending/hlth-20529) and wraps a May 2015 conceptual review (OpenAlex type=review; Radiation Protection Dosimetry 166(1-4):125-130) without an operational task schema. Benchmarking radiation non-targeted effects (NTEs) without strict experimental and dosimetric guardrails enables four loopholes: (1) High-dose LNT/LQ leverage: fitting a Linear No-Threshold (LNT) baseline on 0-4 Gy data (slope=0.3006, intercept=0.0305 in our seed-20529 simulation) underestimates true saturating low-dose NTE excess at 0.05 Gy by 76.57% (predicting 0.0455 vs 0.1288), while high-dose data (>2 Gy) masks low-dose NTE parameters; (2) Scatter-dose leakage artifact: unshielded broad-beam irradiation with just 2% out-of-field scatter (0.04 Gy from 2 Gy) inflates apparent bystander positivity (>0.06 yield) from 5.33% in zero-scatter sham controls to 98.33% (an 18.44x artifact inflation); (3) Phenotype pooling across acute in-vitro bystander RIBE, multi-generation genomic instability (RIGI), and in-vivo clinical abscopal responses; and (4) 2015 staleness: ClinicalTrials.gov returns 145 radiation abscopal/bystander trials where 89/100 sampled started after May 2015 and 71/100 combine radiotherapy with immune checkpoint blockade, yet only 12/100 posted results and 21/100 were terminated or withdrawn.",
+    "proposed_fix": "Adopt benchmark specification HLTH-20529-B1: (1) stratify evaluation into three separate task tracks—acute in-vitro RIBE (<=48h), clonal transgenerational RIGI (>=10 cell divisions), and clinical abscopal/out-of-field tumor response; (2) mandate zero-scatter dosimetry controls (single-cell microbeam targeting or verified <=0.001 Gy shielded scatter + sham-conditioned medium controls + pharmacological pathway blockers such as gap-junction/COX-2/TGF-beta1/ROS inhibition) so direct scatter damage cannot masquerade as NTE; (3) anchor low-dose scoring on dedicated <=0.5 Gy strata (e.g., 0.01-0.25 Gy) using saturating Michaelis/exponential NTE+LQ models penalized against LNT/LQ baselines via out-of-sample low-dose MAE; and (4) add radiotherapy+immunotherapy (anti-PD-1/PD-L1/CTLA-4) and dose-rate/LET metadata before enabling docker_benchmark grading."
+  },
+  "payload": {
+    "benchmark_id": "HLTH-20529-B1",
+    "catalog_and_bibliographic_audit": {
+      "missing_verifier_repo": "verifiers/pending/hlth-20529",
+      "doi": "10.1093/rpd/ncv155",
+      "journal": "Radiation Protection Dosimetry",
+      "volume": "166",
+      "issue": "1-4",
+      "pages": "125-130",
+      "published_year": 2015,
+      "openalex_type": "review",
+      "openalex_primary_topic": "Effects of Radiation Exposure",
+      "openalex_subfield": "Radiology, Nuclear Medicine and Imaging",
+      "crossref_is_referenced_by_count": 19,
+      "openalex_cited_by_count": 23,
+      "openalex_post_2015_cited_by_count": 23,
+      "openalex_referenced_works_count": 59
+    },
+    "clinicaltrials_abscopal_bystander_evidence": {
+      "total_count": 145,
+      "fetched_count": 100,
+      "results_posted": 12,
+      "post_2015_05_started_in_sample": 89,
+      "immunotherapy_combo_in_sample": 71,
+      "terminated_or_withdrawn_in_sample": 21
+    },
+    "simulation_summary": {
+      "seed": 20529,
+      "n_per_dose_arm": 300,
+      "high_dose_fitted_lnt_slope": 0.3006,
+      "high_dose_fitted_lnt_intercept": 0.0305,
+      "low_dose_mean_abs_error_lnt_vs_nte": 0.0922,
+      "low_dose_excess_underestimation_at_0_05gy": 0.7657,
+      "true_yield_at_0_05gy": 0.1288,
+      "lnt_pred_at_0_05gy": 0.0455,
+      "sham_zero_scatter_fp_rate_gt_0_06": 0.0533,
+      "broadbeam_2pct_scatter_apparent_bystander_rate_gt_0_06": 0.9833,
+      "scatter_artifact_inflation_ratio": 18.44
+    },
+    "benchmark_requirements_hlth_20529_b1": [
+      "Separate acute RIBE (<=48h), delayed RIGI (>=10 generations), and clinical abscopal tracks",
+      "Require microbeam or verified <=0.001 Gy scatter dosimetry plus sham-medium and signaling-blocker controls",
+      "Evaluate low-dose (0.01-0.5 Gy) NTE saturation excess separately from high-dose LQ survival fits",
+      "Stratify post-2015 clinical abscopal benchmarks by immune checkpoint blockade, LET, and dose rate"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20529.py",
+  "references": [
+    "https://doi.org/10.1093/rpd/ncv155",
+    "https://api.crossref.org/works/10.1093/rpd/ncv155",
+    "https://api.openalex.org/works/https://doi.org/10.1093/rpd/ncv155",
+    "https://clinicaltrials.gov/api/v2/studies?query.term=(%22abscopal%22+OR+%22bystander+effect%22+OR+%22non-targeted%22)+AND+(%22radiation%22+OR+%22radiotherapy%22)"
+  ]
+}
