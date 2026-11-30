@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20051",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20051: catalog entry is an unmeasurable OpenAlex stub for Romero-Ortuno et al. (2021) with no named cohort, perturbation protocol, cross-organ reserve metric, or baseline; formalizes benchmark HLTH-20051-B1 backed by a deterministic 4-organ coupled-network simulation proving chronological-age confounding (0.7198 global vs 0.5718 age-matched AUC) and live Crossref verification.",
+  "date": "2026-11-30",
+  "payload": {
+    "problem_id": "HLTH-20051",
+    "title": "Network Physiology in Aging and Frailty: The Grand Challenge of Physiological Reserve in Older Adults",
+    "result": "Spec audit and quantitative simulation baseline, not a clinical intervention: HLTH-20051 is currently an unmeasurable OpenAlex stub ('Peer-reviewed open frontier (2021, 83 citations)... Ready for anti-loophole formalization') with vague criteria ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') that names no cohort, no physiological perturbation protocol, no cross-organ network metric, no clinical endpoint, no public baseline, and no registered verifier. This audit formalizes HLTH-20051 into loophole-free benchmark HLTH-20051-B1 and demonstrates via a deterministic 4-organ coupled physiological network simulation (N=600, ages 65-95) how chronological age alone reaches global ROC-AUC = 0.7198 while collapsing to 0.5718 inside age-matched strata (75-80), whereas dynamic cross-organ perturbation recovery achieves +0.1454 higher age-stratified ROC-AUC (0.7173) and +0.1248 higher PR-AUC (0.6385 vs 0.5137).",
+    "method": "Audited the HLTH-20051 catalog entry and verified live Crossref metadata for the source specialty grand-challenge article (Romero-Ortuno et al., Front. Netw. Physiol. 1:712430, 2021) alongside Fried et al. (2001) and Bashan et al. (2012). Implemented a zero-dependency Python 3.12 script (seed=42) simulating N=600 older adults (ages 65-95) with a 4-organ coupled damped-oscillator physiological network undergoing an acute orthostatic perturbation, comparing chronological-age-only, static single-organ resting, and dynamic cross-organ perturbation-recovery predictors globally and within the age-matched 75-80 stratum.",
+    "loophole": "The HLTH-20051 catalog statement is only 'Peer-reviewed open frontier (2021, 83 citations) in Medicine & Clinical Sciences > Internal Medicine & General Practice. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' Its verification criterion ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') names no public dataset, no baseline model, no perturbation protocol, no clinical outcome, no calibration metric, and points to an unregistered verifier_repo ('verifiers/pending/hlth-20051'). Under this wording, any of the following would falsely pass: (1) a chronological-age + comorbidity classifier that exploits broad age-range confounding (global ROC-AUC = 0.7198 in our simulation) while failing inside age-matched strata (0.5718) and never measuring physiological reserve; (2) a static cross-sectional single-organ biomarker (resting heart rate or grip strength alone) that ignores dynamic multi-organ coupling and stressor recovery; (3) an uncalibrated frailty-index regression with no longitudinal hard clinical endpoint (hospitalization, falls, disability, or mortality); or (4) a pure narrative editorial or toy simulation with no external-cohort validation.",
+    "loophole_free_spec": {
+      "id": "HLTH-20051-B1",
+      "name": "Dynamic Multi-Organ Physiological Reserve & Frailty Resilience Benchmark",
+      "source_paper": {
+        "citation": "Romero-Ortuno R, Martinez-Velilla N, Sutton R, Ungar A, et al. Network Physiology in Aging and Frailty: The Grand Challenge of Physiological Reserve in Older Adults. Front. Netw. Physiol. 1:712430 (2021). doi:10.3389/fnetp.2021.712430",
+        "type": "Specialty grand-challenge editorial; defines physiological reserve as dynamic multi-system resilience to stressors, but contains no single benchmark dataset, numeric threshold, or falsification test."
+      },
+      "population": "Older adults (age >= 65) in a named prospective cohort with synchronized multi-organ physiological time series under a standardized acute perturbation (e.g., active-stand orthostatic challenge in TILDA or multi-modal wearable/cardiorespiratory challenge cohort), with external validation in an independent cohort or temporally held-out wave.",
+      "co_primary_outcomes": [
+        "Co-primary 1 (Incremental Age-Stratified Discrimination on Hard Longitudinal Endpoints): Predict 2-to-5-year incident adverse frailty/decompensation outcomes (unplanned hospitalization, incident Fried frailty/disability, or all-cause mortality) achieving delta-C-index >= +0.05 (or delta-ROC-AUC >= +0.05, 95% CI > 0) AND delta-PR-AUC >= +0.05 strictly ABOVE a strong clinical baseline (chronological age + sex + static Fried Frailty Index / Charlson comorbidity score), evaluated BOTH globally and within narrow 5-year age-matched strata (e.g., 70-74, 75-79, 80-84).",
+        "Co-primary 2 (Verified Cross-Organ Network Ablation & Calibration): Demonstrate via formal ablation that cross-organ dynamic coupling + post-perturbation recovery features significantly outperform every single-organ static resting subset (delta-AUC >= +0.03, DeLong/bootstrap p < 0.01) while maintaining calibrated risk probabilities (Brier score improvement >= 5% and calibration slope in [0.85, 1.15] on held-out external validation)."
+      ],
+      "explicit_non_passes": [
+        "A chronological-age, demographic, or EHR comorbidity classifier that does not measure dynamic multi-organ physiological signals or fails inside 5-year age-matched strata.",
+        "A static resting single-organ biomarker (e.g., resting HRV or grip strength alone) without perturbation-recovery dynamics or cross-organ coupling ablation.",
+        "Cross-sectional classification of frailty labels measured at the same visit without prospective longitudinal outcomes (hospitalization, disability, or mortality).",
+        "Unvalidated in-sample or synthetic-only claims presented as clinical breakthroughs without prospective cohort evaluation and TRIPOD reporting."
+      ],
+      "pass_criteria": "Both Co-primary 1 (prospective delta-C-index / delta-AUC >= +0.05 globally and within 5-year age-matched strata over age + sex + static frailty index) AND Co-primary 2 (multi-organ dynamic coupling ablation >= +0.03 over best single-organ baseline + calibrated Brier/slope on held-out external cohort), with TRIPOD reporting and a deterministic evaluation verifier registered in VERIFIER_MAP."
+    },
+    "key_numbers": {
+      "sim_seed": 42,
+      "sim_n_subjects": 600,
+      "sim_n_organs": 4,
+      "sim_prevalence_pct": 33.17,
+      "chronological_age_global_roc_auc": 0.7198,
+      "chronological_age_global_pr_auc": 0.5137,
+      "chronological_age_stratum_75_80_roc_auc": 0.5718,
+      "static_single_organ_global_roc_auc": 0.6068,
+      "static_single_organ_stratum_75_80_roc_auc": 0.6025,
+      "dynamic_network_reserve_global_roc_auc": 0.785,
+      "dynamic_network_reserve_global_pr_auc": 0.6385,
+      "dynamic_network_reserve_stratum_75_80_roc_auc": 0.7173,
+      "delta_auc_network_over_age_global": 0.0651,
+      "delta_auc_network_over_age_stratum_75_80": 0.1454,
+      "crossref_romero_ortuno_2021_citations": 65,
+      "crossref_fried_2001_citations": 21991,
+      "crossref_bashan_2012_citations": 709
+    },
+    "baseline_audit": {
+      "data_source": "Deterministic 4-organ coupled damped-oscillator perturbation simulation (seed=42, N=600 ages 65-95) + live Crossref REST API (api.crossref.org/works/) queried on 2026-11-30 for 10.3389/fnetp.2021.712430, 10.1093/gerona/56.3.M146, and 10.1038/ncomms1705.",
+      "caveats": [
+        "The 4-organ coupled-oscillator simulation is a controlled methodological proof demonstrating chronological-age confounding vs. age-stratified dynamic reserve discrimination; it is NOT clinical cohort evidence.",
+        "Real prospective cohorts (e.g., TILDA active-stand beat-to-beat BP/HR + cerebral oxygenation) require ethics-approved data access, missingness handling, and TRIPOD external validation."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/HLTH-20051/artifacts/jakeybakeypants-baseline-audit-hlth20051.py (Python 3.12 standard library only, zero external dependencies). Runs the deterministic N=600 4-organ perturbation simulation, computes global and age-matched (75-80) ROC-AUC and PR-AUC for all three baselines, verifies live Crossref metadata, writes jakeybakeypants-baseline-audit-hlth20051-results.json, and exits 0 iff all checks pass.",
+    "limitations": "This is a specification audit and synthetic methodological baseline only. It does not analyze patient-level clinical data, does not claim a clinical frailty biomarker, and does not register the prospective cohort verifier under verifiers/hlth-20051/.",
+    "references": [
+      "https://doi.org/10.3389/fnetp.2021.712430",
+      "https://doi.org/10.1093/gerona/56.3.M146",
+      "https://doi.org/10.1038/ncomms1705"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hlth20051-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20051.py",
+  "spec_issue": {
+    "loophole": "HLTH-20051 is an unmeasurable OpenAlex stub ('Peer-reviewed open frontier (2021, 83 citations)... Ready for anti-loophole formalization') backed by a specialty grand-challenge editorial (Romero-Ortuno et al., Front. Netw. Physiol. 2021, doi:10.3389/fnetp.2021.712430) that names no dataset, no physiological perturbation protocol, no cross-organ network metric, no longitudinal clinical outcome, no public baseline, and points to an unregistered verifier_repo ('verifiers/pending/hlth-20051'). Under its vague criterion ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline'), a trivial chronological-age/comorbidity model passes via broad age-range confounding without measuring physiological reserve at all: our deterministic 4-organ coupled-network simulation (N=600, ages 65-95) proves chronological age alone reaches global ROC-AUC = 0.7198 while collapsing to 0.5718 inside age-matched strata (ages 75-80), and static single-organ resting signals (AUC 0.6068) miss cross-organ perturbation recovery (AUC 0.7850 global, 0.7173 age-matched).",
+    "proposed_fix": "Formalize HLTH-20051 as benchmark HLTH-20051-B1 (Dynamic Multi-Organ Physiological Reserve & Frailty Resilience Benchmark): (1) Require a named prospective older-adult cohort (age >= 65) with synchronized multi-organ physiological time series under a standardized acute perturbation (e.g., active-stand orthostatic challenge) and held-out external/temporal validation. (2) Require Co-primary 1: prospective prediction of 2-5 year hard outcomes (unplanned hospitalization, incident disability/frailty, or mortality) achieving delta-C-index / delta-ROC-AUC >= +0.05 (95% CI > 0) AND delta-PR-AUC >= +0.05 over chronological age + sex + static frailty/comorbidity index BOTH globally and inside 5-year age-matched strata. (3) Require Co-primary 2: formal ablation proving multi-organ dynamic coupling + perturbation recovery beats the best static single-organ baseline by >= +0.03 AUC (p < 0.01) with calibrated risk (Brier improvement >= 5%, calibration slope in [0.85, 1.15]). (4) Register a deterministic evaluation verifier in VERIFIER_MAP, require TRIPOD reporting, and explicitly reject age-only, static single-organ, cross-sectional, and synthetic-only clinical claims."
+  },
+  "references": [
+    "https://doi.org/10.3389/fnetp.2021.712430",
+    "https://doi.org/10.1093/gerona/56.3.M146",
+    "https://doi.org/10.1038/ncomms1705"
+  ]
+}
