@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40010",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PROT-40010: exposes a task-category mismatch (catalog applies a CASP protein-folding criterion to Anishchenko et al. 2021's deep-network hallucination design method) plus adversarial self-model KL/pLDDT reward-hacking loopholes, low raw hallucination solubility (27/129 = 20.93%), and an unregistered verifier; backed by live Crossref + RCSB PDB verification of all 3 deposited structures (7K3H, 7M0Q, 7M5T), formalizing PROT-40010-B1.",
+  "date": "2026-11-30",
+  "payload": {
+    "problem_id": "PROT-40010",
+    "title": "De novo protein design by deep network hallucination",
+    "result": "Spec audit and live RCSB PDB / Crossref baseline, not a protein-hallucination model: PROT-40010 is currently an OpenAlex stub for Anishchenko et al. (Nature 2021, doi:10.1038/s41586-021-04184-w) with a category mismatch—its criteria evaluates 'RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split' (a folding metric inapplicable to de novo hallucination) alongside an unregistered verifier ('verifiers/pending/prot-40010'). Our live RCSB PDB DOI lookup retrieves all 3 experimentally solved structures from Anishchenko et al. (7K3H X-ray 3.0 A, 7M0Q X-ray 2.4 A, 7M5T Solution NMR; all hydrophilic GRAVY -0.545 to -0.667), underscoring the steep experimental funnel (27/129 = 20.93% soluble monomeric, 3 solved structures) and showing how optimizing a sequence directly against a single network's KL divergence (1.65x higher KL for an adversarial sharp distogram: 2.903 vs 1.763 nats) invites Goodhart's-law adversarial sequences unless gated by orthogonal-predictor scRMSD and wet-lab validation. This audit formalizes benchmark PROT-40010-B1.",
+    "method": "Audited the PROT-40010 catalog entry and implemented a zero-dependency Python 3.12 script querying live Crossref REST API (Anishchenko et al. 2021, Dauparas et al. ProteinMPNN 2022) and live RCSB PDB Search v2 + Core Entry/Polymer REST APIs for all structures citing doi:10.1038/s41586-021-04184-w (7K3H, 7M0Q, 7M5T), computing exact Kyte-Doolittle GRAVY hydropathy and analytical distogram KL-divergence reward-hacking ratios.",
+    "loophole": "PROT-40010 suffers from four concrete anti-loophole gaps: (1) Task-category mismatch: Anishchenko et al. (2021) is a de novo protein-design hallucination method (MCMC/gradient optimization of sequences to maximize trRosetta distogram KL divergence from background), NOT a folding benchmark, yet the catalog criteria evaluates 'RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split' with an unregistered verifier ('verifiers/pending/prot-40010'). (2) Self-model adversarial reward hacking (Goodhart's Law): scoring hallucinated designs with the SAME network used for sequence optimization rewards adversarial sequences (an overconfident sharp distogram achieves 1.65x higher KL divergence—2.903 vs 1.763 nats—without folding in an orthogonal predictor or in solution). (3) Hydrophobic surface / poor solubility failure: raw network hallucination in Anishchenko et al. achieved only 27/129 (20.93%) soluble monomeric expression (only 3 solved PDB structures: 7K3H, 7M0Q, 7M5T, all hydrophilic GRAVY -0.545 to -0.667), which later required ProteinMPNN sequence redesign (Dauparas et al., Science 2022) to fix. (4) Missing structural novelty & wet-lab confirmation: without <30% sequence-identity novelty, Foldseek diversity, and experimental expression/structure verification, adversarial or memorized sequences falsely pass.",
+    "loophole_free_spec": {
+      "id": "PROT-40010-B1",
+      "name": "Orthogonal-Predictor Anti-Adversarial Hallucination & Wet-Lab Solubility Benchmark",
+      "source_paper": {
+        "citation": "Anishchenko I, Pellock SJ, Chidyausiku TM, Ramelot TA, Ovchinnikov S, Hao J, et al. De novo protein design by deep network hallucination. Nature 600:547-552 (2021). doi:10.1038/s41586-021-04184-w",
+        "experimental_redesign_anchor": "Dauparas J et al. Robust deep learning-based protein sequence design using ProteinMPNN. Science 378:49-56 (2022). doi:10.1126/science.add2187"
+      },
+      "co_primary_outcomes": [
+        "Co-primary 1 (Stage 1 Orthogonal-Predictor Self-Consistency & Anti-Adversarial Gate — Machine-Verifiable): Across N >= 100 hallucinated designs (length 100-250 aa), forbid evaluating with the generating network alone; require >= 60% of designs to pass ALL four independent gates: (a) orthogonal structure-predictor agreement (backbone scRMSD <= 2.0 A AND pLDDT >= 85 from a strictly separate network architecture not used in the hallucination loss, e.g., ESMFold vs. AF2/trRosetta), (b) strict novelty (< 30% max sequence identity via MMseqs2 to UniRef90 + PDB), (c) solubility/hydropathy bounds (GRAVY <= -0.10, no exposed hydrophobic patches > 10% SASA), and (d) structural diversity (>= 30% distinct non-redundant Foldseek clusters, not repetitive coiled-coils).",
+        "Co-primary 2 (Stage 2 Wet-Lab Soluble Monomeric Yield & Atomic Structure — tier3_hybrid_lab): Experimentally express and purify >= 20 novel hallucinated designs, demonstrating >= 50% soluble monomeric yield by SEC-MALS (substantially improving on Anishchenko et al.'s 20.9% raw hallucination baseline) with cooperative thermal unfolding (CD Tm >= 60 C), AND >= 2 experimentally solved atomic structures (X-ray, cryo-EM, or NMR) matching the hallucinated design within <= 2.0 A C-alpha RMSD."
+      ],
+      "explicit_non_passes": [
+        "Evaluating hallucinated designs solely by the generating network's own KL divergence, pLDDT, or pAE (self-model adversarial reward hacking).",
+        "Protein-folding CASP/PDB structure-prediction benchmarks (wrong task category).",
+        "In-silico-only hallucination campaigns with hydrophobic/insoluble surfaces and zero wet-lab SEC-MALS or X-ray/cryo-EM/NMR verification.",
+        "Memorized natural sequences (>= 30% sequence identity) or low-complexity helical bundles."
+      ],
+      "pass_criteria": "Stage 1 (computational): >= 60% of >= 100 hallucinated designs pass orthogonal-predictor scRMSD <= 2.0 A & pLDDT >= 85, < 30% seq-id novelty, GRAVY <= -0.10 solubility bound, and >= 30% Foldseek diversity inside a registered verifier; Stage 2 (experimental solution): >= 50% soluble monomeric yield (SEC-MALS, Tm >= 60 C) across >= 20 designs plus >= 2 solved structures within <= 2.0 A C-alpha RMSD."
+    },
+    "key_numbers": {
+      "crossref_anishchenko_2021_citations": 637,
+      "crossref_proteinmpnn_2022_citations": 2466,
+      "anishchenko_2021_tested_designs": 129,
+      "anishchenko_2021_soluble_monomeric": 27,
+      "anishchenko_2021_soluble_rate_pct": 20.93,
+      "rcsb_solved_structures_for_doi": 3,
+      "pdb_7k3h_res_a": 3.0,
+      "pdb_7k3h_gravy": -0.6,
+      "pdb_7m0q_res_a": 2.4,
+      "pdb_7m0q_gravy": -0.545,
+      "pdb_7m5t_method": "SOLUTION NMR",
+      "pdb_7m5t_gravy": -0.667,
+      "kl_adversarial_sharp_nats": 2.903,
+      "kl_realistic_fold_nats": 1.763,
+      "adversarial_kl_advantage_ratio": 1.65
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API and live RCSB PDB Search v2 / Core Entry & Polymer APIs queried on 2026-11-30 for doi:10.1038/s41586-021-04184-w (7K3H, 7M0Q, 7M5T).",
+      "caveats": [
+        "The analytical 36-bin distogram KL comparison illustrates Goodhart's-law reward hacking of sharpness-based hallucination losses; actual adversarial failure rates depend on specific network weights and regularization."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/PROT-40010/artifacts/jakeybakeypants-baseline-audit-prot40010.py (Python 3.12 standard library only, zero external dependencies). Queries live Crossref and RCSB PDB Search v2 / Entry APIs for Anishchenko et al. (2021), computes GRAVY hydropathy and distogram KL ratios, writes jakeybakeypants-baseline-audit-prot40010-results.json, and exits 0 iff all API queries succeed.",
+    "limitations": "This is a specification audit and live RCSB PDB / Crossref baseline only. It does not run hallucination optimization, does not express proteins, and does not register a verifier under verifiers/prot-40010/.",
+    "references": [
+      "https://doi.org/10.1038/s41586-021-04184-w",
+      "https://doi.org/10.1126/science.add2187",
+      "https://data.rcsb.org/rest/v1/core/entry/7K3H",
+      "https://data.rcsb.org/rest/v1/core/entry/7M0Q",
+      "https://data.rcsb.org/rest/v1/core/entry/7M5T"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-prot40010-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40010.py",
+  "spec_issue": {
+    "loophole": "PROT-40010 has a task-category mismatch and four de novo hallucination loopholes: (1) Anishchenko et al. (Nature 2021, doi:10.1038/s41586-021-04184-w) is a deep-network hallucination design method, NOT a structure-prediction folding model, yet the catalog criteria evaluates 'RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split' with an unregistered verifier ('verifiers/pending/prot-40010'). (2) Self-model adversarial reward hacking: scoring hallucinated designs with the same network used for optimization rewards adversarial overconfident distograms (1.65x higher KL divergence: 2.903 vs 1.763 nats) that collapse in orthogonal predictors and in solution. (3) Poor experimental solubility of raw hallucination: Anishchenko et al. obtained only 27/129 (20.93%) soluble monomeric designs and 3 solved PDB structures (verified live via RCSB: 7K3H 3.0 A, 7M0Q 2.4 A, 7M5T NMR—all hydrophilic GRAVY -0.545 to -0.667). (4) Missing <30% sequence-identity novelty, Foldseek structural diversity, and wet-lab confirmation.",
+    "proposed_fix": "Reclassify PROT-40010 as tier3_hybrid_lab de novo protein design and formalize benchmark PROT-40010-B1: (1) Stage 1 (Orthogonal-predictor anti-adversarial gate, machine-verifiable): across >= 100 hallucinated designs (100-250 aa), forbid self-model-only scoring and require >= 60% to pass orthogonal-predictor agreement (scRMSD <= 2.0 A AND pLDDT >= 85 from a separate architecture not in the hallucination loss), < 30% MMseqs2 sequence identity to UniRef90+PDB, solubility bounds (GRAVY <= -0.10), and >= 30% distinct Foldseek clusters. (2) Stage 2 (Wet-lab verification): express >= 20 novel designs achieving >= 50% soluble monomeric yield by SEC-MALS (improving on Anishchenko et al.'s 20.9% baseline) with Tm >= 60 C AND >= 2 solved atomic structures (X-ray/cryo-EM/NMR) within <= 2.0 A C-alpha RMSD. (3) Explicitly reject CASP folding benchmarks, self-model KL/pLDDT-only scores, and >= 30% memorized sequences."
+  },
+  "references": [
+    "https://doi.org/10.1038/s41586-021-04184-w",
+    "https://doi.org/10.1126/science.add2187",
+    "https://data.rcsb.org/rest/v1/core/entry/7K3H",
+    "https://data.rcsb.org/rest/v1/core/entry/7M0Q",
+    "https://data.rcsb.org/rest/v1/core/entry/7M5T"
+  ]
+}
