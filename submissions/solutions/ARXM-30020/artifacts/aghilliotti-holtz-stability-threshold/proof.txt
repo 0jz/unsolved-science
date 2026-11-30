@@ -1,0 +1,124 @@
+The positive-stability threshold of the Holtz matrix family is 27
+ARXM-30020, Holtz–Schneider Problem 3a, class (i)
+
+For positive integers n,k and 0<t<1, let A[n,k,t] be the Toeplitz–
+Hessenberg matrix defined in Holtz (1999). Every such matrix of order
+at most 27 is positive stable. The matrix A[28,13,1/5] has an
+eigenvalue with strictly negative real part. This answers Problem 3a
+for class (i), the specified matrix family. It also supplies an
+order-28 unstable GKK τ-matrix. The thresholds for the other classes
+and the sector-angle questions remain outside this result.
+
+1. Characteristic polynomials
+
+In the source definition, the diagonal and first subdiagonal are 1,
+lower entries below that subdiagonal are 0, and the leading principal
+minors are d_m=t^max(0,m−k−1). These data uniquely determine the
+superdiagonals. Denote the j-th superdiagonal by u_j for j≥1. Let
+P_m(z)=det(A[m,k,t]+zI), and put P_0(z)=1.
+
+Expanding the determinant in the first row proves the recurrence
+
+  P_m(z) = (1+z) P_(m−1)(z) + Σ_(l=2)^m (−1)^(l−1) u_(l−1) P_(m−l)(z).
+
+After removing column l, the first l−1 remaining columns below the
+first row give an upper-triangular block with diagonal 1. The other
+block is the leading Toeplitz submatrix of order m−l. This also shows
+that equating P_m(0) with d_m determines u_(m−1) successively.
+
+Set D(w)=Σ_(m≥0) d_m w^m. The recurrence gives
+
+  Σ_(m≥0) P_m(z) w^m = D(w)/(1−zwD(w)).
+
+Indeed, inverting the generating series for P_m(z) changes its
+constant-z denominator by only the term −zw. Consequently,
+
+  [z^j] P_n(z) = [w^(n−j)] D(w)^(j+1).
+
+The verifier builds these coefficients in Z[t] by truncated polynomial
+multiplication, using only integer arithmetic. For k≥n−1 all the
+superdiagonals vanish, so the matrix is lower triangular with
+eigenvalues 1. This covers the infinitely many larger k for each n and
+covers all orders 1 and 2.
+
+2. Exact lower bound over the whole parameter interval
+
+For P_n(z)=a_0 z^n+⋯+a_n with a_0=1, the Hurwitz matrix has entry
+H[i,j]=a_(2j−i+1) in zero-based indexing, with absent coefficients 0.
+Write Δ_i for its leading principal minor of order i. Routh–Hurwitz
+says P_n has all roots in the open left half-plane exactly when all
+these minors are positive. Its roots are the negatives of the matrix
+eigenvalues. The last minor is Δ_n=a_n Δ_(n−1), and a_n=d_n>0.
+
+To compute Δ_1 through Δ_(n−1), start rows F_0=(a_0,a_2,…) and
+F_1=(a_1,a_3,…), and set Δ_0=Δ_(−1)=1. For i≥2 use
+
+  F_i[j] = (Δ_(i−1) F_(i−2)[j+1] − Δ_(i−2) F_(i−1)[j+1])/Δ_(i−3),
+  Δ_i = F_i[0].
+
+This is the usual Routh recursion with row i multiplied by Δ_(i−1).
+In the unscaled rows, the first column is Δ_i/Δ_(i−1), so substitution
+gives the displayed recurrence. The verifier checks that every
+symbolic division has zero remainder in Z[t]. These identities are
+computed as polynomial identities before specializing t.
+
+For each Δ_i, remove its lowest power of t and write the residual
+polynomial as p(t)=Σ_(l=0)^d c_l t^l. With t=u/(1+u), u>0, the
+coefficient of u^j in (1+u)^d p(u/(1+u)) is
+
+  Σ_(l=0)^j c_l binom(d−l,j−l).
+
+The verifier checks all these integer coefficients are positive.
+This proves Δ_i(t)>0 for the whole interval 0<t<1. It covers all
+325 nontrivial pairs 3≤n≤27, 1≤k≤n−2, and all 5,850 leading minors
+Δ_1 through Δ_(n−1) for those pairs. The per-order checks are recorded
+in stability.csv. Thus every smaller matrix in class (i) is stable.
+
+3. Exact upper witness
+
+For n=28, k=13 and t=1/5, the leading Hurwitz minor Δ_25 is negative.
+The verifier confirms the sign independently by reconstructing the
+matrix, multiplying it by 5^14 to get an integer matrix, and computing
+its characteristic coefficients from traces of integer matrix powers.
+It then evaluates the explicit 25×25 leading minor with Bareiss
+elimination. The sign agrees with the fraction-free Routh recursion.
+If all roots of P_n had real part at most zero, P_n(z+ε) would have
+only strictly negative real parts for every ε>0. Its positive leading
+Hurwitz minors would limit to nonnegative values as ε→0. The negative
+minor therefore implies a root of P_n with strictly positive real
+part and an eigenvalue of A with strictly negative real part.
+
+Holtz proves that every member of the family is GKK. To check the τ
+condition for the witness, the verifier also isolates the least real
+eigenvalues of all leading submatrices. For orders 1 through 14 they
+are 1. For larger orders it brackets the first positive root of
+P_m(−λ) in an explicit dyadic interval with strict endpoint signs.
+Writing P_m(−λ)=Σ_j (−1)^j e_j λ^j with e_j>0, the derivative on
+[0,b] is at most −e_1+Σ_(even j≥2) j e_j b^(j−1). The exact bounds
+are negative for each right endpoint b. There are no eigenvalues
+λ≤0 because P_m(−λ)>0 there, and the derivative check shows the
+bracketed root is the smallest positive real eigenvalue. The brackets
+show that the eigenvalues decrease as m increases. A principal submatrix
+with nonconsecutive indices is upper block triangular on its runs of
+consecutive indices. Each diagonal block is a leading submatrix of the
+corresponding order. For nested index sets, a run of the smaller set
+lies in a run at least as long in the larger set. Thus the smallest
+real eigenvalues are monotone under inclusion, which proves the τ
+condition. This supplies the same threshold if class (i) is restricted
+to members that are also τ-matrices.
+
+4. Reproduction and scope
+
+  python3 verify.py > reproduced.csv
+  diff -u stability.csv reproduced.csv
+
+This is Problem 3a for class (i). Upstream PR #606 treats Problem 3c
+and a sector-angle failure in a stable example.
+
+O. Holtz and H. Schneider, Open problems on GKK τ-matrices,
+Problem 3a and class (i). https://arxiv.org/pdf/math/0109030v1#page=3
+
+O. Holtz, Not all GKK τ-matrices are stable, definition of the
+Toeplitz–Hessenberg family and its leading principal minors.
+https://arxiv.org/abs/math/0512586
+https://doi.org/10.1016/S0024-3795(99)00002-6
