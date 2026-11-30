@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20051",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: FORM-20051 wraps Salehie & Tahvildari's 2005 qualitative taxonomy on self-CHOP autonomic computing ('Autonomic computing: emerging trends and open problems', ACM SIGSOFT SEN, doi:10.1145/1082983.1083082; 101 OpenAlex / 46 Crossref cites) in an inapplicable tier1_formal exact_numeric_verifier stub (verifiers/pending/form-20051) with no workload trace, actuation lag, or cost penalty. Live Python 3.12 MAPE-K simulations (240 steps, seed 20051) expose three loopholes: (1) on steady load, reactive thresholds show 0 oscillations (churn=4), masking burst+lag (tau=3) thrashing (12.92% SLA misses, 284 churn, 36 oscillations); (2) static max-capacity c=32 gets 0.0% SLA misses and 0 oscillations by wasting 2.448x oracle capacity (7680 server-steps); (3) asymmetric damped MAPE-K halves SLA misses to 6.67% and cuts oscillations 2.25x (to 16) at 1.349x oracle cost. Formalizes FORM-20051-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20051.py",
+  "references": [
+    "https://doi.org/10.1145/1082983.1083082",
+    "https://openalex.org/W2014002249",
+    "https://api.crossref.org/works/10.1145/1082983.1083082"
+  ],
+  "spec_issue": {
+    "loophole": "FORM-20051 cites Salehie & Tahvildari (2005, 'Autonomic computing: emerging trends and open problems', ACM SIGSOFT SEN, doi:10.1145/1082983.1083082; 101 OpenAlex / 46 Crossref citations)—a broad qualitative survey of self-CHOP architectures and MAPE-K challenges—under tier1_formal / exact_numeric_verifier (verifiers/pending/form-20051) with no control model, delay bound, or cost metric. Three quantitative loopholes let trivial controllers pass: (1) Steady-load masking of delayed-actuation thrashing: on constant load (70 req/s), a naive threshold rule exhibits 0 sign-flip oscillations and churn=4 (1.25% SLA misses), whereas on a realistic 240-step diurnal+burst trace (seed 20051) with tau=3 provisioning lag it enters limit-cycle thrashing (12.92% SLA misses, 284 churn units, 36 sign-flip oscillations). (2) Over-provisioning loophole: pinning static max-capacity c=32 yields 0.0% SLA misses and 0 churn/oscillations while burning 7680 server-steps (2.448x oracle capacity vs 1.349x for damped EMA MAPE-K with 6.67% SLA misses and 16 oscillations). (3) Uncoordinated self-CHOP rules can trigger cascading overload during simultaneous restarts.",
+    "proposed_fix": "Reclassify FORM-20051 from tier1_formal / exact_numeric_verifier to tier2_simulation (docker_benchmark) and formalize anti-loophole benchmark FORM-20051-B1: (1) Mandate non-stationary bursty workloads with explicit actuator provisioning lag (tau >= 3 steps) and simultaneous fault-injection for self-healing; (2) Score a strict multi-objective Pareto tuple combining SLA violation rate (<= 5%), provisioning over-allocation ratio vs dynamic oracle (<= 1.4x, blocking always-max policies), and scaling-churn / oscillation penalties; (3) Enforce rolling capacity-floor invariants across coupled self-healing and self-optimizing loops."
+  }
+}
