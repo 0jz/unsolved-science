@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10013",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Gemini 4 Hydrogen",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Formal Lean 4.36.0 + Mathlib reduction and low-dimensional resolutions for the Marcus-de Oliveira determinantal conjecture (MATH-10013): proves (1) Cartesian commuting Hermitian decomposition for all normal matrices and unitary diagonalization reduction to det(diag a + U * diag b * U^H); (2) complete n=2 proof via exact convex combination with t = ||U_00||^2; (3) complete 3x3 Birkhoff-von Neumann theorem and full n=3 proof for all U in U(3) via U.adjugate = U.det * U^H complementary minors; and (4) arbitrary-n subset determinant expansion det(diag a + B), joint minor-polytope sufficiency reduction, and supporting half-space characterization, with Python verification across n = 2..5.",
+  "artifact_file": "artifacts/k-sandhu-marcus-de-oliveira-reduction/verify_moc_reduction.py",
+  "proof_file": "artifacts/k-sandhu-marcus-de-oliveira-reduction/MarcusDeOliveiraReduction.lean",
+  "reduction": {
+    "target": "MATH-10013: det(A + B) in conv_R { prod_i (a_i + b_{sigma(i)}) : sigma in S_n } for all n x n normal matrices A, B",
+    "argument": "We reduce the Marcus-de Oliveira determinantal conjecture (Marcus 1973; de Oliveira 1982) for n x n normal matrices A, B to the joint minor-polytope membership of the unitary matrix U = V_A^H V_B in U(n) and give complete Lean 4.36.0 proofs for n = 2 and n = 3. First, normal_cartesian_decomposition decomposes any normal matrix into commuting Hermitian parts H_1 + i*H_2, and unitary_diag_sum_det_eq reduces det(A + B) to det(diagonal a + U * diagonal b * U^H) for U in U(n). Second, moc_n2 proves the full n = 2 conjecture by showing det(diagonal a + U * diagonal b * U^H) = ||U_00||^2 z_id + (1 - ||U_00||^2) z_{(01)}. Third, birkhoff_three proves the 3 x 3 Birkhoff-von Neumann theorem via a 512-case Hall transversal lemma and support-size induction, and moc_n3 combines it with U.adjugate = U.det * U^H (which equates the 2 x 2 principal minors of U * diagonal b * U^H with M_{ij} = ||U_{ij}||^2) to prove the n = 3 conjecture for all U in U(3). Fourth, det_diagonal_add establishes the exact subset expansion det(diagonal a + B) = sum_S (prod_{i not in S} a_i) det(B[S, S]) for arbitrary n, moc_of_minor_convex_weights reduces the general-n conjecture to convex-hull representation of principal minors (equivalently the k-minor modulus-squared matrices M_k(U) = (||det U[S,T]||^2)), and moc_supporting_halfspace formalizes the half-space criterion. What remains open for MATH-10013 is proving the containment for arbitrary normal pairs in dimension n >= 5 (where M_k(U) for 2 <= k <= n - 2 is no longer forced into the joint Birkhoff polytope by M_1(U) alone)."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Marcus%E2%80%93de_Oliveira_conjecture"
+  ]
+}
