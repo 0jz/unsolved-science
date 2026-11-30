@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20336",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PHYS-20336 is misfiled under Astrophysics & Cosmology (OpenAlex assigns Differential Geometry / Nonlinear Waves), links solely to a closed ResearchGate DOI (10.13140/rg.2.2.17803.55845; is_oa=false, no abstract, Crossref HTTP 404) with empty boilerplate and a pending exact_numeric_verifier; formalized into PHYS-20336-B1 with an exact rational 3D Haantjes witness (||N_L||_1 = 64/5, ||H_L||_1 = 0).",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20336.py",
+  "payload": {
+    "problem_id": "PHYS-20336",
+    "title": "Open Problems in Haantjes Geometry and Integrable Systems",
+    "benchmark_id": "PHYS-20336-B1",
+    "audit_findings": {
+      "closed_researchgate_doi_and_missing_abstract": "Source URL https://doi.org/10.13140/rg.2.2.17803.55845 resolves in OpenAlex (W7133320736) as is_oa=false, oa_url=null, has_abstract_in_openalex=false, and returns HTTP 404 in Crossref—leaving zero readable problem text alongside 164-char boilerplate statement.",
+      "taxonomy_misfiling": "Catalog files PHYS-20336 under Astrophysics & Cosmology (physics-astronomy__astrophysics-cosmology), contradicting OpenAlex's own topics ('Advanced Differential Geometry Research' in Geometry and Topology; 'Nonlinear Waves and Solitons' in Statistical and Nonlinear Physics).",
+      "openalex_and_arxiv_provenance": {
+        "openalex_id": "https://openalex.org/W7133320736",
+        "author": "Ondřej Kubů",
+        "is_oa": false,
+        "has_abstract": false,
+        "crossref_status": "HTTP_404",
+        "canonical_arxiv_ref": "1508.04629v2"
+      },
+      "exact_rational_3d_haantjes_witness": {
+        "proper_coupled_operator_N_L1": "64/5",
+        "proper_coupled_operator_H_L1": "0",
+        "perturbed_operator_N_L1": "296/15",
+        "perturbed_operator_H_L1": "704/675"
+      },
+      "verification_gap": "Assigned tier1_formal / exact_numeric_verifier with unimplemented verifiers/pending/phys-20336 and no extracted target theorem from the gated PDF."
+    },
+    "formalized_benchmark": {
+      "id": "PHYS-20336-B1",
+      "name": "Exact Algebraic & Formal Verification of Non-Semisimple / Higher-Order Haantjes Chains & Bi-Hamiltonian Integrability",
+      "track_a_exact_symbolic_and_formal_haantjes_classification": {
+        "requirement": "Provide a machine-checked (Lean 4 / Coq) proof or exact rational/polynomial symbolic verifier (zero floating-point approximation) deciding (i) whether a given n >= 4 operator tuple (L_1, ..., L_k) forms a commuting Haantjes chain (H_{L_a} = 0, [L_a, L_b] = 0, pairwise compatible Haantjes torsion) with non-vanishing Nijenhuis torsion (N_{L_a} != 0), AND (ii) whether a prescribed generalized Staeckel / hydrodynamic-type PDE system admits separation of variables via a Haantjes web.",
+        "pass_criteria": "Verify exact zero Haantjes torsion across all basis triples (||H_L||_1 == 0 in Q[x]) while certifying ||N_L||_1 != 0, and construct explicit non-semisimple (Jordan-block) or non-diagonalizable rank-r Haantjes chains in dimension n >= 4 verified symbolically with zero rounding error."
+      },
+      "track_b_multi_problem_anthology_splitting": {
+        "requirement": "Decompose the multi-problem ResearchGate survey ('Open Problems in Haantjes Geometry and Integrable Systems') into individually indexed, open-access verifiable sub-problems with explicit PDE/Hamiltonian definitions.",
+        "pass_criteria": "Each sub-problem carries an open-access statement (no ResearchGate paywall/bot-gate dependency), concrete target operator class, and exact algebraic/formal pass/fail predicate."
+      },
+      "explicit_non_passes": [
+        "Solving only the trivial n=2 case (where H_L = 0 holds identically for all (1,1) operators) or purely Nijenhuis operators (N_L = 0)",
+        "Floating-point finite-difference approximations of H_L(X, Y) without exact symbolic/rational certification",
+        "Catalog entries referencing gated ResearchGate DOIs without mirroring an open problem statement"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20336/artifacts/jakeybakeypants-audit-phys-20336.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20336 has three specification loopholes: (1) Gated source & zero readable problem statement: its sole reference (https://doi.org/10.13140/rg.2.2.17803.55845) is a closed ResearchGate upload (OpenAlex W7133320736: is_oa=false, oa_url=null, no abstract; Crossref HTTP 404) paired with generic 164-char catalog boilerplate ('Peer-reviewed open frontier...'), so no target problem is even specified; (2) Taxonomy misfiling: catalog assigns Astrophysics & Cosmology despite OpenAlex topics pointing to Differential Geometry / Geometry & Topology and Nonlinear Waves (cf. Tempesta & Tondo arXiv:1508.04629v2); (3) Missing exact_numeric_verifier & trivial-dimension trap: verifiers/pending/phys-20336 is unimplemented, and without separating n=2 (where H_L=0 identically) or N_L=0 Nijenhuis cases, naive verifiers accept trivial operators (our exact Fraction witness certifies a coupled 3D operator with ||N_L||_1=64/5 and ||H_L||_1=0 vs perturbed ||H_L||_1=704/675).",
+    "proposed_fix": "Reclassify PHYS-20336 from Astrophysics & Cosmology to Mathematical Physics / Differential Geometry, supply an open-access extracted problem statement (splitting the multi-problem survey), and formalize anti-loophole benchmark PHYS-20336-B1: require Lean 4 / Coq or exact rational/polynomial Q[x] verification of commuting non-Nijenhuis (||N_L||_1 != 0) Haantjes chains (||H_L||_1 == 0) and non-semisimple / Staeckel separation webs in dimension n >= 4, explicitly rejecting n=2 trivialities and floating-point approximations."
+  },
+  "references": [
+    "https://doi.org/10.13140/rg.2.2.17803.55845",
+    "https://api.openalex.org/works/https://doi.org/10.13140/rg.2.2.17803.55845",
+    "https://arxiv.org/abs/1508.04629v2"
+  ]
+}
