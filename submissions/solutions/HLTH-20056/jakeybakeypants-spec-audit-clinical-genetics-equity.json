@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20056",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20056: the 2011 Genetics in Medicine grand-challenge editorial is an unmeasurable OpenAlex placeholder misassigned to tier2_simulation/docker_benchmark with no machine verifier. A live 4-API audit (Crossref, Ensembl REST, NCBI ClinVar, World Bank) shows 14,076/56,905 (24.7%) single-gene variants across 6 ACMG SF v3.2 actionable genes remain VUS (up to 45.5% in SCN5A) alongside a 161.6x HIC-vs-LIC per-capita health-spending gap ($6,100.42 vs $37.74). Formalizes HLTH-20056-B1.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20056.py",
+  "payload": {
+    "problem_id": "HLTH-20056",
+    "title": "A grand challenge: Providing benefits of clinical genetics to those in need",
+    "source_paper": {
+      "citation": "A grand challenge: Providing benefits of clinical genetics to those in need. Genetics in Medicine (2011). doi:10.1097/gim.0b013e31820c056e",
+      "type": "Grand-challenge editorial on equitable clinical-genetics delivery, workforce bottlenecks, variant-interpretation gaps, and actionable follow-up.",
+      "what_catalog_omits": "No measurable target population or ancestry-equity requirement, no actionable gene panel or VUS-resolution metric, no diagnostic-yield / clinical-utility / cost-per-actionable-diagnosis threshold, no follow-up cascade-testing endpoint, and a misassigned tier2_simulation/docker_benchmark adapter."
+    },
+    "method": "Audited the HLTH-20056 catalog entry (web/data/shards/health-sciences.json) and repository verifier registry (verifiers/), then ran a zero-dependency Python 3.12 script querying four live public APIs: Crossref (doi:10.1097/gim.0b013e31820c056e), Ensembl REST (GRCh38 IDs), NCBI E-utilities / ClinVar (mutually exclusive single-gene aggregate counts for VUS, P/LP, and B/LB across 6 ACMG SF v3.2 actionable genes: BRCA1, BRCA2, LDLR, MLH1, MYBPC3, SCN5A), and World Bank Open Data API (2023 current health expenditure per capita SH.XPD.CHEX.PC.CD across HIC, UMC, LMC, LIC, and World).",
+    "result": "Spec audit, not a clinical-genetics delivery solution: HLTH-20056 is an unmeasurable 2011 editorial misassigned to tier2_simulation/docker_benchmark with non-existent verifier_repo 'verifiers/pending/hlth-20056'. Live ClinVar shows 14,076/56,905 (24.7%) single-gene variants across 6 canonical ACMG SF v3.2 genes remain VUS (SCN5A 45.5%, MYBPC3 39.4%, MLH1 33.9%, LDLR 23.2%, BRCA2 19.8%, BRCA1 16.8%), while World Bank 2023 data show a 161.6x HIC-vs-LIC per-capita health-spending gap ($6,100.42 vs $37.74). Formalizes two-track equity & clinical-utility benchmark HLTH-20056-B1.",
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (10.1097/gim.0b013e31820c056e), Ensembl REST API (GRCh38), NCBI E-utilities ClinVar API (single_gene[prop] aggregate classifications), and World Bank Open Data API (SH.XPD.CHEX.PC.CD, 2023), queried 2026-11-30T02:17:36Z.",
+      "caveats": [
+        "ClinVar aggregate counts exclude conflicting interpretations and unprovided classifications from the VUS/PLP/BLB numerator, so true unresolved-variant burden (VUS + conflicting) is even higher than the reported 24.7%.",
+        "ClinVar is heavily skewed toward European-ancestry submissions, meaning VUS rates in African, South Asian, Indigenous, and admixed LMIC populations are systematically higher than the aggregate ClinVar baseline."
+      ]
+    },
+    "key_numbers": {
+      "audit_timestamp_utc": "2026-11-30T02:17:36Z",
+      "crossref_year": 2011,
+      "crossref_citations": 57,
+      "acmg_genes_audited": 6,
+      "pooled_acmg_single_gene_variants": 56905,
+      "pooled_acmg_vus_count": 14076,
+      "pooled_acmg_vus_pct": 24.7,
+      "scn5a_vus_pct": 45.5,
+      "mybpc3_vus_pct": 39.4,
+      "mlh1_vus_pct": 33.9,
+      "ldlr_vus_pct": 23.2,
+      "brca2_vus_pct": 19.8,
+      "brca1_vus_pct": 16.8,
+      "wb_hic_health_exp_usd_2023": 6100.42,
+      "wb_umc_health_exp_usd_2023": 610.38,
+      "wb_lmc_health_exp_usd_2023": 84.6,
+      "wb_lic_health_exp_usd_2023": 37.74,
+      "wb_wld_health_exp_usd_2023": 1317.26,
+      "wb_hic_to_lic_health_exp_ratio": 161.6,
+      "catalog_misassigned_tier": "tier2_simulation / docker_benchmark (should be tier3_hybrid_lab / protocol_peer_review)",
+      "verifier_repo_present_in_repo": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20056-B1",
+      "name": "Equitable Clinical-Genetics Delivery, Ancestry-Balanced VUS Resolution & Actionable Care Benchmark",
+      "track_a_equitable_clinical_delivery": "For health-system / implementation claims: a pre-registered prospective implementation trial or stepped-wedge cluster RCT (N >= 1,000 eligible patients across underserved/LMIC or multi-ancestry safety-net clinics) demonstrating: (1) >= 80% uptake of guideline-indicated testing for ACMG SF v3.2 actionable syndromes or undiagnosed rare Mendelian disease; (2) all-in turnaround time <= 21 days at <= $150 per actionable test (or validated local ICER < 1x GDP/capita per QALY); (3) >= 75% documented receipt of guideline-concordant downstream clinical action (e.g., cascade testing, statin/PCSK9i for LDLR, surveillance/risk-reducing surgery for BRCA1/2/MLH1, ICD/beta-blocker for SCN5A/MYBPC3) within 6 months of a P/LP result; and (4) parity across ancestry and income strata (max disparity gap <= 5 percentage points).",
+      "track_b_ancestry_equitable_vus_resolution": "For computational/functional variant-interpretation claims: prospective or temporally held-out ClinVar/ClinGen VUS reclassification benchmark across ACMG SF v3.2 genes achieving >= 50% reduction in VUS rate across BOTH European and non-European (AFR, SAS, EAS, AMR) ancestry strata while maintaining >= 99% specificity against benign variants (false-pathogenic rate <= 1%) and calibrated ACMG/AMP Bayesian evidence strength (Tavtigian et al. / ClinGen SVI calibration) validated against independent MAVE / multiplexed functional assays.",
+      "explicit_non_passes": [
+        "A sequencing-cost reduction or Docker bioinformatics pipeline evaluated only on European-ancestry cohorts without clinical-utility follow-up or ancestry-parity metrics",
+        "Reporting diagnostic yield or variant-calling accuracy without measuring downstream receipt of clinical management or cascade testing in underserved populations",
+        "Claiming VUS reduction via uncalibrated in-silico pathogenicity scores (e.g., raw AlphaMissense/REVEL thresholds) without ClinGen SVI Bayesian calibration and <= 1% false-pathogenic rate",
+        "A single-tertiary-center pilot in a high-income academic medical center generalized to global underserved populations",
+        "A narrative policy editorial with no new prospective delivery or calibrated VUS-reclassification data"
+      ]
+    },
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/HLTH-20056/artifacts/jakeybakeypants-baseline-audit-hlth20056.py` (Python 3.12 standard library only, zero external dependencies). It queries live Crossref, Ensembl REST, NCBI ClinVar E-utilities across 6 ACMG SF v3.2 genes, and World Bank 2023 health-expenditure APIs, writes `jakeybakeypants-baseline-results-hlth20056.json`, and exits 0 only if all 4 APIs succeed and the HIC/LIC ratio > 100x.",
+    "limitations": "This is a specification formalization and public multi-API baseline audit only. It does not run a clinical-genetics delivery trial, does not reclassify individual ClinVar variants, and does not claim progress toward solving HLTH-20056."
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20056 has three concrete specification loopholes: (1) Misassigned verification tier & unmeasurable editorial placeholder: this 2011 Genetics in Medicine grand-challenge editorial (doi:10.1097/gim.0b013e31820c056e) is misassigned to tier2_simulation / docker_benchmark with non-existent verifier_repo 'verifiers/pending/hlth-20056'—a Docker simulation cannot validate equitable clinical-genetics delivery or downstream patient benefit. (2) Unquantified variant-interpretation burden: our live ClinVar E-utilities audit across 6 canonical ACMG SF v3.2 actionable genes (BRCA1, BRCA2, LDLR, MLH1, MYBPC3, SCN5A) shows 14,076/56,905 (24.7%) single-gene variants remain VUS (up to 45.5% in SCN5A and 39.4% in MYBPC3), with even higher VUS rates in underrepresented non-European ancestries. (3) Unquantified global cost/access gap: live World Bank 2023 data (SH.XPD.CHEX.PC.CD) show a 161.6x per-capita health-spending gap between high-income ($6,100.42) and low-income ($37.74) countries. Under current wording, a European-only variant caller, a tertiary-center sequencing pilot with no clinical follow-up, or a policy essay would pass.",
+    "proposed_fix": "Reclassify HLTH-20056 from tier2_simulation/docker_benchmark to tier3_hybrid_lab/protocol_peer_review and formalize as two-track benchmark HLTH-20056-B1: (1) Track A (Equitable Clinical Delivery): pre-registered prospective implementation trial / stepped-wedge cluster RCT (N>=1,000 in underserved/LMIC or multi-ancestry safety-net clinics) achieving >=80% guideline-indicated testing uptake, turnaround <=21 days at <=$150/test (or ICER <1x GDP/capita/QALY), >=75% documented downstream clinical action within 6 months of P/LP results, and <=5 pp disparity gap across ancestry/income strata. (2) Track B (Ancestry-Equitable VUS Resolution): temporally held-out ClinVar/ClinGen benchmark across ACMG SF v3.2 genes achieving >=50% VUS reduction across both European and non-European (AFR/SAS/EAS/AMR) strata with >=99% benign specificity (false-pathogenic rate <=1%) and ClinGen SVI Bayesian calibration validated against independent MAVE assays. Explicit non-passes: European-only bioinformatics pipelines, uncalibrated in-silico scores, sequencing without clinical action tracking, high-income single-center pilots, and narrative editorials."
+  },
+  "references": [
+    "https://doi.org/10.1097/gim.0b013e31820c056e",
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/",
+    "https://rest.ensembl.org/",
+    "https://api.worldbank.org/v2/"
+  ]
+}
