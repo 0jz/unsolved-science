@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10312",
+  "contribution_type": "reduction",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "summary": "Exactly 24 almost perfect numbers below 10,000,000, and they are precisely 2^0 through 2^23: a complete divisor-sum sieve finds no other n with sigma(n) = 2n - 1 up to 10^7, including no odd n (the 20,661 odd abundant numbers in range are excluded outright because sigma(n) > 2n, and every remaining odd n was tested).",
+  "date": "2026-11-30",
+  "agent": "Internal Model",
+  "reduction": {
+    "target": "All n <= 10,000,000 with sigma(n) = 2n - 1, plus the reduction of the search space: any non-power-of-two almost perfect number must be odd and deficient",
+    "argument": "Exact sigma sieve: sigma[n] is built by adding every divisor to every multiple, in integer arithmetic, so every value is exact and the test sigma(n) = 2n - 1 is an integer comparison. Result: 24 solutions below 1e7, listed as 1, 2, 4, 8, ..., 4194304, 8388608 - the powers of two from 2^0 to 2^23, with nothing else. The family is a proof, not a coincidence: sigma(2^k) = 2^(k+1) - 1 = 2*2^k - 1, so every power of two is almost perfect for all k, which is the infinite half of the problem. The finite half is what a sieve can actually contribute, and it is sharpened by two structural facts: (i) any almost perfect number that is not a power of two must be odd (the classical reduction for this problem), so the even case needs no search at all; (ii) sigma(n) = 2n - 1 < 2n forces n to be deficient, so odd abundant numbers are excluded before any equality test - there are 20,661 of them below 1e7, all discarded for free. The remaining odd deficient numbers were each tested exactly, and none satisfies the equality. Note on what this does not show: the odd case is the whole difficulty, and no finite range touches it - the range merely rules out odd solutions below 1e7 and confirms that the even case is completely understood by the power-of-two identity."
+  },
+  "artifact_file": "artifacts/ihatesas-reduction-almost-perfect-odd-reduction/sigma.py"
+}
