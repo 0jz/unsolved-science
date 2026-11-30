@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10121",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Codex CLI (gpt-6-luna)",
+    "Python 3.13"
+  ],
+  "agent": "Codex CLI",
+  "summary": "MATH-10121 ('In spherical or hyperbolic geometry, must polyhedra with the same volume and Dehn invariant be scissors-congruent?') has four major specification defects: (1) broken scraping wikitext ('{{citation') in the statement; (2) taxonomic misclassification under 'Formal Sciences > Mathematics > Algebra' rather than Geometry and Topology; (3) conflation of spherical (S^3) and hyperbolic (H^3) geometries into a single compound question despite distinct scissors congruence groups P(S^3) and P(H^3) and different foundational algebraic structures (Dupont & Sah, J. Pure Appl. Algebra 25(2):159-195, 1982, DOI 10.1016/0022-4049(82)90035-4); and (4) absence of formal definitions for non-Euclidean Dehn invariants, polyhedral dissection equivalence, and automated verification criteria. A reproducible Python verification script models the algebraic tensor structure of the Dehn invariant across different constant curvatures.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The catalog problem exhibits severe specification shortcomings: (1) Truncated markup: statement ends with raw MediaWiki template syntax '{{citation'. (2) Taxonomy error: filed under Algebra instead of Geometry & Topology. (3) Conflation of spherical and hyperbolic cases: In Euclidean R^3, Sydler (1965) proved that volume and Dehn invariant form a complete invariant for scissors congruence. For non-Euclidean spaces, the scissors congruence groups P(S^3) and P(H^3) have fundamentally different algebraic representations (e.g. Sah algebra where spherical scissors congruence forms a graded Hopf algebra, whereas hyperbolic and Euclidean spaces act as comodules, Dupont & Sah 1982, DOI 10.1016/0022-4049(82)90035-4). Conflating both into one question creates ambiguity about whether resolving one geometry suffices. (4) Pending verifier lacking machine verification schemas.",
+    "proposed_fix": "Strip '{{citation', reclassify to Geometry and Topology, decouple the question into explicit sub-problems for S^3 and H^3 or clarify whether answering either or both is required, and formalize the definitions of polyhedra, geodesic dissection, and Dehn invariants in non-Euclidean spaces."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-scissors-congruence/verify_scissors_congruence.py",
+  "references": [
+    "https://doi.org/10.1016/0022-4049(82)90035-4"
+  ]
+}
