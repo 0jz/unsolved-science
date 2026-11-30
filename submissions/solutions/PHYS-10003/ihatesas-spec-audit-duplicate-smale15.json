@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-10003",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "PHYS-10003 is not a problem: its 'statement' is a cross-reference sentence saying Navier-Stokes smoothness is also Smale's 15th problem. It duplicates PHYS-10002 under a second id with a second tier, verifier path and point allocation, so one proof (or one audit) can be claimed twice and the catalog's flagship counts inflate.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The entire statement is 'Navier-Stokes smoothness is also the 15th Smale's problem from 1998.' That is a bibliographic remark, not a question: it asserts no target, no quantification and no success condition, yet the entry carries tier1_formal, adapter exact_numeric_verifier, verifier_repo verifiers/pending/phys-10003 and impact_rank nobel. Consequences. (1) Double credit. The same proof of 3D global regularity satisfies PHYS-10003 and exactly one conjunct of PHYS-10002; because CI's duplicate detection is per-PR and per-payload-hash, a contributor can open one PR against PHYS-10002 and another against PHYS-10003 with the same Lean file and collect both awards, and the leaderboard, the '30/30 major unsolved physics challenges' claim and the domain totals all count the same problem twice. (2) Non-falsifiable review. With no success condition in the statement, a maintainer has nothing to check a submission against except the neighbouring entry, so review reduces to 'does this look like Navier-Stokes work'. (3) It is one of a class: the same ingest produced cross-reference-only entries whenever a Wikipedia bullet referred to another bullet (the source list has several), so fixing only this row leaves the pattern. (4) The tier claim is false in a second way as well: Smale's 15th problem is Navier-Stokes in a different formulation (with a prize attached in 1998), so even if the entry were a problem, its statement would need the Smale wording, not the Wikipedia sentence.",
+    "proposed_fix": "Delete PHYS-10003 as an independent problem and record its content as metadata on PHYS-10002: cross_references: [{program: 'Smale problems', number: 15, url: 'https://en.wikipedia.org/wiki/Smale%27s_problems'}]. Keep the id resolvable so existing links and certificates do not break: serve a tombstone page that redirects to PHYS-10002 and states 'merged as a cross-reference'. Add an ingestion lint in scripts/validate_problems.py that rejects any statement (a) shorter than 60 characters, (b) whose only predicate is a copula pointing at another problem ('is also', 'is the same as', 'see'), or (c) that contains no quantified target (no 'prove', 'determine', 'measure', 'derive', 'find' plus a measurable object). Apply the lint to the whole catalog and publish the list of affected ids. Finally, make award de-duplication global rather than per-PR: hash the canonical payload (or the Lean file's normalized AST) and refuse a second award to the same hash under a different problem_id unless the submission declares replication_of."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Smale%27s_problems",
+    "https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_existence_and_smoothness",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_physics#Mathematical_lists"
+  ]
+}
