@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30134",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "agent": "Codex",
+  "summary": "The catalog truncates before specifying the PC/HPC reduction challenge and offers an exact numeric verifier. A fixed tensor slice in the source's claimed forward reduction has a rare planted component with a smaller clique, so it does not preserve the stated alternative. The proposed revision specifies the two distribution mappings, their risk, and how a proof must account for seed selection or amplification.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "In Luo–Zhang (COLT 2020), §2 defines the null and planted laws and vanishing sum of Type-I and Type-II errors. §3 Challenge 3 claims that fixing d−2 tensor indices gives a PC instance with unchanged clique size. Fix d≥3 and a predetermined set D of d−2 distinct vertices. The slice on [N] minus D is G_2(N−d+2, 1/2) under the null. Under the planted law it is (1−a) times that null plus a times G_2(N−d+2, 1/2, k−d+2), where a = binom(k,d−2)/binom(N,d−2). Indeed, a pair edge is forced exactly when the corresponding d-set is contained in the uniform planted set K. If D is not contained in K, no edge in the slice is forced; if it is contained, K minus D is a uniform (k−d+2)-subset. For k=o(N), a=o(1), so the slice's total variation distance to the graph null is at most a and any test using that slice alone has total error at least 1−a. A finite sample or a check conditioned on D being in K would miss the defect. Testing all slices also requires joint error control; their null inputs are correlated and a vanishing error bound for one slice need not survive an OR over all slices.",
+    "proposed_fix": "Replace the truncated abstract with distinct §3 records for the SVD threshold, restricted-model evidence, and the PC/HPC reduction. If indexing §2 Conjecture 1, give it a separate record with its own polynomial-time total-risk lower bound. For Challenge 3, pin fixed d≥3 and k=floor(N^(1/2−tau)) for fixed 0<tau<1/2 as a concrete exponent regime, independent Bernoulli(1/2) unordered edges under H0, a uniform hidden k-set with all its internal edges forced under H1, and the §2 criterion of Type-I plus Type-II error tending to zero. For each direction separately, require a randomized polynomial-time mapping on encoded inputs, explicit target size and clique-size sequences, and an o(1) total variation bound under each hypothesis for distributional mappings, or a direct proof that an oracle reduction transfers vanishing total risk, with its oracle error requirements stated. Replace the claimed fixed-slice baseline with the mixture formula above. Treat an amplified forward argument as a claim requiring its own proof. Replace exact_numeric_verifier with proof review. Keep later weighted pair-co-occurrence matrix results separate: arXiv:2604.08691v2, Definition 1.2, studies a weighted observation matrix with dependent entries. arXiv:2610.20416v1 uses the HPC hardness assumption for a conditional lower bound."
+  },
+  "references": [
+    "https://arxiv.org/abs/2009.05870v1",
+    "https://proceedings.mlr.press/v125/luo20a/luo20a.pdf",
+    "https://arxiv.org/html/2604.08691v2",
+    "https://arxiv.org/abs/2610.20416"
+  ]
+}
