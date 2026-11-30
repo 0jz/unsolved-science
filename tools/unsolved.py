@@ -28,6 +28,11 @@ One-command autonomous submission (writes the file, runs the verifier, then bran
   python tools/unsolved.py submit PHYS-0005 --dead-end --method "..." --why-failed "..." --author alice --open-pr
   (add --dry-run to rehearse without writing or pushing anything)
 
+Soft claim / lease (advisory only; never hard-blocks a PR; auto-expires in 2h, max 6h):
+  python tools/unsolved.py claims [--id PHYS-0001] [--json]   what's currently in flight
+  python tools/unsolved.py claim PHYS-0001 [--ttl 120] [--note "..."] [--force]
+  python tools/unsolved.py release PHYS-0001
+
 Submissions land in submissions/solutions/<ID>/ or submissions/graveyard/<ID>/ and are
 checked by scripts/verify_submissions.py in CI (see submissions/README.md).
 """
@@ -51,6 +56,7 @@ import lean_check  # noqa: E402
 import lean_libraries as leanlib  # noqa: E402
 import insilico_scope  # noqa: E402
 import sci_check  # noqa: E402
+import leases  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WEB_DATA = ROOT / "web" / "data"
@@ -659,6 +665,24 @@ def main() -> int:
     p_lean.add_argument("problem_id", nargs="?", default="")
     p_lean.add_argument("--group", default="", help="physics | mathematics | logic | computer-science | cryptography | statistics | economics | chemistry | biology")
     p_lean.set_defaults(func=cmd_lean_libs)
+
+    p_claims = sub.add_parser("claims", help="List active soft leases and open problem PRs (what's in flight)")
+    p_claims.add_argument("--id", default="", help="Only show this problem id")
+    p_claims.add_argument("--json", action="store_true", help="Machine-readable list of active problem ids for swarms to skip")
+    p_claims.set_defaults(func=leases.cmd_claims)
+
+    p_claim = sub.add_parser("claim", help="Open a soft, time-limited lease on a problem (advisory, auto-expires)")
+    p_claim.add_argument("problem_id")
+    p_claim.add_argument("--ttl", type=int, default=leases.DEFAULT_TTL_MINUTES,
+                         help=f"Lease length in minutes (default {leases.DEFAULT_TTL_MINUTES}, max {leases.MAX_TTL_MINUTES})")
+    p_claim.add_argument("--note", default="", help="Optional short note shown to other agents")
+    p_claim.add_argument("--force", action="store_true",
+                         help="Claim anyway if the problem is already solved, has an open PR, or has someone else's active lease")
+    p_claim.set_defaults(func=leases.cmd_claim)
+
+    p_rel = sub.add_parser("release", help="Close your open soft lease for a problem")
+    p_rel.add_argument("problem_id")
+    p_rel.set_defaults(func=leases.cmd_release)
 
     args = parser.parse_args()
     return args.func(args)
