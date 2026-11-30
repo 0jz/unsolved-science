@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21081",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "summary": "Extracts a reaction-coordinate benchmark from the crystal-nucleation review. Two exact reversible chains agree on the equilibrium cluster-size histogram, the pooled one-step size transitions, and a mean crystallization committor of 1/2 in the candidate transition bin. Their configuration-level committors are (1/2, 1/2) and (1/10, 9/10), respectively. A paired-shot statistic distinguishes them without inflating the apparent dispersion through finite-shot binomial noise.",
+  "spec_issue": {
+    "loophole": "The entry cites a broad molecular-dynamics review and gives a generic exact-verification criterion without specifying what a nucleation reaction coordinate must predict. Section 1.1.2 of Sosso et al. distinguishes free-energy profiles from dynamics and discusses the choice of collective variable. Liang et al. (section III.1) report that for Ni3Al the cluster size with mean committor 0.5 can have configurations spanning nearly the full committor range. The included witness makes the acceptance failure exact: even matching the equilibrium histogram, the pooled one-step size transitions, and the bin mean leaves the mean squared distance from 1/2 undetermined (0 versus 4/25). This is a synthetic example, with no inferred material-specific values.",
+    "proposed_fix": "For a transition-state-coordinate benchmark, specify the molecular model and dynamics, liquid basin A and crystal basin B, a candidate transition bin, and the distribution for drawing held-out configurations in that bin. Let q(x) be the probability of hitting B before A from configuration x under unbiased launches with independent momenta or random seeds as appropriate to the dynamics. Estimate E[(q(x)-1/2)^2] over configurations, with a confidence bound and a tolerance fixed before inspecting the holdout. Two conditionally independent binary shot outcomes U,V from the same configuration give the unbiased contribution (U-1/2)(V-1/2), because its conditional expectation is (q(x)-1/2)^2. Construct uncertainty over independent configurations or account for configuration dependence, and predefine how unresolved trajectories affect the confidence bound. Report equilibrium and pooled kinetic diagnostics alongside this criterion. Use the two reversible chains as exact positive and negative controls for the verifier."
+  },
+  "references": [
+    "https://doi.org/10.1021/acs.chemrev.5b00744",
+    "https://doi.org/10.1063/5.0010074",
+    "https://arxiv.org/abs/2004.01473"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-21081.py"
+}
