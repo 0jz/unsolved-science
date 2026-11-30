@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21265",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "summary": "Extracts an intermittency validation criterion from the atmospheric-turbulence workshop's discussion of stable boundary layers. Two synthetic above-threshold records have identical pair laws at every lag and equal spectral power. Their episode lengths are (1,1,3) and (1,2,2) per period, so spectral agreement does not establish episode persistence.",
+  "spec_issue": {
+    "loophole": "Section 3.1 of Stiperski et al. discusses intermittency and possible burst mechanisms in very stable boundary layers. A criterion treating agreement on a spectrum or two-point statistics as validation of event persistence leaves that question unresolved. Let each synthetic binary indicator be periodic with period 12 and a uniformly random origin, producing a stationary process. Use high phases {0,1,2,5,9} and {0,1,3,4,8}. Exhaustive rational pair counts give identical joint laws at each lag modulo 12, so their full autocovariances and spectral measures agree. Both have five high bins and three episode starts per period. Their run lengths differ and the probability of three consecutive high bins is 1/12 versus zero. This controls only the adequacy of a diagnostic for event persistence. Allouche et al.'s field analysis illustrates why event detection and turbulence regime must be specified in a physical benchmark.",
+    "proposed_fix": "For an intermittency-persistence claim, specify the measured or simulated variable, the threshold or event-detection rule, cadence, boundary-layer regime, segmentation and treatment of missing or censored episodes. Report above-threshold occupancy and a held-out run-length or persistence distribution with uncertainty, in addition to any spectral score. Use the exact periodic records with randomized origin as controls: they should tie on the spectral score and the event count but differ on persistence. Evaluate physical mechanism claims using held-out information relevant to the proposed mechanism."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.jemets.2025.100022",
+    "https://doi.org/10.1175/JAS-D-21-0053.1"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-21265.py"
+}
