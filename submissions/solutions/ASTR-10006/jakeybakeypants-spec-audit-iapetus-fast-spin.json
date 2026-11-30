@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10006",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live NASA JPL Horizons + Crossref baseline audit of ASTR-10006: exposes dangling-anaphor statement ('the mountains'), Optics & Photonics misclassification (conflicting even with parent ASTR-10005), missing verifiers/pending/astr-10006, tier1_formal category error, and uncalibrated thermal-despinning degeneracy (211.5 MPa unrelaxed stress, 42.3x ice failure strength; 116,153.8x tidal torque on ridge-free negative control Rhea), formalized into benchmark ASTR-10006-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "acknowledges": [
+    "ASTR-10005/jakeybakeypants-spec-audit-iapetus-ridge"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10006.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10006.py",
+  "payload": {
+    "problem_id": "ASTR-10006",
+    "title": "Are the mountains the remnant of hot and fast-rotating young Iapetus?",
+    "method": "Audited ASTR-10006 against parent ASTR-10005 in web/data/shards/physical-sciences.json and local verifier directories, then ran a zero-dependency Python 3.12 audit querying NASA JPL Horizons for Iapetus (608) and negative-control moon Rhea (605) plus Crossref REST API metadata for 5 canonical endogenic thermal-rotational papers, computing elastic membrane despinning stress and comparative tidal torque scaling.",
+    "result": "Spec audit and live empirical baseline only (not a formation proof). Confirms verifiers/pending/astr-10006 does not exist, ASTR-10006 is misclassified under Optics & Photonics (mismatched even against ASTR-10005's Particle & High-Energy Physics), uses an unresolved anaphor ('the mountains'), and lacks quantitative thermal/rheological bounds: unrelaxed despinning from Iapetus's 34.7 km fossil bulge yields 211.5 MPa membrane stress (42.3x a 5 MPa ice strength threshold), while comparable-radius Rhea (764.5 km vs 734.5 km) experiences 116,153.8x stronger tidal torque (a_Rhea/a_Iapetus = 0.1480) yet has no equatorial ridge. Formalized into benchmark ASTR-10006-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "NASA JPL Horizons API (https://ssd.jpl.nasa.gov/api/horizons.api, bodies 608 Iapetus and 605 Rhea), queried live 2026-11-30",
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "Catalog shard web/data/shards/physical-sciences.json and local verifier path inspection"
+      ],
+      "caveats": [
+        "Crossref citation counts reflect live snapshots as of 2026-11-30 and grow over time.",
+        "Elastic membrane stress (211.5 MPa) is an unrelaxed upper bound using polycrystalline water-ice E = 9.0 GPa and nu = 0.33 to demonstrate why viscoelastic relaxation and 26Al timing must be explicitly specified.",
+        "This submission formalizes an anti-loophole evaluation protocol (ASTR-10006-B1) and does not decide between endogenic and exogenic origins."
+      ]
+    },
+    "key_numbers": {
+      "dangling_anaphor_present": true,
+      "subfield_in_catalog": "Optics & Photonics",
+      "parent_subfield_in_catalog": "Particle & High-Energy Physics",
+      "verifier_exists": false,
+      "iapetus_radius_km": 734.5,
+      "iapetus_semi_major_axis_1e3_km": 3560.84,
+      "iapetus_orbital_period_days": 79.33,
+      "rhea_radius_km": 764.5,
+      "rhea_semi_major_axis_1e3_km": 527.07,
+      "rhea_orbital_period_days": 4.518,
+      "iapetus_synchronous_flattening": 3.45e-06,
+      "iapetus_fossil_flattening_at_34_7km": 0.04724,
+      "unrelaxed_despinning_membrane_stress_mpa": 211.5,
+      "stress_to_5mpa_ice_strength_ratio": 42.3,
+      "rhea_to_iapetus_semi_major_axis_ratio": 0.148,
+      "rhea_to_iapetus_tidal_torque_ratio": 116153.8,
+      "castillo_rogez_2007_citations": 136,
+      "castillo_rogez_2009_citations": 103,
+      "robuchon_2010_citations": 18,
+      "castillo_rogez_2011_citations": 125,
+      "lithospheric_folding_2018_citations": 10
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10006-B1",
+      "required_observables": [
+        "Resolve the dangling anaphor ('the mountains') explicitly to Iapetus's 13-20 km high, >1,600 km equatorial ridge and link ASTR-10006 as an endogenic sub-hypothesis of ASTR-10005.",
+        "Specify bounded initial 26Al radiogenic budget (formation time t_CAI in 2.5-5.0 Myr), viscoelastic Maxwell/Burgers ice rheology, and lithospheric elastic thickness evolution T_e(t) required to localize deformation within +/-5 deg latitude rather than causing global despinning fracture (211.5 MPa unrelaxed stress).",
+        "Simultaneously match Iapetus's 34.7 km fossil hydrostatic bulge (f = 0.04724 vs 3.45e-6 synchronous) and discrete triangular ridge relief without violating ancient cratered surface age.",
+        "Pass negative-control verification on Rhea (R = 764.5 km, 116,153.8x stronger tidal torque), Dione, and Tethys, explaining why comparable fast-spinning young icy moons lack equatorial ridges."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10006/artifacts/jakeybakeypants-audit-astr-10006.py",
+    "limitations": "Specification and live baseline audit only; does not execute full 3D coupled thermal-orbital-viscoelastic finite-element simulations."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10006 exhibits five specification loopholes: (1) Dangling anaphor & orphan sub-question: the statement asks 'Are the mountains the remnant of hot and fast-rotating young Iapetus?' without defining 'the mountains' or linking to parent ASTR-10005 and rival ASTR-10007. (2) Self-contradictory subfield misclassification: ASTR-10006 is tagged 'Optics & Photonics' while its parent ASTR-10005 is tagged 'Particle & High-Energy Physics', though both concern Saturnian icy-satellite geodynamics. (3) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10006 demands a zero-approximation Lean 4 / Coq proof for a binary empirical planetary thermal-history question. (4) Unconstrained thermal-rheological parameter space: without fixing 26Al accretion timing, viscosity activation energy, and viscoelastic relaxation, unrelaxed despinning stress across delta_f = 0.04724 reaches 211.5 MPa (42.3x a 5 MPa ice failure threshold), allowing post-hoc tuning to claim equatorial localization. (5) Missing negative-control falsification: Rhea (R = 764.5 km vs Iapetus 734.5 km) orbits at 0.1480x Iapetus's semi-major axis and endures 116,153.8x stronger tidal despinning torque yet exhibits no equatorial ridge.",
+    "proposed_fix": "Adopt benchmark ASTR-10006-B1: (1) Merge/link ASTR-10006 as the endogenic sub-hypothesis of ASTR-10005 and reclassify both under Planetary Science / Astrophysics. (2) Replace tier1_formal with coupled thermophysical simulation + Cassini topography/gravity fit criteria. (3) Require bounded 26Al heating, viscoelastic rheology, fossil-bulge timing, +/-5 deg equatorial localization, and negative-control rejection of ridges on Rhea, Dione, and Tethys."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.icarus.2007.02.018",
+    "https://doi.org/10.1016/j.icarus.2009.07.025",
+    "https://doi.org/10.1016/j.icarus.2010.06.025",
+    "https://doi.org/10.1029/2010je003664",
+    "https://doi.org/10.1016/j.icarus.2017.10.033",
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27608%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27NO%27",
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27605%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27NO%27"
+  ]
+}
