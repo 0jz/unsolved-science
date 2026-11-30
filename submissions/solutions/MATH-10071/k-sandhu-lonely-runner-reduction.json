@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10071",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gpt-6.1-terra",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0",
+    "Python 3.13"
+  ],
+  "agent": "Codex CLI",
+  "summary": "Machine-checked Lean 4.36.0 + Mathlib v4.36.0 formal reduction for the Lonely Runner Conjecture (Wills 1967, Cusick 1973). Formalizes (1) the exact circle/torus distance torusDist x = min({x}, 1 - {x}) and its equivalence with inf_{m in Z} |x - m|; (2) exact frame-shift, sign-flip, and positive-scaling reductions reducing k = n + 1 runners with arbitrary distinct real speeds to n positive speeds; (3) exact sharpness of the 1/(n + 1) threshold on standard speeds w = (1, 2, ..., n) via both an explicit lonely witness t = 1/(n + 1) and Dirichlet approximation tightness; (4) complete unconditional proofs for n = 1 (k = 2) and n = 2 (k = 3) for all distinct real speeds; and (5) an unconditional nested-interval proof for all n >= 2 under the lacunary growth condition w_{i+1} >= (2n/(n - 1)) * w_i (in particular w_{i+1} >= 4 w_i for n >= 2 and w_{i+1} >= 3 w_i for n >= 3). Companion exact-rational Python script independently verifies sharpness (n = 1..12), all 780 pairs 1 <= a < b <= 40 for k = 3, lacunary speeds (n = 2..15), and exact rational lonely times for 31 speed tuples in k = 4..8. The general conjecture for arbitrary k remains open.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/k-sandhu-lonely-runner-reduction/verify_lonely_runner.py",
+  "proof_file": "artifacts/k-sandhu-lonely-runner-reduction/LonelyRunnerReduction.lean",
+  "reduction": {
+    "target": "Lonely Runner Conjecture (MATH-10071): for k = n + 1 runners with pairwise distinct real speeds, each runner achieves torus distance >= 1/(n + 1) from all others at some time t > 0",
+    "argument": "In LonelyRunnerReduction.lean (36 declarations, 0 sorry, standard axioms only), we formalize the torus distance torusDist x = min(Int.fract x, 1 - Int.fract x), prove torusDist_le_abs_sub_int and exists_int_torusDist_eq showing torusDist x = min_{m in Z} |x - m|, and establish: (1) frame_shift_reduction, abs_speed_reduction, and scale_reduction, reducing k = n + 1 runners with arbitrary distinct real speeds to n positive speeds up to positive scaling; (2) standard_speeds_lonely and standard_speeds_tight (via Mathlib's Dirichlet approximation theorem Real.exists_nat_abs_mul_sub_round_le), proving that the threshold 1/(n + 1) is sharp for every n >= 1 on w = (1, ..., n); (3) lonely_runner_n1 and lonely_runner_n2, proving the conjecture unconditionally for k = 2 and k = 3 over all real speeds; and (4) lonely_runner_lacunary, proving via nested closed intervals [(m_i + delta)/w_i, (m_i + 1 - delta)/w_i] (delta = 1/(n + 1)) that every lacunary real speed sequence with w_{i+1} >= (2n/(n - 1)) * w_i satisfies the conjecture for all n >= 2. Thus any counterexample to the Lonely Runner Conjecture must have non-lacunary speeds with n >= 3 (and in fact k >= 9 given Rosenfeld's 2025 resolution of k = 8 in arXiv:2509.14111). Companion script verify_lonely_runner.py independently verifies all regimes in exact rational arithmetic."
+  },
+  "references": [
+    "https://arxiv.org/abs/1701.02048",
+    "https://arxiv.org/abs/2509.14111"
+  ]
+}
