@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20643",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "The DSS coefficient for block span backward is -0.23 in the abstract and +0.23 in Table 5. At n = 97, r = 0.28 gives two-sided p of about 0.0055, which rounds to the printed 0.01, but r = 0.23 gives about 0.023, not the printed 0.05. Ten of 120 Table 5 coefficients are starred against 6 expected at alpha 0.05, and a Bonferroni-level |r| is about 0.35, above the largest printed 0.28.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-ms-driving-blockspan-sign-and-multiplicity/audit.md",
+  "spec_issue": {
+    "loophole": "The only disease-related measure the abstract links to most driving outcomes is WMS-R block span backward, yet that row is unsettled in three ways. The DSS coefficient changes sign between abstract and Table 5. All three coefficients are positive in Table 5, so as printed a higher span goes with more accidents, more errors and a higher (worse) DSS, while the conclusion describes impairment in spatial working memory as going with accidents. The row is one of 30 predictors tested against 4 overlapping outcomes, with no multiplicity control stated in the cited text. A lesser point: the abstract's p = 0.05 for r = 0.23 reads as a star threshold, not the value for 97 participants; its p = 0.01 for r = 0.28 is compatible with rounding.",
+    "proposed_fix": "An acceptance test built on this row should fix the scoring direction of the block-span variable and of DSS, use one sign for the DSS coefficient, and record the coefficient type, pairwise n and exact p for each cell. It should state in advance how the 120 coefficients are handled; with 97 participants a Bonferroni criterion needs |r| of roughly 0.35. The accidents, NDE and DSS cells should not be counted as three independent confirmations, because Table 1 lists accidents among the scored driving errors with severity factor 7 or 8."
+  },
+  "references": [
+    "https://doi.org/10.3389/fneur.2024.1369143",
+    "https://pubmed.ncbi.nlm.nih.gov/38481946/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC10933050/"
+  ]
+}
