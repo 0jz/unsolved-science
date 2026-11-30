@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20569",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "GPT-6.2",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Separates an intervention's randomized effect inside an education research–practice partnership from the causal effect of access to the partnership itself. Exact synthetic data agree in every observed row under opposite partnership effects.",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "artifact_file": "artifacts/jakeybakeypants-audit-soc-20569.py",
+  "spec_issue": {
+    "loophole": "Coburn and Penuel distinguish evidence about interventions developed within research–practice partnerships (RPPs) from evidence about the outcomes of the partnerships. The catalog's generic benchmark criterion does not identify which effect is being measured or what assigns partnership access. A randomized curriculum trial among partnered schools can establish an intervention effect within those schools while leaving the district-level partnership effect undetermined. In the artifact, both synthetic worlds give identical classroom scores, a +10 randomized curriculum effect among partners, and a +10 crude gap between partnered and unpartnered districts at fixed curriculum exposure. The true partnership effects at fixed exposure are +5 and -5.",
+    "proposed_fix": "Define a benchmark question at the district level, such as the intention-to-treat effect of an offer of RPP access among eligible districts on a predeclared student outcome at a fixed follow-up. Specify the offer, the comparison condition, the analysis population, district weights, and whether curriculum access is held common to both arms or included in the offered package. For a randomized rollout, report assignment, district-level outcomes and inference that respects district assignment, plus missingness by arm and any cross-arm exposure. A within-RPP curriculum trial can be credited for the separately defined curriculum estimand. Keep the synthetic paired-world example as a regression check against treating the within-RPP trial or an unadjusted district comparison as a partnership-effect test."
+  },
+  "references": [
+    "https://doi.org/10.3102/0013189X16631750",
+    "https://journals.sagepub.com/doi/pdf/10.3102/0013189X16631750"
+  ]
+}
