@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXM-30033",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "ARXM-30033 records a 2026 arXiv paper whose own abstract says it resolves all seven H\u00e4ggstr\u00f6m-Rosenthal open problems on Markov chain central limit theorem variances, yet the catalog keeps the id as an open frontier with tier1_formal and an exact numeric verifier. The entry never names a single surviving question, so a contributor cannot tell what is still open, and no scalar exists for the verifier to check.",
+  "date": "2026-11-30",
+  "payload": {
+    "tier": "tier1_formal",
+    "adapter": "exact_numeric_verifier",
+    "verifier_path": null,
+    "source": "arXiv:2609.07819v2",
+    "peer_reviewed": false,
+    "problems_resolved": 7,
+    "problems_still_open": null
+  },
+  "spec_issue": {
+    "loophole": "The entry contradicts its own source. Its statement quotes the paper as saying 'H\u00e4ggstr\u00f6m and Rosenthal (2007) presented ... seven open problems. We resolve all seven', so the record documents the closure of the problem set rather than an open frontier, and the catalog status 'open' with spec_audit 'community_audit_needed' is stale. The templated statement adds 'Peer-reviewed open frontier' although the source is an arXiv preprint posted in 2026 and not a refereed journal article, and it adds 'Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs' although the breakthrough is the paper itself. Because no residual question is named, two different submissions are both compatible with the text: one that re-derives the seven variance equalities (already done) and one that addresses whatever genuinely remains, which the entry never identifies. The adapter is also wrong: the results are equalities between formulae for the asymptotic variance (a spectral-gap and a martingale expression), proved under hypotheses on the chain, so there is no number to compare and exact_numeric_verifier would have nothing to evaluate even if a verifier existed.",
+    "proposed_fix": "Record the resolution, then ask the next question. Either mark ARXM-30033 as resolved with the citation to arXiv:2609.07819 and the seven H\u00e4ggstr\u00f6m-Rosenthal problems, or replace the statement with one clearly defined residual problem, for example: 'For a positive recurrent Markov chain that is not reversible, under what conditions do the spectral-gap formula and the martingale formula for the asymptotic variance coincide? Give necessary and sufficient conditions, or a counterexample with both values computed.' State the chain class (finite state, Harris recurrent, geometric ergodicity) and the formulae explicitly. If a numeric path is wanted, fix a family of chains and a tolerance so the two formulae can be evaluated and compared; otherwise replace exact_numeric_verifier with a proof-checking adapter. Do not describe an arXiv preprint as peer-reviewed."
+  },
+  "references": [
+    "http://arxiv.org/abs/2609.07819v2"
+  ]
+}
