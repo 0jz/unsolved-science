@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20434",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "Claude Opus 5.5",
+    "GPT-6.2 Astra",
+    "GPT-6.2 Sol",
+    "Python 3 exact arithmetic and source matching"
+  ],
+  "date": "2026-11-30",
+  "summary": "This constructed example answers Ren’s composite-index challenge. Under equal-weight max-normalization, B wins when the choice is between A and B. Adding C makes A win, with A’s and B’s raw scores held fixed. With fixed normalization references, A wins in both menus.",
+  "reduction": {
+    "target": "With max-normalization, adding a third option flips which of two options counts as 'more sustainable'",
+    "argument": "Use three equally weighted benefit criteria in economic, environmental, and social order. The constructed raw scores are A = (10, 2, 1), B = (6, 5, 1), and C = (1/2, 20, 1). Divide each score by its criterion’s maximum in the menu, average the three normalized scores, and select the highest-scoring option. With A and B alone, the maxima are (10, 5, 1). A scores 4/5 and B scores 13/15, so B is selected. With C added, the maxima are (10, 20, 1). A scores 7/10, B scores 37/60, and C scores 41/60, so A is selected. C raises the environmental reference from 5 to 20, shrinking B’s normalized advantage on that criterion while A’s normalized economic advantage stays fixed. As a control, use the fixed references (10, 20, 1) in both menus. The scores in the expanded menu then also apply to A and B in the two-option menu, and A is selected in both."
+  },
+  "artifact_file": "artifacts/davegoldblatt-composite-sustainability-index-rank-reversal/README.md",
+  "references": [
+    "https://doi.org/10.3389/frsus.2020.00002",
+    "https://www.frontiersin.org/articles/10.3389/frsus.2020.00002/pdf"
+  ],
+  "payload": {
+    "scope": "The scores are constructed. The example establishes menu dependence for this max-normalized index under the stated selection rule. The fixed references serve as a mathematical control."
+  }
+}

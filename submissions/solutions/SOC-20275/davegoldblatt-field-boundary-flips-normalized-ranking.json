@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20275",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "Claude Opus 5.5",
+    "GPT-6.2 Astra",
+    "Claude Opus 5.5 (separate source review)",
+    "Python 3 exact arithmetic and source matching"
+  ],
+  "date": "2026-11-30",
+  "summary": "A constructed two-unit example: citation counts stay fixed, but merging two fields into one reference set reverses which unit scores higher on mean-normalized citations (3 vs 1.5 becomes 1.2 vs 2.4). A field-normalized ranking cannot be interpreted without the field delineation that produced it.",
+  "reduction": {
+    "target": "Moving a field boundary can reverse a field-normalized citation ranking",
+    "argument": "Constructed example, not empirical data. Unit X has one paper in field A with 30 citations; A has 100 papers averaging 10 citations, 1000 in total. Unit Y has one paper in field B with 60 citations; B has 100 papers averaging 40, 4000 in total. With the fields kept separate, X scores 30/10 = 3 and Y scores 60/40 = 3/2, so X ranks first. If A and B are merged into one field, the reference mean becomes (1000+4000)/200 = 25. X then scores 30/25 = 6/5 and Y scores 60/25 = 12/5, so Y ranks first. No citation count changed, only the boundary. This makes concrete the authors' point that the hardness of drawing field boundaries limits the universality that field normalization is meant to provide. Acceptance condition: a field-normalized comparison of units counts as delineation-robust only if it reports normalized scores under at least two named delineations (for example, journal-category and cluster-based) and the unit ranking is the same under both. If the ranking flips, as it does here, the comparison must be reported as delineation-dependent."
+  },
+  "artifact_file": "artifacts/davegoldblatt-field-boundary-flips-normalized-ranking/README.md",
+  "references": [
+    "https://doi.org/10.3389/frma.2016.00004",
+    "https://arxiv.org/pdf/1603.00812"
+  ],
+  "payload": {
+    "scope": "This shows that ranking reversal is possible for mean-normalized scores; the example is constructed. It does not estimate how often reversals happen in real databases. It also does not test percentile-based or source-side normalizations, which behave differently."
+  }
+}
