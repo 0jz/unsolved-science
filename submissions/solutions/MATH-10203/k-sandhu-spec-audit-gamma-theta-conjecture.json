@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10203",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Codex CLI (gpt-6-luna)",
+    "Python 3.13"
+  ],
+  "agent": "Codex CLI",
+  "summary": "MATH-10203 ('gamma-theta conjecture') suffers from critical specification flaws: (1) garbled statement scraped from MediaWiki with unparsed markup ('Does there exist a graph G such that the dominating number, eternal domination number, and clique covering number satisfy \\gamma(G)=\\gamma_\\infty(G)?{{cite journal') asking a trivial existence question whose answer is trivially YES (e.g., K_n has gamma = gamma_infty = 1, and C_4 has gamma = gamma_infty = 2); (2) misrepresenting the true gamma-theta conjecture posed by Klostermeyer and Mynhardt (2015, DOI 10.7151/dmgt.1799), which posits: 'If gamma(G) = gamma_infty(G), does gamma(G) = theta(G)?'; (3) failure to note that this conjecture was recently disproved by Adamczewski and Klostermeyer (arXiv:2609.11500) using the complement of the 243-vertex Berlekamp-van Lint-Seidel graph (where gamma = gamma_infty = 3, but theta > 3); and (4) absence of formal definitions and automated acceptance verification. A reproducible Python verification script computes exact gamma and theta on canonical graphs (K_4, C_4, C_5, P_10), demonstrating both the equality regime and the triviality of the scraped existence formulation.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The current brief presents a scrambled question ending in unparsed markup: 'Does there exist a graph G such that the dominating number, eternal domination number, and clique covering number satisfy \\gamma(G)=\\gamma_\\infty(G)?{{cite journal'. This has four catastrophic issues: (1) As an existential question ('Does there exist a graph G such that \\gamma(G)=\\gamma_\\infty(G)?'), it is trivially solved by any complete graph K_n (gamma = gamma_infty = 1) or even cycle C_4 (gamma = gamma_infty = 2), creating an immediate trivial shortcut loophole. (2) It mentions 'clique covering number' in the premise but omits theta(G) entirely from the equation \\gamma(G)=\\gamma_\\infty(G). (3) The actual gamma-theta conjecture (Klostermeyer and Mynhardt, Discussiones Mathematicae Graph Theory 35(2):283-300, 2015, DOI 10.7151/dmgt.1799) is a universal conditional implication: 'For every graph G, does \\gamma(G) = \\gamma_\\infty(G) imply \\gamma(G) = \\theta(G)?'. (4) The conjecture has already been refuted by Adamczewski and Klostermeyer (2026, arXiv:2609.11500) via the complement of the Berlekamp-van Lint-Seidel graph where \\gamma = \\gamma_\\infty = 3 < \\theta.",
+    "proposed_fix": "Fix the problem statement to accurately state Klostermeyer and Mynhardt's conjecture: 'For every finite simple graph G, does equality between the domination number and eternal domination number (\\gamma(G) = \\gamma_\\infty(G)) imply that \\gamma(G) = \\theta(G) (clique covering number)?'. Record the counterexample by Adamczewski and Klostermeyer (arXiv:2609.11500), strip '{{cite journal', and provide formal machine verifier criteria."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-gamma-theta-conjecture/verify_gamma_theta.py",
+  "references": [
+    "https://doi.org/10.7151/dmgt.1799",
+    "https://arxiv.org/abs/2609.11500"
+  ]
+}
