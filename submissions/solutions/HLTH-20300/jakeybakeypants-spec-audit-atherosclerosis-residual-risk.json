@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20300",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20300 ('Atherosclerosis: disputable and unsolved problems in the first decade of the XXI century', OpenAlex W2396745423). Live OpenAlex, Crossref, and ClinicalTrials.gov v2 queries expose four severe loopholes in the boilerplate tier3_hybrid_lab criteria: (1) W2396745423 is a 2009 Russian-language (lang=ru) narrative commentary with no DOI and 6 citations, lacking any testable hypothesis; (2) major 2000s disputes were already resolved by post-2009 landmark CVOTs — CANTOS (Ridker et al. 2017, NEJM, 9,296 citations, proving IL-1beta inflammatory causality) and FOURIER (Sabatine et al. 2017, NEJM, 5,781 citations, proving extreme PCSK9i LDL-C lowering safely cuts MACE); (3) ClinicalTrials.gov lists 3,639 atherosclerosis trials (305 Phase 3) yet only 40 Phase 3 trials explicitly track hard MACE endpoints, exposing a massive surrogate-biomarker loophole (HDL-C, cIMT, and ApoE-/- mouse plaque area repeatedly fail to predict human MACE); and (4) true remaining frontiers — e.g., Lipoprotein(a) [Lp(a)] residual risk (93 CT.gov trials), vulnerable-plaque rupture prediction, and CHIP-driven inflammation on top of maximal statin/PCSK9i therapy — are completely unformalized. Formalizes anti-loophole benchmark HLTH-20300-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hlth20300-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20300.py",
+  "payload": {
+    "audit_verdict": "OBSOLETE_2009_NON_BENCHMARK_REVIEW_AND_SURROGATE_ENDPOINT_LOOPHOLES",
+    "key_numbers": {
+      "source_openalex_id": "W2396745423",
+      "source_year": 2009,
+      "source_language": "ru",
+      "source_doi": null,
+      "source_citations": 6,
+      "cantos_2017_citations": 9296,
+      "fourier_2017_citations": 5781,
+      "libby_2019_primer_citations": 3059,
+      "ctgov_atherosclerosis_all_trials": 3639,
+      "ctgov_atherosclerosis_phase3_trials": 305,
+      "ctgov_atherosclerosis_phase3_mace_trials": 40,
+      "ctgov_atherosclerosis_lpa_targeted_trials": 93
+    },
+    "baseline_audit": {
+      "method": "Zero-dependency Python 3.12 script querying live OpenAlex REST API (W2396745423), Crossref REST API (CANTOS 2017 NEJM; FOURIER 2017 NEJM; Libby et al. 2019 Nature Reviews Disease Primers), and ClinicalTrials.gov v2 API (all atherosclerosis trials, Phase 3 trials, Phase 3 hard-MACE trials, and Lp(a)-targeted trials).",
+      "findings": [
+        "Source obsolescence & lack of DOI: OpenAlex W2396745423 is a 2009 Russian-language narrative review (doi=None, 6 citations) whose 'first decade of the XXI century' framing predates CANTOS (9,296 citations), FOURIER (5,781 citations), and modern PCSK9/IL-1beta/colchicine outcome trials.",
+        "Surrogate-endpoint vs. hard-MACE gap: Across 3,639 atherosclerosis trials (305 Phase 3) on ClinicalTrials.gov, only 40 Phase 3 trials explicitly specify hard MACE endpoints; CETP-inhibitor HDL-C failures prove surrogate lipid/cIMT shifts cannot substitute for 3-point MACE.",
+        "True unsolved residual-risk frontier: 93 ClinicalTrials.gov atherosclerosis trials target Lipoprotein(a) [Lp(a)] (e.g., pelacarsen/olpasiran), highlighting unresolved residual atherosclerotic risk on top of guideline-directed LDL-C lowering."
+      ]
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "HLTH-20300-B1",
+      "evaluation_tracks": [
+        "Track 1 (Vulnerable-plaque & residual-risk MACE prediction): Prospective multi-center human cohorts (intravascular OCT/IVUS/CCTA + hs-CRP + Lp(a) + CHIP genomics) predicting 3-point MACE (CV death, non-fatal MI, non-fatal stroke) over >=3 years on top of guideline-directed statin/PCSK9i therapy, requiring external-site C-index >= 0.78 and calibrated Brier score / Hosmer-Lemeshow calibration.",
+        "Track 2 (Causal residual-risk therapeutic validation): Double-blind randomized Phase 3 CVOTs (or Mendelian randomization + Phase 2b coronary-plaque OCT fibrous-cap thickness + Phase 3 hard-MACE gate) targeting non-LDL residual drivers (elevated Lp(a) >= 70 mg/dL or residual inflammatory risk hs-CRP >= 2 mg/L on background statin) with primary endpoint hazard ratio upper 95% CI < 1.0 for 3-point MACE and no offsetting infection/bleeding mortality.",
+        "Track 3 (Anti-murine translational control): Preclinical ApoE-/- or Ldlr-/- mouse aortic-root plaque area reductions are strictly capped as hypothesis-generating and cannot pass clinical efficacy gates."
+      ],
+      "primary_metrics": [
+        "External-cohort 3-point MACE discrimination (Harrell C-index >= 0.78, Delta-C-index >= +0.03 over PREVENT/SCORE2 + LDL-C baseline) with verified calibration.",
+        "Therapeutic hard-endpoint efficacy: 3-point MACE HR upper 95% CI < 1.0 on top of maximal statin/PCSK9i background therapy.",
+        "Pre-specified safety & net clinical benefit (no all-cause mortality penalty)."
+      ]
+    },
+    "explicit_non_passes": [
+      "Surrogate-only lipid/biomarker improvements (HDL-C elevation, hs-CRP reduction, or carotid IMT slowing) without hard 3-point MACE clinical outcome validation.",
+      "Preclinical ApoE-/- or Ldlr-/- mouse plaque-area reductions extrapolated as human vulnerable-plaque rupture prevention.",
+      "Interventions tested in statin-naive cohorts without demonstrating incremental MACE benefit on top of modern guideline-directed LDL-C lowering.",
+      "Retrospective single-center CCTA/radiomics classifiers without external-hospital validation and calibration metrics."
+    ],
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/HLTH-20300/artifacts/jakeybakeypants-baseline-audit-hlth20300.py` from repo root (Python 3.12 stdlib only, live OpenAlex + Crossref + ClinicalTrials.gov v2 APIs). Regenerates `jakeybakeypants-baseline-audit-hlth20300-results.json` and exits 0.",
+    "limitations": [
+      "Live API counts (OpenAlex, Crossref, ClinicalTrials.gov v2) reflect database state as of 2026-11-30.",
+      "ClinicalTrials.gov text searches for MACE and Lp(a) rely on public protocol metadata and may undercount trials using non-standard endpoint phrasing."
+    ]
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20300 ('Atherosclerosis: disputable and unsolved problems in the first decade of the XXI century', OpenAlex W2396745423) has boilerplate tier3_hybrid_lab criteria ('reproducible in-silico / analytical screening followed by experimental lab confirmation or expert review') and a pending verifier ('verifiers/pending/hlth-20300') with four major loopholes: (1) Non-benchmark obsolete source: live OpenAlex inspection confirms W2396745423 is a 2009 Russian-language (lang=ru) narrative review with no DOI and 6 citations; (2) Resolved first-decade disputes: post-2009 landmark CVOTs already proved inflammatory causality (CANTOS, Ridker et al. 2017, 9,296 citations) and extreme PCSK9i LDL-C lowering safety/efficacy (FOURIER, Sabatine et al. 2017, 5,781 citations); (3) Surrogate-endpoint loophole: ClinicalTrials.gov lists 3,639 atherosclerosis trials (305 Phase 3) yet only 40 Phase 3 trials explicitly specify hard MACE endpoints, allowing HDL-C, cIMT, or ApoE-/- mouse plaque-area surrogates to 'pass' despite repeated Phase 3 MACE failures (e.g., CETP inhibitors); and (4) Missing statin/PCSK9i background control for true residual-risk frontiers such as Lp(a) (93 CT.gov trials).",
+    "proposed_fix": "Replace the vague 2009 review prompt and boilerplate tier3_hybrid_lab criteria with anti-loophole cardiovascular residual-risk benchmark HLTH-20300-B1: (1) Prognostic track: multi-center external-cohort prediction of hard 3-point MACE (CV death, non-fatal MI, non-fatal stroke over >=3 years) on top of guideline-directed statin/PCSK9i therapy using CCTA/OCT plaque vulnerability + Lp(a)/hs-CRP/CHIP features, requiring external Harrell C-index >= 0.78 (Delta-C >= +0.03 over PREVENT/SCORE2) and verified calibration; (2) Therapeutic track: randomized double-blind hard-MACE CVOTs (HR upper 95% CI < 1.0, neutral/favorable all-cause mortality) targeting unresolved residual risk (Lp(a) >= 70 mg/dL or hs-CRP >= 2 mg/L on background statin); and (3) Explicitly disqualify surrogate-only HDL-C/cIMT endpoints, statin-naive comparators, and ApoE-/- mouse plaque-area studies as clinical passes."
+  },
+  "references": [
+    "https://openalex.org/W2396745423",
+    "https://doi.org/10.1056/NEJMoa1707914",
+    "https://doi.org/10.1056/NEJMoa1615664",
+    "https://doi.org/10.1038/s41572-019-0106-z",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
