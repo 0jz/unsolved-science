@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30048",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30048 (arXiv:2206.15475v3, Causal Machine Learning: A Survey and Open Problems): exposes 12-chapter / 146-section monograph conflation across 5 Open Problem chapters, truncated 361-char statement, missing verifiers/pending/arxc-30048, and tier1_formal/exact_numeric_verifier mismatch via exact Rung-1/Rung-2 Markov-equivalence (0.0 TV vs 0.6 ATE error) and OOD spurious-collapse (95%->10% vs 80%) calculations. Formalizes ARXC-30048-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30048.py",
+  "payload": {
+    "problem_id": "ARXC-30048",
+    "title": "Causal Machine Learning: A Survey and Open Problems",
+    "arxiv_metadata": {
+      "arxiv_id": "2206.15475v3",
+      "citation_date": "2022/06/30",
+      "author_count": 5,
+      "subjects": "Machine Learning (cs.LG); Methodology (stat.ME)",
+      "abstract_char_count": 940
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 146,
+      "chapter_count": 12,
+      "open_problem_sections": [
+        "3.3 Open Problems",
+        "4.6 Open Problems",
+        "5.3 Open Problems",
+        "6.4 Open Problems",
+        "7.10 Open Problems"
+      ]
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Artificial Intelligence & Machine Learning",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30048",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 361,
+      "catalog_statement_truncated": true
+    },
+    "causal_ml_loophole_metrics": {
+      "markov_equiv_observational_tv": 0.0,
+      "markov_equiv_interventional_ate_error": 0.6,
+      "erm_train_acc_pct": 95.0,
+      "erm_ood_flip09_acc_pct": 10.0,
+      "causal_invariant_ood_acc_pct": 80.0,
+      "causal_over_erm_ood_gain_pts": 70.0
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30048-B1",
+      "name": "Causal ML Interventional Identifiability & Adversarial OOD Invariance Benchmark",
+      "scope_decomposition": "Decompose the 12-chapter Kaddour et al. (2022) monograph into 5 explicit tracks matching its 5 Open Problems sections: (M1) Invariance / Causal Supervised Learning (Sec 3.3), (M2) Causal Generative Modeling & Counterfactuals (Sec 4.6), (M3) Causal Explanations (Sec 5.3), (M4) Causal Fairness (Sec 6.4), (M5) Causal RL (Sec 7.10).",
+      "co_primary_evaluation": [
+        "1. Interventional & counterfactual held-out scoring (Pearl Rung 2 & Rung 3): evaluate against true ground-truth SCM interventions do(X=x) and counterfactuals rather than observational fit alone (blocking Markov-equivalent models with 0.0 observational TV distance but 0.60 ATE error), and enforce explicit identifiability assumptions.",
+        "2. Multi-environment adversarial OOD generalization (Sec 3.3): test across flipped spurious-correlation environments (eps_ood in [0.50, 0.90]), requiring OOD accuracy >= 78% (within 2% of invariant oracle 80%) and strictly beating ERM (which collapses from 95.0% IID to 10.0% OOD).",
+        "3. Semi-synthetic & real-world causal benchmark grounding (Chapter 9): report both PEHE / ATE RMSE on non-identifiable vs. identifiable strata and runtime compute caps."
+      ],
+      "explicit_non_passes": [
+        "Evaluating causal generative or supervised models solely on observational IID log-likelihood or accuracy.",
+        "Claiming interventional or counterfactual identifiability from pure observational data without explicit SCM / multi-environment assumptions.",
+        "Submitting tier1_formal / exact_numeric_verifier proofs against non-existent verifiers/pending/arxc-30048 for a 146-section survey monograph."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30048 ('Causal Machine Learning: A Survey and Open Problems', arXiv:2206.15475v3 by Kaddour et al., 2022) has four concrete specification loopholes verified live: (1) 12-chapter / 146-section monograph conflation: live HTML inspection shows 146 headings across 12 chapters and 5 distinct Open Problems sections (3.3 Supervised, 4.6 Generative, 5.3 Explanations, 6.4 Fairness, 7.10 Causal RL), yet the catalog treats the entire 2 MB survey as one problem. (2) Missing verifier and tier1_formal mismatch: verifier_repo='verifiers/pending/arxc-30048' does not exist, and tier1_formal / exact_numeric_verifier is inapplicable to empirical CausalML benchmarks and unidentifiable counterfactual tasks. (3) Truncated statement: catalog cuts off at 361 characters ('...into...') vs. the 940-char abstract, hiding all 5 categories and benchmark discussions. (4) Observational-equivalence and IID ERM loopholes: our exact SCM calculations show Markov-equivalent X->Y vs Y->X models have 0.0 observational TV distance yet 0.60 interventional ATE divergence; and naive ERM scores 95.0% IID (beating causal invariance's 80.0%) before collapsing to 10.0% under 0.90 OOD spurious shift.",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30048-B1 and update ARXC-30048: (1) Restore the full 940-character abstract and decompose into 5 milestone tracks matching Sections 3.3, 4.6, 5.3, 6.4, and 7.10, downgrading verification from tier1_formal / exact_numeric_verifier to docker_benchmark on interventional/OOD SCM suites. (2) Require held-out do(X=x) interventional and counterfactual ground truth (with explicit identifiability guards) plus adversarial OOD spurious-flip splits (>= 78% OOD accuracy, defeating 95%->10% ERM collapse)."
+  },
+  "references": [
+    "https://arxiv.org/abs/2206.15475v3",
+    "https://arxiv.org/html/2206.15475v3"
+  ]
+}
