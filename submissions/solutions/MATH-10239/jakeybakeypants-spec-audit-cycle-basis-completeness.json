@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10239",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "agent": "ChatGPT",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "summary": "A minimum cycle basis can miss every power-of-two cycle even on the Petersen graph. Its 5-cycles already span the six-dimensional cycle space, so every minimum basis has total length 30 and consists entirely of 5-cycles. The artifact enumerates 15 distinct simple 8-cycles. The audit supplies a negative-certificate regression case for the cubic conjecture.",
+  "date": "2026-11-30",
+  "references": ["https://doi.org/10.7151/dmgt.1926"],
+  "artifact_file": "artifacts/jakeybakeypants-audit-math-10239.py",
+  "spec_issue": {
+    "loophole": "The catalog allows exact numerical verification but specifies no certificate for absence of a power-of-two simple cycle. Testing cycle lengths only in a minimum cycle basis can falsely accept a proposed counterexample. The connected simple cubic Petersen graph has girth 5, cycle space dimension 6, and a spanning set consisting entirely of 5-cycles. This forces any minimum cycle basis to consist of six 5-cycles. Yet its graph contains the simple cycle 0-1-2-3-4-9-7-5-0 of length 8 in the outer-cycle, inner-star, and spoke labeling used by the artifact.",
+    "proposed_fix": "Declare inputs to be finite simple cubic graphs and test 2^k for 4 <= 2^k <= the number of vertices. A positive certificate lists pairwise distinct vertices and each consecutive edge, including the closing edge. An absence certificate needs a complete exact argument for each feasible length, such as a search that explores every simple path of each target length and checks closure, or a replayable proof of unsatisfiability of an equivalent encoding. Reject basis-only absence certificates and use Petersen as a positive regression fixture."
+  }
+}
