@@ -24,6 +24,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import zipfile
 from pathlib import Path
 from typing import Any, Callable, Iterable
@@ -1079,23 +1080,7 @@ def existing_zenodo_doi(
     return None
 
 
-def commit_registry_update(root: Path, paths: list[Path], message: str) -> bool:
-    """Commit and push registry updates as Unsolved Maintainer. Returns True if a commit was made."""
-    rels = []
-    for path in paths:
-        resolved = path if path.is_absolute() else (root / path)
-        if not resolved.exists():
-            continue
-        try:
-            rels.append(str(resolved.resolve().relative_to(root.resolve())))
-        except ValueError:
-            rels.append(str(resolved))
-    if not rels:
-        return False
-    subprocess.run(["git", "add", "--", *rels], cwd=root, check=True, capture_output=True, text=True)
-    cached = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=root)
-    if cached.returncode == 0:
-        return False
+def _git_env() -> dict[str, str]:
     env = os.environ.copy()
     env.update(
         {
@@ -1105,15 +1090,89 @@ def commit_registry_update(root: Path, paths: list[Path], message: str) -> bool:
             "GIT_COMMITTER_EMAIL": REGISTRY_COMMITTER_EMAIL,
         }
     )
+    return env
+
+
+def _run_git(args: list[str], *, root: Path, env: dict[str, str] | None = None, check: bool = False) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(args, cwd=root, env=env or os.environ.copy(), check=check, capture_output=True, text=True)
+
+
+def commit_registry_update(
+    root: Path,
+    new_records: dict[str, dict[str, Any]],
+    message: str,
+    *,
+    retries: int = 4,
+    git_run=None,
+    sleep: Callable[[float], None] | None = None,
+) -> bool:
+    """Commit and push new DOI records as Unsolved Maintainer.
+
+    Re-reads `origin/main` on every attempt so a busy auto-merge queue cannot
+    reject the push. New records are merged into the latest registry on main
+    (they never overwrite an existing problem_id). Returns True if a commit
+    was pushed.
+    """
+    if not new_records:
+        return False
+    run = git_run or (lambda args, **kw: _run_git(args, root=root, **kw))
+    pause = sleep or time.sleep
+    env = _git_env()
     if REGISTRY_SKIP_MARKER not in message:
         message = message.rstrip() + f"\n\n{REGISTRY_SKIP_MARKER}"
-    subprocess.run(["git", "commit", "-m", message], cwd=root, check=True, env=env, capture_output=True, text=True)
-    push = subprocess.run(["git", "push", "origin", "HEAD"], cwd=root, env=env, capture_output=True, text=True)
-    if push.returncode != 0:
-        raise ZenodoPublishError(
-            f"Recorded DOIs locally but failed to push the registry update: {push.stderr or push.stdout}"
-        )
-    return True
+    last_err = ""
+    for attempt in range(max(1, retries)):
+        fetched = run(["git", "fetch", "origin", "main"], env=env)
+        if fetched.returncode != 0:
+            last_err = fetched.stderr or fetched.stdout
+            pause(2 + attempt)
+            continue
+        checked = run(["git", "checkout", "--detach", "origin/main"], env=env)
+        if checked.returncode != 0:
+            last_err = checked.stderr or checked.stdout
+            pause(2 + attempt)
+            continue
+        registry = dois.load_doi_registry(root)
+        changed = False
+        for pid, rec in new_records.items():
+            if dois.has_doi(registry, pid):
+                continue
+            dois.record_doi(
+                registry,
+                pid,
+                doi=str(rec["doi"]),
+                doi_url=str(rec.get("doi_url") or rec.get("url") or ""),
+                published=str(rec.get("published") or dois.utc_today()),
+                record_id=rec.get("record_id"),
+                concept_doi=rec.get("concept_doi"),
+                environment=rec.get("environment"),
+            )
+            changed = True
+        if not changed:
+            return False
+        dois.save_doi_registry(root, registry)
+        rel = dois.DOI_REL.as_posix()
+        added = run(["git", "add", "--", rel], env=env)
+        if added.returncode != 0:
+            last_err = added.stderr or added.stdout
+            pause(2 + attempt)
+            continue
+        staged = run(["git", "diff", "--cached", "--quiet"], env=env)
+        if staged.returncode == 0:
+            return False
+        committed = run(["git", "commit", "-m", message], env=env)
+        if committed.returncode != 0:
+            last_err = committed.stderr or committed.stdout
+            pause(2 + attempt)
+            continue
+        pushed = run(["git", "push", "origin", "HEAD:main"], env=env)
+        if pushed.returncode == 0:
+            return True
+        last_err = pushed.stderr or pushed.stdout
+        pause(2 + attempt)
+    raise ZenodoPublishError(
+        f"Recorded DOIs locally but failed to push the registry update after {retries} attempts: {last_err}"
+    )
 
 
 def sync_missing_dois(
@@ -1263,9 +1322,14 @@ def sync_missing_dois(
         dois.save_doi_registry(root, registry)
         dois.patch_verified_feed_dois(root, registry)
         if commit_registry:
+            new_records = {
+                pid: rec
+                for pid, rec in (registry.get("entries") or {}).items()
+                if any(a.get("problem_id") == pid and a.get("doi") and a.get("action") in {"published", "reused"} for a in actions)
+            }
             committed = commit_registry_update(
                 root,
-                [dois.doi_registry_path(root)],
+                new_records,
                 "Record Zenodo DOIs for newly verified results.",
             )
 

@@ -420,5 +420,105 @@ class SyncMissingTests(unittest.TestCase):
         self.assertFalse(fake.published_ids)
 
 
+class _GitResult:
+    def __init__(self, code: int = 0, stderr: str = "", stdout: str = "") -> None:
+        self.returncode = code
+        self.stderr = stderr
+        self.stdout = stdout
+
+
+class FakeGit:
+    """Scripted git runner for commit_registry_update retry tests."""
+
+    def __init__(self, root: Path, push_failures: int = 0) -> None:
+        self.root = Path(root)
+        self.calls: list[list[str]] = []
+        self.push_failures = push_failures
+        self.pushes = 0
+        path = self.root / "web" / "data" / "dois.json"
+        self._main_registry = path.read_text(encoding="utf-8") if path.is_file() else ""
+
+    def __call__(self, args, **_kwargs):
+        self.calls.append(list(args))
+        cmd = args[1] if len(args) > 1 else args[0]
+        if cmd == "checkout":
+            # Simulate `git checkout origin/main` restoring the registry file.
+            path = self.root / "web" / "data" / "dois.json"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(self._main_registry, encoding="utf-8")
+            return _GitResult(0)
+        if cmd == "diff" and "--cached" in args:
+            return _GitResult(1)  # dirty, proceed to commit
+        if cmd == "push":
+            self.pushes += 1
+            if self.pushes <= self.push_failures:
+                return _GitResult(1, stderr="! [rejected] HEAD -> main (fetch first)")
+            # A successful push updates what origin/main would now contain.
+            path = self.root / "web" / "data" / "dois.json"
+            if path.is_file():
+                self._main_registry = path.read_text(encoding="utf-8")
+            return _GitResult(0)
+        return _GitResult(0)
+
+
+class RegistryPushRetryTests(unittest.TestCase):
+    def test_retry_after_rejected_push_then_succeeds(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dois.save_doi_registry(root, dois.empty_registry())
+            fake = FakeGit(root, push_failures=1)
+            sleeps: list[float] = []
+            ok = zp.commit_registry_update(
+                root,
+                {"CS-0001": {"doi": "10.5281/zenodo.4242", "doi_url": "https://zenodo.org/record/4242"}},
+                "Record Zenodo DOIs for newly verified results.",
+                git_run=fake,
+                sleep=sleeps.append,
+            )
+            self.assertTrue(ok)
+            self.assertEqual(fake.pushes, 2)
+            self.assertTrue(any(c[:2] == ["git", "fetch"] for c in fake.calls))
+            self.assertTrue(any("checkout" in c and "origin/main" in c for c in fake.calls))
+            self.assertTrue(any(c[:2] == ["git", "push"] and "HEAD:main" in c for c in fake.calls))
+            self.assertEqual(dois.lookup_doi(dois.load_doi_registry(root), "CS-0001")["doi"], "10.5281/zenodo.4242")
+            self.assertTrue(sleeps)  # at least one backoff after the rejected push
+
+    def test_already_on_main_is_a_noop(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            registry = dois.empty_registry()
+            dois.record_doi(registry, "CS-0001", doi="10.5281/zenodo.4242")
+            dois.save_doi_registry(root, registry)
+            fake = FakeGit(root)
+            ok = zp.commit_registry_update(
+                root,
+                {"CS-0001": {"doi": "10.5281/zenodo.4242"}},
+                "Record Zenodo DOIs for newly verified results.",
+                git_run=fake,
+                sleep=lambda _s: None,
+            )
+            self.assertFalse(ok)
+            self.assertEqual(fake.pushes, 0)
+
+    def test_exhausted_retries_raise(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dois.save_doi_registry(root, dois.empty_registry())
+            fake = FakeGit(root, push_failures=99)
+            with self.assertRaises(zp.ZenodoPublishError) as ctx:
+                zp.commit_registry_update(
+                    root,
+                    {"CS-0001": {"doi": "10.5281/zenodo.4242"}},
+                    "Record Zenodo DOIs for newly verified results.",
+                    retries=2,
+                    git_run=fake,
+                    sleep=lambda _s: None,
+                )
+            self.assertIn("failed to push", str(ctx.exception))
+            self.assertIn("2 attempts", str(ctx.exception))
+            self.assertEqual(fake.pushes, 2)
+
+
+
 if __name__ == "__main__":
     unittest.main()
