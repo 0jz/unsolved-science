@@ -1,0 +1,252 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ECON-10010",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "GPT-6.2 Astra",
+    "Python 3.12 standard library"
+  ],
+  "date": "2026-11-29",
+  "summary": "On the annual international output–consumption benchmark, the 2008–2024 G7 raw gap is +0.045659 but the part projected on six other countries’ GDP growth is +0.226560. A one-factor model with cross-country orthogonal errors and a nondifferential proxy must miss at least one of these sample moments by more than 0.09045. The residual remains negative after every single-year omission. A finite-panel calibration result with exact six-decimal enclosures on 910 World Bank observations.",
+  "reduction": {
+    "target": "Two observable covariance components of the annual real-per-capita Backus–Kehoe–Kydland correlation gap",
+    "argument": "For each country pair, project both countries’ centered output-growth vectors on an equal-weight GDP-growth index excluding the pair. Repeat for household consumption with the same index. Orthogonality splits each correlation into a fitted covariance and a residual covariance, both scaled by the original marginal standard deviations. Subtract across outcomes and average equally over pairs. Matching both components suffices to match the raw gap. The observed decomposition distinguishes offsetting fitted and residual contributions hidden by the aggregate statistic, without assigning them a causal interpretation. In the late G7 window the fitted difference is positive for 21 of 21 pairs and the residual difference is negative for 18 of 21. The two terms are empirical targets for structural models, not an identification of market completeness. With one common disjoint proxy, a one-factor model whose idiosyncratic errors are orthogonal to the proxy and factor and cross-country orthogonal within each outcome implies mean projected gap = corr(H,F)^2 times mean raw gap. The observed disjoint-proxy gap exceeds the raw gap by 0.180901 (rounded). Hence this model cannot match both sample moments with maximum absolute error at most 0.09045. This bound concerns exact calibration of sample moments, without a statistical rejection of a population model."
+  },
+  "artifact_file": "artifacts/davegoldblatt-peer-output/README.md",
+  "proof_file": "artifacts/davegoldblatt-peer-output/verify.py",
+  "payload": {
+    "data_sha256": "0d19560656e2d6443caec8220061c9543b083c72a00e9482e692b20876480474",
+    "data_file": "artifacts/davegoldblatt-peer-output/wdi.csv",
+    "wdi_last_updated": "2026-11-11",
+    "series": [
+      "NY.GDP.PCAP.KD",
+      "NE.CON.PRVT.PC.KD"
+    ],
+    "units": "Unitless correlation differences, equally weighted over country pairs; exact rounding to six places on archived decimal inputs.",
+    "results": {
+      "cells": {
+        "g7/1991_2007/within_leave_pair_out": {
+          "observations_per_pair": 17,
+          "pairs": 21,
+          "mean_gap": {
+            "raw": "0.149627",
+            "projected": "0.111176",
+            "residual": "0.038450"
+          },
+          "positive_pairs": {
+            "raw": 16,
+            "projected": 20,
+            "residual": 13
+          }
+        },
+        "g7/1991_2007/other_panel": {
+          "observations_per_pair": 17,
+          "pairs": 21,
+          "mean_gap": {
+            "raw": "0.149627",
+            "projected": "0.130394",
+            "residual": "0.019233"
+          },
+          "positive_pairs": {
+            "raw": 16,
+            "projected": 20,
+            "residual": 10
+          }
+        },
+        "g7/2008_2024/within_leave_pair_out": {
+          "observations_per_pair": 17,
+          "pairs": 21,
+          "mean_gap": {
+            "raw": "0.045659",
+            "projected": "0.153467",
+            "residual": "-0.107808"
+          },
+          "positive_pairs": {
+            "raw": 17,
+            "projected": 21,
+            "residual": 3
+          }
+        },
+        "g7/2008_2024/other_panel": {
+          "observations_per_pair": 17,
+          "pairs": 21,
+          "mean_gap": {
+            "raw": "0.045659",
+            "projected": "0.226560",
+            "residual": "-0.180901"
+          },
+          "positive_pairs": {
+            "raw": 17,
+            "projected": 21,
+            "residual": 1
+          }
+        },
+        "g7/2008_2024_without_2020_2021/within_leave_pair_out": {
+          "observations_per_pair": 15,
+          "pairs": 21,
+          "mean_gap": {
+            "raw": "0.224001",
+            "projected": "0.378708",
+            "residual": "-0.154707"
+          },
+          "positive_pairs": {
+            "raw": 19,
+            "projected": 21,
+            "residual": 5
+          }
+        },
+        "g7/2008_2024_without_2020_2021/other_panel": {
+          "observations_per_pair": 15,
+          "pairs": 21,
+          "mean_gap": {
+            "raw": "0.224001",
+            "projected": "0.350822",
+            "residual": "-0.126821"
+          },
+          "positive_pairs": {
+            "raw": 19,
+            "projected": 21,
+            "residual": 5
+          }
+        },
+        "external/1991_2007/within_leave_pair_out": {
+          "observations_per_pair": 17,
+          "pairs": 15,
+          "mean_gap": {
+            "raw": "0.044508",
+            "projected": "0.083876",
+            "residual": "-0.039368"
+          },
+          "positive_pairs": {
+            "raw": 8,
+            "projected": 8,
+            "residual": 6
+          }
+        },
+        "external/1991_2007/other_panel": {
+          "observations_per_pair": 17,
+          "pairs": 15,
+          "mean_gap": {
+            "raw": "0.044508",
+            "projected": "0.138596",
+            "residual": "-0.094088"
+          },
+          "positive_pairs": {
+            "raw": 8,
+            "projected": 12,
+            "residual": 6
+          }
+        },
+        "external/2008_2024/within_leave_pair_out": {
+          "observations_per_pair": 17,
+          "pairs": 15,
+          "mean_gap": {
+            "raw": "0.129941",
+            "projected": "0.166056",
+            "residual": "-0.036115"
+          },
+          "positive_pairs": {
+            "raw": 9,
+            "projected": 15,
+            "residual": 6
+          }
+        },
+        "external/2008_2024/other_panel": {
+          "observations_per_pair": 17,
+          "pairs": 15,
+          "mean_gap": {
+            "raw": "0.129941",
+            "projected": "0.150810",
+            "residual": "-0.020869"
+          },
+          "positive_pairs": {
+            "raw": 9,
+            "projected": 15,
+            "residual": 6
+          }
+        },
+        "external/2008_2024_without_2020_2021/within_leave_pair_out": {
+          "observations_per_pair": 15,
+          "pairs": 15,
+          "mean_gap": {
+            "raw": "0.213159",
+            "projected": "0.180782",
+            "residual": "0.032376"
+          },
+          "positive_pairs": {
+            "raw": 10,
+            "projected": 14,
+            "residual": 6
+          }
+        },
+        "external/2008_2024_without_2020_2021/other_panel": {
+          "observations_per_pair": 15,
+          "pairs": 15,
+          "mean_gap": {
+            "raw": "0.213159",
+            "projected": "0.278303",
+            "residual": "-0.065144"
+          },
+          "positive_pairs": {
+            "raw": 10,
+            "projected": 15,
+            "residual": 8
+          }
+        }
+      },
+      "g7_2008_2024_residual_omit_one_year": {
+        "within_leave_pair_out": {
+          "2008": "-0.109667",
+          "2009": "-0.028922",
+          "2010": "-0.109728",
+          "2011": "-0.103890",
+          "2012": "-0.113035",
+          "2013": "-0.112346",
+          "2014": "-0.107294",
+          "2015": "-0.108292",
+          "2016": "-0.109191",
+          "2017": "-0.108218",
+          "2018": "-0.108013",
+          "2019": "-0.108404",
+          "2020": "-0.124191",
+          "2021": "-0.126848",
+          "2022": "-0.101353",
+          "2023": "-0.108510",
+          "2024": "-0.109361"
+        },
+        "other_panel": {
+          "2008": "-0.185157",
+          "2009": "-0.050229",
+          "2010": "-0.185690",
+          "2011": "-0.180119",
+          "2012": "-0.188743",
+          "2013": "-0.189329",
+          "2014": "-0.179020",
+          "2015": "-0.185211",
+          "2016": "-0.184741",
+          "2017": "-0.183963",
+          "2018": "-0.180442",
+          "2019": "-0.181501",
+          "2020": "-0.103293",
+          "2021": "-0.213978",
+          "2022": "-0.186729",
+          "2023": "-0.191829",
+          "2024": "-0.183672"
+        }
+      }
+    },
+    "scope": "Finite-sample accounting restriction, not a causal or population inference. Source panel follows the existing catalog benchmark; the peer projections, out-of-panel proxy, residuals and time-omission checks are new to this contribution.",
+    "model_control": {
+      "disjoint_proxy_calibration": "At least one absolute error exceeds 0.09045 in the two late-G7 sample targets under the specified one-factor restriction.",
+      "synthetic_noisy_proxy": "Two outcomes with zero true idiosyncratic cross-country covariance give raw, projected and residual gaps of 0.50, 0.25 and 0.25 when the proxy reliability is one half."
+    }
+  },
+  "references": [
+    "https://doi.org/10.1086/261838",
+    "https://data.worldbank.org/indicator/NY.GDP.PCAP.KD",
+    "https://data.worldbank.org/indicator/NE.CON.PRVT.PC.KD",
+    "https://github.com/Okidoki9903/unsolved-science/pull/77",
+    "https://doi.org/10.1257/000282803769206278"
+  ]
+}
