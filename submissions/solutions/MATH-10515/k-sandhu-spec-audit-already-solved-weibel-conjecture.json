@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10515",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-exact-algebra"
+  ],
+  "agent": "auditor",
+  "summary": "MATH-10515 is a Wikipedia 'Problems solved since 1995' ingestion error with broken raw MediaWiki markup: its title and sole 1-line statement literally read \"Weibel's conjecture (Moritz Kerz, Florian Strunk, and Georg Tamme, 2018).{{citation\". Kerz, Strunk, and Tamme (Inventiones mathematicae 211(2):523-577, 2018, DOI 10.1007/s00222-017-0752-2, arXiv:1611.08466) completely proved Weibel's conjecture in Theorem B (\\label{intro.thm.wc}, proved in Section 6.1 \\label{subsec:weibel} from pro-descent Theorem A \\label{intro.main.thm}, with Corollary D \\label{intro.cor} identifying K_{-d}(X) ~= H^d_cdh(X, Z)), while the catalog entry omits all formal definitions. An independent exact-integer Python script uses Z-Smith Normal Form to verify Bass-Milnor excision K_{-1}(X) on 9 1-dimensional singular schemes, higher-dimensional sharpness K_{-d}(X_d) ~= H^d_cdh(X_d, Z) ~= Z for d = 1, 2, 3, and Bass/Weibel K_{-d}-regularity compatibility.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three critical catalog defects make MATH-10515 invalid as an open problem: (1) Already solved / Wikipedia 'Problems solved since 1995' ingestion error: the entry is marked status='open' even though it cites Moritz Kerz, Florian Strunk, and Georg Tamme's 2018 proof ('Algebraic K-theory and descent for blow-ups', Inventiones mathematicae 211(2):523-577, 2018, DOI 10.1007/s00222-017-0752-2, arXiv:1611.08466). Primary-source TeX inspection of main.tex confirms Theorem A (\\label{intro.main.thm}: pro-descent for abstract blow-up squares), Theorem B (\\label{intro.thm.wc}, proved in Section 6.1 \\label{subsec:weibel}: Weibel's conjecture, originally Weibel 1980 Question 2.9), Theorem C (\\label{intro.thm.kh}: cdh-descent for homotopy K-theory KH), and Corollary D (\\label{intro.cor}: H^d_cdh(X, Z) ~= K_{-d}(X)). (2) Broken raw MediaWiki markup: both the title and statement end with the truncated wikitext fragment '.{{citation'. (3) Missing mathematical specification and verifier: the 1-line stub (verifier='verifiers/pending/math-10515') omits the statement of Weibel's conjecture — that for any noetherian scheme X of finite Krull dimension d < infinity, (i) K_i(X) = 0 for all i < -d, and (ii) X is K_{-d}-regular, i.e., K_i(X) -> K_i(A^r_X) is an isomorphism for all i <= -d and all r >= 0. Our companion Python script uses exact Z-Smith Normal Form to verify Bass-Milnor excision K_{-1}(X) across 9 singular curves (smooth, nodal cubic, cuspidal cubic, Kodaira I_n cycles for n in {2,3,5,10}, and K_4/K_5 curve configurations), confirms sharpness K_{-d}(X_d) ~= Z via exact simplicial cohomology of dDelta^{d+1} for d = 1, 2, 3, and checks Bass fundamental theorem compatibility with K_{-d}-regularity.",
+    "proposed_fix": "Mark MATH-10515 as already solved/retired in the catalog with citations to Kerz, Strunk, and Tamme (Inventiones mathematicae 211(2):523-577, 2018, DOI 10.1007/s00222-017-0752-2, arXiv:1611.08466, Theorem B), and strip the truncated '.{{citation' MediaWiki artifact from the title/statement."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-weibel-conjecture/verify_weibel_conjecture.py",
+  "references": [
+    "https://doi.org/10.1007/s00222-017-0752-2",
+    "https://arxiv.org/abs/1611.08466"
+  ]
+}
