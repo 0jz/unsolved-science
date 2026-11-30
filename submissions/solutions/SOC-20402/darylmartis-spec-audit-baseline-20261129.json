@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20402",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: Gender matters in healthy youth development — formalize as gendered healthy youth development benchmark SOC-20402-B1 with live World Bank baseline",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "No World Bank series measures adolescent sexual or dating violence for the world: SG.VAW.1549.ZS (women subjected to physical or sexual violence) returns no values for WLD, and SG.VAW.ARGU.ZS likewise. Adolescent fertility and girls' schooling are therefore outcome proxies for gendered healthy youth development, not measures of violence itself; a benchmark pass would show gendered youth outcomes improving, not proof that gender-transformative violence prevention caused it.",
+        "Adolescent fertility is shared with HLTH-20037-B1 and HLTH-20074-B1, and lower-secondary completion is shared with SOC-20407-B1; this benchmark differs in using the female-specific completion series, in its co-primary pair (fertility plus girls' lower-secondary completion), and in its intervention track (gender-transformative violence prevention for adolescents rather than maternal health or special educational needs).",
+        "The World Bank adolescent-fertility code is SP.ADO.TFRT (bare code); the suffixed form SP.ADO.TFRT.ZS returns 'Invalid value' in the current API, as do some other suffixed codes.",
+        "Global trends do not attribute causation to any single programme, policy or intervention; B1 therefore separates the benchmark (are gendered youth outcomes improving fast enough?) from an intervention claim (did a named gender-transformative programme prevent violence?)."
+      ],
+      "data_source": "World Bank Open Data API, country=WLD, 2015-2024, indicators SP.ADO.TFRT, SE.SEC.CMPT.LO.FE.ZS, SE.PRM.CMPT.FE.ZS; World Bank last updated 2026-11-11 in the API response."
+    },
+    "how_to_reproduce": "python3 baseline_audit_soc20402.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full tables, writes baseline_results_soc20402.json, and exits 0 only if the adolescent-fertility series has 2020 and 2024 values and the female completion series has 2020 and 2024 values. Re-run with the same indicators and dates to get the same numbers, subject to source revisions.",
+    "key_numbers": {
+      "adolescent_fertility_2020": 40.22,
+      "adolescent_fertility_change_2020_to_latest": -1.88,
+      "adolescent_fertility_change_pct_rel_2020_to_latest": -4.67,
+      "adolescent_fertility_latest": 38.34,
+      "adolescent_fertility_latest_year": 2024,
+      "adolescent_fertility_target_per_1000": 30.16,
+      "benchmark_pass": "NOT MET: adolescent fertility was 38.34 per 1,000 in 2024 (2020 baseline 40.22, target <= 30.16, only 4.67% below baseline) and female lower-secondary completion was 77.97% in 2024 (2020 baseline 77.52%, target >= 90.0%). Neither co-primary meets its threshold, so no sustained two-year pass can be assessed. Female primary completion was 87.74% in 2024 vs 87.64% in 2020, so the guardrail holds so far.",
+      "female_lower_secondary_completion_2020": 77.52,
+      "female_lower_secondary_completion_latest": 77.97,
+      "female_lower_secondary_completion_latest_year": 2024,
+      "female_lower_secondary_completion_target_pct": 90.0,
+      "female_primary_completion_2020": 87.64,
+      "female_primary_completion_latest": 87.74,
+      "female_primary_completion_latest_year": 2024
+    },
+    "limitations": "This is a formalization and baseline audit only. It does not test any violence-prevention programme, gender-transformative intervention or policy, does not run a trial, and does not claim a breakthrough in youth violence prevention or in any adolescent outcome. Lab confirmation / expert review is still required for any future intervention claim under tier3_hybrid_lab.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2020, 8 citations) in Sociology > Criminology & Deviance. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no single testable hypothesis, population, intervention, outcome, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a single school programme showing an attitude shifts with no violence outcome, a single-country pilot presented as a world result, a fall in overall youth crime presented as a gendered violence result, or an essay arguing for gender analysis with no new data. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "loophole_free_spec": {
+      "baseline_year": 2020,
+      "co_primary_outcomes": [
+        "Adolescent fertility rate, births per 1,000 women ages 15-19, World Bank SP.ADO.TFRT",
+        "Lower secondary school completion rate, female (% of relevant age group), World Bank SE.SEC.CMPT.LO.FE.ZS"
+      ],
+      "explicit_non_passes": [
+        "A school programme showing an attitude shift with no violence, fertility or schooling outcome",
+        "A single-country pilot presented as a world result",
+        "A fall in overall youth crime presented as a gendered violence result with no gender-disaggregated outcome",
+        "An essay arguing for gender analysis with no new data or pre-registered test",
+        "A programme that reduces adolescent fertility but pushes girls out of school, or raises completion while fertility does not fall",
+        "An unregistered post-hoc analysis, or a result with no validated youth outcome"
+      ],
+      "guardrail": "Female primary school completion rate (World Bank SE.PRM.CMPT.FE.ZS) must not fall below its 2020 level of 87.64% in the pass years; it was 87.74% in 2024.",
+      "id": "SOC-20402-B1",
+      "integration_track": "Gender-transformative violence-prevention programmes for adolescents are separate narrow tracks with their own pre-registered protocol, named programme, named population, named violence or youth outcome and evaluation design, not substitutes for the population benchmark (see pass_criteria_intervention).",
+      "name": "Gendered healthy youth development benchmark",
+      "paper_year": 2020,
+      "pass_criteria_benchmark_only": "Adolescent fertility at or below 30.16 per 1,000 (25% below the 2020 level of 40.22) AND female lower-secondary completion at or above 90.0% (2020 level 77.52%), both sustained for two consecutive years, with the female primary-completion guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass.",
+      "pass_criteria_intervention": "A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named gender-transformative violence-prevention programme, in a named adolescent population, showing a pre-specified effect on a validated outcome (sexual or dating violence victimisation or perpetration, adolescent fertility, or girls' school completion -- not an attitude score alone), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Post-hoc subgroups and unregistered analyses do not pass.",
+      "population": "World (WLD aggregate for all World Bank indicators); country-level claims must pre-specify the country and may not be generalised to the world"
+    },
+    "method": "Read the source paper's abstract in full via OpenAlex (the journal page is paywalled; the abstract was read in full) and the catalog entry for SOC-20402. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API (adolescent fertility, female lower-secondary and primary completion). No violence-prevention programme or intervention was tested and none is claimed.",
+    "problem_id": "SOC-20402",
+    "references": [
+      "https://doi.org/10.1093/sw/swaa035",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SP.ADO.TFRT?format=json&date=2015:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SE.SEC.CMPT.LO.FE.ZS?format=json&date=2015:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SE.PRM.CMPT.FE.ZS?format=json&date=2015:2024"
+    ],
+    "result": "Spec audit, not a youth-violence solution: the catalog entry for SOC-20402 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free gendered healthy youth development benchmark (SOC-20402-B1) with two co-primary outcomes, and computes its 2020 baseline from public data. Adolescent fertility fell only 4.67% by 2024 (target 25%) and female lower-secondary completion reached only 77.97% (target 90.0%), so the problem remains open.",
+    "source_paper": {
+      "citation": "\"Gender Matters: Infusing a Gender Analysis into the 'Healthy Development of All Youth' Grand Challenge\", Social Work 65(4) (2020), doi:10.1093/sw/swaa035",
+      "headline_challenges": [
+        "The social-work grand challenge to ensure healthy youth development necessarily involves violence prevention, including prevention of sexual and dating violence during adolescence",
+        "Sexual and dating violence in adolescence is associated with numerous and often long-lasting detrimental mental, physical and social outcomes, many of which the grand challenge seeks to prevent",
+        "Gender is a critical axis of identity in violence prevention research and practice, yet it is not a central lens applied in the field's approach to these issues within the grand challenge",
+        "Gender-transformative approaches -- engaging boys and young men to reduce violence perpetration -- are a promising practice for healthy youth development and for preventing adolescent social problems more broadly",
+        "Practitioners and researchers focused on healthy youth development are called to apply a gender analysis in their efforts and to articulate concrete ways to do so"
+      ],
+      "type": "Commentary on the social-work Grand Challenges initiative, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No population-level outcome measure, no baseline, no effect-size threshold, no time horizon, and no falsification criterion for the grand challenge itself. No claim that any named gender-transformative programme works at population level, and no data on adolescent violence, fertility or schooling trends."
+    },
+    "title": "Gender Matters: Infusing a Gender Analysis into the “Healthy Development of All Youth” Grand Challenge"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_soc20402.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2020, 8 citations) in Sociology > Criminology & Deviance. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no single testable hypothesis, population, intervention, outcome, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a single school programme showing an attitude shifts with no violence outcome, a single-country pilot presented as a world result, a fall in overall youth crime presented as a gendered violence result, or an essay arguing for gender analysis with no new data. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "proposed_fix": "Formalize the problem as benchmark SOC-20402-B1 (Gendered healthy youth development benchmark): population World (WLD aggregate for all World Bank indicators); country-level claims must pre-specify the country and may not be generalised to the world; baseline year 2020; primary outcome(s) Adolescent fertility rate, births per 1,000 women ages 15-19, World Bank SP.ADO.TFRT; Lower secondary school completion rate, female (% of relevant age group), World Bank SE.SEC.CMPT.LO.FE.ZS; pass criteria: Adolescent fertility at or below 30.16 per 1,000 (25% below the 2020 level of 40.22) AND female lower-secondary completion at or above 90.0% (2020 level 77.52%), both sustained for two consecutive years, with the female primary-completion guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass. Intervention claims must meet: A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named gender-transformative violence-prevention programme, in a named adolescent population, showing a pre-specified effect on a validated outcome (sexual or dating violence victimisation or perpetration, adolescent fertility, or girls' school completion -- not an attitude score alone), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Post-hoc subgroups and unregistered analyses do not pass. Explicit non-passes: A school programme showing an attitude shift with no violence, fertility or schooling outcome; A single-country pilot presented as a world result; A fall in overall youth crime presented as a gendered violence result with no gender-disaggregated outcome; An essay arguing for gender analysis with no new data or pre-registered test; A programme that reduces adolescent fertility but pushes girls out of school, or raises completion while fertility does not fall; An unregistered post-hoc analysis, or a result with no validated youth outcome"
+  },
+  "references": [
+    "https://doi.org/10.1093/sw/swaa035"
+  ]
+}
