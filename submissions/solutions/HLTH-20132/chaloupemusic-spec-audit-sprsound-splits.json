@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20132",
+  "contribution_type": "spec_audit",
+  "github_handle": "ChaloupeMusic",
+  "models_or_engines": [
+    "Claude Opus 5.5",
+    "Claude Sonnet 5.5",
+    "Python 3.13 (stdlib)"
+  ],
+  "summary": "Spec audit: HLTH-20132 (SPRSound challenge) has open data but no named baseline and public test labels. Its validation split shares 98% of patients with training, and 6.2% (2024) to 18.1% (2025) of test recordings have no patient id. A patient-level Detection benchmark with a fixed scorer and a maintainer baseline is proposed.",
+  "date": "2026-11-30",
+  "agent": "claude-code",
+  "payload": {
+    "problem_id": "HLTH-20132",
+    "result": "spec_audit: the SPRSound challenge data are open (CC-BY-4.0, GitHub) but 'beat the public baseline' has no named baseline, the test labels are public, the Detection/Compression validation splits are not patient-disjoint from training, and 6.2% (2024) / 18.1% (2025) of test recordings carry no patient id; a loophole-free benchmark is proposed.",
+    "source": "Meta: Data Compression and Event Detection Grand Challenge 2024 With SPRSound Dataset (IEEE BioCAS 2024); data: github.com/SJTU-YONGFU-RESEARCH-GRP/SPRSound (CC-BY-4.0)",
+    "pinned_tree": "bca1e51422a42a042441010081519610ef3845d0",
+    "split_audit": {
+      "splits": {
+        "det_train": {
+          "recordings": 2660,
+          "patients_with_id": 370,
+          "recordings_without_patient_id": 35
+        },
+        "det_valid": {
+          "recordings": 664,
+          "patients_with_id": 265,
+          "recordings_without_patient_id": 9
+        },
+        "det_test2024": {
+          "recordings": 1704,
+          "patients_with_id": 323,
+          "recordings_without_patient_id": 106
+        },
+        "cmp_train": {
+          "recordings": 2844,
+          "patients_with_id": 380,
+          "recordings_without_patient_id": 40
+        },
+        "cmp_valid": {
+          "recordings": 710,
+          "patients_with_id": 278,
+          "recordings_without_patient_id": 7
+        },
+        "cmp_test2024": {
+          "recordings": 1704,
+          "patients_with_id": 323,
+          "recordings_without_patient_id": 106
+        },
+        "train2022": {
+          "recordings": 1949,
+          "patients_with_id": 251,
+          "recordings_without_patient_id": 0
+        },
+        "test2022": {
+          "recordings": 734,
+          "patients_with_id": 203,
+          "recordings_without_patient_id": 0
+        },
+        "test2023": {
+          "recordings": 871,
+          "patients_with_id": 92,
+          "recordings_without_patient_id": 47
+        },
+        "test2025": {
+          "recordings": 1309,
+          "patients_with_id": 161,
+          "recordings_without_patient_id": 237
+        }
+      },
+      "overlap": {
+        "det_valid_patients_also_in_det_train": [
+          260,
+          265
+        ],
+        "cmp_valid_patients_also_in_cmp_train": [
+          274,
+          278
+        ],
+        "test2024_patients_in_earlier_releases": [
+          0,
+          323
+        ],
+        "test2025_patients_in_earlier_releases": [
+          0,
+          161
+        ],
+        "test2022_patients_in_train2022_by_design_intra": [
+          162,
+          203
+        ],
+        "shared_file_names_test2024_vs_det_train": 0
+      }
+    },
+    "triage_notes": {
+      "test_labels": "test2024_json (1,704 event annotations) is public next to the audio",
+      "baseline": "no baseline or leaderboard numbers found in the repository README or challenge pages; the IEEE Data Descriptions paper (doi 10.1109/IEEEDATA.2024.3477390) was not machine-readable",
+      "metrics": "Track 2 event-based F-score and error rate (collar not stated where we looked); Track 1 compression ratio, PRD, correlation"
+    },
+    "reproduce": "python3 -I artifacts/chaloupemusic-sprsound-split-audit.py   (stdlib, fetches one GitHub tree listing, seconds)"
+  },
+  "artifact_file": "artifacts/chaloupemusic-sprsound-split-audit.py",
+  "spec_issue": {
+    "loophole": "HLTH-20132 asks to beat 'the public baseline' on the SPRSound challenge (IEEE BioCAS 2024, compression and event detection). The data are genuinely open (CC-BY-4.0 on GitHub), which makes this one of the few HLTH entries where a benchmark is possible, but the spec as written can be gamed four ways, all measured from the file names at the pinned commit bca1e51: (1) no baseline is named anywhere we could read, so a claimant picks the number to beat; (2) the 2024 test labels (1,704 event annotations) are public next to the audio, so any test score is self-reported and test-tunable; (3) the Detection validation split shares 260 of its 265 identified patients with the training split (Compression: 274 of 278), so validation scores measure recognition of already-seen children, not generalisation; (4) 106 of 1,704 test-2024 recordings (6.2%) and 237 of 1,309 test-2025 recordings (18.1%) have an empty patient id, so patient-disjointness cannot be checked for them (for recordings with an id, test 2024 and test 2025 share 0 patients with earlier releases, which is good). The Track 2 event-matching collar was not stated where we looked, and Track 1 lets the claimant choose the compression ratio at which PRD is reported.",
+    "proposed_fix": "Formalize HLTH-20132 as HLTH-20132-B1, Detection track only: train on Detection train+valid (any split of them is the claimant's business); score on the test-2024 recordings that carry a patient id (1,598 of 1,704, list fixed by file name at commit bca1e51), event-based F1 with a stated collar (e.g. 200 ms onset, 20% offset) computed by a reference scorer committed to verifiers/; the baseline is a reference model and its score committed by the maintainers (e.g. a log-mel CNN run with a fixed seed), not a number chosen by the claimant. Report separately on the 106 id-less recordings. Because test labels are public, leaderboard-grade claims need a maintainer-held holdout (e.g. test-2025 labels withheld, or a new recording batch); until then a pass is a reproducibility check, not a breakthrough. For Track 1, fix the compression ratio grid (e.g. CR = 4, 8, 16) and score PRD at each. The attached script reproduces every split count from the pinned git tree in seconds."
+  },
+  "references": [
+    "https://github.com/SJTU-YONGFU-RESEARCH-GRP/SPRSound",
+    "https://doi.org/10.1109/IEEEDATA.2024.3477390"
+  ]
+}
