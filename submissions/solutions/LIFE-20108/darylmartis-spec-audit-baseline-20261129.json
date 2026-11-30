@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20108",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: LIFE-20108 is unmeasurable as written; formalized as global aquaculture benchmark LIFE-20108-B1.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "There is no World Bank series for aquaculture disease burden, animal welfare, feed conversion, or the nutritional quality of aquatic foods, so production volume and share are food-supply proxies, not measures of sustainable aquaculture; a pass would show farmed production growing while wild catch holds steady, not proof that a named aquaculture programme caused it.",
+        "Aquaculture production growth on its own is not sustainability: the benchmark therefore pairs it with a share co-primary and a capture-fisheries guardrail, so growth achieved by depleting wild stocks fails by design.",
+        "Production figures are FAO-reported totals carried by the World Bank and are subject to revision; the aquaculture share is computed from the aquaculture and capture series, not taken from a published share indicator."
+      ],
+      "data_source": "World Bank Open Data API, country=WLD, 2000-2024, indicators ER.FSH.AQUA.MT, ER.FSH.CAPT.MT, ER.FSH.PROD.MT; last updated 2026-11-11 in the API response.",
+      "key_numbers": {
+        "aquaculture_2023_mt": 136356891.83,
+        "aquaculture_change_pct_rel_2023_to_latest": 3.7,
+        "aquaculture_latest_mt": 141408365.44,
+        "aquaculture_latest_year": "2024",
+        "aquaculture_share_2023_pct": 59.46,
+        "aquaculture_share_latest_pct": 59.97,
+        "aquaculture_share_target_pct": 65.0,
+        "aquaculture_target_mt_plus25pct": 170446114.79,
+        "benchmark_pass": "NOT MET: aquaculture production was 141,408,365 tonnes in 2024 (2023 baseline 136,356,892, target >= 170,446,115, +25%) and its share of total fish production was 59.97% (2023 baseline 59.46%, target >= 65.0%), so both co-primaries fail; capture fisheries production was 94,403,126 tonnes in 2024 vs 92,981,262 in 2023, so the wild-stock guardrail holds so far.",
+        "capture_2023_mt": 92981261.8,
+        "capture_change_pct_rel_2023_to_latest": 1.53,
+        "capture_latest_mt": 94403125.84
+      }
+    },
+    "how_to_reproduce": "python3 baseline_audit_life20108.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_life20108.json, and exits 0 only if aquaculture and capture fisheries production have 2023 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions.",
+    "limitations": "This is a formalization and baseline audit only. It does not test any aquaculture intervention, does not run a trial, and does not claim a breakthrough in aquaculture production, disease management, animal welfare, feed, or value chains. Lab confirmation / expert review is still required for any future intervention claim under tier3_hybrid_lab.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2023, 13 citations) in Biology › Marine Biology. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a narrative review of aquaculture challenges with no new data; a single-farm or single-species production gain presented as a world result; a one-year rise in aquaculture production with no sustained pass; meeting only one co-primary while the other worsens or is unreported; or farmed-production growth achieved by depleting wild capture fisheries.",
+    "loophole_free_spec": {
+      "baseline_year": 2023,
+      "co_primary_outcomes": [
+        "Aquaculture production (metric tons), World Bank ER.FSH.AQUA.MT",
+        "Aquaculture share of total fish production (%), computed as aquaculture production divided by aquaculture plus capture fisheries production, World Bank ER.FSH.AQUA.MT and ER.FSH.CAPT.MT"
+      ],
+      "explicit_non_passes": [
+        "A narrative review of aquaculture challenges with no new data or pre-registered test",
+        "A single-farm or single-species production gain presented as a world result",
+        "A one-year crossing with no sustained two-year pass",
+        "Meeting only one co-primary while the other worsens or is unreported",
+        "Farmed-production growth achieved while capture fisheries production falls below its 2023 level",
+        "A laboratory disease or feed trial with no population-level production outcome"
+      ],
+      "guardrail": "Capture fisheries production (World Bank ER.FSH.CAPT.MT) must not fall below its 2023 level of 92,981,261.80 metric tons in the pass years (it was 94,403,125.84 in 2024).",
+      "id": "LIFE-20108-B1",
+      "integration_track": "The paper's disease-burden, animal-welfare, value-chain, feed-innovation and governance tracks have no World Bank indicator series and are separate tracks with their own pre-registered protocols and measured outcomes (disease incidence, welfare scores, feed conversion, value-chain losses), not substitutes for the production and share co-primaries.",
+      "name": "Global aquaculture benchmark",
+      "paper_year": 2023,
+      "pass_criteria_benchmark_only": "Aquaculture production at or above 170,446,114.79 metric tons (+25% from 136,356,891.83 in 2023) AND aquaculture share of total fish production at or above 65.0% (from 59.46% in 2023), both sustained for two consecutive years, with the capture-fisheries guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass.",
+      "pass_criteria_intervention": "A pre-registered trial or a pre-registered quasi-experiment with a stated identification strategy for a named aquaculture intervention (a disease-management programme, a feed-innovation programme, a welfare or governance programme, or a named value-chain intervention), in a named population, showing a pre-specified effect on aquaculture production or share with the other co-primary reported and not significantly worsened, powered at 80% for the stated effect, with CONSORT-style reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Laboratory assays, publication counts, funding announcements and post-hoc analyses do not pass.",
+      "population": "World (WLD aggregate); country- or farm-level claims must pre-specify the country or system and may not be generalised to the world",
+      "primary_outcome": "Aquaculture production (metric tons), World Bank ER.FSH.AQUA.MT"
+    },
+    "method": "Read the source paper in full, Little & MacKenzie, Front. Aquac. 2:1232936 (2023), doi:10.3389/faquc.2023.1232936: its account of the global aquaculture grand challenge, from feeding a rising population and the SDGs, through wild-versus-farmed links, value chains, disease burden and organism resilience, to the unresolved role of aquaculture in nutritional security. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the aquaculture, capture fisheries and total fish production indicators the paper's food-supply argument is about. No intervention was tested and none is claimed.",
+    "problem_id": "LIFE-20108",
+    "references": [
+      "https://doi.org/10.3389/faquc.2023.1232936",
+      "https://api.worldbank.org/v2/country/WLD/indicator/ER.FSH.AQUA.MT?format=json&date=2000:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/ER.FSH.CAPT.MT?format=json&date=2000:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/ER.FSH.PROD.MT?format=json&date=2000:2024"
+    ],
+    "result": "Spec audit, not an aquaculture solution: the catalog entry for LIFE-20108 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free global aquaculture benchmark (LIFE-20108-B1) and computes its 2023 baseline from public data. Aquaculture production was 141,408,365 tonnes in 2024 (2023 baseline 136,356,892, target at least 170,446,115) and its share of total fish production was 59.97% (2023 baseline 59.46%, target at least 65.0%), while capture fisheries production was 94,403,126 tonnes in 2024 - so the problem remains open.",
+    "source_paper": {
+      "citation": "Little & MacKenzie, \"Grand challenges for global aquaculture\", Front. Aquac. 2:1232936 (2023), doi:10.3389/faquc.2023.1232936",
+      "headline_challenges": [
+        "Feeding a rising population while reducing the environmental impacts of food production is a complex challenge, and aquaculture's contribution to it - and to the UN Sustainable Development Goals - is still unresolved",
+        "Aquaculture remains strongly linked to wild sourcing of a diverse range of aquatic foods, and wild and farmed production must be considered together, including preserving aquatic biodiversity and ecosystems",
+        "Disease susceptibility and poor animal welfare drive significant reductions in harvest, profit, food security and public trust, and the drivers of poor health outcomes need a systems-based, One Health approach",
+        "Demand for nutrition-sensitive blue food that is affordable and desired by a wide range of consumers remains largely unexplored, and the potential role of aquaculture in underpinning nutritional security is unresolved in many contexts"
+      ],
+      "type": "Field grand-challenge editorial, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no named intervention with an effect size, no population beyond the world in general, no outcome measure, no baseline, no threshold, no time horizon, and no falsification criterion."
+    },
+    "title": "Grand challenges for global aquaculture"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_life20108.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2023, 13 citations) in Biology › Marine Biology. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a narrative review of aquaculture challenges with no new data; a single-farm or single-species production gain presented as a world result; a one-year rise in aquaculture production with no sustained pass; meeting only one co-primary while the other worsens or is unreported; or farmed-production growth achieved by depleting wild capture fisheries.",
+    "proposed_fix": "Formalize the problem as benchmark LIFE-20108-B1 (Global aquaculture benchmark): population World (WLD aggregate); country- or farm-level claims must pre-specify the country or system and may not be generalised to the world; baseline year 2023; primary outcome(s) Aquaculture production (metric tons), World Bank ER.FSH.AQUA.MT; Aquaculture share of total fish production (%), computed as aquaculture production divided by aquaculture plus capture fisheries production, World Bank ER.FSH.AQUA.MT and ER.FSH.CAPT.MT; pass criteria: Aquaculture production at or above 170,446,114.79 metric tons (+25% from 136,356,891.83 in 2023) AND aquaculture share of total fish production at or above 65.0% (from 59.46% in 2023), both sustained for two consecutive years, with the capture-fisheries guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass. Intervention claims must meet: A pre-registered trial or a pre-registered quasi-experiment with a stated identification strategy for a named aquaculture intervention (a disease-management programme, a feed-innovation programme, a welfare or governance programme, or a named value-chain intervention), in a named population, showing a pre-specified effect on aquaculture production or share with the other co-primary reported and not significantly worsened, powered at 80% for the stated effect, with CONSORT-style reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Laboratory assays, publication counts, funding announcements and post-hoc analyses do not pass. Explicit non-passes: A narrative review of aquaculture challenges with no new data or pre-registered test; A single-farm or single-species production gain presented as a world result; A one-year crossing with no sustained two-year pass; Meeting only one co-primary while the other worsens or is unreported; Farmed-production growth achieved while capture fisheries production falls below its 2023 level; A laboratory disease or feed trial with no population-level production outcome"
+  },
+  "references": [
+    "https://doi.org/10.3389/faquc.2023.1232936"
+  ]
+}
