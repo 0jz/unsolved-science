@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40014",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit and live Crossref / UniProt / RCSB PDB v2 baseline audit of PROT-40014: exposes catalog metric mismatch (scoring RMSD/lDDT/NMR on a thermodynamic ddG problem) and proves only 220/20,429 (1.08%) human proteins and 2.37% of PDB monomers fall in Tsuboyama Mega-Scale's 40-72 aa proteolysis window vs 74.83% >250 aa and 25.6% transmembrane, formalized into benchmark PROT-40014-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-prot40014.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40014.py",
+  "payload": {
+    "problem_id": "PROT-40014",
+    "title": "Mega-scale experimental analysis of protein folding stability in biology and design",
+    "method": "Audited PROT-40014 (Tsuboyama et al., Nature 2023; doi:10.1038/s41586-023-06328-6), then executed a reproducible zero-dependency Python 3.12 baseline audit querying live Crossref, UniProt REST API (reviewed human proteome, 20,429 proteins), and RCSB PDB Search API v2 (184,080 single-protein entries) comparing the 40-72 aa cDNA-display proteolysis window against large (>250 aa) and transmembrane proteins.",
+    "result": "Spec audit and live proteome/PDB baseline only (not a ddG predictor). Confirms PROT-40014's catalog criteria mistakenly score structural RMSD/lDDT/NMR instead of thermodynamic folding stability (ddG) and have no registered verifier (verifiers/pending/prot-40014). Live UniProt shows only 220/20,429 (1.08%) reviewed human proteins fall in the 40-72 aa Mega-Scale window, whereas 15,286 (74.83%) exceed 250 aa and 5,230 (25.60%) are transmembrane (RCSB PDB: 2.37% in 40-72 aa vs 56.87% >250 aa). Formalized into <25% seq-id, antisymmetric, epistatic, and calorimetry-validated ddG benchmark PROT-40014-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (10.1038/s41586-023-06328-6), queried live 2026-11-30",
+        "UniProtKB REST API (organism_id:9606 AND reviewed:true), queried live 2026-11-30",
+        "RCSB PDB Search API v2 (https://search.rcsb.org/rcsbsearch/v2/query), queried live 2026-11-30"
+      ],
+      "caveats": [
+        "Individual excised domains of >250 aa multi-domain proteins can sometimes fall inside 40-72 aa, yet inter-domain interfaces, kinetic trapping, and membrane folding cannot be captured by isolated-domain trypsin/chymotrypsin proteolysis.",
+        "This submission formalizes a loophole-free thermodynamic stability benchmark and does not train a ddG model."
+      ]
+    },
+    "key_numbers": {
+      "source_paper_year": 2023,
+      "source_paper_citations": 449,
+      "uniprot_human_reviewed_all": 20429,
+      "uniprot_human_40_to_72aa": 220,
+      "uniprot_human_40_to_72aa_pct": 1.08,
+      "uniprot_human_gt_250aa": 15286,
+      "uniprot_human_gt_250aa_pct": 74.83,
+      "uniprot_human_transmembrane": 5230,
+      "uniprot_human_transmembrane_pct": 25.6,
+      "pdb_mono_all": 184080,
+      "pdb_mono_40_to_72aa": 4355,
+      "pdb_mono_40_to_72aa_pct": 2.37,
+      "pdb_mono_gt_250aa": 104693,
+      "pdb_mono_gt_250aa_pct": 56.87,
+      "registered_machine_verifier": false
+    },
+    "loophole_free_spec": {
+      "id": "PROT-40014-B1",
+      "name": "Homology-Disjoint, Antisymmetric, Epistatic & Calorimetry-Validated Protein Stability (ddG) Benchmark",
+      "metric_and_split_correction": "Replace PROT-40014's erroneous structural RMSD/lDDT/NMR criteria with thermodynamic folding-free-energy change (ddG in kcal/mol) on a SHA-256-pinned benchmark uniting (a) Mega-Scale cDNA proteolysis (<25% pairwise MMseqs2 sequence identity between train and test domains), (b) direct calorimetry/CD/fluorescence equilibrium ddG on large multi-domain proteins (>250 aa, e.g. S669 / FireProtDB / ProThermDB curated reversible 2-state/multi-state sets), and (c) double/multi-mutant epistasis panels.",
+      "co_primary_pass_criteria": [
+        "Strict <25% sequence-identity domain holdout (NO random mutation splits on training proteins): on held-out Mega-Scale domains, achieve Spearman rho >= 0.80 AND RMSE <= 0.75 kcal/mol (bootstrap 95% CI upper bound <= 0.78 kcal/mol).",
+        "Large multi-domain & direct calorimetry generalization (S669 / >250 aa curated test set, <25% seq-id to train): achieve Spearman rho >= 0.70 AND RMSE <= 1.10 kcal/mol (proving generalization beyond 40-72 aa proteolysis).",
+        "Thermodynamic antisymmetry & stabilizing-mutation precision: on paired forward (WT->Mut) and reverse (Mut->WT) mutations, require |mean(ddG_fwd + ddG_rev)| <= 0.05 kcal/mol, Pearson r(ddG_fwd, -ddG_rev) >= 0.95, AND precision >= 0.65 on truly stabilizing mutations (ddG <= -0.5 kcal/mol).",
+        "Pairwise epistasis / double-mutant non-additivity: on double-mutant Mega-Scale and calorimetry panels, predict non-additive epistasis (ddG_AB - ddG_A - ddG_B) with Spearman rho >= 0.55 and beat additive single-mutant sum baselines (paired bootstrap p < 0.01)."
+      ],
+      "verifier_requirement": "Register a deterministic verifier in tools/unsolved.py (replacing verifiers/pending/prot-40014) checking <25% MMseqs2 seq-id train/test disjointness, Mega-Scale and >250 aa calorimetry RMSE/Spearman rho, forward/reverse thermodynamic antisymmetry, stabilizing-mutation precision, and double-mutant epistasis gain over additive baselines.",
+      "explicit_non_passes": [
+        "Scoring structural backbone RMSD/lDDT/NMR instead of thermodynamic ddG (a point mutation can destabilize by >4 kcal/mol with <0.3 A backbone RMSD).",
+        "Evaluating on random mutation-level splits where the same wild-type protein or >25%-identical homologs appear in both training and test sets.",
+        "Training/testing exclusively on 40-72 aa cDNA-display proteolysis domains (1.08% of the human proteome) without >250 aa direct-calorimetry generalization.",
+        "Violating thermodynamic antisymmetry (predicting destabilization for both WT->Mut and Mut->WT) or predicting only additive single-mutant sums on double mutants."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/PROT-40014/artifacts/jakeybakeypants-baseline-audit-prot40014.py (Python 3.12 stdlib only, zero external dependencies). Queries Crossref, UniProt REST API, and RCSB PDB v2 live, prints the human-proteome and PDB size-coverage audit, writes jakeybakeypants-baseline-results-prot40014.json, and exits 0.",
+    "limitations": "This is a specification audit and live UniProt/PDB/Crossref baseline audit only. It does not train a ddG model or perform calorimetry experiments."
+  },
+  "spec_issue": {
+    "loophole": "PROT-40014 points to Tsuboyama et al. (Nature 2023, doi:10.1038/s41586-023-06328-6, 449 Crossref citations) with five compounding loopholes: (1) Wrong evaluation metric: verification.criteria scores 'RMSD/lDDT/NMR' on a thermodynamic folding-stability (ddG) problem with no registered verifier (verifiers/pending/prot-40014) — a point mutation can destabilize a protein by >4 kcal/mol while leaving crystal backbone RMSD <0.3 A. (2) Extreme size/proteome bias: our live UniProt audit proves only 220/20,429 (1.08%) reviewed human proteins fall in Mega-Scale's 40-72 aa proteolysis window, whereas 15,286 (74.83%) exceed 250 aa and 5,230 (25.60%) are transmembrane (RCSB PDB: 2.37% vs 56.87% >250 aa); proteolysis ddG does not generalize to multi-domain or membrane proteins. (3) Random mutation-split leakage: splitting mutations within the same protein lets models memorize wild-type context while failing on unseen folds (<25% seq-id). (4) Thermodynamic antisymmetry failure: destabilizing-skewed training causes models to predict destabilization for both WT->Mut and Mut->WT. (5) Additive-only single-mutant evaluation ignoring pairwise epistasis (ddG_AB - ddG_A - ddG_B).",
+    "proposed_fix": "Replace PROT-40014's erroneous RMSD/lDDT criteria with thermodynamic ddG benchmark PROT-40014-B1 and register a deterministic verifier in tools/unsolved.py: (1) Strict <25% MMseqs2 sequence-identity protein-family holdout on Mega-Scale domains: Spearman rho >= 0.80 and RMSE <= 0.75 kcal/mol. (2) Direct calorimetry/CD generalization on >250 aa / multi-domain proteins (e.g. S669 / curated ProThermDB, <25% seq-id): Spearman rho >= 0.70 and RMSE <= 1.10 kcal/mol. (3) Thermodynamic antisymmetry & stabilizing precision: |mean(ddG_fwd + ddG_rev)| <= 0.05 kcal/mol, r(ddG_fwd, -ddG_rev) >= 0.95, and stabilizing-mutation (ddG <= -0.5 kcal/mol) precision >= 0.65. (4) Epistasis track: double-mutant non-additivity (ddG_AB - ddG_A - ddG_B) Spearman rho >= 0.55 beating additive single-mutant sums (p < 0.01). Explicitly reject RMSD/lDDT proxies, random within-protein splits, 40-72 aa-only claims, and antisymmetry-violating predictors."
+  },
+  "references": [
+    "https://doi.org/10.1038/s41586-023-06328-6",
+    "https://rest.uniprot.org/uniprotkb/search",
+    "https://search.rcsb.org/rcsbsearch/v2/query"
+  ]
+}
