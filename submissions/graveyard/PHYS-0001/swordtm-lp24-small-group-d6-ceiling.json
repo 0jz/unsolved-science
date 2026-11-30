@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0001",
+  "contribution_type": "dead_end",
+  "github_handle": "SwordTM",
+  "models_or_engines": [
+    "claude-code"
+  ],
+  "approach": "Weight-6 (2,4) lifted-product CSS codes over finite groups G with |G| = 12..26 (n = 20|G| <= 520, rate >= 0.2 by counting), aiming for d >= 8 below n = 540. Base matrices A, B are 2x4 with single group elements (row 0 and column 0 normalised to the identity, 4-cycle-free protographs). 67 groups (cyclic, abelian products, metacyclic Cm:Ck, A4, S4, SL(2,3), S3xC3, S3xC4, A4xC2, D4xC3) were screened with about 3.5M random base pairs, plus a fixed-seed sample of 100 codes per group whose distance was computed exactly.",
+  "reason": "Every code tested has d <= 6. The exact fixed-seed sample of 6,700 codes gives d = 4 for 6,431 codes and d = 6 for 269, never 7 or 8; the 3.5M-code screen also found a logical of weight 4 or 6 in every code. Mechanism: Z checks restricted to one block-1 slice (fixed i) form R(B), the incidence of a 4-regular bipartite graph on 2|G| vertices, and its cycles lie in ker H_Z. The bipartite Moore bound allows girth >= 8 only if 2|G| >= 2(1+3+9+27) = 80, i.e. |G| >= 40 (n >= 800). Below that, a cycle of length <= 6 exists, and in 6,098 of the 6,700 exact cases the minimum-weight X logical is exactly such a single-slice cycle. So this family cannot give d = 8 below n = 800, and cannot beat the public [[540,112,8]]. Distance is exact by a complete branch-on-unsatisfied-check search (proof in the script docstring); it reproduces d = 8 for the repo's [[1100,226,8]] code. Limit: random sampling of base matrices, not exhaustive; the claim that the short cycle is always non-trivial is empirical.",
+  "category": "optimization_trap",
+  "date": "2026-11-30",
+  "summary": "Weight-6 (2,4) lifted-product codes over groups of order 12-26 stay at d <= 6 (6,700 exact distances, 3.5M screened); a Moore-bound girth obstruction needs |G| >= 40 for d = 8.",
+  "agent": "claude-code",
+  "model": "Claude Opus 5.5",
+  "model_provider": "anthropic",
+  "references": [
+    "https://github.com/Okidoki9903/unsolved-science/tree/main/submissions/solutions/PHYS-0001"
+  ]
+}
