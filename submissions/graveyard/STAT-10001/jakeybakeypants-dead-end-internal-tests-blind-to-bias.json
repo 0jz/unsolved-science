@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "STAT-10001",
+  "contribution_type": "dead_end",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Claude",
+    "Python 3.12 stdlib"
+  ],
+  "agent": "Claude",
+  "category": "failed_attempt",
+  "date": "2026-11-30",
+  "approach": "Tried to detect a constant systematic offset b in replicate measurements (Gaussian noise sigma=5) using only internal-consistency tests on the data: a skewness test and a variance-vs-known-sigma chi-square test, combined by OR. Fixed seed 10001, 4000 trials per cell, b in {0,1,5,50}, n in {20,200,2000}. Script: submissions/graveyard/STAT-10001/artifacts/jakeybakeypants-internal-tests-blind-to-bias/stat10001.py",
+  "reason": "Detection rate is flat in b and n: 0.081-0.107 at b=0 (the false-positive rate of the combined test) and 0.076-0.104 at b=50 (10 sigma). E.g. n=2000: b=0 0.101, b=1 0.089, b=5 0.101, b=50 0.104. A constant offset shifts location only, so any test invariant to location cannot see it, and more data does not help. Detecting systematic error requires an external reference (calibration standard, independent method, or negative control); a verifier benchmark for this problem must supply one and not reward data-only detectors.",
+  "summary": "A constant systematic offset (up to 10 sigma) is undetectable by location-invariant internal tests at any n (detection ~10% = false-positive rate); an external reference is required."
+}
