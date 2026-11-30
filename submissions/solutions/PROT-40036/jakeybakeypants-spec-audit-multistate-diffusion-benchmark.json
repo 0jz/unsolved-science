@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40036",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini-3-Pro",
+    "Python-3.12-urllib (Crossref, RCSB PDB v2, Boltzmann two-state thermodynamics)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit for PROT-40036 ('Multistate and functional protein design using RoseTTAFold sequence space diffusion', Lisanza et al., Nat. Biotechnol. 2024/2025) exposing the forward-folding CASP/PDB metric mismatch, static X-ray PDB bias (79.85% X-ray vs 5.08% solution NMR and 0.828% de novo across 258,547 entries), blindness of single-state scRMSD to two-state switching free-energy gaps (ddG), and wet-lab validation loopholes; formalizes PROT-40036-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-prot40036.py",
+  "spec_issue": {
+    "loophole": "PROT-40036 suffers from three structural specification loopholes. (1) Forward-folding CASP/PDB metric mismatch and placeholder verifier: the source paper (Lisanza et al., Nat. Biotechnol. DOI 10.1038/s41587-024-02395-w; 112 Crossref citations, 3 deposited PDB entries) introduces ProteinGenerator for joint sequence-structure diffusion and multistate/functional protein design, yet the problem card inherits the generic CASP/PDB/PED structure-prediction template ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split') and a non-existent verifier ('verifiers/pending/prot-40036'). Our live RCSB PDB v2 audit across 258,547 protein-containing entries shows 79.85% (206,458) are static X-ray crystal structures while only 5.08% (13,126) are solution NMR and 0.828% (2,141) are de novo designed proteins, confirming that a static blind PDB/CASP split cannot verify multistate generative design. (2) Single-state scRMSD blindness to two-state thermodynamics (ddG): evaluating multistate designs with single-state self-consistency RMSD (scRMSD < 2.0 A) or per-state pLDDT from static oracles (ESMFold/AF2) fails to measure the conformational free-energy gap ddG = dG_B - dG_A. At 298.15 K (RT = 0.59248 kcal/mol), a kinetically/thermodynamically locked fold with ddG = 5.0 kcal/mol populates state B at only 0.022% yet can still pass template-conditioned scRMSD, whereas flipping occupancy from <=10% (apo) to >=90% (triggered) requires a trigger-induced ddG shift >= 2.604 kcal/mol. (3) Wet-lab validation and denominator loopholes: demonstrating a single-state crystal structure (3 deposited structures) or cherry-picking an assay-active sequence without reporting intent-to-synthesize denominators, reversible two-state population switching in solution, or negative-state controls leaves multistate switching unverified.",
+    "proposed_fix": "Replace the placeholder verifier and CASP RMSD/lDDT criteria with the two-stage anti-loophole benchmark PROT-40036-B1. Stage 1 (In-Silico Multistate Energetics & Designability Gate): evaluate N >= 50 uncherry-picked sequences per multistate target (spanning >= 3 distinct design tasks: effector-triggered conformational switch, oligomeric-state switch, and functional motif-scaffolding) with strict novelty (<30% max seq-id to training set/UniRef90). Require dual-state backbone accuracy (scRMSD <= 2.0 A to both state A and state B, with inter-state backbone RMSD_AB >= 3.0 A) AND explicit thermodynamic free-energy evaluation via enhanced-sampling MD/FEP or calibrated physics-based scoring confirming balanced resting energetics (|ddG_apo| <= 1.5 kcal/mol for apo bistable switches, or trigger-induced |ddG_holo - ddG_apo| >= 2.6 kcal/mol with sign inversion), outperforming single-state RFdiffusion+ProteinMPNN baselines by >= +20 percentage points in dual-state pass rate. Stage 2 (Pre-Registered Solution Multistate & Functional Wet-Lab Gate): pre-register all ordered sequences (N >= 15 per task) prior to synthesis; report full denominators (expressed_soluble / ordered, functional_or_switching / ordered >= 20%); require orthogonal solution-phase proof of reversible two-state population switching (e.g., 2D NMR chemical-shift/CEST, smFRET/DEER bimodal distance distributions, or HDX-MS) plus state-locked point-mutant controls confirming state-specific functional readout."
+  },
+  "payload": {
+    "benchmark_id": "PROT-40036-B1",
+    "audit_script": "submissions/solutions/PROT-40036/artifacts/jakeybakeypants-baseline-audit-prot40036.py",
+    "audit_results": "submissions/solutions/PROT-40036/artifacts/jakeybakeypants-baseline-results-prot40036.json",
+    "live_api_summary": {
+      "audit_timestamp_utc": "2026-11-30T03:22:02Z",
+      "crossref_primary_citations": 112,
+      "crossref_rfdiffusion_citations": 2658,
+      "crossref_proteinmpnn_citations": 2466,
+      "rcsb_total_protein_entries": 258547,
+      "rcsb_xray_entries": 206458,
+      "rcsb_xray_share_pct": 79.85,
+      "rcsb_solution_nmr_entries": 13126,
+      "rcsb_solution_nmr_share_pct": 5.08,
+      "rcsb_cryoem_entries": 37923,
+      "rcsb_cryoem_share_pct": 14.67,
+      "rcsb_de_novo_entries": 2141,
+      "rcsb_de_novo_share_pct": 0.828,
+      "rcsb_primary_doi_deposited_entries": 3,
+      "boltzmann_298K_ddG_5kcal_minor_state_pct": 0.02162,
+      "boltzmann_298K_10_to_90_switch_min_ddG_shift_kcal_mol": 2.604
+    },
+    "proposed_acceptance_gates": {
+      "stage1_dual_state_geometry": "scRMSD <= 2.0 A for both state A and B, inter-state RMSD_AB >= 3.0 A, max seq-id < 30%",
+      "stage1_thermodynamic_ddG": "|ddG_apo| <= 1.5 kcal/mol (bistable) or trigger shift |ddG_holo - ddG_apo| >= 2.6 kcal/mol with sign flip",
+      "stage1_baseline_margin": ">= +20 pp dual-state pass rate over single-state RFdiffusion+ProteinMPNN baseline",
+      "stage2_preregistered_solution_wetlab": "N >= 15 ordered/task, >= 20% switching/ordered denominator, orthogonal solution-phase two-state assay (NMR/smFRET/DEER/HDX-MS) + state-locked mutant controls"
+    }
+  },
+  "references": [
+    "https://doi.org/10.1038/s41587-024-02395-w",
+    "https://doi.org/10.1038/s41586-023-06415-8",
+    "https://doi.org/10.1126/science.add2187"
+  ]
+}

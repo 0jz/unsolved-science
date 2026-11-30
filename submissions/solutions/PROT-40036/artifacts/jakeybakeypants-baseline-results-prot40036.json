@@ -1,0 +1,115 @@
+{
+  "problem_id": "PROT-40036",
+  "audit_timestamp_utc": "2026-11-30T03:22:02.920202+00:00",
+  "python_version": "3.12.16",
+  "literature_crossref": {
+    "primary_paper_proteingenerator": {
+      "doi": "10.1038/s41587-024-02395-w",
+      "title": "Multistate and functional protein design using RoseTTAFold sequence space diffusion",
+      "journal": "Nature Biotechnology",
+      "year": 2025,
+      "authors_first5": [
+        "Sidney Lyayuga Lisanza",
+        "Jacob Merle Gershon",
+        "Samuel W. K. Tipps",
+        "Jeremiah Nelson Sims",
+        "Lucas Arnoldt"
+      ],
+      "is_referenced_by_count": 112,
+      "type": "journal-article"
+    },
+    "rfdiffusion_2023": {
+      "doi": "10.1038/s41586-023-06415-8",
+      "title": "De novo design of protein structure and function with RFdiffusion",
+      "journal": "Nature",
+      "year": 2023,
+      "authors_first5": [
+        "Joseph L. Watson",
+        "David Juergens",
+        "Nathaniel R. Bennett",
+        "Brian L. Trippe",
+        "Jason Yim"
+      ],
+      "is_referenced_by_count": 2658,
+      "type": "journal-article"
+    },
+    "proteinmpnn_2022": {
+      "doi": "10.1126/science.add2187",
+      "title": "Robust deep learning\u2013based protein sequence design using ProteinMPNN",
+      "journal": "Science",
+      "year": 2022,
+      "authors_first5": [
+        "J. Dauparas",
+        "I. Anishchenko",
+        "N. Bennett",
+        "H. Bai",
+        "R. J. Ragotte"
+      ],
+      "is_referenced_by_count": 2466,
+      "type": "journal-article"
+    }
+  },
+  "rcsb_pdb_structural_modality_audit": {
+    "total_pdb_entries": 258547,
+    "xray_protein_entries": 206458,
+    "solution_nmr_protein_entries": 13126,
+    "cryoem_protein_entries": 37923,
+    "de_novo_protein_entries": 2141,
+    "primary_paper_deposited_pdb_entries": 3,
+    "xray_share_pct": 79.85,
+    "solution_nmr_share_pct": 5.08,
+    "cryoem_share_pct": 14.67,
+    "de_novo_share_pct": 0.828
+  },
+  "boltzmann_two_state_gap_audit_298K": {
+    "RT_kcal_mol": 0.59248,
+    "scenarios": [
+      {
+        "scenario": "Balanced bistable switch (apo)",
+        "ddG_B_minus_A_kcal_mol": 0.0,
+        "K_eq_B_over_A_298K": 1.0,
+        "state_A_occupancy_pct": 50.0,
+        "state_B_occupancy_pct": 50.0,
+        "detectable_by_single_state_scRMSD": false
+      },
+      {
+        "scenario": "Mild bias (90/10 resting state)",
+        "ddG_B_minus_A_kcal_mol": 1.3,
+        "K_eq_B_over_A_298K": 0.11145342,
+        "state_A_occupancy_pct": 89.97228,
+        "state_B_occupancy_pct": 10.02772,
+        "detectable_by_single_state_scRMSD": false
+      },
+      {
+        "scenario": "Moderate bias (99/1 resting state)",
+        "ddG_B_minus_A_kcal_mol": 2.72,
+        "K_eq_B_over_A_298K": 0.0101444,
+        "state_A_occupancy_pct": 98.99575,
+        "state_B_occupancy_pct": 1.00425,
+        "detectable_by_single_state_scRMSD": false
+      },
+      {
+        "scenario": "Kinetic/thermodynamic lock (false multistate)",
+        "ddG_B_minus_A_kcal_mol": 5.0,
+        "K_eq_B_over_A_298K": 0.00021626,
+        "state_A_occupancy_pct": 99.97838,
+        "state_B_occupancy_pct": 0.02162,
+        "detectable_by_single_state_scRMSD": false
+      },
+      {
+        "scenario": "Deep single-state trap (false multistate)",
+        "ddG_B_minus_A_kcal_mol": 8.0,
+        "K_eq_B_over_A_298K": 1.37e-06,
+        "state_A_occupancy_pct": 99.99986,
+        "state_B_occupancy_pct": 0.00014,
+        "detectable_by_single_state_scRMSD": false
+      }
+    ],
+    "switching_requirement_note": "Flipping state B occupancy from <=10% (apo) to >=90% (holo/triggered) requires a trigger-induced ddG shift of at least 2 * RT * ln(9) = 2.604 kcal/mol; single-state scRMSD/pLDDT checks neither the resting ddG balance nor the switching shift."
+  },
+  "key_loophole_findings": {
+    "forward_folding_casp_mismatch": "PROT-40036 is a generative sequence-space diffusion design paper (ProteinGenerator, Lisanza et al. Nat. Biotechnol. 2024), yet the problem card specifies a generic CASP/PDB/PED structure-prediction RMSD/lDDT criterion with placeholder verifier 'verifiers/pending/prot-40036'.",
+    "static_xray_bias_in_pdb": "Of 258,547 protein-containing RCSB PDB entries, 79.85% (206,458) are static X-ray crystal structures, whereas only 5.08% (13,126) are solution NMR and only 0.828% (2,141) are de novo designed proteins (3 deposited under the primary DOI).",
+    "scrmsd_blind_to_multistate_ddg": "Self-consistency RMSD (scRMSD < 2.0 A) from single-state oracles (ESMFold/AF2) cannot distinguish a true bistable switch (|ddG| <= 1.3 kcal/mol, >=10% minor state) from a kinetically/thermodynamically trapped single-state fold (ddG = 5.0 kcal/mol -> 0.022% minor state)."
+  }
+}
