@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20049",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20049 points to a 2023 IEEE JSTARS survey on brain-inspired remote sensing foundation models (DOI 10.1109/jstars.2023.3316302; 47 Crossref / 58 OpenAlex citations) using generic boilerplate with zero sensor modality (SAR/MSI/HSI), geographic block-CV split, rare-class metric, or compute/energy budget under tier1_formal exact_numeric_verifier. Our deterministic checks expose three remote-sensing evaluation loopholes: (1) random 20% tile splits leave test patches 2.5808 km from training patches (15.5184x higher spatial correlation rho=0.7726 vs. 0.0498 at 30 km block holdout), (2) Overall Accuracy rewards all-background collapse (95.0% OA at 0.0% rare-class F1), and (3) RGB-only pipelines drop 10/13 Sentinel-2 bands (using only 23.08%). Formalizes anti-loophole benchmark PHYS-20049-B1.",
+  "references": [
+    "https://doi.org/10.1109/jstars.2023.3316302",
+    "https://openalex.org/W4386825235"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20049.py",
+  "payload": {
+    "benchmark_id": "PHYS-20049-B1",
+    "loophole": "Catalog entry PHYS-20049 wraps a 2023 survey of brain-inspired remote-sensing foundation models in generic OpenAlex boilerplate under an incompatible tier1_formal exact_numeric_verifier ('zero approximation'), specifying zero multi-modal Earth-observation dataset, geographic cross-biome holdout, or class-imbalance metric. Random patch splits leak spatial autocorrelation (rho=0.7726 at 2.5808 km mean NN distance vs. 0.0498 at 30 km block holdout, 15.5184x), Overall Accuracy masks rare-class collapse (95.0% OA with 0.0% F1), and RGB pretraining discards 76.92% of Sentinel-2 bands.",
+    "proposed_fix": "PHYS-20049-B1: Replace the survey stub with a multi-modal, multi-biome geospatial foundation-model benchmark (paired Sentinel-2 13-band MSI + Sentinel-1 VV/VH SAR across held-out continental biomes separated by >= 30 km buffers) requiring: (1) strict spatial-block & cross-season generalization (no random patch splits), (2) rare-event foreground scoring via macro-F1 / rare-class IoU (explicitly banning OA-only scoring), and (3) Pareto reporting of accuracy vs. synaptic/FLOP energy per MPixel.",
+    "key_numbers": {
+      "crossref_citations": 47,
+      "openalex_citations": 58,
+      "mean_nn_dist_random_km": 2.5808,
+      "mean_spatial_corr_random": 0.7726,
+      "spatial_corr_30km_block": 0.0498,
+      "spatial_leakage_ratio": 15.5184,
+      "trivial_oa_95pct_bg": 95.0,
+      "trivial_rare_f1_pct": 0.0,
+      "trivial_miou_pct": 47.5,
+      "rgb_sentinel2_band_pct": 23.08
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20049/artifacts/jakeybakeypants-audit-phys-20049.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20049 cites a 2023 IEEE JSTARS survey on brain-inspired remote sensing foundation models with generic boilerplate and zero sensor modality, spatial holdout, or class-balance metric under tier1_formal exact_numeric_verifier. Random tile splits leak 15.5184x higher spatial autocorrelation (rho=0.7726 vs. 0.0498), Overall Accuracy rewards 0.0% rare-class F1 collapse (95.0% OA), and RGB-only models omit 10/13 Sentinel-2 bands.",
+    "proposed_fix": "Formalize benchmark PHYS-20049-B1: evaluate multi-band Sentinel-2 + SAR models under >= 30 km geographic cross-biome holdout on macro-F1 and rare-class IoU alongside inference energy/FLOPs per MPixel."
+  }
+}
