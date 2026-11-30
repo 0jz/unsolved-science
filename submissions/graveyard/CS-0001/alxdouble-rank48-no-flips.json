@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-0001",
+  "contribution_type": "dead_end",
+  "github_handle": "alxdouble",
+  "models_or_engines": [
+    "claude-opus-5-5"
+  ],
+  "approach": "Flip-graph search (Kauers-Moosbauer flips, reductions, plus transitions) for a 4x4x4 rank-47 scheme in characteristic 0, seeded from the published rank-48 scheme (AlphaEvolve 2025, rational form by Dumas-Pernet-Sedoglavic). Because that scheme needs 1/2 it is invisible to the usual GF(2) flip graph, so the walk was run over GF(3), where 1/2 = 2, with a 3-adic Hensel lift planned for any rank-47 hit. 8 CPU walks for about an hour, 1e5..3e7-step plateaus; no rank below 48 was reached.",
+  "reason": "The rank-48 scheme is an isolated vertex of the flip graph, over Q and over GF(3), so a flip-graph search cannot start from it. A flip needs two rank-one terms whose factors in one slot (A, B or C) are proportional. Exact check of all 48*47/2*3 = 3384 (term pair, slot) combinations: 0 proportional pairs over Q, and 0 after reduction mod 3 (no factor vanishes mod 3). This holds for all nine published variants in PLinOpt data (201, 201-balanced, 202, 203, accurate, accurate_262, canonical, rational, sparse), each also re-verified to compute 4x4 matrix multiplication exactly. Proportionality of same-slot factors is preserved by de Groote isotropy (an invertible linear map applied to one slot of every term), by factor rescaling and by the cyclic/transpose symmetries (which permute the slots of every term together), so no scheme in the symmetry orbit has a flip. Observed consequence, from a 15 s instrumented GF(3) walk (plateau 1e6, two plus transitions per plateau): 2,770 flips in 2.25e8 steps, all made possible only by plus transitions, and 448 of the 450 plus transitions were reduced straight back to rank 48. The GF(3) flip graph is also sparse elsewhere at 4x4: from an integer rank-49 scheme (GF(2) flip walk, Hensel-lifted) reduced mod 3, a walk found a flip partner in 82,009 of 1.97e8 steps; from the standard 64-term algorithm it found partners in 1.57e7 of 6.9e7 steps but made no reduction at all in 15 s. Do not seed flip-graph or plus-transition searches from the AlphaEvolve/DPS rank-48 orbit (over Q or any field where its factors stay pairwise non-proportional), and expect GF(3) flip graphs at 4x4 to need a different start or a different move set. Reproducer: artifacts/.../check_no_flips_48.py (standard library only) on the PLinOpt .sms files. Complements the integrality barrier for the same orbit (aghilliotti-dps-rank48-integrality-barrier).",
+  "category": "optimization_trap",
+  "date": "2026-11-30",
+  "agent": "claude-code",
+  "references": [
+    "https://arxiv.org/abs/2212.01175",
+    "https://arxiv.org/html/2506.13242v7",
+    "https://github.com/jgdumas/plinopt/tree/a539243938203fd1d2104a820930e8902df4aad7/data",
+    "https://github.com/gsidebottom/mat_mul/tree/main/schemes/4x4x4_48_201"
+  ]
+}
