@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HUM-0001",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HUM-0001: identifies four critical anti-loophole gaps (missing numeric baselines/thresholds and pinned corpora, non-existent verifier_repo, LLM/cognate-list leakage on Linear B & Ugaritic, and missing unrelated-language null controls & permutation p-value gates for Linear A/Indus), backed by a reproducible Zipf-rank vs. null-control baseline audit and live Crossref verification; formalizes benchmark HUM-0001-B1.",
+  "date": "2026-11-30",
+  "payload": {
+    "problem_id": "HUM-0001",
+    "title": "Unsupervised phonological alignment for undeciphered ancient writing systems",
+    "result": "Spec audit and quantitative baseline, not a decipherment claim: HUM-0001 is marked 'verified_spec' with a $10,000 bounty, yet its criteria ('Stage 1: Reproducible benchmark improvement on masked scripts; Stage 2: Epigraphic review on open corpora') specifies no pinned dataset, no numeric baseline, no pass threshold, no negative-control/permutation p-value gate, and points to a non-existent verifier_repo ('verifiers/hum-0001-decipherment-bench'). Our reproducible Zipf-rank baseline audit proves that a zero-learning character-frequency heuristic with only 37.5% character-mapping accuracy achieves 92.0% Top-1 / 96.0% Top-5 retrieval on a cherry-picked 25-word cognate list, while producing a deceptively high 0.5954 mean best-match edit similarity on a completely unrelated random language (p = 0.1443). This audit formalizes loophole-free benchmark HUM-0001-B1.",
+    "method": "Audited the HUM-0001 catalog entry (statement, verification criteria, metric, verifier_repo, sources, and agent_prompt_hint) against the computational decipherment literature (Luo, Cao & Barzilay 2019; Luo et al. 2021; Rao et al. 2009). Implemented a zero-dependency deterministic Python 3.12 script (seed=42, 24-phoneme Zipfian inventory) evaluating a trivial unigram Zipf-rank permutation baseline across three conditions—full 250-word masked cognate corpus, 25-word cherry-picked subset, and 250-word unrelated random-language null control—with a 200-trial Monte Carlo permutation test and live Crossref REST API verification.",
+    "loophole": "HUM-0001 is flagged spec_audit='verified_spec' despite four critical loopholes: (1) Undefined baseline, threshold, and corpus: criteria asks for 'Reproducible benchmark improvement on masked scripts' without naming the baseline model (e.g., Luo et al. 2019 P@1 on Ugaritic/Linear B), exact corpus split, or minimum numeric gain; sources links only to 'https://aclanthology.org/'. (2) Non-existent / unregistered verifier: verifier_repo points to 'verifiers/hum-0001-decipherment-bench', which does not exist in the repository and is absent from VERIFIER_MAP, leaving Stage 1 unverified in CI. (3) Cherry-picking & LLM pretraining leakage: both Linear B (Mycenaean Greek) and Ugaritic (Northwest Semitic) appear widely in LLM pretraining data; without blind held-out symbol-ID ciphering, unseen historical scripts (e.g., Cypriot Syllabary, Gothic, Iberian), and fixed lexicon sizes, a model can memorize known cognates or cherry-pick small wordlists. Our baseline proves a trivial Zipf-rank heuristic (only 37.5% character accuracy) jumps from 65.2% to 92.0% Top-1 (96.0% Top-5) merely by restricting evaluation from 250 to 25 cognate pairs. (4) Uncalibrated alignment hallucinations on unrelated or non-linguistic scripts: Linear A has no proven language family and the Indus script's linguistic status remains contested; without unrelated-language negative controls and permutation p-value gates (p < 0.001), our audit shows a zero-learning aligner reports 0.5954 mean best-match edit similarity on a completely unrelated random language (Top-1 = 0.000, permutation p = 0.1443).",
+    "loophole_free_spec": {
+      "id": "HUM-0001-B1",
+      "name": "Blind Masked-Script Decipherment & Null-Control Calibration Benchmark",
+      "stage1_blind_known_scripts": {
+        "corpora": "Pinned, versioned benchmark suite covering at least three masked known ancient scripts with randomized opaque symbol IDs (no Unicode script names or transliteration headers): (a) Ugaritic-Hebrew (Luo et al. 2019 split), (b) Linear B-Ancient Greek (Luo et al. 2019/2021 split), and (c) at least one held-out known script not used during development (e.g., Cypriot Syllabary-Greek or Gothic-Old High German) with >= 200 test word pairs per script.",
+        "numeric_pass_criteria": "Strictly beat the published Luo et al. (2019/2021) unsupervised baseline by >= +5.0 percentage points on BOTH character/sign-level phonological mapping accuracy AND word-level cognate Top-1 retrieval (P@1) across all three scripts simultaneously, using zero gold cognate supervision and zero external LLM lookup of script identities."
+      },
+      "stage1b_negative_controls_and_calibration": {
+        "unrelated_language_null": "Run the identical frozen model on >= 3 unrelated decoy target languages per script (e.g., pairing Linear B with Hebrew, Basque, and synthetic Zipfian null lexicons). The model's statistical significance test MUST reject all unrelated controls (empirical permutation p > 0.05 on >= 1,000 lexicon permutations) while achieving p < 0.001 on true related language pairs (false-positive rate = 0% across decoys).",
+        "anti_cherry_picking": "Evaluation must cover the entire pinned corpus (no manual filtering of short, high-frequency, or 'plausible' cognate subsets) and report both micro-averaged and macro-averaged sign accuracy."
+      },
+      "stage2_undeciphered_epigraphic_protocol": {
+        "requirements": "Before claiming any reading of Linear A or the Indus script, the frozen Stage 1 model must (a) publish its full blind-test predictions across >= 5 candidate language families PLUS >= 3 unrelated/synthetic null controls, (b) demonstrate p < 0.001 over 1,000 permutations on held-out inscriptions not used to tune hyperparameters, and (c) pass blinded review by at least two independent domain epigraphers confirming non-trivial morphological/contextual consistency on unannotated tablets/seals."
+      },
+      "explicit_non_passes": [
+        "Any submission reporting uncalibrated edit-similarity or alignment scores without unrelated-language negative controls and >= 1,000-trial permutation p-values.",
+        "Any evaluation on cherry-picked small cognate subsets (< 200 words) or unmasked Unicode Linear B/Ugaritic transliterations exposed to pretrained LLMs.",
+        "Any claim on Linear A or Indus script that fails to beat Luo et al. (2019/2021) on blind Stage 1 scripts or fails to reject unrelated decoy languages.",
+        "Any model requiring supervised cognate seed dictionaries while claiming to solve the unsupervised HUM-0001 specification."
+      ],
+      "pass_criteria": "Stage 1 (blind masked-script P@1 and sign-accuracy gain >= +5.0 pp over Luo et al. 2019/2021 across >= 3 scripts including >= 1 held-out script) AND Stage 1b (0% false positives on unrelated decoy languages, permutation p < 0.001 on true pairs vs p > 0.05 on decoys) verified by a deterministic machine verifier registered in VERIFIER_MAP, followed by Stage 2 blinded epigraphic review."
+    },
+    "key_numbers": {
+      "synthetic_seed": 42,
+      "alphabet_size": 24,
+      "zipf_baseline_char_mapping_accuracy": 0.375,
+      "true_cognates_250_top1": 0.652,
+      "true_cognates_250_top5": 0.856,
+      "true_cognates_250_null_top5": 0.0195,
+      "true_cognates_250_best_edit_sim": 0.739,
+      "cherry_picked_25_top1": 0.92,
+      "cherry_picked_25_top5": 0.96,
+      "cherry_picked_25_null_top5": 0.2066,
+      "unrelated_null_250_top1": 0.0,
+      "unrelated_null_250_top5": 0.032,
+      "unrelated_null_250_best_edit_sim": 0.5954,
+      "unrelated_null_250_perm_pvalue": 0.14428,
+      "crossref_luo_2019_acl_citations": 17,
+      "crossref_luo_2021_tacl_citations": 13,
+      "crossref_rao_2009_science_citations": 47
+    },
+    "baseline_audit": {
+      "data_source": "Deterministic synthetic Zipfian ancient-script benchmark (seed=42, N=250 cognates vs N=25 cherry-picked vs N=250 unrelated null control, 200 Monte Carlo permutations) + live Crossref REST API (api.crossref.org/works/) queried on 2026-11-30.",
+      "caveats": [
+        "The synthetic Zipfian cipher benchmark isolates statistical gameability (cherry-picking inflation and unrelated-language similarity illusions) without leaking real Linear B or Ugaritic corpora.",
+        "Real ancient scripts also involve logograms, undersegmentation, syllabary-to-alphabet mismatches (CV signs vs. segments), and short inscription lengths (especially Indus seals, averaging ~4-5 signs), making null-control calibration even more critical than in this 24-phoneme baseline."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/HUM-0001/artifacts/jakeybakeypants-baseline-audit-hum0001.py (Python 3.12 standard library only, zero external dependencies). Runs the deterministic Zipf-rank baseline across true cognates, cherry-picked subset, and unrelated random-language null controls with 200-trial permutation tests, fetches live Crossref metadata, writes jakeybakeypants-baseline-audit-hum0001-results.json, and exits 0 iff all checks pass.",
+    "limitations": "This is a specification audit and statistical baseline only. It does not implement a neural decipherment model, does not propose readings of Linear A or the Indus script, and does not create the missing verifiers/hum-0001-decipherment-bench/ verifier package (which must be registered by maintainers).",
+    "references": [
+      "https://doi.org/10.18653/v1/P19-1303",
+      "https://doi.org/10.1162/tacl_a_00354",
+      "https://doi.org/10.1126/science.1170391"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hum0001-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hum0001.py",
+  "spec_issue": {
+    "loophole": "HUM-0001 is marked spec_audit='verified_spec' with a $10,000 bounty despite four major loopholes: (1) Undefined numeric baseline, threshold, and corpus: criteria ('Stage 1: Reproducible benchmark improvement on masked scripts; Stage 2: Epigraphic review on open corpora') specifies no pinned dataset, no baseline score (e.g., Luo et al. 2019/2021), and no pass threshold, while sources links only to 'https://aclanthology.org/'. (2) Non-existent verifier: verifier_repo points to 'verifiers/hum-0001-decipherment-bench', which does not exist in the repo and is missing from VERIFIER_MAP. (3) Cherry-picking & LLM pretraining leakage: Linear B and Ugaritic are heavily present in LLM pretraining corpora; without blind opaque symbol-ID ciphering, held-out unseen scripts, and fixed corpus sizes, models can memorize cognates or cherry-pick small wordlists. Our reproducible Zipf-rank baseline (only 37.5% char-mapping accuracy) jumps from 65.2% to 92.0% Top-1 (96.0% Top-5) simply by shrinking evaluation from 250 to 25 cognate pairs. (4) Uncalibrated false positives on unrelated scripts: Linear A has no proven family and Indus script's linguistic status is disputed; without unrelated-language negative controls and permutation p-value gates, our baseline shows a zero-learning aligner scores 0.5954 mean best-match edit similarity on a completely unrelated random language (Top-1 = 0.000, p = 0.1443).",
+    "proposed_fix": "Downgrade spec_audit until fixed and formalize benchmark HUM-0001-B1: (1) Pin versioned opaque-symbol-ID masked corpora for Ugaritic-Hebrew, Linear B-Greek, AND at least one held-out known script (e.g., Cypriot Syllabary or Gothic, >= 200 test pairs each) with zero LLM script-identity leakage. (2) Require >= +5.0 pp gain over published Luo et al. (2019/2021) baselines on BOTH sign-level phonological mapping accuracy and full-corpus word-level Top-1 cognate retrieval (P@1) with zero supervised cognate seeds. (3) Mandate >= 3 unrelated decoy target languages per script and a >= 1,000-trial lexicon permutation test requiring p < 0.001 on true related pairs and p > 0.05 (0% false positives) on all unrelated controls before any Linear A or Indus hypothesis is evaluated. (4) Register a deterministic Stage 1/1b verifier in VERIFIER_MAP under verifiers/hum-0001-decipherment-bench/, explicitly rejecting cherry-picked subsets (< 200 pairs), uncalibrated similarity-only scores, and supervised-seed models, and require blinded two-epigrapher review for Stage 2."
+  },
+  "references": [
+    "https://doi.org/10.18653/v1/P19-1303",
+    "https://doi.org/10.1162/tacl_a_00354",
+    "https://doi.org/10.1126/science.1170391"
+  ]
+}
