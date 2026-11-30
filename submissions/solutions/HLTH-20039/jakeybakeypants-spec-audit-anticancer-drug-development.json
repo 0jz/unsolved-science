@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20039",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20039: exposes unmeasurable OpenAlex editorial stub for Nat. Rev. Drug Discov. (2010) with no tumor indication, clinical-phase transition or overall-survival/QoL endpoint, or verifier; backed by a live Crossref + ClinicalTrials.gov v2 audit across 64,475 oncology drug trials documenting 29.59%/29.87%/21.78% Phase I/II/III early-stop rates and only 58.5% OS / 32.1% QoL mention in Phase III, formalizing benchmark HLTH-20039-B1.",
+  "date": "2026-11-30",
+  "payload": {
+    "problem_id": "HLTH-20039",
+    "title": "Anticancer drug development: the grand challenges",
+    "result": "Spec audit and live clinical-trial attrition baseline, not an oncology therapeutic: HLTH-20039 is currently an unmeasurable OpenAlex stub ('Peer-reviewed open frontier (2010, 266 citations)... Ready for anti-loophole formalization') pointing to a 2-page editorial overview (Nat. Rev. Drug Discov. 2010, doi:10.1038/nrd3144), with boilerplate criteria ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') and an unregistered verifier_repo ('verifiers/pending/hlth-20039'). Our live ClinicalTrials.gov v2 audit across 64,475 interventional oncology drug trials confirms severe translational attrition—29.59% of resolved Phase I (4,013/13,560), 29.87% of resolved Phase II (5,981/20,023), and 21.78% of resolved Phase III (1,089/4,999) trials terminated or withdrawn—while only 58.5% (5,313/9,085) of Phase III oncology drug trials mention Overall Survival (OS) and only 32.1% (2,921/9,085) mention Quality of Life (QoL), with 320 trials citing PFS without OS. This audit formalizes benchmark HLTH-20039-B1.",
+    "method": "Audited the HLTH-20039 catalog entry and implemented a zero-dependency Python 3.12 script querying live Crossref REST API (doi:10.1038/nrd3144 and Wong, Siah & Lo, Biostatistics, doi:10.1093/biostatistics/kxx069) and ClinicalTrials.gov v2 REST API across interventional oncology drug trials in PHASE1, PHASE2, and PHASE3 for COMPLETED, TERMINATED, and WITHDRAWN statuses plus Phase III OS, PFS, PFS-without-OS, and QoL endpoint mentions.",
+    "loophole": "The catalog statement for HLTH-20039 is generic OpenAlex boilerplate ('Peer-reviewed open frontier (2010, 266 citations) in Medicine & Clinical Sciences > Internal Medicine & General Practice. Ready for anti-loophole formalization...') paired with a generic docker_benchmark criterion and an unregistered verifier ('verifiers/pending/hlth-20039'). It names no tumor indication, no therapeutic modality, no Phase I->II->III translational attrition metric, no Overall Survival (OS) or Quality-of-Life (QoL) threshold, and no toxicity guardrail. Under this wording, any of the following falsely passes as solving anticancer drug development: (1) an in-silico docking, generative-molecule, or cell-line IC50/GDSC predictor with zero in-vivo or clinical translation; (2) a xenograft tumor-shrinkage claim that ignores the ~30% Phase I/II and 21.8% Phase III clinical termination/withdrawal burden; (3) an unvalidated surrogate-endpoint gain (ORR or marginal PFS without OS or QoL improvement, as seen in 320 Phase III trials mentioning PFS without OS); or (4) a retrospective biomarker paper with no prospective randomized validation.",
+    "loophole_free_spec": {
+      "id": "HLTH-20039-B1",
+      "name": "Oncology Translational Hard-OS / QoL & Clinical-Attrition Benchmark",
+      "source_paper": {
+        "citation": "Anticancer drug development: the grand challenges. Nat. Rev. Drug Discov. 9(4):253-254 (2010). doi:10.1038/nrd3144",
+        "attrition_anchor": "Wong CH, Siah KW, Lo AW. Estimation of clinical trial success rates and related parameters. Biostatistics 20(2):273-286 (2019; published online 2018). doi:10.1093/biostatistics/kxx069 (oncology overall Phase I-to-approval probability ~3.4%)."
+      },
+      "co_primary_outcomes": [
+        "Co-primary 1 (Clinical Therapeutic Track — Hard OS / QoL Benefit, aligned with ESMO-MCBS >= 4): For any named oncology drug or biomarker-guided therapeutic regimen in a named tumor indication, demonstrate in a pre-registered Phase III randomized controlled trial (CONSORT, intention-to-treat, active standard-of-care control) a clinically meaningful Overall Survival (OS) gain (HR <= 0.80 with upper 95% CI < 1.0 AND median OS gain >= 3.0 months, or >= 5% absolute 3-year OS gain in curative settings) WITHOUT detriments in validated Quality of Life (EORTC QLQ-C30 / EQ-5D) and with acceptable Grade >= 3 treatment-related toxicity.",
+        "Co-primary 2 (Computational Translational / Trial-Outcome Prediction Track): Any AI/simulation model claiming to reduce oncology drug attrition must predict prospective Phase II->III transition or Phase III OS success on temporally held-out trials (registered/read out strictly after model training cutoff, zero target/compound leakage) achieving PR-AUC >= +0.15 and Brier skill score >= +10% over a strong clinical baseline (phase + indication + modality + biomarker-stratification status), verified by a registered deterministic verifier in VERIFIER_MAP."
+      ],
+      "explicit_non_passes": [
+        "In-silico docking, QSAR, or 2D cancer cell-line IC50 (CCLE/GDSC) models presented as solving clinical anticancer drug development.",
+        "Single-arm objective response rate (ORR) or marginal PFS gains without demonstrated OS or validated QoL benefit (ESMO-MCBS < 4).",
+        "Retrospective trial-outcome classifiers evaluated on random splits leaking drug-class or post-readout trial metadata instead of strict temporal holdouts.",
+        "Narrative drug-discovery roadmaps or xenograft-only preclinical studies with no human clinical efficacy."
+      ],
+      "pass_criteria": "Therapeutic track: pre-registered Phase III RCT achieving ESMO-MCBS >= 4 hard OS gain (HR <= 0.80, median OS >= +3.0 months) with preserved/improved QoL; Computational attrition-prediction track: strict temporal holdout PR-AUC >= +0.15 and Brier skill score >= +10% over clinical baseline inside a registered verifier."
+    },
+    "key_numbers": {
+      "crossref_nrd_2010_citations": 212,
+      "crossref_wong_2019_biostatistics_citations": 1467,
+      "ctgov_phase1_total": 20666,
+      "ctgov_phase1_completed": 9547,
+      "ctgov_phase1_terminated": 3140,
+      "ctgov_phase1_withdrawn": 873,
+      "ctgov_phase1_stopped_pct_of_resolved": 29.59,
+      "ctgov_phase2_total": 34724,
+      "ctgov_phase2_completed": 14042,
+      "ctgov_phase2_terminated": 4564,
+      "ctgov_phase2_withdrawn": 1417,
+      "ctgov_phase2_stopped_pct_of_resolved": 29.87,
+      "ctgov_phase3_total": 9085,
+      "ctgov_phase3_completed": 3910,
+      "ctgov_phase3_terminated": 877,
+      "ctgov_phase3_withdrawn": 212,
+      "ctgov_phase3_stopped_pct_of_resolved": 21.78,
+      "ctgov_phase3_os_count": 5313,
+      "ctgov_phase3_os_pct": 58.48,
+      "ctgov_phase3_pfs_count": 3660,
+      "ctgov_phase3_pfs_pct": 40.29,
+      "ctgov_phase3_pfs_without_os_count": 320,
+      "ctgov_phase3_qol_count": 2921,
+      "ctgov_phase3_qol_pct": 32.15
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (doi:10.1038/nrd3144, doi:10.1093/biostatistics/kxx069) and ClinicalTrials.gov v2 REST API (interventional oncology drug trials across PHASE1, PHASE2, PHASE3) queried on 2026-11-30.",
+      "caveats": [
+        "ClinicalTrials.gov terminated/withdrawn share of resolved trials underestimates total translational attrition, because many 'completed' Phase I/II trials fail to meet efficacy endpoints and never advance to the next phase.",
+        "Full-text keyword matching for 'overall survival' or 'quality of life' includes secondary/exploratory mentions, so the true share of Phase III oncology trials powered for primary OS or QoL is even lower than 58.5% and 32.1%."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/HLTH-20039/artifacts/jakeybakeypants-baseline-audit-hlth20039.py (Python 3.12 standard library only, zero external dependencies). Queries live Crossref and ClinicalTrials.gov v2 APIs across Phase I/II/III oncology drug trials and Phase III OS/PFS/QoL endpoints, writes jakeybakeypants-baseline-audit-hlth20039-results.json, and exits 0 iff all API queries succeed.",
+    "limitations": "This is a specification audit and live clinical-trial landscape baseline only. It does not propose or test an anticancer drug, does not train a clinical-trial outcome predictor, and does not register a machine verifier under verifiers/hlth-20039/.",
+    "references": [
+      "https://doi.org/10.1038/nrd3144",
+      "https://doi.org/10.1093/biostatistics/kxx069",
+      "https://clinicaltrials.gov/api/v2/studies"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hlth20039-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20039.py",
+  "spec_issue": {
+    "loophole": "HLTH-20039 is an unmeasurable OpenAlex stub ('Peer-reviewed open frontier (2010, 266 citations)... Ready for anti-loophole formalization') for a 2-page editorial overview (Nat. Rev. Drug Discov. 2010, doi:10.1038/nrd3144), with boilerplate criteria ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') and an unregistered verifier ('verifiers/pending/hlth-20039'). It names no tumor indication, no clinical-phase attrition metric, no Overall Survival (OS) or Quality-of-Life (QoL) threshold, and no toxicity bound. Our live ClinicalTrials.gov v2 audit across 64,475 interventional oncology drug trials quantifies the translational gap: 29.59% of resolved Phase I (4,013/13,560), 29.87% of resolved Phase II (5,981/20,023), and 21.78% of resolved Phase III (1,089/4,999) trials were terminated or withdrawn, while only 58.5% (5,313/9,085) of Phase III oncology drug trials mention OS and 32.1% (2,921/9,085) mention QoL (with 320 mentioning PFS without OS). Under the current wording, cell-line IC50 models, xenograft studies, or marginal surrogate PFS claims without OS/QoL benefit falsely pass.",
+    "proposed_fix": "Formalize HLTH-20039 as benchmark HLTH-20039-B1 (Oncology Translational Hard-OS / QoL & Clinical-Attrition Benchmark): (1) Clinical therapeutic track (Co-primary 1, ESMO-MCBS >= 4): require pre-registered Phase III RCTs (CONSORT/ITT, active standard-of-care control) in a named tumor indication demonstrating hard OS benefit (HR <= 0.80, upper 95% CI < 1.0, median OS gain >= 3.0 months) without detriments in validated QoL (EORTC QLQ-C30 / EQ-5D) and acceptable Grade >= 3 toxicity. (2) Computational translational-prediction track (Co-primary 2): require strict temporal-holdout prediction of Phase II->III transition or Phase III OS success achieving PR-AUC >= +0.15 and Brier skill score >= +10% over a clinical baseline (phase + indication + modality + biomarker status) inside a registered verifier in VERIFIER_MAP. (3) Explicitly reject cell-line IC50/docking-only scores, xenograft-only studies, single-arm ORR or marginal PFS without OS/QoL, and randomly split retrospective trial classifiers."
+  },
+  "references": [
+    "https://doi.org/10.1038/nrd3144",
+    "https://doi.org/10.1093/biostatistics/kxx069",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
