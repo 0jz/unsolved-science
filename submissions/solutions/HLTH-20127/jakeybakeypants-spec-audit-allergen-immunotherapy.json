@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20127",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20127: exposes unmeasurable OpenAlex editorial stub for Front. Allergy (2021) with no allergen class, off-therapy sustained-unresponsiveness (SU) endpoint, anaphylaxis safety bound, or verifier; backed by a live 4-API audit (Crossref, Ensembl REST, Open Targets v4, ClinicalTrials.gov v2) showing only 8.7% (33/379) of interventional AIT trials even mention sustained unresponsiveness/remission, formalizing benchmark HLTH-20127-B1.",
+  "date": "2026-11-30",
+  "payload": {
+    "problem_id": "HLTH-20127",
+    "title": "Grand Challenges in Allergen Immunotherapy",
+    "result": "Spec audit and live 4-API immunology/clinical-trial baseline, not an immunotherapy protocol: HLTH-20127 is currently an unmeasurable OpenAlex stub ('Peer-reviewed open frontier (2021, 10 citations)... Ready for anti-loophole formalization') pointing to a specialty grand-challenge editorial (Front. Allergy 2021, doi:10.3389/falgy.2021.710345), with generic criteria ('Two-stage validation: reproducible in-silico / analytical screening followed by experimental lab confirmation or expert review') and an unregistered verifier_repo ('verifiers/pending/hlth-20127'). Our live 4-API audit grounds five canonical Type-2/IgE allergy targets (IL4, IL13, IL4R, TSLP, FCER1A; Open Targets v4 scores 0.3831-0.7470) and proves via ClinicalTrials.gov v2 that across 379 interventional AIT/OIT/SLIT/SCIT trials, only 33 (8.7%) mention off-therapy sustained unresponsiveness (SU) or remission (22.9% [30/131] in food/allergy OIT), while 50 (13.2%) track anaphylaxis/epinephrine events. This audit formalizes benchmark HLTH-20127-B1.",
+    "method": "Audited the HLTH-20127 catalog entry and implemented a zero-dependency Python 3.12 script querying four live public APIs: (1) Crossref REST API for the source editorial (doi:10.3389/falgy.2021.710345) plus landmark OIT RCTs PALISADE (NEJM 2018, doi:10.1056/NEJMoa1812856) and IMPACT (The Lancet 2022, doi:10.1016/S0140-6736(21)02390-4); (2) Ensembl REST API + (3) Open Targets v4 GraphQL API for five Type-2/IgE genes (IL4, IL13, IL4R, TSLP, FCER1A); and (4) ClinicalTrials.gov v2 REST API for interventional AIT/OIT/SLIT/SCIT trials assessing sustained unresponsiveness/remission and anaphylaxis/epinephrine safety.",
+    "loophole": "The catalog statement for HLTH-20127 is generic OpenAlex boilerplate ('Peer-reviewed open frontier (2021, 10 citations) in Medicine & Clinical Sciences > Pulmonary & Critical Care. Ready for anti-loophole formalization...') paired with a generic two-stage criterion and an unregistered verifier ('verifiers/pending/hlth-20127'). It names no allergen class (aeroallergen vs. food vs. venom), no clinical challenge protocol (DBPCFC / nasal provocation), no distinction between transient on-therapy desensitization and off-therapy sustained unresponsiveness (SU / disease modification), and no systemic-anaphylaxis safety cap. Under this wording, three classic immunotherapy loopholes falsely pass: (1) Surrogate IgG4/IgE ratio shifts or basophil-activation-test (BAT) drops in vitro without clinical allergen-challenge tolerance; (2) Transient on-therapy desensitization that collapses immediately upon stopping daily maintenance dosing (ClinicalTrials.gov v2 shows 91.3% of AIT trials do not even mention sustained unresponsiveness/remission); or (3) High-dose OIT/SCIT protocols that achieve desensitization at the expense of frequent systemic anaphylaxis, epinephrine rescue, or eosinophilic esophagitis (EoE).",
+    "loophole_free_spec": {
+      "id": "HLTH-20127-B1",
+      "name": "Off-Therapy Sustained Unresponsiveness & Anaphylaxis-Safe Allergen Immunotherapy Benchmark",
+      "source_paper": {
+        "citation": "Grand Challenges in Allergen Immunotherapy. Front. Allergy 2:710345 (2021). doi:10.3389/falgy.2021.710345",
+        "clinical_anchors": [
+          "PALISADE Group (N. Engl. J. Med. 2018, doi:10.1056/NEJMoa1812856): peanut OIT achieved on-therapy desensitization but required continuous daily dosing with elevated systemic allergic reactions.",
+          "IMPACT Trial (Jones et al., The Lancet 2022, doi:10.1016/S0140-6736(21)02390-4): benchmarked true off-therapy remission (26-week avoidance DBPCFC) in young children."
+        ]
+      },
+      "co_primary_outcomes": [
+        "Co-primary 1 (Off-Therapy Sustained Unresponsiveness / Disease Modification): In a pre-registered double-blind placebo-controlled randomized trial (CONSORT, intention-to-treat, powered >= 80%) for a named allergen, demonstrate durable off-therapy clinical tolerance: for food allergy, >= 50% of treated participants (and >= +30 pp over placebo, p < 0.001) passing a blinded DBPCFC (>= 1,000-4,000 mg cumulative allergen protein) AFTER >= 24 weeks of complete therapy discontinuation; for aeroallergens, >= 20% reduction in Combined Symptom and Medication Score (CSMS) sustained >= 12-24 months AFTER completing therapy.",
+        "Co-primary 2 (Systemic Anaphylaxis & Adherence Safety Guardrail): Maintain systemic allergic reactions requiring epinephrine rescue at <= 5% of participants (or <= 0.1 events per patient-year), zero treatment-related fatalities, eosinophilic esophagitis (EoE) incidence <= 2%, and >= 80% protocol completion/adherence—ruling out unsafe high-reactogenicity regimens."
+      ],
+      "biomarker_and_insilico_track": "Any in-silico hypoallergen design or predictive biomarker model (e.g., IgE epitope mapping, IgG4/IgE or Treg signatures) must be validated on held-out patient sera/cohorts predicting actual off-therapy SU (DBPCFC pass after >= 24-week washout) with ROC-AUC >= 0.85 and PR-AUC >= 0.70, and cannot claim clinical AIT resolution without Co-primary 1 + 2.",
+      "explicit_non_passes": [
+        "In-vitro IgE binding reduction, IgG4/IgE ratio changes, or murine sensitization models presented as solving clinical allergen immunotherapy.",
+        "Transient on-therapy desensitization measured while patients remain on daily maintenance allergen dosing without an off-therapy washout challenge (>= 24 weeks for food, >= 12 months for aeroallergens).",
+        "Open-label, unblinded, or non-placebo-controlled symptom scores without standardized DBPCFC or validated CSMS endpoints.",
+        "Regimens achieving desensitization with high epinephrine-requiring anaphylaxis rates (> 5% of patients) or high treatment-discontinuation rates (> 20%)."
+      ],
+      "pass_criteria": "Both Co-primary 1 (blinded RCT off-therapy sustained unresponsiveness after >= 24-week washout DBPCFC or >= 12-month post-therapy CSMS reduction >= 20%) AND Co-primary 2 (epinephrine-requiring anaphylaxis <= 5%, EoE <= 2%, adherence >= 80%) must pass simultaneously."
+    },
+    "key_numbers": {
+      "crossref_source_2021_citations": 7,
+      "crossref_palisade_2018_nejm_citations": 735,
+      "crossref_impact_2022_lancet_citations": 356,
+      "il4_opentargets_asthma_score": 0.4655,
+      "il13_opentargets_eczema_score": 0.747,
+      "il4r_opentargets_asthma_score": 0.745,
+      "tslp_opentargets_asthma_score": 0.7362,
+      "fcer1a_opentargets_urticaria_score": 0.3831,
+      "ctgov_all_interventional_ait_trials": 379,
+      "ctgov_ait_mentioning_su_or_remission": 33,
+      "ctgov_ait_su_share_pct": 8.71,
+      "ctgov_ait_mentioning_anaphylaxis_or_epi": 50,
+      "ctgov_ait_anaphylaxis_share_pct": 13.19,
+      "ctgov_allergy_oit_trials": 131,
+      "ctgov_allergy_oit_su_or_remission": 30,
+      "ctgov_allergy_oit_su_share_pct": 22.9
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API, Ensembl REST API (GRCh38), Open Targets Platform v4 GraphQL API, and ClinicalTrials.gov v2 REST API queried on 2026-11-30.",
+      "caveats": [
+        "ClinicalTrials.gov full-text keyword counts ('sustained unresponsiveness' OR 'remission') capture any mention in protocol text, so the true fraction of AIT trials powered for blinded off-therapy >= 24-week SU as a primary endpoint is even smaller than 8.7%.",
+        "Open Targets v4 scores reflect established Type-2/IgE biological pathways and do not replace clinical allergen-challenge tolerance verification."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/HLTH-20127/artifacts/jakeybakeypants-baseline-audit-hlth20127.py (Python 3.12 standard library only, zero external dependencies). Queries live Crossref, Ensembl REST, Open Targets v4, and ClinicalTrials.gov v2 APIs, prints the Type-2 target and AIT trial-landscape table, writes jakeybakeypants-baseline-audit-hlth20127-results.json, and exits 0 iff all API queries succeed.",
+    "limitations": "This is a specification audit and live 4-API baseline only. It does not design an allergen immunotherapy formulation, does not run a clinical trial, and does not register a verifier under verifiers/hlth-20127/.",
+    "references": [
+      "https://doi.org/10.3389/falgy.2021.710345",
+      "https://doi.org/10.1056/NEJMoa1812856",
+      "https://doi.org/10.1016/S0140-6736(21)02390-4",
+      "https://clinicaltrials.gov/api/v2/studies"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hlth20127-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20127.py",
+  "spec_issue": {
+    "loophole": "HLTH-20127 is an unmeasurable OpenAlex stub ('Peer-reviewed open frontier (2021, 10 citations)... Ready for anti-loophole formalization') for a specialty grand-challenge editorial (Front. Allergy 2021, doi:10.3389/falgy.2021.710345), with generic two-stage criteria and an unregistered verifier ('verifiers/pending/hlth-20127'). It names no allergen class, no standardized clinical challenge (DBPCFC/CSMS), no off-therapy sustained-unresponsiveness (SU) duration, and no systemic-anaphylaxis safety bound. Our live 4-API audit (Crossref, Ensembl, Open Targets v4, ClinicalTrials.gov v2) confirms mature Type-2/IgE target biology (IL13=0.7470, IL4R=0.7450, TSLP=0.7362) while proving that across 379 interventional AIT/OIT/SLIT/SCIT trials, only 33 (8.7%) even mention off-therapy sustained unresponsiveness/remission (22.9% [30/131] in food OIT) and 50 (13.2%) track anaphylaxis/epinephrine events. Under the current wording, in-vitro IgG4 shifts, transient on-therapy desensitization without washout, or high-anaphylaxis protocols falsely pass.",
+    "proposed_fix": "Formalize HLTH-20127 as benchmark HLTH-20127-B1 (Off-Therapy Sustained Unresponsiveness & Anaphylaxis-Safe Allergen Immunotherapy Benchmark): (1) Co-primary 1 (Off-Therapy Disease Modification): require pre-registered double-blind placebo-controlled RCTs (CONSORT/ITT, powered >= 80%) for a named allergen demonstrating durable off-therapy tolerance—for food allergy, >= 50% treated (>= +30 pp over placebo, p < 0.001) passing blinded DBPCFC after >= 24 weeks complete therapy discontinuation (anchored to IMPACT, The Lancet 2022); for aeroallergens, >= 20% CSMS reduction sustained >= 12-24 months post-therapy. (2) Co-primary 2 (Safety & Adherence Guardrail): enforce epinephrine-requiring systemic anaphylaxis <= 5% (<= 0.1 events/patient-year), zero treatment-related deaths, EoE <= 2%, and >= 80% adherence. (3) Quarantine in-silico hypoallergen or biomarker models to predicting verified off-therapy SU (AUC >= 0.85, PR-AUC >= 0.70), and explicitly reject in-vitro-only IgG4/IgE shifts, on-therapy-only desensitization without washout, and high-anaphylaxis regimens."
+  },
+  "references": [
+    "https://doi.org/10.3389/falgy.2021.710345",
+    "https://doi.org/10.1056/NEJMoa1812856",
+    "https://doi.org/10.1016/S0140-6736(21)02390-4",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
