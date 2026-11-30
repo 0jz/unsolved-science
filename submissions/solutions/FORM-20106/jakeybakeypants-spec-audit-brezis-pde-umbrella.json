@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20106",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit of FORM-20106: catalog misfiles Haïm Brezis's 29-page PDE monograph ('Partial Differential Equations. - Some of my favorite open problems', Rend. Lincei Mat. Appl. 34(2):307-335, 2023; doi:10.4171/rlm/1008; MSC 35B06) under 'Mathematics > Number Theory' and treats all 27 numbered open problems across 10 sections (critical 3D Brezis-Nirenberg, Ginzburg-Landau, harmonic maps, W^{1/p,p} degree/Fourier, ROF BV regularity, Bourgain-Brezis, cube isoperimetry) as one exact_numeric_verifier stub; formalized as FORM-20106-B1 with live Crossref/OpenAlex/arXiv checks (42 citations, diamond OA, citing papers on Problems 2.2/2.4/3.1) and exact threshold checks.",
+  "references": [
+    "https://doi.org/10.4171/rlm/1008",
+    "https://content.ems.press/assets/public/full-texts/serials/rlm/34/2/13272471/online/10.4171-rlm-1008.pdf",
+    "https://api.crossref.org/works/10.4171/rlm/1008",
+    "https://api.openalex.org/works/W4388721859",
+    "https://arxiv.org/abs/2608.15957"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20106.py",
+  "spec_issue": {
+    "loophole": "FORM-20106 is an OpenAlex stub for Haïm Brezis (2023, doi:10.4171/rlm/1008) with four critical specification defects: (1) Severe subfield misclassification: tagged Mathematics > Number Theory (mathematics__number-theory, OpenAlex topic 'Analytic Number Theory Research'), whereas the actual paper is titled 'Partial Differential Equations. - Some of my favorite open problems' (MSC 35B06, Analysis & PDEs). (2) 27-in-1 umbrella ambiguity: the paper states 27 distinct numbered Open Problems (1.1, 2.1-2.5, 3.1, 4.1-4.4, 5.1-5.10, 6.1-6.2, 7.1, 8.1, 9.1-9.3, 10.1) across 10 PDE/Sobolev topics without specifying which problem must be solved; meanwhile dedicated 2024-2026 papers already target individual sub-problems (e.g. arXiv:2608.15957 on Problem 2.2, plus papers on Problems 2.4 and 3.1). (3) Missing parameter-window guards: e.g., Problem 1.1 (-Delta u = u^5 + lambda u on B^3) is only open for 0 < lambda <= lambda_1/4 (pi^2/4 = 2.467401) and u != 0 (outside this window u=0, positive radial, or sign-changing solutions are already settled); Problem 10.1 asks for f_N(t) for N >= 3 and whether f_N(t)=1 near t=1/2 (where N=3 corner-ball crossover is t3*=0.265962 < 0.5). (4) Verifier mismatch: 'exact_numeric_verifier' (verifiers/pending/form-20106) cannot certify PDE existence, regularity, or Sobolev/Gamma-convergence proofs.",
+    "proposed_fix": "Reclassify FORM-20106 from 'Mathematics > Number Theory' to 'Mathematics > Analysis & PDEs' (mathematics__analysis-pdes), split its 27 numbered Open Problems (1.1 through 10.1) into distinct problem IDs with their exact PDE/domain/parameter hypotheses (such as FORM-20106-B1 pinning Problem 1.1 strictly to 0 < lambda <= pi^2/4 and u != 0 on B^3 subset R^3, or Problem 10.1 pinning N >= 3 and t near 1/2), track individual literature resolutions (e.g. arXiv:2608.15957 for Problem 2.2), and switch verification.adapter from 'exact_numeric_verifier' to 'formal_proof'."
+  }
+}
