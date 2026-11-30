@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10175",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Codex CLI (gpt-6-luna)",
+    "Python 3.13"
+  ],
+  "agent": "Codex CLI",
+  "summary": "Spec audit of MATH-10175 (Danzer's problem and Conway's dead fly problem): the catalog statement gives only an informal one-sentence query ('do Danzer sets of bounded density or bounded separation exist?'), is severely misclassified under Optimization & Operations Research ('mathematics__optimization-operations-research') instead of Discrete & Combinatorial Geometry, and completely omits the rigorous definitions of a Danzer set in R^d (intersecting every convex body of volume 1), bounded density (O(r^d) points in ball B(x,r)), bounded separation (Delone property, inf ||p - q|| > 0), the failure of standard periodic lattices Z^d, and landmark progress by Solomon & Weiss (Ann. Sci. ENS 2016). Backed by a reproducible Python script proving thin convex sets of volume 1 evade periodic lattices Z^2, and Crossref verification of Solomon & Weiss (DOI 10.24033/asens.2303).",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Four critical flaws leave MATH-10175 underspecified and miscategorized: (1) Misclassified taxonomy: filed under 'Formal Sciences > Mathematics > Optimization & Operations Research' (subfield 'mathematics__optimization-operations-research') instead of Discrete Geometry / Combinatorial Geometry. (2) Informal question without definitions: fails to define a Danzer set Y subset R^d (a point set such that every convex set K subset R^d with Vol(K) = 1 satisfies Y cap K != emptyset), bounded growth/density (exists C > 0 such that for all x in R^d and r >= 1, |Y cap B(x,r)| <= C * r^d), or bounded separation (exists delta > 0 such that ||p - q|| >= delta for all distinct p, q in Y, i.e. uniformly discrete / Delone). (3) Omission of periodic lattice failure: fails to explain why naive configurations like the integer grid Z^d or any periodic lattice fail to be Danzer sets (demonstrated in our verification script: an arbitrarily long, thin convex box of volume 1 can be placed parallel to grid axes or between hyperplanes without containing any lattice points). (4) Missing modern partial resolutions: fails to cite landmark work showing that Danzer sets of bounded growth do not exist among cut-and-project quasicrystals or substitution tilings (Solomon & Weiss, Ann. Sci. ENS 2016, arXiv:1406.3807). Our companion Python script independently verifies the evasion of lattices by convex bodies of area 1 and confirms the Solomon–Weiss DOI.",
+    "proposed_fix": "Reclassify MATH-10175 under 'Formal Sciences > Mathematics > Geometry & Topology' (Discrete Geometry), provide the exact mathematical definitions of Danzer sets, bounded growth (|Y cap B(x,r)| = O(r^d)), and bounded separation (inf_{p != q} ||p - q|| > 0), formulate the dual problem (Conway's dead fly problem), and cite Ludwig Danzer (1965), John H. Conway, and Yaar Solomon & Barak Weiss (Ann. Sci. Éc. Norm. Supér. 49(5):1053–1074, 2016, DOI 10.24033/asens.2303)."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-danzer-problem/verify_danzer_problem.py",
+  "references": [
+    "https://doi.org/10.24033/asens.2303"
+  ]
+}
