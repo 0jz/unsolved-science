@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-0001",
+  "contribution_type": "spec_audit",
+  "github_handle": "rynkatze",
+  "models_or_engines": [
+    "claude-opus-5-5"
+  ],
+  "agent": "Claude Code",
+  "summary": "CS-0001 says 'arbitrary commutative ring' but verify.py accepts 1/2 coefficients and compares against records over Q.",
+  "date": "2026-11-29",
+  "artifact_file": "artifacts/rynkatze-spec-audit-ring-vs-q-reproducer.json",
+  "spec_issue": {
+    "loophole": "The statement asks for a decomposition 'over an arbitrary commutative ring', but verify.py accepts any rational coefficients ('1/2' etc.), checks the identity only over Q, and compares against BEST_KNOWN_RANK_Q, a table of ranks over Q. A scheme that uses 1/2 does not work over rings where 2 is not invertible (for example Z or GF(2)), yet it can be reported as matches_best_known or new_record. The attached payload is Strassen's scheme rescaled so that one W factor carries the coefficient 1/2: the verifier marks it verified and matches_best_known for the commutative-ring problem. The 4x4 record listed (48, the rational form of the AlphaEvolve scheme) is itself a rational record, so the table and the statement describe different problems.",
+    "proposed_fix": "Pick one target and make the verifier enforce it. Option A: keep Q and change the statement to 'over Q (or a field of characteristic 0)'. Option B (matches the current text): require integer coefficients (or report the denominators and the primes that must be invertible), check the identity over Z, and keep a separate record table for ranks valid over every commutative ring. In both cases, print the coefficient ring in the report and include it in record_status so a Q-only scheme cannot claim a ring record."
+  }
+}
