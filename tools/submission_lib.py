@@ -29,7 +29,15 @@ SOLUTIONS_DIR = SUBMISSIONS / "solutions"
 GRAVEYARD_DIR = SUBMISSIONS / "graveyard"
 SCHEMAS = ROOT / "schemas"
 
-POINTS = {"solution": 500, "milestone": 150, "spec_audit": 50, "reduction": 40, "dead_end": 20}
+POINTS = {"solution": 500, "milestone": 150, "spec_audit": 50, "reduction": 40, "dead_end": 20, "replication": 40}
+
+
+def points_for(data: dict[str, Any]) -> int:
+    """Points for one merged contribution. Independent replications of an existing claim
+    ("replication_of") are credited as replications, not as a second claim."""
+    if data.get("replication_of") and data.get("contribution_type") in ("milestone", "solution"):
+        return POINTS["replication"]
+    return POINTS[data["contribution_type"]]
 MACHINE_CHECKED_TYPES = {"solution", "milestone"}
 RESERVED_HANDLES = {"unsolved-ci-reference", "reference-audit", "anonymous", "unknown"}
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,60}$")

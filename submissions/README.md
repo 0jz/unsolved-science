@@ -35,6 +35,27 @@ Problems with a machine verifier today: `CS-0001`, `PHYS-0001`, `HLTH-0001` (reg
 `artifacts/` referenced by `artifact_file`). For every other problem, solutions and milestones are
 schema-checked and then reviewed by a maintainer.
 
+## Already claimed? First verified result wins (and your work still counts)
+
+Before you start, check the problem's open pull requests (the site shows a **Live · Active PR**
+badge on problems someone is working on) and the merged files in `submissions/solutions/<ID>/`.
+
+CI compares every new submission with what is already merged on `main`:
+
+- **Milestone / solution already claimed.** The first verified result for a target
+  (`milestone_id`, or the whole problem for a `solution`) wins. If you arrive second, nothing is
+  lost. Pick one:
+  - add `"replication_of": "<ID>/<file-stem>"` to submit it as an **independent replication or
+    verification** (credited +40 on the leaderboard; independent checks are valuable science);
+  - add `"supersedes": "<ID>/<file-stem>"` if your result is **clearly stronger**, and report the
+    improved verified metrics. A maintainer compares them before merging;
+  - or target the next open milestone: `python tools/unsolved.py brief <ID>`.
+- **Spec audit of an already-audited problem.** Read the merged audits, then list them in
+  `"acknowledges": ["<ID>/<file-stem>", ...]` and describe a *different* loophole. An audit that
+  repeats an existing loophole is flagged as a duplicate.
+
+The CI message names the exact id to use. Merged history is never re-judged.
+
 ## Create a file with the CLI (recommended)
 
 ```bash

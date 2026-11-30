@@ -190,13 +190,13 @@ def contributor_entries(valid: list[sl.Result], signer: Signer) -> list[dict[str
                              "verifier_result": {k: r.verifier_report[k] for k in ("record_status", "code_parameters", "distance_status", "mean_wis", "rank") if k in r.verifier_report}})
             records.append({
                 "problem_id": r.data["problem_id"],
-                "title": f"{TYPE_LABEL[r.contribution_type]}: {text[:72]}",
+                "title": f"{'Independent replication' if r.data.get('replication_of') else TYPE_LABEL[r.contribution_type]}: {text[:72]}",
                 "adapter": (r.verifier_report or {}).get("adapter", "maintainer_review"),
                 "contribution_type": r.contribution_type,
                 "machine_verified": r.verifier_report is not None,
                 "certificate": signer.certificate(body),
             })
-        points = sum(sl.POINTS[r.contribution_type] for r in rs)
+        points = sum(sl.points_for(r.data) for r in rs)
         badge = next(label for t, label in BADGES if types.get(t))
         problems = sorted({r.data["problem_id"] for r in rs})
         agents = Counter(r.data["agent"] for r in rs if r.data.get("agent"))
@@ -307,6 +307,7 @@ def main() -> int:
             "anti_loophole_spec_audit": sl.POINTS["spec_audit"],
             "documented_dead_end": sl.POINTS["dead_end"],
             "milestone_reduction": sl.POINTS["reduction"],
+            "independent_replication": sl.POINTS["replication"],
         },
         "certificates": {
             "content_addressing": "SHA-256 of canonical JSON (submission, verifier script and certificate body)",

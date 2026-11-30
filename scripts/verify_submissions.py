@@ -34,6 +34,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import claim_guard  # noqa: E402
 import submission_lib as sl  # noqa: E402
 from unsolved import VERIFIER_MAP  # noqa: E402
 
@@ -101,6 +102,23 @@ def find_duplicates(results: list[sl.Result], targets: set[str]) -> None:
                 seen.setdefault(r.payload_sha256, r.path)
 
 
+def apply_claim_guard(results: list[sl.Result]) -> None:
+    """First-verified-wins guard (PR / explicit mode): compare each new file with the
+    submissions already on main. Merged history is never re-judged."""
+    targets = {r.path for r in results}
+    existing = claim_guard.load_existing((sl.rel(p), p) for p in sl.all_submission_files() if sl.rel(p) not in targets)
+    accepted: list[tuple[str, dict]] = []
+    for r in sorted(results, key=lambda x: x.path):
+        if not r.data or "/solutions/" not in f"/{r.path}":
+            continue
+        errors, review = claim_guard.check(r.path, r.data, existing + accepted)
+        for e in errors:
+            r.fail(e)
+        r.human_review += review
+        if not errors:
+            accepted.append((r.path, r.data))
+
+
 def write_summary(results: list[sl.Result], notes: list[str]) -> None:
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if not path:
@@ -147,6 +165,8 @@ def main() -> int:
     resolver = BaseRefVerifiers(args.base if not args.files else None)
     results = [sl.check_submission(p, resolver) for p in targets]
     find_duplicates(results, {r.path for r in results})
+    if args.base or args.files:
+        apply_claim_guard(results)
     notes += resolver.notes
 
     mode = f"diff vs {args.base}" if args.base and not args.files else ("explicit files" if args.files else "all submissions")
