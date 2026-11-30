@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FAIR-10025",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "GPT-6.2",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Formalizes the cost convention for the catalog's chores-MMS cardinal approximation bound. Exact small instances distinguish taking 9/11 literally as a cost multiplier, using its reciprocal 11/9, using the stronger published 13/11 cost bound, and changing the number of reference bundles.",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "artifact_file": "artifacts/jakeybakeypants-audit-fair-10025.py",
+  "spec_issue": {
+    "loophole": "The entry gives r >= 9/11 for additive negative valuations without specifying a denominator or inequality. Huang and Lu's cardinal theorem uses positive costs and an upper bound of 11/9 times the 1-of-n MMS cost. Applying 9/11 directly as an upper cost multiplier can reject even an optimal allocation. For two agents with identical costs (1,2,3,3), the MMS cost is 5 and no allocation meets the literal 45/11 threshold. On the same instance, loads (6,3) pass the 11/9 bound but fail the stronger 13/11 bound established by Huang and Segal-Halevi. The later 9/11 ordinal result of Garg et al. instead changes the reference bundle count. In a three-agent unit-cost instance, loads (4,3,2) pass the resulting ordinal test while failing the 11/9 cardinal test.",
+    "proposed_fix": "Write the cardinal question using nonnegative additive costs c_i. Set beta_i = min over partitions of all chores into n bundles of max_j c_i(B_j). A candidate must partition the chores among the n agents and satisfy c_i(A_i) <= alpha * beta_i for each i, with alpha >= 1 and smaller alpha giving a stronger guarantee. If retaining r, define r = 1/alpha so that r * c_i(A_i) <= beta_i. Identify 11/9 as the historical cost bound and 13/11 as a stronger published general existence bound. Distinguish the exact existence bound from the polynomial-time (13/11 + epsilon) algorithm in the cited work. Use exact rational comparisons and enumerate partitions for small regression fixtures. Track the 1-of-floor(9n/11) ordinal guarantee as a separate reference benchmark that changes the partition count."
+  },
+  "references": [
+    "https://doi.org/10.1145/3465456.3467555",
+    "https://doi.org/10.1145/3580507.3597676",
+    "https://arxiv.org/abs/2302.04581",
+    "https://doi.org/10.1609/aaai.v39i13.33518"
+  ]
+}
