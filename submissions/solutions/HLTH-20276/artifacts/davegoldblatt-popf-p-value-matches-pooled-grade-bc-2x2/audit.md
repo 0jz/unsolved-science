@@ -1,0 +1,13 @@
+# The printed P = 0.00026 is reproduced by an uncorrected chi-square on pooled grade B or C (19/127 vs 34/94); grade B alone, grade C alone and a three-category chi-square do not reproduce it
+
+Sources and inputs: abstract, METHODS and RESULTS paragraphs (no table is in the source extract). Double-drain group: 127 patients, split 48 no fistula, 60 biochemical leak, 19 grade B, no grade C; these sum to 127. Control group: n = 94 with grade B 33% and grade C 3.2% (printed '3,2%'). The only integers matching those displayed percentages are 31/94 (32.98%) and 3/94 (3.19%), leaving 60 control patients with neither grade. Printed P = 0.00026.
+
+Grade B or C is 19/127 = 14.96% versus 34/94 = 36.17%, a difference of 21.2 percentage points. Pearson chi-square on [19, 108; 34, 60] is 221 x 2532^2 / (127 x 94 x 53 x 168) = 13.33, giving a two-sided P of 0.00026 on 1 degree of freedom, equal to the printed value at its displayed precision. The other calculations tried do not match: with Yates correction chi-square is 12.19 (P about 0.00048); grade B alone, 19/127 vs 31/94, gives 10.02 (P about 0.0016); grade C alone, 0/127 vs 3/94, gives 4.11 (P about 0.043, with expected counts below 5); the three-category table (neither, B, C) gives 15.00 on 2 degrees of freedom (P about 0.00055). Any amylase-positive drainage in the double-drain group is 79/127 = 62.2%. The control equivalent can only be bounded between 34/94 (36.2%) and 94/94, because the 60 non-B/C control patients are not split.
+
+The control counts are reconstructed from rounded percentages treated as displayed point estimates, and the test identification is an inference from a numerical match among the calculations tried, not a demonstration of what the authors ran. Exact (Fisher-type) tests were not evaluated. Four-category or ordinal tests across no fistula, biochemical leak, grade B and grade C could not be evaluated because the control split is not reported, so they remain possible origins of the printed value. The control cohort is a before/after historical comparison, so the 21.2 point difference is a difference between two periods in fistula grades recorded during the observed postoperative course, not an effect attributable to the drainage strategy. The 60 biochemical leaks in the study group and the 60 non-B/C control patients are different quantities that happen to share a value.
+
+## Reproduce the result
+
+Run `python3 check.py` from this directory. Inputs are transcribed from the source cited below. The assertions exercise the stated numerical result.
+
+[Source publication](https://doi.org/10.1016/j.suronc.2019.06.002) · [Source record](https://pubmed.ncbi.nlm.nih.gov/31500790/)
