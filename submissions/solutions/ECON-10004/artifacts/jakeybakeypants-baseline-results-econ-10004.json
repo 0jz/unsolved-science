@@ -1,0 +1,63 @@
+{
+  "problem_id": "ECON-10004",
+  "method": {
+    "scope": "Deterministic simulation of a price-only pure exchange setting, with no off-equilibrium trades, executed contracts, or human participants.",
+    "economy": "Three goods and three traders. Trader i is endowed with one unit of good i and nothing else, and has utility min(x_i,x_(i+1 mod 3)). Its derived demand for each of the two goods is p_i/(p_i+p_(i+1)). Aggregate supply is (1,1,1).",
+    "dynamics": "Integrate all three coordinates of dp/dt = Z(p) using fixed-step RK4. Keep the original integration units and normalize prices to sum one only for displayed price metrics. Initial price vectors have Euclidean norm sqrt(3).",
+    "start_generator": "Independent log prices uniformly on [-0.5,0.5), conditioned on initial max absolute excess demand at least 0.05 and scaled to Euclidean norm sqrt(3).",
+    "pooling_control": "Give the three cyclic relabelings of each three-good market equal weight. At each recorded round, average their normalized quotes and evaluate the Scarf excess demand at that average.",
+    "shrinking_gain_control": "Update p by adding (0.05/t^2)Z(p), with one update each recorded round t. Small final quote movement can arise from the finite total step size.",
+    "stable_control": "Replace utilities by equal-weight Cobb\u2013Douglas, keeping unit endowments and starts fixed. With sum(p)/3 dollars spent on each good in aggregate, the clearing price ray has equal coordinates.",
+    "history_control": "Force a common current normalized quote (0.4,0.3,0.3). Compare two archived excess-demand histories formed by rotating each seed's start prices. Compare p_i*exp(0.05*S_i), normalized to sum one, with current signal S=Z(p) or the retained state S=(Z(p)+Z(previous))/2. This is a constructed state test."
+  },
+  "key_numbers": {
+    "seed": 10004,
+    "base_starts": 32,
+    "recorded_transitions": 1200,
+    "rk4_time_step": 0.05,
+    "tail_points": 201,
+    "clearing_residual_threshold": 0.01,
+    "terminal_normalized_price_step_threshold": 1e-07,
+    "scarf_individual_paths": {
+      "paths": 96,
+      "terminal_small_price_step_passes": 0,
+      "sustained_clearing_passes": 0,
+      "median_terminal_normalized_price_step": 0.002277250898,
+      "median_tail_max_clearing_residual": 0.13904035,
+      "minimum_tail_max_clearing_residual": 0.07483152
+    },
+    "scarf_pooled_rotations": {
+      "paths": 32,
+      "terminal_small_price_step_passes": 32,
+      "sustained_clearing_passes": 32,
+      "median_terminal_normalized_price_step": 0.0,
+      "median_tail_max_clearing_residual": 0.0,
+      "minimum_tail_max_clearing_residual": 0.0
+    },
+    "scarf_shrinking_gain": {
+      "paths": 32,
+      "terminal_small_price_step_passes": 32,
+      "sustained_clearing_passes": 0,
+      "median_terminal_normalized_price_step": 1.586e-09,
+      "median_tail_max_clearing_residual": 0.13403956,
+      "minimum_tail_max_clearing_residual": 0.0668226
+    },
+    "cobb_douglas_stable_control": {
+      "paths": 32,
+      "terminal_small_price_step_passes": 32,
+      "sustained_clearing_passes": 32,
+      "median_terminal_normalized_price_step": 0.0,
+      "median_tail_max_clearing_residual": 0.0,
+      "minimum_tail_max_clearing_residual": 0.0
+    },
+    "scarf_half_step_individual_clearing_passes": 0,
+    "max_normalized_price_difference_rk4_half_step": 1.0917e-08,
+    "max_absolute_walras_value_identity_error": 1e-15,
+    "history_control": {
+      "matched_history_pairs": 32,
+      "memoryless_price_step_difference": 0.0,
+      "memoryful_price_step_differences_above_1e_6": 32,
+      "median_memoryful_normalized_quote_difference": 0.00194071
+    }
+  }
+}

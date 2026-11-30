@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ECON-10004",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "In a seeded Scarf economy, pooled prices and shrinking quote steps appear stable even though no individual Scarf trajectory sustains market clearing.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": {
+      "data": "This audit uses a synthetic seeded pure exchange model from Scarf (1960). It does not use human transaction data. The open Caltech report and Goeree–Lindsay publication document related laboratory experiments and supply motivation.",
+      "market_primitives": "Each of three traders starts with one unit of its own good, wants equal amounts of its own and the succeeding good, and has no value for the remaining good. Income equals the price of its own good and is spent on the desired pair. Supply equals one unit for each good. Equal positive prices clear; the numerical control integrates dp/dt = Z(p) in unnormalized price units.",
+      "aggregation_control": "Cyclically relabel each of 32 seeded markets twice. Scarf demand commutes with these permutations. The average of three cyclic rotations of a unit-sum quote necessarily equals the all-equal price vector. Recomputed excess demand at that artificial average is zero even when it is nonzero in every constituent market's late window.",
+      "stagnation_control": "A shrinking update gain 0.05/t^2 has finite cumulative size. The within-market late clearing residual detects these frozen disequilibria. Equal-weight Cobb–Douglas agents provide a stable comparison at the same initial prices. Halving the integration step checks numerical sensitivity.",
+      "history_control": "Two constructed prior signal states feed the same current displays. A memoryless update receives the same current Z and necessarily gives the same quote, while the retained average of current and prior Z generally differs. The demonstration validates the contrast and makes no behavioral inference."
+    },
+    "key_numbers": {
+      "seed": 10004,
+      "base_starts": 32,
+      "recorded_transitions": 1200,
+      "rk4_time_step": 0.05,
+      "tail_points": 201,
+      "clearing_residual_threshold": 0.01,
+      "terminal_normalized_price_step_threshold": 1e-07,
+      "scarf_individual_paths": {
+        "paths": 96,
+        "terminal_small_price_step_passes": 0,
+        "sustained_clearing_passes": 0,
+        "median_terminal_normalized_price_step": 0.002277250898,
+        "median_tail_max_clearing_residual": 0.13904035,
+        "minimum_tail_max_clearing_residual": 0.07483152
+      },
+      "scarf_pooled_rotations": {
+        "paths": 32,
+        "terminal_small_price_step_passes": 32,
+        "sustained_clearing_passes": 32,
+        "median_terminal_normalized_price_step": 0.0,
+        "median_tail_max_clearing_residual": 0.0,
+        "minimum_tail_max_clearing_residual": 0.0
+      },
+      "scarf_shrinking_gain": {
+        "paths": 32,
+        "terminal_small_price_step_passes": 32,
+        "sustained_clearing_passes": 0,
+        "median_terminal_normalized_price_step": 1.586e-09,
+        "median_tail_max_clearing_residual": 0.13403956,
+        "minimum_tail_max_clearing_residual": 0.0668226
+      },
+      "cobb_douglas_stable_control": {
+        "paths": 32,
+        "terminal_small_price_step_passes": 32,
+        "sustained_clearing_passes": 32,
+        "median_terminal_normalized_price_step": 0.0,
+        "median_tail_max_clearing_residual": 0.0,
+        "minimum_tail_max_clearing_residual": 0.0
+      },
+      "scarf_half_step_individual_clearing_passes": 0,
+      "max_normalized_price_difference_rk4_half_step": 1.0917e-08,
+      "max_absolute_walras_value_identity_error": 1e-15,
+      "history_control": {
+        "matched_history_pairs": 32,
+        "memoryless_price_step_difference": 0.0,
+        "memoryful_price_step_differences_above_1e_6": 32,
+        "median_memoryful_normalized_quote_difference": 0.00194071
+      }
+    },
+    "loophole_free_spec": {
+      "id": "ECON-10004-B1",
+      "scope": "Evaluate observable price-only adjustment and diagnose history dependence using explicit synthetic controls. Evaluate actual renegotiation claims using an independently randomized lab intervention.",
+      "dataset_and_baselines": {
+        "development": "Use the recorded 32 fixed-seed Scarf starts, their three cyclic rotations, the original dp/dt = Z dynamics with dt=0.05 and RK4, and matched fixtures with shrinking gains or equal-share Cobb–Douglas utility. Each trace has 1,200 transitions. Reproduce the same-state history controls from the artifact.",
+        "held_out_market_suite": "Use verifier-held seeds. For each family and each start band, draw 128 positive initial points from independent log prices uniformly on [-1.2,1.2), conditioned on initial Scarf max absolute supply-normalized excess demand in one of three bands [0.005,0.02], [0.05,0.20], or [0.22,0.40]. Generate both the Scarf and equal-share Cobb–Douglas utility families at the same starts and keep all qualifying starts. Secretly permute good labels and randomly rescale physical units independently by s_j in {1/4, 1/2, 1, 2, 4}. A one-unit base endowment becomes s_j units, utilities take quantities divided by s_j as inputs, and the mapped initial price is base price divided by s_j. Recompute aggregate demand in that transformed economy.",
+        "contest_information": "At each recorded round, provide only current quotes and oracle excess-demand queries, normalized by physical supply. The candidate cannot use hidden case labels, utility parameters, seed lists, future signals, or equilibrium targets. Require positive posted prices normalized to sum one for scoring, prohibit resets or trades during the episode, allow at most four own oracle calls and a maximum absolute normalized price move of 0.05 per recorded round, and log all trial and posted quotes. Independent scoring queries do not count toward candidate calls.",
+        "trajectory_unit": "Score each market separately. Translate posted prices into base-unit quotes by multiplying coordinate prices by s_j, then renormalize to sum one before measuring price dispersion across time. Normalize each good's excess demand by its actual supply and take absolute values.",
+        "history_controls": "Generate held-out starts in each band, compute archived excess signals from a seed price and its cyclic rotation, and clamp both replay arms to the same positive current quote, current signals, endowments, information, and clocks. The common current quote may vary across pairs, with fixed common seed and state within each pair. In the memoryless arm both cached signals are cleared, and in the retained arm one quote update incorporates the supplied prior signal at weight 0.5 as in the artifact. The benchmark uses independently shuffled arm labels with repeated matched-state pairs, provides paired prior histories and paired next quotes, and withholds the generating arm."
+      },
+      "co_primary_metrics_and_pass_thresholds": [
+        "Sustained market clearing. In each family and start band, at least 90% of held-out paths must have max absolute supply-normalized excess demand at most 0.01 in every checkpoint from round 1000 through 1200, inclusive. Require maximum absolute pairwise difference in the normalized base-unit quote during that tail window at most 0.02 for those same paths. Every recorded price must be finite and positive. Against the seeded Scarf baseline, count pass-rate gains in percentage points under the common evaluation window and report all strata.",
+        "State-matched history discrimination. Run at least 128 paired replays for each known control. Require at most 5% false carryover calls on memoryless pairs and at least 95% detection on retained pairs whose absolute paired quote difference exceeds 1e-6 after unit normalization. Report coverage of the detectable set and keep all pairs in the report. Require the same decisions under blind permuting of good labels. Score historical effect as the paired next-quote difference, with current state held fixed."
+      ],
+      "empirical_extension": "For a claim about actual agents remembering previous contracts, preregister a laboratory design randomizing access to prior quote and intent records or order-state reset while clamping displayed current prices, endowment, and current opportunity sets. In a price-only comparison, cancel all unexecuted orders in both arms and exclude any trial with completed trades before the current-state match. Measure newly submitted orders before allowing any transaction. Publish executable data processing and complete anonymized market-level logs, freeze the outcome and minimum detectable effect before data collection, and use withheld whole sessions for replication. The synthetic positives and negatives above calibrate the diagnostic.",
+      "explicit_non_passes": [
+        "Check clearing only at a pooled, time-averaged, or otherwise unpublished quote when no individual market posted that quote.",
+        "Treat a shrinking step size, stale quote, or an isolated near-clearing quote as completed convergence while the market-level residual remains above threshold.",
+        "Discard unfavorable starts, restart from a known clearing price, rotate or relabel only the outputs, or spend extra unreported oracle evaluations.",
+        "Execute trades, modify endowments or utilities during a price-only episode, or count simulated transfers as evidence that human traders retained or forgot a contract.",
+        "Attribute path dependence to history when price, supply, aggregate excess demand, or other current state differs between the two comparisons.",
+        "Infer memory from a price path without testing the matched-state clear/retain intervention. Claim an empirical result from the constructed history controls."
+      ]
+    },
+    "explicit_non_passes": [
+      "Check clearing only at a pooled, time-averaged, or otherwise unpublished quote when no individual market posted that quote.",
+      "Treat a shrinking step size, stale quote, or an isolated near-clearing quote as completed convergence while the market-level residual remains above threshold.",
+      "Discard unfavorable starts, restart from a known clearing price, rotate or relabel only the outputs, or spend extra unreported oracle evaluations.",
+      "Execute trades, modify endowments or utilities during a price-only episode, or count simulated transfers as evidence that human traders retained or forgot a contract.",
+      "Attribute path dependence to history when price, supply, aggregate excess demand, or other current state differs between the two comparisons.",
+      "Infer memory from a price path without testing the matched-state clear/retain intervention. Claim an empirical result from the constructed history controls."
+    ],
+    "how_to_reproduce": {
+      "command": "python3 submissions/solutions/ECON-10004/artifacts/jakeybakeypants-baseline-audit-econ-10004.py",
+      "requirements": "Python 3.10+ standard library only. All baseline data are generated from the published market primitives and fixed seed.",
+      "output": "Writes jakeybakeypants-baseline-results-econ-10004.json next to the script and emits the identical JSON on stdout."
+    },
+    "limitations": [
+      "The finite numerical audit measures sustained clearing only at recorded checkpoints and does not establish asymptotic convergence. Scarf's theoretical result addresses the particular continuous dynamic.",
+      "The three cyclic rotations are algebraically matched controls, so the 96 paths do not represent 96 independent seed draws.",
+      "The history treatment is an intervention on model state and never executes or cancels actual contracts. It does not identify the behavior of humans in markets.",
+      "The pass margins and time horizon are design choices for a benchmark in a stated family of toy economies. They do not resolve stability in arbitrary general equilibrium markets."
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-econ-10004.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-econ-10004.py",
+  "spec_issue": {
+    "loophole": "The catalog criterion does not specify whose prices must clear which markets, or whether quiet quotes are enough. All 32 averaged quotes from triples of cyclically relabeled Scarf markets satisfy a 1% clearing tolerance at every late checkpoint, but none of the 96 constituent market paths sustains it. In a shrinking-gain rule, all 32 final normalized quote changes are at most 1e-7 while all 32 still fail the actual market-level test. The criterion also lacks a same-current-state history control, so dependence on current prices can be mistaken for dependence on old plans.",
+    "proposed_fix": "Adopt ECON-10004-B1 with trajectory-level clearing and quote-stability criteria, a fixed oracle budget and prespecified holdout starts and market scales, and a matched-state history attribution test with known reset and carryover controls."
+  },
+  "references": [
+    "https://cowles.yale.edu/node/141531",
+    "https://doi.org/10.1016/S0022-0531(03)00185-6",
+    "https://authors.library.caltech.edu/records/pvhqy-8kz29",
+    "https://doi.org/10.1016/j.jet.2016.04.004"
+  ]
+}
