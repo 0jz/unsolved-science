@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20528",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Specification audit of HLTH-20528 (DOI 10.1016/j.metabol.2021.154772, PMID 33838145, Metabolism June 2021 review/historical article) exposing missing verifier_repo (verifiers/pending/hlth-20528), pre-CGM/AID post-2021 trial staleness, one-step IADPSG vs two-step GDM spectrum dilution, pregestational T1D/T2D vs GDM pooling, and maternal-BMI confounding of DOHaD offspring endpoints, formalized in HLTH-20528-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20528 links to a non-existent verifier_repo (verifiers/pending/hlth-20528) and summarizes a June 2021 Metabolism historical/narrative review (OpenAlex type=review; EuropePMC pubTypes=['Historical Article', 'Research Support, Non-U.S. Gov\\'t', 'Review', 'Journal Article']) without an executable docker_benchmark spec. Leaving 'diabetes in pregnancy' unstratified creates four benchmark loopholes: (1) Diagnostic spectrum bias: switching between one-step IADPSG (75g OGTT) and two-step Carpenter-Coustan expands GDM prevalence 2.92x in our seed-20528 cohort (24.80% vs 8.50%, n=2000) and lowers baseline LGA incidence from 25.88% to 19.35% (21.55% when pooled with pregestational T1D/T2D), allowing models or baselines evaluated on IADPSG cohorts to appear artificially favorable; (2) Phenotype pooling: combining pregestational T1D/T2D (first-trimester organogenesis & CGM TIRp 63-140 mg/dL targets) with 24-28 week GDM confounds treatment efficacy and pharmacotherapy (insulin vs metformin); (3) Maternal-BMI DOHaD confounding: crude mild-GDM vs normoglycemic childhood overweight difference (+8.70 pp) attenuates to +5.67 pp when restricted to normal-BMI pregnancies; and (4) Post-2021 staleness & reporting bias: ClinicalTrials.gov returns 991 Gestational Diabetes trials (only 9/100 sampled with results posted) and 251 CGM/diagnostic-criteria pregnancy trials where 58/100 sampled started after July 2021 yet only 9/100 posted results.",
+    "proposed_fix": "Adopt benchmark specification HLTH-20528-B1: (1) split evaluation strata into mutually exclusive phenotypes—pregestational T1D, pregestational T2D, early (<20 wk) hyperglycemia, and standard (24-28 wk) GDM—rather than a single pooled cohort; (2) mandate explicit GDM diagnostic-criteria normalization (harmonized fasting/1h/2h glucose z-scores and separate reporting for IADPSG-only vs two-step Carpenter-Coustan subgroups) to prevent Will Rogers spectrum bias; (3) lock multi-horizon endpoints separately: short-term perinatal (LGA, neonatal hypoglycemia, hypertensive disorders, CGM TIRp 63-140 mg/dL) vs maternal 1-5 yr dysglycemia/T2D/CVD progression and offspring DOHaD adiposity, with mandatory adjustment for pre-pregnancy maternal BMI and gestational weight gain; and (4) incorporate post-2021 CGM and automated insulin delivery (AID) technology arms alongside metformin vs insulin exposure flags before enabling docker_benchmark grading."
+  },
+  "payload": {
+    "benchmark_id": "HLTH-20528-B1",
+    "catalog_and_bibliographic_audit": {
+      "missing_verifier_repo": "verifiers/pending/hlth-20528",
+      "doi": "10.1016/j.metabol.2021.154772",
+      "pmid": "33838145",
+      "journal": "Metabolism",
+      "volume": "119",
+      "page": "154772",
+      "published_year": 2021,
+      "openalex_type": "review",
+      "openalex_primary_topic": "Gestational Diabetes Research and Management",
+      "openalex_subfield": "Obstetrics and Gynecology",
+      "europepmc_pub_types": [
+        "Historical Article",
+        "Research Support, Non-U.S. Gov't",
+        "Review",
+        "Journal Article"
+      ],
+      "crossref_is_referenced_by_count": 18,
+      "openalex_cited_by_count": 22
+    },
+    "clinicaltrials_evidence": {
+      "gestational_diabetes_total": 991,
+      "gestational_diabetes_sample_results_posted": 9,
+      "gestational_diabetes_sample_post_2021_07": 32,
+      "gdm_tech_or_dx_total": 251,
+      "gdm_tech_or_dx_sample_post_2021_07": 58,
+      "gdm_tech_or_dx_sample_cgm_or_tech": 80,
+      "gdm_tech_or_dx_sample_dx_criteria": 39,
+      "gdm_tech_or_dx_sample_offspring_or_postpartum": 60,
+      "gdm_tech_or_dx_sample_results_posted": 9
+    },
+    "simulation_summary": {
+      "seed": 20528,
+      "cohort_n": 2000,
+      "group_counts": {
+        "normoglycemic": 1471,
+        "iadpsg_onestep_only_gdm": 326,
+        "twostep_gdm": 170,
+        "pregestational_t1d_t2d": 33
+      },
+      "onestep_gdm_prevalence": 0.248,
+      "twostep_gdm_prevalence": 0.085,
+      "onestep_to_twostep_prevalence_ratio": 2.92,
+      "lga_rate_onestep_gdm": 0.1935,
+      "lga_rate_twostep_gdm": 0.2588,
+      "lga_rate_pooled_all_diabetes": 0.2155,
+      "dohad_crude_mild_gdm_vs_normo_child_overweight_diff": 0.087,
+      "dohad_bmi_stratified_normal_bmi_child_overweight_diff": 0.0567
+    },
+    "benchmark_requirements_hlth_20528_b1": [
+      "Disentangle pregestational T1D/T2D, early (<20 wk) hyperglycemia, and 24-28 wk GDM strata",
+      "Harmonize OGTT glucose values and report IADPSG one-step vs Carpenter-Coustan two-step subgroups separately",
+      "Adjust DOHaD offspring adiposity and maternal postpartum T2D/CVD endpoints for pre-pregnancy BMI and follow-up censoring",
+      "Include CGM TIRp (63-140 mg/dL), automated insulin delivery (AID), and metformin vs insulin treatment strata"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20528.py",
+  "references": [
+    "https://doi.org/10.1016/j.metabol.2021.154772",
+    "https://api.crossref.org/works/10.1016/j.metabol.2021.154772",
+    "https://api.openalex.org/works/https://doi.org/10.1016/j.metabol.2021.154772",
+    "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016/j.metabol.2021.154772&format=json&resultType=core",
+    "https://clinicaltrials.gov/api/v2/studies?query.cond=Gestational+Diabetes"
+  ]
+}
