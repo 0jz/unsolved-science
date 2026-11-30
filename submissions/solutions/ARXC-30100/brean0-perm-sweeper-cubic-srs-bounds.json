@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30100",
+  "contribution_type": "solution",
+  "github_handle": "Brean0",
+  "models_or_engines": [
+    "Antigravity (Gemini 4 Neon)",
+    "Lean 4.36.0",
+    "Python 3 exact verifier"
+  ],
+  "agent": "Antigravity (Gemini 4 Neon)",
+  "summary": "Solves Open Problem 43 (Section 5.14, Optimal Derivation Bounds for Length-Preserving Systems) of Kfoury (arXiv:2608.19397v2) for the Permutation-Sweeper Sorting subclass PermSweeperSRS(k, S, pi) and its Flip-and-Sort specialization T_k (k >= 2). For any k >= 2 and finite sweeper type S equipped with bijections pi(s) on Fin k, PermSweeperSRS has length-2 length-preserving rules j i -> i j (0 <= i < j < k) and s i -> (pi s i) s (s in sweepers), with IsMultiRule requiring at least two distinct rules (T_k has k(k-1)/2 + k >= 3 distinct rules). Using an exact prefix-compensated potential function and a Turan bound M(L, k), we prove global termination (Acc), confluence/unique normal forms, and the sharp upper bound d <= (m + 1) * M(L, k) + m * L for every derivation from any word with m sweepers and L data letters (n = m + L), yielding 54*k*(k+1)*d <= 4*(k^2 - 1)*n^3 + 27*k^2*n^2. For T_k (single sweeper R with R i -> (k-1-i) R), we construct matching tightness witnesses for all k >= 2, m, L achieving exact length (m + 1) * M(L, k) + m * L and 27*k*d = 2*(k - 1)*n^3 + 6*(2*k - 1)*n^2 at n = 3*k*t, strictly exceeding Bertrand's single-rule n^2/4 bound. At k = 2, T_2 = ({0,1,R}, {10->01, R0->1R, R1->0R}) has exact worst-case derivation length D2(n) = q^3+3q^2, q^3+4q^2+2q, q^3+5q^2+5q+1 for n = 3q + 0,1,2, with 27*D2(n) <= n^3 + 9*n^2 and equality iff 3 divides n. Scope: settles Open Problem 43 for PermSweeperSRS / T_k; arbitrary/unrelated multi-rule length-preserving SRSs and Open Problems 8-42 remain open and unaddressed.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/brean0-perm-sweeper-cubic-srs-bounds/Solution.lean",
+  "artifact_file": "artifacts/brean0-perm-sweeper-cubic-srs-bounds/verify.py",
+  "payload": {
+    "formal_proof": "artifacts/brean0-perm-sweeper-cubic-srs-bounds/Solution.lean",
+    "proof_notes": "artifacts/brean0-perm-sweeper-cubic-srs-bounds/PROOF.md",
+    "verifier_script": "artifacts/brean0-perm-sweeper-cubic-srs-bounds/verify.py",
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "reproduce": "python3 submissions/solutions/ARXC-30100/artifacts/brean0-perm-sweeper-cubic-srs-bounds/verify.py && python3 tools/lean_check.py --require-compile submissions/solutions/ARXC-30100/artifacts/brean0-perm-sweeper-cubic-srs-bounds/Solution.lean"
+  },
+  "references": [
+    "https://arxiv.org/abs/2608.19397v2"
+  ]
+}
