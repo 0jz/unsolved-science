@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10012",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Specification audit of CS-10012 ('Can one find a simple closed quasigeodesic on a convex polyhedron in polynomial time?') exposing four loopholes: (1) missing verifier verifiers/pending/cs-10012 paired with an incompatible scalar exact_numeric_verifier adapter, (2) strongly polynomial O(poly(n)) vs. pseudo-polynomial O(poly(n, L/d, 1/alpha)) bit-size conflation—even on n=4 tetrahedra, sharp apex cone angles cause Omega(2^b) face-crossing spirals, (3) missing Pogorelov left/right vertex-angle verification (theta_L, theta_R <= pi) and simplicity enforcement, and (4) trivial special-case evasion (regular/symmetric polyhedra, doubly-covered polygons, or non-simple loops). Reproducible Python 3.12 script verifies cube Gauss-Bonnet defect (4*pi = 12.566371 rad), Pogorelov angle pass/fail (2.356194 <= pi vs. 3.926991 > pi), and 68,629 spiral crossings at 16-bit apex precision, formalizing benchmark CS-10012-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-cs-10012.py",
+  "spec_issue": {
+    "loophole": "CS-10012 suffers from four compounding specification loopholes verified against the repository and live Crossref records: (1) Missing verifier & adapter mismatch: verifiers/pending/cs-10012 does not exist on disk, and exact_numeric_verifier checks a scalar number rather than certifying a simple closed polyhedral curve gamma and proving worst-case polynomial runtime. (2) Combinatorial poly(n) vs. pseudo-polynomial bit-length explosion: 'polynomial time' fails to distinguish strongly polynomial O(poly(n)) in vertex count n, weakly polynomial O(poly(n, b)) in rational coordinate bit-length b, and pseudo-polynomial O(poly(n, 2^b)) in edge-crossing count / aspect ratio (cf. Nabutovsky & Rotman 2006, DOI 10.1016/j.crma.2006.06.020). Live script jakeybakeypants-audit-cs-10012.py shows on an n=4 tetrahedron with apex face angle alpha = 2^{-b} rad that spiral face crossings grow as floor(pi/(3*alpha)) = 4, 16, 268, 4289, 68629 for b=2,4,8,12,16—so explicit segment enumeration can never be polynomial in (n, b). (3) Unverified Pogorelov angle & simplicity constraints: without exact verification that theta_L(v) <= pi and theta_R(v) <= pi at every vertex v on gamma (DOI 10.1007/978-3-031-47511-5_17) and zero self-intersections, floating-point or non-geodesic boundary turns pass; the script verifies cube Gauss-Bonnet defect 12.566371 rad and separates a valid vertex-passing quasigeodesic (length 4.828427, theta_L=theta_R=2.356194 <= pi) from an invalid turn (theta_R=3.926991 > pi). (4) Special-case & representation loopholes: doubly-covered convex polygons, regular/nearly-regular polyhedra, and approximate-geodesic outputs evade arbitrary 3D rational convex polyhedra.",
+    "proposed_fix": "Adopt anti-loophole benchmark CS-10012-B1 and replace exact_numeric_verifier with a geometric certificate + formal complexity verifier: (1) Pin the input to arbitrary 3D convex polyhedra P = conv(V) with V subset Q^3 (or exact intrinsic Alexandrov triangulation with rational edge lengths) of n >= 4 vertices and unrestricted aspect ratio / curvature defect up to 2*pi - 2^{-b}. (2) Require output of a compact representation (e.g. unfolding sequence or periodic edge-crossing description if crossings exceed poly(n,b)) of a simple closed curve gamma on boundary(P) certified to satisfy theta_L(v) <= pi and theta_R(v) <= pi at every vertex (and theta_L = theta_R = pi at interior edge crossings) in exact algebraic/symbolic arithmetic, plus a formal proof of worst-case poly(n, b) runtime (or hardness/super-polynomial lower bound). (3) Explicitly forbid pseudo-polynomial algorithms scaling with geometric aspect ratio, floating-point angle tolerances, non-simple loops, and restriction to regular or doubly-covered polyhedra, and require passing CS-10012-B1 cube/tetrahedron regression tests."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_computer_science#Polynomial_versus_nondeterministic-polynomial_time_for_specific_algorithmic_problems",
+    "https://doi.org/10.1016/j.crma.2006.06.020",
+    "https://doi.org/10.1007/978-3-031-47511-5_17"
+  ]
+}
