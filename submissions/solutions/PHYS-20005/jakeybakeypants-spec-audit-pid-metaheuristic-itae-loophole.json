@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20005",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20005 points to a 2022 Heliyon survey on metaheuristic PID tuning (DOI 10.1016/j.heliyon.2022.e09399; 467 Crossref / 638 OpenAlex citations) using generic boilerplate with zero plant model, objective function, gain bounds, or random-seed protocol under tier1_formal exact_numeric_verifier. Our RK4 check on G(s) = 1/(s^2 + 2s + 1) demonstrates an ITAE-hacking loophole: high-gain (Kp=80, Ki=40, Kd=25) slashes nominal ITAE by 77.15x (1.108123 -> 0.014364) relative to well-damped (2, 1.5, 1) while exploding peak control effort by 26.36x (22.0 -> 580.0) and destabilizing under a 0.08 s unmodeled delay. Formalizes anti-loophole benchmark PHYS-20005-B1.",
+  "references": [
+    "https://doi.org/10.1016/j.heliyon.2022.e09399",
+    "https://openalex.org/W4280520192"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20005.py",
+  "payload": {
+    "benchmark_id": "PHYS-20005-B1",
+    "loophole": "Catalog entry PHYS-20005 wraps a broad 2022 review of metaheuristic PID tuning in generic OpenAlex boilerplate with no plant transfer functions, no control-effort or robustness constraints, and an incompatible tier1_formal exact_numeric_verifier ('zero approximation') for stochastic optimizers. Without explicit actuator limits (u_max), sensitivity peak bounds (M_s = ||S||_inf), and perturbed-plant evaluation, unbounded gains (Kp=80, Ki=40, Kd=25) reduce nominal ITAE by 77.1459x (from 1.108123 to 0.014364) while spiking peak control effort 26.3636x (to 580.0) and blowing up under a mere 0.08 s delay.",
+    "proposed_fix": "PHYS-20005-B1: Replace the generic survey stub with a fixed multi-plant PID tuning benchmark (including FOPDT, integrating, and lightly damped plants) subject to hard actuator saturation |u| <= u_max, maximum sensitivity peak M_s <= 1.6 (and complementary sensitivity M_t <= 1.4), worst-case +20% delay/gain perturbation stability, and multi-seed stochastic reporting (median + IQR over >= 30 seeded runs with fixed function-evaluation budget).",
+    "key_numbers": {
+      "crossref_citations": 467,
+      "openalex_citations": 638,
+      "damped_nominal_itae": 1.108123,
+      "damped_nominal_u_peak": 22.0,
+      "damped_delayed_80ms_stable": true,
+      "high_gain_nominal_itae": 0.014364,
+      "high_gain_nominal_u_peak": 580.0,
+      "high_gain_delayed_80ms_stable": false,
+      "itae_improvement_ratio": 77.1459,
+      "u_peak_explosion_ratio": 26.3636
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20005/artifacts/jakeybakeypants-audit-phys-20005.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20005 cites a 2022 Heliyon metaheuristic PID review with generic boilerplate and zero plant suite, constraint set, or seed protocol under tier1_formal exact_numeric_verifier. Unconstrained nominal error minimization (e.g. ITAE) admits trivial high-gain solutions (77.15x lower ITAE at 26.36x higher u_peak) that violate actuator limits and fail under an 80 ms delay perturbation.",
+    "proposed_fix": "Formalize benchmark PHYS-20005-B1: fix a multi-plant benchmark suite with hard control saturation |u| <= u_max, sensitivity bounds M_s <= 1.6, +/-20% plant/delay robustness verification, and fixed-budget seeded statistical reporting (>= 30 seeds)."
+  }
+}
