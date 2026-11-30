@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10263",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Claude Code CLI (sonnet)",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Claude Code CLI",
+  "date": "2026-11-30",
+  "summary": "Machine-checked Lean 4.36.0 formalization and exact structural reduction for the Delta-conjecture on chromatic components of colored complete graphs (MATH-10263; Gyárfás 1978, 1989; Gyárfás & Simonyi 2004). Proves exact structural theorems in standalone Lean 4.36.0 + Mathlib v4.36.0 (zero sorry, standard axioms only): (1) no_trichromatic_triangle_of_two_colors: in any 2-edge-coloring (d <= 2), no trichromatic triangle can exist by pigeonhole on color indices; (2) not_mem_both_of_adj: any edge of color class c strictly prevents both endpoints from belonging to any independent set of chromatic component (V, E_c); (3) triple_intersection_empty: for pairwise distinct vertices u, v, w, any three subsets A ⊆ {u, w}, B ⊆ {v, w}, C ⊆ {u, v} have strictly empty triple intersection A ∩ B ∩ C = ∅; (4) trichromatic_triangle_vertex_obstruction: in any edge-colored complete graph containing a trichromatic triangle {u, v, w}, any independent sets in the three chromatic classes that omit opposite endpoints have intersection disjoint from {u, v, w}; and (5) intersection_disjoint_of_restricted_empty: general set-theoretic transfer theorem connecting restricted empty intersection to global disjointness.",
+  "proof_file": "artifacts/k-sandhu-reduction-delta-conjecture/DeltaConjectureReduction.lean",
+  "reduction": {
+    "target": "The Delta-conjecture on chromatic components of colored complete graphs (Gyárfás 1978)",
+    "argument": "We formalize edge-colorings as symmetric color assignments on pairs of distinct vertices, defining the chromatic subgraphs (V, E_c) and maximal independent sets. We prove that for d <= 2 no trichromatic triangle can exist (pigeonhole obstruction). We prove that edges in chromatic component E_c forbid both endpoints from any independent set in G_c. For any trichromatic triangle {u, v, w} with distinct edge colors c_uv, c_vw, c_uw, any independent sets I_uv, I_vw, I_uw containing the non-edge pairs within the triangle must exclude the remaining vertex of the edge. We prove theorem trichromatic_triangle_vertex_obstruction: the triple intersection (I_uv ∩ I_vw ∩ I_uw) ∩ {u, v, w} is strictly empty, reducing the Delta-conjecture to finding extensions that avoid common external vertices."
+  },
+  "references": [
+    "https://doi.org/10.1002/jgt.3190070116",
+    "https://doi.org/10.1002/jgt.20001"
+  ]
+}
