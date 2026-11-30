@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30053",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30053 (arXiv:2306.11928v2, Open Problem: Learning with Variational Objectives on Measures): exposes [Vision Paper] open-ended meta-question mismatch against exact_numeric_verifier, truncated 361-char statement, and missing verifiers/pending/arxc-30053 via exact empirical-TV singularity (0.0 train vs 1.0 test/pop) and Wasserstein n^(-1/d) scaling (83.18x at d=50) calculations. Formalizes ARXC-30053-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30053.py",
+  "payload": {
+    "problem_id": "ARXC-30053",
+    "title": "Open Problem: Learning with Variational Objectives on Measures",
+    "arxiv_metadata": {
+      "arxiv_id": "2306.11928v2",
+      "html_title": "[Vision Paper] Learning with Variational Objectives on Measures",
+      "citation_date": "2023/06/20",
+      "author_count": 2,
+      "subjects": "Machine Learning (stat.ML); Machine Learning (cs.LG); Statistics Theory (math.ST)",
+      "abstract_char_count": 459
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 20
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Artificial Intelligence & Machine Learning",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30053",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 361,
+      "catalog_statement_truncated": true
+    },
+    "measure_variational_loophole_metrics": {
+      "empirical_self_tv": 0.0,
+      "empirical_vs_continuous_pop_tv": 1.0,
+      "empirical_vs_disjoint_test_tv": 1.0,
+      "n10000_d2_w1_rate": 0.01,
+      "n10000_d10_w1_rate": 0.398107,
+      "n10000_d50_w1_rate": 0.831764,
+      "d50_over_d2_w1_ratio": 83.18
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30053-B1",
+      "name": "Measure-Space Generalization Theory & High-Dimensional IPM/Variational Benchmark",
+      "scope_decomposition": "Split the [Vision Paper] into two explicit, checkable milestones matching the abstract's two questions: (M1) Theoretical Measure-Space Learning Bounds (Section III: Lean 4 / Coq proof of uniform convergence / Rademacher-like complexity or oracle inequality for regularized variational objectives over measure spaces P(X) with explicit smoothness/kernel/entropic-OT structure); (M2) Empirical High-Dimensional Algorithms (Section IV: Generative Modeling, UQ, OOD, Weak Information Disambiguation).",
+      "formal_and_benchmark_criteria": [
+        "1. Track M1 (Formal Learning Theory): require explicit metric-entropy / RKHS-norm or Sobolev-ball regularization on P(X) plus dimension-explicit sample-complexity bounds, rejecting unregularized f-divergence/TV objectives (where empirical mu_hat_n gets 0.0 train loss and 1.0 held-out/population TV).",
+        "2. Track M2 (Empirical Measure-Variational Algorithms): evaluate on held-out disjoint test measures in d >= 25 dimensions (where naive unregularized W_1 scales as n^(-1/d) = 0.6918-0.8318 at n=10,000, 69x-83x worse than d=2) using unbiased MMD / Sinkhorn divergence against calibrated baselines.",
+        "3. Restore the full 459-character abstract and note the paper's [Vision Paper] framing explicitly."
+      ],
+      "explicit_non_passes": [
+        "Solving only 1D/2D toy measure-matching problems (d <= 2) where empirical W_1 and histogram grids (<= 16 bins) mask curse-of-dimensionality failure.",
+        "Evaluating variational measure objectives on training empirical distributions via unregularized KL or TV.",
+        "Claiming resolution against non-existent verifiers/pending/arxc-30053 without specifying Track M1 or M2."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30053 ('Open Problem: Learning with Variational Objectives on Measures', arXiv:2306.11928v2 by Cabannes and Domingo-Enrich, 2023) has four concrete specification loopholes verified live: (1) Vision-paper meta-question / exact_numeric_verifier mismatch: the HTML title explicitly labels the work '[Vision Paper] Learning with Variational Objectives on Measures' with 20 headings posing open-ended research directions ('can one cast usual statistical learning results to objectives expressed on measures? Does the resulting construction lead to new algorithms of practical interest?'), which cannot be tested by an unanchored exact_numeric_verifier. (2) Missing verifier and truncated statement: verifier_repo='verifiers/pending/arxc-30053' does not exist, and the catalog cuts off at 361 chars ('...to objectives...') vs. the 459-char abstract. (3) Empirical-measure singularity loophole: under unregularized TV/KL objectives, empirical memorizer mu_hat_n attains 0.0 training TV loss while any continuous population density gets 1.0, and mu_hat_n suffers 1.0 TV on disjoint test samples. (4) Low-dimension proxy loophole: at n=10,000, empirical Wasserstein-1 n^(-1/d) jumps from 0.01 (d=2) to 0.398107 (d=10, 39.81x) and 0.831764 (d=50, 83.18x), so d<=2 toy experiments hide high-dimensional failure.",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30053-B1 and update ARXC-30053: (1) Restore the full 459-character abstract noting the [Vision Paper] framing and split into Milestone M1 (Lean 4 / Coq uniform-convergence/oracle-inequality proofs on regularized measure spaces P(X)) and Milestone M2 (docker_benchmark for Section IV algorithms in d >= 25 dimensions). (2) Require unbiased held-out IPM/Sinkhorn evaluation rather than unregularized TV/KL on empirical training measures or d <= 2 toy tests."
+  },
+  "references": [
+    "https://arxiv.org/abs/2306.11928v2",
+    "https://arxiv.org/html/2306.11928v2"
+  ]
+}
