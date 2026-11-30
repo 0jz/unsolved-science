@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10137",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": ["Claude Code CLI (sonnet)", "Lean 4.36.0", "Mathlib v4.36.0"],
+  "agent": "Claude Code CLI",
+  "summary": "Lean 4 reductions for the Erdős–Oler conjecture; the general conjecture is NOT resolved. Proves: unit-circle and point-packing forms are equivalent; the triangular lattice packs T_k points in side k-1; m^2+1 points need side >= m; hence the classical cases k=2,3 and the exact side for 10 points; and the conjecture is equivalent to excluding, for k>=4, T_k-1 points in side k-1 with all distances > 1.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/k-sandhu-reduction-erdos-oler/ErdosOlerReduction.lean",
+  "reduction": {
+    "target": "Erdős–Oler (all k>=2) <=> for all k>=4, no T_k-1 points in the side-(k-1) equilateral triangle have all pairwise distances > 1",
+    "argument": "T(s) is the closed equilateral triangle of side s; a point packing is n points of T(s) at pairwise distance >= 1. ErdosOlerConjecture: for k>=2, a packing of T_k-1 points forces s >= k-1. All results are in namespace MATH10137.\n\n1. Circles (unitCirclePacking_iff_pointPacking, erdosOlerCircle_iff): containment of closed unit disks in T(L) and disjointness of open disks are defined set-theoretically, shown equivalent to side-distance >= 1 and centre distance >= 2, then mapped affinely onto point packings in T((L-2√3)/2). So the circle form is equivalent to the point form.\n\n2. Upper side (triangular_lattice_packing, lattice_packing_sub_one): lattice points give T_k points in T(k-1), since x^2+xy+y^2 >= 1 for nonzero integer vectors; deleting one gives T_k-1.\n\n3. Lower bound (pigeonhole_subtriangle_bound): T(s) splits into m^2 equilateral triangles of side s/m, each of diameter s/m, so m^2+1 points force s >= m. This yields exact sides for 2,3 points (1), 5,6 points (2) and 10 points (3), hence the cases k=2,3 (erdosOler_le_three) and a weak bound floor(sqrt(T_k-2)) for all k (unconditional_lower_bound). The 10-point value is not the k=4 case, which concerns 9 points.\n\n4. Scaling (exists_smaller_packing_iff_strict): for n>=2 a packing in some side s<t exists iff T(t) holds n points with all distances > 1. One direction dilates by t/s; the other shrinks by the inverse of the minimum distance, which exists because there are finitely many pairs.\n\n5. Main reduction (erdosOler_iff_no_strict_packing): combining 3 and 4, the conjecture holds iff for every k>=4 there is no strictly separated (T_k-1)-point configuration in T(k-1). Also erdosOler_iff_isLeast (k-1 is the minimal side) and erdosOler_iff_olerBound_and_sameSides (conjecture <=> Oler's triangular-number bound AND T_k-1, T_k have the same feasible sides). Oler's general bound is only a Prop here and is not proved or assumed.\n\nLimits: nothing is proved for the k>=4 cases of the conjecture. The cases k=2,3 are classical and the literature reports further small cases; this is a formalisation, not a new mathematical result."
+  },
+  "references": ["https://doi.org/10.4153/cmb-1961-018-7"]
+}
