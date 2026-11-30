@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40012",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: PROT-40012 (CASP13, 2019) is a leaked historical monomer round overlapping PROT-40011 (CASP14) and PROT-40049 (CASP15); formalized as a prospective post-cutoff CASP multimer/ligand/RNA/ensemble benchmark (PROT-40012-B1) with a live Crossref & RCSB PDB baseline audit.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "payload": {
+    "problem_id": "PROT-40012",
+    "title": "Critical assessment of methods of protein structure prediction (CASP)-Round XIII",
+    "source_paper": {
+      "citation": "Kryshtafovych A, Schwede T, Topf M, Fidelis K, Moult J. Critical assessment of methods of protein structure prediction (CASP)-Round XIII. Proteins 87(12):1011-1020 (2019). doi:10.1002/prot.25823",
+      "type": "Historical competition overview of the 2018 CASP13 round (pre-AlphaFold2), not an open unsolved problem statement",
+      "overlapping_catalog_entries": [
+        "PROT-40012 (CASP Round XIII, 2019)",
+        "PROT-40011 (CASP Round XIV, 2021)",
+        "PROT-40049 (CASP Round XV, 2023)"
+      ]
+    },
+    "method": "Verified primary bibliographic metadata for Kryshtafovych et al. (2019, doi:10.1002/prot.25823) via Crossref, audited PROT-40012 and overlapping CASP-round entries (PROT-40011, PROT-40049) in web/data/shards/life-sciences.json, and executed a zero-dependency Python 3.12 live RCSB PDB Search API v2 audit quantifying PDB growth since CASP13 (+122,371 protein structures) and the composition of the post-2024-05-01 blind candidate pool across heteromeric multimers, protein-ligand complexes, and RNA-containing structures.",
+    "result": "Spec audit, not a CASP prediction breakthrough: PROT-40012 is a leaked historical competition overview (CASP13, 2018) that duplicates PROT-40011 (CASP14) and PROT-40049 (CASP15) and has no implemented verifier (verifiers/pending/prot-40012 does not exist). Since CASP13 (2018-05-01), RCSB PDB has grown by 122,371 protein structures (136,176 -> 258,547), embedding every CASP13 target in modern training sets and superseding single-chain monomer folding. Meanwhile, among 44,176 post-2024-05-01 PDB protein entries, 16,003 (36.23%) are heteromeric multimers, 33,325 (75.44%) contain small-molecule ligands, and 3,008 contain RNA. This audit formalizes PROT-40012 into a prospective blind multimer, ligand-pose, RNA, and conformational-ensemble CASP benchmark (PROT-40012-B1).",
+    "loophole": "Three structural loopholes render PROT-40012 exploitable as cataloged: (1) Historical CASP13 memorization & monomer-only loophole: all CASP13 (2018) targets are long-published in PDB (+122,371 protein structures added since 2018-05-01) and memorized by modern folding models; running AlphaFold2/3 on CASP13 monomers trivially beats the 2019 baseline with zero scientific progress. (2) Catalog duplication across CASP rounds: PROT-40012 (CASP13), PROT-40011 (CASP14), and PROT-40049 (CASP15) are three separate open entries harvested from consecutive CASP overview papers without consolidation. (3) Missing prospective cutoff, multi-modality metrics, PoseBusters/stereochemistry checks, and verifier: the generic criterion ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split') specifies no prospective target-release cutoff, no multimer DockQ/QS-score or PoseBusters ligand-validity gate, no top-1 vs. best-of-N selection rule, and no executable verifier (verifiers/pending/prot-40012 does not exist).",
+    "loophole_free_spec": {
+      "id": "PROT-40012-B1",
+      "name": "Prospective Blind CASP Multimer, Ligand-Pose, RNA & Ensemble Benchmark",
+      "paper_year": 2019,
+      "catalog_hygiene_action": "Consolidate or cross-link historical CASP overview entries PROT-40012 (CASP13), PROT-40011 (CASP14), and PROT-40049 (CASP15) into a single rolling prospective CASP16+/CASP17+ benchmark track so past rounds cannot be replayed for credit.",
+      "prospective_blind_split": "Strictly prospective targets released AFTER the model's locked training/template cutoff (e.g., official future CASP17 / rolling CAMEO-blind targets or post-cutoff PDB entries with < 30% sequence identity to pre-cutoff PDB for proteins and < 0.7 Tanimoto similarity for novel ligands), scored strictly on self-ranked top-1 models (no oracle best-of-N cherry-picking).",
+      "co_primary_outcomes": [
+        "Co-primary 1 (Heteromeric multimer & antibody-antigen interfaces): On >= 30 prospective blind heteromeric complexes (including >= 10 antibody-antigen or transient interfaces with low paired-MSA depth), achieve median interface DockQ >= 0.70 AND QS-score >= 0.75 (beating locked AlphaFold-Multimer / AF3 / Boltz public baseline by >= +0.06 DockQ, paired Wilcoxon p < 1e-3).",
+        "Co-primary 2 (Protein-ligand co-folding & multi-state ensembles): On >= 30 prospective blind protein-ligand complexes (novel ligands < 0.7 Tanimoto to training set), achieve >= 80% success rate with ligand heavy-atom RMSD < 2.0 A AND 100% PoseBusters physical/chemical validity (zero steric clashes, valid bond lengths/angles/chirality), PLUS on >= 15 multi-state conformational-ensemble / RNA-complex targets beat locked AF3/Boltz baseline by >= +0.05 TM-score / lDDT-RNA (p < 1e-3)."
+      ],
+      "guardrail": "Every submission must: (1) declare a verifiable PDB training-set cutoff date strictly preceding all test targets; (2) pass full PoseBusters + MolProbity clashscore <= 10 + L-chirality validity; (3) report self-ranked top-1 accuracy as primary; and (4) be evaluated by a deterministic verifier container (verifiers/prot-40012 using OpenStructure, DockQ, US-align, PoseBusters, and MolProbity).",
+      "explicit_non_passes": [
+        "Evaluating on historical CASP13, CASP14, or CASP15 targets already present in modern PDB training sets",
+        "Monomer-only single-domain TM-score/GDT-TS benchmarks without heteromeric multimer, ligand-pose, or ensemble evaluation",
+        "Ligand-pose RMSD < 2.0 A predictions that fail PoseBusters physical/stereochemical validity (clashes, ring distortions, inverted chirality)",
+        "Oracle best-of-N decoy selection reported as primary accuracy",
+        "Submissions lacking a verifiable pre-target PDB training cutoff date"
+      ]
+    },
+    "baseline_audit": {
+      "data_source": "Live zero-dependency Python 3.12 queries (2026-11-30 UTC) against Crossref REST API (doi:10.1002/prot.25823) and RCSB PDB Search API v2 (pre-CASP13 2018-05-01 vs. live total protein entries, plus post-2024-05-01 breakdown into heteromeric multimers, protein-ligand complexes, and RNA-containing structures).",
+      "caveats": [
+        "Post-2024-05-01 PDB counts (44,176 protein entries; 16,003 heteromers; 33,325 ligand-bound; 3,008 RNA-containing) represent raw entry counts before redundancy clustering (< 30% sequence identity / < 0.7 ligand Tanimoto), demonstrating an abundant pool for prospective blind splits.",
+        "RCSB nonpolymer_entity_count > 0 includes both drug-like ligands and crystallization ions/buffers; PoseBusters benchmarks further filter to biologically relevant small-molecule ligands.",
+        "API numbers reflect live releases at audit time (2026-11-30 UTC)."
+      ]
+    },
+    "key_numbers": {
+      "pdb_protein_pre_casp13_2018": 136176,
+      "pdb_protein_total_live": 258547,
+      "pdb_protein_added_since_casp13": 122371,
+      "post2024_protein_entries": 44176,
+      "post2024_heteromeric_multimers": 16003,
+      "post2024_heteromer_pct": 36.23,
+      "post2024_protein_ligand_entries": 33325,
+      "post2024_protein_ligand_pct": 75.44,
+      "post2024_rna_entries": 3008,
+      "overlapping_casp_entries_in_catalog": [
+        "PROT-40012 (CASP13)",
+        "PROT-40011 (CASP14)",
+        "PROT-40049 (CASP15)"
+      ],
+      "source_paper_year": 2019,
+      "source_paper_crossref_citations": 507,
+      "benchmark_pass": "NOT MET (baseline audit only): PROT-40012 cites the 2019 CASP13 overview (and duplicates PROT-40011/CASP14 and PROT-40049/CASP15). Since CASP13 (2018-05-01), RCSB PDB has added 122,371 protein structures (from 136,176 to 258,547), making all CASP13 monomer targets leaked and superseded by AlphaFold2. Meanwhile, among 44,176 post-2024-05-01 PDB entries, 16,003 (36.23%) are heteromeric multimers, 33,325 (75.44%) contain small-molecule ligands, and 3,008 contain RNA—confirming PROT-40012 must be reformulated around prospective blind multimer/ligand/RNA/ensemble evaluation."
+    },
+    "how_to_reproduce": "Run `python3 submissions/solutions/PROT-40012/artifacts/jakeybakeypants-baseline-audit-prot40012.py` (Python 3.12 standard library only, zero third-party dependencies). It queries Crossref and RCSB PDB Search API v2 live, prints the temporal and modality breakdown, writes `jakeybakeypants-baseline-results-prot40012.json` next to the script, and exits 0 only if all API queries succeed.",
+    "limitations": "This is a specification audit and live RCSB PDB temporal/modality baseline only. It does not train or benchmark a biomolecular folding model. Implementing the deterministic Docker verifier (`verifiers/prot-40012`) remains required before automated grading of future submissions.",
+    "references": [
+      "https://doi.org/10.1002/prot.25823",
+      "https://search.rcsb.org/",
+      "https://predictioncenter.org/"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-prot40012.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40012.py",
+  "spec_issue": {
+    "loophole": "PROT-40012 ('Critical assessment of methods of protein structure prediction (CASP)-Round XIII', Kryshtafovych et al. 2019, doi:10.1002/prot.25823) has three structural loopholes and no implemented verifier (verifiers/pending/prot-40012 does not exist): (1) Historical CASP13 memorization & monomer-only loophole: since CASP13 (2018-05-01), RCSB PDB has added 122,371 protein entries (136,176 -> 258,547), embedding every CASP13 target in modern model training sets and superseding single-chain monomer folding. (2) Catalog duplication: PROT-40012 (CASP13), PROT-40011 (CASP14), and PROT-40049 (CASP15) are three overlapping historical CASP-round entries. (3) Missing prospective cutoff, multimer/ligand/RNA/ensemble metrics, PoseBusters/clashscore validity gates, and top-1 vs. best-of-N rules.",
+    "proposed_fix": "1) Catalog hygiene: consolidate or cross-link historical CASP entries PROT-40012 (CASP13), PROT-40011 (CASP14), and PROT-40049 (CASP15) into a single rolling prospective CASP16+/CASP17+ track. 2) Formalize PROT-40012-B1 with an executable Docker verifier (verifiers/prot-40012 using OpenStructure, DockQ, US-align, PoseBusters, MolProbity) on strictly prospective targets released AFTER the model's verifiable PDB training cutoff (< 30% protein sequence identity, < 0.7 ligand Tanimoto), scored strictly on self-ranked top-1 models: Co-primary 1 (heteromeric multimers): >= 30 blind heteromers (incl. >= 10 antibody-antigen/low-paired-MSA interfaces) achieving median DockQ >= 0.70 and QS-score >= 0.75 (+0.06 DockQ over locked AF-Multimer/AF3/Boltz, Wilcoxon p < 1e-3). Co-primary 2 (ligand co-folding & ensembles): >= 30 blind novel protein-ligand complexes achieving >= 80% success at ligand heavy-atom RMSD < 2.0 A AND 100% PoseBusters validity, plus >= +0.05 TM-score/lDDT-RNA over AF3/Boltz on >= 15 multi-state ensemble/RNA-complex targets. Guardrails: MolProbity clashscore <= 10, L-chirality validity, verifiable PDB cutoff. Explicit non-passes: historical CASP13/14/15 replay, monomer-only benchmarks, PoseBusters-invalid ligand poses, and oracle best-of-N selection."
+  },
+  "references": [
+    "https://doi.org/10.1002/prot.25823",
+    "https://search.rcsb.org/",
+    "https://predictioncenter.org/"
+  ]
+}
