@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20460",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: HLTH-20460 is unmeasurable as written; formalized as a prospective non-cirrhotic (F0-F3) vs. cirrhotic (F4) MASLD-to-HCC surveillance benchmark (HLTH-20460-B1) with a live Crossref, Ensembl, GTEx v8, and Open Targets v4 baseline audit.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "payload": {
+    "problem_id": "HLTH-20460",
+    "title": "Nonalcoholic fatty liver disease, metabolic risk factors, and hepatocellular carcinoma: An open question",
+    "source_paper": {
+      "citation": "Streba LAM et al. Nonalcoholic fatty liver disease, metabolic risk factors, and hepatocellular carcinoma: An open question. World J. Gastroenterol. 21(14):4103-4115 (2015). doi:10.3748/wjg.v21.i14.4103",
+      "type": "Narrative hepatology review (2015) examining the epidemiology and mechanisms linking NAFLD/MASLD and metabolic syndrome to hepatocellular carcinoma (HCC), including non-cirrhotic HCC",
+      "what_it_does_not_contain": "No single falsifiable hypothesis, no prospective longitudinal cohort specification, no non-cirrhotic (F0-F3) vs. cirrhotic (F4) incidence-rate threshold, no early-stage BCLC 0/A HCC detection sensitivity/specificity target, no competing-risk mortality framework, and no falsification criterion."
+    },
+    "method": "Verified primary source metadata for Streba et al. (2015, doi:10.3748/wjg.v21.i14.4103) via Crossref, audited HLTH-20460 in web/data/shards/health-sciences.json for missing verifiable criteria, and ran a zero-dependency Python 3.12 baseline genomics audit querying Ensembl REST (GRCh38), GTEx Portal v2 (gtex_v8, 54 human tissues: Liver vs. Whole_Blood), and Open Targets v4 GraphQL live across 6 canonical MASLD-to-HCC genes (PNPLA3, TM6SF2, MBOAT7, HSD17B13, TERT, TP53) against NAFLD (EFO_1001248) and HCC (MONDO_0007256).",
+    "result": "Spec audit, not a hepatology solution: HLTH-20460 is unmeasurable as written because its placeholder catalog statement omits fibrosis-stage stratification (non-cirrhotic F0-F3 vs. cirrhotic F4), prospective HCC incidence endpoints, competing-risk calibration, and early-stage BCLC 0/A surveillance thresholds. Our live GTEx v8 and Open Targets v4 baseline audit confirms that 6/6 canonical genes are associated with BOTH NAFLD and HCC (PNPLA3: NAFLD=0.7403, HCC=0.5538; TM6SF2: NAFLD=0.4209, HCC=0.4023; TERT HCC=0.6061; TP53 HCC=0.7970), while key germline modifiers are strongly liver-restricted vs. Whole_Blood (PNPLA3 18.90 vs. 0.01 TPM; TM6SF2 33.32 vs. 0.02 TPM; HSD17B13 79.19 vs. 1.05 TPM) and somatic drivers (TERT, TP53) are strictly LoF-constrained (LOEUF 0.418-0.522). This audit formalizes HLTH-20460 into a loophole-free prospective MASLD-to-HCC surveillance benchmark (HLTH-20460-B1).",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2015, 182 citations) in Medicine & Clinical Sciences > Gastroenterology & Hepatology. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names zero falsifiable hypothesis, cohort, fibrosis/cirrhosis stratification, prospective follow-up horizon, surveillance metric, or pass threshold, and verifiers/pending/hlth-20460 does not exist. Under this wording, any of the following could falsely claim a 'solution': (1) a retrospective case-control classifier separating advanced late-stage HCC from healthy controls (failing early-stage BCLC 0/A detection); (2) a cirrhosis-only risk score that ignores the core open problem of non-cirrhotic (F0-F3) MASLD-HCC risk stratification; (3) a cross-sectional steatosis/ALT correlation without longitudinal HCC incidence or competing-risk (cardiovascular/liver-failure) mortality adjustment; or (4) a narrative review of metabolic risk factors with no pre-registered cohort test.",
+    "loophole_free_spec": {
+      "id": "HLTH-20460-B1",
+      "name": "Prospective Non-Cirrhotic vs. Cirrhotic MASLD-to-HCC Risk & Early-Detection Benchmark",
+      "paper_year": 2015,
+      "cohort_and_stratification": "Multi-center prospective longitudinal human MASLD/NAFLD cohorts (N >= 10,000 adults with >= 5 years median follow-up, including >= 6,000 non-cirrhotic F0-F3 and >= 2,000 cirrhotic F4 patients staged by elastography/FIB-4/biopsy, e.g., UK Biobank, VA, LITMUS, or external hepatology registries), evaluated under strict external cohort holdout with Fine-Gray competing-risk accounting for non-HCC mortality (cardiovascular and decompensated liver disease).",
+      "co_primary_outcomes": [
+        "Co-primary 1 (Prospective 5-year HCC risk stratification in non-cirrhotic F0-F3 AND cirrhotic F4 MASLD): In locked external cohort holdout, achieve competing-risk time-dependent C-index >= 0.82 (and delta C-index >= 0.06, p < 1e-4, over FIB-4 + age + sex + type 2 diabetes baseline) BOTH in the overall MASLD cohort AND specifically within non-cirrhotic (F0-F3) MASLD patients, identifying a high-risk non-cirrhotic stratum whose confirmed annual HCC incidence exceeds the cost-effective surveillance threshold (>= 0.8-1.5% per year) with calibration ECE <= 0.03.",
+        "Co-primary 2 (Early-stage BCLC 0/A HCC surveillance detection): For any diagnostic/liquid-biopsy/imaging surveillance test (e.g., GALAD, ctDNA methylation, abbreviated MRI), demonstrate prospective external sensitivity >= 75% for early-stage BCLC 0/A HCC at >= 90% specificity in a longitudinal MASLD surveillance cohort, outperforming ultrasound + AFP alone (delta sensitivity >= 15%, p < 1e-3)."
+      ],
+      "guardrail": "Must adjust for viral hepatitis (HBV/HCV) and alcohol-related liver disease (MetALD/ALD) exclusions/stratification, report performance stratified by germline risk genotypes (PNPLA3 I148M, TM6SF2 E167K, HSD17B13), BMI/obesity (where ultrasound sensitivity degrades), sex, and ancestry (<= 0.05 C-index drop), and report false-positive downstream imaging/biopsy harm.",
+      "pass_criteria_benchmark_only": "Both co-primary outcomes (or the pre-specified risk-stratification vs. early-detection sub-track with full competing-risk calibration) met on locked external prospective cohorts with pre-registered analysis code and all guardrails satisfied. Retrospective late-stage case-control AUROC or cirrhosis-only scores do not pass.",
+      "pass_criteria_intervention": "Any claim that a surveillance strategy or metabolic/chemopreventive therapy reduces MASLD-HCC mortality (track HLTH-20460-I1) requires a pre-registered randomized controlled trial (CONSORT, ITT, 80% power) demonstrating statistically significant reduction in HCC-specific mortality or stage-shift to curative BCLC 0/A therapy with acceptable false-positive harm.",
+      "explicit_non_passes": [
+        "Retrospective case-control studies separating late-stage HCC from healthy controls without prospective early-stage (BCLC 0/A) validation",
+        "Cirrhosis-only (F4) HCC risk scores that do not evaluate or stratify non-cirrhotic (F0-F3) MASLD patients",
+        "Survival models ignoring competing cardiovascular and non-HCC liver mortality",
+        "Unvalidated cross-sectional correlations between steatosis/diabetes/PNPLA3 and HCC without external calibration",
+        "Narrative hepatology reviews with no pre-registered prospective cohort test"
+      ]
+    },
+    "baseline_audit": {
+      "data_source": "Live zero-dependency Python 3.12 queries (2026-11-30 UTC) against Crossref REST API (doi:10.3748/wjg.v21.i14.4103), Ensembl REST API (GRCh38), GTEx Portal API v2 (gtex_v8, 54 human tissues: Liver vs. Whole_Blood), and Open Targets Platform v4 GraphQL (EFO_1001248 NAFLD and MONDO_0007256 HCC scores plus gnomAD LOEUF) for PNPLA3, TM6SF2, MBOAT7, HSD17B13, TERT, and TP53.",
+      "caveats": [
+        "GTEx v8 Liver median TPM represents non-cirrhotic/non-tumor adult liver; liver-restriction of PNPLA3 (18.90 vs. 0.01 TPM in blood), TM6SF2 (33.32 vs. 0.02 TPM), and HSD17B13 (79.19 vs. 1.05 TPM) demonstrates why blood RNA alone cannot capture hepatic steatosis-modifier biology without germline genotyping and liver-specific/ctDNA markers.",
+        "Open Targets scores aggregate germline GWAS, somatic oncology, literature, and drug evidence; strong dual NAFLD+HCC scores for PNPLA3 and TM6SF2 alongside somatic TERT/TP53 scores quantify the germline-to-somatic continuum that surveillance benchmarks must bridge.",
+        "API numbers reflect live releases at audit time (2026-11-30 UTC)."
+      ]
+    },
+    "key_numbers": {
+      "n_genes_audited": 6,
+      "n_gtex_tissues_per_gene": 54,
+      "n_genes_associated_with_both_nafld_and_hcc": 6,
+      "n_genes_liver_tpm_gt_whole_blood_tpm": 3,
+      "pnpla3_liver_tpm": 18.8998,
+      "pnpla3_whole_blood_tpm": 0.0108,
+      "pnpla3_nafld_score": 0.7403,
+      "pnpla3_hcc_score": 0.5538,
+      "hsd17b13_liver_tpm": 79.1882,
+      "hsd17b13_whole_blood_tpm": 1.0468,
+      "tert_hcc_score": 0.6061,
+      "tp53_hcc_score": 0.797,
+      "median_hcc_score": 0.478,
+      "source_paper_year": 2015,
+      "source_paper_crossref_citations": 138,
+      "benchmark_pass": "NOT MET (baseline audit only): Across 6 canonical MASLD/NAFLD-to-HCC genes in GTEx v8 (54 tissues) and Open Targets v4, 6/6 are associated with BOTH NAFLD (EFO_1001248) and HCC (MONDO_0007256) (PNPLA3: NAFLD=0.7403, HCC=0.5538; TERT HCC=0.6061; TP53 HCC=0.797), while key steatosis/fibrosis modifiers are strongly liver-restricted vs. Whole_Blood (HSD17B13: 79.1882 vs. 1.0468 TPM; PNPLA3: 18.8998 vs. 0.0108 TPM). Without prospective non-cirrhotic (F0-F3) vs. cirrhotic (F4) HCC incidence stratification and early-stage BCLC 0/A surveillance metrics, HLTH-20460 remains unmeasurable as written."
+    },
+    "how_to_reproduce": "Run `python3 submissions/solutions/HLTH-20460/artifacts/jakeybakeypants-baseline-audit-hlth20460.py` (Python 3.12 standard library only, zero third-party dependencies). It queries Crossref, Ensembl REST, GTEx v8, and Open Targets v4 GraphQL live for PNPLA3, TM6SF2, MBOAT7, HSD17B13, TERT, and TP53, prints the summary table, writes `jakeybakeypants-baseline-results-hlth20460.json` next to the script, and exits 0 only if all queries succeed.",
+    "limitations": "This is a specification audit and public hepatology-genomics baseline only. It does not train an HCC risk model on restricted clinical cohorts or evaluate a surveillance RCT. Future solutions require locked external prospective human cohort validation and tier3_hybrid_lab / protocol_peer_review confirmation.",
+    "references": [
+      "https://doi.org/10.3748/wjg.v21.i14.4103",
+      "https://gtexportal.org/home/",
+      "https://platform.opentargets.org/",
+      "https://rest.ensembl.org/"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-hlth20460.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20460.py",
+  "spec_issue": {
+    "loophole": "The catalog statement for HLTH-20460 ('Peer-reviewed open frontier (2015, 182 citations) in Medicine & Clinical Sciences > Gastroenterology & Hepatology. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.') is a narrative review (Streba et al. 2015, World J. Gastroenterol., doi:10.3748/wjg.v21.i14.4103) naming zero falsifiable hypothesis, fibrosis-stage stratification (non-cirrhotic F0-F3 vs. cirrhotic F4), prospective follow-up horizon, early-stage BCLC 0/A detection metric, competing-risk mortality framework, or pass threshold, and verifiers/pending/hlth-20460 does not exist. Under this wording, retrospective late-stage HCC case-control classifiers, cirrhosis-only risk scores ignoring non-cirrhotic MASLD-HCC, uncalibrated cross-sectional correlations, or narrative reviews could falsely claim a 'solution'. Live GTEx v8 and Open Targets v4 audit confirms 6/6 canonical MASLD-to-HCC genes are associated with both NAFLD and HCC, while PNPLA3 (18.90 vs. 0.01 TPM), TM6SF2 (33.32 vs. 0.02 TPM), and HSD17B13 (79.19 vs. 1.05 TPM) are strongly liver-restricted.",
+    "proposed_fix": "Formalize HLTH-20460 as prospective non-cirrhotic (F0-F3) vs. cirrhotic (F4) MASLD-to-HCC surveillance benchmark HLTH-20460-B1: (1) Multi-center prospective longitudinal human MASLD cohorts (N >= 10,000, >= 5 yr median follow-up, >= 6,000 F0-F3 and >= 2,000 F4, strict external cohort holdout) with Fine-Gray competing-risk adjustment for non-HCC cardiovascular/liver mortality. (2) Co-primary 1 (risk stratification): external 5-year competing-risk C-index >= 0.82 (delta C-index >= 0.06, p < 1e-4, over FIB-4 + age + sex + T2D) overall AND specifically within non-cirrhotic (F0-F3) MASLD, identifying a high-risk non-cirrhotic stratum with confirmed annual HCC incidence >= 0.8-1.5%/yr and calibration ECE <= 0.03. (3) Co-primary 2 (early detection): prospective sensitivity >= 75% for early-stage BCLC 0/A HCC at >= 90% specificity, beating ultrasound + AFP by delta sensitivity >= 15% (p < 1e-3). (4) Guardrails: HBV/HCV/ALD exclusion or stratification, subgroup reporting by PNPLA3/TM6SF2/HSD17B13 genotype, BMI/obesity, sex, and ancestry (<= 0.05 C-index drop), plus false-positive harm tracking. (5) Intervention track (HLTH-20460-I1) requires a pre-registered CONSORT ITT RCT showing reduced HCC mortality or curative stage-shift. Explicit non-passes: retrospective late-stage case-control studies, cirrhosis-only scores, competing-risk-naive models, and narrative reviews."
+  },
+  "references": [
+    "https://doi.org/10.3748/wjg.v21.i14.4103",
+    "https://gtexportal.org/home/",
+    "https://platform.opentargets.org/",
+    "https://rest.ensembl.org/"
+  ]
+}
