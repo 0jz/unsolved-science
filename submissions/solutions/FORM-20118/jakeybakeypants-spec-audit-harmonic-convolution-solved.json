@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20118",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit of FORM-20118: catalog lists Liulan Li & Saminathan Ponnusamy's 2012/2013 paper ('Solution to an open problem on convolutions of harmonic mappings', Complex Var. Elliptic Equ. 58(12):1647-1653; doi:10.1080/17476933.2012.702111; oa_status=closed) as an open tier1_formal problem with exact_numeric_verifier, even though both its title ('Solution to...') and OpenAlex abstract ('In this article we solve this open problem') confirm the Dorff-Nowak-Woloszkiewicz right-half-plane convolution problem was already solved inside that paper; formalized as FORM-20118-B1 with live Crossref/OpenAlex/S2 checks (28/37 citations) and exact Lewy-dilatation checks.",
+  "references": [
+    "https://doi.org/10.1080/17476933.2012.702111",
+    "https://api.crossref.org/works/10.1080/17476933.2012.702111",
+    "https://api.openalex.org/works/W2112158761"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20118.py",
+  "spec_issue": {
+    "loophole": "FORM-20118 is an OpenAlex ingestion false positive for Liulan Li & Saminathan Ponnusamy (2012/2013, doi:10.1080/17476933.2012.702111, oa_status='closed') marked status='open', tier='tier1_formal', and adapter='exact_numeric_verifier' (verifiers/pending/form-20118): (1) Already solved in the source paper: the title literally begins with 'Solution to an open problem...' and the OpenAlex abstract explicitly states 'Dorff, Nowak and Woloszkiewicz formulated an open problem concerning the convolution of two right half-plane mappings when one of them is fixed. In this article we solve this open problem'; (2) Missing mathematical statement: the stub omits the right-half-plane normalization h+g=z/(1-z), the fixed dilatation omega_0, and Lewy's sense-preserving Jacobian criterion |omega_conv(z)| < 1 on D (our 200-term Taylor check confirms L_0 * L_0 gives max |omega_conv|=0.805263 < 1 at |z|=0.85, whereas f_a * f_b with omega_0=z^2, omega_1=-z^2 gives max |omega_conv|=1.212504 > 1); (3) Closed-access stub & verifier mismatch: oa_status='closed' blocks reading the theorem, and univalence of harmonic convolutions on D requires formal proofs (Lean 4 / Coq) rather than exact_numeric_verifier.",
+    "proposed_fix": "Mark FORM-20118 status='solved' (resolved by Li & Ponnusamy 2012/2013, doi:10.1080/17476933.2012.702111) and remove it from open-frontier bounties; or, if retained strictly as a formalization benchmark (FORM-20118-B1), re-scope it to a Lean 4 / Coq formalization of Li & Ponnusamy's criterion for right-half-plane harmonic convolutions (h+g=z/(1-z), |omega_conv|<1 on D) under a formal_proof adapter."
+  }
+}
