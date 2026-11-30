@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20012",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "GPT-6.2 Astra",
+    "Python 3 standard library"
+  ],
+  "summary": "When each active request holds memory until completion and its peak is known, sorting requests by additional memory needed gives the minimum capacity that permits serial completion without KV-cache eviction.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "Exact KV-memory reserve for completing a batch without eviction",
+    "argument": "For an order π, the needed initial free reserve is max(0,max_j[bπj−sum of previously released a]). After any completion the free reserve gains its original holding. Interchanging an inverted adjacent pair (larger b before smaller b) preserves feasibility at a given reserve, since the smaller request is already runnable and releases nonnegative memory. Thus ascending b attains the minimum, an application of the safe-sequence argument in the banker’s algorithm."
+  },
+  "artifact_file": "artifacts/davegoldblatt-kv-completion-reserve/README.md",
+  "proof_file": "artifacts/davegoldblatt-kv-completion-reserve/verify.py",
+  "references": [
+    "https://www.cs.utexas.edu/~EWD/transcriptions/EWD01xx/EWD123.html",
+    "https://doi.org/10.1287/stsy.2025.0106"
+  ],
+  "payload": {
+    "replay": "python3 verify.py",
+    "result": "Permutations verified for 625 four-request batches; example capacity: 10"
+  }
+}
