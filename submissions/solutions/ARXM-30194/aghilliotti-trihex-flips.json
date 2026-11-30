@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXM-30194",
+  "contribution_type": "reduction",
+  "github_handle": "aghilliotti",
+  "models_or_engines": [
+    "GPT-6.2 Sol (medium)",
+    "C++17 exhaustive enumeration",
+    "Python independent cross-check"
+  ],
+  "agent": "Codex",
+  "summary": "For Propp's Problem 19, every tileable simply connected polyhex through 15 cells has a connected two-tile flip graph. The search checked 918,837,374 fixed shapes at order 15, including 2,066,650 simply connected regions with multiple tilings. A counterexample needs at least 18 cells. Without simple connectivity there is a nine-cell region with two isolated tilings. A block-residue criterion proves uniqueness at arbitrary size whenever every adjacency block has at most three nonzero residues, including graphs with only edge and triangle blocks. The general conjecture remains open here.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "Propp’s Problem 19: minimum counterexample size and a block-residue criterion for uniqueness",
+    "argument": "The exact enumeration generates every connected fixed polyhex by anchored frontier growth. It tests simple connectivity with the Euler characteristic n-e+t, where e counts shared sides and t counts triple corners, and enumerates all exact covers by the two stone and three bone orientations. Two coverings share a flip exactly when they agree on all but two tiles. The complete counts agree with OEIS A001207 and the simply connected region counts agree with A121220. A second implementation with deduplicated set growth, flood-filled holes, and independent geometric tile tests reproduces every reported statistic through order nine. It checks the nine-cell holed example and verifies that every two-tile replacement on a six-cell region belongs to one of Propp's two move types. For the unlimited-size result, let k>=2 and fix a graph block B. Deleting its edges separates the graph into components R_v indexed by vertices v of B. Any connected tile of size k using vertices on both sides of R_v must contain v and covers exactly |R_v| mod k vertices of R_v. A crossing tile groups at least two positive residues summing to k. If B has at most three positive residues, it admits at most one crossing tile. Thus its residues determine exactly which endpoints of B edges are in the same tile. Applying this to every block fixes all edges internal to tiles, and the connected components of those edges determine the partition uniquely. This holds even when every connected vertex set of size k is allowed as a tile. Consequently a counterexample needs a larger simply connected region and a block with at least four nonzero residues modulo three. Appending any straight tail of length divisible by three at an extremal cell attaches it by a single edge. At most one tile could cross, and a crossing tile would leave a nonmultiple of three cells in the tail, so all tail bones are forced. This gives a bijection of flip graphs and propagates any counterexample to all larger orders in steps of three."
+  },
+  "artifact_file": "artifacts/aghilliotti-trihex-flips/report.txt",
+  "proof_file": "artifacts/aghilliotti-trihex-flips/verify_trihex.cpp",
+  "references": [
+    "https://arxiv.org/abs/2206.06472",
+    "https://faculty.uml.edu/jpropp/benzels.html",
+    "https://arxiv.org/abs/0808.0963",
+    "https://oeis.org/A001207",
+    "https://oeis.org/A121220"
+  ]
+}

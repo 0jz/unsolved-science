@@ -1,0 +1,142 @@
+Two-tile flip connectivity for stones-and-bones tilings
+Unsolved Science ARXM-30194, Propp's Problem 19
+
+Every tileable simply connected polyhex with at most 15 cells has a connected
+stones-and-bones flip graph. The exact search found 2,066,650 fixed simply
+connected polyhexes of order 15 with more than one tiling. The block-residue
+criterion below also gives a uniqueness result at arbitrary sizes, including
+for polyhexes whose adjacency graphs have only edge and triangle blocks.
+The general flip-connectivity question remains open in this report.
+
+1. Shape, tile, and move definitions
+
+In axial integer coordinates, cells are neighbors if their coordinate
+difference is one of (1,0), (0,1), (-1,1), (-1,0), (0,-1), (1,-1). A region
+is a finite edge-connected set of cells. A fixed shape is identified up to
+translation. Different rotations and reflections are retained. A stone is
+a translate of one of the two elementary triangles of cell centers, and a
+bone is a translate of three consecutive collinear cells in one of the
+three axial directions. Each of the five tiles contains one cell of each
+(x-y) mod 3 color.
+
+A tiling is an exact cover of the cells using these five tile types. A
+2-flip changes two tiles to two others occupying the same six cells. Two
+distinct tilings have such a flip precisely when they share all but two
+tiles. Any six-cell region that can be retiled by a 2-flip is connected:
+otherwise its two components each contain exactly one original tile and
+those two tiles are forced. The independent checker verifies all six-cell
+moves are of the two types in Propp's description, trading two opposite
+stones for two bones, or exchanging a stone and a bone for a stone of the
+same orientation and a bone of a different orientation.
+
+2. Exhaustive verification
+
+Starting at an anchor, the C++ code grows every edge-connected fixed shape
+by adding frontier cells. The anchor is the first cell in row-major order.
+Each choice marks that cell unavailable in its later siblings, and brings
+new neighbors into the frontier. This is the standard fixed-shape growth
+argument. For any target region containing the anchor, at each step the
+first available frontier choice belonging to that region is uniquely
+forced by the rule of never revisiting skipped siblings. As long as the
+partial shape is a strict subset, connectedness ensures that there is a
+frontier cell in the target. Thus each fixed shape is generated once.
+
+For a connected region with n cells, let e count adjacent pairs and t count
+corners at which all three incident cells are present. Its Euler
+characteristic is n-e+t. Starting from 6n edges and 6n vertices, shared
+cell sides remove e duplicate edges and 2e duplicate vertices. The t
+triple corners add back one each by inclusion-exclusion. A union of hexagonal
+cells is simply connected precisely when this Euler characteristic is 1.
+
+Unbalanced regions cannot tile by the color test above. For each remaining
+region the solver constructs all legal tile placements and enumerates every
+exact cover by branching on the tile covering the first uncovered cell.
+Breadth-first search checks the graph of those tilings. The C++ generation
+agrees with the fixed and simply connected polyhex counts in OEIS A001207
+and A121220. The Python cross-check uses a different generation procedure
+(add a cell and deduplicate by translation), a flood fill for holes, and
+coordinate tests on all possible triples, and reproduces all columns for
+3, 6, and 9 cells.
+
+ Cells         Fixed    Simply conn.     Tileable     Multiple   Disconn.   Disconn. holed
+     3            11              11            5            0          0               0
+     6           814             813          155            8          0               0
+     9        77,359          76,663        6,212          555          0              14
+    12     8,182,213       8,022,273      276,597       34,494          0           1,364
+    15   918,837,374     890,371,070   13,066,312    2,066,650          0         100,930
+
+The tileable, multiple, and disconnected columns refer to simply connected
+regions. Other orders up through 15 have no tilings because their areas are
+not divisible by three. A counterexample therefore requires at least 18 cells. An explicit nine-cell holed example has cell set
+
+    {(-2,1),(-1,-1),(-1,0),(-1,1),(0,-1),(0,1),(1,-1),(1,0),(2,-1)}.
+
+Its only two tilings are
+
+    {(-2,1),(-1,1),(0,1)}   {(-1,-1),(-1,0),(0,-1)}  {(1,-1),(1,0),(2,-1)}
+    {(-2,1),(-1,0),(-1,1)}  {(-1,-1),(0,-1),(1,-1)}  {(0,1),(1,0),(2,-1)}.
+
+They share no tile, so they are disconnected by two-tile flips. This check
+illustrates the role of simple connectivity in the conjecture.
+
+3. A block-residue criterion for uniqueness
+
+Let G be a finite connected graph and k>=2. For each block B, let R_v be
+the component containing v after deleting all edges of B, and set
+r_v = |R_v| mod k. If each block has at most three vertices v with r_v>0,
+then G has at most one partition into connected vertex sets of size k.
+
+The components after deleting B's edges are indexed by vertices of B.
+An outside path joining two vertices of B would put a bridge on a cycle
+or enlarge a biconnected block, contrary to maximality. Every component
+after deletion meets B by connectedness of G. A tile meeting both R_v and
+its complement must contain v, the sole connection to the complement, so
+there is at most one such tile for R_v. Its intersection with R_v has size
+r_v, interpreted in {0,...,k-1}, because all other tiles in R_v have size k.
+Each crossing tile therefore groups at least two positive-residue vertices
+of B whose residues sum to k. Since there are at most three positive
+residues, at most one crossing tile exists. Any valid tiling puts all
+positive-residue vertices of B in that single group, which fixes whether
+the two endpoints of each edge of B occupy the same tile. If all residues
+are zero, all edges of B join distinct tiles. Each edge belongs to one block,
+so this determines the edges internal to any tile. Their connected
+components are exactly the tiles, establishing uniqueness.
+
+The criterion includes all graphs whose blocks are edges or triangles
+for every k. For a polyhex with multiple stones-and-bones tilings, at least
+one block must have four or more vertices v with |R_v| nonzero modulo 3.
+
+4. Forced tails preserve every flip component
+
+Let n be the size of any tileable region R, and let (x,y) be its cell with
+maximum x and then maximum y. Attach 3h cells (x+i,y), 1<=i<=3h, for any
+h>=1. Only the first new cell touches R, along exactly one side of (x,y).
+Thus the tail attaches by a bridge in the cell adjacency graph. If a tile
+crossed that bridge, it would be the only crossing tile and cover one or
+two tail cells. This is impossible because the remaining tail cells must
+partition into triples and the tail length is divisible by three. The tail
+is a path with one tiling, by consecutive bones. Original region tilings
+therefore correspond bijectively to extended region tilings by adjoining
+these forced bones, preserving every flip edge. Attaching one cell along
+a single side does not change the number of holes. It follows that a
+counterexample of size n would propagate to every size n+3h. In particular,
+the nine-cell holed example gives a holed obstruction at every multiple of
+three from nine onward.
+
+5. Reproduction
+
+    g++ -std=c++17 -O3 -Wall -Wextra -Wpedantic verify_trihex.cpp -o /tmp/trihex
+    /tmp/trihex 15 > /tmp/trihex_counts.csv
+    cmp trihex_counts.csv /tmp/trihex_counts.csv
+    python3 crosscheck.py
+
+References
+
+- James Propp, Trimer covers in the triangular grid, Problem 19.
+  https://arxiv.org/abs/2206.06472
+- James Propp, The Benzel Tilings Site, updates and related publications.
+  https://faculty.uml.edu/jpropp/benzels.html
+- Iwan Jensen, A parallel algorithm for the enumeration of benzenoid hydrocarbons.
+  https://arxiv.org/abs/0808.0963
+- OEIS A001207, fixed polyhexes. https://oeis.org/A001207
+- OEIS A121220, fixed hole-free polyhexes. https://oeis.org/A121220
