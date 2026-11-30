@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "BIO-10047",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "BIO-10047 asks five questions about cortical computation and ends with 'What is the neural code?', a term it never defines; the questions have no preparation, species, recording modality or metric, it is filed under Ecology, and it claims a peer-review protocol that does not exist.",
+  "date": "2026-11-30",
+  "payload": {
+    "statement_words": 59,
+    "question_count": 5,
+    "undefined_target_term": "the neural code",
+    "subfield": "Ecology",
+    "tier": "tier3_hybrid_lab",
+    "adapter": "protocol_peer_review",
+    "verifier_path": null,
+    "signal_available_but_unspecified": [
+      "species and preparation",
+      "recording modality",
+      "behavioural task",
+      "metric"
+    ]
+  },
+  "spec_issue": {
+    "loophole": "The entry asks what the neural code is, which is the field's name for its unknown rather than a specification of it. A code is a mapping from a defined state to a defined observable; without saying which neurons, which stimuli, which behaviour and which decoding metric, every candidate answer - rate code, temporal code, population vector, dynamical trajectory - is compatible with the entry, and none can be refuted. The same applies to the other four questions: 'How important is the precise timing of action potentials' has no measure of importance, 'Is there a canonical computation performed by cortical columns' has no list of candidate computations to test and rests on a canonical-microcircuit assumption that is itself contested, and 'What level of simplification is suitable' is a modelling-philosophy question with no ground truth. No species, preparation, recording modality, task or analysis is named, so a mouse V1 calcium-imaging study and a monkey prefrontal electrophysiology study both appear to answer the entry and cannot be compared. The metadata adds three concrete faults: the subfield is Ecology for a systems-neuroscience entry, which routes it to the wrong reviewers; tier3_hybrid_lab with adapter protocol_peer_review is claimed with no protocol, no sample size and no acceptance threshold; and no verifier path exists, so a submission cannot be checked at all.",
+    "proposed_fix": "Replace the bundle with one decodable question and give it a metric. For example: 'In mouse primary visual cortex, during a specified discrimination task with a published dataset, compare rate coding against spike-timing coding by decoding stimulus identity from population activity: report accuracy for a rate-only decoder, a timing-aware decoder and a shuffled-control, with cross-validated splits and a pre-registered margin for declaring timing informative.' That names the system, the data, the comparison and the pass condition. Add a second item for the canonical-computation claim in the same form: 'Given simultaneous recordings from two cortical areas in a named task, test whether a single latent dynamical model fits both within a stated tolerance, or whether area-specific models are required.' Drop 'What is the neural code?' as a standalone question or define it as the decoding comparison above. Move the subfield to Systems Neuroscience or Cognitive Neuroscience, supply the protocol the tier asserts (or downgrade the tier), and add a verifier that reruns the decoding pipeline on the named dataset so the number can be reproduced rather than asserted."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Neural_coding",
+    "https://en.wikipedia.org/wiki/Cortical_column",
+    "https://en.wikipedia.org/wiki/Spike_sorting"
+  ]
+}
