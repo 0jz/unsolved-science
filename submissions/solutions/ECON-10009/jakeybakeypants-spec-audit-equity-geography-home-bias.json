@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ECON-10009",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "On the same 2018 U.S. common-stock portfolio, published home bias was 0.63 by issuer residence, 0.67 by parent nationality, and 0.44 by revenue exposure.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": {
+      "catalog_issue": "The pending exact-numeric verifier has no investor universe, security universe, observed positions, benchmark weights, or rule assigning securities to countries.",
+      "matched_fed_comparison": "Fetch the Federal Reserve's December 2020 accessible Figures 1a, 1b, 1c and 4. For each annual estimate, sum the four geography regions in each basis to verify that the common-stock portfolio total is conserved to the figures' public rounding. Divide foreign-attributed common stock by that total. Figure 4 supplies published market-capitalization-normalized bias by basis.",
+      "matched_tic_comparison": "Fetch Treasury's November 2026 2003–2025 nationality ZIP and use the common-stock CSV. For each end-December year, hold the residence-defined foreign-issuance universe fixed and check that the residence and nationality grand totals coincide. Divide the U.S. parent row after remapping by the original grand total. Foreign-residence companies allocated to U.S. nationality are still included in that fixed grand total.",
+      "illustrative_cutoff": "The 0.50 threshold means the portfolio's foreign share is half the corresponding market-capitalization foreign share. It illustrates how an unspecified threshold can change under a different mapping. It is not an established sharp definition of whether the puzzle is solved."
+    },
+    "key_numbers": {
+      "fed_2018": {
+        "published_home_bias": {
+          "nationality": 0.67,
+          "residence": 0.63,
+          "revenue": 0.44
+        },
+        "foreign_share_pct": {
+          "residence": 22.618526,
+          "nationality": 19.772882,
+          "revenue": 33.888157
+        },
+        "portfolio_total_usd_billions": {
+          "residence": 27225.47,
+          "nationality": 27225.47,
+          "revenue": 27225.47
+        },
+        "residence_minus_revenue_bias": 0.19
+      },
+      "fed_comparisons": {
+        "years": 16,
+        "years_residence_bias_at_least_0_50_and_revenue_bias_below_0_50": 15,
+        "mean_residence_minus_revenue_bias": 0.200625,
+        "2015_2018_frozen_2014_mae": {
+          "residence": 0.0225,
+          "nationality": 0.015,
+          "revenue": 0.01
+        }
+      },
+      "tic_2025": {
+        "fixed_universe_usd_millions": 12471492,
+        "mapped_to_us_parents_usd_millions": 1601284,
+        "mapped_to_us_parents_pct": 12.839554,
+        "cayman_islands": {
+          "residence_usd_millions": 808787,
+          "nationality_usd_millions": 103972,
+          "nationality_minus_residence_share_pp": -5.651409
+        },
+        "china_mainland": {
+          "residence_usd_millions": 295949,
+          "nationality_usd_millions": 820047,
+          "nationality_minus_residence_share_pp": 4.202368
+        }
+      },
+      "tic_2019_2025_heldout_identity_mapping_mae_pp": 6.716852
+    },
+    "loophole_free_spec": {
+      "id": "ECON-10009-B1",
+      "scope": "A U.S.-resident investor, end-December common-stock benchmark about portfolio allocation and residence, parent nationality, or revenue attribution. Its scope stops at the U.S. portfolios and source date ranges.",
+      "frozen_datasets": {
+        "home_bias": "Use the accessible Federal Reserve December 2020 Figures 1a, 1b, 1c and 4, 2003–2018. Pin the normalized figure-results SHA-256 in the artifact.",
+        "mapping_control": "Use the Treasury November 18, 2026 ZIP common-stock member, 2003–2025. Pin the archive SHA-256 and preserve TIC country codes."
+      },
+      "estimands": [
+        "For each basis b and year t let s(b,t) be foreign-attributed U.S.-resident common-stock holdings over all common-stock holdings in the fixed matched universe. Let m(b,t) be foreign-attributed market capitalization over global market capitalization of that basis's covered common-stock universe. The same issuer classification weights must apply to positions and corresponding market capitalization. Require 0 < m <= 1. Compute H(b,t) = 1 - s(b,t)/m(b,t).",
+        "Residence uses legal residence, nationality uses the parent-firm attribution consistent with the Fed note, and revenue uses fractional geographic sales weights. Use predeclared sources and missing-data rules for issuer matches and report both market-value coverage and a residual. Fractional weights including any residual must sum to one for each security.",
+        "The TIC control is D(j,t) = 100 * (nationality position minus residence position) / row 99996 residence grand total. Denominator 99996 includes U.S.-parent reallocations and remains fixed. D is a destination share difference in percentage points within TIC's residence-foreign common-stock universe, with no domestic-stock denominator inferred."
+      ],
+      "split": {
+        "home_bias_development": "2003–2010 Fed observations may be used for fitting. 2011–2014 may be used for validation and model selection. Freeze model, coverage rules, code and market-cap classifications before evaluating 2015–2018 results.",
+        "tic_geographic_and_temporal_holdout": "Development may use 2003–2018 in the remaining TIC destinations, excluding U.S. (1007), Bermuda (35602), Cayman Islands (36137) and mainland China (41408). Withhold the four destinations' nationality values and all 2019–2025 nationality values from fitting and model selection. Score those four destinations over 2019–2025. Public evaluation target labels cannot be model inputs.",
+        "allowed_evaluation_inputs": "Permit the same-year TIC legally resident common-stock observations and totals as exposure-mapping inputs, together with frozen point-in-time ownership and issuer characteristics. Require a reproducible list of all model inputs and date cutoffs. For Fed bias, use model-generated portfolio shares and a declared contemporaneous benchmark market-capitalization series classified under the same rules."
+      },
+      "co_primary_metrics_and_pass_thresholds": [
+        "On 2015–2018, score mean absolute error against the published H for all twelve basis-year cells. Require overall MAE at most 0.015 ratio units and MAE at most 0.025 in every basis. Also require foreign portfolio share MAE at most 2.0 percentage points in each basis against the corresponding Figure 1 portfolio shares. The 2014 persistence comparator's basis-specific errors are recorded in the baseline; the separate share requirement catches numerator and denominator errors that cancel in H.",
+        "Across the 28 TIC held-out destination-years, require MAE of D no greater than 2.0 percentage points overall and no greater than 3.0 percentage points for each destination. Identity mapping predicts zero for every D and has MAE 6.716852 percentage points. Require full coverage of the fixed evaluation sample and conservation of each TIC grand total."
+      ],
+      "additional_evidence_for_an_explanation": "For a claim about what causes the preference for domestic stock, specify the proposed economic friction and provide an executable matched ablation that disables it while holding the observed stock universe, geographic mappings, market-capitalization benchmark and other fitted parameters fixed. Require the full model to pass both co-primary thresholds and improve held-out home-bias MAE by at least 20% relative to the ablation. An ablation with zero error cannot demonstrate incremental explanatory value. A descriptive reclassification can pass as a measurement result.",
+      "explicit_non_passes": [
+        "Combining a residence-classified holdings numerator with a nationality- or revenue-classified market-capitalization denominator.",
+        "Counting holdings transferred to the U.S. parent category by TIC remapping as a stock purchase or a change in investors' portfolio choices.",
+        "Using the TIC grand total as a denominator for the share of all U.S. wealth in foreign equity. It covers the fixed residence-foreign common-stock universe.",
+        "Substituting fund shares, total equity, flows, nominal issuance, or exporter sales for the prescribed common-stock positions and market values.",
+        "Claiming that revenue exposure is the place of issuance, is equivalent to foreign voting rights, or measures the same risk as holding foreign stocks.",
+        "Hard-coding the public test values, fitting on scored years or destinations, choosing one geographic definition after scoring, or omitting source coverage and residual disclosures."
+      ]
+    },
+    "explicit_non_passes": [
+      "Combining a residence-classified holdings numerator with a nationality- or revenue-classified market-capitalization denominator.",
+      "Counting holdings transferred to the U.S. parent category by TIC remapping as a stock purchase or a change in investors' portfolio choices.",
+      "Using the TIC grand total as a denominator for the share of all U.S. wealth in foreign equity. It covers the fixed residence-foreign common-stock universe.",
+      "Substituting fund shares, total equity, flows, nominal issuance, or exporter sales for the prescribed common-stock positions and market values.",
+      "Claiming that revenue exposure is the place of issuance, is equivalent to foreign voting rights, or measures the same risk as holding foreign stocks.",
+      "Hard-coding the public test values, fitting on scored years or destinations, choosing one geographic definition after scoring, or omitting source coverage and residual disclosures."
+    ],
+    "how_to_reproduce": {
+      "command": "python3 submissions/solutions/ECON-10009/artifacts/jakeybakeypants-baseline-audit-econ-10009.py",
+      "requirements": "Python 3.10+ standard library, live HTTPS access to Treasury and Federal Reserve.",
+      "output": "The script emits identical stdout and jakeybakeypants-baseline-results-econ-10009.json. Use --fed-html and --tic-zip to replay archived source files without a network request."
+    },
+    "limitations": [
+      "The aggregate published Fed figures are rounded and use proprietary security-level source inputs. The script independently derives the shares and classification contrasts from public inputs and verifies the published home-bias figures as benchmarks. It cannot regenerate the underlying security-level estimates or unrounded denominators.",
+      "Revenue attribution is a proxy for commercial exposure. Revenue shares are imperfect measures of cash-flow risk and do not identify optimal portfolios or investor motives.",
+      "The Fed figures and Treasury archive have distinct coverage. Their overlapping years are used within each source and never pooled as if the underlying security universes matched. Treasury's remapping is itself an estimated classification.",
+      "The thresholds define a proposed benchmark. Historical holdouts are public and cannot be considered blind evidence. Passing measures consistency with the specified U.S. benchmark and supports no claim of universal resolution."
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-econ-10009.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-econ-10009.py",
+  "spec_issue": {
+    "loophole": "The exact-numeric criterion specifies neither what makes stock foreign nor the matched market-capitalization denominator. The Fed's 2018 estimate crosses an illustrative 0.50 threshold when exposure is measured by revenues instead of issuer residence, without changing the portfolio. A proposed explanation can therefore appear to clear a threshold by changing the classification of the same securities. In the separate 2025 Treasury archive, $1,601,284 million of legally foreign common stock maps to U.S. parents without a change in the aggregate position.",
+    "proposed_fix": "Adopt ECON-10009-B1, a U.S. common-stock benchmark scoring all three matched home-bias definitions and a separate prospective-style historical check of destination remapping within a fixed legally foreign holdings universe."
+  },
+  "references": [
+    "https://doi.org/10.17016/2380-7172.2829",
+    "https://doi.org/10.17016/2380-7172.2446",
+    "https://www.federalreserve.gov/econres/notes/feds-notes/globalization-and-the-reach-of-multinationals-implications-for-portfolio-accessible-20201218.htm",
+    "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/feds_note_nationalitydata_to2025.zip",
+    "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/shc2025r.pdf"
+  ]
+}
