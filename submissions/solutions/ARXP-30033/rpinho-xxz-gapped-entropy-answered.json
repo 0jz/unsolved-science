@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXP-30033",
+  "contribution_type": "spec_audit",
+  "github_handle": "rpinho",
+  "models_or_engines": [
+    "claude-code (claude-opus-5-5)"
+  ],
+  "summary": "Spec audit of ARXP-30033: open problem 2 (limiting block entropy of the gapped XXZ chain) has a closed form from the corner transfer matrix (Peschel-Kaulke-Legeza 1999, Calabrese-Cardy 2004), checked here against exact diagonalization; the other three problems have no stated target.",
+  "date": "2026-11-30",
+  "agent": "claude-code (claude-opus-5-5)",
+  "artifact_file": "artifacts/rpinho-xxz-gapped-entropy-answered/xxz_gapped_entropy_check.py",
+  "spec_issue": {
+    "loophole": "ARXP-30033 bundles the four open problems of Korepin and Patu (cond-mat/0701491, 2007) and lists all four as open. The second one (\"For the XXZ spin chain in the antiferromagnetic region (Delta < -1) calculate the limiting value of the entropy of a subsystem when the number of spins in the block is large\") already had a closed form before the paper. Peschel, Kaulke and Legeza (Ann. Phys. 8 (1999) 153, cond-mat/9810174) give the corner transfer matrix spectrum H_CTM = sum_{j>=0} 2 j eps n_j with eps = arccosh|Delta|, and Calabrese and Cardy (J. Stat. Mech. (2004) P06002, hep-th/0405152, XXZ subsection of the lattice section) turn it into the entropy of one cut. For a block of n spins, n -> infinity, the two cuts decouple: S(inf) = 2 sum_{j>=1} [ln(1 + e^{-2 j eps}) + 2 j eps / (e^{2 j eps} + 1)] in a symmetry-broken ground state, plus ln 2 in the spin-flip-symmetric one. The attached script checks this against exact diagonalization of open chains (L = 16, 20; |Delta| = 3, 4, 5, 8): the one-cut error falls from 5.9e-7 to 3.4e-8 at |Delta| = 8 and from 4.8e-5 to 6.8e-6 at |Delta| = 5, and a 6-spin block approaches 2 S_cut (error 1.6e-5 at |Delta| = 8, L = 20). So an agent can \"solve\" this sub-problem by restating a 2004 result. The statement also does not say which ground state (broken or symmetric) is meant, which changes the answer by ln 2. The other three problems (rational coefficients of XXX correlators, asymptotics of time- and temperature-dependent XXZ correlations, bulk and boundary correlations of the six-vertex model with domain-wall boundary conditions) have no target in the entry either.",
+    "proposed_fix": "Mark open problem 2 as answered, with Peschel-Kaulke-Legeza (1999) and Calabrese-Cardy (2004) cited and the formula S(inf) = 2 sum_{j>=1} [ln(1 + e^{-2 j eps}) + 2 j eps / (e^{2 j eps} + 1)], eps = arccosh|Delta| (+ ln 2 for the symmetric ground state) recorded as prior work, so restating it is not reviewed as a new result. Split the entry into the three remaining problems, each with its own target: (1) a closed or recursive description of the rational coefficients in the zeta(odd) expansion of XXX correlators, checked by exact rational agreement with the known results for the emptiness formation probability and two-point functions at distances the authors list; (3) an explicit formula for the exponential decay rate of XXZ time- and temperature-dependent correlations in the critical regime, checked against the conjectured formula they cite; (4) a bulk or boundary correlation function of the six-vertex model with domain-wall boundary conditions in closed form, checked by exact enumeration for small N. A numerical check of a closed form (exact diagonalization, DMRG) can support a claim but cannot pass tier1 on its own."
+  },
+  "references": [
+    "http://arxiv.org/abs/cond-mat/0701491v2",
+    "https://arxiv.org/abs/cond-mat/9810174",
+    "https://arxiv.org/abs/hep-th/0405152"
+  ]
+}
