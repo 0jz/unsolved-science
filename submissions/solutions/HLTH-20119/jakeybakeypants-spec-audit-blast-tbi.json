@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20119",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20119: exposes unmeasurable OpenAlex editorial stub for Front. Neurol. (2010) with no blast-overpressure dosimetry, PTSD/impact-TBI differential comparator, objective neuroimaging/biomarker endpoint, or verifier; backed by a live 4-API audit (Crossref, Ensembl REST, Open Targets v4, ClinicalTrials.gov v2) showing blast-TBI is only 2.27% (65/2,866) of TBI trials, 44.6% co-involve PTSD, and only 3.1% (2/65) track blast-overpressure dosimetry, formalizing HLTH-20119-B1.",
+  "date": "2026-11-30",
+  "payload": {
+    "problem_id": "HLTH-20119",
+    "title": "Blast induced brain injuries -- a grand challenge in TBI research",
+    "result": "Spec audit and live 4-API neurology/clinical-trial baseline, not a TBI diagnostic or therapeutic: HLTH-20119 is currently an unmeasurable OpenAlex stub ('Peer-reviewed open frontier (2010, 13 citations)... Ready for anti-loophole formalization') pointing to a specialty grand-challenge editorial (Front. Neurol. 2010, doi:10.3389/fneur.2010.00001), with generic two-stage criteria and an unregistered verifier_repo ('verifiers/pending/hlth-20119'). Our live 4-API audit grounds five canonical TBI fluid biomarkers (GFAP, UCHL1, MAPT, NEFL, S100B; Open Targets v4 pan-neurodegenerative scores 0.3506-0.8715) and proves via ClinicalTrials.gov v2 that blast-TBI represents only 2.27% (65/2,866) of registered TBI studies, of which 44.6% (29/65) co-involve PTSD, only 3.1% (2/65) measure objective blast-overpressure dosimetry, and only 10.8% (7/65) track fluid TBI biomarkers. This audit formalizes benchmark HLTH-20119-B1.",
+    "method": "Audited the HLTH-20119 catalog entry and implemented a zero-dependency Python 3.12 script querying four live public APIs: (1) Crossref REST API for the source editorial (doi:10.3389/fneur.2010.00001), Mac Donald et al. DTI blast-TBI study (NEJM 2011, doi:10.1056/NEJMoa1008069), and ALERT-TBI GFAP/UCH-L1 study (Lancet Neurol. 2018, doi:10.1016/S1474-4422(18)30231-X); (2) Ensembl REST API + (3) Open Targets v4 GraphQL API for five TBI biomarkers (GFAP, UCHL1, MAPT, NEFL, S100B); and (4) ClinicalTrials.gov v2 REST API comparing all TBI studies vs. blast-TBI studies, PTSD co-occurrence, blast-overpressure dosimetry, and fluid biomarker inclusion.",
+    "loophole": "The catalog statement for HLTH-20119 is generic OpenAlex boilerplate ('Peer-reviewed open frontier (2010, 13 citations) in Medicine & Clinical Sciences > Neurology & Neurosurgery. Ready for anti-loophole formalization...') paired with a generic two-stage criterion and an unregistered verifier ('verifiers/pending/hlth-20119'). It specifies no primary-blast overpressure dosimetry (kPa/psi peak overpressure and impulse), no differential comparator arms (blast-only TBI vs. blunt/impact TBI vs. combat-exposed PTSD without blast), and no objective diagnostic or functional endpoint. Under this wording, three major neurotrauma loopholes falsely pass: (1) Generic blunt/impact-TBI models or pan-neurodegenerative biomarkers (GFAP/UCHL1/NfL/tau) trained on civilian CT-positive trauma without proving specificity to primary blast injury; (2) Symptom-checklist classifiers that confound primary blast TBI with comorbid PTSD (44.6% of registered blast-TBI studies co-involve PTSD); or (3) Uncalibrated rodent shock-tube studies or self-reported blast-exposure cohorts lacking physical overpressure dosimetry (96.9% of registered blast-TBI studies lack overpressure dosimetry).",
+    "loophole_free_spec": {
+      "id": "HLTH-20119-B1",
+      "name": "Dosimetry-Anchored Blast-TBI Differential Diagnostic & Neuroprotection Benchmark",
+      "source_paper": {
+        "citation": "Blast induced brain injuries -- a grand challenge in TBI research. Front. Neurol. 1:1 (2010). doi:10.3389/fneur.2010.00001",
+        "clinical_anchors": [
+          "Mac Donald CL et al. Detection of blast-related traumatic brain injury in U.S. military personnel. N. Engl. J. Med. 364:2091-2100 (2011). doi:10.1056/NEJMoa1008069",
+          "Bazarian JJ et al. Serum GFAP and UCH-L1 for prediction of absence of intracranial injuries on head CT (ALERT-TBI). Lancet Neurol. 17:782-789 (2018). doi:10.1016/S1474-4422(18)30231-X"
+        ]
+      },
+      "co_primary_outcomes": [
+        "Co-primary 1 (Diagnostic / Biomarker Specificity Track with Physical Dosimetry): In a prospective cohort with quantitative blast-overpressure dosimetry (peak overpressure kPa/psi, positive-phase duration, and cumulative impulse via wearable blast gauges) AND three comparator arms (primary blast-exposed TBI, blunt/impact TBI, and combat/stress-matched PTSD-only controls), achieve external-cohort differential classification ROC-AUC >= 0.85 AND PR-AUC >= 0.75 distinguishing primary blast TBI from BOTH PTSD-only controls and blunt-impact TBI using objective multimodal signatures (acute/subacute blood biomarkers such as GFAP/UCH-L1/NfL/p-tau + quantitative DTI/MRI white-matter metrics).",
+        "Co-primary 2 (Neuroprotection / Therapeutic Track): For any intervention claiming to treat or prevent blast-induced brain injury, demonstrate in a pre-registered randomized controlled trial (CONSORT/ITT, powered >= 80%, >= 6-month follow-up) clinically meaningful functional/cognitive recovery (GOSE improvement >= 1 point or validated neurocognitive/RPQ composite gain >= 0.5 SD, p < 0.01) accompanied by objective biomarker/DTI injury reduction, adjusted for baseline PTSD severity (PCL-5)."
+      ],
+      "explicit_non_passes": [
+        "Civilian blunt/impact TBI biomarkers or CT-triage models (e.g., GFAP/UCH-L1 alone) without demonstrating differential specificity against primary blast TBI and PTSD-only controls.",
+        "Self-reported blast-exposure cohorts without physical overpressure dosimetry or objective neuroimaging/fluid-biomarker verification.",
+        "Unvalidated rodent shock-tube or finite-element head-model simulations presented as clinical blast-TBI solutions without human translational validation.",
+        "Symptom-only classifiers (RPQ/concussion questionnaires) that fail to separate primary blast neurotrauma from comorbid PTSD (PCL-5)."
+      ],
+      "pass_criteria": "Diagnostic track: dosimetry-anchored prospective multimodal classifier achieving external ROC-AUC >= 0.85 and PR-AUC >= 0.75 separating primary blast TBI from BOTH PTSD-only and blunt-impact TBI comparators; Therapeutic track: pre-registered RCT (>= 6 months, PCL-5 adjusted) achieving validated GOSE/neurocognitive recovery plus objective biomarker/DTI reduction."
+    },
+    "key_numbers": {
+      "crossref_source_2010_citations": 6,
+      "crossref_macdonald_2011_nejm_citations": 528,
+      "crossref_alert_tbi_2018_citations": 608,
+      "gfap_opentargets_top_score": 0.8715,
+      "uchl1_opentargets_top_score": 0.8017,
+      "mapt_opentargets_top_score": 0.7883,
+      "nefl_opentargets_top_score": 0.8037,
+      "s100b_opentargets_top_score": 0.3506,
+      "ctgov_all_tbi_studies": 2866,
+      "ctgov_blast_tbi_studies": 65,
+      "ctgov_blast_share_of_tbi_pct": 2.27,
+      "ctgov_blast_tbi_with_ptsd": 29,
+      "ctgov_blast_tbi_ptsd_confound_pct": 44.62,
+      "ctgov_blast_tbi_with_dosimetry": 2,
+      "ctgov_blast_tbi_dosimetry_pct": 3.08,
+      "ctgov_blast_tbi_with_fluid_biomarkers": 7,
+      "ctgov_blast_tbi_biomarker_pct": 10.77
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API, Ensembl REST API (GRCh38), Open Targets Platform v4 GraphQL API, and ClinicalTrials.gov v2 REST API queried on 2026-11-30.",
+      "caveats": [
+        "Some military blast-overpressure dosimetry studies are conducted under DoD/VA observational registries not registered on ClinicalTrials.gov, though ClinicalTrials.gov accurately reflects the scarcity of dosimetry-anchored clinical trials (3.1%).",
+        "Open Targets v4 scores confirm that GFAP, UCHL1, MAPT, NEFL, and S100B are broad neuroinjury/neurodegeneration genes, reinforcing why differential comparator arms are required."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/HLTH-20119/artifacts/jakeybakeypants-baseline-audit-hlth20119.py (Python 3.12 standard library only, zero external dependencies). Queries live Crossref, Ensembl REST, Open Targets v4, and ClinicalTrials.gov v2 APIs, prints the TBI biomarker and blast-TBI trial landscape, writes jakeybakeypants-baseline-audit-hlth20119-results.json, and exits 0 iff all API queries succeed.",
+    "limitations": "This is a specification audit and live 4-API baseline only. It does not train a blast-TBI classifier, does not run a clinical trial or shock-tube experiment, and does not register a verifier under verifiers/hlth-20119/.",
+    "references": [
+      "https://doi.org/10.3389/fneur.2010.00001",
+      "https://doi.org/10.1056/NEJMoa1008069",
+      "https://doi.org/10.1016/S1474-4422(18)30231-X",
+      "https://clinicaltrials.gov/api/v2/studies"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hlth20119-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20119.py",
+  "spec_issue": {
+    "loophole": "HLTH-20119 is an unmeasurable OpenAlex stub ('Peer-reviewed open frontier (2010, 13 citations)... Ready for anti-loophole formalization') for a specialty grand-challenge editorial (Front. Neurol. 2010, doi:10.3389/fneur.2010.00001), with generic two-stage criteria and an unregistered verifier ('verifiers/pending/hlth-20119'). It specifies no physical blast-overpressure dosimetry, no differential comparator arms (blunt-impact TBI and PTSD-only controls), and no objective diagnostic or functional endpoint. Our live 4-API audit (Crossref, Ensembl, Open Targets v4, ClinicalTrials.gov v2) confirms that canonical TBI fluid biomarkers (GFAP=0.8715, UCHL1=0.8017, MAPT=0.7883, NEFL=0.8037, S100B=0.3506) are pan-neurodegenerative rather than blast-specific, while out of 2,866 TBI studies only 65 (2.27%) target blast-TBI—of which 44.6% (29/65) co-involve PTSD, only 3.1% (2/65) measure blast-overpressure dosimetry, and only 10.8% (7/65) track fluid biomarkers. Under the current wording, blunt-TBI classifiers, PTSD-confounded symptom scores, or uncalibrated rodent shock-tube models falsely pass.",
+    "proposed_fix": "Formalize HLTH-20119 as benchmark HLTH-20119-B1 (Dosimetry-Anchored Blast-TBI Differential Diagnostic & Neuroprotection Benchmark): (1) Diagnostic track (Co-primary 1): require prospective cohorts with wearable blast-overpressure dosimetry (peak kPa/psi and cumulative impulse) plus three comparator arms (primary blast TBI, blunt/impact TBI, and stress-matched PTSD-only controls), achieving external ROC-AUC >= 0.85 and PR-AUC >= 0.75 distinguishing primary blast TBI from BOTH PTSD-only and blunt-impact TBI using objective multimodal signatures (fluid biomarkers GFAP/UCH-L1/NfL/p-tau + quantitative DTI/MRI). (2) Therapeutic track (Co-primary 2): require pre-registered RCTs (CONSORT/ITT, >= 6-month follow-up, adjusted for PCL-5 PTSD severity) demonstrating validated GOSE or neurocognitive recovery (>= 0.5 SD) plus objective biomarker/DTI injury reduction. (3) Explicitly reject civilian blunt-TBI-only models, self-reported exposure without dosimetry, PTSD-confounded symptom checklists, and rodent/FEM-only simulations."
+  },
+  "references": [
+    "https://doi.org/10.3389/fneur.2010.00001",
+    "https://doi.org/10.1056/NEJMoa1008069",
+    "https://doi.org/10.1016/S1474-4422(18)30231-X",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
