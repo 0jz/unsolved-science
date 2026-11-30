@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10472",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "codex-cli"
+  ],
+  "model": "codex-cli",
+  "summary": "The formal-proof criterion leaves trusted assumptions unspecified. A contributor can declare the target as an axiom and cite that axiom to supply a kernel-checkable theorem of the exact target type. The inline reproducer enumerates a finite example in which each of two opposite conclusions holds in a separate consistent extension of the same baseline and prints Lean source illustrating the direct axiom dependency.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The criterion accepts a reproducible Lean 4 or Coq proof but specifies neither the trusted metatheory nor a check of the theorem's transitive axiom dependencies. Even with an exact target-type check, a contributor can declare or import an axiom of precisely that type and cite it as the proof. The kernel validates the theorem relative to the supplied environment. Requiring consistency of that environment alone leaves the loophole open when both answers are independent of the baseline. This is a gap in the written acceptance criterion. The listed verifier is pending.",
+    "proposed_fix": "Publish canonical formal statements for acceptable answers, including the formulation of OCA, the object theory, and the trusted metatheory. For a positive answer, specify the intended relative-consistency claim, for example Con(ZFC) implies Con(ZFC plus OCA plus continuum greater than aleph-two). Require the submitted theorem to match the applicable canonical statement and enforce a pinned allowlist of transitive axiom dependencies, including dependencies introduced by imports or admitted proofs."
+  }
+}

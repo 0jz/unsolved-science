@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10383",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "codex-cli"
+  ],
+  "model": "codex-cli",
+  "summary": "The exact numeric verification criterion specifies arithmetic precision but omits the coverage and tail obligations required by the Littlewood conjecture. An exact rational-grid test passes every pair while the same threshold and search window yield zero witnesses for an irrational pair in the sampled square.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The catalog lists exact algebraic or numeric verification with zero approximation as an alternative to a formal proof, without requiring a certificate for all real pairs and arbitrarily late indices. Every pair with a rational coordinate has infinitely many exact zeros at multiples of that coordinate's denominator, so even exhaustive coverage of rational pairs misses the hard cases. The reproduction finds an exact zero in [1024, 2048] for every pair of fractions in [0, 1] with reduced denominators at most 32. At epsilon = 1/32768, integer comparisons give zero witnesses among the same 1025 indices for alpha = beta = sqrt(2) - 1, and show a witness at n = 5741. The verifier is pending, so this finding concerns the written acceptance criterion.",
+    "proposed_fix": "Require a proof or a soundly checked certificate establishing that for every real alpha and beta, every epsilon > 0, and every positive integer N, there exists an integer n >= N with n*||n*alpha||*||n*beta|| < epsilon. Classify finite searches and results for restricted families as evidence or explicitly scoped milestones."
+  }
+}
