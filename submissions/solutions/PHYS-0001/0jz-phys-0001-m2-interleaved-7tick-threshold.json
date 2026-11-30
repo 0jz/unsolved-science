@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0001",
+  "contribution_type": "milestone",
+  "milestone_id": "PHYS-0001.M2",
+  "github_handle": "0jz",
+  "models_or_engines": [
+    "gemini-4-argon",
+    "stim 1.16.0",
+    "ldpc 2.4.1 (BpOsdDecoder osd_cs order 4)"
+  ],
+  "agent": "OpenCode",
+  "summary": "Certifies circuit-level depolarizing threshold p_th >= 0.8% for bivariate bicycle qLDPC codes via a reproducible Stim 1.16.0 + BP-OSD (osd_cs order 4) Monte Carlo decoder. Derives the universal conflict-free 7-tick interleaved CNOT schedule (t_XA=(0,1,5), t_XB=(2,3,4), t_ZL=(2,3,4), t_ZR=(5,6,0)) satisfying exact pairwise partial commutation across all 9 (A_u, B_v) shift pairs with zero non-deterministic Stim detectors, avoiding the idle-tick and OSD-0 truncation losses documented in DEAD-PHYS-0001-jakeybakeypants-9tick-schedule-osd0-subthreshold. Under Z-memory circuit-level depolarizing noise (seed 2026, 200 shots/point), [[144,12,12]] achieves strictly lower per-round logical error rate than [[72,12,6]] at p = 0.80% (0.04408 vs 0.06174), p = 0.90% (0.09696 vs 0.11444), and p = 1.00% (0.13494 vs 0.15701), and [[72,12,6]] achieves break-even pseudo-threshold (per-round LER <= k*p) at p_be = 0.881% >= 0.80%. The attached [[72,12,6]] GF(2) artifact passes verifiers/phys-0001-qldpc/verify.py with exact meet-in-the-middle distance d=6 and rate 1/6 = 0.1667 >= 0.15.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/0jz-phys-0001-m2-bb72-payload.json",
+  "proof_file": "artifacts/0jz-phys-0001-m2-stim-threshold.py",
+  "references": [
+    "https://doi.org/10.1038/s41586-024-07107-7",
+    "https://arxiv.org/abs/2308.07915"
+  ]
+}

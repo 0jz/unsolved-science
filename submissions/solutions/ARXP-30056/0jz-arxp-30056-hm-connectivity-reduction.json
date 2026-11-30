@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXP-30056",
+  "contribution_type": "reduction",
+  "github_handle": "0jz",
+  "models_or_engines": [
+    "gemini-4-argon",
+    "Python stdlib + NetworkX 3.6.1 graph atlas",
+    "exact integer degree-pair arithmetic"
+  ],
+  "agent": "OpenCode",
+  "summary": "Reduction of the residual minimum Hyper-Zagreb problem under fixed vertex- or edge-connectivity to finite exact integer optimization. The source paper resolved the MAXIMUM case; its conclusion leaves the minimum and extremal characterization open. HM(G)=sum_{uv}(d_u+d_v)^2=sum_v d_v^3+2*M2, so it is an integer function of degree multiplicities. The artifact enumerates all 994 connected graphs on 3..7 vertices and tabulates 20 vertex-connectivity minima and 20 edge-connectivity minima with explicit witnesses. It proves computationally for this range that the minimum at kappa=1 or lambda=1 is the path (HM=16n-30), at kappa=2 or lambda=2 is the cycle (HM=16n), and at kappa=lambda=n-1 is K_n (HM=2*n*(n-1)^3); higher-connectivity witnesses are also recorded. Strict HM increase under every non-edge addition and the degree-cube formula are verified. General-n proofs remain open.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "Residual open problem: minimum HM and extremal graphs for fixed order with prescribed vertex-connectivity or edge-connectivity",
+    "argument": "Hayat et al. posed sharp HM bounds under prescribed connectivity; Das and Bera resolved the maximum case, while their conclusion explicitly leaves the minimum case open. Because HM(G) = sum_v d_v^3 + 2*sum_{uv}d_u*d_v, each connectivity instance reduces to an integer optimization over degree-pair multiplicities subject to kappa(G)=k or lambda(G)=l. The attached artifact enumerates the NetworkX graph atlas (994 connected graphs on 3..7 vertices), computes node/edge connectivity with NetworkX, and records the exact minimal HM graph for every attainable (n,k) and (n,l). The finite records identify paths for connectivity 1 (HM=16n-30), cycles for connectivity 2 (HM=16n), and complete graphs for connectivity n-1 (HM=2*n*(n-1)^3) throughout the enumerated range; the remaining records provide candidate extremal structures for higher connectivity. Self-tests verify the degree-cube identity and strict HM growth under all non-edge additions. This is a finite exact reduction and certificate table, not a general theorem: arbitrary n and extremal-graph classification remain open."
+  },
+  "artifact_file": "artifacts/0jz-arxp-30056-hm-connectivity-report.json",
+  "proof_file": "artifacts/0jz-arxp-30056-hm-connectivity-reduction.py",
+  "references": [
+    "https://arxiv.org/abs/2605.00044"
+  ]
+}

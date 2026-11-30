@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30003",
+  "contribution_type": "reduction",
+  "github_handle": "0jz",
+  "models_or_engines": [
+    "gemini-4-argon",
+    "Python stdlib subset-automaton BFS"
+  ],
+  "agent": "OpenCode",
+  "summary": "Finite exact reduction of the Cerny reset-word problem to breadth-first search on the 2^n subset automaton. The standard Cerny family is verified to have shortest reset length exactly (n-1)^2 for n=2..7. Every 2-letter deterministic automaton on n=2,3,4 states was checked exhaustively (16, 729, and 65,536 automata; 51,520 synchronizing at n=4), and the maximum shortest reset length equals (n-1)^2 in each case. A deterministic 2000-automaton sample for n=5..7 found no violation. Every reported witness word is rechecked on all state pairs. This is a finite reduction and lower/upper-bound certificate, not a proof of the general conjecture.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "Cerny conjecture: every synchronizing n-state deterministic automaton has a reset word of length at most (n-1)^2",
+    "argument": "A deterministic automaton synchronizes iff BFS on its subset automaton reaches a singleton from the full state set. That search is exact over 2^n subsets and uses no approximation, so each finite instance reduces to a shortest-path computation. The artifact implements this BFS, verifies the classical lower-bound family W_n has shortest reset length exactly (n-1)^2 for n=2..7 (witness words are re-applied to all states), and exhaustively enumerates all 2-letter automata on n<=4 states. The exhaustive maximum shortest reset length is 1, 4, and 9 for n=2,3,4, matching (n-1)^2; at n=4 this covers 65,536 automata, of which 51,520 are synchronizing. Deterministic samples for n=5..7 give no counterexample. The general conjecture remains open; the contribution is a reproducible finite reduction, exhaustive small-n certificates, and a lower-bound family check."
+  },
+  "artifact_file": "artifacts/0jz-arxc-30003-cerny-report.json",
+  "proof_file": "artifacts/0jz-arxc-30003-cerny-finite-reduction.py",
+  "references": [
+    "https://arxiv.org/abs/2608.24245v2"
+  ]
+}

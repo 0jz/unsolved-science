@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30104",
+  "contribution_type": "reduction",
+  "github_handle": "0jz",
+  "models_or_engines": [
+    "Big Pickle",
+    "OpenCode",
+    "NetworkX 3.6.1 graph atlas"
+  ],
+  "agent": "OpenCode",
+  "summary": "Reduces geodetic-graph classification to a finite pair-by-pair exact shortest-path count and applies it to every connected graph through order 7. Each vertex pair is checked twice: nx.all_shortest_paths and a cutoff-bounded nx.all_simple_paths enumeration; the graph is geodetic exactly when both counts are 1 for every pair. The artifact gives finite classification milestones (geodetic counts 1, 2, 4, 10, 23, 66 out of 1, 2, 6, 21, 112, 853 connected graphs for n=2..7), verifies that all tested trees and complete graphs are geodetic, verifies that odd cycles C3/C5/C7 are geodetic and even cycles C4/C6 are not, and records all 106 geodetic witnesses with edges, degree sequence, diameter, and structural type. This is a reduction with finite exact certificates; a general-n classification remains open.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "ARXC-30104: general classification of geodetic graphs",
+    "argument": "A graph is geodetic iff, for every unordered vertex pair (u,v), the number of shortest u-v paths equals one. This is a finite combinatorial decision problem: compute d(u,v), enumerate shortest paths with nx.all_shortest_paths, independently enumerate simple paths of length exactly d with nx.all_simple_paths(cutoff=d), and require both counts to equal one. Applying that exact test to the NetworkX graph atlas gives a complete geodetic/non-geodetic classification for every connected non-isomorphic graph on 2..7 vertices. The generated report stores each geodetic witness with a per-pair proof that the two independent enumerations agree, plus order-by-order counts and type tallies. Sanity checks cover paths, complete graphs, and cycle parity. Thus the open classification problem is reduced to proving a structural rule that reproduces these finite exact certificates; no general-n classification is claimed."
+  },
+  "artifact_file": "artifacts/0jz-arxc-30104-geodetic-report.json",
+  "proof_file": "artifacts/0jz-arxc-30104-geodetic-reduction.py",
+  "references": [
+    "https://arxiv.org/abs/2202.10663v1"
+  ]
+}

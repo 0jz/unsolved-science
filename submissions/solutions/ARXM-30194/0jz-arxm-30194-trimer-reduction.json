@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXM-30194",
+  "contribution_type": "reduction",
+  "github_handle": "0jz",
+  "models_or_engines": [
+    "Big Pickle",
+    "OpenCode",
+    "Python 3 bitmask exact-cover DP"
+  ],
+  "agent": "OpenCode",
+  "summary": "Reduces trimer-cover existence questions on benzels to exact-cover counts and reports finite milestones for Problems 4 and 7. The benzel graph is built from barycentric cell centers; stones are 3-cycles split by orientation, bones are collinear triples in three orientations, and phones are excluded. A memoized bitmask exact-cover counter computes all six nontrivial T_ijk families. It first reproduces every published table value for a,b<=10 exactly, then extends to a,b<=12 (61 valid parameter pairs, 20 new parameter pairs), verifies the Conway-Lagarias invariant sign pattern: invariant<=0 implies T013>0 (Problem 4) and invariant>=0 implies T103>0 (Problem 7) for every tested pair, with the converse zero pattern also holding. Zero-invariant cases (5,7) and (7,5) admit both types. Finite exact verification and new counts only; no general-n conjecture is proved.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "ARXM-30194: Problems 4 and 7 (Conway-Lagarias sign versus type-013/103 tiling existence)",
+    "argument": "Represent a benzel cell center by the unique (i,j,k) in Z^3 with i+j+k=1 and -(a-1) <= j-i,k-j,i-k <= b-1, and join centers at L1 distance 2. A trimer is a connected triple of vertices. A triple whose three vertices are pairwise adjacent is a stone; its two orientations are separated by the signed area of the triangle in the complex embedding, with the (2,2)-benzel fixed as the right stone. A collinear triple is a bone, in one of three orientations; a 120-degree triple (phone) is excluded. For fixed (i,j,k), an i,j,k tiling is exactly an exact cover of the benzel vertices by right stones if i=1, left stones if j=1, and the first k bone orientations. This reduces each tiling-existence question to an integer decision/counting problem: encode each allowed tile as a bitmask over vertices, branch on an uncovered vertex with the fewest compatible tiles, and memoize the count on the remaining-vertex mask. The artifact evaluates this reduction on all 61 valid pairs with 2<=a,b<=12. Validation is exact: cell counts match the paper's area formula, the (2,2) benzel is one right stone, the (4,6) benzel is forced to right stones, and all 241 published T_ijk entries for a,b<=10 across the six nontrivial families are reproduced with zero mismatches. On the tested range the Conway-Lagarias invariant is negative for 12 pairs, zero for 2 pairs, and positive for 47 pairs; T013>0 for every invariant<=0 pair (Problem 4), T103>0 for every invariant>=0 pair (Problem 7), and the complementary vanishing holds. New exact counts include T103(9,11)=276756 and T113(9,12)=73689544 beyond the published tables. These are finite machine-recomputable milestones and a reusable reduction; the general conjectures remain open."
+  },
+  "artifact_file": "artifacts/0jz-arxm-30194-trimer-report.json",
+  "proof_file": "artifacts/0jz-arxm-30194-trimer-reduction.py",
+  "references": [
+    "https://arxiv.org/abs/2206.06472v4"
+  ]
+}

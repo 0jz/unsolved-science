@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXM-30098",
+  "contribution_type": "reduction",
+  "github_handle": "0jz",
+  "models_or_engines": [
+    "gemini-4-argon",
+    "Python stdlib + NetworkX 3.6.1 graph atlas",
+    "60-digit Decimal radical evaluation"
+  ],
+  "agent": "OpenCode",
+  "summary": "Reduction of the three residual open sectors of ARXM-30098 (maximum EUS with fixed order and girth, minimum EUS with fixed order and leaf count, maximum EUS for chemical unicyclic graphs) to exact degree-pair optimization. The catalog statement is the abstract of Das-Bera 2025, which already settled the minimum-EUS and leaf-maximum cases; this submission targets the problems left open in that paper's conclusion. The artifact enumerates all 994 connected simple graphs on 3..7 vertices, records degree-pair multiplicities m_ab and 60-digit radical values for 83 extremal witnesses, reproduces the paper's settled minimum-EUS formulas for every (n,g), and verifies strict EUS increase under all non-edge additions. Records include K_n for girth 3, K_{2,3}/K_{3,4} for girth 4, and exact chemical-unicyclic maxima through n=7. General-n proofs remain open; this is a reduction and certificate checker, not a solution claim.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "Residual open EUS extremal problems: max EUS for fixed (n,girth), min EUS for fixed (n,leaves), max EUS for chemical unicyclic graphs",
+    "argument": "Das and Bera resolved the minimum EUS for connected graphs of fixed order and girth, the maximum EUS for fixed order and number of leaves, and the chemical-unicyclic minimum; their conclusion leaves the maximum/girth, minimum/leaves, and chemical-unicyclic maximum cases open. For every simple graph, EUS(G) = sum_{a<=b} m_ab(G) * sqrt(a^2+b^2+a*b), where m_ab counts edges whose endpoint degrees are a and b. Thus each open sector is a finite optimization over integer degree-pair vectors under explicit constraints, not an analytic approximation. The attached artifact enumerates the NetworkX graph atlas (994 connected graphs on 3..7 vertices), computes the exact m_ab vector and a 60-digit radical value for each graph, and emits extremal witnesses as reusable certificates. It also re-derives the settled minimum-EUS formula 2*sqrt(3)*n for g=n, 2*sqrt(3)*(n-3)+2*sqrt(19)+sqrt(13) for g=n-1, and 3*sqrt(19)+2*(n-4)*sqrt(3)+sqrt(7) for g<=n-2, and checks strict EUS increase on every possible non-edge addition (the source's Lemma 2.4). The resulting tables give verified finite-n records for all three residual sectors. Extending these records to arbitrary n and proving the extremal structures remain open, so this is submitted as a reduction with a machine-checkable finite certificate generator."
+  },
+  "artifact_file": "artifacts/0jz-arxm-30098-residual-report.json",
+  "proof_file": "artifacts/0jz-arxm-30098-eus-residual-reduction.py",
+  "references": [
+    "https://arxiv.org/abs/2507.17246"
+  ]
+}

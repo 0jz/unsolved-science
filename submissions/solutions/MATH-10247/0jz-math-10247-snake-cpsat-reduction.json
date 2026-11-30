@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10247",
+  "contribution_type": "reduction",
+  "github_handle": "0jz",
+  "models_or_engines": [
+    "Big Pickle",
+    "OpenCode",
+    "OR-Tools CP-SAT 9.15.6755",
+    "NetworkX 3.6.1"
+  ],
+  "agent": "OpenCode",
+  "summary": "Reduces the snake-in-the-box extremal problem to a finite 0/1 optimization over vertex subsets of the hypercube and certifies exact optima for dimensions 2..5. Variables select vertices, reified edge products record induced adjacency, degree constraints force exactly two path endpoints, and distinct unit-step ranks exclude undirected cycles. CP-SAT proves optimality with matching objective and upper bound; witness paths are independently checked as induced paths. Exhaustive subset enumeration agrees through Q4, and edge lengths 2, 4, 7, 13 match OEIS A099155. Vertex-count optima are 3, 5, 8, 14 for Q2..Q5. This is a finite exact reduction with solver-backed certificates; the general-n optimum remains open.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "MATH-10247: maximum length of an induced path in the n-dimensional hypercube",
+    "argument": "A snake is exactly a vertex subset S of Q_n whose induced subgraph is a path. This gives a finite integer program: x_v selects vertices; y_uv is reified as x_u AND x_v; selected vertices have induced degree 1 or 2 with exactly two degree-1 endpoints; and integer ranks, all distinct, increase or decrease by exactly one along every selected edge. The rank constraints rule out undirected cycles, so two endpoints force a single induced path. Maximizing sum x_v therefore solves the finite instance exactly. CP-SAT returns OPTIMAL with objective equal to its upper bound for n=2..5, giving certified maxima of 3, 5, 8, 14 selected vertices (edge lengths 2, 4, 7, 13). Each witness is rechecked directly by rebuilding its induced subgraph and verifying connectivity plus degree sequence. Exhaustive enumeration of all subsets independently confirms the maxima for n=2,3,4. The generated report records the model, statuses, bounds, witnesses, brute-force cross-checks, and the OEIS length check. This reduces the general open problem to proving a formula or structural theorem that reproduces these finite optima; no general-n claim is made."
+  },
+  "artifact_file": "artifacts/0jz-math-10247-snake-report.json",
+  "proof_file": "artifacts/0jz-math-10247-snake-cpsat-reduction.py",
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Subgraphs",
+    "https://en.wikipedia.org/wiki/Snake-in-the-box",
+    "https://oeis.org/A099155"
+  ]
+}

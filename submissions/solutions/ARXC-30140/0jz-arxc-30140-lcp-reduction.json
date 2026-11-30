@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30140",
+  "contribution_type": "reduction",
+  "github_handle": "0jz",
+  "models_or_engines": [
+    "Big Pickle",
+    "OpenCode",
+    "Python 3 GF(2) exact enumeration"
+  ],
+  "agent": "OpenCode",
+  "summary": "Reduces the residual binary-LCP security computation to pairs of k-dimensional subspaces and reports exact d_LCP(n,k) for every n=2..8 and 1<=k<=n/2. Writing D=C2^perp turns the LCP condition C1 cap C2=0 into invertibility of the kxk GF(2) Gram matrix of bases of C1 and D, so d_LCP(n,k) is the largest s for which two k-dimensional codes of distance at least s have invertible Gram matrix. The artifact enumerates each subspace once in RREF (counts match Gaussian binomials), tests s=d_L, d_L-1, ..., and cross-checks every case with n<=6 against an independent enumeration of C2 and d(C2^perp). Results: d_LCP(n,1) is the largest odd integer <= n; the upper bound d_L is attained for all other tested (n,k) except (8,4), where d_L=4 but d_LCP=3 (all 30 distance-4 subspaces pair degenerately). This is a reduction with finite exact milestones; no general-n theorem is claimed.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "ARXC-30140: exact finite values of the binary LCP security parameter d_LCP(n,k)",
+    "argument": "The source paper characterizes existence of binary LCPs and proves d_LCP(n,k) is either d_L(n,k) or d_L(n,k)-1; the residual computable task is deciding which value occurs. Let C1 have dimension k and C2 dimension n-k, and put D=C2^perp, which also has dimension k, with C2=D^perp. For bases A of C1 and B of D, the condition C1 cap D^perp = 0 is exactly that the kxk matrix G with G_ij = <a_i,b_j> mod 2 is invertible: a nonzero c in C1 orthogonal to all of D exists precisely when the rows of G are dependent. Conversely any pair (A,D) of k-subspaces with invertible G yields the LCP pair (A,D^perp). Hence d_LCP(n,k) = max over such pairs of min(d(A),d(D)). Both operands are k-dimensional, so d_L(n,k) is an upper bound and the search only tests thresholds d_L, d_L-1, ..., 1. The artifact enumerates all k-subspaces of F_2^n in canonical RREF (each exactly once; counts equal Gaussian binomials), computes exact minimum distances, and stops at the first threshold with an invertible Gram pair, storing explicit basis witnesses. An independent routine enumerates C2 directly, computes d(C2^perp) by solving the dual code via RREF nullspace, tests rank(A+C2)=n, and agrees on every (n,k) with n<=6. Computed values are d_LCP(n,1) = n for odd n and n-1 for even n, d_LCP(4,2)=2, d_LCP(5,2)=3, d_LCP(6,2)=4, d_LCP(6,3)=3, d_LCP(7,2)=4, d_LCP(7,3)=4, d_LCP(8,2)=5, d_LCP(8,3)=4, and d_LCP(8,4)=3 while d_L(8,4)=4. The last case is a concrete finite witness that the upper bound is not always attained: there are exactly 30 distance-4 [8,4] subspaces and all 900 Gram matrices between them are singular. These are machine-recomputable finite milestones, not a general-n solution."
+  },
+  "artifact_file": "artifacts/0jz-arxc-30140-lcp-report.json",
+  "proof_file": "artifacts/0jz-arxc-30140-lcp-reduction.py",
+  "references": [
+    "https://arxiv.org/abs/2312.09482v1"
+  ]
+}

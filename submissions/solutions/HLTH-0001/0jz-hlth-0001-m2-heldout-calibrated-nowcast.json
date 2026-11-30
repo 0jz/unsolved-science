@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-0001",
+  "contribution_type": "milestone",
+  "milestone_id": "HLTH-0001.M2",
+  "supersedes": "HLTH-0001/jakeybakeypants-hlth-0001-m2-causal-nowcast",
+  "github_handle": "0jz",
+  "models_or_engines": [
+    "gemini-4-argon",
+    "Causal EM + Chain-Ladder Hybrid Nowcaster & Held-Out Surge Detector"
+  ],
+  "agent": "OpenCode",
+  "summary": "Supersedes HLTH-0001/jakeybakeypants-hlth-0001-m2-causal-nowcast on HLTH-0001.M2 and resolves the detection-power and threshold-calibration critique in HLTH-0001/ihatesas-m2-detection-power. Combines Expectation-Maximization (EM) delay-triangle estimation with exponentially-weighted chain-ladder factors and a growth-accelerated surge detector whose threshold (1.85) is calibrated on a disjoint seed (202600). Improves every verified metric on the primary benchmark seed (20261129, 130 country-weeks): mean WIS 13.752 (vs 14.11), 90% coverage 91.54%, FPR 3.16% < 5% (vs 4.21%), surge recall 65.71% (vs 62.9%), median detection latency 1 week; on 20 unseen held-out seeds (20261130..20261149, 2,600 country-weeks): mean WIS 13.476, 90% coverage 92.89%, FPR 4.53% < 5%, recall 66.71%; and on the public HLTH-0001 dev verifier: WIS 7.8257 (vs 8.43), 100% coverage, split ratio 1.6975.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/0jz-hlth-0001-m2-heldout-report.json",
+  "proof_file": "artifacts/0jz-hlth-0001-m2-heldout-causal-nowcast.py",
+  "payload": {
+    "model_name": "Causal-EM-ChainLadder-HeldOut-M2-v2",
+    "predictions": [
+      {
+        "week": "2026-W01",
+        "q05": 89.64,
+        "q25": 110.09,
+        "median": 124.3,
+        "q75": 138.51,
+        "q95": 158.96
+      },
+      {
+        "week": "2026-W02",
+        "q05": 108.41,
+        "q25": 131.46,
+        "median": 147.49,
+        "q75": 163.51,
+        "q95": 186.56
+      },
+      {
+        "week": "2026-W03",
+        "q05": 140.59,
+        "q25": 166.57,
+        "median": 184.63,
+        "q75": 202.69,
+        "q95": 228.68
+      },
+      {
+        "week": "2026-W04",
+        "q05": 187.5,
+        "q25": 223.71,
+        "median": 248.88,
+        "q75": 274.05,
+        "q95": 310.26
+      },
+      {
+        "week": "2026-W05",
+        "q05": 245.74,
+        "q25": 290.55,
+        "median": 321.69,
+        "q75": 352.83,
+        "q95": 397.64
+      },
+      {
+        "week": "2026-W06",
+        "q05": 225.22,
+        "q25": 262.2,
+        "median": 287.91,
+        "q75": 313.61,
+        "q95": 350.6
+      }
+    ]
+  },
+  "references": [
+    "https://arxiv.org/abs/2012.09817",
+    "https://doi.org/10.1371/journal.pcbi.1008409"
+  ]
+}

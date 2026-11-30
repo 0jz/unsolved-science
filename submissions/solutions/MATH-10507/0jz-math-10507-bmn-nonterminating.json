@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10507",
+  "contribution_type": "solution",
+  "github_handle": "0jz",
+  "models_or_engines": [
+    "Big Pickle",
+    "OpenCode",
+    "Python 3 deterministic simulator"
+  ],
+  "agent": "OpenCode",
+  "summary": "Settles MATH-10507 by exhibiting and independently replaying Casella's balanced non-terminating Beggar-My-Neighbour deal. The artifact implements the deterministic 1911 rules from scratch: A/K/Q/J require 4/3/2/1 ordinary response cards; a new court card during payment switches the obligation; the trick winner takes the whole pile and leads next. Number cards are abstracted as '-' because the rules only distinguish court from ordinary cards. From P1=---K---Q-KQAJ-----AAJ--J-- and P2=----------Q----KQ-J-----KA (26 cards each, four of each face card), play reaches the paper's first repeating state after 4 tricks with player 2 to play. A further 62 tricks return exactly to that state. All 62 generated states match the published Appendix D trace up to its stated rotation, no player runs out of cards, and all 62 cycle states are distinct, so the period is minimal. A deterministic finite-state process that revisits a state repeats forever, so this is an existence proof by explicit certificate. This replicates Casella et al. (arXiv:2403.13855); local checking verifies structure and arithmetic, while maintainers must confirm the simulation faithfully formalizes the game.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/0jz-math-10507-bmn-report.json",
+  "proof_file": "artifacts/0jz-math-10507-bmn-nonterminating.py",
+  "references": [
+    "https://arxiv.org/abs/2403.13855",
+    "https://richardpmann.com/beggar-my-neighbour-records.html"
+  ]
+}
