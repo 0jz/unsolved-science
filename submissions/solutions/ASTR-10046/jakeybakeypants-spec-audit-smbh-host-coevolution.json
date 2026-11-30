@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10046",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live Crossref baseline audit of ASTR-10046 ('How is the growth of supermassive black holes related to evolution of their host galaxies?'): exposes AGN-feedback coupling degeneracy (E_rad = 8.757e61 erg is 1,101.0x the 7.954e58 erg binding energy of a 10^11 M_sun bulge across R_e/r_g = 2.132e8, needing only 0.0908% coupling), causal feedback vs non-causal merger-averaging ambiguity, unaddressed pseudobulge non-correlation and high-z JWST 10.2x M_BH/M_* offset, severe overlap with ASTR-10035/10044/10045, and missing verifiers/pending/astr-10046 under tier1_formal, formalized into benchmark ASTR-10046-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "acknowledges": [
+    "ASTR-10044/jakeybakeypants-spec-audit-msigma-slope-ambiguity",
+    "ASTR-10045/jakeybakeypants-spec-audit-smbh-seeds-growth",
+    "ASTR-10035/jakeybakeypants-spec-audit-galactic-baryon-cycle"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10046.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10046.py",
+  "payload": {
+    "problem_id": "ASTR-10046",
+    "title": "How is the growth of supermassive black holes related to evolution of their host galaxies?",
+    "method": "Audited ASTR-10046 against overlapping entries ASTR-10035, ASTR-10044, and ASTR-10045 in web/data/shards/physical-sciences.json and local verifier directories, then ran a zero-dependency Python 3.12 script querying live Crossref REST API metadata for 5 canonical SMBH-host coevolution, AGN-feedback, and cosmic star-formation history papers, and computing bulge gravitational binding energy, SMBH radiated energy, spatial scale ratios, and local-vs-JWST mass-ratio offsets.",
+    "result": "Spec audit and live empirical baseline only (not a cosmological feedback simulation). Confirms verifiers/pending/astr-10046 does not exist and demonstrates that for a 10^11 M_sun classical bulge (sigma = 200 km/s, R_e = 5 kpc, Kormendy & Ho 2013 M_BH = 4.9e8 M_sun), SMBH radiative output at eps_r = 0.10 (8.757e61 erg) exceeds bulge binding energy (7.954e58 erg) by 1,101.0x (requiring only 0.0908% coupling) across a spatial scale ratio R_e/r_g = 2.132e8—allowing cosmological subgrid recipes to tune feedback coupling freely while leaving causal feedback vs non-causal merger averaging, pseudobulge breakdown, and the 10.2x high-z JWST M_BH/M_* offset unconstrained. Formalized into benchmark ASTR-10046-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "Crossref citation counts reflect live snapshots as of 2026-11-30.",
+        "E_bind = M_bulge * sigma^2 (7.954e58 erg) is an order-of-magnitude virial binding estimate; real radiative vs kinetic-jet coupling depends on gas density, cooling times, and ISM porosity.",
+        "This submission formalizes an anti-loophole coevolution benchmark (ASTR-10046-B1)."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "m_bulge_msun": 100000000000.0,
+      "kormendy_ho_m_bh_msun": 490000000.0,
+      "bulge_binding_energy_erg": 7.954e+58,
+      "bh_radiated_energy_eps0_1_erg": 8.757e+61,
+      "e_rad_to_e_bind_ratio": 1101.0,
+      "min_coupling_for_e_bind_pct": 0.0908,
+      "r_e_5kpc_to_r_g_scale_ratio": 213200000.0,
+      "jwst_0_05_to_local_0_0049_ratio": 10.2,
+      "springel_2005_crossref_cites": 2053,
+      "croton_2006_crossref_cites": 3430,
+      "fabian_2012_crossref_cites": 2697,
+      "kormendy_ho_2013_crossref_cites": 4126,
+      "madau_dickinson_2014_crossref_cites": 4083
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10046-B1",
+      "required_observables": [
+        "Discriminate causal AGN feedback (quasar-mode radiative + radio-mode kinetic cooling-flow suppression; Croton et al. 2006, Fabian 2012) from non-causal hierarchical merger averaging (Central Limit Theorem convergence of M_BH/M_*) using stellar-age/alpha-enhancement vs BH-mass residuals and direct outflow momentum-flux measurements.",
+        "Break subgrid coupling degeneracy (where 0.0908% of E_rad equals E_bind across R_e/r_g = 2.132e8) by freezing feedback coupling parameters across: (1) cosmic BHAR(z) vs SFRD(z) evolution (Madau & Dickinson 2014), (2) massive-galaxy quenched fractions & X-ray cluster entropy floors, (3) pseudobulge/bulgeless-disk breakdown (Kormendy & Ho 2013), and (4) the 10.2x high-z JWST overmassive M_BH/M_* evolution.",
+        "De-duplicate scope explicitly against ASTR-10044-B1 (z=0 M-sigma slope), ASTR-10045-B1 (high-z seeding), and ASTR-10035-B1 (CGM outflows)."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10046/artifacts/jakeybakeypants-audit-astr-10046.py",
+    "limitations": "Specification and live literature/energy-coupling baseline audit only; does not run cosmological AGN-feedback simulations or multi-scale zoom-in accretion models."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10046 exhibits five specification loopholes: (1) Subgrid coupling degeneracy: SMBH radiative energy (8.757e61 erg at 4.9e8 M_sun) exceeds bulge binding energy (7.954e58 erg) by 1,101.0x across R_e/r_g = 2.132e8 (requiring 0.0908% coupling), letting simulations tune arbitrary feedback efficiencies to fit z=0 M_BH-M_bulge. (2) Causal vs non-causal ambiguity: fails to separate physical AGN feedback from non-causal Central Limit Theorem merger averaging. (3) Missing morphology & redshift breakdown: ignores pseudobulge/disk non-correlation (Kormendy & Ho 2013) and the 10.2x high-z JWST overmassive M_BH/M_* offset relative to z=0. (4) Severe catalog redundancy: overlaps ASTR-10044 (M-sigma), ASTR-10045 (SMBH seeds/growth), and ASTR-10035 (AGN outflows). (5) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10046 demands a Lean 4 / Coq proof for cosmological galaxy-AGN coevolution.",
+    "proposed_fix": "Adopt benchmark ASTR-10046-B1: (1) Replace tier1_formal with frozen-coupling cosmological coevolution benchmarks spanning z=0..10 BHAR/SFRD, cluster cooling-flow quenching, classical-vs-pseudobulge stratification, and outflow momentum-flux tests, cleanly partitioned from ASTR-10035-B1, ASTR-10044-B1, and ASTR-10045-B1."
+  },
+  "references": [
+    "https://doi.org/10.1111/j.1365-2966.2005.09238.x",
+    "https://doi.org/10.1111/j.1365-2966.2005.09675.x",
+    "https://doi.org/10.1146/annurev-astro-081811-125521",
+    "https://doi.org/10.1146/annurev-astro-082708-101811",
+    "https://doi.org/10.1146/annurev-astro-081811-125615"
+  ]
+}
