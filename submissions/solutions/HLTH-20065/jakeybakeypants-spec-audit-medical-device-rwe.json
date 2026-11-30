@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20065",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20065: the 2013 IEEE TBME medical-device regulatory-science editorial is an unmeasurable OpenAlex placeholder misassigned to tier2_simulation/docker_benchmark with no machine verifier. A live 3-API audit (Crossref, openFDA, ClinicalTrials.gov v2) shows 176,747 510(k) vs 57,548 PMA clearances (3.07x), 59,705 recalls (3,696 Class I), 26.85M denominator-free passive MAUDE reports, and only 52/1,470 (3.5%) UDI-linked post-market studies. Formalizes active-surveillance benchmark HLTH-20065-B1.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20065.py",
+  "payload": {
+    "problem_id": "HLTH-20065",
+    "title": "Grand Challenge: Applying Regulatory Science and Big Data to Improve Medical Device Innovation",
+    "source_paper": {
+      "citation": "Grand Challenge: Applying Regulatory Science and Big Data to Improve Medical Device Innovation. IEEE Transactions on Biomedical Engineering (2013). doi:10.1109/tbme.2013.2244600",
+      "type": "Grand-challenge editorial advocating big-data registries, UDI linkage, and real-world evidence (RWE) to improve medical-device safety and innovation.",
+      "what_catalog_omits": "No named device class (Class II 510(k) vs. Class III implantable PMA), no UDI-linked denominator exposure requirement, no prospective signal-detection lead-time or false-alarm metric against historical Class I/II recalls, no active-comparator causal-inference standard for RWE label expansion, and a misassigned tier2_simulation/docker_benchmark adapter."
+    },
+    "method": "Audited the HLTH-20065 catalog entry (web/data/shards/health-sciences.json) and repository verifier registry (verifiers/), then ran a zero-dependency Python 3.12 script querying three live public APIs: Crossref (doi:10.1109/tbme.2013.2244600), openFDA Medical Device APIs (510k.json, pma.json, recall.json, enforcement.json, event.json), and ClinicalTrials.gov REST API v2 (medical-device post-market vs. UDI-linked studies).",
+    "result": "Spec audit, not a regulatory-science solution: HLTH-20065 is an unmeasurable 2013 editorial misassigned to tier2_simulation/docker_benchmark with non-existent verifier_repo 'verifiers/pending/hlth-20065'. Live openFDA shows 176,747 510(k) clearances vs. 57,548 PMA approvals (3.07x), 59,705 recalls (3,696 Class I, 35,887 Class II; 7,678 Device Design root causes), and 26,849,547 passive denominator-free MAUDE reports, while ClinicalTrials.gov lists 1,470 post-market device studies with only 52 (3.5%) UDI-linked. Formalizes two-track UDI active-surveillance & RWE benchmark HLTH-20065-B1.",
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (10.1109/tbme.2013.2244600), openFDA Medical Device APIs (api.fda.gov/device/{510k,pma,recall,enforcement,event}.json), and ClinicalTrials.gov REST API v2, queried 2026-11-30T02:22:43Z.",
+      "caveats": [
+        "openFDA MAUDE (26.85M reports) is a passive voluntary/mandatory adverse-event database without implanted-device denominator counts, so raw MAUDE counts cannot estimate true failure rates or comparative device hazard ratios without UDI-linked EHR/registry denominators.",
+        "openFDA enforcement.json counts recall enforcement events across historical windows; recall.json counts individual device recall records."
+      ]
+    },
+    "key_numbers": {
+      "audit_timestamp_utc": "2026-11-30T02:22:43Z",
+      "crossref_year": 2013,
+      "crossref_citations": 36,
+      "openfda_510k_total": 176747,
+      "openfda_pma_total": 57548,
+      "openfda_510k_to_pma_ratio": 3.07,
+      "openfda_recalls_total": 59705,
+      "openfda_class_i_recalls": 3696,
+      "openfda_class_ii_recalls": 35887,
+      "openfda_class_iii_recalls": 1041,
+      "openfda_device_design_recalls": 7678,
+      "openfda_maude_events_total": 26849547,
+      "ctgov_postmarket_device_studies": 1470,
+      "ctgov_udi_device_studies": 52,
+      "ctgov_udi_share_pct": 3.5,
+      "catalog_misassigned_tier": "tier2_simulation / docker_benchmark (should be tier3_hybrid_lab / protocol_peer_review)",
+      "verifier_repo_present_in_repo": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20065-B1",
+      "name": "UDI-Linked Active Post-Market Surveillance & Regulatory Real-World Evidence (RWE) Benchmark",
+      "track_a_active_safety_surveillance": "For post-market safety-signal detection claims: a strictly causal, UDI-linked active-surveillance pipeline evaluated on multi-center EHR/registry data (e.g., NESTcc / NCDR / VQI / AJRR with true device-exposure denominators, N >= 10,000 device implants/exposures) using sequential propensity-matched comparative safety testing (e.g., DELTA / MaxSPRT / active-comparator Cox models), demonstrating on a temporally held-out benchmark of >= 10 historical Class I/II recalls + >= 10 negative-control non-recalled comparator devices: (1) median signal-detection lead time >= 6 months earlier than the official FDA recall initiation date; (2) sensitivity >= 80% for Class I recalls at a controlled false-alarm rate <= 5% on negative-control devices; and (3) zero look-ahead leakage of post-recall MAUDE/news spikes.",
+      "track_b_rwe_regulatory_effectiveness": "For RWE-supported device clearance / label-expansion claims: a pre-registered target-trial emulation (FDA RWE Guidance compliant) with >= 95% UDI-to-GUDID linkage completeness, active-comparator design, high-dimensional propensity/overlap weighting (all covariate SMDs < 0.10), negative-control outcomes for residual confounding, and blinded external validation against a randomized pivotal trial (regulatory agreement: RWE hazard-ratio estimate within +/- 15% and concordant non-inferiority/superiority decision with the RCT).",
+      "explicit_non_passes": [
+        "Mining passive denominator-free MAUDE adverse-event counts (e.g., raw PRR/ROR disproportionality) without UDI-linked exposure denominators and negative-control devices",
+        "Retrospective signal detection that leaks post-recall publicity/litigation MAUDE spikes (not strictly causal as of pre-recall dates)",
+        "A Docker simulation on synthetic device failure curves or an unvalidated dashboard with no recall lead-time or false-alarm evaluation",
+        "Observational device registry comparisons without active comparators, UDI model-level attribution, or negative-control outcome checks",
+        "A narrative regulatory-policy essay with no new causal active-surveillance or RCT-calibrated RWE validation"
+      ]
+    },
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/HLTH-20065/artifacts/jakeybakeypants-baseline-audit-hlth20065.py` (Python 3.12 standard library only, zero external dependencies). It queries live Crossref, openFDA Medical Device APIs (510k, PMA, recall, enforcement, MAUDE event), and ClinicalTrials.gov v2, writes `jakeybakeypants-baseline-results-hlth20065.json`, and exits 0 only if all 3 APIs succeed and openFDA Class I recalls > 1,000.",
+    "limitations": "This is a specification formalization and public regulatory-database baseline audit only. It does not access private UDI-linked EHR/registry cohorts, does not run active-surveillance sequential tests, and does not claim progress toward solving HLTH-20065."
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20065 has three concrete specification loopholes: (1) Misassigned verification tier & unmeasurable editorial placeholder: this 2013 IEEE TBME grand-challenge editorial (doi:10.1109/tbme.2013.2244600) is misassigned to tier2_simulation / docker_benchmark with non-existent verifier_repo 'verifiers/pending/hlth-20065'—a Docker simulation cannot validate real-world medical-device safety surveillance or regulatory effectiveness. (2) Denominator-free passive reporting & recall-lag gap: our live openFDA audit shows 176,747 510(k) clearances vs. 57,548 PMA approvals (3.07x), 59,705 device recalls (3,696 Class I, 35,887 Class II; 7,678 Device Design root causes), and 26,849,547 passive MAUDE reports lacking exposure denominators. (3) Severe UDI-linkage gap: live ClinicalTrials.gov v2 lists 1,470 medical-device post-market studies, of which only 52 (3.5%) reference Unique Device Identifiers (UDI). Under current wording, a denominator-free MAUDE dashboard, a retrospective script leaking post-recall publicity spikes, or a policy essay would pass.",
+    "proposed_fix": "Reclassify HLTH-20065 from tier2_simulation/docker_benchmark to tier3_hybrid_lab/protocol_peer_review and formalize as two-track benchmark HLTH-20065-B1: (1) Track A (UDI-Linked Active Safety Surveillance): strictly causal sequential comparative safety pipeline on UDI-linked multi-center EHR/registry data (N>=10,000 exposures with true denominators) evaluated on >=10 historical Class I/II recalls + >=10 negative-control comparator devices, achieving median lead time >=6 months before official FDA recall, >=80% Class I sensitivity at <=5% false-alarm rate, and zero post-recall look-ahead leakage. (2) Track B (RWE Regulatory Effectiveness): pre-registered target-trial emulation with >=95% UDI-to-GUDID linkage, active comparator, covariate SMDs <0.10, negative-control outcomes, and concordant HR within +/-15% of an external pivotal RCT. Explicit non-passes: denominator-free MAUDE counts, non-causal post-recall spike leakage, unvalidated dashboards/Docker simulations, and narrative regulatory essays."
+  },
+  "references": [
+    "https://doi.org/10.1109/tbme.2013.2244600",
+    "https://open.fda.gov/apis/device/",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
