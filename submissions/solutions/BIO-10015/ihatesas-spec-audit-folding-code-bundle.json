@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "BIO-10015",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "BIO-10015 bundles four questions, two of which the catalog itself treats as answered elsewhere: it asks whether native structure can be predicted from sequence, while the same Life Sciences domain lists AlphaFold and related structure-prediction papers (PROT-40001, PROT-40010) as separate entries. The residual 'folding code' question is undefined and has no target or verifier.",
+  "date": "2026-11-30",
+  "payload": {
+    "bundled_questions": 4,
+    "statement_words": 62,
+    "tier": "tier3_hybrid_lab",
+    "adapter": "protocol_peer_review",
+    "verifier_path": null,
+    "intra_catalog_contradiction": [
+      "BIO-10015 asks 'Can the native structure of a protein be predicted from its amino acid sequence?'",
+      "PROT-40001 is the AlphaFold paper, listed in the same domain as its own entry",
+      "PROT-40010 is de novo protein design by deep network hallucination"
+    ]
+  },
+  "spec_issue": {
+    "loophole": "The entry is four questions with different answers, scored once. Question 3, 'Can the native structure of a protein be predicted from its amino acid sequence?', has been answered affirmatively for single-domain proteins since CASP14, where AlphaFold2 reached a median backbone accuracy near experimental error, and the catalog acknowledges this by carrying the AlphaFold paper itself as PROT-40001 and deep-network design as PROT-40010 in the same domain. Listing the question as open while listing its answer as a separate open entry is an internal contradiction that will attract submissions restating known results. Question 4, on predicting secondary, tertiary and quaternary structure 'based solely on the sequence and environmental information', is close to a restatement of the CASP target and inherits the same status, with complexes genuinely still open (CASP15/16) but not distinguished. Question 1, 'What is the folding code?', is undefined: no code is specified as a mapping between what and what, no alphabet, no grammar, no test of adequacy, so any proposal from a residue-contact grammar to a physicochemical rule set fits, and none can be refuted. Question 2, 'What is the folding mechanism?', presupposes one mechanism where the literature describes a landscape with multiple routes. With tier3_hybrid_lab, adapter protocol_peer_review and no protocol or verifier, the entry cannot distinguish a solved problem from an unsolved one.",
+    "proposed_fix": "Split the id into the questions that actually remain open and give each a target. For mechanism and kinetics: 'Given a protein of known structure and a public molecular-dynamics or force-field benchmark, predict folding rate constants and the dominant pathway within a pre-registered factor of the measured values, using a specified force field and starting from the unfolded ensemble; report log-rate error and pathway overlap on a held-out set.' For the 'code' framing: define it operationally as 'a residue-level rule set that predicts, from sequence alone, the set of contacts present in the native state at a stated precision and at least X-fold better than a shuffled-sequence control, with the rule set and its parameters published', which makes the claim checkable. Move the sequence-to-structure question to a resolved note citing the CASP14/CASP15 assessments and link PROT-40001 rather than counting it twice, and keep the complex and dynamics parts as open with their own ids. Remove the protocol_peer_review tier until a protocol with a named benchmark and acceptance threshold exists."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Protein_folding",
+    "https://en.wikipedia.org/wiki/AlphaFold",
+    "https://en.wikipedia.org/wiki/CASP"
+  ]
+}
