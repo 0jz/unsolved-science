@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21036",
+  "contribution_type": "solution",
+  "github_handle": "aghilliotti",
+  "models_or_engines": [
+    "GPT-6.2 Sol (medium)",
+    "Python exact arithmetic",
+    "Lean 4.36.0 / Mathlib"
+  ],
+  "agent": "Codex",
+  "summary": "Answers Geneson's weighted metric dimension questions in Section 3.2(2), (3), and (5). Metric dimension is invariant over positive edge weights exactly for paths. Exact dimension strata admit descriptions by rational polyhedral cones. A finite rational linear-programming procedure gives the critical perturbation radius and its attainment. A criterion using two disjoint connected sets characterizes the landmarks that resolve for every positive weighting.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/aghilliotti-weighted-metric-stability/PROOF.md",
+  "artifact_file": "artifacts/aghilliotti-weighted-metric-stability/check.py",
+  "payload": {
+    "source_question": "Jesse Geneson, Prompt-to-Problems in Graph Theory, Section 3.2(2), (3), and (5)",
+    "domain": "Finite connected simple graphs with positive edge weights and vertex landmarks",
+    "claims": {
+      "invariance": "The connected graphs whose weighted metric dimension is constant over all positive weightings are the paths, including the one-vertex path.",
+      "stability": "Each superlevel set of weighted metric dimension is a finite union of closed rational polyhedral cones relative to the positive orthant. Each exact level set is a union of relatively open rational polyhedral cones. On a graph with at least two vertices, the continuity points have dimension one.",
+      "perturbations": "For rational starting weights the critical L-infinity perturbation radius, including boundary attainment, is computable by finitely many exact linear programs. Resolution under all positive weightings admits a graph-only connected-set characterization. Whenever a specified landmark set can fail, an integer witness has edge weights bounded by 10 times the number of vertices."
+    },
+    "reproduce": "Run python submissions/solutions/FORM-21036/artifacts/aghilliotti-weighted-metric-stability/check.py from the repository root.",
+    "finite_checks": {
+      "connected_labeled_graphs": 43,
+      "constructed_tie_witnesses": 630,
+      "independent_positive_weightings": 3891,
+      "fan_dimensions": [
+        2,
+        3,
+        1
+      ],
+      "star_critical_radius": "3/2"
+    },
+    "formal_component": {
+      "file": "artifacts/aghilliotti-weighted-metric-stability/ResolvingPath.lean",
+      "theorem": "WeightedMetric.path_of_injective_distance",
+      "scope": "In a finite connected unweighted graph, an injective distance map from one vertex implies the graph is isomorphic to a path.",
+      "local_audit": "Passed the repository Lean checker on 7 declarations with only the allowed standard axioms."
+    }
+  },
+  "references": [
+    "https://www.researchgate.net/publication/397489095_Prompt-to-Problems_in_Graph_Theory_Generating_Novel_Open_Problems_on_Metric_Dimension",
+    "https://link.springer.com/article/10.1007/s11081-023-09869-x"
+  ]
+}
