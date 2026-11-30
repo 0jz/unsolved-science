@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10514",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-exact-algebra"
+  ],
+  "agent": "auditor",
+  "summary": "MATH-10514 is a Wikipedia 'Problems solved since 1995' ingestion error: its own title and sole 1-line statement read 'Maximal rank conjecture (Eric Larson, 2018).' Eric Larson proved the Maximal Rank Conjecture in full generality in arXiv:1711.04906 (submitted 2017, rev. September 2018; Theorem 1.2 [\\label{thm:mrc}] proving Conjecture 1.1 [\\label{c:mrc}] as the n = epsilon = 0 specialization of inductive Theorem 1.3 [\\label{main}]), while the catalog entry omits all mathematical definitions and has verifier='verifiers/pending/math-10514'. An independent exact finite-field Python script verifies the Brill-Noether number identity and k >= 3 nonspeciality bound across 6,062 triples and computes exact F_1000151 Gaussian-elimination ranks of H^0(O_{P^r}(k)) -> H^0(O_C(k)) at k*d + 1 distinct points (Bezout-exact) across 8 smooth Brill-Noether curves in P^3 and P^4 (35 exact rank checks, including both injective and surjective regimes).",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Two critical catalog defects make MATH-10514 invalid as an open problem: (1) Already solved / Wikipedia 'Problems solved since 1995' ingestion error: the entry is marked status='open' even though its own title and sole statement literally read 'Maximal rank conjecture (Eric Larson, 2018).' Primary-source TeX inspection of Eric Larson, 'The Maximal Rank Conjecture', arXiv:1711.04906 (mrc.tex + mycommands.sty, where conj shares the [thm] counter) confirms Conjecture 1.1 (\\label{c:mrc}), Theorem 1.2 (\\label{thm:mrc}, proving the Maximal Rank Conjecture in full generality), and the stronger inductive Theorem 1.3 (\\label{main}, recovering Theorem 1.2 at n = epsilon = 0). Companion published papers in Larson's program include 'The Maximal Rank Conjecture for sections of curves', Journal of Algebra 555:223-245 (2020), DOI 10.1016/j.jalgebra.2020.03.006, and 'Constructing reducible Brill-Noether curves', Documenta Mathematica 27:1953-1983 (2022). (2) Missing mathematical specification and verifier: the 1-line stub omits any definition of a general Brill-Noether curve C subset P^r (r >= 3) of degree d and genus g with Brill-Noether number rho(d, g, r) = (r + 1)d - rg - r(r + 1) = g - (r + 1)(g - d + r) >= 0, or of the restriction map H^0(O_{P^r}(k)) -> H^0(O_C(k)) having maximal rank min(C(r + k, k), dim H^0(O_C(k))). Our companion Python script verifies the Brill-Noether identity and k >= 3 nonspeciality bound on 6,062 triples and performs 35 exact F_1000151 Gaussian-elimination rank verifications across 8 explicit smooth Brill-Noether curves (twisted cubic, rational quartics/quintics in P^3 and P^4, elliptic quartic in P^3, elliptic quintic in P^4, and canonical genus-4 curve in P^3).",
+    "proposed_fix": "Mark MATH-10514 as already solved/retired in the catalog with citations to Eric Larson (arXiv:1711.04906, Theorem 1.2 / Conjecture 1.1; companion paper Journal of Algebra 555:223-245, 2020, DOI 10.1016/j.jalgebra.2020.03.006; original conjecture Severi 1915). If an open follow-up problem is desired, replace it with an explicitly formalized open problem in syzygies or positive-characteristic maximal rank theory with complete hypotheses and a working verifier."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-maximal-rank/verify_maximal_rank.py",
+  "references": [
+    "https://arxiv.org/abs/1711.04906",
+    "https://doi.org/10.1016/j.jalgebra.2020.03.006"
+  ]
+}
