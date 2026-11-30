@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10008",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": [
+    "Claude",
+    "python3.12 stdlib"
+  ],
+  "summary": "CHEM-10008 bundles two open-ended questions (dynamic evolution of single-atom catalysts; kinetic enhancement of multi-electron reactions) with no reaction, metal/support, metric or baseline, while the catalog assigns docker_benchmark. Formalized as CHEM-10008-B1: fixed reaction (4e- OER), fixed scaling-relation baseline, and a reported overpotential plus the scaling-relation offset a proposed site breaks. Script artifacts/jakeybakeypants-audit-chem-10008.py (thermodynamic volcano, dG_OOH = dG_OH + 3.2 eV) gives minimum overpotential 0.37 V with scaling intact, falling to 0.32, 0.27, 0.22, 0.17 V when scaling is broken by 0.1-0.4 eV. Model baseline only, not catalyst data.",
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Physical_chemistry_problems"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10008.py",
+  "spec_issue": {
+    "loophole": "No reaction, catalyst family, operating condition, or metric is specified, and dynamic evolution under operando conditions is not distinguished from the static ideal site, so any single computed or measured overpotential could be claimed as an answer; a docker_benchmark has nothing deterministic to run.",
+    "proposed_fix": "CHEM-10008-B1: fix OER (or another named 4e- reaction), require the thermodynamic scaling baseline (artifact: 0.37 V minimum overpotential at dG_OOH = dG_OH + 3.2 eV), and score a submission by the overpotential and the explicit scaling-relation offset it breaks, with a stated model for site evolution (e.g. adsorbate-induced restructuring) and a fixed-seed script."
+  }
+}
