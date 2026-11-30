@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20527",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Specification audit of HLTH-20527 (DOI 10.1159/000530253, Pathobiology review) identifying benchmark loopholes in unstratified NPM1-mutated AML evaluation: missing verifier_repo (verifiers/pending/hlth-20527), Oncology vs Hematology subfield mislabeling, WHO-HAEM5 vs ICC 2022 blast-threshold drift (0% vs >=10%), ELN 2022 co-mutation pooling bias (NPM1 alone vs FLT3-ITD/DNMT3A), and DTA clonal-hematopoiesis MRD false-positive inflation, formalized in HLTH-20527-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20527 points to a non-existent verifier_repo (verifiers/pending/hlth-20527) and wraps a 2023 Pathobiology review (OpenAlex type=review, subfield=Hematology, misclassified as Oncology in catalog) without an operational task schema. Evaluating NPM1-mutated AML outcomes or MRD endpoints in a pooled cohort creates four severe scoring loopholes: (1) case-definition drift between WHO-HAEM5 (no minimum blast cutoff) and ICC 2022 (>=10% blasts) creates 11.83% (142/1200 in our seed-20527 simulation) diagnostic boundary discordance; (2) pooling favorable isolated NPM1 with NPM1+FLT3-ITD and triple-mutated NPM1+DNMT3A+FLT3-ITD masks a 40.16 percentage-point 2-year relapse spread (20.38% vs 60.54% around a 36.83% pooled mean); (3) mixing NPM1 RT-qPCR molecular MRD with unvalidated DTA (DNMT3A/TET2/ASXL1) clonal-hematopoiesis persistence inflates MRD positivity via false positives (52.04% of composite MRD+ calls in simulation: 345 DTA vs 318 NPM1 RT-qPCR); and (4) ClinicalTrials.gov shows 100 NPM1 AML trials (58 mentioning MRD, 62 co-mutations, 34 menin inhibitors) yet only 7/100 (and 2/70 MRD/menin trials) have posted results, with no stratification rule for intensive 7+3 vs HMA/venetoclax fitness or MEN1 resistance mutations.",
+    "proposed_fix": "Adopt benchmark specification HLTH-20527-B1: (1) re-tag subfield metadata to Hematology and record explicit WHO-HAEM5 vs ICC 2022 diagnostic schema flags plus marrow/PB blast percentage; (2) mandate mutually exclusive ELN 2022 co-mutation stratification (isolated NPM1 vs NPM1+FLT3-ITD vs triple-mutated NPM1+DNMT3A+FLT3-ITD vs NPM1+TP53/adverse cytogenetics) and separate treatment-intensity strata (intensive chemotherapy vs HMA/venetoclax vs menin-inhibitor arms); (3) require assay-specific MRD reporting separating validated NPM1 transcript RT-qPCR/ddPCR MRD from MFC-MRD and explicitly censoring persistent DTA clonal hematopoiesis VAFs; and (4) require prospective tracking of on-target MEN1 resistance variants (e.g., M327I/T349M) and relapse kinetics before enabling docker_benchmark grading."
+  },
+  "payload": {
+    "benchmark_id": "HLTH-20527-B1",
+    "catalog_discrepancies": {
+      "missing_verifier_repo": "verifiers/pending/hlth-20527",
+      "catalog_subfield": "Oncology",
+      "openalex_subfield": "Hematology",
+      "openalex_type": "review",
+      "openalex_primary_topic": "Acute Myeloid Leukemia Research",
+      "crossref_journal": "Pathobiology",
+      "crossref_volume": "91",
+      "crossref_issue": "1",
+      "crossref_pages": "18-29",
+      "crossref_published_year": 2023,
+      "crossref_is_referenced_by_count": 18,
+      "openalex_cited_by_count": 22
+    },
+    "clinicaltrials_evidence": {
+      "npm1_aml_total": 100,
+      "npm1_aml_results_posted": 7,
+      "npm1_aml_mrd_mentioned": 58,
+      "npm1_aml_comutation_mentioned": 62,
+      "npm1_aml_menin_mentioned": 34,
+      "npm1_mrd_or_menin_total": 70,
+      "npm1_mrd_or_menin_results_posted": 2,
+      "example_phase3_menin_ncts": [
+        "NCT07007312",
+        "NCT06852222"
+      ]
+    },
+    "opentargets_aml_targets": [
+      {
+        "symbol": "DNMT3A",
+        "ensembl_id": "ENSG00000119772",
+        "disease_id": "MONDO_0018874",
+        "overall_score": 0.8578
+      },
+      {
+        "symbol": "FLT3",
+        "ensembl_id": "ENSG00000122025",
+        "disease_id": "MONDO_0018874",
+        "overall_score": 0.8339
+      },
+      {
+        "symbol": "NPM1",
+        "ensembl_id": "ENSG00000181163",
+        "disease_id": "MONDO_0018874",
+        "overall_score": 0.6567
+      },
+      {
+        "symbol": "MEN1",
+        "ensembl_id": "ENSG00000133895",
+        "disease_id": "MONDO_0018874",
+        "overall_score": 0.4384
+      },
+      {
+        "symbol": "XPO1",
+        "ensembl_id": "ENSG00000082898",
+        "disease_id": "MONDO_0018874",
+        "overall_score": 0.4301
+      }
+    ],
+    "simulation_summary": {
+      "seed": 20527,
+      "cohort_n": 1200,
+      "pooled_2yr_relapse_rate": 0.3683,
+      "stratum_2yr_relapse_rates": {
+        "NPM1_only": 0.2038,
+        "NPM1_FLT3_ITD": 0.4068,
+        "NPM1_DNMT3A_FLT3_ITD": 0.6054
+      },
+      "comutation_relapse_spread": 0.4016,
+      "true_npm1_rtqpcr_mrd_pos": 318,
+      "dta_ch_false_pos_mrd": 345,
+      "composite_mrd_pos_total": 663,
+      "dta_false_pos_share_of_composite_mrd": 0.5204,
+      "who_haem5_vs_icc_2022_discordant_blasts_n": 142,
+      "who_haem5_vs_icc_2022_discordant_rate": 0.1183
+    },
+    "benchmark_requirements_hlth_20527_b1": [
+      "Explicit WHO-HAEM5 vs ICC 2022 diagnostic classification tag and quantitative blast count",
+      "Mandatory co-mutation stratification across NPM1-only, NPM1+FLT3-ITD, and triple-mutated NPM1+DNMT3A+FLT3-ITD",
+      "Assay-separated MRD endpoints censoring persistent DTA (DNMT3A/TET2/ASXL1) clonal hematopoiesis",
+      "Treatment-intensity and menin/XPO1-resistance (MEN1 M327I/T349M) arm separation"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20527.py",
+  "references": [
+    "https://doi.org/10.1159/000530253",
+    "https://api.crossref.org/works/10.1159/000530253",
+    "https://api.openalex.org/works/https://doi.org/10.1159/000530253",
+    "https://clinicaltrials.gov/api/v2/studies?query.cond=Acute+Myeloid+Leukemia&query.term=NPM1",
+    "https://api.platform.opentargets.org/api/v4/graphql"
+  ]
+}
