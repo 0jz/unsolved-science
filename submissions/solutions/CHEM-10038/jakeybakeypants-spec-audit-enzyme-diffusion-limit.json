@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10038",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10038 ('Enzyme kinetics' — 'Why do some enzymes exhibit faster-than-diffusion kinetics?') is severely misfiled under Electrochemistry with a 2-word generic title and omits the Debye-Smoluchowski electrostatic steering ceiling (1.289e10 M^-1 s^-1 at 1 mM salt vs 8.476e8 M^-1 s^-1 neutral 0.2 nm patch) already established for SOD1 (349 citations) and AChE (218 citations); formalized into CHEM-10038-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10038.py",
+  "payload": {
+    "problem_id": "CHEM-10038",
+    "title": "Enzyme kinetics",
+    "benchmark_id": "CHEM-10038-B1",
+    "audit_findings": {
+      "taxonomy_misfiling_and_stub_title": "Catalog title is a generic 2-word stub ('Enzyme kinetics') filed under subfield 'Electrochemistry' (chemistry__electrochemistry), even though Wikipedia classifies it under Biochemistry problems and faster-than-diffusion enzymology belongs to Biochemistry / Physical Enzymology.",
+      "already_explained_neutral_patch_artifact": "No enzyme violates the true electrostatic/hydrodynamic-steered Debye-Smoluchowski limit. Classic 'faster-than-diffusion' cases (SOD1, AChE) are already explained by electrostatic guidance (Getzoff et al. 1992, DOI:10.1038/358347a0; Ripoll et al. 1993, DOI:10.1073/pnas.90.11.5128) or comparing apparent k_cat/K_m against an underestimated neutral active-site patch radius (0.2 nm).",
+      "crossref_literature_resolved": [
+        {
+          "doi": "10.1038/358347a0",
+          "title": "Faster superoxide dismutase mutants designed by enhancing electrostatic guidance",
+          "journal": "Nature",
+          "year": 1992,
+          "citations": 349
+        },
+        {
+          "doi": "10.1073/pnas.90.11.5128",
+          "title": "An electrostatic mechanism for substrate guidance down the aromatic gorge of acetylcholinesterase.",
+          "journal": "Proceedings of the National Academy of Sciences",
+          "year": 1993,
+          "citations": 218
+        },
+        {
+          "doi": "10.1126/science.7809611",
+          "title": "A Proficient Enzyme",
+          "journal": "Science",
+          "year": 1995,
+          "citations": 829
+        }
+      ],
+      "pubchem_substrates_audited": [
+        {
+          "label": "acetylcholine_cation",
+          "cid": 187,
+          "charge": 1,
+          "molecular_weight_Da": 146.21
+        },
+        {
+          "label": "superoxide_anion",
+          "cid": 5359597,
+          "charge": -1,
+          "molecular_weight_Da": 31.999
+        },
+        {
+          "label": "CO2",
+          "cid": 280,
+          "charge": 0,
+          "molecular_weight_Da": 44.009
+        },
+        {
+          "label": "H2O2",
+          "cid": 784,
+          "charge": 0,
+          "molecular_weight_Da": 34.015
+        }
+      ],
+      "debye_smoluchowski_steering_audit": {
+        "naive_neutral_0.2nm_patch_M_inv_s_inv": 847600000.0,
+        "steered_1mM_salt_M_inv_s_inv": 12890000000.0,
+        "steered_1mM_ratio_over_naive": 15.21,
+        "steered_150mM_salt_M_inv_s_inv": 7295000000.0,
+        "steered_500mM_salt_M_inv_s_inv": 6544000000.0
+      },
+      "verification_gap": "Assigned tier3_hybrid_lab / protocol_peer_review with unimplemented verifiers/pending/chem-10038."
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10038-B1",
+      "name": "Salt-Titrated Debye-Smoluchowski Residual & Enhanced-Diffusion Falsification Benchmark for Enzymes",
+      "track_a_ionic_strength_and_viscosity_deconvolution": {
+        "requirement": "For any candidate enzyme claimed to exceed the neutral Smoluchowski limit (k_cat/K_m >= 1e9 M^-1 s^-1), measure k_cat/K_m across >= 6 ionic strengths (1 mM to 500 mM inert electrolyte) AND >= 4 microviscogen/macroviscogen concentrations (glycerol/sucrose vs Ficoll 70) at matched pH/temperature, paired with Poisson-Boltzmann Brownian dynamics (BD) simulations using crystal/cryo-EM electrostatics.",
+        "pass_criteria": "Either reproduce the observed k_cat/K_m(I, eta) curve within <= 25% across all salt/viscosity points using screened Debye-Smoluchowski BD (confirming electrostatic guidance), OR demonstrate a statistically significant >= 3x excess over the upper-bound full-surface Debye-Smoluchowski limit at >= 500 mM high-screening salt (requiring non-electrostatic channeling/chemotaxis proof)."
+      },
+      "track_b_substrate_channeling_vs_bulk_diffusion": {
+        "requirement": "For multi-enzyme cascade claims of faster-than-diffusion turnover, run explicit competing-scavenger assays and single-molecule fluorescence correlation spectroscopy (FCS) testing enzyme self-propulsion vs passive bulk diffusion.",
+        "pass_criteria": "Demonstrate >= 2x catalytic enhancement resistant to competing bulk intermediate scavengers AND artifact-free FCS/DLS diffusivity (controlling for photobleaching, oligomer dissociation, and thermal heating)."
+      },
+      "explicit_non_passes": [
+        "Comparing k_cat/K_m against an unsteered 0.2 nm active-site patch formula (8.476e8 M^-1 s^-1) without accounting for Debye-Smoluchowski steering (up to 1.289e10 M^-1 s^-1 at 1 mM)",
+        "Qualitative summaries of SOD1 (DOI:10.1038/358347a0) or AChE (DOI:10.1073/pnas.90.11.5128) presented as solving an open paradox",
+        "Single-ionic-strength or unbuffered enzyme assays lacking salt-screening (I = 1–500 mM) and viscosity-control titrations"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10038/artifacts/jakeybakeypants-audit-chem-10038.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10038 has three specification loopholes: (1) Severe taxonomy misfiling & 2-word stub title: catalog title is 'Enzyme kinetics' filed under Electrochemistry (chemistry__electrochemistry) despite Wikipedia classifying it under Biochemistry; (2) 'Faster-than-diffusion' fallacy & settled electrostatic-steering literature: Crossref confirms Getzoff et al. (1992, DOI:10.1038/358347a0, 349 citations) and Ripoll et al. (1993, DOI:10.1073/pnas.90.11.5128, 218 citations) already explained SOD1 and AChE via electrostatic steering of charged substrates (superoxide CID 5359597, q=-1; acetylcholine CID 187, q=+1), and our live Debye-Smoluchowski calculation shows a 1.5 nm electrostatic funnel (z_E*z_S=-4) raises the true diffusion limit from 8.476e8 M^-1 s^-1 (naive 0.2 nm neutral patch) to 1.289e10 M^-1 s^-1 at 1 mM salt (15.21x higher) and 7.295e9 M^-1 s^-1 at 150 mM salt; (3) Missing verifier: verifiers/pending/chem-10038 is unimplemented.",
+    "proposed_fix": "Restore the descriptive title, reclassify CHEM-10038 to Biochemistry / Enzymology, and formalize anti-loophole benchmark CHEM-10038-B1: require >= 6-point ionic-strength (1–500 mM) and >= 4-point viscogen titrations matched against Poisson-Boltzmann Brownian dynamics (<= 25% k_cat/K_m residual) or >= 3x excess above the full-surface Debye-Smoluchowski bound at 500 mM salt, plus scavenger/FCS controls for channeling claims."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Biochemistry_problems",
+    "https://doi.org/10.1038/358347a0",
+    "https://doi.org/10.1073/pnas.90.11.5128",
+    "https://doi.org/10.1126/science.7809611",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/187"
+  ]
+}
