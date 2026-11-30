@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10041",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live Crossref baseline audit of ASTR-10041 (Cosmic Dawn through the Epoch of Reionization): exposes multiplicative f_esc * xi_ion * rho_UV and clumping-factor C_HII degeneracy (z=7 recombination time drops 10.0x from 1.163 Gyr at C_HII=1 to 0.116 Gyr at C_HII=10 while fitting Planck tau_e = 0.0543 at z_re = 7.67), Gunn-Peterson Ly-alpha saturation at x_HI = 1e-4 (tau_GP = 40.0) blinding optical probes for z > 6, unconstrained 21-cm X-ray heating/spin-temperature swing (-217.7 to +36.2 mK at z=17), coupling to ASTR-10031/ASTR-10039, and missing verifiers/pending/astr-10041 under tier1_formal, formalized into benchmark ASTR-10041-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "acknowledges": [
+    "ASTR-10031/jakeybakeypants-spec-audit-extreme-stars",
+    "ASTR-10039/jakeybakeypants-spec-audit-little-red-dots"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10041.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10041.py",
+  "payload": {
+    "problem_id": "ASTR-10041",
+    "title": "How did the intergalactic medium and the first sources of radiation evolve from cosmic dawn through the epoch of reionization?",
+    "method": "Audited ASTR-10041 against coupled entries ASTR-10031 and ASTR-10039 in web/data/shards/physical-sciences.json and local verifier directories, then ran a zero-dependency Python 3.12 script querying live Crossref REST API metadata for 5 canonical Cosmic Dawn / EoR / Planck / HERA papers, and computing exact Planck optical-depth integration (z_re = 7.67), z=7 IGM recombination times across C_HII = 1..10, Gunn-Peterson Ly-alpha saturation, and z=17 21-cm brightness temperatures.",
+    "result": "Spec audit and live empirical baseline only (not a 21cmFAST/radiative-hydro simulation). Confirms verifiers/pending/astr-10041 does not exist and demonstrates that matching Planck's Thomson optical depth (tau_e = 0.0543 at instantaneous z_re = 7.67) leaves the ionizing budget degenerate across clumping C_HII (z=7 t_rec shifts 10.0x from 1.163 Gyr at C_HII=1 to 0.388 Gyr at C_HII=3 and 0.116 Gyr at C_HII=10) and f_esc * xi_ion * rho_UV; meanwhile quasar Gunn-Peterson troughs saturate at tau_GP = 40.0 for x_HI = 1e-4, and z=17 21-cm brightness swings from -217.7 mK (adiabatic) to +36.2 mK (X-ray heated). Formalized into benchmark ASTR-10041-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "Crossref citation counts reflect live snapshots as of 2026-11-30.",
+        "Instantaneous z_re = 7.67 (tau_e = 0.0543) is a step-function benchmark; extended tanh/physical reionization histories spread x_HI(z) over Delta z ~ 2-4 while conserving integrated tau_e.",
+        "This submission formalizes an anti-loophole Cosmic Dawn / EoR benchmark (ASTR-10041-B1)."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "z7_t_rec_c1_gyr": 1.163,
+      "z7_t_rec_c3_gyr": 0.388,
+      "z7_t_rec_c10_gyr": 0.116,
+      "c_hii_10_to_1_photon_demand_ratio": 10.0,
+      "gunn_peterson_tau_at_z6_xhi_1e_4": 40.0,
+      "planck_instantaneous_z7_67_tau_e": 0.0543,
+      "z17_adiabatic_21cm_absorption_mk": -217.7,
+      "z17_heated_21cm_emission_mk": 36.2,
+      "barkana_loeb_2001_cites": 1265,
+      "fan_2006_cites": 1313,
+      "robertson_2015_cites": 838,
+      "deboer_2017_hera_cites": 674,
+      "planck_2018_cites": 14395
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10041-B1",
+      "required_observables": [
+        "Break multiplicative f_esc * xi_ion * rho_UV * C_HII^-1 degeneracy (where C_HII in [1, 10] shifts z=7 recombination time 10.0x from 1.163 to 0.116 Gyr) by jointly fitting: (1) Planck CMB optical depth tau_e = 0.054 +/- 0.007 + kSZ patchiness limits, (2) JWST UV luminosity functions and ionizing efficiencies xi_ion down to M_UV ~ -13 at z = 6-14, and (3) z = 5-6 Ly-alpha forest mean transmission & dark-gap scatter (late end of reionization near z ~ 5.3).",
+        "Overcome z > 6 Gunn-Peterson saturation (tau_GP = 40.0 at x_HI = 1e-4) by requiring predictions for JWST IGM Ly-alpha damping-wing fractions at z = 7-13 and 21-cm power spectra P_21(k, z) / global signal (-217.7 to +36.2 mK at z=17) constrained by HERA, LOFAR, and MWA upper limits.",
+        "Separate Pop III/minihalo Cosmic Dawn (z ~ 15-30, X-ray pre-heating and Ly-alpha Wouthuysen-Field coupling) from galaxy-vs-AGN EoR completion (z ~ 5.3-10), cross-linked with ASTR-10031-B1 and ASTR-10039-B1."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10041/artifacts/jakeybakeypants-audit-astr-10041.py",
+    "limitations": "Specification and live literature/reionization-budget baseline audit only; does not run full 3D radiative-hydrodynamic EoR + 21-cm semi-numerical simulations (e.g. THESAN, Sphinx, 21cmFAST)."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10041 exhibits five specification loopholes: (1) Escape-fraction & clumping degeneracy: fitting Planck's tau_e = 0.0543 (z_re = 7.67) alone leaves f_esc * xi_ion * rho_UV degenerate with C_HII (z=7 t_rec varies 10.0x from 1.163 Gyr at C_HII=1 to 0.116 Gyr at C_HII=10), failing to distinguish faint dwarfs, bright JWST galaxies, or early AGN. (2) Gunn-Peterson saturation blindness: quasar Ly-alpha troughs saturate completely at x_HI = 1e-4 (tau_GP = 40.0), leaving z = 7-20 unconstrained without JWST damping wings and 21-cm tomography. (3) Unconstrained Cosmic Dawn X-ray/Ly-alpha physics: z=17 21-cm brightness spans -217.7 mK (adiabatic) to +36.2 mK (X-ray heated) with no HERA/LOFAR power-spectrum bounds specified. (4) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10041 demands a Lean 4 / Coq proof for cosmological radiative transfer. (5) Sibling overlap: couples directly to ASTR-10031 (Pop III stars) and ASTR-10039 (high-z JWST AGN/LRDs).",
+    "proposed_fix": "Adopt benchmark ASTR-10041-B1: (1) Replace tier1_formal with joint radiative-hydrodynamic / semi-numerical EoR verification constrained simultaneously by Planck tau_e + kSZ, z = 5-6 Ly-alpha forest dark gaps, JWST UVLFs + xi_ion + damping wings (z = 7-13), and HERA/LOFAR/MWA 21-cm power-spectrum limits, linked to ASTR-10031-B1 and ASTR-10039-B1."
+  },
+  "references": [
+    "https://doi.org/10.1016/s0370-1573(01)00019-9",
+    "https://doi.org/10.1086/504836",
+    "https://doi.org/10.1088/2041-8205/802/2/l19",
+    "https://doi.org/10.1088/1538-3873/129/974/045001",
+    "https://doi.org/10.1051/0004-6361/201833910"
+  ]
+}
