@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HUM-20069",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "agent": "ChatGPT",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "date": "2026-11-30",
+  "summary": "Grazzi (2017), section 5, p. 217, proposes assessing English as a lingua franca through intelligibility, negotiation of meaning and appropriateness to pragmatic goals in intercultural communication. The audit takes one limited outcome from that discussion: whether an interlocutor correctly acts on a communicated task instruction after any permitted clarification. An original synthetic example shows that pooling task attempts can credit a candidate that performs worse in every predeclared context. The exact pooled candidate-minus-baseline difference is +23/50, while the equal-context difference is -1/10. The counts and decision rule are audit fixtures, with no empirical claim about learners or teaching methods.",
+  "spec_issue": {
+    "loophole": "The catalog requires reproducible analytical screening and confirmation or expert review, but defines neither the assessment outcome nor the context weights. Even after agreeing to use binary task success and a positive difference as the screening threshold, two reproducible aggregations yield opposite verdicts on the same data. In contexts A and B, the candidate succeeds on 72/90 and 1/10 attempts, against baseline rates of 9/10 and 18/90. Pooling gives 73/100 versus 27/100 even though the candidate is 1/10 worse in each context. Expert review of the pooled calculation alone can reproduce the arithmetic without resolving the discrepancy. This ambiguity concerns the catalog criteria, with no claim that a deployed verifier applies either rule.",
+    "proposed_fix": "For a task-success screening milestone, freeze the candidate and baseline, intended listener population, held-out task set, task-context strata and common context weights before evaluation. Use the same held-out tasks and balanced, randomized listener assignment to candidate and baseline within each stratum, with raters blind to arm. Preregister the task-specific target action and permitted clarification window. Score each assigned attempt as 1 for correctly completing that action within the window and 0 otherwise, including missing outcomes. Reject missing strata or undocumented deviations from assignment. Publish successes and assigned attempts by arm and stratum. Compute the weighted sum of within-stratum candidate-minus-baseline success proportions using equal weights across preregistered strata for this milestone. Pass the point-estimate screen only if the sum is strictly positive. Require expert review to verify outcome coding, design adherence and uncertainty accounting for repeated listeners or tasks before drawing any population-level conclusion."
+  },
+  "references": [
+    "https://doi.org/10.1285/i22390359v24p203",
+    "https://siba-ese.unisalento.it/index.php/linguelinguaggi/article/viewFile/18574/15973"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-hum-20069.py"
+}
