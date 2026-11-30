@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "BIO-10028",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: beyond catalog-status conflict, BIO-10028 lacks Gompertz-Makeham MRDT vs level-shift controls and causal DNA-damage vs epigenetic-program discrimination; formalized as BIO-10028-B1 with live Crossref/Ensembl/Open Targets v4 + MRDT simulation.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-bio10028.py",
+  "acknowledges": [
+    "BIO-10028/ihatesas-aging-contradicts-two-catalog-entries"
+  ],
+  "payload": {
+    "problem_id": "BIO-10028",
+    "title": "Why does biological aging occur?",
+    "result": "Spec audit extending BIO-10028/ihatesas-aging-contradicts-two-catalog-entries (which flagged the catalog status conflict with LIFE-20162/LIFE-20165 and Microbiology misfiling): even if BIO-10028 is retained as a mechanistic discrimination between 'programmed gene-expression changes' and 'accumulative DNA damage', biomarker-only epigenetic-clock reversal and median-lifespan extension are reward-hackable surrogates that conflate baseline hazard level-shifts (delta ln alpha) with true actuarial aging-rate deceleration (Gompertz-Makeham Mortality Rate Doubling Time, MRDT = ln(2)/beta). This submission formalizes BIO-10028-B1 and proves the level-shift vs MRDT loophole quantitatively.",
+    "method": "Audited BIO-10028 and the prior spec audit (BIO-10028/ihatesas-aging-contradicts-two-catalog-entries). Implemented a zero-dependency Python 3.12 script querying live Crossref metadata (Lopez-Otin et al. Cell 2023; Cagan et al. Nature 2022; Horvath Genome Biol. 2013), Ensembl REST, and Open Targets v4 across six canonical DNA-repair/progeria vs epigenetic-drift genes (WRN, LMNA, ATM, ERCC6, DNMT3A, SIRT6), plus a deterministic 3-arm Gompertz-Makeham inverse-CDF survival simulation (N=10,000/arm, seed=20261130) comparing baseline (MRDT=8.00 yr), a 0.5x alpha level-shift intervention, and true 0.80x beta aging-rate deceleration.",
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (3 DOIs), Ensembl REST API (GRCh38), and Open Targets Platform v4 GraphQL API, queried 2026-11-30 + deterministic N=10,000/arm Gompertz-Makeham survival simulation.",
+      "artifact_results_file": "artifacts/jakeybakeypants-baseline-audit-bio10028-results.json",
+      "caveats": [
+        "In our deterministic N=10,000/arm Gompertz-Makeham simulation, halving baseline mortality scale alpha (0.5x alpha, unchanged beta) increases median lifespan by +7.68 years (87.03y -> 94.71y) while leaving true MRDT completely unchanged (8.00y -> 8.00y, 0.0% change in aging rate beta), whereas true 20% slope deceleration (0.80x beta) extends MRDT by +25.0% (10.00y) and expands 90th-percentile lifespan by +21.96 years.",
+        "Open Targets v4 confirms intense disease pleiotropy across both DNA-repair/lamina progeria genes (LMNA: 5423 diseases; ATM: 1510 diseases / 10 safety liabilities; ERCC6: 1113; WRN: 905) and epigenetic/chromatin regulators (SIRT6: 1552; DNMT3A: 1520, oncology-only SM approval), with zero approved aging-rate-modifying drugs.",
+        "Epigenetic-clock age reductions (e.g. Horvath 2013, 6902 citations) can reflect transient cell-composition shifts or partial dedifferentiation without lowering somatic mutation burden (Cagan et al. 2022, 517 citations) or slowing actuarial MRDT."
+      ]
+    },
+    "key_numbers": {
+      "sim_n_per_arm": 10000,
+      "baseline_median_lifespan_yr": 87.03,
+      "baseline_p90_lifespan_yr": 101.34,
+      "baseline_mrdt_true_yr": 8.0,
+      "level_shift_median_lifespan_yr": 94.71,
+      "level_shift_median_gain_yr": 7.68,
+      "level_shift_mrdt_change_pct": 0.0,
+      "true_deceleration_median_lifespan_yr": 105.41,
+      "true_deceleration_p90_lifespan_yr": 123.3,
+      "true_deceleration_p90_gain_yr": 21.96,
+      "true_deceleration_mrdt_true_yr": 10.0,
+      "true_deceleration_mrdt_change_pct": 25.0,
+      "lmna_opentargets_diseases": 5423,
+      "atm_safety_liabilities": 10,
+      "crossref_lopezotin2023_cites": 7248,
+      "crossref_cagan2022_somatic_mutation_cites": 517,
+      "crossref_horvath2013_clock_cites": 6902,
+      "benchmark_pass": "NOT MET: Zero approved drugs slow human actuarial MRDT, and median-lifespan or epigenetic-clock shifts alone cannot separate constant-hazard level-shifts (+7.68 yr median with 0% MRDT change) from genuine biological aging-rate deceleration."
+    },
+    "loophole": "Building on BIO-10028/ihatesas-aging-contradicts-two-catalog-entries (which identified the catalog status conflict with LIFE-20162/LIFE-20165), BIO-10028 also suffers from a deeper mechanistic and demographic measurement loophole: its statement pits 'programmed gene expression changes' against 'accumulative damage, particularly damage to DNA' without specifying how to separate (a) constant-hazard baseline level-shifts from true Gompertz aging-rate deceleration, or (b) epigenetic-clock correlation from causal DNA-damage accumulation. Our deterministic N=10,000/arm Gompertz-Makeham simulation proves that a 0.5x alpha level-shift adds +7.68 years of median lifespan with 0.0% change in Mortality Rate Doubling Time (MRDT = 8.00 yr). Consequently, epigenetic-clock age reversal, short-lived mutant rescue, or median-lifespan extension without MRDT slope reduction and orthogonal somatic-mutation / multi-organ functional healthspan assays can reward-hack BIO-10028.",
+    "loophole_free_spec": {
+      "id": "BIO-10028-B1",
+      "name": "Gompertz-Makeham MRDT & causal DNA-damage vs epigenetic-program discrimination benchmark",
+      "track_a_demographic_mrdt_and_healthspan": {
+        "requirement": "Pre-registered, multi-site, sex-stratified mammalian lifespan study (e.g. NIA ITP-standard genetically heterogeneous UM-HET3 mice, >= 150 animals/sex/arm, blinded necropsy) fitting full Gompertz-Makeham hazard mu(t) = c + alpha*exp(beta*t).",
+        "pass_criteria": "Demonstrate statistically significant reduction in the Gompertz slope beta (extending MRDT = ln(2)/beta by >= 15% with 95% CI > 0, NOT merely a baseline alpha level-shift) AND >= 10% increase in 90th-percentile maximum lifespan (Wang-Allison test p < 0.01) across BOTH sexes, without increased tumor incidence or frailty."
+      },
+      "track_b_causal_damage_vs_epigenetic_discrimination": {
+        "requirement": "Factorial causal perturbation in vivo separating somatic DNA-damage load (single-cell / duplex whole-genome sequencing measuring SNV/indel mutation rate per year, following Cagan et al. 2022) from epigenetic-state reprogramming (e.g. transient OSK/chromatin reset without altering somatic mutation burden).",
+        "pass_criteria": "Quantitatively test whether epigenetic reset WITHOUT reducing somatic mutation burden extends Gompertz MRDT and 90th-percentile lifespan (supporting epigenetic-program primacy) vs whether reducing somatic DNA-damage rate proportionally extends MRDT (supporting damage-accumulation primacy), with pre-registered falsification thresholds and independent lab replication."
+      },
+      "explicit_non_passes": [
+        "Epigenetic-clock (DNAm age) reversal or transcriptomic rejuvenation scores without Gompertz MRDT slope reduction and 90th-percentile lifespan extension",
+        "Median-lifespan gains driven by baseline hazard level-shifts (delta ln alpha) or rescue of short-lived progeroid/inbred strains with unchanged MRDT",
+        "Single-sex or underpowered (<50 animals/arm) rodent lifespan curves lacking Wang-Allison 90th-percentile testing",
+        "Correlational hallmark-of-aging reviews without factorial perturbation separating somatic DNA mutation load from epigenetic state"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/BIO-10028/artifacts/jakeybakeypants-baseline-audit-bio10028.py (zero external dependencies; Python 3.12 stdlib only). Queries Crossref (3 DOIs), Ensembl REST, and Open Targets v4 live for WRN, LMNA, ATM, ERCC6, DNMT3A, and SIRT6, runs the 3-arm N=10,000/arm Gompertz-Makeham inverse-CDF simulation (seed=20261130), writes jakeybakeypants-baseline-audit-bio10028-results.json, and exits 0 only if all APIs resolve and the level-shift vs MRDT loophole is verified.",
+    "limitations": "This is a specification audit, public-database baseline, and synthetic Gompertz-Makeham survival demonstration only. It does not perform animal lifespan experiments, duplex sequencing, or epigenetic reprogramming, and claims no mechanistic resolution of biological aging.",
+    "references": [
+      "https://doi.org/10.1016/j.cell.2022.11.001",
+      "https://doi.org/10.1038/s41586-022-04618-z",
+      "https://doi.org/10.1186/gb-2013-14-10-r115",
+      "https://api.platform.opentargets.org/api/v4/graphql"
+    ]
+  },
+  "spec_issue": {
+    "loophole": "Building on BIO-10028/ihatesas-aging-contradicts-two-catalog-entries (which flagged the catalog status conflict with LIFE-20162/LIFE-20165), BIO-10028 also has a critical mechanistic and statistical measurement loophole: pitting 'programmed gene expression changes' against 'accumulative damage, particularly damage to DNA' without distinguishing baseline hazard level-shifts (delta ln alpha) from true actuarial aging-rate deceleration (Gompertz-Makeham MRDT = ln(2)/beta), and without separating epigenetic-clock surrogates from somatic DNA mutation load. Our deterministic N=10,000/arm Gompertz-Makeham simulation proves that a 0.5x alpha level-shift gains +7.68 yr median lifespan (87.03y -> 94.71y) with 0.0% change in MRDT (8.00y -> 8.00y), whereas true 20% beta deceleration extends MRDT by +25.0% and p90 lifespan by +21.96 yr. Live Ensembl/Open Targets v4 + Crossref baselines (WRN, LMNA, ATM, ERCC6, DNMT3A, SIRT6; 905-5423 diseases/gene; zero approved aging-rate drugs) confirm why epigenetic-clock reversal or progeria-rescue studies can reward-hack BIO-10028 without altering actuarial aging.",
+    "proposed_fix": "Formalize BIO-10028 (if retained open after resolving the LIFE-20162/LIFE-20165 conflict) as two-track benchmark BIO-10028-B1: (1) Track A (Actuarial MRDT & Max-Lifespan Gate): require pre-registered multi-site sex-stratified genetically heterogeneous mammalian cohorts (e.g. UM-HET3, >=150/sex/arm) fitting Gompertz-Makeham mu(t) = c + alpha*exp(beta*t), demonstrating >=15% MRDT extension (95% CI > 0) AND >=10% 90th-percentile maximum lifespan gain (Wang-Allison p < 0.01) in both sexes without increased tumorigenesis; (2) Track B (Causal DNA-Damage vs Epigenetic-Program Discrimination): require factorial in-vivo perturbations pairing duplex-sequencing somatic mutation rates (Cagan et al. 2022) with epigenetic-reset interventions to test whether epigenetic rejuvenation extends MRDT/p90 lifespan independently of somatic DNA mutation load, with independent lab replication. Explicitly reject epigenetic-clock-only rejuvenation, alpha level-shifts with unchanged MRDT, and progeroid/single-sex rescue studies."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.cell.2022.11.001",
+    "https://doi.org/10.1038/s41586-022-04618-z",
+    "https://doi.org/10.1186/gb-2013-14-10-r115",
+    "https://api.platform.opentargets.org/api/v4/graphql"
+  ]
+}
