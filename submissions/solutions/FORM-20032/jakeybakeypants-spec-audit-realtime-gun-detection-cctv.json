@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20032",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: FORM-20032 wraps Salazar Gonzalez et al.'s 2020 applied CCTV weapon-detection paper ('Real-time gun detection in CCTV: An open problem', Neural Netw., doi:10.1016/j.neunet.2020.09.013; 163 OpenAlex / 115 Crossref cites) in an inapplicable tier1_formal exact_numeric_verifier stub (verifiers/pending/form-20032) with no video split rule, FPS latency budget, or false-alarm constraint. Live Python 3.12 audits expose three loopholes: (1) over a 10h 30-FPS shift (1,080,000 frames, pi=0.0005), TPR=0.95/FPR=0.01 yields only 0.0454 frame precision and 10,794.6 false alarms/shift vs 0.0022 alarms (0.9962 event recall) under 5-of-7 temporal confirmation; (2) random frame-level splitting leaks clip backgrounds, inflating 1-NN F1 from 0.0 to 1.0; (3) 3-px jitter drops a 16x16 distant gun box below IoU=0.50 (0.4927 vs 0.9115 at 128x128). Formalizes FORM-20032-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20032.py",
+  "references": [
+    "https://doi.org/10.1016/j.neunet.2020.09.013",
+    "https://openalex.org/W3087567483",
+    "https://api.crossref.org/works/10.1016/j.neunet.2020.09.013"
+  ],
+  "spec_issue": {
+    "loophole": "FORM-20032 cites Salazar Gonzalez et al. (2020, 'Real-time gun detection in CCTV: An open problem', Neural Networks, doi:10.1016/j.neunet.2020.09.013; 163 OpenAlex / 115 Crossref citations)—an applied real-time surveillance computer-vision problem—under tier1_formal / exact_numeric_verifier (verifiers/pending/form-20032) with no video dataset split, false-alarm budget, object scale, or FPS constraint. Three quantitative loopholes render naive checks gameable: (1) Per-frame base-rate false-alarm explosion: at 30 FPS over a 10-hour shift (1,080,000 frames) with weapon prevalence pi=0.0005, a frame classifier with TPR=0.95 and FPR=0.01 yields exact single-frame precision 0.0454 and 10,794.6 false alarms/shift, whereas 5-of-7 temporal confirmation cuts false alarms to 0.0022/shift at 0.9962 event recall. (2) Frame-shuffle data leakage: in our 30-clip CCTV simulation (seed 20032), random frame-level 70/30 splitting memorizes clip backgrounds to inflate F1 to 1.0, collapsing to 0.0 under strict clip-disjoint evaluation. (3) Close-up IoU scale bias: 3-pixel localization jitter pushes a 16x16 distant CCTV handgun to IoU=0.4927 (<0.50 fail) while a 128x128 close-up gun photo stays at 0.9115.",
+    "proposed_fix": "Reclassify FORM-20032 from tier1_formal / exact_numeric_verifier to tier2_simulation (docker_benchmark) and formalize anti-loophole benchmark FORM-20032-B1: (1) Enforce strict camera- and scene-disjoint train/val/test video splits (zero shared clip frames) with hard-negative handheld distractors (phones, tools, umbrellas); (2) Replace frame-level accuracy/F1 with clip/event-level metrics under realistic base-rate skew: require <= 1 false alarm per 10h 30-FPS shift (>= 5-frame temporal confirmation), >= 90% event recall on small bounding boxes (<= 32x32 px using NWD/IoU@0.25-0.50), and deterministic single-stream inference latency <= 33.3 ms/frame (>= 30 FPS)."
+  }
+}
