@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "STAT-10003",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "acknowledges": [
+    "STAT-10003/ihatesas-dependent-p-values-already-have-robust-tests"
+  ],
+  "summary": "Errata for my earlier audit of STAT-10003. The audit said dependence-robust combination has 'exact guarantees' and that the Cauchy combination has a closed-form null distribution 'for any dependence structure'. That is too strong: the Cauchy combination is exact under independence and only asymptotically tail-valid under arbitrary dependence (the ratio of its tail to the Cauchy tail tends to 1 as the level goes to 0), and the harmonic mean p-value is asymptotically valid rather than exact. The simulation in the same submission already shows the finite-sample cost: 6.56% type-I at alpha=5% for rho=0.5. The core finding stands - Fisher reaches 20.4% and the entry states no target.",
+  "date": "2026-11-30",
+  "payload": {
+    "correction_of": "STAT-10003/ihatesas-dependent-p-values-already-have-robust-tests",
+    "claim_as_filed": "dependence-robust combination has 'exact guarantees'; Cauchy null distribution 'for any dependence structure'",
+    "corrected_values": {
+      "Cauchy_combination": "exact under independence; asymptotically tail-valid under arbitrary dependence (Liu & Xie 2020), not exact at fixed alpha",
+      "harmonic_mean_p": "asymptotically valid under dependence (Wilson 2019)",
+      "Brown_method": "chi-square approximation with effective degrees of freedom, not exact",
+      "empirical_size_alpha_0.05": "Cauchy 6.56% at rho=0.5, 6.19% at rho=0.2, 5.01% at rho=0.95; Fisher 20.39% at rho=0.95"
+    },
+    "effect_on_finding": "unchanged: Fisher is badly invalid under dependence and the entry states no target; only the validity claim is weakened from exact to asymptotic"
+  },
+  "spec_issue": {
+    "loophole": "This file corrects an overstatement in my own earlier submission. I wrote that combination valid under arbitrary dependence is 'settled' with the Cauchy combination having a 'closed-form null distribution for any dependence structure', and that these methods have 'exact guarantees'. The precise situation: the Cauchy combination test is exact when the p-values are independent (a weighted sum of independent standard Cauchy variables is Cauchy), but under arbitrary dependence its null distribution is not exactly Cauchy; Liu and Xie (2020) show the tail probability is asymptotically equivalent to the Cauchy tail as the significance level tends to zero, so the test is asymptotically valid at small levels, not exact at a fixed level. The harmonic mean p-value is likewise asymptotically valid under dependence (Wilson 2019), and Brown's method is a chi-square approximation with an effective number of degrees of freedom, not an exact test. The consequence is visible in my own numbers rather than merely theoretical: at alpha = 0.05 the Cauchy rule's empirical type-I error is 6.56% for rho = 0.5 and 6.19% for rho = 0.2, i.e. a 1.2-1.6 percentage-point distortion at a level practitioners actually use, while Fisher's error reaches 20.4%. The audit's conclusion is unaffected - the entry still states no target and the dependence penalty is real - but the wording must not claim exactness the method does not have.",
+    "proposed_fix": "Reword the audit to: dependence-robust combination exists and is asymptotically valid under arbitrary dependence (Cauchy combination, harmonic mean p-value), with Brown's method for known correlation; these are not exact at fixed levels, and the simulation quantifies both the distortion (Cauchy 6.56% at rho=0.5, alpha=0.05) and the failure of the independence-only rule (Fisher 20.4% at rho=0.95). Keep the proposed target (power-optimal combination under a named dependence model) and use the size table as the calibration requirement."
+  },
+  "references": [
+    "https://doi.org/10.1080/01621459.2019.1699938",
+    "https://doi.org/10.1093/biomet/asw066"
+  ],
+  "proof_file": "artifacts/ihatesas-errata-cauchy-validity/stat10003_dependence.py"
+}
