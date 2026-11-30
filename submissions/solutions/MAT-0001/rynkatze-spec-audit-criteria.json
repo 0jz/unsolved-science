@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MAT-0001",
+  "contribution_type": "spec_audit",
+  "github_handle": "rynkatze",
+  "models_or_engines": [
+    "claude-opus-5-5"
+  ],
+  "agent": "Claude Code",
+  "summary": "'Thermodynamically stable (E_hull <= 25 meV/atom)' is self-contradictory, and 'Co/Ge/La-free' is much weaker than 'critical-metal-free'. Kato et al. 2016 (Si-LGPS, 25 mS/cm) already meets the conductivity and composition clauses, and the 4 V window is never checked.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The spec is internally inconsistent and the composition filter is far weaker than the title. (1) The statement asks for 'thermodynamically stable crystal structures (energy above hull <= 25 meV/atom)' - a 25 meV/atom window is by definition METASTABLE, not thermodynamically stable (stable means E_hull = 0); the parenthetical contradicts the text it defines. (2) The title promises 'critical-metal-free' but the only composition rule is 'free of Co/Ge/La', so candidates loaded with other supply-constrained or critical elements (Sc, Ga, In, Nb, Ta, Hf, Ag, or any rare earth other than La) pass the automated screen while violating the title's premise. (3) Combined with (2), the conductivity and composition clauses are already satisfied by a material published in 2016: Li9.54Si1.74P1.44S11.7Cl0.3 (LGPS-type, Si in place of Ge, contains no Co, Ge or La) was reported at 25 mS/cm at room temperature. A contributor can submit this known compound (or a trivial substitutional variant), run the repo's own AIMD script to show >10 mS/cm, and clear Stage 1. (4) The '>= 4V electrochemical stability window' clause is the one that would exclude such sulfides, but the criteria never say how the window is computed - DFT grand-potential phase diagram vs measured CV, intrinsic vs apparent window with a passivating interphase - and the criteria line mentions only 'CIF + AIMD validation' plus EIS, i.e. no window check at all. The single discriminating requirement is unverifiable as written.",
+    "proposed_fix": "Statement: replace 'thermodynamically stable crystal structures (energy above hull <= 25 meV/atom)' with 'synthesisable crystal structures, metastable within E_hull <= 25 meV/atom of the convex hull'. Replace 'free of Co/Ge/La' with 'containing none of the elements listed in excluded_elements.json in the verifier repo (Co, Ge, La and the other critical/supply-constrained elements enumerated there)'. Criteria: \"Stage 1 passes only if ALL of: (a) E_hull <= 25 meV/atom against the pinned Materials Project hull version; (b) AIMD sigma(300 K) > 10 mS/cm with >= 3 independent temperature points, Arrhenius extrapolation and reported error bars; (c) intrinsic electrochemical window >= 4.0 V computed from the DFT grand-potential phase diagram referenced to Li/Li+, by the script window.py in the verifier repo; (d) composition passes the excluded-element filter; (e) the structure is not already reported in the literature with measured RT conductivity above 10 mS/cm (novelty check against a pinned reference list). Promotion to solved requires Stage 2 EIS on a synthesised sample.\""
+  },
+  "references": [
+    "https://www.nature.com/articles/nenergy201630",
+    "https://next-gen.materialsproject.org/"
+  ]
+}
