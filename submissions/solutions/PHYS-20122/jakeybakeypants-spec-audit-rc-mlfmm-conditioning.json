@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20122",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20122 (Zhao, IEEE AP Mag 2013): exposes recurring '[Open Problems in CEM]' column-tag ingestion, paywalled closed-OA source, missing verifier (verifiers/pending/phys-20122), and high-Q cavity resonance ill-conditioning loopholes (827x cond(Z) blow-up from Q=10 to Q=10^4), formalizing PHYS-20122-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20122.py",
+  "payload": {
+    "problem_id": "PHYS-20122",
+    "title": "MLFMM-Accelerated Integral-Equation Modeling of Reverberation Chambers [Open Problems in CEM]",
+    "formalized_benchmark_id": "PHYS-20122-B1",
+    "source_paper": {
+      "doi": "10.1109/map.2013.6735541",
+      "author": "Huapeng Zhao",
+      "journal": "IEEE Antennas and Propagation Magazine",
+      "volume": "55",
+      "issue": "5",
+      "pages": "299-308",
+      "published": "2013-10",
+      "openalex_id": "https://openalex.org/W2046404439",
+      "crossref_cited_by_count": 9,
+      "openalex_cited_by_count": 13,
+      "openalex_oa_status": "closed"
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20122-B1",
+      "target_task": "Preconditioned MLFMM-accelerated surface integral equation (SIE) benchmark for electrically large, high-Q metallic reverberation chambers (e.g., 3.0m x 2.5m x 2.0m at 1-2 GHz with rotating mode stirrer), reporting Krylov convergence, wall-clock speedup, and field-uniformity statistics.",
+      "required_guarantees": [
+        "Realistic chamber quality factor: enforce metallic wall impedance Z_s corresponding to Q >= 5,000 (not artificially lossy walls Q ~ 10) across >= 20 discrete frequencies spanning dense cavity resonances.",
+        "Electrically large multi-mode regime: benchmark at f >= 1.0 GHz (ka >= 40, >= 4,600 TE/TM cavity modes) with a rotating metallic paddle stirrer across >= 12 stirrer angles.",
+        "Preconditioned Krylov convergence & accuracy: converge GMRES/BiCGSTAB to relative residual <= 1e-4 within <= 100 matrix-vector products per stirrer angle while matching reference modal/FEM fields within <= 2% L2 error."
+      ],
+      "explicit_non_passes": [
+        "Benchmarking MLFMM-SIE on artificially low-Q damped cavities (Q=10 gives cond(Z)=18.58 vs Q=10,000 cond(Z)=15,359.02 — an 827x hidden ill-conditioning gap)",
+        "Low-frequency sparse-mode tests (0.2 GHz has only 33 modes vs 37,272 modes at 2.0 GHz on a 15 m^3 chamber)",
+        "Treating the IEEE AP Magazine '[Open Problems in CEM]' column tag as a single falsifiable problem without specifying cavity geometry, Q, and Krylov tolerance"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20122-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20122/artifacts/jakeybakeypants-audit-phys-20122.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20122 has four specification loopholes: (1) Its title carries '[Open Problems in CEM]', a recurring IEEE Antennas and Propagation Magazine column tag (Huapeng Zhao, 55(5):299-308, Oct 2013, DOI 10.1109/map.2013.6735541, oa_status='closed'), rather than a single concrete problem statement, and its 172-character catalog statement is generic boilerplate omitting all MLFMM/reverberation-chamber physics; (2) verification.verifier_repo points to unimplemented verifiers/pending/phys-20122 with no cavity geometry, stirrer model, frequency band, or Q-factor; (3) Exact cavity-mode counting on a 3.0m x 2.5m x 2.0m RC shows TE/TM mode density explodes 1,129x from 33 modes at 0.2 GHz to 4,642 at 1.0 GHz and 37,272 at 2.0 GHz, so low-frequency benchmarks bypass mode-crowding breakdown; (4) Our live 2D boundary-integral matrix check at discrete cavity resonance k_res=2.412021 shows condition number cond(Z) explodes 827x from 18.58 at artificially lossy Q=10 to 86.58 (Q=100), 902.04 (Q=1,000), and 15,359.02 at realistic RC Q=10,000, enabling solvers to game unverified benchmarks via artificial damping or off-resonance frequencies.",
+    "proposed_fix": "Replace the boilerplate with benchmark PHYS-20122-B1: specify a canonical 3.0m x 2.5m x 2.0m metallic reverberation chamber with a rotating paddle stirrer (>= 12 angles) at 1.0-2.0 GHz (>= 4,600 modes) and realistic metallic wall losses (Q >= 5,000), requiring preconditioned MLFMM-SIE solvers to achieve <= 1e-4 Krylov relative residual in <= 100 matvecs per stirrer position across >= 20 near-resonance frequencies while matching reference fields within <= 2% L2 error."
+  },
+  "references": [
+    "https://doi.org/10.1109/map.2013.6735541",
+    "https://api.crossref.org/works/10.1109/map.2013.6735541",
+    "https://api.openalex.org/works/https://doi.org/10.1109/map.2013.6735541"
+  ]
+}
