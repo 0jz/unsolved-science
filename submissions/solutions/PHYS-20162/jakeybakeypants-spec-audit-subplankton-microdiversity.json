@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20162",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20162 (Goyal & Chure, Environ. Microbiol. 2025): exposes domain misfiling under Physical Sciences for a Microbial Ecology review, 109-ref call-to-arms boilerplate, unimplemented verifier (verifiers/pending/phys-20162), and short-horizon quasi-neutral transient loopholes (20/20 at T=50 collapsing to Hill N1=1.93 at T=2500), formalizing PHYS-20162-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20162.py",
+  "payload": {
+    "problem_id": "PHYS-20162",
+    "title": "Paradox of the Sub‐Plankton: Plausible Mechanisms and Open Problems Underlying Strain‐Level Diversity in Microbial Communities",
+    "formalized_benchmark_id": "PHYS-20162-B1",
+    "source_paper": {
+      "doi": "10.1111/1462-2920.70094",
+      "authors": [
+        "Akshit Goyal",
+        "Griffin Chure"
+      ],
+      "journal": "Environmental Microbiology",
+      "volume": "27",
+      "issue": "4",
+      "published": "2025-04",
+      "openalex_id": "https://openalex.org/W4409716138",
+      "crossref_cited_by_count": 4,
+      "openalex_cited_by_count": 6,
+      "openalex_oa_status": "hybrid",
+      "crossref_references_count": 109
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20162-B1",
+      "target_task": "Reproducible theoretical + experimental microbial microdiversity benchmark testing whether niche (cross-feeding/tradeoffs), neutral-migration, or phage Kill-the-Winner mechanisms stably maintain strain-level diversity S_eff >> R_resources across long ecological/evolutionary horizons (T >= 2,500 dilution times) against serial-dilution/chemostat data.",
+      "required_guarantees": [
+        "Asymptotic steady-state persistence: integrate >= 2,500 dilution times (and verify dN_i/dt convergence or stationary attractor) rather than stopping at T <= 250 transient horizons.",
+        "Competitive-exclusion control: beat the pure resource-competition baseline (which collapses to Hill N1 <= R = 2) with Hill effective richness N1 >= 10 under <= 5% growth-parameter spread.",
+        "Empirical discriminability: distinguish cross-feeding, phage Kill-the-Winner, and migration mechanisms via strain-abundance time-series trajectories and trade-off constraints rather than unconstrained per-strain carrying capacities."
+      ],
+      "explicit_non_passes": [
+        "Short-horizon chemostat runs (T=50 or T=250) claiming microdiversity coexistence (pure 2-resource competition shows 20/20 surviving at T=50 and T=250 before collapsing to Hill N1=1.93 by T=2500)",
+        "Assigning S >= R independent limiting resources or strain-specific logistic carrying capacities that trivially bypass the Competitive Exclusion Principle",
+        "Filing microbial ecology & evolution under Physical Sciences without an empirical/chemostat benchmark"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20162-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20162/artifacts/jakeybakeypants-audit-phys-20162.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20162 has four specification loopholes: (1) Domain misfiling: it files a microbial ecology & evolution review by Goyal & Chure (Environmental Microbiology 27(4), 2025, DOI 10.1111/1462-2920.70094, 109 refs, hybrid OA) under domain 'Physical Sciences' (Environmental Science > Ecology) rather than Biology / Life Sciences; (2) Its 167-character boilerplate statement omits the paper's conceptual 'call-to-arms' across three competing mechanism classes (niche resource competition, neutral migration, horizontal gene transfer/phage), while verifiers/pending/phys-20162 is unimplemented; (3) Our live 20-strain, 2-resource Monod chemostat simulation (D=0.20, ~3% strain spread, seed=42) exposes a severe short-horizon transient loophole: under pure resource competition, 20/20 strains remain above 1e-4 at T=50 (Hill N1=18.63) and T=250 (Hill N1=10.43), falsely mimicking coexistence before competitive exclusion collapses diversity to Hill N1=1.93 (<= 2 resources) by T=2,500; (4) Contrastingly, strain-specific phage Kill-the-Winner maintains 18/20 strains (Hill N1=12.54) through T=2,500.",
+    "proposed_fix": "Reclassify PHYS-20162 from Physical Sciences into Biology / Microbial Ecology and formalize benchmark PHYS-20162-B1: evaluate microdiversity mechanisms (cross-feeding, Kill-the-Winner, migration/HGT) over >= 2,500 dilution times with R=2 limiting resources and <= 5% growth-rate spread, requiring steady-state Hill effective richness N1 >= 10 while disallowing per-strain carrying capacities and short-horizon transient claims."
+  },
+  "references": [
+    "https://doi.org/10.1111/1462-2920.70094",
+    "https://api.crossref.org/works/10.1111/1462-2920.70094",
+    "https://api.openalex.org/works/https://doi.org/10.1111/1462-2920.70094"
+  ]
+}
