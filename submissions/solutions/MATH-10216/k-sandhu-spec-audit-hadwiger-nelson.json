@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10216",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-unit-distance-graphs"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10216 ('The Hadwiger-Nelson problem on the chromatic number of unit distance graphs{{citation') has three critical catalog defects: (1) corrupted raw MediaWiki markup '{{citation' in both title and statement; (2) omission of both the formal definition of the plane's unit-distance graph (R^2, ||x-y||=1) and Aubrey D. N. J. de Grey's landmark 2018 breakthrough ('The chromatic number of the plane is at least 5', Geombinatorics 28(1):18-31, 2018, arXiv:1804.02385), which narrowed the open problem from {4,5,6,7} to chi(R^2) in {5,6,7} (with subsequent vertex-count reductions down to 509 by Parts 2020); and (3) omission of the critical set-theoretic/measurability specification (under ZF+DC without full Axiom of Choice, chi(R^2) can depend on set-theoretic axioms per Shelah & Soifer, whereas the measurable chromatic number chi_m(R^2) >= 5 was already proved by Falconer 1981). An independent Python script constructs exact unit-distance coordinates for the 7-vertex Moser spindle and 10-vertex Golomb graph (exhaustively verifying chi=4) and proves chi(R^2) <= 7 via an explicit (q+3r) mod 7 hexagonal tiling of side 0.49.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three critical catalog defects make MATH-10216 malformed and underspecified: (1) Corrupted raw MediaWiki markup: both title and statement end with raw uncleaned wikitext '{{citation'. (2) Missing formal specification & outdated state of the art: the 12-word stub 'The Hadwiger-Nelson problem on the chromatic number of unit distance graphs{{citation' does not even specify the ambient space R^2 (versus R^d for general d), omits the definition of the unit-distance graph on R^2, has no machine verifier, and omits Aubrey de Grey's 2018 breakthrough proving chi(R^2) >= 5 via a 1581-vertex finite unit-distance graph (arXiv:1804.02385; Geombinatorics 28(1):18-31, 2018), which strictly narrows the open target to determining the exact value of chi(R^2) in {5, 6, 7}. (3) Missing set-theoretic / measurability contract: by de Bruijn-Erdos (which requires AC/ultrafilter lemma), chi(R^2) equals the maximum chromatic number of finite unit-distance graphs in ZFC, whereas under ZF+DC without AC the value can depend on set-theoretic axioms (Shelah-Soifer), and restricting to Lebesgue-measurable colorings changes the problem (Falconer 1981 already proved chi_m(R^2) >= 5). Our companion Python script independently verifies exact unit-distance coordinates and chi=4 for the Moser spindle and Golomb graph, plus an explicit 7-coloring of R^2.",
+    "proposed_fix": "Strip the broken '{{citation' markup and replace the stub with the formal statement: 'Working in ZFC (equivalently, over all finite unit-distance graphs in R^2 by the de Bruijn-Erdos theorem), determine the exact chromatic number chi(R^2) of the Euclidean plane (minimum colors so no two points at Euclidean distance 1 share a color), currently known to satisfy 5 <= chi(R^2) <= 7.' Cite de Grey (2018, arXiv:1804.02385)."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-hadwiger-nelson/verify_hadwiger_nelson.py",
+  "references": [
+    "https://arxiv.org/abs/1804.02385"
+  ]
+}
