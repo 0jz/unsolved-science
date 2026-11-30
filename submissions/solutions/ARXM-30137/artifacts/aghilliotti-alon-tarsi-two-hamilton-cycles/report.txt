@@ -1,0 +1,150 @@
+Alon–Tarsi coefficients of unions of two Hamilton cycles
+Unsolved Science ARXM-30137, Workshop Problem 2.1
+
+The reduction below groups the Alon–Tarsi coefficient by an independent set
+and cancels every summand whose bipartite complement has an odd-edge component.
+Exact enumeration gives the finite distribution through 12 vertices. An
+explicit infinite family shows that a simple 3-colorable graph made of two
+edge-disjoint Hamilton cycles can have coefficient zero even without adjacent
+twins. The asymptotic question in Problem 2.1 remains open in this report.
+
+1. Set-up and signed-coloring identity
+
+Let G be a loopless 4-regular graph on n vertices, with parallel edges allowed
+and counted with multiplicity. Order its vertices and write
+
+    P_G(x) = product over edges uv with u<v of (x_u-x_v),
+    A(G) = coefficient of the monomial product_v x_v^2 in P_G.
+
+For a proper 3-coloring c with values in Z/3, write eps(u,v) = +1 when
+c(v)-c(u)=1 mod 3 and -1 otherwise. Define s(c) as the product of eps(u,v)
+over the ordered edge factors above. Then
+
+    A(G) = (-1)^n sum over proper 3-colorings c of s(c).
+
+To see this, let w=exp(2*pi*i/3). Average P_G(x)*product_v x_v^(-2) over all
+x in {1,w,w^2}^n. Each exponent in P_G is between 0 and 4, so an exponent
+congruent to 2 modulo 3 must be 2. Hence this average extracts precisely
+A(G). Colorings with a monochromatic edge give zero. On every other edge,
+
+    w^c(u) - w^c(v) = i*sqrt(3)*eps(u,v)*w^(-c(u)-c(v)).
+
+The graph has 2n edges, so the product of i*sqrt(3) factors is (-3)^n. The
+remaining powers of w at each vertex have exponent -6c(v), which is 0 mod
+3. Dividing by 3^n yields the identity. This is the cubic-root specialization
+of the Alon–Tarsi weighted coloring formula. Cyclic permutations preserve each
+edge sign, and a transposition negates all 2n edge signs. Thus s(c) is constant
+on global color-permutation orbits. Every proper coloring uses at least two
+colors, so each orbit has six elements and A(G) is divisible by six.
+
+2. Reduction by bipartite complements
+
+Fix the vertex set S assigned color 2. Such a set is independent. If G-S is
+bipartite, pick one reference 2-coloring of G-S and extend it by color 2 on
+S, giving a proper 3-coloring c_S. For each connected component C of G-S,
+swapping colors 0 and 1 on C negates the edge sign precisely on the edges
+incident to C. Their number is 4|V(C)|-|E(C)|, so the overall sign multiplier
+is (-1)^|E(C)|. There are no edges from C to another component of G-S, so the
+swaps act independently. Consequently,
+
+    A(G) = (-1)^n sum over admissible S of 2^k(S) s(c_S),
+
+where an admissible S is an independent set such that G-S is bipartite and
+every connected component of G-S has an even number of edges, and k(S) is
+the number of these components. Isolated vertices count as zero-edge
+components. The sign for an admissible S is independent of the reference
+coloring. In particular, existence of a proper 3-coloring does not by itself
+certify nonvanishing. Proving that a random graph admits no admissible S would
+be sufficient for vanishing, while multiple admissible sets can still cancel.
+
+3. Exact finite distribution
+
+Fix the first undirected Hamilton cycle to (0,1,...,n-1). Relabeling multiplies
+P_G, and thus A(G), by an overall sign, so this preserves the distribution
+of |A| for the workshop's union-of-two-independent-uniform-cycles model.
+Enumerate every second cycle as a permutation starting with 0 and keep one
+of its two directions. Place both copies of any shared edge in the polynomial.
+Simplicity means the two cycles have no shared edges. The conditional simple
+distribution here weights graphs by their Hamilton decompositions.
+
+Each row counts second cycles. A cancellation is a zero coefficient on a
+3-colorable graph. The included CSV gives all absolute-coefficient frequencies.
+
+ n       pairs   zeros   cancellations    simple   simple zeros   simple cancellations
+ 3           1       0               0         0              0                      0
+ 4           3       2               0         0              0                      0
+ 5          12       1               0         1              1                      0
+ 6          60      12               0         3              0                      0
+ 7         360     191              70        23             23                      7
+ 8       2,520     440             192       177             56                      0
+ 9      20,160   4,854           2,262     1,553            633                     84
+10     181,440  78,500          48,430    14,963         11,200                  4,220
+11   1,814,400 309,597         190,817   157,931         42,319                 15,895
+12  19,958,400 4,074,056     2,692,176 1,814,453        596,856                249,312
+
+The C++ program computes signs using normalized proper colorings, fixing
+c(0)=0 and c(1)=1, then multiplying by six. Its independent expansion of the
+edge factors cross-checks every second cycle through n=8 and the first 100
+cycles in each simplicity class at every larger n. The Python checker
+independently validates simple-cycle counts by inclusion-exclusion over
+subsets of the first cycle's edges. A proper subset with k edges and r
+nontrivial path components lies in 2^r (n-k-1)!/2 undirected Hamilton cycles,
+by contracting each path and choosing its direction. The full edge set lies
+in one cycle. These finite probabilities give no limit result.
+
+4. Infinite family of simple 3-colorable zero-coefficient witnesses
+
+For any m>=3, take K3,3 and the cubic prism on 2m vertices. Choose a Hamilton
+cycle and delete one vertex from each. Join their two resulting spanning
+paths at their endpoints to make a single cycle. Join the remaining pair
+of exposed neighbors by an edge. This gives a simple cubic graph H_m with
+a Hamilton cycle and 2m+4 vertices. The two surviving vertices in the deleted
+K3,3 vertex's part are nonadjacent and still share all three neighbors.
+
+Let G_m be the line graph of H_m. Each H_m vertex gives an edge-disjoint
+triangle of G_m. At each such triangle, two vertices correspond to edges of
+the Hamilton cycle of H_m and the third to the unique incident edge outside
+it. The edges outside the Hamilton cycle form a perfect matching. For each
+matching edge pick one endpoint. In the triangles at the selected endpoints,
+use the two-edge route through the matching vertex to connect the Hamiltonian
+edge-vertices in the first cycle of G_m, and the direct edge in the second.
+In the triangles at the other endpoints, use the reverse assignment. Both
+resulting cycles visit all the Hamiltonian edge-vertices and exactly one
+occurrence of every matching vertex. Their edges partition G_m. The even
+Hamilton cycle of H_m alternates between two edge colors, and its matching
+uses a third, giving a proper 3-coloring of G_m.
+
+The transposition of the two nonadjacent twins in H_m induces an involution
+on G_m. An involution pairs up the nonfixed edges. The product of signs from
+reordering the factors for each such pair is +1. Each fixed edge whose two
+endpoints are exchanged contributes -1. Here exactly three edges are fixed
+and reversed, one for each common neighbor of the cubic twins, so P_G is
+negated. The target monomial is invariant under all permutations, which
+forces A(G_m)=0. G_m has 3m+6 vertices. It also has no adjacent twins: for
+adjacent line-graph vertices represented by uv and vw, the two neighbors
+of each outside the triangle at v correspond to the two other edges at u
+or w, respectively. In a simple graph those two edge sets can share at
+most the edge uw and therefore cannot coincide.
+
+5. Reproduction
+
+    g++ -std=c++17 -O3 -Wall -Wextra -Wpedantic at_exact.cpp -o /tmp/at_exact
+    /tmp/at_exact 3 12 > /tmp/alon_tarsi_histogram.csv
+    cmp alon_tarsi_histogram.csv /tmp/alon_tarsi_histogram.csv
+    python3 verify.py
+
+The Python script also constructs and verifies the family for m=3 through
+30. The proof above applies to every m>=3. The results fit the repository's
+reduction contribution category. ARXM-30137 has no registered milestone ID
+or problem-specific verifier in the repository snapshot checked.
+
+References
+
+- Onderko (ed.), Open problems of the 33rd Workshop on Cycles and Colourings,
+  Problem 2.1 by Zdenek Dvorak. https://arxiv.org/abs/2511.02892
+- Alon and Tarsi, A note on graph colorings and graph polynomials (1997).
+  https://doi.org/10.1006/jctb.1997.1753
+- Tarsi, The graph polynomial and the number of proper vertex coloring (1999).
+  https://doi.org/10.5802/aif.1707
+- The Alon–Tarsi number of 4-regular circulant graphs (2026), recent partial
+  results for deterministic families. https://arxiv.org/abs/2610.41820

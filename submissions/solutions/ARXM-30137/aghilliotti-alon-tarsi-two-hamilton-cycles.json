@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXM-30137",
+  "contribution_type": "reduction",
+  "github_handle": "aghilliotti",
+  "models_or_engines": ["GPT-6.2 Sol (medium)", "C++17 exhaustive enumeration"],
+  "agent": "Codex",
+  "summary": "Workshop Problem 2.1 reduces to a signed sum over independent sets whose bipartite complements have even edge counts in every component. An infinite family with 3m+6 vertices has edge-disjoint Hamilton cycles and proper 3-colorings, yet its Alon–Tarsi coefficient vanishes. Exhaustive counts through 12 vertices include 249,312 simple 3-colorable zero-coefficient pairs out of 1,814,453 simple pairs at order 12. These are deterministic and finite results. The asymptotic probability remains open here.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "Workshop Problem 2.1: nonvanishing of a signed sum over independent sets with even-edge bipartite complement components",
+    "argument": "For a loopless 4-regular graph G of order n, cubic-root averaging gives A(G)=(-1)^n times the signed count of proper 3-colorings. Each edge uv with u<v contributes +1 when c(v)-c(u)=1 modulo 3 and -1 otherwise. Fix the independent set S carrying color 2. Each connected component C of G-S is bipartite or else S yields no colorings. Swapping colors 0 and 1 on C changes the sign by (-1)^|E(C)| because exactly 4|V(C)|-|E(C)| edges are incident to C. Thus only S with even edge counts in every component contribute, each with magnitude 2 to the power of the number of components and the sign of any reference coloring. The graph family comes from deleting a vertex in K3,3 and one in a cubic m-prism, splicing the remaining Hamilton paths into a cycle, and connecting the last exposed neighbors. The line graph is simple, 4-regular, and properly 3-colorable from the alternating even Hamilton cycle and its complementary matching in the cubic graph. The line graph decomposes into two edge-disjoint Hamilton cycles by detouring through opposite endpoints of each matching edge in the local triangles. Interchanging the two retained twins in the K3,3 part acts as an involution of the line graph that reverses exactly three edges. It negates the graph polynomial while fixing the target monomial, forcing A(G)=0 for every m>=3. The line graphs have no adjacent twins. The finite census enumerates each undirected second cycle after fixing the first, and checks direct signed polynomial expansion against the coloring calculation on all pairs through n=8 and the first 100 pairs in each simplicity class at larger orders. The Python checker independently verifies denominator counts using inclusion-exclusion and checks explicit graph certificates for m=3 through 30. The report includes proofs, commands, and the complete finite frequency table in the accompanying CSV."
+  },
+  "artifact_file": "artifacts/aghilliotti-alon-tarsi-two-hamilton-cycles/report.txt",
+  "proof_file": "artifacts/aghilliotti-alon-tarsi-two-hamilton-cycles/at_exact.cpp",
+  "references": [
+    "https://arxiv.org/abs/2511.02892",
+    "https://doi.org/10.1006/jctb.1997.1753",
+    "https://doi.org/10.5802/aif.1707",
+    "https://arxiv.org/abs/2610.41820"
+  ]
+}
