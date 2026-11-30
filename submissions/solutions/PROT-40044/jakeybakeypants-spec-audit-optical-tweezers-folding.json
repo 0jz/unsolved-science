@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40044",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-3",
+    "python3.12-force-spectroscopy-audit"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-prot40044.json",
+  "summary": "Spec audit of PROT-40044 (Bustamante et al., Annu. Rev. Biochem. 2020, doi:10.1146/annurev-biochem-013118-111442) exposing four critical loopholes in the generic PDB/CASP RMSD/lDDT/NMR criteria when applied to single-molecule optical-tweezers protein folding. A reproducible zero-dependency live API audit (Crossref + RCSB PDB v2 for canonical tweezers targets 2RN2, 2LZM, 1CLL, 1QLX) and deterministic force-spectroscopy simulation (seed=42) demonstrate that: (1) static zero-force PDB/CASP splits contain 0 entries matching 'optical tweezers' and ignore pulling-axis geometry, force-extension curves, and folding intermediates; (2) naive Bell-Evans linear regression on Dudko-Hummer-Szabo (DHS) rupture forces across 1-100 pN/s underestimates transition-state distance x_dagger by 42.8% (1.14 vs 2.00 nm) and inflates zero-force rate k_0 by 8.06x; (3) ignoring DNA-handle/trap compliance distorts effective loading rate by 6.67x at identical pulling velocity; and (4) unidirectional Jarzynski estimation at fast pulling (W_diss = 10 k_B T, N = 200) suffers +2.10 k_B T upward bias versus -0.14 k_B T for bidirectional Crooks/BAR. Formalizes anti-loophole benchmark PROT-40044-B1.",
+  "spec_issue": {
+    "loophole": "PROT-40044's current verification criterion ('Reproducible structural accuracy or ensemble benchmark (RMSD/lDDT/NMR) outperforming baseline on blind PDB/CASP split') is mismatched to single-molecule optical-tweezers force spectroscopy (Bustamante et al., Annu. Rev. Biochem. 2020, doi:10.1146/annurev-biochem-013118-111442, 202 Crossref citations) and admits four severe loopholes: (1) Static zero-force PDB/CASP loophole: our live RCSB PDB v2 audit of canonical tweezers folding proteins (RNase H 2RN2, T4 lysozyme 2LZM, Calmodulin 1CLL, PrP 1QLX) shows PDB stores static zero-force coordinates only, with 0 entries matching 'optical tweezers' and 12 matching 'force spectroscopy' across the entire archive. A static structure predictor can pass a blind PDB/CASP RMSD split while predicting zero mechanical unfolding forces, pulling-axis anisotropy, or intermediate states. (2) Bell-Evans loading-rate distortion loophole: fitting linear Bell-Evans regression to rupture forces ignores force-induced barrier movement. In our deterministic DHS (nu=2/3) simulation across 4 loading rates (1, 5, 25, 100 pN/s; 500 pulls/rate; seed=42), Bell-Evans shrinks apparent x_dagger from 2.00 nm to 1.144 nm (42.8% error) and inflates zero-force unfolding rate k_0 by 8.06x (8.06e-4 vs 1.00e-4 s^-1). (3) Linker & optical-trap compliance loophole: neglecting the series stiffness k_eff = (1/k_trap + 1/k_handle)^-1 of DNA handles and optical traps shifts effective loading rate by 6.67x (6.0 vs 40.0 pN/s at v=100 nm/s) and blurs apparent extension/transition-path times. (4) Unidirectional Jarzynski dissipation-bias loophole: at fast nonequilibrium pulling (W_diss = 10.0 k_B T, N = 200 trajectories across 50 replicates), unidirectional Jarzynski overestimates true dG_eq = 10.0 k_B T by +2.103 k_B T due to undersampling rare low-work tails, whereas bidirectional Crooks/BAR recovers 9.858 k_B T (bias -0.142 k_B T).",
+    "proposed_fix": "Replace the generic PDB/CASP criterion with anti-loophole single-molecule force-spectroscopy benchmark PROT-40044-B1 built on multi-state optical-tweezers datasets (e.g., RNase H 2RN2, T4 lysozyme 2LZM, Calmodulin 1CLL, PrP 1QLX, Src SH3, and multi-domain proteins) across >= 2 orthogonal pulling geometries (e.g., N-C vs internal cysteine attachment) with four mandatory gates: (1) Mechanical landscape & force-extension prediction: given sequence, pulling attachment sites, and handle/trap stiffness (k_trap, k_handle, DNA WLC contour/persistence length), predict rupture-force distributions across >= 3 decades of loading rate (0.5-100 pN/s) and contour-length increments dL_c (MAE <= 2.0 nm) including on-pathway folding intermediates. (2) Non-linear barrier kinetics (DHS / Kramers deconvolution): recover intrinsic zero-force rates k_0 (within <= 0.5 log10 units), transition-state distances x_dagger (relative error <= 15%), and barrier heights dG_dagger (<= 1.5 k_B T) after deconvolving handle/trap compliance, explicitly beating naive Bell-Evans linear regression on high-loading-rate curvature. (3) Bidirectional nonequilibrium thermodynamics: require forward (unfolding) and reverse (refolding) work distributions validated via Crooks fluctuation theorem / Bennett Acceptance Ratio (BAR) or Hummer-Szabo PMF reconstruction, achieving |dG_eq - dG_exp| <= 1.0 k_B T (forbidding uncalibrated unidirectional Jarzynski estimates when W_diss > 3 k_B T). (4) Blind pulling-geometry & protein holdout: hold out unseen pulling axes and <30% sequence-identity proteins to prevent memorizing equilibrium crystal structures or single-axis rupture forces."
+  },
+  "references": [
+    "https://doi.org/10.1146/annurev-biochem-013118-111442",
+    "https://doi.org/10.1103/PhysRevLett.96.108101",
+    "https://doi.org/10.1103/PhysRevLett.78.2690",
+    "https://doi.org/10.1103/PhysRevE.60.2721",
+    "https://doi.org/10.1126/science.1116702",
+    "https://www.rcsb.org/structure/2RN2",
+    "https://www.rcsb.org/structure/2LZM",
+    "https://www.rcsb.org/structure/1CLL",
+    "https://www.rcsb.org/structure/1QLX"
+  ]
+}
