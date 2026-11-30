@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20304",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20304 ('The Unsolved Problem of Surveillance for Colorectal Cancer in Ulcerative Colitis', Can. J. Gastroenterol. 1999, doi:10.1155/1999/169742, 4 live Crossref citations). Live Crossref and ClinicalTrials.gov v2 queries expose four severe loopholes in the boilerplate tier2_simulation/docker_benchmark criteria: (1) 27-year pre-SCENIC obsolescence — the 1999 review predates HD-WLE, chromoendoscopy, targeted endoscopic resection (SCENIC consensus, Laine et al. 2015, 518 citations), and modern UC-CRC incidence decline under biologic mucosal healing (Jess et al. 2012, 850 citations); (2) surrogate dysplasia-detection vs. hard-outcome loophole — across 94 ClinicalTrials.gov UC surveillance/dysplasia trials (31 randomized, 23 testing chromoendoscopy/AI/biomarkers), 0 explicitly track interval cancer (PCCRC) or CRC-specific mortality, letting surrogate LGD-detection inflation mask over-treatment (unnecessary proctocolectomy); (3) lead-time bias and ~40-50% inter-observer LGD pathology discordance in single-pathologist observational cohorts; and (4) tier2_simulation/docker_benchmark mismatch with no human endoscopic/longitudinal cohort. Formalizes anti-loophole benchmark HLTH-20304-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hlth20304-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20304.py",
+  "payload": {
+    "audit_verdict": "PRE_SCENIC_OBSOLESCENCE_AND_SURROGATE_DYSPLASIA_LOOPHOLES",
+    "key_numbers": {
+      "source_doi": "10.1155/1999/169742",
+      "source_year": 1999,
+      "source_crossref_citations": 4,
+      "scenic_2015_citations": 518,
+      "jess_2012_uccrc_citations": 850,
+      "ctgov_uc_crc_surveillance_all_trials": 94,
+      "ctgov_uc_crc_surveillance_randomized": 31,
+      "ctgov_uc_chromo_ai_biomarker_trials": 23,
+      "ctgov_uc_interval_crc_or_mortality": 0
+    },
+    "baseline_audit": {
+      "method": "Zero-dependency Python 3.12 script querying live Crossref REST API (1999 Can. J. Gastroenterol. source; Laine et al. 2015 SCENIC consensus; Jess et al. 2012 UC-CRC meta-analysis) and ClinicalTrials.gov v2 API (UC surveillance/dysplasia all, randomized, chromoendoscopy/AI/biomarker, and interval-cancer/CRC-mortality trials).",
+      "findings": [
+        "Pre-SCENIC clinical obsolescence: The 1999 source (4 citations) predates HD-WLE, dye/virtual chromoendoscopy, targeted EMR/ESD resection (SCENIC 2015, 518 citations), and modern UC-CRC risk decline (Jess et al. 2012, 850 citations).",
+        "Total absence of hard-outcome surveillance trials: Across 94 ClinicalTrials.gov UC surveillance/dysplasia trials (31 randomized, 23 chromoendoscopy/AI/biomarker), 0 explicitly track post-colonoscopy interval colorectal cancer (PCCRC) or CRC-specific mortality.",
+        "Tier mismatch: Assigning tier2_simulation/docker_benchmark with pending verifier 'verifiers/pending/hlth-20304' lets uncalibrated Markov cost-effectiveness simulations pass without human endoscopic or longitudinal outcome validation."
+      ]
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "HLTH-20304-B1",
+      "evaluation_tracks": [
+        "Track 1 (Risk-stratified progression prediction — LGD to HGD/CRC): Multi-center longitudinal UC cohorts combining clinical/endoscopic scores (Mayo/UCEIS, PSC status, prior dysplasia) with molecular biomarkers (stool/biopsy DNA methylation, aneuploidy/CNV, TP53) predicting 5-year progression to HGD or CRC, requiring external-center AUROC >= 0.85, negative predictive value >= 98% to safely lengthen surveillance intervals, and dual-blinded expert GI pathologist adjudication.",
+        "Track 2 (Endoscopic/AI CADe & surveillance-interval trials): Multi-center randomized trials benchmarked head-to-head against SCENIC-compliant HD-WLE / chromoendoscopy with mandatory endpoints of 3-year post-colonoscopy interval colorectal cancer (PCCRC) rate, HGD/CRC detection sensitivity, AND unnecessary proctocolectomy rate (specificity / harm control).",
+        "Track 3 (Anti-bias pathology & follow-up controls): Dual independent GI pathologist confirmation for all dysplasia diagnoses, adjustment for cumulative inflammatory burden, and >= 3-year longitudinal follow-up to eliminate lead-time bias."
+      ],
+      "primary_metrics": [
+        "External-center 5-year progression-to-HGD/CRC AUROC >= 0.85 with NPV >= 98% for low-risk interval extension.",
+        "Dual-pathologist adjudicated HGD/CRC sensitivity >= 90% without increasing unnecessary proctocolectomy rate.",
+        "Longitudinal 3-year PCCRC (interval CRC) rate reduction vs. SCENIC HD-WLE/chromoendoscopy baseline."
+      ]
+    },
+    "explicit_non_passes": [
+      "Uncalibrated Markov cost-effectiveness or Docker simulations without human multi-center endoscopic/pathology cohort validation.",
+      "Surveillance trials reporting only per-colonoscopy indefinite/LGD detection rate without longitudinal PCCRC, HGD/CRC, or colectomy-harm endpoints.",
+      "Single-pathologist LGD datasets lacking dual independent expert GI pathology adjudication.",
+      "Retrospective observational surveillance vs. non-surveillance survival comparisons unadjusted for lead-time and healthy-user bias."
+    ],
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/HLTH-20304/artifacts/jakeybakeypants-baseline-audit-hlth20304.py` from repo root (Python 3.12 stdlib only, live Crossref + ClinicalTrials.gov v2 APIs). Regenerates `jakeybakeypants-baseline-audit-hlth20304-results.json` and exits 0.",
+    "limitations": [
+      "Live Crossref and ClinicalTrials.gov v2 counts reflect database state as of 2026-11-30.",
+      "ClinicalTrials.gov interval-cancer/mortality search reflects registered protocol text and may miss long-term registry linkages published after primary trial completion."
+    ]
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20304 ('The Unsolved Problem of Surveillance for Colorectal Cancer in Ulcerative Colitis', Can. J. Gastroenterol. 1999, doi:10.1155/1999/169742, 4 live Crossref citations) is mis-specified with boilerplate tier2_simulation/docker_benchmark criteria and pending verifier 'verifiers/pending/hlth-20304' with four major loopholes: (1) 27-year clinical obsolescence: the 1999 paper predates HD-WLE, chromoendoscopy, targeted endoscopic resection (SCENIC consensus, Laine et al. 2015, 518 citations), and modern UC-CRC incidence decline under biologic mucosal healing (Jess et al. 2012, 850 citations); (2) Surrogate-endpoint loophole: across 94 ClinicalTrials.gov UC surveillance/dysplasia trials (31 randomized, 23 chromoendoscopy/AI/biomarker), 0 explicitly track post-colonoscopy interval colorectal cancer (PCCRC) or CRC mortality, allowing per-colonoscopy LGD-detection inflation to mask unnecessary proctocolectomy; (3) Lead-time bias and ~40-50% single-pathologist LGD discordance; and (4) Tier mismatch allowing uncalibrated Markov Docker simulations to pass without human endoscopic cohorts.",
+    "proposed_fix": "Upgrade HLTH-20304 to multi-center clinical surveillance benchmark HLTH-20304-B1 anchored in post-SCENIC care: (1) Molecular/clinical risk-stratification track predicting 5-year progression to dual-pathologist-adjudicated HGD/CRC on external cohorts (AUROC >= 0.85, NPV >= 98% to safely extend low-risk intervals); (2) Endoscopic/AI/interval RCT track benchmarked head-to-head against SCENIC HD-WLE/chromoendoscopy measuring 3-year PCCRC (interval CRC) rate, HGD/CRC sensitivity, AND unnecessary proctocolectomy harm control; and (3) Explicitly disqualify uncalibrated Markov Docker simulations, single-pathologist LGD cohorts, and per-colonoscopy detection-only studies lacking longitudinal PCCRC/colectomy follow-up."
+  },
+  "references": [
+    "https://doi.org/10.1155/1999/169742",
+    "https://doi.org/10.1053/j.gastro.2015.01.031",
+    "https://doi.org/10.1016/j.cgh.2012.01.010",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
