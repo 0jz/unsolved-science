@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20054",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20054 points to a 2010 Journal of Physics G review on nuclear open quantum systems (DOI 10.1088/0954-3899/37/6/064042; 48 Crossref / 56 OpenAlex citations) using generic boilerplate with zero target drip-line nuclide, Berggren/R-matrix continuum channel, or S-matrix pole / cross-section target under tier1_formal exact_numeric_verifier. Our exact Feshbach effective-Hamiltonian check (Delta=1.0 MeV) demonstrates why closed Hermitian shell-model truncations and perturbative width estimates fail: above the Exceptional Point gamma_c=2.0 MeV (at gamma=4.0 MeV), resonance trapping bifurcates widths 13.9282x (0.535898 vs. 7.464102 MeV) while exact 1-channel S-matrix unitarity holds to 2.22e-16. Formalizes anti-loophole benchmark PHYS-20054-B1.",
+  "references": [
+    "https://doi.org/10.1088/0954-3899/37/6/064042",
+    "https://openalex.org/W1982136153"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20054.py",
+  "payload": {
+    "benchmark_id": "PHYS-20054-B1",
+    "loophole": "Catalog entry PHYS-20054 wraps a 2010 review of nuclear open quantum systems in generic OpenAlex boilerplate with zero target nucleus (e.g. 5He, 8He, 11Li), threshold channel, or continuum-coupling observable under tier1_formal exact_numeric_verifier. Hermitian harmonic-oscillator truncations (gamma=0) predict zero-width bound states (+/-1.0 MeV), and perturbative width formulas miss the Exceptional Point coalescence at gamma_c=2.0 MeV and the 13.9282x resonance-trapping width bifurcation at gamma=4.0 MeV (0.535898 vs. 7.464102 MeV), while energy-independent H_eff breaks unitarity and Wigner threshold laws.",
+    "proposed_fix": "PHYS-20054-B1: Replace the review stub with a concrete Gamow Shell Model / Continuum Shell Model (GSM/SMEC) benchmark on unbound/halo nuclei (e.g. 5He, 8He, 11Li in Berggren complex-momentum basis with energy-dependent continuum self-energy Sigma(E)) requiring: (1) exact S-matrix unitarity |S^dagger S - I| <= 1e-12 across real scattering energies, (2) reproduction of resonance pole positions (E_r, Gamma) and phase shifts delta(E) across exceptional-point / near-threshold Wigner cusps within <= 50 keV, and (3) Berggren-contour invariance verification.",
+    "key_numbers": {
+      "crossref_citations": 48,
+      "openalex_citations": 56,
+      "delta_mev": 1.0,
+      "exceptional_point_gamma_c_mev": 2.0,
+      "gamma1_width_mev": 1.0,
+      "gamma4_narrow_width_mev": 0.535898,
+      "gamma4_broad_width_mev": 7.464102,
+      "trapping_width_ratio_gamma4": 13.9282,
+      "s_matrix_unitarity_residual": 2.220446049250313e-16
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20054/artifacts/jakeybakeypants-audit-phys-20054.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20054 cites a 2010 J. Phys. G review on nuclear open quantum systems with generic boilerplate and zero nuclide, threshold channel, or scattering-pole metric under tier1_formal exact_numeric_verifier. Closed Hermitian truncations and perturbative widths miss Exceptional Point coalescence (gamma_c=2.0 MeV) and 13.9282x resonance-trapping width splitting (0.535898 vs. 7.464102 MeV).",
+    "proposed_fix": "Formalize benchmark PHYS-20054-B1: evaluate Gamow/Continuum Shell Model solvers on halo/unbound nuclei (5He, 8He, 11Li) requiring exact S-matrix unitarity (<= 1e-12), Berggren-contour invariance, and complex-pole / Wigner-cusp phase-shift accuracy within <= 50 keV."
+  }
+}
