@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "NEURO-10006",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "date": "2026-11-30",
+  "summary": "Spec audit: NEURO-10006's statement carries an unescaped MediaWiki citation template, part of a catalog-wide defect affecting 77 of 6,677 statements. Its question ('the function of consciousness') also has no operational definition, so the protocol adapter cannot score anything. Proposed cleaning the source field, operationalising the target or dropping the adapter, plus a lint rule.",
+  "spec_issue": {
+    "loophole": "The statement is the question plus an unescaped citation template: 'What, if anything, is the function of consciousness?{{cite book |author1=Sejnowski... |isbn=978-0-19-514822-0 ...'. The markup is not an isolated slip: 77 of the catalog's 6,677 statements contain raw '{{' template residue, so the same extraction fault affects every domain. Second, 'the function of consciousness' has no operational definition, so the tier3 protocol_peer_review adapter and verifiers/pending/neuro-10006 have nothing to accept or reject: any protocol can be argued to bear on it.",
+    "proposed_fix": "Strip the template residue to a proper source field, and either define the target operationally - for example a specified paradigm with a measured effect and a pre-registered prediction that would count for or against a proposed function - or reclassify the entry as conceptual and remove the protocol adapter. Add a catalog lint that rejects statements containing '{{', which would catch the other 76 cases."
+  },
+  "proof_file": "artifacts/ihatesas-raw-wiki-markup-and-non-operational-question/batch7_numbers.py"
+}
