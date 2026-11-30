@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10011",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Specification audit of CS-10011 ('Can graphs of bounded clique-width be recognized in polynomial time?') exposing four loopholes: (1) missing verifier verifiers/pending/cs-10011 paired with an incompatible scalar exact_numeric_verifier adapter, (2) unbounded-k vs. fixed-constant-k conflation (variable-k clique-width is already NP-complete per Fellows et al. 2009, while k <= 3 is already in P per Corneil et al. 2012, leaving fixed k >= 4 open), (3) rank-width / exponential-approximation substitution loophole via Oum-Seymour (2006), which only certifies cw(G) <= 2^{k+1}-1, and (4) linear/treewidth graph-class restrictions. Reproducible Python 3.12 script verifies explicit 2-label C4 and 3-label P4 expressions, computes GF(2) cut-rank 1 witnessing rw(P4)=1 != cw(P4)=3, tabulates Oum-Seymour bounds up to 2047 at k=10, and checks Crossref live, formalizing benchmark CS-10011-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-cs-10011.py",
+  "spec_issue": {
+    "loophole": "CS-10011 has four compounding specification loopholes verified against the repository and live Crossref records: (1) Missing verifier & adapter mismatch: verifiers/pending/cs-10011 does not exist on disk, and exact_numeric_verifier expects a scalar numeric output rather than a formal proof or exact polynomial-time recognition algorithm for fixed-k clique-width. (2) Unbounded-k vs. fixed-k >= 4 ambiguity: 'bounded clique-width' does not specify whether k is fixed or part of the input (G, k). For variable input k, deciding cw(G) <= k is already proved NP-complete (Fellows et al. 2009, DOI 10.1137/070687256, 95 citations); for fixed k <= 3, polynomial-time recognition is already settled (cographs k=2; Corneil et al. 2012, DOI 10.1016/j.dam.2011.03.020, 32 citations for k=3). The genuine open problem is exact recognition cw(G) <= k in time O(n^{f(k)}) for every fixed constant k >= 4. (3) Rank-width & exponential-gap substitution: Oum & Seymour (2006, DOI 10.1016/j.jctb.2005.10.006, 350 citations) give an FPT rank-width recognizer implying only a 2^{k+1}-1 approximation for clique-width (15 at k=3, 31 at k=4, 2047 at k=10), letting approximate rank-width solvers masquerade as exact bounded clique-width recognizers. (4) Witness verification: jakeybakeypants-audit-cs-10011.py evaluates explicit k-expressions recovering C4 with 2 labels and P4 with 3 labels while proving GF(2) cut-rank 1 across {0,1}|{2,3} and {0,1,2}|{3} (rw(P4)=1 < cw(P4)=3).",
+    "proposed_fix": "Adopt anti-loophole benchmark CS-10011-B1 and replace exact_numeric_verifier with an algorithmic complexity + formal proof verifier: (1) Pin the exact open target: for every fixed integer constant k >= 4, decide whether an arbitrary finite undirected graph G=(V,E) satisfies cw(G) <= k in exact polynomial time O(|V|^{f(k)}) (XP in k), outputting a certified k-expression witness when cw(G) <= k or a valid obstruction/lower-bound proof (XP-hardness or W-hardness/NP-hardness at a specific fixed k >= 4). (2) Explicitly exclude variable-k NP-completeness reductions (Fellows et al. 2009), settled k <= 3 recognizers (Corneil et al. 2012), linear clique-width restrictions, and rank-width / 2^{k+1}-1 approximate recognizers (Oum-Seymour 2006). (3) Require any claimed exact recognizer to pass CS-10011-B1 unit witnesses (certifying C4 with cw=2, P4 with cw=3 and NOT cw=2, and distinguishing rw != cw)."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_computer_science#Polynomial_versus_nondeterministic-polynomial_time_for_specific_algorithmic_problems",
+    "https://doi.org/10.1137/070687256",
+    "https://doi.org/10.1016/j.jctb.2005.10.006",
+    "https://doi.org/10.1016/j.dam.2011.03.020"
+  ]
+}
