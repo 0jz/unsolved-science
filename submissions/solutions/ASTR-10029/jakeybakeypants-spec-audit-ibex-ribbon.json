@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10029",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live Crossref + OpenAlex baseline audit of ASTR-10029 (IBEX ribbon): exposes missing ribbon locus (B_LISM . r = 0), ~20 deg FWHM, 0.7-4.3 keV energy spectrum, and parallax/lag observables, the secondary-ENA ring-beam stability gap (3.62 yr charge-exchange lifetime vs 22,387.2 s 100-gyroperiod ring-instability scale, 5,103.0x timescale mismatch; 6.65 yr total solar-cycle lag at 140 AU), conflation of globally distributed ENA flux with the narrow ribbon excess, and missing verifiers/pending/astr-10029 under tier1_formal, formalized into benchmark ASTR-10029-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10029.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10029.py",
+  "payload": {
+    "problem_id": "ASTR-10029",
+    "title": "What are the source and origin of the IBEX ribbon?",
+    "method": "Audited the ASTR-10029 catalog entry and local verifier path, then ran a zero-dependency Python 3.12 script querying live Crossref REST API and OpenAlex REST API metadata for 5 canonical IBEX ribbon discovery, secondary-ENA, LISM magnetic-field, and 7-year solar-cycle papers, and computing outer-heliosheath (OHS) plasma parameters (Alfvén speed, proton gyroperiod, secondary charge-exchange lifetime, ring-instability ratio, and 140 AU solar-cycle response lag).",
+    "result": "Spec audit and live empirical baseline only (not a kinetic-MHD heliosphere model). Confirms verifiers/pending/astr-10029 does not exist and demonstrates that for 1 keV (437.7 km/s) pickup protons in the OHS (B_LISM = 2.93 uG, v_A = 22.6 km/s, tau_ci = 223.87 s), the secondary charge-exchange lifetime (3.62 yr; neutral-H mfp 417.8 AU) exceeds a 100-gyroperiod ring-beam instability timescale (22,387.2 s) by 5,103.0x, while a 140 AU source yields a 6.65 yr total solar-cycle lag (3.03 yr flight + 3.62 yr CX), ruling out naive frozen-ring models without pitch-angle scattering / spatial-retention physics. Formalized into benchmark ASTR-10029-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "OpenAlex REST API (https://api.openalex.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "Crossref and OpenAlex citation counts reflect live snapshots as of 2026-11-30.",
+        "The 100-gyroperiod instability scale (22,387.2 s) is an order-of-magnitude kinetic growth benchmark (gamma ~ 10^-2 Omega_ci); exact growth and spatial-retention rates depend on local OHS turbulence levels and wave-particle damping.",
+        "This submission formalizes an anti-loophole heliospheric benchmark (ASTR-10029-B1)."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "proton_1kev_speed_km_s": 437.7,
+      "ohs_alfven_speed_km_s": 22.6,
+      "proton_gyroperiod_s": 223.87,
+      "neutral_h_cx_mfp_in_ohs_au": 417.8,
+      "pui_secondary_cx_lifetime_yr": 3.62,
+      "ring_instability_100_gyroperiods_s": 22387.2,
+      "cx_to_ring_instability_ratio": 5103.0,
+      "round_trip_140au_flight_yr": 3.03,
+      "total_solar_cycle_response_lag_yr": 6.65,
+      "mccomas_2009_crossref_cites": 503,
+      "schwadron_2009_crossref_cites": 240,
+      "heerikhuisen_2010_crossref_cites": 233,
+      "zirnstein_2016_crossref_cites": 202,
+      "mccomas_2017_crossref_cites": 96
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10029-B1",
+      "required_observables": [
+        "Separate the narrow ~15-25 deg FWHM IBEX ribbon excess (aligned with B_LISM . r = 0, centered near ecliptic (219 deg, 39 deg)) from the globally distributed inner-heliosheath ENA flux across IBEX-Hi energy passbands (0.7-4.3 keV).",
+        "Resolve the 5,103.0x ring-beam stability gap between secondary charge-exchange lifetime (3.62 yr) and kinetic ring-instability growth (tau_ci = 223.87 s) via explicit pitch-angle diffusion D_mumu or spatial-retention MHD/hybrid modeling rather than assuming an unperturbed 90-deg delta-function ring.",
+        "Simultaneously match the ~4-6.65 yr solar-cycle time lag across IBEX 7+ yr maps (McComas et al. 2017), energy-dependent ribbon width/shift, parallax distance (~140 AU), and Voyager 1/2 in-situ heliopause magnetic-field and plasma measurements."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10029/artifacts/jakeybakeypants-audit-astr-10029.py",
+    "limitations": "Specification and live literature/OHS-timescale baseline audit only; does not execute 3D MHD-kinetic heliospheric ENA ray-tracing simulations."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10029 exhibits five specification loopholes: (1) Missing geometric & spectral observables: omits the B_LISM . r = 0 perpendicularity locus, ~15-25 deg FWHM angular width, and 0.7-4.3 keV solar-wind speed signature. (2) Secondary-ENA ring-stability loophole: secondary charge-exchange takes 3.62 yr in the OHS while 100 proton gyroperiods span 22,387.2 s (a 5,103.0x timescale mismatch), allowing models that artificially freeze a 90-deg pickup-ion ring to pass without justifying kinetic pitch-angle retention. (3) Missing solar-cycle time-lag & Voyager constraints: omits the ~4-6.65 yr response lag (3.03 yr round-trip flight at 140 AU + 3.62 yr CX), parallax distance, and Voyager 1/2 heliopause B-field boundary conditions. (4) Global-ENA vs ribbon conflation: fails to separate ribbon excess from background globally distributed ENA flux. (5) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10029 demands a Lean 4 / Coq proof for kinetic-MHD heliospheric physics.",
+    "proposed_fix": "Adopt benchmark ASTR-10029-B1: (1) Replace tier1_formal with 3D global MHD + kinetic/hybrid ENA ray-tracing verification against multi-year IBEX-Hi/Lo sky maps (0.7-4.3 keV), Voyager 1/2 heliopause crossings, and explicit D_mumu / spatial-retention physics bridging the 5,103.0x CX-to-instability timescale ratio."
+  },
+  "references": [
+    "https://doi.org/10.1126/science.1180906",
+    "https://doi.org/10.1126/science.1180986",
+    "https://doi.org/10.1088/2041-8205/708/2/l126",
+    "https://doi.org/10.3847/2041-8205/818/1/l18",
+    "https://doi.org/10.3847/1538-4365/aa66d8"
+  ]
+}
