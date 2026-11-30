@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20120",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: HLTH-20120 is unmeasurable as written; formalized as healthy-ageing longevity and prevention benchmark.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "Baseline year is 2015, not the 2025 paper year: the World Bank smoking series is collected intermittently (2015, 2020, 2022, 2023; no 2019 value exists), and 2015 is a full pre-Decade baseline before the UN Decade of Healthy Ageing (2021-2030) the paper cites.",
+        "Life expectancy is a longevity proxy, not healthy life expectancy: the paper's core concept is years lived in good health, but no World Bank WLD series measures healthy life expectancy, so B1 says so and does not present life-expectancy gains as healthy-years gains.",
+        "This benchmark differs from HLTH-20033-B1, which pairs premature NCD mortality and adult smoking, both down 25% from 2007: here the co-primaries are life expectancy and smoking from 2015, and NCD mortality is only a guardrail.",
+        "The NCD-mortality series ends in 2021, so the guardrail cannot yet be checked for 2022-2023; life expectancy dipped in 2020-2021 (72.18, then 71.22) during COVID-19 before recovering to 73.33 in 2023.",
+        "Global trends do not attribute causation to any single programme or policy; B1 therefore separates the benchmark (have longevity and smoking reached the thresholds?) from an intervention claim (did X cause the change?)."
+      ],
+      "data_source": "World Bank Open Data API, country=WLD, 2015-2023, indicators SP.DYN.LE00.IN, SH.PRV.SMOK, SH.DYN.NCOM.ZS; last updated 2026-11-11 in the API response.",
+      "key_numbers": {
+        "benchmark_pass": "NOT MET: life expectancy reached only 73.33 years in 2023 (target 75.0, from 71.97 in 2015) and adult smoking fell only 15.61% relative (24.54% in 2015 to 20.71% in 2023, target 18.41%), so neither co-primary meets its threshold and no sustained two-year pass can be assessed.",
+        "life_expectancy_2015": 71.97,
+        "life_expectancy_2023": 73.33,
+        "life_expectancy_change_2015_to_2023": 1.36,
+        "life_expectancy_change_pct_rel_2015_to_2023": 1.89,
+        "life_expectancy_target_years": 75.0,
+        "ncd_change_pct_rel_2015_to_2021": -3.02,
+        "ncd_mortality_2015": 18.86,
+        "ncd_mortality_2021": 18.29,
+        "smoking_2015": 24.54,
+        "smoking_2023": 20.71,
+        "smoking_change_2015_to_2023": -3.83,
+        "smoking_change_pct_rel_2015_to_2023": -15.61,
+        "smoking_target_pct": 18.41
+      }
+    },
+    "how_to_reproduce": "python3 baseline_audit_hlth20120.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_hlth20120.json, and exits 0 only if life expectancy and smoking both have 2015 and 2023 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions.",
+    "limitations": "This is a formalization and baseline audit only. It does not test any prevention programme, implementation strategy or intervention, does not run a trial, and does not claim a breakthrough in healthy aging, longevity, multimorbidity, or any health outcome. Lab confirmation / expert review is still required for any future intervention claim under tier2_simulation.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2025, 12 citations) in Medicine & Clinical Sciences > Internal Medicine & General Practice. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a reframing campaign with no health outcome measured, a single-condition study that ignores multimorbidity, a prevention programme with participation counts but no risk-factor change, an implementation framework with no evaluation, an economic model with no measured health effect, a review of aging research with no new data, or a single-country pilot presented as a world result. The tier is tier2_simulation / docker_benchmark with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "loophole_free_spec": {
+      "baseline_year": 2015,
+      "co_primary_outcomes": [
+        "Life expectancy at birth, total (years), World Bank SP.DYN.LE00.IN",
+        "Prevalence of current tobacco use, ages 15+ (% of population 15+), World Bank SH.PRV.SMOK"
+      ],
+      "explicit_non_passes": [
+        "A reframing or anti-ageism campaign with no measured health outcome",
+        "A single-condition study that ignores multimorbidity, presented as a healthy-ageing result",
+        "A prevention programme reporting participation or downloads with no risk-factor or health-outcome change",
+        "An implementation framework or economic model with no evaluated programme and no measured effect",
+        "A review of aging research with no new data or pre-registered test",
+        "A single-country pilot presented as a world result",
+        "A life-expectancy gain achieved while smoking prevalence or NCD mortality worsens"
+      ],
+      "guardrail": "Premature NCD mortality (World Bank SH.DYN.NCOM.ZS, ages 30-70) must not rise above its 2015 level of 18.86% in the pass years; it was 18.29% in 2021.",
+      "id": "HLTH-20120-B1",
+      "integration_track": "Multimorbidity, implementation-science and economic-evaluation questions are separate narrow tracks with their own pre-registered protocols, named programmes, named populations, named primary endpoints and evaluation designs, not substitutes for the longevity-and-prevention benchmark (see pass_criteria_intervention).",
+      "name": "Healthy-ageing longevity and prevention benchmark",
+      "paper_year": 2025,
+      "pass_criteria_benchmark_only": "Life expectancy at birth at or above 75.0 years AND adult smoking prevalence at or below 18.41% (25% below the 2015 level of 24.54%), both sustained for two consecutive years, with the NCD-mortality guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass.",
+      "pass_criteria_intervention": "A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named prevention or implementation programme, in a named population, showing a pre-specified effect on life expectancy, a validated risk factor (smoking, blood pressure, alcohol, physical activity) or a validated health outcome, powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, an age-period-cohort or equivalent analysis where the design requires it, and independent replication or a hidden-holdout re-analysis, plus a stated cost-effectiveness analysis and a plan for inclusion of underrepresented populations. Participation-only, framework-only and post-hoc analyses do not pass.",
+      "population": "World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world",
+      "primary_outcome": "Life expectancy at birth, total (years), World Bank SP.DYN.LE00.IN"
+    },
+    "method": "Read the source paper 'Grand challenge: addressing the global challenge of healthy aging', Front. Public Health 13:1657102 (2025), doi:10.3389/fpubh.2025.1657102, in full. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the life-expectancy and adult-smoking indicators the paper's prevention argument is about, with premature NCD mortality as guardrail. No intervention was tested and none is claimed.",
+    "problem_id": "HLTH-20120",
+    "references": [
+      "https://doi.org/10.3389/fpubh.2025.1657102",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SP.DYN.LE00.IN?format=json&date=2015:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.PRV.SMOK?format=json&date=2015:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.DYN.NCOM.ZS?format=json&date=2015:2023"
+    ],
+    "result": "Spec audit, not a healthy-ageing solution: the catalog entry for HLTH-20120 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free healthy-ageing benchmark (HLTH-20120-B1) and computes its 2015 baseline from public data. Life expectancy rose only from 71.97 to 73.33 years (2015 to 2023, target 75.0) and adult smoking fell only 15.61% relative (24.54% to 20.71%, target 18.41%) - so the problem remains open.",
+    "source_paper": {
+      "citation": "Grand challenge: addressing the global challenge of healthy aging, Front. Public Health 13:1657102 (2025), doi:10.3389/fpubh.2025.1657102",
+      "headline_challenges": [
+        "Reframe aging from a burden to an opportunity; negative age stereotypes are health hazards with a 7.5-year mortality differential",
+        "Multimorbidity: 95% of US adults aged 60 and older have at least one chronic condition and 78.7% have two or more; single-condition research is limited and misleading",
+        "Prevention across the life course: most of the chronic-disease burden comes from preventable diseases driven by smoking, poor nutrition, sedentary behaviour, excessive alcohol, high blood pressure and abnormal lipids, yet health systems invest modestly in prevention",
+        "Implementation science: demonstrating burden and showing it can be reduced are not enough; how programmes are implemented, co-designed and taken up is the critical third step",
+        "Economic evaluation is rarely reported even though public-health interventions show a median return on investment of 14.3 to 1; preventive care averages only 2.4% of total health expenditure in OECD countries",
+        "Contemporary data and advanced methods (age-period-cohort effects, risk and prediction modelling) and inclusion of underrepresented populations are required"
+      ],
+      "type": "Specialty grand-challenge editorial, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no named intervention, programme or policy, no population beyond older adults in general, no outcome measure, no baseline, no effect-size threshold, no time horizon, and no falsification criterion."
+    },
+    "title": "Grand challenge: addressing the global challenge of healthy aging"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_hlth20120.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2025, 12 citations) in Medicine & Clinical Sciences > Internal Medicine & General Practice. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a reframing campaign with no health outcome measured, a single-condition study that ignores multimorbidity, a prevention programme with participation counts but no risk-factor change, an implementation framework with no evaluation, an economic model with no measured health effect, a review of aging research with no new data, or a single-country pilot presented as a world result. The tier is tier2_simulation / docker_benchmark with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "proposed_fix": "Formalize the problem as benchmark HLTH-20120-B1 (Healthy-ageing longevity and prevention benchmark): population World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world; baseline year 2015; primary outcome(s) Life expectancy at birth, total (years), World Bank SP.DYN.LE00.IN; Prevalence of current tobacco use, ages 15+ (% of population 15+), World Bank SH.PRV.SMOK; pass criteria: Life expectancy at birth at or above 75.0 years AND adult smoking prevalence at or below 18.41% (25% below the 2015 level of 24.54%), both sustained for two consecutive years, with the NCD-mortality guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass. Intervention claims must meet: A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named prevention or implementation programme, in a named population, showing a pre-specified effect on life expectancy, a validated risk factor (smoking, blood pressure, alcohol, physical activity) or a validated health outcome, powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, an age-period-cohort or equivalent analysis where the design requires it, and independent replication or a hidden-holdout re-analysis, plus a stated cost-effectiveness analysis and a plan for inclusion of underrepresented populations. Participation-only, framework-only and post-hoc analyses do not pass. Explicit non-passes: A reframing or anti-ageism campaign with no measured health outcome; A single-condition study that ignores multimorbidity, presented as a healthy-ageing result; A prevention programme reporting participation or downloads with no risk-factor or health-outcome change; An implementation framework or economic model with no evaluated programme and no measured effect; A review of aging research with no new data or pre-registered test; A single-country pilot presented as a world result; A life-expectancy gain achieved while smoking prevalence or NCD mortality worsens"
+  },
+  "references": [
+    "https://doi.org/10.3389/fpubh.2025.1657102"
+  ]
+}
