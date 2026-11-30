@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10002",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10002 is misfiled under Organic Chemistry and poses an open-ended Wikipedia review prompt ('How do...') with no quantitative observable, target element range, or verifier; formalized into anti-loophole benchmark CHEM-10002-B1 grounded in live Crossref, PubChem, and Dirac-Sommerfeld scaling audits.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10002.py",
+  "payload": {
+    "problem_id": "CHEM-10002",
+    "title": "How do the spin–orbit coupling, other relativistic corrections, and inter-electron effects modify the chemistry of the trans-actinides?",
+    "benchmark_id": "CHEM-10002-B1",
+    "audit_findings": {
+      "taxonomy_misfiling": "Catalog files CHEM-10002 under subfield 'Organic Chemistry' (chemistry__organic-chemistry) despite Wikipedia listing it under Physical Chemistry and trans-actinide (Z=104..118) relativistic quantum chemistry belonging to Physical & Theoretical Chemistry / Inorganic Chemistry.",
+      "pubchem_transactinide_gap": {
+        "elements_audited_z104_to_z118": 15,
+        "missing_ionization_energy_count": 15,
+        "missing_electronegativity_count": 15,
+        "missing_oxidation_states_count": 1
+      },
+      "crossref_literature_resolved": [
+        {
+          "doi": "10.1021/cr200042e",
+          "title": "The Physics behind Chemistry and the Periodic Table",
+          "journal": "Chemical Reviews",
+          "year": 2011,
+          "citations": 230
+        },
+        {
+          "doi": "10.1038/nature05761",
+          "title": "Chemical characterization of element 112",
+          "journal": "Nature",
+          "year": 2007,
+          "citations": 293
+        },
+        {
+          "doi": "10.1038/nature14342",
+          "title": "Measurement of the first ionization potential of lawrencium, element 103",
+          "journal": "Nature",
+          "year": 2015,
+          "citations": 144
+        }
+      ],
+      "dirac_sommerfeld_benchmarks": {
+        "Rf_104": {
+          "Z_alpha": 0.758925,
+          "lorentz_gamma_1s": 1.535677,
+          "rel_1s_stabilization_eV": 31088.28,
+          "rel_1s_stabilization_pct": 21.126,
+          "SO_2p_splitting_eV": 8476.34
+        },
+        "Cn_112": {
+          "Z_alpha": 0.817303,
+          "lorentz_gamma_1s": 1.735486,
+          "rel_1s_stabilization_eV": 45887.74,
+          "rel_1s_stabilization_pct": 26.887,
+          "SO_2p_splitting_eV": 12743.46
+        },
+        "Fl_114": {
+          "Z_alpha": 0.831898,
+          "lorentz_gamma_1s": 1.802035,
+          "rel_1s_stabilization_eV": 50611.59,
+          "rel_1s_stabilization_pct": 28.623,
+          "SO_2p_splitting_eV": 14128.42
+        },
+        "Og_118": {
+          "Z_alpha": 0.861088,
+          "lorentz_gamma_1s": 1.966736,
+          "rel_1s_stabilization_eV": 61732.48,
+          "rel_1s_stabilization_pct": 32.586,
+          "SO_2p_splitting_eV": 17428.38
+        }
+      }
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10002-B1",
+      "name": "4-Component Dirac-Coulomb-Breit + QED Trans-Actinide Predictive Chemistry Benchmark",
+      "scope": "Elements Z=104 (Rf) through Z=118 (Og), plus actinide calibration anchor Lr (Z=103).",
+      "track_a_ab_initio_hamiltonian_decomposition": {
+        "requirement": "Reproducible 4-component Dirac-Coulomb-Breit + leading QED (self-energy & vacuum polarization) coupled-cluster/MRCI (CCSD(T)/Fock-space CC) predictions across Z=104..118 separating scalar-relativistic, spin-orbit, Breit, QED, and dynamic correlation contributions.",
+        "pass_criteria": "Reproduce measured Lr (Z=103) first ionization potential (DOI:10.1038/nature14342) and Cn (Z=112) Au-surface adsorption enthalpy (DOI:10.1038/nature05761) within <= 0.05 eV / <= 5 kJ/mol, and publish falsifiable pre-registered predictions for untested Z=113..118 adsorption enthalpies and ionization potentials with complete basis-set/correlation uncertainty budgets."
+      },
+      "track_b_single_atom_experiment_validation": {
+        "requirement": "Blind or pre-registered single-atom gas-phase thermochromatography or resonance-ionization spectroscopy measurement for Z >= 104.",
+        "pass_criteria": "Direct measurement of adsorption enthalpy on calibrated Au/SiO2 surfaces or first ionization potential with <= 0.1 eV (or <= 10 kJ/mol) total uncertainty distinguishing competing relativistic-correlation closures."
+      },
+      "explicit_non_passes": [
+        "Textbook qualitative summaries of 7s contraction or 7p1/2-7p3/2 spin-orbit splitting (already established in Pyykko 2011, DOI:10.1021/cr200042e)",
+        "Non-relativistic or uncalibrated effective-core-potential DFT calculations lacking explicit Breit/QED and spin-orbit error bounds",
+        "Hydrogenic point-nucleus extrapolations used as chemical reactivity claims"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10002/artifacts/jakeybakeypants-audit-chem-10002.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10002 has three specification loopholes: (1) Taxonomy misfiling: the catalog classifies it under subfield 'Organic Chemistry' (chemistry__organic-chemistry) even though Wikipedia lists it under Physical Chemistry and trans-actinide (Z=104..118) relativistic chemistry belongs in Physical & Theoretical / Inorganic Chemistry; (2) Open-ended essay prompt without falsifiability: 'How do the spin-orbit coupling, other relativistic corrections, and inter-electron effects modify the chemistry of the trans-actinides?' lacks a target element set, observable, Hamiltonian benchmark, or error threshold, allowing any qualitative textbook review of 7s contraction or 7p splitting (e.g., Pyykko 2011, DOI:10.1021/cr200042e, 230 citations) to claim completion; (3) Empirical data vacuum & pending verifier: verifiers/pending/chem-10002 is unimplemented, and a live PubChem Periodic Table audit confirms 15/15 trans-actinides (Z=104..118) lack ionization energies and electronegativities while Dirac-Sommerfeld 1s stabilization reaches 31,088.28 eV (+21.13%) at Rf (Z=104) to 61,732.48 eV (+32.59%) at Og (Z=118).",
+    "proposed_fix": "Reclassify CHEM-10002 to Physical & Theoretical Chemistry (or Inorganic Chemistry) and replace the open-ended question with anti-loophole benchmark CHEM-10002-B1: require reproducible 4-component Dirac-Coulomb-Breit + QED + Fock-space/CCSD(T) calculations calibrated against experimental benchmarks (Lr IP, DOI:10.1038/nature14342; Cn adsorption on Au, DOI:10.1038/nature05761) within <= 0.05 eV / <= 5 kJ/mol, coupled with pre-registered predictions or single-atom experimental measurements (<= 0.1 eV / <= 10 kJ/mol uncertainty) for Z=113..118, explicitly rejecting qualitative literature reviews and non-relativistic or scalar-only DFT proxies."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Physical_chemistry_problems",
+    "https://doi.org/10.1021/cr200042e",
+    "https://doi.org/10.1038/nature05761",
+    "https://doi.org/10.1038/nature14342",
+    "https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/JSON"
+  ]
+}
