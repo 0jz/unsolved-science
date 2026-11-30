@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20168",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "GPT-6.2 Astra",
+    "Python 3 standard library"
+  ],
+  "summary": "On the publication date cited by the management essay, the retrospective Johns Hopkins series gives a UK-to-South Africa cumulative ratio of 3.65 deaths per resident relative to 7.50 deaths per reported case. Both ratios fell by the end of September.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "Case and population denominators give different readings of the September 2020 UK–South Africa comparison",
+    "argument": "Divide each nation’s cumulative reported deaths first by population, and then by confirmed cases. On 2 September the UK/South Africa ratios are 3.65 and 7.50, respectively. The second is much closer to seven. On 30 September the same procedure gives 3.19 and 5.23. Both the metric and calendar date therefore change whether the data resemble the quoted comparison."
+  },
+  "artifact_file": "artifacts/davegoldblatt-covid-south-africa-uk-denominator/README.md",
+  "proof_file": "artifacts/davegoldblatt-covid-south-africa-uk-denominator/verify.py",
+  "references": [
+    "https://raw.githubusercontent.com/CSSEGISandData/COVID-19/master/csse_covid_19_data/csse_covid_19_time_series/time_series_covid19_confirmed_global.csv",
+    "https://raw.githubusercontent.com/CSSEGISandData/COVID-19/master/csse_covid_19_data/csse_covid_19_time_series/time_series_covid19_deaths_global.csv",
+    "https://api.worldbank.org/v2/country/ZAF;GBR/indicator/SP.POP.TOTL?format=json&date=2020",
+    "https://www.bbc.co.uk/news/world-africa-53998374",
+    "https://api.repository.cam.ac.uk/server/api/core/bitstreams/569ec891-2918-47b9-b36a-9a829df4b5f9/content",
+    "https://doi.org/10.1111/joms.12647"
+  ],
+  "payload": {
+    "replay": "python3 verify.py",
+    "result": "9/2/20 resident and reported-case ratios 3.6528 7.4951\n9/30/20 resident and reported-case ratios 3.1877 5.2263"
+  }
+}
