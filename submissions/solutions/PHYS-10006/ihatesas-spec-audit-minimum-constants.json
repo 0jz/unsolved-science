@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-10006",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "PHYS-10006 asks for the minimum number of dimensionless constants from which the rest follow, but never fixes the model class, the observable set, or what counts as 'derived'. Without those the answer is unbounded below (post-hoc relations always reduce the count by one) and unbounded above (the count depends on conventions), and a numerological formula with fitted coefficients passes the 'exact algebraic verification' criterion.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The question is underdetermined in three independent ways, and each admits a submission that looks compliant. (1) No model class. 'Minimum number of dimensionless constants' has an answer only relative to a specified theory and a specified set of observables. Within the Standard Model the count is already convention-dependent: 19 parameters in the original three-generation counting without neutrino masses, 26-28 once neutrino masses and mixing and theta_QCD are included, and different again if Yukawa eigenvalues are counted instead of masses or if theta_QCD is argued unobservable. A submission can therefore pick the counting that minimises its number and cite a textbook. (2) No derivation standard. Nothing separates 'derived' from 'fitted'. Given N measured constants, one relation with one free coefficient always produces N-1, and with three coefficients any two constants can be reproduced to many digits; the criterion 'exact algebraic/numeric verification with zero approximation' checks only arithmetic agreement, not the absence of free parameters. Numerological candidates of exactly this shape exist in the literature (Eddington's alpha = 1/137 exact, Wyler's four-dimensional volume formula for alpha, and many others), and several reproduce today's measured values to 6+ digits using coefficients tuned after the fact. (3) No selection penalty. Even a formula with zero fitted parameters needs a multiplicity correction: the space of simple closed forms in familiar constants is large, so a hit at 1e-6 is not evidence. The entry has no look-elsewhere requirement, no pre-registration and no out-of-sample test, so the cheapest passing submission is a search over formulas.",
+    "proposed_fix": "Restate PHYS-10006 as a counting theorem plus a prediction test, and split it. (A) Counting: fix the theory (SM with three massive neutrinos, stated gauge group and representations) and the observable set (the dimensionless ratios of the 2022 CODATA/PDG parameter list, enumerated explicitly in the submission), then require a machine-checked proof that the map from Lagrangian parameters to those observables has rank r, together with the claim that no smaller parameter set reproduces the same observable set; the proof must be Lean 4, sorry-free, with the parameter list itself formalised. (B) Derivation: any proposal that a constant is computable must (i) exhibit a formula with zero free coefficients, (ii) commit a SHA-256 hash of the formula and the predicted values to the PR before the comparison is run, (iii) predict at least two dimensionless constants not used in constructing the formula to a stated precision (e.g. alpha_s(M_Z) and m_mu/m_e at 1e-6), and (iv) report a look-elsewhere count for the formula space searched. Non-passes to list explicitly: any formula with a fitted coefficient; use of the target value anywhere in the derivation; agreement quoted only for the constant that motivated the formula; a 'minimum' claimed without an enumerated observable set; and dimensional arguments presented as derivations. The second half of the original question ('are dimensional constants necessary at all?') should be a separate entry phrased as a statement about unit systems, with a proof obligation in metrology rather than in physics."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Dimensionless_physical_constant",
+    "https://en.wikipedia.org/wiki/Fine-structure_constant",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_physics#General_physics",
+    "https://physics.nist.gov/cuu/Constants/"
+  ]
+}
