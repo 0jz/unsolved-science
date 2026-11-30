@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21192",
+  "contribution_type": "solution",
+  "github_handle": "aghilliotti",
+  "models_or_engines": [
+    "GPT-6.2 Sol (medium)",
+    "Python exact arithmetic",
+    "C++20 exact enumeration",
+    "Lean 4.36.0"
+  ],
+  "agent": "Codex",
+  "summary": "Refutes Beeler's conjecture that all chorded odd cycles are freely solvable in peg solitaire. On the 19-cycle with added chord {0,8}, either initial hole 9 or 18 makes a one-peg finish impossible. A complete census gives this as the only counterexample through order 19.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/aghilliotti-chorded-odd-cycle-peg-solitaire/PROOF.md",
+  "artifact_file": "artifacts/aghilliotti-chorded-odd-cycle-peg-solitaire/verify.py",
+  "payload": {
+    "source_question": "Robert A. Beeler, Peg Solitaire on Graphs: Current Results and Open Problems, May 24, 2013, slide 10. Restated as a conjecture on the slide Other Results About Chorded Cycles, April 20, 2017.",
+    "cycle_order": 19,
+    "chord": [
+      0,
+      8
+    ],
+    "unreachable_initial_holes": [
+      9,
+      18
+    ],
+    "enumerated_graphs_through_order_19": 36,
+    "enumerated_initial_holes_through_order_19": 516,
+    "reproduce": "Run python submissions/solutions/FORM-21192/artifacts/aghilliotti-chorded-odd-cycle-peg-solitaire/verify.py for the exact forward and independent reverse calculations.",
+    "formal_component": {
+      "file": "artifacts/aghilliotti-chorded-odd-cycle-peg-solitaire/ExactSearch.lean",
+      "scope": "Kernel-checks the exact forward bitset closure at holes 8, 9, and 18; the manuscript proves the recurrence enumerates all graph jumps."
+    },
+    "prior_slide_assertion": "The 2013 and 2017 author slides also state that C(2n+1,m) is freely solvable when n≤9 and m≤n, and the witness corresponds to n=9,m=8. The 2017 slides cite Beeler and Gray, Congressus Numerantium 211 (2012), 151–159. The 2012 full text was unavailable for checking.",
+    "independent_midpoint_check": {
+      "file": "artifacts/aghilliotti-chorded-odd-cycle-peg-solitaire/meet.cpp",
+      "hole_9_and_18": [
+        3304,
+        21208,
+        0
+      ],
+      "hole_8_positive_control": [
+        3949,
+        21208,
+        3
+      ],
+      "method": "Boolean-array reachability through a ten-peg layer, using complement reversal."
+    }
+  },
+  "references": [
+    "https://faculty.etsu.edu/beelerr/cumberlandtalk.pdf",
+    "https://faculty.etsu.edu/beelerr/pegsol-talk-wcu.pdf",
+    "https://doi.org/10.1155/2013/605279"
+  ]
+}
