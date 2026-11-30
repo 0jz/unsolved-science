@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10290",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "MATH-10290 asks whether every infinite 'minimal' field of characteristic zero is algebraically closed, then defines 'minimal' only as 'every definable subset is finite or co-finite'. That is the structure-level notion used in Podewski's conjecture, but the entry leaves the language and parameter allowance unspecified, and 'minimal field' also has an older meaning (a field with no proper subfield, i.e. a prime field) under which the answer is trivially no. The entry also files model theory under Probability Theory, omits the known positive-characteristic result and the name of the conjecture, and attaches exact_numeric_verifier to a yes/no statement about definable sets.",
+  "date": "2026-11-30",
+  "payload": {
+    "tier": "tier1_formal",
+    "adapter": "exact_numeric_verifier",
+    "verifier_path": null,
+    "statement_is": "yes/no question",
+    "answer_type": "proof, not a number",
+    "known_result": "positive characteristic settled (Wagner 2000); characteristic zero open",
+    "subfield_mismatch": "model theory filed under Probability Theory"
+  },
+  "spec_issue": {
+    "loophole": "The sentence has two defensible readings with opposite answers. (i) Structure-level minimality, as the parenthetical says: an infinite field K such that every subset of K definable with parameters is finite or cofinite. This is the hypothesis of Podewski's conjecture ('every minimal field is algebraically closed'), which is open in characteristic zero and was proved in positive characteristic by Wagner (2000); so under this reading the entry is a real open problem but it never names the conjecture, the language (language of rings?) or whether parameters are allowed, all of which change the class of fields. (ii) The older algebraic reading, in which a minimal field is one with no proper subfield: then the answer is plainly no, since Q is minimal in that sense and is not algebraically closed. A submission can therefore answer the literal sentence with 'no, Q is a counterexample' and appear to resolve the entry. A third ambiguity is that with parameters allowed, a field element a is definable by x = a, so any field has finite definable sets; the content of the hypothesis lies entirely in what counts as definable, which the entry never fixes. On top of that, exact_numeric_verifier is a mismatch: the answer is a proof about definable sets, there is no scalar to compare, and verifier_repo 'verifiers/pending/math-10290' does not exist. The entry is also filed under Probability Theory although it is model theory of fields.",
+    "proposed_fix": "Fix the reading and name the problem. Replace the statement with: 'Let K be an infinite field such that every subset of K definable by a first-order formula in the language of rings, without parameters, is finite or cofinite. Prove that K is algebraically closed.' Then add one sentence of context: this is Podewski's conjecture; the positive-characteristic case is Wagner (2000); the characteristic-zero case is open. If parameters are intended, say so explicitly and note that the hypothesis is then about definable families, not only about subsets. Delete the bare word 'minimal' from the title or replace it with 'Podewski-minimal (definable sets finite or cofinite)' so the prime-field reading is excluded. Move the entry to Mathematical Logic & Foundations, or to Algebra if the model-theoretic framing is dropped. Replace exact_numeric_verifier with a proof-checking path: the statement is formalisable in Lean 4 / mathlib over a first-order definability predicate, and a submission should be a proof or a counterexample field with its definable sets exhibited."
+  },
+  "references": [
+    "https://arxiv.org/abs/1106.1310",
+    "https://en.wikipedia.org/wiki/Strongly_minimal_theory",
+    "http://cedric.milliet.free.fr/JSL2013FieldsFewTypes.pdf"
+  ]
+}
