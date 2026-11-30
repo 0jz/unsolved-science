@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-22086",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "agent": "ChatGPT",
+  "date": "2026-11-30",
+  "summary": "FORM-22086 imports Zhai and Wang's published even-order extremal result as an open frontier. Two exact order-four fixtures expose domain and acceptance ambiguities. The edgeless graph satisfies the intended spectral upper bound but fails the cubic-sign test stated in the abstract if the test is applied to all graphs. K4 passes an induced-cycle filter but contains three ordinary 4-cycles and exceeds the published extremal radius.",
+  "spec_issue": {
+    "loophole": "The catalog gives no graph domain or acceptance predicate. For p_n(x)=x^3-x^2-(n-1)x+1, the literal condition p_n(rho)<=0 rejects the edgeless graph on four vertices, since rho=0 and p_4(0)=1. Checking only induced 4-cycles incorrectly admits K4, which has zero induced and three ordinary 4-cycles. Its spectral radius is 3, whereas the largest root of p_4 is strictly between 2 and 3. These are counterexamples to the respective candidate acceptance predicates, as opposed to the published extremal result.",
+    "proposed_fix": "Record the extremal problem as solved with the Zhai-Wang citation. For a formalization benchmark, quantify over finite simple undirected graphs of even order n>=4. Require at most one common neighbor for every distinct vertex pair, equivalently absence of a 4-cycle as a subgraph with chords allowed. Set r_n to the largest real root of p_n and require rho(A_G)<=r_n, with equality exactly for a star on n vertices with a matching of n/2-1 edges added among its leaves. A compiled universal proof should establish the bound and equality case. For a cubic-based per-graph regression oracle, accept rho=0 separately. Every nonempty simple graph has rho>=1 by the Rayleigh quotient on a single edge, and p_n(1)=2-n<0. For n>=4 the cubic has one negative root, one root in (0,1), and one root above 1, so the sign test on [1,infinity) is equivalent to the largest-root bound. Include the edgeless graph, K4, and the four-vertex extremizer as regression fixtures."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-22086.py",
+  "references": ["https://doi.org/10.1016/j.laa.2012.05.006"]
+}
