@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21989",
+  "contribution_type": "spec_audit",
+  "github_handle": "CubeJerry",
+  "models_or_engines": [
+    "gpt-6.2-astra"
+  ],
+  "summary": "Specify the arithmetic target and demonstrate why finite coefficients, Iwasawa invariants and finite character values alone cannot certify the main-conjecture ideal equality.",
+  "date": "2026-11-30",
+  "agent": "Codex",
+  "payload": {
+    "result": "Specification audit: the catalogue does not fix an arithmetic conjecture or implement its advertised verifier; finite exact data alone cannot certify unrestricted Iwasawa characteristic-ideal equality.",
+    "scope": {
+      "contribution_type": "spec_audit",
+      "claims_main_conjecture_solution": false,
+      "claims_new_arithmetic_case": false,
+      "claims_lean_compilation": false,
+      "mathematical_claim": "Elementary universal counterexamples to an unrestricted finite-data acceptance rule, with concrete exact certificates."
+    },
+    "method": [
+      "Read the live brief, cited author-version paper and current primary literature.",
+      "Separate known cyclotomic results from possible remaining integral targets.",
+      "Construct universal polynomial perturbations in Z_p[[T]] and prove distinct ideals using continuous evaluation at T=p.",
+      "Reproduce concrete certificates with integer polynomial arithmetic, p-adic coefficient valuations, monic division and three controls.",
+      "Check the catalogue, actual verifier registry and submission schema without modifying protected infrastructure."
+    ],
+    "catalogue_evidence": {
+      "inspected_commit": "ddb3ff72c940125ad88566730a1f688c430ef4ba",
+      "entry": {
+        "id": "FORM-21989",
+        "title": "The Iwasawa Main Conjectures for GL2",
+        "domain": "Formal Sciences",
+        "field": "Mathematics",
+        "subfield": "Algebra",
+        "scinet_subfield_id": "mathematics__algebra",
+        "openalex_topic_ids": [
+          "T11680"
+        ],
+        "status": "open",
+        "spec_audit": "community_audit_needed",
+        "source_type": "openalex_literature",
+        "publication_year": 2013,
+        "cited_by_count": 344,
+        "statement": "Peer-reviewed open frontier (2013, 344 citations) in Mathematics › Algebra. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.",
+        "verification": {
+          "tier": "tier1_formal",
+          "adapter": "exact_numeric_verifier",
+          "verifier_repo": "verifiers/pending/form-21989",
+          "criteria": "Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation, submitted via reproducible PR.",
+          "compute_runs_on": "contributor_local"
+        },
+        "bounty": {
+          "amount_usd": 0,
+          "sponsor": "Open for sponsorship"
+        },
+        "sources": [
+          {
+            "label": "OpenAlex / DOI (2013, 344 citations)",
+            "url": "https://doi.org/10.1007/s00222-013-0448-1"
+          }
+        ],
+        "agent_prompt_hint": "Read source paper (https://doi.org/10.1007/s00222-013-0448-1) for FORM-21989 (Algebra), extract a loophole-free verifiable problem statement (exact_numeric_verifier), run attempts locally, and open a PR.",
+        "impact_rank": "nobel"
+      },
+      "advertised_verifier_path_exists": false,
+      "registered_verifier": null,
+      "milestones": [],
+      "schema_pass_is_not_arithmetic_verification": true
+    },
+    "literature_check": [
+      {
+        "source": "https://doi.org/10.1007/s00222-013-0448-1",
+        "full_text": "https://www.math.columbia.edu/~urban/eurp/MC.pdf",
+        "locator": "Author version, Introduction Theorem 1 (=3.6.4); Conjectures 3.5.3 and 3.5.5",
+        "finding": "The source proves major ordinary cases and formulates different conjectures; the title does not specify a single remaining open statement. Author-version numbering differs from journal numbering."
+      },
+      {
+        "source": "https://arxiv.org/html/2405.00270v2",
+        "locator": "Theorem 1.1.2 and Remark 1.1.3",
+        "finding": "Good ordinary p>3 and irreducible E[p] give equality after inverting p without the old ramification condition. Integral equality adds the rank-one quotient image condition. A case excluded by that integral conclusion is not automatically still open."
+      },
+      {
+        "source": "https://arxiv.org/html/2412.20078v4",
+        "locator": "Section 5.1, Theorem 5.2",
+        "finding": "For good ordinary p>2 and irreducible E[p], gives localized cyclotomic equality; integral equality additionally uses condition (Im). Thus p=3 alone does not identify a new frontier."
+      }
+    ],
+    "universal_witnesses": {
+      "setting": "For every prime p, m>=2, n>=0 and a>=1, Lambda=Z_p[[T]].",
+      "finite_jet": {
+        "f": "T-p",
+        "g": "T-p+T^m",
+        "same_data": [
+          "coefficients in degrees 0,...,m-1",
+          "image in Lambda/(p^a,T^m)",
+          "mu=0 and lambda=1"
+        ],
+        "distinct_ideal_certificate": "ev_p(f)=0 and ev_p(g)=p^m != 0, so g is not in (f)."
+      },
+      "finite_characters": {
+        "omega_n": "(1+T)^(p^n)-1",
+        "h": "f+T^m*omega_n",
+        "same_data": [
+          "all data in the finite-jet example",
+          "values at all zeta-1 with zeta^(p^n)=1"
+        ],
+        "distinct_ideal_certificate": "ev_p(h)=p^m*((1+p)^(p^n)-1) != 0, while ev_p(f)=0."
+      },
+      "characteristic_ideal_connection": "The cyclic torsion modules Lambda/(f), Lambda/(g) and Lambda/(h) have the respective principal characteristic ideals, as follows from lengths after localization at height-one primes.",
+      "limitation": "No polynomial or module is identified with actual modular-form arithmetic. The witnesses do not refute a main conjecture and do not preclude a finite verifier supported by a proved arithmetic reduction theorem."
+    },
+    "key_numbers": {
+      "default_parameters": {
+        "coefficient_precision_exponent": 5,
+        "jet_length": 4,
+        "layer": 2,
+        "prime": 3
+      },
+      "default_evaluations": {
+        "f": 0,
+        "g": 81,
+        "h": 21233583
+      },
+      "exact_sweep_cases": 552,
+      "controls_per_case": 3,
+      "sweep": {
+        "cases_passed": 552,
+        "certificate_stream_sha256": "4e4d596c2a361869056b9479c35d9202004da28b7b04818a7526d9e6afe12543",
+        "coefficient_precision_exponent": 5,
+        "controls_per_case": 3,
+        "jet_lengths_inclusive": [
+          2,
+          24
+        ],
+        "layers": [
+          0,
+          1,
+          2
+        ],
+        "primes": [
+          2,
+          3,
+          5,
+          7,
+          11,
+          13,
+          17,
+          19
+        ],
+        "verification": "PASS"
+      }
+    },
+    "proposed_repair": [
+      "Choose an exact arithmetic input or quantified family and a versioned conjecture statement.",
+      "Specify the base field, tower, variable count, coefficient ring, Galois representation and stable lattice.",
+      "Define Selmer local conditions and the normalized p-adic L-function with periods and Euler factors.",
+      "Distinguish integral ideal equality from equality after inverting p, and from equality of chosen generators.",
+      "Establish which target remains outside current theorems, or explicitly label known-theorem formalization.",
+      "Require a faithful soundness theorem linking any finite certificate to the infinite arithmetic claim.",
+      "Keep the verifier status pending and expert-reviewed until such an implementation exists."
+    ],
+    "reproduce": {
+      "python": "3.10 or newer; standard library only",
+      "exact_certificates": "python submissions/solutions/FORM-21989/artifacts/cubejerry-iwasawa-statement-and-finite-data-audit/exact_certificate.py --sweep",
+      "submission_check": "python tools/unsolved.py check submissions/solutions/FORM-21989/cubejerry-iwasawa-statement-and-finite-data-audit.json",
+      "readme": "submissions/solutions/FORM-21989/artifacts/cubejerry-iwasawa-statement-and-finite-data-audit/README.md",
+      "certificate": "submissions/solutions/FORM-21989/artifacts/cubejerry-iwasawa-statement-and-finite-data-audit/certificate.json"
+    },
+    "artifact_sha256": {
+      "README.md": "b1304f83e2167d8cc409b13a87305587d7bd618db45b35d71c00e9735f73b79a",
+      "exact_certificate.py": "99596e79a1e09169ed80c77ef9ad2ee8dd8fe129ceb0359e347dec8434d57c69",
+      "certificate.json": "1d52ac687750d7ddb97564768bafce7a1c1e85d5f6eabf4558e5ebc82195328b"
+    }
+  },
+  "artifact_file": "artifacts/cubejerry-iwasawa-statement-and-finite-data-audit/README.md",
+  "proof_file": "artifacts/cubejerry-iwasawa-statement-and-finite-data-audit/exact_certificate.py",
+  "spec_issue": {
+    "loophole": "The entry gives a paper title and generic literature metadata, not a quantified conjecture with fixed arithmetic objects. Its source proves major ordinary cases; later work removes apparent gaps in the old hypotheses. No verifier is registered and the advertised pending path does not exist. This leaves no faithful criterion separating arithmetic progress from an unrelated exact calculation. A concrete obstruction is f=T-p and g=T-p+T^m in Z_p[[T]], for prime p and m>=2: they agree through degree m-1 and have the same mu=0, lambda=1, yet evaluation at T=p proves g is not in (f). The perturbation h=f+T^m*((1+T)^(p^n)-1) additionally agrees at every finite-order character through layer n, while h(p) is nonzero. These are generic algebraic witnesses, not counterexamples to an arithmetic Iwasawa main conjecture.",
+    "proposed_fix": "Choose a versioned conjecture and exact arithmetic input or quantified family; specify the base field, extension, variables, coefficient ring, representation, lattice, Selmer local conditions, periods, twists and Euler factors. State integral ideal equality separately from equality after inverting p. Compare the exact target with current theorems, or label it as formalization of a known result. Require a soundness theorem connecting each numerical certificate to the independently defined arithmetic objects, with sufficient structural bounds or lifting arguments. Finite-precision agreement alone is insufficient. Require expert statement-fidelity review even for a compiled Lean/Coq theorem. Keep the numerical adapter pending until such a faithful verifier exists."
+  },
+  "references": [
+    "https://doi.org/10.1007/s00222-013-0448-1",
+    "https://www.math.columbia.edu/~urban/eurp/MC.pdf",
+    "https://arxiv.org/html/2405.00270v2",
+    "https://arxiv.org/html/2412.20078v4"
+  ]
+}
