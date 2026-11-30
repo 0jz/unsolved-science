@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20021",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2",
+    "GPT-6.2 Astra"
+  ],
+  "agent": "Codex",
+  "summary": "On a constructed 104-week series, persistence raises weekly accuracy from 96/104 to 102/104. Its first alarm comes one week after onset. Both rules warn in advance of 0/1 outbreaks. Beating this baseline on weekly accuracy therefore fails to establish the early-warning capability motivated by the review.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The card requires improvement over a public baseline but leaves the forecast target, horizon, metric and baseline unspecified. Predicting the status of a week during an ongoing outbreak earns credit under weekly accuracy. The review motivates early detection and separately discusses difficulty adjusting to changing conditions. These are distinct claims and need different tests.",
+    "proposed_fix": "For an early-warning benchmark, publish the baseline rule, evaluation weeks and chronological split. At each forecast time, use only information available then, including any reporting delay. Prespecify when an alarm is issued, the eligible pre-onset warning window and how alarms are matched to onsets. Compare the fraction of onsets warned in that window at a common false-alarm budget, reporting the numerator, denominator and unmatched alarms for each rule. Include always-negative and persistence rules, plus a seasonal baseline where sufficient history exists. For a claim about adaptation, also identify the held-out condition change and report performance across it."
+  },
+  "artifact_file": "artifacts/davegoldblatt-label-persistence-beats-an-always-negative-outbreak-baseli/audit.md",
+  "references": [
+    "https://doi.org/10.37933/nipes/7.4.2025.si75"
+  ]
+}
