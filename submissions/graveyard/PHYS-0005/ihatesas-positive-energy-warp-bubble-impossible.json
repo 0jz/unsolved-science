@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0005",
+  "contribution_type": "dead_end",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "date": "2026-11-30",
+  "approach": "Search for a shape function f or a bubble velocity with positive Eulerian energy density - a 'positive-energy warp bubble', including subluminal ones - inside Alcubierre's single-component-shift family ds^2 = -dt^2 + (dx - v f dt)^2 + dy^2 + dz^2, and test whether the profile can flip the sign of the integrated energy, not only of the pointwise density.",
+  "reason": "For a unit-lapse, flat-slice metric with a single shift component beta = (beta^x(x,y,z), 0, 0) - the Alcubierre family - K_ij = (1/2)(d_i beta_j + d_j beta_i) has only the x-row non-zero, so K = K_xx and K_ij K^ij = K_xx^2 + 2 K_xy^2 + 2 K_xz^2 = K^2 + 2(K_xy^2 + K_xz^2) >= K^2. Hence T_00 = (K^2 - K_ij K^ij)/(16 pi) = -(K_xy^2 + K_xz^2)/(8 pi) <= 0, with equality only where the shift is transverse-constant. Scope, stated explicitly because the general case is NOT sign-definite: Cauchy-Schwarz gives only K_ij K^ij >= K^2/3, and the isotropic shift beta^i = H x^i has K_ij = H delta_ij, K = 3H, K_ij K^ij = 3H^2, so T_00 = 6H^2/(16 pi) > 0 (printed in the script). Delta against merged work, so reviewers can see what is actually new: the pointwise sign and the exact density 8 pi rho = -(v^2/4)(f_y^2 + f_z^2) for arbitrary f are already established in ihatesas-warp-metric-exact-energy-conditions (two independent derivations, including a sympy.diffgeom check) and in ihatesas-alcubierre-transverse-energy; #138 covers the same sign for the standard tanh profile. This entry contributes the integrated quantity rather than the pointwise one: for the spherical Alcubierre profile the total ADM energy is the closed form E = -(v^2/12) int_0^inf (f')^2 rho^2 d rho, verified to all printed digits on an 81^3 grid (-0.113350 against -0.113350), which fixes the magnitude and not only the sign: -1.3e49 kg (6.8e18 M_sun) at 10c with R = 100 m and a 1 m wall, and -1.3e71 kg for a 1e-22 m wall, the same order as the Pfenning-Ford quantum-inequality bound of 6.2e70 kg. The sign follows v^2 rather than (v^2 - c^2), so the magnitude argument applies to subluminal bubbles at identical geometry (v = c: -1.3e47 kg): the obstruction is not faster-than-light travel but the transverse gradient of the shift.",
+  "category": "physical_constraint_violation",
+  "summary": "In the Alcubierre family (unit lapse, flat slices, single shift component beta^x(x,y,z)), K_ij K^ij = K^2 + 2(K_xy^2 + K_xz^2), so T_00 <= 0 for every shape function. The pointwise sign is already merged (ihatesas-warp-metric-exact-energy-conditions, ihatesas-alcubierre-transverse-energy); what this adds is the integrated ADM energy E = -(v^2/12)*int (f')^2 rho^2 drho, checked on a 3D grid against the closed form (-0.113350), giving -1.3e49 kg at 10c for R=100 m and a 1 m wall, and -1.3e47 kg at v=c: the sign follows v^2, so subluminal bubbles need negative energy too.",
+  "references": [
+    "https://arxiv.org/abs/gr-qc/0009013",
+    "https://arxiv.org/abs/gr-qc/9702026"
+  ]
+}
