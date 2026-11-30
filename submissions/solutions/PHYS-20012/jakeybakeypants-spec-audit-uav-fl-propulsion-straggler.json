@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20012",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20012 points to a 2020 IEEE Access survey on Federated Learning for UAV wireless networks (DOI 10.1109/access.2020.2981430; 245 Crossref / 284 OpenAlex citations) using generic boilerplate with zero ML dataset, non-IID partition rule, A2G channel model, or UAV energy budget under tier1_formal exact_numeric_verifier. Our deterministic UAV-FL energy check shows rotary-wing hovering (168.49 W / 171.99 W) consumes 97.965% of UAV battery draw, so omitting propulsion energy distorts the battery savings of 10x model compression by 4.52x (5.6387% omitted-propulsion vs. 25.4928% true total-battery savings by cutting TX hover-wait from 1.6042 s to 0.1604 s), while dropping farthest stragglers (d > 800 m) trims TX latency 1.1188x at the cost of non-IID coverage. Formalizes anti-loophole benchmark PHYS-20012-B1.",
+  "references": [
+    "https://doi.org/10.1109/access.2020.2981430",
+    "https://openalex.org/W3011766871"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20012.py",
+  "payload": {
+    "benchmark_id": "PHYS-20012-B1",
+    "loophole": "Catalog entry PHYS-20012 wraps a 2020 IEEE Access survey on UAV-enabled Federated Learning in generic OpenAlex boilerplate with zero ML task, non-IID spatial split, air-to-ground channel model, or propulsion energy budget under an incompatible tier1_formal exact_numeric_verifier. Omitting rotary-wing propulsion power (168.49 W, or 97.965% of 171.99 W total power) misstates the real battery impact of 10x payload compression by 4.52x (5.6387% compute+RF savings vs. 25.4928% true battery savings), and unpenalized straggler exclusion allows dropping distant UAVs (1.1188x TX latency trim at 1100 m vs 800 m) without accounting for spatial non-IID accuracy loss.",
+    "proposed_fix": "PHYS-20012-B1: Replace the survey stub with a fixed multi-UAV non-IID FL benchmark (explicit spatial Dirichlet class skew, probabilistic LoS/NLoS A2G path loss, and rotary-wing propulsion power P_hover + P_flight + P_comp + P_tx) requiring: (1) total UAV battery energy accounting (propulsion + compute + RF), (2) worst-client and global test accuracy parity across all spatial zones (no unpenalized straggler dropping), and (3) multi-seed convergence reporting over >= 10 fixed seeds.",
+    "key_numbers": {
+      "crossref_citations": 245,
+      "openalex_citations": 284,
+      "p_hover_w": 168.49,
+      "p_total_w": 171.99,
+      "hover_power_share_pct": 97.965,
+      "t_tx_full_500m_s": 1.6042,
+      "t_tx_comp_500m_s": 0.1604,
+      "fake_savings_omitting_propulsion_pct": 5.6387,
+      "true_battery_savings_pct": 25.4928,
+      "t_tx_full_800m_s": 1.8561,
+      "t_tx_full_1100m_s": 2.0767,
+      "straggler_drop30_tx_speedup": 1.1188
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20012/artifacts/jakeybakeypants-audit-phys-20012.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20012 cites a 2020 IEEE Access survey on UAV-enabled Federated Learning with generic boilerplate and zero dataset, non-IID skew, A2G channel model, or propulsion energy accounting under tier1_formal exact_numeric_verifier. Omitting rotary-wing hover power (97.965% of total UAV draw) misestimates 10x compression battery savings (5.6387% vs. 25.4928%), while unpenalized straggler dropping hides spatial non-IID accuracy loss.",
+    "proposed_fix": "Formalize benchmark PHYS-20012-B1: specify a fixed spatially non-IID UAV-FL workload with probabilistic A2G LoS/NLoS channels, mandatory total propulsion+compute+RF energy accounting, worst-client spatial accuracy parity, and multi-seed reporting (>= 10 seeds)."
+  }
+}
