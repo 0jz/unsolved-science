@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10531",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-ramsey-sat"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10531 is a corrupted Wikipedia 'Problems solved since 1995' ingestion error: its own title and sole 1-sentence statement literally cite Marijn Heule, Oliver Kullmann, and Victor W. Marek's 2016 resolution of the Boolean Pythagorean triples problem (SAT 2016, LNCS 9710, arXiv:1605.00723, Theorem 1 / \\label{thm:bPyth}) AND terminate in broken raw MediaWiki markup '.{{cite book', yet the problem is cataloged as open with no mathematical specification and filed under Mathematical Logic & Foundations. An independent Python script enumerates all Pythagorean triples up to 7824 and 7825, reproduces the exact SAT formula statistics reported in Pythagorean.tex (F_7824: 6,492 occurring variables, 9,465 triples / 18,930 clauses; F_7825: 6,494 occurring variables, 9,472 triples / 18,944 clauses), verifies the 7 new triples at c=7825 including the backbone-forcing triples (5180,5865,7825) and (625,7800,7825), and constructs an explicit valid 2-coloring of {1..2000}.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Four catalog defects make MATH-10531 invalid as an open problem: (1) Already solved / Wikipedia 'Problems solved since 1995' ingestion error: the entry's own title and sole statement read 'Boolean Pythagorean triples problem (Marijn Heule, Oliver Kullmann, Victor W. Marek, 2016).{{cite book'. Heule, Kullmann, and Marek completely solved this problem in 2016 (arXiv:1605.00723; SAT 2016, LNCS 9710, pp. 228-245), proving Theorem 1 (\\label{thm:bPyth}): {1,...,7824} can be 2-colored with no monochromatic Pythagorean triple a^2 + b^2 = c^2, whereas {1,...,7825} cannot (certified by a 200 TB DRAT proof / 68 GB compressed certificate). (2) Corrupted raw MediaWiki markup: both the title and statement are truncated mid-template at '.{{cite book', showing uncleaned Wikipedia scraping. (3) Missing mathematical specification: no definition of 2-coloring, Pythagorean triples, or verification target, and no machine verifier. (4) Misclassified taxonomy: filed under 'Mathematical Logic & Foundations' instead of 'Combinatorics & Discrete Mathematics' (arithmetic Ramsey theory). Our companion Python script independently verifies the exact triple/variable/clause counts for F_7824 and F_7825 from arXiv:1605.00723 and constructs an explicit monochromatic-triple-free 2-coloring of {1..2000}.",
+    "proposed_fix": "Mark MATH-10531 as already solved/retired in the catalog, strip the broken '{{cite book' markup, correct taxonomy to 'Formal Sciences > Mathematics > Combinatorics & Discrete Mathematics', and cite Heule, Kullmann, and Marek (2016, arXiv:1605.00723, DOI 10.1007/978-3-319-40970-2_15). If an open Ramsey-theoretic follow-up is desired, replace it with the genuinely open k-color Boolean Pythagorean triples problem (specifically, determining whether N can be 3-colored without a monochromatic Pythagorean triple a^2 + b^2 = c^2, or finding a human-readable non-SAT proof of the 2-color impossibility)."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-pythagorean-triples/verify_pythagorean_triples.py",
+  "references": [
+    "https://arxiv.org/abs/1605.00723",
+    "https://doi.org/10.1007/978-3-319-40970-2_15"
+  ]
+}
