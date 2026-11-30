@@ -180,6 +180,46 @@ class StaticGate(unittest.TestCase):
             tmp.unlink(missing_ok=True)
 
 
+class SandboxAndKernelRecheck(unittest.TestCase):
+    def test_docker_sandbox_cmd_is_network_isolated_readonly_and_secret_free(self) -> None:
+        tc = pathlib.Path("/home/runner/.elan/toolchains/leanprover--lean4---v4.36.0")
+        wd = pathlib.Path("/tmp/unsolved-lean-abc")
+        fd = pathlib.Path("/home/runner/work/unsolved-science/formal")
+        cmd = lean_check.build_docker_sandbox_cmd(
+            toolchain_dir=tc,
+            work_dir=wd,
+            lean_exe=str(tc / "bin" / "lean"),
+            lean_args=[f"--root={wd}", "-o", str(wd / "Submission.olean"), str(wd / "Submission.lean")],
+            lean_path="/home/runner/work/unsolved-science/formal/.lake/packages/mathlib/.lake/build/lib/lean",
+            formal_dir=fd,
+            uid_gid="1001:123",
+        )
+        self.assertEqual(cmd[:3], ["docker", "run", "--rm"])
+        self.assertIn("--network=none", cmd)
+        self.assertIn("--read-only", cmd)
+        self.assertIn("--cap-drop=ALL", cmd)
+        self.assertIn("--security-opt=no-new-privileges", cmd)
+        self.assertIn(f"{tc}:{tc}:ro", cmd)
+        self.assertIn(f"{fd}:{fd}:ro", cmd)
+        self.assertIn(f"{wd}:{wd}:rw", cmd)
+        joined = " ".join(cmd)
+        self.assertNotIn("GITHUB_TOKEN", joined)
+        self.assertNotIn("ACTIONS_RUNTIME_TOKEN", joined)
+
+    def test_clean_host_env_strips_ci_secrets(self) -> None:
+        old = os.environ.get("GITHUB_TOKEN")
+        os.environ["GITHUB_TOKEN"] = "ghs_secret_token"
+        try:
+            env = lean_check._clean_host_env("/tmp/lean")
+            self.assertNotIn("GITHUB_TOKEN", env)
+            self.assertEqual(env["LEAN_PATH"], "/tmp/lean")
+        finally:
+            if old is None:
+                os.environ.pop("GITHUB_TOKEN", None)
+            else:
+                os.environ["GITHUB_TOKEN"] = old
+
+
 class SubmissionPipeline(unittest.TestCase):
     def _submit(self, proof: str) -> sl.Result:
         d = ROOT / "submissions/solutions/PHYS-0002"

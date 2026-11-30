@@ -70,16 +70,24 @@ jobs:
         working-directory: formal
         run: lake exe cache get
 
+      - name: Pull sandbox container image (ubuntu:24.04)
+        run: docker pull ubuntu:24.04
+
       - name: Self-test - known-bad files must be rejected (sorry, admit, axiom, native_decide, #exit, type error)
-        run: python tools/lean_check.py --require-compile --expect-fail formal/selftest/should_fail/*.lean
+        run: python tools/lean_check.py --require-compile --sandbox --require-kernel-recheck --expect-fail formal/selftest/should_fail/*.lean
 
       - name: Self-test - in-Lean axiom audit alone catches hidden sorryAx and custom axioms
-        run: python tools/lean_check.py --require-compile --expect-fail --audit-only formal/selftest/audit_must_fail/*.lean
+        run: python tools/lean_check.py --require-compile --sandbox --require-kernel-recheck --expect-fail --audit-only formal/selftest/audit_must_fail/*.lean
 
-      - name: Verify Lean proofs changed in this PR (exit 0, no sorry, standard axioms only)
+      - name: Self-test - reference core example passes sandbox + leanchecker + out-of-band axiom audit
+        run: python tools/lean_check.py --require-compile --sandbox --require-kernel-recheck formal/examples/CoreExample.lean
+
+      - name: Verify Lean proofs changed in this PR (sandboxed compile, leanchecker recheck, standard axioms only)
         if: github.event_name == 'pull_request'
-        run: python tools/lean_check.py --require-compile --changed "origin/${{ github.base_ref }}"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python tools/lean_check.py --require-compile --sandbox --require-kernel-recheck --changed "origin/${BASE_REF}"
 
       - name: Verify every Lean proof in the repository
         if: github.event_name != 'pull_request'
-        run: python tools/lean_check.py --require-compile --all
+        run: python tools/lean_check.py --require-compile --sandbox --require-kernel-recheck --all
