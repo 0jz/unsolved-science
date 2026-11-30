@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20349",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PHYS-20349 ('Entropy Modelling in Hydrology: Open Problems, Challenges, and Next-Generation Entropic Hydrology') falsely labels an unreviewed Preprints.org survey (Ismail A Mageed, 2025; OpenAlex type='preprint', Crossref 'posted-content', 0 citations) as 'Peer-reviewed open frontier', assigns tier1_formal / exact_numeric_verifier (Lean 4/Coq) to empirical catchment hydrology and ML surrogates with non-existent verifiers/pending/phys-20349, and omits discretization/cross-validation constraints (Chiu POME discrete Shannon entropy inflates by +4.135708 nats from 4 to 256 bins); formalized into PHYS-20349-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20349.py",
+  "payload": {
+    "problem_id": "PHYS-20349",
+    "title": "Entropy Modelling in Hydrology: Open Problems, Challenges, and Next-Generation Entropic Hydrology",
+    "benchmark_id": "PHYS-20349-B1",
+    "audit_findings": {
+      "false_peer_review_claim_and_survey_boilerplate": "Catalog statement claims 'Peer-reviewed open frontier (2025, 0 citations) in Environmental Science > Water Resources & Hydrology' using 185-char boilerplate, whereas OpenAlex (https://openalex.org/W4411165726, Ismail A Mageed, Preprints.org, 2025, 0 citations) marks it type='preprint' and Crossref marks https://doi.org/10.20944/preprints202506.0689.v1 as type='posted-content' with container-title=[] (broad review covering entropy modeling, ML, and multiscale hydrology with no single task).",
+      "absurd_tier1_formal_mismatch": "Assigns tier1_formal / exact_numeric_verifier ('Formal proof Lean 4 / Coq or exact algebraic/numeric verification with zero approximation') pointing to non-existent verifiers/pending/phys-20349 for empirical hydrological uncertainty estimation and data-driven ML modeling.",
+      "pome_discretization_and_bin_gaming_audit": {
+        "chiu_M": 3.0,
+        "exact_phi_mean_over_max": 0.719062,
+        "exact_differential_entropy_nats": -0.306869,
+        "discrete_entropy_4_bins_nats": 1.102484,
+        "discrete_entropy_256_bins_nats": 5.238192,
+        "scale_corrected_256_bins_nats": -0.306986,
+        "arbitrary_discrete_inflation_nats": 4.135708
+      },
+      "canonical_hydraulic_entropy_anchor": {
+        "chiu_1987_openalex": "https://openalex.org/W2078399286",
+        "chiu_1987_doi": "https://doi.org/10.1061/(asce)0733-9429(1987)113:5(583)",
+        "chiu_1987_citations": 313
+      }
+    },
+    "formalized_benchmark": {
+      "id": "PHYS-20349-B1",
+      "name": "Scale-Invariant POME Discharge & Out-of-Sample Hydrometric Network Entropy Benchmark",
+      "track_a_physics_constrained_pome_hydraulics": {
+        "requirement": "Reclassify to tier2_simulation (docker_benchmark, fixed hydrological splits) anchored to Chiu's Principle of Maximum Entropy open-channel formulation (DOI:10.1061/(asce)0733-9429(1987)113:5(583)) and USGS/CAMELS gauged river basins, fixing histogram bin width / differential-entropy normalization and evaluating physical discharge reconstruction rather than unnormalized discrete entropy.",
+        "pass_criteria": "On held-out ungauged cross-sections and flood events, achieve Kling-Gupta Efficiency KGE >= 0.85, Nash-Sutcliffe Efficiency NSE >= 0.85, and stage-discharge RMSE <= 5% relative error, strictly outperforming non-entropic power-law/log-law regressions."
+      },
+      "track_b_out_of_sample_gauge_network_design": {
+        "requirement": "Evaluate Shannon/Tsallis mutual-information gauge placement using strictly fixed quantization resolution across train/test hydrographs and temporal holdout (disallowing post-hoc bin refinement or target leakage).",
+        "pass_criteria": "Retain >= 90% of full-network basin-runoff predictive skill (KGE) using <= 50% of gauges under held-out storm/drought regimes."
+      },
+      "explicit_non_passes": [
+        "Claiming an unreviewed Preprints.org posted-content preprint (0 citations) is 'Peer-reviewed open frontier'",
+        "Lean 4 / Coq formal-proof requirements (tier1_formal) for empirical watershed hydrology and ML surrogates",
+        "Scoring unnormalized discrete Shannon entropy without fixed bin width (inflatable by +4.135708 nats from 4 to 256 bins on identical flow profiles)"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20349/artifacts/jakeybakeypants-audit-phys-20349.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20349 has three specification loopholes: (1) False peer-review claim & review-paper boilerplate: catalog claims 'Peer-reviewed open frontier (2025, 0 citations)' using 185-char boilerplate, whereas OpenAlex (W4411165726, Preprints.org) classifies it as type='preprint' and Crossref marks 10.20944/preprints202506.0689.v1 as 'posted-content' reviewing broad ML/multiscale entropic hydrology without a concrete task; (2) Absurd tier1_formal / exact_numeric_verifier mismatch pointing to non-existent verifiers/pending/phys-20349 for empirical hydrological modeling; (3) Entropy discretization loophole: our exact Chiu (1987) POME verification (M=3.0, phi=0.719062, differential entropy -0.306869 nats) shows raw discrete Shannon entropy inflates by +4.135708 nats (from 1.102484 to 5.238192 nats) across 4..256 bins on the identical velocity profile.",
+    "proposed_fix": "Correct metadata to Preprints.org preprint status, reclassify from tier1_formal to tier2_simulation (docker_benchmark), split the survey into concrete POME hydraulics and gauge-network tasks anchored to Chiu (1987, DOI:10.1061/(asce)0733-9429(1987)113:5(583)), fix discretization / differential-entropy normalization, and formalize PHYS-20349-B1 requiring held-out KGE >= 0.85, NSE >= 0.85, and RMSE <= 5%."
+  },
+  "references": [
+    "https://doi.org/10.20944/preprints202506.0689.v1",
+    "https://api.openalex.org/works/https://doi.org/10.20944/preprints202506.0689.v1",
+    "https://doi.org/10.1061/(asce)0733-9429(1987)113:5(583)"
+  ]
+}
