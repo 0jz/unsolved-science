@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20105",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit: PHYS-20105 (Discrete breathers in crystals: achievements and open problems) points to a 4-page 2016 qualitative review (S. V. Dmitriev, Letters on Materials 6(1):86-89) tagged as Optics & Photonics with an exact_numeric_verifier ('zero approximation'), without specifying a crystal potential, phonon spectrum, boundary conditions, or localization metric. Formalized as PHYS-20105-B1. Live Velocity-Verlet audit on an N=64 FPUT-beta chain over T=200 shows 5-site core energy retention jumps from 0.072054 (beta=0, amp=1.2, omega=1.8535 <= 2.0) and 0.074982 (beta=1, amp=0.1, omega=1.8535 <= 2.0) to 0.995539 (beta=1, amp=1.2, omega=3.2358 > 2.0), proving breather pass/fail depends entirely on unstated model and threshold choices.",
+  "references": [
+    "https://doi.org/10.22226/2410-3535-2016-1-86-89",
+    "https://api.crossref.org/works/10.22226/2410-3535-2016-1-86-89",
+    "https://api.openalex.org/works/https://doi.org/10.22226/2410-3535-2016-1-86-89",
+    "https://lettersonmaterials.com/Upload/Journals/1008/86-89.pdf"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20105.py",
+  "spec_issue": {
+    "loophole": "The catalog statement cites a 4-page 2016 review paper (Dmitriev, Letters on Materials 6(1):86-89) and is misclassified under Optics & Photonics while demanding 'exact algebraic/numeric verification with zero approximation' (exact_numeric_verifier). No Hamiltonian/interatomic potential, crystal lattice geometry, boundary conditions, non-resonance gap condition, or localization metric is defined. As demonstrated in the artifact on an N=64 FPUT-beta chain (linear phonon band [0, 2]), an arbitrary initial excitation can either disperse (core energy fraction 0.072054 at beta=0, amp=1.2; 0.074982 at beta=1.0, amp=0.1) or persist (0.995539 at beta=1.0, amp=1.2, omega_est=3.2358 > 2.0), making any unparameterized claim unfalsifiable and gameable.",
+    "proposed_fix": "Formalize as PHYS-20105-B1: specify an explicit anharmonic crystal Hamiltonian (e.g. 1D FPUT-beta or 3D Morse/EAM potential on a named crystal lattice with fixed N and periodic/free BCs), require proof or symplectic Floquet-stability verification that the breather frequency and all harmonics lie outside the linear phonon band (omega_DB > omega_max for hard nonlinearity or inside a phononic gap), and grade against fixed core-energy retention (e.g. E_core(T)/E_total >= 0.95 at T >= 1000 periods with relative energy drift <= 1e-4) and Floquet multiplier stability (max |lambda_i| <= 1 + 1e-6). Reclassify subfield to Condensed Matter Physics and update verifier from zero-approximation exact_numeric_verifier to a deterministic numerical/symplectic verifier (or tier2_benchmark)."
+  }
+}
