@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20501",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20501 cites a 2022 Frontiers in Digital Health commentary misfiled under Radiology & Medical Imaging (OpenAlex T11636 maps to Health Informatics) with a boilerplate statement and missing verifier. Live ClinicalTrials.gov v2 (721 broad AI monitoring vs 13 drift/updating trials, 0 with posted results) and a deterministic AUROC-vs-calibration shift check formalize HLTH-20501-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20501 has three specification defects: (1) Commentary & subfield mismatch: Crossref and OpenAlex confirm doi:10.3389/fdgth.2022.958284 (Davis, Walsh & Matheny, Frontiers in Digital Health 4:958284, 2022-09-02; 34 Crossref / 42 OpenAlex citations) is a perspective commentary whose OpenAlex topics (T11636, T13702, T11396) map to Health Informatics, AI, and Health Information Management—not Radiology & Medical Imaging. (2) Boilerplate statement & missing verifier: the catalog specifies no EHR cohort, temporal shift regime, monitoring statistic, update policy, or verifier (verifiers/pending/hlth-20501 does not exist). (3) AUROC-only monitoring & post-market trial loopholes: ClinicalTrials.gov v2 lists 721 broad clinical AI monitoring trials (only 2/100 with posted results) vs only 13 trials mentioning dataset/concept/model drift, model updating, or post-market surveillance (0 with posted results; 2 terminated, 1 withdrawn). Our deterministic check (n=1200/period) shows a monotonic +1.65 logit shift leaves same-label AUROC invariant (0.7686->0.7686; new-period 0.8067) while 10-bin ECE surges 9.7x (0.0242->0.2357), alert rate jumps from 41.17% to 76.92%, and Net Benefit at 20% drops 77% (0.0846->0.0192).",
+    "proposed_fix": "Reclassify subfield to Health Informatics and adopt HLTH-20501-B1 (Longitudinal Clinical AI Calibration- & Net-Benefit-Gated Monitoring Benchmark): evaluate prospective multi-year EHR/imaging deployment streams (>= 3 temporal epochs or >= 2 sites under documented coding, prevalence, and treatment-policy shifts) using locked out-of-time evaluation; mandate joint discrimination (AUROC/AUPRC), calibration (ECE <= 0.05, calibration slope 0.90-1.10, |calibration-in-the-large| <= 0.03), and decision-curve Net Benefit plus bounded false-alarm/update-churn budgets; and require explicit accounting for label-delay and treatment-confounded feedback loops before triggering intercept recalibration vs full refitting."
+  },
+  "payload": {
+    "problem_id": "HLTH-20501",
+    "title": "Open questions and research gaps for monitoring and updating AI-enabled tools in clinical settings",
+    "source_paper": {
+      "citation": "Davis SE, Walsh CG, Matheny ME. Open questions and research gaps for monitoring and updating AI-enabled tools in clinical settings. Frontiers in Digital Health 4:958284 (2022). doi:10.3389/fdgth.2022.958284",
+      "genre": "commentary",
+      "openalex_primary_topic": "T11636 (Artificial Intelligence in Healthcare and Education)",
+      "openalex_all_subfields": [
+        "Health Informatics",
+        "Artificial Intelligence",
+        "Health Information Management"
+      ],
+      "catalog_subfield": "Radiology & Medical Imaging",
+      "crossref_citations": 34,
+      "openalex_citations": 42
+    },
+    "clinicaltrials_v2_audit": {
+      "broad_ai_monitoring": {
+        "total_count": 721,
+        "fetched": 100,
+        "studies_with_posted_results_in_page": 2
+      },
+      "explicit_drift_updating_or_postmarket": {
+        "total_count": 13,
+        "interventional_count": 4,
+        "observational_count": 9,
+        "completed_count": 2,
+        "terminated_count": 2,
+        "withdrawn_count": 1,
+        "studies_with_posted_results": 0
+      }
+    },
+    "loophole_simulation_n1200": {
+      "seed": 20501,
+      "decision_threshold": 0.2,
+      "t0_baseline": {
+        "auroc": 0.7686,
+        "ece_10bin": 0.0242,
+        "net_benefit_at_20pct": 0.0846,
+        "alert_rate_at_20pct": 0.4117
+      },
+      "t1_frozen_model_under_shift": {
+        "auroc": 0.8067,
+        "ece_10bin": 0.2357,
+        "net_benefit_at_20pct": 0.0192,
+        "alert_rate_at_20pct": 0.7692
+      },
+      "t1_recalibrated_model": {
+        "auroc": 0.8067,
+        "ece_10bin": 0.0211,
+        "net_benefit_at_20pct": 0.0756,
+        "alert_rate_at_20pct": 0.2725
+      },
+      "same_label_monotonic_shift_auroc": 0.7686
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20501-B1",
+      "name": "Longitudinal Clinical AI Calibration- & Net-Benefit-Gated Monitoring Benchmark",
+      "evaluation_stream": "Prospective or chronologically partitioned multi-site clinical deployment data (>= 3 temporal windows or >= 2 hospitals) with explicit label-availability lag and documented covariate/prevalence/intervention shift.",
+      "anti_loophole_constraints": [
+        "Ban AUROC-only monitoring: any shift detector or update policy must jointly track 10-bin ECE, calibration-in-the-large, calibration slope, and clinical Net Benefit at deployment thresholds.",
+        "Ban oracle-label leakage and naive feedback-loop retraining: updates may only consume outcomes whose observation window has matured and must adjust or stratify for post-alert clinical interventions.",
+        "Bound update churn and false alarms: enforce an explicit out-of-time validation gate and maximum alert/retraining rate budget over stable control epochs."
+      ],
+      "pass_threshold": "Across held-out post-shift epochs, maintain ECE <= 0.05, |calibration-in-the-large| <= 0.03, calibration slope in [0.90, 1.10], and strictly higher decision-curve Net Benefit than the frozen baseline model while keeping false-alarm drift triggers <= 5% on stationary epochs."
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20501.py",
+  "references": [
+    "https://doi.org/10.3389/fdgth.2022.958284",
+    "https://api.crossref.org/works/10.3389%2Ffdgth.2022.958284",
+    "https://api.openalex.org/works/https://doi.org/10.3389/fdgth.2022.958284",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
