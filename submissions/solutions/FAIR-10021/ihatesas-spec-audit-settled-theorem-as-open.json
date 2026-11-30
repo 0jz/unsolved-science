@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FAIR-10021",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "FAIR-10021 is not a question: its statement is the theorem 'Deciding whether a given allocation is 1-of-n MMS is co-NP complete for agents with additive preferences'. Of the 41 FAIR-* entries ingested from the fair-division list, 40 are declarative statements of results (only FAIR-10015 contains a question), so the shard records settled theorems as open problems, and this one is also filed under Political Economy with a docker_benchmark that cannot check a complexity claim.",
+  "date": "2026-11-30",
+  "payload": {
+    "fair_entries_total": 41,
+    "declarative_statements_no_question_mark": 40,
+    "entries_containing_a_question": [
+      "FAIR-10015"
+    ],
+    "this_entry_statement": "Deciding whether a given allocation is 1-of-n MMS is co-NP complete for agents with additive preferences.",
+    "this_entry_tier": "tier2_simulation",
+    "this_entry_adapter": "docker_benchmark",
+    "this_entry_subfield": "Political Economy",
+    "other_declarative_examples": [
+      "FAIR-10014: Even-Paz protocol finds a connected proportional division using O(n log n) queries, and this is optimal.",
+      "FAIR-10020: Calculating the 1-of-n MMS of a given agent is NP-hard even if all agents have additive preferences.",
+      "FAIR-10044: With k=0 and identical valuations, the problem is equivalent to the partition problem, and therefore it is NP-complete."
+    ],
+    "reproduce": "grep the '?' in web/data/shards/social-sciences.json for ids beginning FAIR-"
+  },
+  "spec_issue": {
+    "loophole": "The record is a statement of a known theorem presented as an open problem, and the class is systematic. (1) It is already answered. 'Deciding whether a given allocation is 1-of-n MMS is co-NP complete' asserts a complexity result; if it is a theorem then the entry is closed (and a submission can claim it by citing the proof), and if it is false then the entry is a correction, not a problem. Either way there is no open target. (2) The domain is mostly like this: 40 of the 41 FAIR-* entries are declarative sentences without a question mark - 'and this is optimal', 'therefore it is NP-complete', 'is co-NP complete' - while exactly one (FAIR-10015, on improving a moving-knife protocol from O(n^2) to O(n log n) queries) states a genuine open question. The ingest took a Wikipedia list that mixes results with open problems and did not separate them. (3) The adapter cannot check it: FAIR-10021 is filed under Political Economy with tier2_simulation and a docker_benchmark, but its content is a complexity-theoretic statement about an allocation rule; no container run confirms co-NP-completeness. (4) Where a genuine open problem does exist in the same family (FAIR-10015), the statement gives no lower bound requirement, so 'improved to O(n log n)' could be claimed without ruling out O(n log n) being impossible - the matching lower bound is the actual content.",
+    "proposed_fix": "Separate results from problems, and make the one real problem precise. (i) Close FAIR-10021 and the other 39 declarative entries: mark them 'result' rather than 'problem', attach the theorem's citation, and serve them as solved records (with the statement preserved for search) so they leave the open count and the scoring pool. (ii) Restate FAIR-10015 as the open question it is: 'Determine the exact query complexity of connected proportional cake-cutting with mixed valuations: either give a protocol using O(n log n) queries with a proof of correctness and query bound, or prove an Omega(n log n) lower bound for the class of protocols used by the moving-knife construction; state the model of computation and whether Robertson-Webb queries or a weaker model is meant.' (iii) Require complexity claims to come with a machine-checkable proof (Lean 4) or a refereed proof, and set the adapter accordingly - docker_benchmark is wrong for a statement about asymptotic query complexity. (iv) Add a lint to the social-sciences ingestion that flags statements without a question mark or a 'determine/prove/construct' predicate as results rather than problems, and publish the count (40 of 41 FAIR entries) alongside the corrected domain total."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Fair_item_allocation",
+    "https://en.wikipedia.org/wiki/Maximin_share",
+    "https://en.wikipedia.org/wiki/Computational_complexity_theory"
+  ]
+}
