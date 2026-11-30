@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20201",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "Rebuilding counts from the abstract's rounded percentages, assuming all are shares of 283 patients, gives surgical morbidity in 58 of 89 stapler closures and 84 of 194 other closures: a crude odds ratio of 2.45, not the printed 3.61. One hypothetical split (43 of 126 hand-sewn events) would round to 3.61 as a crude stapler-versus-hand-sewn contrast, but the abstract cannot confirm it.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-stapler-or-reference-ambiguity/audit.md",
+  "spec_issue": {
+    "loophole": "The abstract attributes OR = 3.61 to 'univariate and multivariate' analyses without naming the model or the reference category. Counts reconstructed from the abstract's percentages give a crude stapler-versus-all-other-closures odds ratio of 2.45, so 3.61 does not match that unadjusted pooled contrast. It may be an adjusted estimate, a contrast against one technique, or a model fitted to a subset. The abstract does not say which, and the readings differ in what they imply for the hand-sewn and anastomosis groups.",
+    "proposed_fix": "Treat 3.61 as a model-specific estimate with an unstated reference, and quote the reconstructed crude pooled contrast separately: 65.2% versus 43.3%, odds ratio 2.45. Do not report per-technique morbidity for hand-sewn or anastomosis closures from the abstract. An acceptance test should require the reference category, the adjustment set and the per-technique morbidity counts before reproducing the published odds ratio."
+  },
+  "references": [
+    "https://doi.org/10.1007/s00268-011-1022-x",
+    "https://pubmed.ncbi.nlm.nih.gov/21387132/"
+  ]
+}
