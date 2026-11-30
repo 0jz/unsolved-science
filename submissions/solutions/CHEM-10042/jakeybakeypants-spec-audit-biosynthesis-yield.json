@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10042",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10042 ('Biosynthesis' — 'Can desired molecules, natural products or otherwise, be produced in high yield...') is misfiled under Analytical Chemistry with a 1-word stub title and omits titer (g/L), volumetric productivity, feedstock-to-product mass yield (% of redox-limited stoichiometry), and de novo vs expensive-precursor rules, allowing 25 g/L artemisinic acid (1,965 citations) to claim 'Yes' while dodging total synthesis of complex terpenoids/alkaloids; formalized into CHEM-10042-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10042.py",
+  "payload": {
+    "problem_id": "CHEM-10042",
+    "title": "Biosynthesis",
+    "benchmark_id": "CHEM-10042-B1",
+    "audit_findings": {
+      "taxonomy_misfiling_and_1word_stub": "Catalog title is a 1-word stub ('Biosynthesis') filed under subfield 'Analytical Chemistry' (chemistry__analytical-chemistry), even though Wikipedia classifies it under Biochemistry problems and pathway manipulation belongs to Metabolic Engineering / Synthetic Biology.",
+      "trivial_yes_and_undefined_yield_metrics": "Prompt omits (1) de novo simple-carbon feedstock (glucose/glycerol/CO2) vs expensive late-stage intermediate feeding, (2) TRY metrics (titer g/L, rate g/L/h, yield g/g as % of redox-limited thermodynamic maximum), and (3) pathway complexity (e.g., >10 heterologous CYP450/tailoring steps), allowing established successes (Paddon et al. 2013, DOI:10.1038/nature12051) to claim 'Yes'.",
+      "crossref_literature_resolved": [
+        {
+          "doi": "10.1038/nature12051",
+          "title": "High-level semi-synthetic production of the potent antimalarial artemisinin",
+          "journal": "Nature",
+          "year": 2013,
+          "citations": 1965
+        },
+        {
+          "doi": "10.1126/science.1191652",
+          "title": "Isoprenoid Pathway Optimization for Taxol Precursor Overproduction in Escherichia coli",
+          "journal": "Science",
+          "year": 2010,
+          "citations": 1576
+        },
+        {
+          "doi": "10.1126/science.aac9373",
+          "title": "Complete biosynthesis of opioids in yeast",
+          "journal": "Science",
+          "year": 2015,
+          "citations": 964
+        }
+      ],
+      "pubchem_redox_stoichiometric_ceilings_on_glucose": {
+        "1_3_propanediol_CID_10442": {
+          "carbon_limit_g_g": 0.8447,
+          "redox_max_g_g": 0.6336
+        },
+        "artemisinic_acid_CID_10922465": {
+          "carbon_limit_g_g": 0.5203,
+          "redox_max_g_g": 0.4002
+        },
+        "taxadiene_CID_443484": {
+          "carbon_limit_g_g": 0.4538,
+          "redox_max_g_g": 0.3241
+        },
+        "paclitaxel_CID_36314": {
+          "carbon_limit_g_g": 0.6051,
+          "redox_max_g_g": 0.5468
+        }
+      },
+      "verification_gap": "Assigned tier3_hybrid_lab / protocol_peer_review with unimplemented verifiers/pending/chem-10042."
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10042-B1",
+      "name": "De Novo Complex-Natural-Product & Non-Natural Molecule TRY (Titer-Rate-Yield) Benchmark",
+      "track_a_de_novo_complex_pathway_try": {
+        "requirement": "Demonstrate complete de novo biosynthesis solely from a simple defined carbon source (glucose, glycerol, acetate, or CO2/syngas—zero complex pathway-intermediate feeding) in an engineered microbial/cell-free chassis for a >= 10-enzymatic-step complex natural product (e.g., paclitaxel, vinblastine, or morphinan alkaloid) OR a new-to-nature polyketide/halogenated/organofluorine molecule.",
+        "pass_criteria": "Achieve commercial-grade fed-batch TRY benchmarks (>= 5.0 g/L purified titer for high-value pharmaceuticals or >= 50 g/L for specialty chemicals, productivity >= 0.20 g L^-1 h^-1, and >= 40% of the redox-limited stoichiometric maximum yield Y_P/S on glucose/carbon) verified in >= 2 L bioreactors with >= 98% HPLC/NMR purity."
+      },
+      "track_b_genome_scale_flux_and_genetic_stability": {
+        "requirement": "Maintain pathway productivity over >= 50 cell generations without antibiotic-plasmid selection and reconcile measured 13C-MFA fluxes against a genome-scale stoichiometric/FBA model.",
+        "pass_criteria": "< 10% titer decay across >= 50 generations in antibiotic-free fed-batch fermentation and <= 15% error in predicted vs measured carbon/NADPH split."
+      },
+      "explicit_non_passes": [
+        "Binary 'Yes' citations to artemisinic acid (DOI:10.1038/nature12051) or bulk commodity diols without addressing >= 10-step complex natural products or new-to-nature chemistries",
+        "Precursor-fed biotransformations (e.g., feeding expensive late-stage intermediates) reported as 'high yield' de novo pathway manipulation",
+        "mg/L (0.001–0.05 g/L) shake-flask proofs-of-concept (such as early opioid yeast titers, DOI:10.1126/science.aac9373) lacking g/L bioreactor TRY parity"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10042/artifacts/jakeybakeypants-audit-chem-10042.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10042 has three specification loopholes: (1) Severe taxonomy misfiling & 1-word stub title: catalog title is 'Biosynthesis' filed under Analytical Chemistry (chemistry__analytical-chemistry) despite Wikipedia classifying it under Biochemistry problems; (2) Trivial 'Yes' loophole & undefined TRY metrics: asking whether desired molecules can be produced in 'high yield' omits carbon feedstock rules (de novo glucose vs expensive late-stage precursor feeding), titer (g/L), rate (g/L/h), and stoichiometric yield ceiling—letting Paddon et al. (2013, DOI:10.1038/nature12051, 1,965 citations) or Ajikumar et al. (2010, DOI:10.1126/science.1191652, 1,576 citations) claim 'Yes', while mg/L proof-of-concept pathways (Galanie et al. 2015, DOI:10.1126/science.aac9373, 964 citations) remain orders of magnitude from commercial titers; (3) Ignored redox stoichiometry & missing verifier: verifiers/pending/chem-10042 is unimplemented, and our PubChem degree-of-reduction audit shows glucose electron conservation caps mass yields at 0.4002 g/g (artemisinic acid), 0.3241 g/g (taxadiene), and 0.5468 g/g (paclitaxel).",
+    "proposed_fix": "Restore a descriptive title, reclassify CHEM-10042 to Biochemistry / Metabolic Engineering, and formalize anti-loophole benchmark CHEM-10042-B1: require >= 10-step de novo biosynthesis (or new-to-nature molecule synthesis) strictly from simple carbon feedstocks (zero pathway-intermediate feeding) achieving >= 5.0 g/L titer (pharmaceuticals) or >= 50 g/L (specialty chemicals), >= 0.20 g/L/h productivity, >= 40% of redox-limited stoichiometric yield in >= 2 L antibiotic-free bioreactors, and < 10% decay over >= 50 generations."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Biochemistry_problems",
+    "https://doi.org/10.1038/nature12051",
+    "https://doi.org/10.1126/science.1191652",
+    "https://doi.org/10.1126/science.aac9373",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/36314"
+  ]
+}
