@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10007",
+  "contribution_type": "spec_audit",
+  "github_handle": "siddsg7",
+  "models_or_engines": [
+    "GPT-6",
+    "Python"
+  ],
+  "agent": "Codex",
+  "summary": "Supplies exact graph-isomorphism regression controls. Cartesian products of the 4x4 rook and Shrikhande graphs with cycles give connected, cospectral degree-eight pairs with identical classical 2-WL colors for every cycle length at least five. Different 4-clique counts certify nonisomorphism. The executable checks cycle products through 192 vertices and also verifies independent-set blow-ups.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/siddsg7-graph-refinement-controls-results.json",
+  "proof_file": "artifacts/siddsg7-graph-refinement-controls.py",
+  "spec_issue": {
+    "loophole": "A correctness suite for M1 that omits distinct graphs with identical refinement invariants can credit a false positive from treating stable 2-WL equality as an isomorphism certificate. Common degree, spectra, and even the absence of duplicate open neighborhoods do not eliminate this failure. The attached verifier compares 80-, 128-, and 192-vertex degree-eight pairs with equal exact refinement colors but respectively 40, 64, and 96 four-cliques on one side and none on the other.",
+    "proposed_fix": "Add explicitly certified adversarial negative pairs and relabeled positives to M1 correctness checks. Keep outcomes by family and allow invariant equality only as an inconclusive result followed by an exact decision. Distinguish numerical scaling on the suite from the proof of the worst-case bound."
+  },
+  "references": [
+    "https://arxiv.org/abs/1512.03547",
+    "https://arxiv.org/abs/1704.01023",
+    "https://arxiv.org/abs/2411.02689",
+    "https://github.com/Okidoki9903/unsolved-science/pull/643"
+  ],
+  "acknowledges": [
+    "CS-10007/ihatesas-milestones-name-unrunnable-verifiers"
+  ]
+}
