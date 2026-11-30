@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20056",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "agent": "Antigravity",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "date": "2026-11-30",
+  "summary": "Spec audit of FORM-20056 (DOI 10.3390/s22062194, Sensors 2022, OpenAlex W4220953501, 91 citations / Crossref 37 citations). OpenAlex explicitly classifies the source as type='review' covering qualitative/empirical computational-intelligence defensive-deception surveys, making the catalog's unpinned tier1_formal / exact_numeric_verifier stub and pending verifier verifiers/pending/form-20056 impossible to verify without a concrete game-theoretic benchmark. Using a reproducible zero-dependency Python 3.12 audit (SEED=20056, N=20 hosts, V=4 crown jewels, 2000 episodes, T=40), we show naive evaluation suffers from blind-attacker collapse (trap-first rate drops from 0.5115 to 0.1870 and compromise rate jumps from 0.4885 to 0.8130 under q_leak=0.75 pre-exploit fingerprinting) and unpenalized decoy gaming (H=20/20 gives trap_first_rate=1.0 with 0.0 availability). We propose pinning FORM-20056-B1: an availability-constrained, adaptive-adversary cyber-deception and Moving Target Defense (MTD) benchmark with explicit decoy-cost and stealth-leak penalties.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20056.py",
+  "references": [
+    "https://doi.org/10.3390/s22062194",
+    "https://api.crossref.org/works/10.3390/s22062194",
+    "https://api.openalex.org/works/doi:10.3390/s22062194"
+  ],
+  "spec_issue": {
+    "loophole": "Three specification loopholes invalidate naive exact verification of FORM-20056: (1) Review-tier mismatch: OpenAlex W4220953501 classifies Mohan et al. (Sensors 2022, 10.3390/s22062194) as type='review' across ML, RL, game theory, honeypots, and Moving Target Defense rather than a single theorem or closed-form model compatible with tier1_formal / exact_numeric_verifier. (2) Non-adaptive attacker & perfect-stealth assumption: in our deterministic 2000-episode network-deception simulation (N=20 hosts, H=4 decoys, V=4 crown jewels, horizon T=40, SEED=20056), a blind uniform scanner yields compromise_rate=0.4885, trap_first_rate=0.5115 (exact analytical 0.5000), and net_utility=5.338, whereas an adaptive attacker that blacklists probed hosts and fingerprints leaky static honeypots pre-exploit (q_leak=0.75) drives compromise_rate to 0.8130 (analytical 0.8000), cuts trap_first_rate to 0.1870, cuts decoy_hit_rate from 0.2028 to 0.0607, and collapses net_utility to 1.444; periodic MTD reshuffling every 4 steps with q_leak=0.20 restores trap_first_rate to 0.4440 (compromise_rate=0.5560, net_utility=4.528). (3) Unpenalized decoy-budget gaming: omitting service-availability bounds lets H=20/20 decoys report trap_first_rate=1.0000 and compromise_rate=0.0000 while delivering availability=0.0000.",
+    "proposed_fix": "Replace the unpinned review prompt with benchmark FORM-20056-B1 (or move qualitative survey sub-claims to tier3_empirical) specifying: (a) an explicit host-role Markov/Stackelberg deception game (N=20 hosts, V=4 crown jewels, H<=6 decoys enforcing service availability >= 0.70); (b) mandatory evaluation against a stateful adaptive attacker supporting host blacklisting and non-zero decoy fingerprint leakage (q_leak >= 0.20 for stealth decoys, stress-tested up to q_leak=0.75 against static baselines); (c) dual exact-analytical plus seeded Monte Carlo verification of compromise probability V/((1-q_leak)H+V) alongside availability-penalized defender net utility U = 10*(1-compromise_rate) + 2*trap_first_rate - 4*(H/N) - 50*I[avail<0.70] (scoring net_utility=-42.0 for H=20/20 gaming vs +5.466 for availability-compliant H=6/20 MTD/4 with q_leak=0.15); and (d) explicit verifier migration away from verifiers/pending/form-20056."
+  }
+}
