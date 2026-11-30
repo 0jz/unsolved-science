@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20301",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20301 ('Adaptive thermogenesis: an unsolved problem in clinical physiology', Int. J. Obes. 2007, doi:10.1038/sj.ijo.0803658, 4 live Crossref citations). Live Crossref, ClinicalTrials.gov v2, and a deterministic human REE null simulation (N=400 subjects losing 12 kg with 0.0 kcal/d true adaptive thermogenesis) expose four severe loopholes in the boilerplate tier2_simulation/docker_benchmark criteria: (1) a fixed-seed container without human calorimetry/DLW data cannot resolve clinical adaptive thermogenesis; (2) only 21 of 73 (28.8%) ClinicalTrials.gov adaptive-thermogenesis trials explicitly specify indirect calorimetry, metabolic chamber, or doubly labeled water (DLW); (3) naive REE/body-weight ratio scaling (ignoring the ~420 kcal/d non-zero intercept) induces a +130.7 kcal/d bias while measuring REE during acute caloric deficit creates a spurious -128.8 kcal/d 'metabolic adaptation' artifact vs. -6.0 kcal/d for weight-stabilized ANCOVA residualization; and (4) rodent sub-thermoneutral BAT/UCP1 models fail to translate to adult human TEE (Cypess et al. 2009, 4,015 citations; 62 human BAT trials). Formalizes anti-loophole benchmark HLTH-20301-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hlth20301-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20301.py",
+  "payload": {
+    "audit_verdict": "SIMULATION_TIER_MISMATCH_AND_CALORIMETRY_STATISTICAL_LOOPHOLES",
+    "key_numbers": {
+      "source_doi": "10.1038/sj.ijo.0803658",
+      "source_year": 2007,
+      "source_crossref_citations": 4,
+      "fothergill_2016_citations": 623,
+      "cypess_2009_bat_citations": 4015,
+      "ctgov_adaptive_thermogenesis_all_trials": 73,
+      "ctgov_adaptive_thermogenesis_calorimetry_dlw": 21,
+      "ctgov_human_bat_thermogenesis_trials": 62,
+      "sim_n_subjects": 400,
+      "sim_true_at_kcal_d": 0.0,
+      "sim_naive_bw_ratio_bias_kcal_d": 130.7,
+      "sim_acute_deficit_confounding_kcal_d": -128.8,
+      "sim_weight_stabilized_ancova_kcal_d": -6.0
+    },
+    "baseline_audit": {
+      "method": "Zero-dependency Python 3.12 script querying live Crossref REST API (2007 IJO source; Fothergill et al. 2016 Obesity 6-year follow-up; Cypess et al. 2009 NEJM human BAT), ClinicalTrials.gov v2 API (adaptive thermogenesis trials, calorimetry/metabolic-chamber/DLW subset, human BAT trials), plus a deterministic seed=42 null simulation of N=400 humans losing 12 kg (9.5 kg FM, 2.5 kg FFM) with true adaptive thermogenesis = 0.0 kcal/d.",
+      "findings": [
+        "Measurement rigor gap: ClinicalTrials.gov lists 73 trials mentioning adaptive thermogenesis or metabolic adaptation, but only 21 (28.8%) explicitly include indirect calorimetry, metabolic chamber, or doubly labeled water (DLW) measurements.",
+        "Non-zero intercept & acute-deficit statistical loopholes: Under true zero adaptive thermogenesis (REE = 420 + 21.6*FFM + 4.5*FM kcal/d), naive REE/body-weight ratio scaling induces +130.7 kcal/d bias, and measuring REE during acute negative energy balance induces a spurious -128.8 kcal/d apparent metabolic adaptation, whereas weight-stabilized ANCOVA residualization recovers -6.0 kcal/d (unbiased).",
+        "Tier mismatch & rodent-BAT translation gap: The boilerplate docker_benchmark ('verifiers/pending/hlth-20301') has no human metabolic-chamber/DLW dataset and fails to block sub-thermoneutral rodent UCP1/BAT extrapolations (62 human BAT trials; Cypess et al. 2009, 4,015 citations)."
+      ]
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "HLTH-20301-B1",
+      "evaluation_tracks": [
+        "Track 1 (Human energy-expenditure prediction on weight-stabilized calorimetry/DLW cohorts): Predict individual residual resting energy expenditure (REE_obs - REE_pred) and total energy expenditure (TEE via DLW) in humans >= 4 weeks after clamped isocaloric weight stabilization following >= 10% weight loss, using DXA/MRI organ-tissue body composition (FFM, FM, skeletal muscle, liver/kidney/brain mass), requiring external-cohort RMSE <= 75 kcal/d and ANCOVA calibration against weight-stable controls.",
+        "Track 2 (Mechanistic & clinical intervention durability): Any therapeutic or physiological protocol claiming to reverse adaptive thermogenesis must demonstrate >= +100 kcal/d sustained increase in weight-stabilized 24-hour metabolic-chamber EE or DLW TEE over >= 12 weeks in randomized human trials without tachyphylaxis, cardiac arrhythmia, or hyperthermia.",
+        "Track 3 (Anti-confounding statistical checklist): Mandatory ANCOVA adjustment for FFM, FM, sex, and age (banning REE/FFM or REE/BW ratios), verified energy-balance clamping (weight change < +-0.5 kg over 14 days prior to calorimetry), and non-rodent human verification."
+      ],
+      "primary_metrics": [
+        "External-cohort weight-stabilized REE/TEE residual prediction RMSE <= 75 kcal/d and R^2 >= 0.35 on held-out clinical studies.",
+        "Zero false-positive adaptive thermogenesis on weight-stable control arms (mean residual within +-20 kcal/d, 95% CI spanning 0).",
+        "Therapeutic trials: >= +100 kcal/d sustained 24-h chamber/DLW EE increase at >= 12 weeks with acceptable cardiovascular safety."
+      ]
+    },
+    "explicit_non_passes": [
+      "Toy ODE / fixed-seed Docker simulations lacking external human metabolic-chamber or doubly labeled water (DLW) validation.",
+      "Adaptive thermogenesis estimates computed via naive REE/FFM or REE/BW ratios instead of non-zero-intercept ANCOVA regression.",
+      "REE measurements taken during acute caloric restriction without >= 2-4 weeks of clamped isocaloric weight stabilization.",
+      "Sub-thermoneutral (22 C) mouse BAT/UCP1 thermogenesis studies extrapolated as human clinical adaptive thermogenesis solutions."
+    ],
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/HLTH-20301/artifacts/jakeybakeypants-baseline-audit-hlth20301.py` from repo root (Python 3.12 stdlib only, live Crossref + ClinicalTrials.gov v2 APIs + deterministic seed=42 simulation). Regenerates `jakeybakeypants-baseline-audit-hlth20301-results.json` and exits 0.",
+    "limitations": [
+      "The N=400 human REE null simulation uses published empirical slope/intercept parameters (420 + 21.6*FFM + 4.5*FM kcal/d) to isolate statistical bias; full verification requires individual-level human metabolic-chamber and DLW cohorts.",
+      "Live Crossref and ClinicalTrials.gov v2 counts reflect database state as of 2026-11-30."
+    ]
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20301 ('Adaptive thermogenesis: an unsolved problem in clinical physiology', Int. J. Obes. 2007, doi:10.1038/sj.ijo.0803658, 4 live Crossref citations) is mis-specified with boilerplate tier2_simulation/docker_benchmark criteria ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') and pending verifier 'verifiers/pending/hlth-20301' with four major loopholes: (1) Tier & dataset mismatch: no public human calorimetry/DLW dataset or baseline exists in the verifier, allowing toy simulations to pass; (2) Gold-standard measurement scarcity: only 21 of 73 (28.8%) ClinicalTrials.gov adaptive-thermogenesis trials explicitly include indirect calorimetry, metabolic chamber, or doubly labeled water (DLW); (3) Ratio-normalization & acute-deficit artifacts: in our deterministic N=400 human null simulation (12 kg weight loss, 0.0 kcal/d true adaptation), naive REE/body-weight ratio scaling induces +130.7 kcal/d bias (ignoring the ~420 kcal/d intercept) and acute negative-energy-balance measurement creates a spurious -128.8 kcal/d 'adaptation' artifact vs. -6.0 kcal/d for weight-stabilized ANCOVA; and (4) Rodent sub-thermoneutral BAT/UCP1 extrapolations fail to translate to adult human TEE (Cypess et al. 2009, 4,015 citations).",
+    "proposed_fix": "Upgrade HLTH-20301 to clinical human physiology benchmark HLTH-20301-B1 with mandatory metabolic-chamber/DLW verification and anti-confounding statistical gates: (1) Predictive track: external-cohort prediction of weight-stabilized residual REE/TEE (>= 4 weeks clamped isocaloric stability after >= 10% weight loss, DXA/MRI FFM+FM inputs) requiring RMSE <= 75 kcal/d and unbiased weight-stable control residuals (within +-20 kcal/d); (2) Interventional track: randomized human trials demonstrating >= +100 kcal/d sustained 24-h metabolic-chamber or DLW TEE increase at >= 12 weeks without cardiovascular/hyperthermic toxicity; and (3) Explicitly disqualify REE/FFM or REE/BW ratio analyses, acute-deficit-only calorimetry, toy simulations without human DLW/chamber data, and sub-thermoneutral rodent BAT extrapolations."
+  },
+  "references": [
+    "https://doi.org/10.1038/sj.ijo.0803658",
+    "https://doi.org/10.1002/oby.21538",
+    "https://doi.org/10.1056/NEJMoa0810780",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
