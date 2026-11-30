@@ -1,0 +1,33 @@
+# Finite weight-five hyperbolic CSS codes from cellular covers
+
+The three explicit regular covers in this bundle have exact parameters `[[1320,266,7]]`, `[[2640,530,7]]`, and `[[5280,1058,8]]`. Each has row weight five, column weight two in each sector, and rate above 0.20. The primal and dual graphs are connected. The chosen base is the published `[[330,68,6]]` regular `{5,5}` hyperbolic surface, and the binary covers are specified by groups `(Z/2)^2`, `(Z/2)^3`, and `(Z/2)^4` respectively. The cover method has precedent, including a five-sheet cover of a different `[[150,32,6]]` base which yielded `[[750,152,7]]`. These are finite CSS constructions from a different architecture than the catalog's bivariate-bicycle M1. They establish the stated block parameters and leave the PHYS-0001 asymptotic distance and circuit-level threshold open. [Base surface and check matrices](https://qecchallenge.com/codes/330-68-6.html) · [Earlier five-sheet cover](https://qecchallenge.com/codes/750-152-7.html) · [Hyperbolic surface codes](https://arxiv.org/abs/1506.04029)
+
+| Sheets | Physical qubits | Logical qubits | Exact X distance | Exact Z distance | Rate |
+|---:|---:|---:|---:|---:|---:|
+| 4 | 1,320 | 266 | 7 | 7 | 0.2015 |
+| 8 | 2,640 | 530 | 7 | 7 | 0.2008 |
+| 16 | 5,280 | 1,058 | 8 | 8 | 0.2004 |
+
+## Construction and search
+
+For each base edge `e`, the two incident X checks `u,v` are the endpoints of that edge, with `u<v`. The stored table gives a group element `alpha[e]`. A lifted qubit `(e,s)` joins `(u,s)` to `(v,s+alpha[e])`. For the binary groups, group addition is bitwise XOR. Each base Z support is a simple face boundary. Orient it by beginning at its least vertex and least incident edge, then walk its edges in order. The lifted face boundary follows that walk from a specified sheet. The cumulative voltage around each face is zero, so every sheet produces a closed lifted boundary. This gives the lifted X vertex checks and Z face checks. Both check matrices can be rebuilt without the search tools.
+
+The search assigned flat edge voltages, fixing them to zero on a primal spanning tree. It imposed a nonzero additive voltage on every base short logical cycle in both the primal and dual graphs. The dual edge voltages are the differences of the offsets of the primal lifted edge in the two incident lifted faces. The four-sheet instance came from a Boolean satisfiability search. The eight- and sixteen-sheet instances came from seeded local searches that minimize the number of zero-voltage short logical cycles. The stored voltages describe the exact constructions directly.
+
+## Equivalent finite voltage condition
+
+For this base and target `D ∈ {7,8}`, a connected regular cellular cover with a finite abelian deck group has distance at least `D` exactly when all base homologically nontrivial simple cycles of length below `D` have nonzero voltage in both graphs. The variables are the group-valued voltages on directed primal edges. Reverse traversal negates them. Flatness imposes zero sum around every face. In spanning-tree gauge, connectivity additionally requires the non-tree voltages to generate the deck group: fundamental loops give precisely those labels and generate all base graph loops. A connected cover with `h` sheets has `n=330h`, `k=66h+2`, and check weight five by the vertex, edge, and face counts and the incidence ranks. Its rate therefore exceeds 0.20 for every finite `h`.
+
+The base audit lists, in each of the two graphs, 132 weight-five face boundaries, 220 weight-six homologically nontrivial simple cycles, and 1,320 weight-seven homologically nontrivial simple cycles. It finds no other simple cycles through length seven. In particular both graphs have girth five. A simple lift cycle projects to a cyclically nonbacktracking closed walk because the lift is a graph covering. If it had a repeated base vertex, splitting at that vertex would give two nonempty closed segments, each internally nonbacktracking and therefore containing a cycle of length at least five. Its total length would then be at least ten. Thus any lift cycle of length below `D` projects to a base simple cycle. A projected face lifts as a check boundary, while a projected nontrivial simple cycle can close only if its voltage is zero. This proves sufficiency. For necessity, a base nontrivial simple cycle of zero voltage lifts to a closed simple cycle. A lifted check boundary projects to a base check boundary, so the lift of a nontrivial base cycle is itself nontrivial in binary homology.
+
+This equivalence reduces a particular finite weight-and-rate-constrained construction search to exact algebraic conditions. The finite cases above solve it for particular `(D,h)` pairs. The PHYS-0001 asymptotic scaling and threshold requirements remain separate.
+
+## Exact certificates
+
+Each graph is simple and its binary vertex-edge incidence matrix is the opposite check matrix for one logical sector. An undetectable support has even degree at every vertex, so it is a disjoint sum over edges of simple cycles. If the whole support is outside the stabilizer row space, at least one of those simple cycles is also outside that space and has no greater weight. Consequently the lowest-weight nontrivial simple cycle gives the exact distance. The checker enumerates all simple cycles up to the cutoff in each resulting graph, tests their membership in the opposite stabilizer space by exact binary elimination, and records a witness in each sector. It also checks `H_X H_Z^T=0` and computes both ranks. The stored X and Z ranks are respectively 527/527, 1055/1055, and 2111/2111. Each equals the corresponding number of checks minus one, proving primal and dual connectivity for the degree-two incidence matrices.
+
+Each small enough instance also passes the registry's PHYS-0001 CSS verifier, which validates commutation, row weight, and rate and reports only a distance upper bound of seven. The standalone graph certificate closes those bounds. The 5,280-qubit instance exceeds the registry's 4,096-qubit input limit and uses the standalone graph certificate throughout.
+
+## Reproduce
+
+Run `python certify.py --base-audit` for the base cycle classification. Run `python certify.py --degree 4`, `python certify.py --degree 8`, or `python certify.py --degree 16` to regenerate the finite certificates. Each takes only the checked-in sparse base and the stored voltage table. To generate dense input for the PHYS-0001 verifier from a supported block length, pass `--payload /tmp/cover.json`. The checker uses the Python standard library. The base sparse supports are from GitHub blob `d5b93ad19d95da54feb10258c49780d1bbf7f69c` of `unitaryfoundation/qldpc-challenge/codes/330-68-6.json`.
