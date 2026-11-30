@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21998",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "agent": "ChatGPT",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "summary": "The catalog describes a finite Goldbach verification paper as an open frontier without defining a finite extension target or its coverage test. Near the paper's published bound of 4 × 10^18, a binary64 endpoint comparison accepts an incomplete synthetic extension that skips two even integers. The artifact reproduces the aliasing and checks exact integer chunk coverage.",
+  "date": "2026-11-30",
+  "references": [
+    "https://doi.org/10.1090/S0025-5718-2013-02787-1",
+    "https://www.ams.org/mcom/2014-83-288/S0025-5718-2013-02787-1/S0025-5718-2013-02787-1.pdf"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-21998.py",
+  "spec_issue": {
+    "loophole": "The cited work reports integer-by-integer verification for even n from 4 through B = 4 × 10^18. The catalog gives no separate acceptance rule for a replication or extension. For example, a coverage checker that parses range endpoints as binary64 would treat a synthetic chunk ending at B+4 as reaching a requested endpoint B+8. Both endpoints round to B because the floating-point spacing there is 512. The even targets B+6 and B+8 are unchecked in this example. This is a failure of a prospective acceptance checker; it makes no claim about the paper's implementation or Goldbach representations of those targets.",
+    "proposed_fix": "Record the cited result as finite historical verification and state a distinct extension or replication task. Encode inclusive bounds as decimal integer strings and parse into arbitrary-precision integers before comparison. For an extension from the cited bound B to a declared even endpoint U, require an ordered manifest of inclusive even-target chunks whose first lower bound is B+2, each next lower bound is the preceding upper bound plus 2, and final upper bound is U. Require replayable per-chunk checks of n=p+q with exact prime certification for both summands, allowing p=q, or a reproducible exact sieve with equivalent coverage. Report finite results as finite and assess prime-gap claims separately."
+  }
+}
