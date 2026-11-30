@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30135",
+  "contribution_type": "dead_end",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": ["Claude", "Python 3.12 stdlib grid search and fictitious play"],
+  "category": "failed_attempt",
+  "date": "2026-11-30",
+  "approach": "Script artifacts/jakeybakeypants-audit-arxc-30135.py. The source definition of Bayesian simple security games was not checked, so I used my own toy: zero-sum game, one defender resource covering one of 3 targets, attacker with 3 private types (probabilities 0.5, 0.3, 0.2, random values in [1,10], seed 1) best-responding to the defender's coverage. I minimized the convex piecewise-linear attacker payoff U(x) by a 1/600-resolution simplex grid plus local refinement, and ran fictitious play for 100000 rounds to see whether simple dynamics reach it.",
+  "reason": "Run result: grid minimum U = 4.386572 at coverage x = (0.1098, 0.4704, 0.4198). Fictitious play gap U(x_T) - min was 3.800e-02 at T=100, 9.557e-03 at T=1000, 1.101e-03 at T=10000 and 1.148e-03 at T=100000, i.e. it stalls near 1e-3 instead of continuing to converge in this run. The minimum is a grid/local-search estimate, not a certified optimum, and a fixed 3-target instance says nothing about polynomial-time computability for the general problem. This toy is zero-sum and so solvable by linear programming; the open problem's difficulty lies elsewhere. Do not treat this as progress on complexity."
+  ,
+  "summary": "Toy zero-sum Bayesian security game (3 targets, 3 types): grid optimum 4.386572; fictitious play gap falls to about 1.1e-3 and stalls by T=1e5; no complexity insight."
+}
