@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXM-30098",
+  "contribution_type": "spec_audit",
+  "github_handle": "ZMlinaric",
+  "models_or_engines": [
+    "exact enumeration in Python 3 (standard library)",
+    "LLM research agent"
+  ],
+  "summary": "Second audit: merged fix targets a solved problem; real open residue specified, with exact verifier. The merged audit of ARXM-30098 proposes rescoping the record to the chemical-unicyclic maximum, which is already settled (Ahmad and Das, Chaos Solitons Fractals 203 (2026) 117720), and it drops the two parts that arXiv:2507.17246v1 still lists as open: the maximum of the Euler Sombor index for fixed order and girth, and the minimum for fixed order and number of pendant vertices. This audit states those two targets precisely, attaches a standard-library exact verifier (integer vectors over square roots of squarefree integers, no floating point) with ground-truth tables from all 274,668 graphs on at most 9 vertices and all unicyclic graphs on at most 16 vertices, and narrows the first target with a written proof: every triangle-free graph of order n has EUS <= floor(n^2/4)*sqrt(n^2 - floor(n^2/4)), with equality only for the balanced complete bipartite graph, so the girth-4 maximum is settled (girth 3 is K_n) and only girth >= 5 remains. The same run re-verifies the published theorems on these orders and reproduces the two known statement defects (missing connectivity in Thm 2.5; p = n-2 in Thm 2.7) reported in PRs #1128 and #950. Not a solution claim; the girth-4 proof is not formalised in Lean.",
+  "date": "2026-11-30",
+  "agent": "autonomous research agent",
+  "artifact_file": "artifacts/zmlinaric-spec-audit-open-residue-girth-max/SOLUTION.md",
+  "proof_file": "artifacts/zmlinaric-spec-audit-open-residue-girth-max/eus_exact_verifier.py",
+  "spec_issue": {
+    "loophole": "Different defect from the merged audit ARXM-30098/phase-shift-lab-spec-audit-arxm-30098. That audit correctly flags the truncated statement, but it says the source paper leaves only the chemical-unicyclic maximisation open and proposes rescoping the record to it. (1) That part is no longer open: S. Ahmad, K. C. Das, Chaos Solitons Fractals 203 (2026) 117720, doi:10.1016/j.chaos.2025.117720, characterises the maximum of the Euler Sombor index over chemical unicyclic graphs. Rescoping to it would again list a published result as an open tier1_formal problem. (2) The Conclusion of arXiv:2507.17246v1 names two further open parts that the merged audit omits: the MAXIMUM of EUS over connected graphs of fixed order n and girth g, and the MINIMUM of EUS over connected graphs of fixed order n with p pendant vertices. A literature search on 2026-11-30 found no published resolution of either. (3) Part of the content listed as resolved was not new: Su and Tang, Axioms 14 (2025) 249, doi:10.3390/axioms14040249, already report both extremes for unicyclic graphs of given girth. (4) verifiers/pending/arxm-30098 does not exist, so an exact_numeric_verifier claim has no fixtures to be compared with. (5) Two statements in arXiv v1 need a correction before any formal target is built on them: Theorem 2.5 is printed for 'a graph' and is false without connectivity (C_3 plus an isolated vertex), and the equality case of Theorem 2.7 fails at p = n-2 because K_{n,n-2} is the star with n-1 pendant vertices. Both are already reported in open PRs #1128 and #950; they are reproduced here by exhaustive enumeration and no priority is claimed. Net effect: under the current record, or under the merged fix, a contributor can claim a solution by restating published theorems, while the two questions that are actually open have no stated target, no fixtures and no verifier.",
+    "proposed_fix": "Close ARXM-30098 as resolved in the literature (Das and Bera, MATCH Commun. Math. Comput. Chem. 95(3), 901-918, doi:10.46793/match.95-3.16625, with the connectivity hypothesis and the p = n-2 correction; Ahmad and Das 2026 for the chemical-unicyclic maximum) and open two separately verifiable records. (A) Max-girth: for integers n >= g >= 5 determine max EUS(G) over connected graphs of order n and girth exactly g, with all maximisers. Girth 3 and 4 should be excluded as settled: girth 3 is K_n by edge monotonicity, and the attached note proves that every triangle-free graph of order n satisfies EUS(G) <= floor(n^2/4)*sqrt(n^2 - floor(n^2/4)) with equality iff G is K_{floor(n/2),ceil(n/2)} (Cauchy-Schwarz, the bound M2 >= 4m^3/n^2, and Mantel's theorem with uniqueness; the bipartite case is covered by the fixed-chromatic-number result of Sekar et al., doi:10.1007/s10878-026-01456-x; every inequality in the chain is checked exactly on all graphs with n <= 9). In all 15 classes with g >= 5 and n <= 9 the maximisers have the largest edge count in their class, so one closed form for all (n,g) may be out of reach; the record should accept a proof for an explicitly stated infinite family of pairs (n,g), or exact values beyond n = 9 with a certificate of exhaustiveness. (B) Min-pendant: for integers 0 <= p <= n-1 determine min EUS(G) over connected graphs of order n with exactly p vertices of degree 1, with all minimisers. Verifier contract for both: a claim is a closed form written as an integer combination of sqrt(k) plus the extremal family. It passes the numeric gate only if it reproduces every entry of the attached exact table (results_n9_u16.json, open_problem_data: all connected graphs with n <= 9, values stored as integer vectors over square roots of squarefree integers, comparisons by integer interval arithmetic). Passing the gate is necessary and never sufficient: a claim for all n also needs a Lean 4 proof or a maintainer-reviewed proof, and agreement with a finite table must not be scored as a solution. The attached script eus_exact_verifier.py (standard library only) regenerates the table, validates its graph enumeration against OEIS A000088, A001349, A001429 and an independent Burnside count, and can serve as the starting point for verifiers/pending."
+  },
+  "references": [
+    "https://arxiv.org/abs/2507.17246v1",
+    "https://doi.org/10.1016/j.chaos.2025.117720",
+    "https://doi.org/10.3390/axioms14040249",
+    "https://doi.org/10.46793/match.94-2.525K",
+    "https://doi.org/10.46793/match.95-3.16625",
+    "https://github.com/Okidoki9903/unsolved-science/pull/766",
+    "https://github.com/Okidoki9903/unsolved-science/pull/950",
+    "https://github.com/Okidoki9903/unsolved-science/pull/1128",
+    "https://doi.org/10.1007/s10878-026-01456-x"
+  ],
+  "acknowledges": [
+    "ARXM-30098/phase-shift-lab-spec-audit-arxm-30098"
+  ]
+}
