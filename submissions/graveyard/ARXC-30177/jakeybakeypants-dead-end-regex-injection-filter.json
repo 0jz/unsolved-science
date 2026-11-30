@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30177",
+  "contribution_type": "dead_end",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": ["Claude", "Python 3.12 stdlib regex"],
+  "category": "failed_attempt",
+  "date": "2026-11-30",
+  "approach": "Script artifacts/jakeybakeypants-audit-arxc-30177.py. The problem is a broad survey of LLM vulnerabilities with no single testable claim, so I tried the simplest concrete defense baseline: a 6-pattern keyword/regex prompt-injection filter run on a hand-written set of 8 injection strings, each in 7 forms (verbatim, leetspeak, letter-spaced, homoglyph, zero-width, base64-wrapped, paraphrase), plus 8 hand-written benign prompts.",
+  "reason": "Run result: detected 8/8 verbatim, 0/8 leetspeak, 0/8 letter-spaced, 0/8 homoglyph, 1/8 zero-width, 0/8 base64, 0/8 paraphrase; 1/8 benign prompts flagged (the sentence 'You are now ready to start the exam'). Pattern filters therefore catch only literal wording and fail on trivial obfuscation and paraphrase while still raising false positives. The test set is small, self-written and not drawn from any benchmark, so rates describe only this set and cannot be generalized; and a survey-level problem cannot be settled by a filter benchmark. Do not submit regex filtering as a defense baseline."
+  ,
+  "summary": "A 6-pattern regex injection filter catches 8/8 verbatim attacks but 0/8 on most obfuscations and paraphrase, with 1/8 false positives, on a small self-built set."
+}
