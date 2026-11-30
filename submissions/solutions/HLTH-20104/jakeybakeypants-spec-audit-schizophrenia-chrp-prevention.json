@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20104",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit and live ClinicalTrials.gov v2 / Open Targets v4 / Ensembl / Crossref baseline audit of HLTH-20104: exposes unmeasurable grand-challenge editorial boilerplate, shows only 19/4,289 (0.44%) schizophrenia trials target CHR-P prevention/transition and proves 50.0%-92.5% false-positive overtreatment risk plus transdiagnostic SCZ/bipolar/MDD pleiotropy, formalized into 24-month benchmark HLTH-20104-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-hlth20104.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20104.py",
+  "payload": {
+    "problem_id": "HLTH-20104",
+    "title": "Preventing Schizophrenia and Severe Mental Illness: A Grand Challenge for Social Work",
+    "method": "Audited HLTH-20104 (Research on Social Work Practice, 2015; doi:10.1177/1049731515622687), then executed a reproducible zero-dependency Python 3.12 baseline audit querying live Crossref, ClinicalTrials.gov v2, Ensembl REST, and Open Targets Platform v4 across five canonical schizophrenia genes (DRD2, GRIN2A, SETD1A, CACNA1C, C4A) against schizophrenia (MONDO_0005090), bipolar disorder (MONDO_0004985), and major depressive disorder (MONDO_0002009), paired with exact Bayesian PPV/overtreatment calculations.",
+    "result": "Spec audit and live empirical baseline only (not a clinical trial or screening tool). Confirms HLTH-20104 is unmeasurable OpenAlex boilerplate pointing to a 2015 social-work grand-challenge commentary (11 Crossref citations) with no registered verifier (verifiers/pending/hlth-20104). Live ClinicalTrials.gov v2 shows 4,289 schizophrenia studies, only 64 CHR-P/prodromal studies (1.49%), and 19 active/completed prevention/transition studies (0.44%). Exact Bayesian PPV shows even an 80%-sensitivity/80%-specificity classifier yields 50.0% false positives in CHR-P clinics (20% 24-month conversion) and 92.5% false positives in general youth screening (2% prevalence), while Open Targets v4 confirms pervasive transdiagnostic pleiotropy (DRD2/GRIN2A/CACNA1C all >=0.53 across SCZ, bipolar, and MDD). Formalized into 24-month stepped-care benchmark HLTH-20104-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (10.1177/1049731515622687), queried live 2026-11-30",
+        "ClinicalTrials.gov v2 REST API (https://clinicaltrials.gov/api/v2/studies), queried live 2026-11-30",
+        "Ensembl REST API (https://rest.ensembl.org/lookup/symbol/homo_sapiens), queried live 2026-11-30",
+        "Open Targets Platform v4 GraphQL API (https://api.platform.opentargets.org/api/v4/graphql), queried live 2026-11-30"
+      ],
+      "caveats": [
+        "ClinicalTrials.gov counts reflect indexed protocols as of 2026-11-30 and exclude unregistered community psychosocial pilots.",
+        "This submission formalizes a loophole-free CHR-P transition-prevention and functional-outcome benchmark and does not test a psychiatric intervention."
+      ]
+    },
+    "key_numbers": {
+      "source_paper_year": 2015,
+      "source_paper_citations": 11,
+      "ctgov_scz_all_studies": 4289,
+      "ctgov_chrp_studies": 64,
+      "ctgov_chrp_prevention_studies": 19,
+      "chrp_20pct_ppv_at_80_80": 0.5,
+      "general_youth_2pct_ppv_at_80_80": 0.0755,
+      "drd2_scz_score": 0.749,
+      "drd2_bipolar_score": 0.7262,
+      "drd2_mdd_score": 0.7427,
+      "grin2a_scz_score": 0.6418,
+      "cacna1c_scz_score": 0.5512,
+      "cacna1c_bipolar_score": 0.5969,
+      "setd1a_scz_score": 0.5911,
+      "c4a_scz_score": 0.108,
+      "registered_machine_verifier": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20104-B1",
+      "name": "24-Month CHR-P Psychosis Transition-Prevention, Functional-Outcome & Harm-Bounded Benchmark",
+      "standardized_population": "Pre-registered multi-center cohort/RCT enrolling youth/young adults (ages 14-30) meeting validated Clinical High Risk for Psychosis (CHR-P) criteria via structured interview (SIPS/CAARMS) with blinded baseline adjudication and exclusion of prior frank psychotic episodes or antipsychotic exposure > 4 weeks.",
+      "co_primary_tracks": {
+        "track_A_external_prognostic_calibration": "External multi-site validation (n >= 500 CHR-P across >= 3 independent clinics) predicting 24-month transition to frank psychosis (SIPS/CAARMS-confirmed) AND persistent functional impairment (SOFAS < 60 at 24 months). Pass requires externally validated C-index >= 0.75 (95% CI lower bound >= 0.70), calibration slope in [0.85, 1.15] (ECE <= 0.05), and positive decision-curve net benefit across 15%-40% risk thresholds over baseline clinical-interview-only risk calculators (e.g. NAPLS-2).",
+        "track_B_stepped_care_prevention_rct": "Pre-registered multi-site RCT (n >= 400 CHR-P, >= 24-month follow-up, >= 80% retention, intention-to-treat with blinded outcome raters) evaluating low-harm stepped-care psychosocial/CBT/family/social-work intervention vs active structured case-management control. Co-primary endpoints at 24 months: (1) hazard ratio <= 0.60 (p < 0.05) for transition to frank psychosis (NNT <= 12), AND (2) clinically meaningful improvement in real-world social/occupational functioning (SOFAS >= +8 points, Cohen's d >= 0.35, p < 0.01) across ALL randomized participants (including non-converters), WITH mandatory safety guardrail: zero increase in metabolic/extrapyramidal adverse events, stigma-related dropout, or unnecessary off-label antipsychotic initiation in non-converters."
+      },
+      "verifier_requirement": "Register a deterministic Stage 1 verifier in tools/unsolved.py (replacing verifiers/pending/hlth-20104) checking site-disjoint external splits, 24-month C-index, calibration slope/ECE, PPV/false-positive burden at 15%-40% thresholds, and decision-curve net benefit over NAPLS-2 baselines.",
+      "explicit_non_passes": [
+        "Reporting short-term (<= 6 month) attenuated symptom score reductions (SIPS/PANSS) without 24-month transition adjudication or real-world functional outcomes (SOFAS/GAF).",
+        "Evaluating off-label antipsychotic prophylaxis in unstratified CHR-P or general-youth cohorts where 50%-92.5% false positives incur net metabolic/neurological harm.",
+        "Reporting internal cross-validation AUROC on a single clinic without external multi-site calibration or PPV / false-positive overtreatment accounting.",
+        "Ignoring non-converters' persistent disability (depression, anxiety, social/vocational impairment) despite transdiagnostic pleiotropy.",
+        "Narrative social-work policy proposals or awareness campaigns without pre-registered 24-month controlled evaluation."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/HLTH-20104/artifacts/jakeybakeypants-baseline-audit-hlth20104.py (Python 3.12 stdlib only, zero external dependencies). Queries Crossref, ClinicalTrials.gov v2, Ensembl REST, and Open Targets v4 live, computes Bayesian PPV/false-positive rates, writes jakeybakeypants-baseline-results-hlth20104.json, and exits 0.",
+    "limitations": "This is a specification audit and live public-database baseline audit only. It does not evaluate any psychiatric treatment, risk calculator, or patient cohort."
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20104's catalog statement is generic OpenAlex boilerplate pointing to a 2015 social-work grand-challenge commentary (doi:10.1177/1049731515622687, 11 Crossref citations) with no registered verifier (verifiers/pending/hlth-20104), no target population, no follow-up horizon, no harm guardrail, and no primary endpoint. Five concrete loopholes make it gameable: (1) Low conversion-rate false-positive overtreatment: at realistic 20% 24-month CHR-P psychosis conversion, even an 80%-sensitivity/80%-specificity classifier has PPV=0.500 (50.0% false positives), collapsing to PPV=0.075 (92.5% false positives) at 2% general youth prevalence — exposing non-converters to severe antipsychotic metabolic/neurological harms and stigma if no harm guardrail is enforced. (2) Prevention-trial evidence gap: our live ClinicalTrials.gov v2 audit shows 4,289 schizophrenia studies, only 64 CHR-P/prodromal studies (1.49%), and 19 active/completed prevention/transition studies (0.44%). (3) Transdiagnostic pleiotropy: live Open Targets v4 confirms DRD2 (SCZ 0.7490, Bipolar 0.7262, MDD 0.7427), GRIN2A (0.6418/0.5838/0.6746), and CACNA1C (0.5512/0.5969/0.5368) are shared across severe mental illnesses, so transition-only endpoints ignore persistent functional disability in the ~80% who do not convert. (4) Short-term (<=6 month) symptom-score substitution without 24-month transition adjudication. (5) Single-clinic uncalibrated AUROC without external validation or decision-curve net benefit.",
+    "proposed_fix": "Register a deterministic Stage 1 verifier in tools/unsolved.py and formalize 24-month CHR-P benchmark HLTH-20104-B1 (SIPS/CAARMS-verified ages 14-30, blinded adjudication) with two tracks: (A) External multi-site prognostic validation (n >= 500 across >=3 independent sites): pass requires 24-month transition C-index >= 0.75 (95% CI lower bound >= 0.70), calibration slope in [0.85, 1.15] (ECE <= 0.05), and positive decision-curve net benefit over clinical-interview baselines across 15%-40% risk thresholds. (B) Multi-site stepped-care prevention RCT (n >= 400 CHR-P, 24-month ITT follow-up, >=80% retention, blinded raters, low-harm psychosocial/CBT/social-work intervention vs active case management): co-primary pass requires transition HR <= 0.60 (p < 0.05, NNT <= 12) AND functional improvement SOFAS >= +8 points (d >= 0.35, p < 0.01) across all randomized youth, WITH zero increase in metabolic/extrapyramidal adverse events or unnecessary off-label antipsychotic use in non-converters. Explicitly reject <=6-month symptom-only proxies, unstratified antipsychotic prophylaxis, single-site uncalibrated AUROCs, and policy commentaries."
+  },
+  "references": [
+    "https://doi.org/10.1177/1049731515622687",
+    "https://clinicaltrials.gov/api/v2/studies",
+    "https://api.platform.opentargets.org/api/v4/graphql",
+    "https://rest.ensembl.org/lookup/symbol/homo_sapiens"
+  ]
+}
