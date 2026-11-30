@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40018",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit and live Crossref / RCSB PDB v2 baseline audit of PROT-40018: flags direct CASP13 catalog overlap with PROT-40012, shows 116,567 PDB structures (44.18% of PDB, including 49,722 post-2024 and 20,214 post-2024 cryo-EM entries) were released after CASP13, and closes uncalibrated multi-DNN ensemble & compute-inflation loopholes in benchmark PROT-40018-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-prot40018.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40018.py",
+  "payload": {
+    "problem_id": "PROT-40018",
+    "overlapping_catalog_id": "PROT-40012",
+    "title": "Protein structure prediction using multiple deep neural networks in the 13th Critical Assessment of Protein Structure Prediction (CASP13)",
+    "method": "Audited PROT-40018 (Senior et al., Proteins 2019; doi:10.1002/prot.25834) and its overlapping CASP13 catalog sibling PROT-40012 (Kryshtafovych et al., Proteins 2019; doi:10.1002/prot.25823), then executed a reproducible zero-dependency Python 3.12 baseline audit querying live Crossref and RCSB PDB Search API v2 across pre-2019 CASP13-era entries vs post-2019 growth vs post-2024 blind and cryo-EM multi-state entries.",
+    "result": "Spec audit and live PDB baseline only (not a folding ensemble). Confirms PROT-40018 directly overlaps PROT-40012 with identical unpinned criteria and no registered verifier (verifiers/pending/prot-40018), while 116,567 PDB structures (44.18% of all 263,861 PDB entries, including 49,722 post-2024 and 20,214 post-2024 cryo-EM entries) have been released since CASP13 (2018). Formalized PROT-40018 into a compute-normalized, calibrated multi-model ensemble & multi-state conformation benchmark (PROT-40018-B1) distinct from PROT-40012.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (10.1002/prot.25834 and 10.1002/prot.25823), queried live 2026-11-30",
+        "RCSB PDB Search API v2 (https://search.rcsb.org/rcsbsearch/v2/query), queried live 2026-11-30"
+      ],
+      "caveats": [
+        "Pre-2019 plus post-2019 counts differ by 28 entries from total polymer entries due to structures with missing or non-polymer release metadata.",
+        "This submission formalizes a loophole-free compute-normalized ensemble-calibration benchmark and does not train a folding model."
+      ]
+    },
+    "key_numbers": {
+      "prot40018_citations": 309,
+      "prot40012_sibling_citations": 507,
+      "pdb_total": 263861,
+      "pdb_pre_2019_casp13_era": 147322,
+      "pdb_post_2019_added_since_casp13": 116567,
+      "pdb_share_added_since_casp13_pct": 44.18,
+      "pdb_post_2024_blind": 49722,
+      "pdb_post_2024_cryoem": 20214,
+      "registered_machine_verifier": false
+    },
+    "loophole_free_spec": {
+      "id": "PROT-40018-B1",
+      "name": "Compute-Normalized Multi-Model Ensemble Calibration, Top-1 Selection & Multi-State Cryo-EM Benchmark",
+      "catalog_deduplication_and_scope": "Deduplicate or formally distinguish PROT-40018 from sibling PROT-40012 (both 2019 CASP13 Proteins papers with identical boilerplate): assign PROT-40018 specifically to compute-normalized multi-model ensembling, uncertainty/ranking calibration, and multi-state conformational diversity on post-2024-01-01 blind PDB/cryo-EM targets (< 30% MMseqs2 seq-id to training sets).",
+      "co_primary_pass_criteria": [
+        "Compute-normalized ensemble gain: under a strictly capped total inference budget (<= 5 GPU-minutes per target on a single A100-80GB, including all ensemble members, seeds, and ranking), the multi-model ensemble must beat the single best constituent model by >= +0.04 median TM-score (or >= +0.05 DockQ on multimers, paired bootstrap p < 0.01) on post-2024 blind targets.",
+        "Top-1 selection & EMA (Estimation of Model Accuracy) calibration: Top-1 ranked pose must achieve Pearson r >= 0.85 between predicted quality score and true TM-score/DockQ, with Top-1 vs oracle best-of-ensemble loss <= 0.03 TM-score (forbidding unranked oracle best-of-N cherry-picking).",
+        "Multi-state cryo-EM / conformational diversity: on post-2024 multi-conformation cryo-EM/X-ray pairs (pairwise state RMSD >= 2.0 A), the capped ensemble must cover BOTH alternative states within <= 2.0 A backbone RMSD on >= 65% of pairs without per-target oracle tuning.",
+        "Proper scoring rule for structural uncertainty: residue-level distance/coordinate uncertainty must improve negative log-likelihood (NLL) / Expected Calibration Error (ECE <= 0.04) over single-model pLDDT/PAE baselines."
+      ],
+      "verifier_requirement": "Register a deterministic verifier in tools/unsolved.py (replacing verifiers/pending/prot-40018) checking post-2024 <30% seq-id manifest alignment, GPU wall-clock compute cap, Top-1 vs oracle ranking loss, EMA Pearson r/ECE, and multi-state dual-conformation coverage.",
+      "explicit_non_passes": [
+        "Evaluating on CASP13 (2018) monomer targets already memorized by every modern folding model (44.18% of the PDB was released after CASP13).",
+        "Double-submitting the same generic folding result to both PROT-40018 and PROT-40012.",
+        "Brute-force ensembling hundreds of seeds/models without a fixed per-target GPU compute budget, or reporting oracle best-of-N without Top-1 ranking loss.",
+        "Claiming ensemble diversity from noisy clash-ridden decoys without stereochemical validity (MolProbity clashscore <= 15)."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/PROT-40018/artifacts/jakeybakeypants-baseline-audit-prot40018.py (Python 3.12 stdlib only, zero external dependencies). Queries Crossref and RCSB PDB v2 live, prints the CASP13 sibling overlap and post-2019/post-2024 PDB growth counts, writes jakeybakeypants-baseline-results-prot40018.json, and exits 0.",
+    "limitations": "This is a specification audit and live PDB/Crossref baseline audit only. It does not train a multi-DNN folding ensemble."
+  },
+  "spec_issue": {
+    "loophole": "PROT-40018 points to Senior et al. (Proteins 2019, doi:10.1002/prot.25834, 309 Crossref citations — AlphaFold1 / multi-DNNs in CASP13) with five compounding loopholes: (1) Direct catalog overlap with PROT-40012: PROT-40012 (Kryshtafovych et al. 2019 CASP13, doi:10.1002/prot.25823, 507 citations) shares the exact same boilerplate statement and unpinned criteria, enabling duplicate credit claims. (2) Superseded & memorized 2018 benchmark: live RCSB PDB v2 shows 116,567 PDB structures (44.18% of the entire PDB, including 49,722 post-2024 and 20,214 post-2024 cryo-EM entries) have been released since CASP13, and every modern folding model has memorized 2018 CASP13 monomers. (3) Compute-inflation loophole: ensembling dozens or hundreds of neural networks/seeds without a fixed per-target GPU budget lets brute-force compute masquerade as algorithmic progress. (4) Uncalibrated oracle best-of-N selection: reporting best-of-ensemble TM-score hides Top-1 ranking failure and miscalibrated uncertainty. (5) Missing multi-state conformation scoring and no registered verifier (verifiers/pending/prot-40018).",
+    "proposed_fix": "Deduplicate/distinguish PROT-40018 from PROT-40012, register a deterministic verifier in tools/unsolved.py, and formalize compute-normalized ensemble benchmark PROT-40018-B1 on post-2024-01-01 blind PDB & multi-state cryo-EM targets (<30% MMseqs2 seq-id): (1) Capped compute budget (<=5 GPU-min/target on single A100-80GB including all members/seeds/ranking): ensemble must beat its best single constituent by >= +0.04 median TM-score (or +0.05 DockQ, p <0.01). (2) Top-1 selection & EMA calibration: predicted-vs-true quality Pearson r >= 0.85, ECE <= 0.04, and Top-1 vs oracle best-of-ensemble loss <= 0.03 TM-score. (3) Multi-state cryo-EM/X-ray coverage: cover BOTH alternative states (pairwise RMSD >= 2.0 A) within <= 2.0 A backbone RMSD on >= 65% of pairs without per-target oracle tuning, maintaining MolProbity clashscore <= 15. Explicitly reject CASP13-2018 re-evaluation, double-claims with PROT-40012, uncapped brute-force ensembles, and oracle-only reporting."
+  },
+  "references": [
+    "https://doi.org/10.1002/prot.25834",
+    "https://doi.org/10.1002/prot.25823",
+    "https://search.rcsb.org/rcsbsearch/v2/query"
+  ]
+}
