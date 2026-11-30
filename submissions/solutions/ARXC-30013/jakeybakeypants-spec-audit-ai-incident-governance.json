@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30013",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30013 (arXiv:2607.05163v1, Open Problems in AI Incident Governance): exposes non-formal policy-survey tier1 mismatch, cs.CY-to-Software-Engineering misclassification, truncated 358-char statement with raw LaTeX, missing verifiers/pending/arxc-30013, and rare-incident/taxonomy-collapse/censoring loopholes. Formalizes ARXC-30013-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30013.py",
+  "payload": {
+    "problem_id": "ARXC-30013",
+    "title": "Open Problems in AI Incident Governance",
+    "arxiv_metadata": {
+      "arxiv_id": "2607.05163v1",
+      "citation_date": "2026/07/06",
+      "author_count": 8,
+      "primary_subject": "Computers and Society (cs.CY)",
+      "abstract_char_count": 868
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 24,
+      "appendix_count": 5
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Software Engineering",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30013",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 358,
+      "catalog_statement_truncated": true,
+      "catalog_statement_has_raw_latex": true
+    },
+    "governance_loophole_metrics": {
+      "all_safe_accuracy_at_p001_pct": 99.0,
+      "all_safe_accuracy_at_p0002_pct": 99.8,
+      "all_safe_severe_recall": 0.0,
+      "taxonomy_k12_to_k3_info_loss_bits": 2.0,
+      "taxonomy_k12_to_k3_fine_specificity": 0.25,
+      "reporting_lag_7d_underestimation_pct": 50.0,
+      "reporting_lag_30d_underestimation_pct": 20.0
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30013-B1",
+      "name": "AI Incident Taxonomy Crosswalk, Rare-Event Detection & Delay-Adjusted Monitoring Benchmark",
+      "scope_decomposition": "Separate qualitative regulatory/policy recommendations (Sections 2, 4.2, 5.2, Appendices A-D) from machine-evaluable incident-informatics sub-tasks anchored to Appendix E schema harmonization and AIID/OECD incident corpora.",
+      "evaluation_tracks": [
+        "1. Cross-Taxonomy Incident Harmonization (Section 3 & Appendix E): evaluate bidirectional mapping across >= 2 real incident schemas (e.g., AIID harm taxonomy <-> EU AI Act serious-incident categories) using fine-grained macro-F1 >= 0.80 and conditional-entropy retention >= 85%, disallowing many-to-one coarse label collapse (which retains 100% coarse accuracy while losing 2.0 bits/incident).",
+        "2. Rare Severe-Incident Triage & Monitoring (Section 4): evaluate precision-recall AUC (PR-AUC >= 0.75) and severe-incident recall >= 0.90 at fixed false-alert budget on imbalanced incident streams (prevalence <= 1%), explicitly rejecting accuracy-only metrics where an all-safe dummy scores 99.0%-99.8% with 0.0 recall.",
+        "3. Reporting-Delay Survival Estimation (Section 6): score Kaplan-Meier / nowcasting incident-rate estimators on right-censored windows (7d, 30d) against matured 90d ground-truth rates, requiring relative bias <= 5% (defeating 50.0% raw 7-day underestimation)."
+      ],
+      "explicit_non_passes": [
+        "Scoring incident detectors by overall accuracy on rare-event streams.",
+        "Evaluating unadjusted raw incident counts across unequal post-deployment observation windows.",
+        "Submitting qualitative policy prose or Lean 4 / exact_numeric_verifier proofs against a non-existent verifier."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30013 ('Open Problems in AI Incident Governance', arXiv:2607.05163v1 by Sidhu et al., 8 authors) has four concrete specification loopholes verified live: (1) Non-formal policy survey mismatch: live HTML inspection shows 24 headings and 5 policy appendices (Definitions, Taxonomies, Monitoring, Reporting, Incident analysis, Corporate Monitoring Policies, Guidelines, Reporting Template) in Computers and Society (cs.CY), with no formal mathematical theorem or numeric target, yet the catalog tags it tier1_formal with adapter='exact_numeric_verifier' and missing verifier_repo='verifiers/pending/arxc-30013'. (2) Taxonomic misclassification: catalog places it under Software Engineering (computer-science__software-engineering) instead of Computers and Society (cs.CY). (3) Truncated raw-LaTeX statement: statement cuts off at 358 chars ('We examine existing frameworks...') vs. 868-char abstract and leaves raw '\\textit{AI incident governance}'. (4) Unanchored governance-metric loopholes: our deterministic script shows an all-safe classifier scores 99.0% accuracy at 1% severe-incident prevalence (99.8% at 0.2%) with 0.0 recall; collapsing a 12-class fine taxonomy into 3 coarse labels preserves 1.0 coarse accuracy while losing 2.0 bits/incident (0.25 specificity); and unadjusted 7-day monitoring underestimates incident rates by 50.0% under reporting lag.",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30013-B1 and update ARXC-30013: (1) Reclassify subfield from Software Engineering to Computers and Society / AI Governance (cs.CY), restore the clean 868-character abstract, and reclassify verification from tier1_formal / exact_numeric_verifier to docker_benchmark scoped strictly to computable incident-informatics tasks. (2) Require co-primary evaluation in verifiers/pending/arxc-30013 covering cross-taxonomy fine-grained macro-F1 (>= 0.80), imbalanced severe-incident PR-AUC (>= 0.75) and recall (>= 0.90) instead of raw accuracy, and delay-adjusted survival/nowcasting estimation (<= 5% bias on 7d/30d right-censored windows)."
+  },
+  "references": [
+    "https://arxiv.org/abs/2607.05163v1",
+    "https://arxiv.org/html/2607.05163v1"
+  ]
+}
