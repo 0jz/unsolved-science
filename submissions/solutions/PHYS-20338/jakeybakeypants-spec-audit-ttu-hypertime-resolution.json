@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20338",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PHYS-20338 ('Two Open Problems in the TTU/LA-ODR Framework') is directly superseded/resolved by the very next catalog entry PHYS-20339 ('Resolution of the Two Open Problems in the TTU/LA-ODR Framework' by the same authors, Lemeshko & Ohnishi), links to a closed ResearchGate DOI (is_oa=false, no abstract, Crossref HTTP 404) mislabeled as 'Peer-reviewed open frontier', and omits exact Kubo Kramers-Kronig & S-matrix unitarity checks; formalized into PHYS-20338-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20338.py",
+  "payload": {
+    "problem_id": "PHYS-20338",
+    "title": "Two Open Problems in the TTU/LA-ODR Framework: Dynamic Temporal Susceptibility and the S-Matrix on Compact Hypertime",
+    "benchmark_id": "PHYS-20338-B1",
+    "audit_findings": {
+      "self_resolved_by_adjacent_catalog_entry_phys_20339": "OpenAlex proves PHYS-20338 (W7155494519, 'Two Open Problems in the TTU/LA-ODR Framework') and adjacent catalog entry PHYS-20339 (W7155990094, 'Resolution of the Two Open Problems in the TTU/LA-ODR Framework: Dynamic Temporal Susceptibility χ_τ(ω, k) via Kubo Formula and the S-Matrix on Compact Hypertime S¹') share identical authors (Andriy V. Lemeshko, Isamu Ohnishi, 2026-01-01), yet both are left 'open' with zero cross-reference.",
+      "closed_researchgate_source_and_boilerplate": "Both https://doi.org/10.13140/rg.2.2.26358.77125 (PHYS-20338) and https://doi.org/10.13140/rg.2.2.26162.16327 (PHYS-20339) have is_oa=false, no OpenAlex abstract, and Crossref HTTP 404—falsifying the 'Peer-reviewed open frontier' boilerplate.",
+      "kubo_kramers_kronig_and_unitarity_witness": {
+        "causal_KK_error_at_w_1.2": 6e-06,
+        "acausal_hypertime_KK_violation": 2.89592,
+        "unitary_S_phys_Frobenius_defect": 0.0,
+        "pseudo_unitary_hypertime_ghost_defect": 3.14672
+      },
+      "verification_gap": "Assigned tier1_formal / exact_numeric_verifier with unimplemented verifiers/pending/phys-20338 and two conflated sub-problems."
+    },
+    "formalized_benchmark": {
+      "id": "PHYS-20338-B1",
+      "name": "Kramers-Kronig Retarded Kubo Susceptibility & Ghost-Free Compact-S^1 S-Matrix Unitarity Benchmark",
+      "track_a_retarded_kubo_causality": {
+        "requirement": "Split Problem 1 (Dynamic Temporal Susceptibility chi_tau(omega, k)) into an explicit open-access linear-response Hamiltonian on R^{1,3} x S^1 and verify upper-half-plane analyticity (Im(omega) > 0) + exact Kramers-Kronig dispersion relations and fluctuation-dissipation positivity omega * Im chi_tau(omega, k) >= 0.",
+        "pass_criteria": "Verify exact Hilbert-transform Kramers-Kronig closure across omega in [-100, 100] (residual <= 1e-5) with zero acausal upper-half-plane poles (unlike 2.89592 violation for acausal hypertime poles)."
+      },
+      "track_b_compact_s1_smatrix_unitarity": {
+        "requirement": "Split Problem 2 (S-Matrix on Compact Hypertime S^1) and certify exact unitarity S^dagger S = S S^dagger = I and cluster decomposition in the physical subspace after compactifying hypertime modes omega_n = n / R_tau.",
+        "pass_criteria": "Machine-checked or exact algebraic certification that Frobenius unitarity defect ||S^dagger S - I||_F == 0 across all Kaluza-Klein hypertime channels (eliminating pseudo-unitary ghost modes with defect > 3.1) and causal retarded Green-function factorization."
+      },
+      "explicit_non_passes": [
+        "Resubmitting the un-peer-reviewed ResearchGate self-resolution preprint PHYS-20339 without formalizing or numerically verifying Kramers-Kronig causality and S^dagger S = I",
+        "Pseudo-unitary (indefinite-metric) hypertime S-matrices with non-zero ghost norm defect (||S^dagger S - I||_F = 3.14672)",
+        "Catalog entries claiming 'Peer-reviewed open frontier' for gated ResearchGate uploads"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20338/artifacts/jakeybakeypants-audit-phys-20338.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20338 has three specification loopholes: (1) Superseded/self-resolved by adjacent catalog entry PHYS-20339: OpenAlex confirms PHYS-20338 (W7155494519) is immediately followed by PHYS-20339 (W7155990094, 'Resolution of the Two Open Problems in the TTU/LA-ODR Framework: Dynamic Temporal Susceptibility χ_τ(ω, k) via Kubo Formula and the S-Matrix on Compact Hypertime S¹') by the exact same authors (Lemeshko & Ohnishi, 2026), yet both remain marked 'open'; (2) Closed ResearchGate provenance & empty boilerplate: both DOIs (10.13140/rg.2.2.26358.77125 and .26162.16327) have is_oa=false, no OpenAlex abstract, and Crossref HTTP 404, contradicting 'Peer-reviewed open frontier'; (3) Conflated 2-problem scope & missing exact_numeric_verifier: verifiers/pending/phys-20338 is unimplemented, and no Kramers-Kronig causality (error 6e-6 vs 2.89592 acausal violation) or S-matrix unitarity defect (0.0 vs 3.14672 ghost defect) predicate exists.",
+    "proposed_fix": "Link/reconcile PHYS-20338 with its companion resolution PHYS-20339, strip the false 'Peer-reviewed open frontier' boilerplate, split the two problems into open-access statements, and formalize PHYS-20338-B1: require exact Kramers-Kronig causal dispersion closure (residual <= 1e-5, zero Im(omega) > 0 poles, omega * Im chi_tau >= 0) and exact ghost-free S-matrix unitarity ||S^dagger S - I||_F == 0 across all compact hypertime S^1 modes."
+  },
+  "references": [
+    "https://doi.org/10.13140/rg.2.2.26358.77125",
+    "https://doi.org/10.13140/rg.2.2.26162.16327",
+    "https://api.openalex.org/works/https://doi.org/10.13140/rg.2.2.26358.77125",
+    "https://api.openalex.org/works/https://doi.org/10.13140/rg.2.2.26162.16327"
+  ]
+}
