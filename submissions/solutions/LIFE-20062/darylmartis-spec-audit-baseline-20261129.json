@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20062",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: Grand challenges in Central Europe (food security, climate, energy) — formalize as food security, climate and energy nexus benchmark LIFE-20062-B1 with live World Bank baseline",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "The renewable-energy-share series ends in 2020 (World Bank EG.FEC.RNEW.ZS), so no post-2020 evaluation of that co-primary is possible until the series is updated; 2019 is used as baseline because it is the last full year before the paper year with both series available.",
+        "Undernourishment is shared with HLTH-20161-B1 and LIFE-20078-B1, and the renewable energy share is shared with SOC-20267-B1; this benchmark differs in its co-primary pair (undernourishment plus renewable share, the paper's own mechanism) and in its intervention track (the food-energy-climate nexus: renewable switching, agricultural systems and environmental technology).",
+        "The paper studies Central Europe, but there is no World Bank Central-Europe aggregate with undernourishment data; the benchmark is therefore stated at world level, as in other audits of regional papers, and country- or region-level claims must pre-specify their population.",
+        "World Bank EN.ATM.* emissions indicators are retired/archived in the current API, so no CO2/N2O outcome series is used; the renewable share is the measurable transition outcome, not an emissions claim.",
+        "Global trends do not attribute causation to any single policy, technology or programme; B1 therefore separates the benchmark (is the food-energy nexus improving fast enough?) from an intervention claim (did a named renewable or agricultural intervention improve food security?)."
+      ],
+      "data_source": "World Bank Open Data API, country=WLD, 2015-2024, indicators SN.ITK.DEFC.ZS, EG.FEC.RNEW.ZS, AG.YLD.CREL.KG; World Bank last updated 2026-11-11 in the API response."
+    },
+    "how_to_reproduce": "python3 baseline_audit_life20062.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full tables, writes baseline_results_life20062.json, and exits 0 only if the undernourishment series has 2019 and 2024 values and the renewable-share series has 2019 and 2020 values. Re-run with the same indicators and dates to get the same numbers, subject to source revisions.",
+    "key_numbers": {
+      "benchmark_pass": "NOT MET: undernourishment was 8.10% in 2024 (2019 baseline 7.50%, target <= 5.0%) and the renewable energy share was 19.74% in 2020 (2019 baseline 18.58%, target >= 30.0%). Neither co-primary meets its threshold, so no sustained two-year pass can be assessed. Cereal yield was 4229.28 kg/ha in 2023 vs 4121.71 in 2019, so the guardrail holds so far.",
+      "cereal_yield_2019": 4121.71,
+      "cereal_yield_latest": 4229.28,
+      "cereal_yield_latest_year": 2023,
+      "renewable_energy_share_2019": 18.58,
+      "renewable_energy_share_latest": 19.74,
+      "renewable_energy_share_latest_year": 2020,
+      "renewable_energy_share_target_pct": 30.0,
+      "undernourishment_2019": 7.5,
+      "undernourishment_change_2019_to_latest": 0.6,
+      "undernourishment_change_pct_rel_2019_to_latest": 8.0,
+      "undernourishment_latest": 8.1,
+      "undernourishment_latest_year": 2024,
+      "undernourishment_target_pct": 5.0
+    },
+    "limitations": "This is a formalization and baseline audit only. It does not test any renewable-energy, agricultural or climate intervention, does not run a trial or field study, and does not claim a breakthrough in food security, energy or climate outcomes. Lab confirmation / expert review is still required for any future intervention claim under tier3_hybrid_lab.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2020, 41 citations) in Biology > Ecology. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no single testable hypothesis, population, intervention, outcome, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a single-country case study presented as a world result, a model showing renewables could in principle help food security with no measured outcome, a fall in undernourishment presented as a climate result, or a review of the food-energy-climate literature with no new data. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "loophole_free_spec": {
+      "baseline_year": 2019,
+      "co_primary_outcomes": [
+        "Prevalence of undernourishment (% of population), World Bank SN.ITK.DEFC.ZS",
+        "Renewable energy consumption (% of total final energy consumption), World Bank EG.FEC.RNEW.ZS"
+      ],
+      "explicit_non_passes": [
+        "A single-country case study presented as a world result",
+        "A model showing renewables could in principle help food security with no measured outcome",
+        "A fall in undernourishment presented as a climate result with no energy outcome, or a rise in renewable share with no food-security outcome",
+        "A review of the food-energy-climate literature with no new data or pre-registered test",
+        "An intervention that raises the renewable share while cereal yields fall below their 2019 level",
+        "An unregistered post-hoc analysis, or a result with no validated food-security or energy outcome"
+      ],
+      "guardrail": "Cereal yield (kg per hectare, World Bank AG.YLD.CREL.KG) must not fall below its 2019 level of 4121.71 kg/ha in the pass years; it was 4229.28 kg/ha in 2023.",
+      "id": "LIFE-20062-B1",
+      "integration_track": "Renewable-energy, agricultural-system and environmental-technology interventions are separate narrow tracks with their own pre-registered protocol, named intervention, named population, named food-security or energy endpoint and evaluation design, not substitutes for the population benchmark (see pass_criteria_intervention).",
+      "name": "Food security, climate and energy nexus benchmark",
+      "paper_year": 2020,
+      "pass_criteria_benchmark_only": "Undernourishment at or below 5.0% (2019 level 7.50%) AND renewable energy share at or above 30.0% (2019 level 18.58%), both sustained for two consecutive years, with the cereal-yield guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass.",
+      "pass_criteria_intervention": "A pre-registered field trial or quasi-experiment (with a stated identification strategy) for a named renewable-energy, agricultural-system or environmental-technology intervention, in a named population, showing a pre-specified effect on a validated outcome (undernourishment, food insecurity, renewable share or cereal yield -- not a model output alone), powered at 80% for the stated effect, with CONSORT or equivalent reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Post-hoc subgroups and unregistered analyses do not pass.",
+      "population": "World (WLD aggregate for all World Bank indicators); country- or region-level claims must pre-specify their population and may not be generalised to the world"
+    },
+    "method": "Read the source paper's abstract in full via OpenAlex and the catalog entry for LIFE-20062. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API (undernourishment, renewable energy share, cereal yield). No renewable, agricultural or climate intervention was tested and none is claimed.",
+    "problem_id": "LIFE-20062",
+    "references": [
+      "https://doi.org/10.3390/en13205422",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SN.ITK.DEFC.ZS?format=json&date=2015:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/EG.FEC.RNEW.ZS?format=json&date=2015:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/AG.YLD.CREL.KG?format=json&date=2015:2024"
+    ],
+    "result": "Spec audit, not a food-energy solution: the catalog entry for LIFE-20062 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free food security, climate and energy nexus benchmark (LIFE-20062-B1) with two co-primary outcomes, and computes its 2019 baseline from public data. Undernourishment rose to 8.10% by 2024 (target 5.0% or below) and the renewable energy share reached only 19.74% in 2020 (target 30.0%), so the problem remains open.",
+    "source_paper": {
+      "citation": "\"Grand Challenges in Central Europe: The Relationship of Food Security, Climate Change, and Energy Use\", Energies 13(20):5422 (2020), doi:10.3390/en13205422",
+      "headline_challenges": [
+        "Food security, climate change and energy use are interlinked grand challenges: the three pillars of food security relate differently to climate change, with food affordability and accessibility correlating positively and food quality negatively with temperature rise",
+        "If countries switched to renewable energy resources, all three pillars of food security could be achieved simultaneously, making the energy switch the key mechanism in the nexus",
+        "Regional inequalities in how these grand challenges play out demand innovative local solutions, including advances in agriculture systems, educational programmes and environmental technologies that consider social and economic issues",
+        "Pursuing sustainable development goals poses new challenges for societies, policymakers and researchers because the complexity of food security must be addressed together with energy and climate, not in isolation"
+      ],
+      "type": "Exploratory study of the food-security, climate and energy nexus in Central Europe, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No population-level outcome measure, no baseline, no effect-size threshold, no time horizon, and no falsification criterion for the grand challenge itself. No claim that any named renewable, agricultural or climate intervention works at population level, and no data on undernourishment or renewable-share trends."
+    },
+    "title": "Grand Challenges in Central Europe: The Relationship of Food Security, Climate Change, and Energy Use"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_life20062.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2020, 41 citations) in Biology > Ecology. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no single testable hypothesis, population, intervention, outcome, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a single-country case study presented as a world result, a model showing renewables could in principle help food security with no measured outcome, a fall in undernourishment presented as a climate result, or a review of the food-energy-climate literature with no new data. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "proposed_fix": "Formalize the problem as benchmark LIFE-20062-B1 (Food security, climate and energy nexus benchmark): population World (WLD aggregate for all World Bank indicators); country- or region-level claims must pre-specify their population and may not be generalised to the world; baseline year 2019; primary outcome(s) Prevalence of undernourishment (% of population), World Bank SN.ITK.DEFC.ZS; Renewable energy consumption (% of total final energy consumption), World Bank EG.FEC.RNEW.ZS; pass criteria: Undernourishment at or below 5.0% (2019 level 7.50%) AND renewable energy share at or above 30.0% (2019 level 18.58%), both sustained for two consecutive years, with the cereal-yield guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass. Intervention claims must meet: A pre-registered field trial or quasi-experiment (with a stated identification strategy) for a named renewable-energy, agricultural-system or environmental-technology intervention, in a named population, showing a pre-specified effect on a validated outcome (undernourishment, food insecurity, renewable share or cereal yield -- not a model output alone), powered at 80% for the stated effect, with CONSORT or equivalent reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Post-hoc subgroups and unregistered analyses do not pass. Explicit non-passes: A single-country case study presented as a world result; A model showing renewables could in principle help food security with no measured outcome; A fall in undernourishment presented as a climate result with no energy outcome, or a rise in renewable share with no food-security outcome; A review of the food-energy-climate literature with no new data or pre-registered test; An intervention that raises the renewable share while cereal yields fall below their 2019 level; An unregistered post-hoc analysis, or a result with no validated food-security or energy outcome"
+  },
+  "references": [
+    "https://doi.org/10.3390/en13205422"
+  ]
+}
