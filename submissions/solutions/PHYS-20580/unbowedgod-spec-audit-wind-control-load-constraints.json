@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20580",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "date": "2026-11-30",
+  "summary": "Frontiers classifies the cited source as a Specialty Grand Challenge article. The wind energy article presents a personal research outlook, including control and monitoring, turbine technology, wake interactions, and grid integration.",
+  "references": [
+    "https://www.frontiersin.org/journals/energy-research/articles/10.3389/fenrg.2020.624646/full"
+  ],
+  "spec_issue": {
+    "loophole": "The control discussion separates maximizing power at lower wind speeds from limiting power and mitigating transient loads in stronger winds. The wind-farm discussion notes that wakes can reduce power and increase fatigue loads. The docker_benchmark row supplies no turbine, inflow, baseline controller, or load constraint. A power-only score can reward a controller that worsens fatigue or trips during gusts.",
+    "proposed_fix": "Archive the outlook. To derive a controller benchmark, pin one reference turbine model, simulator version, controller baseline, and a frozen suite of held-out turbulent inflows covering the transition into above-rated operation. Compare generated energy subject to prespecified limits on overspeed, peak and fatigue-equivalent loads, and shutdowns. Require identical inputs and report scores by wind regime."
+  }
+}
