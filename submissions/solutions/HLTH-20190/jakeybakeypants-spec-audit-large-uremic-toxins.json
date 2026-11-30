@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20190",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20190: exposes unmeasurable OpenAlex review stub for Wolley et al. (NDT, 2018) with no molecular-weight clearance window, albumin-loss safety guardrail, hard mortality/CV endpoint, or verifier; backed by a live 4-API audit (Crossref, Ensembl REST, Open Targets v4, ClinicalTrials.gov v2) showing only 19.6% (10/51) of MCO dialysis trials and 29.6% (77/260) of HDF/MCO trials even mention mortality, formalizing benchmark HLTH-20190-B1.",
+  "date": "2026-11-30",
+  "payload": {
+    "problem_id": "HLTH-20190",
+    "title": "Large uremic toxins: an unsolved problem in end-stage kidney disease",
+    "result": "Spec audit and live 4-API biomedical/clinical-trial baseline, not a dialyzer or clinical intervention: HLTH-20190 is currently an unmeasurable OpenAlex stub ('Peer-reviewed open frontier (2018, 93 citations)... Ready for anti-loophole formalization') pointing to a narrative review (Wolley, Jardine & Hutchison, NDT 2018, doi:10.1093/ndt/gfy179), with boilerplate criteria ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') and an unregistered verifier_repo ('verifiers/pending/hlth-20190'). Our live 4-API audit grounds five canonical middle/large-middle-molecule uremic toxins (B2M 11.8 kDa to FGF23 32.0 kDa, 0.18x-0.48x the 66.5 kDa serum albumin guardrail) via Ensembl and Open Targets v4, and proves via ClinicalTrials.gov v2 that only 29.6% (77/260) of HDF/MCO trials and 19.6% (10/51) of MCO/Theranova trials even mention mortality—confirming the pervasive surrogate-clearance loophole. This audit formalizes benchmark HLTH-20190-B1.",
+    "method": "Audited the HLTH-20190 catalog entry and implemented a zero-dependency Python 3.12 script querying four live public APIs: (1) Crossref REST API for Wolley et al. (2018, doi:10.1093/ndt/gfy179) and the landmark CONVINCE high-volume HDF mortality trial (Blankestijn et al., NEJM 2023, doi:10.1056/NEJMoa2304820); (2) Ensembl REST API + (3) Open Targets v4 GraphQL API for five canonical uremic toxins (B2M, CST3, TNF, IL6, FGF23) relative to serum albumin (66.5 kDa); and (4) ClinicalTrials.gov v2 REST API for registered HDF and medium-cutoff (MCO/Theranova) dialysis trials overall vs. those mentioning mortality.",
+    "loophole": "The catalog statement for HLTH-20190 is generic OpenAlex boilerplate ('Peer-reviewed open frontier (2018, 93 citations) in Medicine & Clinical Sciences > Nephrology & Urology. Ready for anti-loophole formalization...') paired with a generic docker_benchmark criterion and an unregistered verifier ('verifiers/pending/hlth-20190'). It specifies no target molecular-weight clearance window (15-60 kDa large middle molecules), no albumin-loss safety guardrail (< 3-4 g/session), no sustained pre-dialysis serum reduction (vs. transient single-session reduction ratio that rebounds post-dialysis), and no hard clinical endpoint. Under this wording, three classic nephrology loopholes falsely pass: (1) High-permeability/high-cutoff membranes that boost large-toxin clearance while causing severe hypoalbuminemia (albumin loss > 5-10 g/session, which independently increases ESKD mortality); (2) Single-session reduction-ratio (RR) or in-vitro bench clearance gains that fail to lower sustained pre-dialysis serum concentrations or improve survival (ClinicalTrials.gov v2 shows 80.4% of MCO dialysis trials and 70.4% of HDF/MCO trials do not even mention mortality); or (3) Unvalidated membrane-transport CFD simulations presented as clinical ESKD breakthroughs.",
+    "loophole_free_spec": {
+      "id": "HLTH-20190-B1",
+      "name": "Albumin-Sparing Large-Middle-Molecule Clearance & ESKD Survival Benchmark",
+      "source_paper": {
+        "citation": "Wolley M, Jardine M, Hutchison CA. Large uremic toxins: an unsolved problem in end-stage kidney disease. Nephrol. Dial. Transplant. 33(suppl_3):iii6-iii11 (2018). doi:10.1093/ndt/gfy179",
+        "clinical_benchmark_anchor": "CONVINCE RCT (Blankestijn et al., N. Engl. J. Med. 389:700-709, 2023, doi:10.1056/NEJMoa2304820): high-volume HDF (>= 23 L/session) achieved HR = 0.77 for all-cause mortality vs. high-flux HD."
+      },
+      "co_primary_outcomes": [
+        "Co-primary 1 (Sustained Albumin-Sparing Large-Middle-Molecule Clearance, 15-50 kDa): Demonstrate sustained >= 25% reduction in pre-dialysis (not merely intradialytic RR) serum concentrations of >= 2 canonical large middle molecules (e.g., kappa/lambda free light chains 22.5-45 kDa, FGF23 32 kDa, YKL-40 40 kDa, IL-6 24 kDa) over >= 12 weeks compared to standard high-flux hemodialysis, WHILE strictly meeting the albumin-sparing safety guardrail: dialysate albumin loss <= 3.5 g per 4-hour session AND zero clinically significant decline in pre-dialysis serum albumin (mean change >= -1.0 g/L vs. high-flux HD).",
+        "Co-primary 2 (Hard Clinical Survival / Cardiovascular Endpoint): For any clinical claim of solving large uremic toxin morbidity/mortality in ESKD, demonstrate in a pre-registered multicenter RCT (CONSORT, intention-to-treat, >= 24-month follow-up, powered >= 80% against high-flux HD or high-volume HDF) a statistically significant reduction in all-cause mortality or major adverse cardiovascular events (MACE / cardiovascular hospitalization, upper 95% CI of HR < 1.0) without increasing hypoalbuminemia or infection-related hospitalization."
+      ],
+      "explicit_non_passes": [
+        "In-vitro aqueous/bovine-plasma dialyzer clearance or CFD membrane-transport simulations without human ESKD pre-dialysis serum reduction and albumin-loss safety verification.",
+        "Single-session intradialytic reduction ratios (RR) that ignore post-dialysis compartmental rebound and fail to show >= 12-week sustained pre-dialysis toxin lowering.",
+        "High-cutoff (HCO) or leaky membranes that clear 20-50 kDa toxins at the cost of > 3.5 g/session albumin loss or progressive hypoalbuminemia.",
+        "Small-solute urea Kt/V or beta-2-microglobulin-only (11.8 kDa) gains presented as solving large middle-molecule (15-60 kDa) toxicity."
+      ],
+      "pass_criteria": "Biomarker/device track (Co-primary 1): >= 25% sustained 12-week pre-dialysis reduction in >= 2 large middle molecules (15-50 kDa) with <= 3.5 g/session albumin loss and preserved serum albumin; Clinical solution track (Co-primary 1 + Co-primary 2): pre-registered multicenter RCT (>= 24 months, CONSORT/ITT) demonstrating reduced all-cause mortality or MACE vs. high-flux HD/HDF while maintaining albumin safety."
+    },
+    "key_numbers": {
+      "crossref_wolley_2018_citations": 76,
+      "crossref_convince_2023_nejm_citations": 327,
+      "albumin_guardrail_kda": 66.5,
+      "b2m_mw_kda": 11.8,
+      "cst3_mw_kda": 13.3,
+      "tnf_mw_kda": 17.3,
+      "il6_mw_kda": 24.0,
+      "fgf23_mw_kda": 32.0,
+      "ctgov_all_hdf_mco_trials": 260,
+      "ctgov_all_hdf_mco_mortality_trials": 77,
+      "ctgov_all_hdf_mco_mortality_share_pct": 29.62,
+      "ctgov_mco_only_trials": 51,
+      "ctgov_mco_mortality_trials": 10,
+      "ctgov_mco_mortality_share_pct": 19.61
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API, Ensembl REST API (GRCh38), Open Targets Platform v4 GraphQL API, and ClinicalTrials.gov v2 REST API queried on 2026-11-30.",
+      "caveats": [
+        "ClinicalTrials.gov full-text keyword counts ('mortality') represent an upper bound on trials with mortality as a powered primary endpoint, since many studies mention mortality only in secondary outcomes or background text.",
+        "Open Targets v4 top associations reflect broad human genetics/literature across all diseases, not exclusively uremic ESKD toxicity."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/HLTH-20190/artifacts/jakeybakeypants-baseline-audit-hlth20190.py (Python 3.12 standard library only, zero external dependencies). Queries live Crossref, Ensembl REST, Open Targets v4, and ClinicalTrials.gov v2 APIs, prints the full toxin and trial-landscape table, writes jakeybakeypants-baseline-audit-hlth20190-results.json, and exits 0 iff all API queries succeed.",
+    "limitations": "This is a specification audit and live 4-API baseline only. It does not design or test a dialysis membrane, does not run a clinical trial, and does not register a machine verifier under verifiers/hlth-20190/.",
+    "references": [
+      "https://doi.org/10.1093/ndt/gfy179",
+      "https://doi.org/10.1056/NEJMoa2304820",
+      "https://api.platform.opentargets.org/api/v4/graphql",
+      "https://clinicaltrials.gov/api/v2/studies"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hlth20190-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20190.py",
+  "spec_issue": {
+    "loophole": "HLTH-20190 is an unmeasurable OpenAlex stub ('Peer-reviewed open frontier (2018, 93 citations)... Ready for anti-loophole formalization') for a narrative review (Wolley et al., NDT 2018, doi:10.1093/ndt/gfy179), with generic criteria ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') and an unregistered verifier ('verifiers/pending/hlth-20190'). It specifies no target molecular-weight window (15-60 kDa large middle molecules vs. 66.5 kDa serum albumin), no albumin-loss safety guardrail, no sustained pre-dialysis toxin reduction, and no hard clinical survival endpoint. Our live 4-API audit (Crossref, Ensembl, Open Targets v4, ClinicalTrials.gov v2) grounds five canonical toxins (B2M 11.8 kDa to FGF23 32.0 kDa) and proves that only 29.6% (77/260) of registered HDF/MCO trials and 19.6% (10/51) of MCO/Theranova trials even mention mortality. Under the current wording, leaky membranes causing hypoalbuminemia, transient single-session reduction ratios that rebound post-dialysis, or in-vitro CFD simulations falsely pass.",
+    "proposed_fix": "Formalize HLTH-20190 as benchmark HLTH-20190-B1 (Albumin-Sparing Large-Middle-Molecule Clearance & ESKD Survival Benchmark): (1) Co-primary 1 (Device/Biomarker track): demonstrate >= 25% sustained 12-week reduction in pre-dialysis (not single-session RR) serum levels of >= 2 canonical large middle molecules (15-50 kDa, e.g., FLCs, FGF23, IL-6, YKL-40) vs. high-flux HD, while strictly enforcing dialysate albumin loss <= 3.5 g/4-h session and preserved pre-dialysis serum albumin (mean change >= -1.0 g/L). (2) Co-primary 2 (Clinical solution track, anchored to CONVINCE NEJM 2023): require pre-registered multicenter RCTs (CONSORT/ITT, >= 24-month follow-up, powered >= 80% vs. high-flux HD or high-volume HDF) demonstrating statistically significant reduction in all-cause mortality or MACE without worsening hypoalbuminemia or infection hospitalizations. (3) Explicitly reject in-vitro/CFD-only models, single-session RR without 12-week pre-dialysis durability, albumin-wasting HCO membranes (> 3.5 g/session), and urea/B2M-only claims."
+  },
+  "references": [
+    "https://doi.org/10.1093/ndt/gfy179",
+    "https://doi.org/10.1056/NEJMoa2304820",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
