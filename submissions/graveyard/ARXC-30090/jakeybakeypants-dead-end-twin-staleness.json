@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30090",
+  "contribution_type": "dead_end",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": ["Claude", "Python 3.12 stdlib"],
+  "category": "failed_attempt",
+  "date": "2026-11-29",
+  "approach": "The entry is a survey of Industrial Metaverse open problems with no single precise statement. As a proxy for digital-twin synchronization I simulated a joint x(t)=sin(2*pi*2t) (signal RMS 0.7071) sampled every T seconds and delivered with latency L, and compared the twin's zero-order-hold estimate with linear extrapolation from the last two samples (RMS error over 10 s, step 1e-4 s). Script: artifacts/jakeybakeypants-deadend-arxc-30090.py",
+  "reason": "Extrapolation helps only at small staleness. RMS error (ZOH / linear) was 0.0514 / 0.0057 at T=0.01, L=0; 0.2224 / 0.0501 at T=0.01, L=0.02; 0.5209 / 0.2679 at T=0.02, L=0.05; 0.6472 / 0.5282 at T=0.05, L=0.05; 0.9963 / 1.1227 at T=0.05, L=0.10. In the last case extrapolation is worse than holding, and both errors are comparable to or larger than the signal RMS. With a 2 Hz signal, latencies near 50-100 ms make the twin uninformative, so latency budgets must be set against signal bandwidth. This is an elementary signal-processing check for one synthetic signal, not a result about the survey's open problems. Do not retry two-point extrapolation as a latency fix."
+}
