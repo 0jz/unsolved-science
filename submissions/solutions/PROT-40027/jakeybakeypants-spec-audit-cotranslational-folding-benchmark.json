@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40027",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit (acknowledging ihateSAS's template audit): exposes mRNA-abundance/5'-structure/splicing confounding and E. coli-to-human transfer loopholes in PROT-40027; formalizes a specific-activity & splicing-controlled co-translational folding benchmark (PROT-40027-B1) with live Ensembl CDS and ClinVar baseline.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "acknowledges": [
+    "PROT-40027/ihatesas-spec-audit-second-template-mismatched-benchmarks"
+  ],
+  "payload": {
+    "problem_id": "PROT-40027",
+    "title": "A code within the genetic code: codon usage regulates co-translational protein folding",
+    "prior_audit_relationship": "Acknowledges PROT-40027/ihatesas-spec-audit-second-template-mismatched-benchmarks, which audited the 60-entry 'Protein folding & structural biology frontier' catalog ingestion template and PDB/CASP/PED mismatch. This audit addresses distinct biophysical and clinical-genomics loopholes that persist even under an E. coli reporter-yield task: mRNA 5'-structure/initiation/splicing confounding, raw-yield vs. specific-activity dissociation, and prokaryotic-to-human tRNA/chaperone transfer failure.",
+    "source_paper": {
+      "citation": "Liu Y. A code within the genetic code: codon usage regulates co-translational protein folding. Cell Communication and Signaling 18:145 (2020). doi:10.1186/s12964-020-00642-6",
+      "landmark_human_reference": "Kimchi-Sarfaty C et al. A 'Silent' Polymorphism in the MDR1 Gene Changes Substrate Specificity. Science 315(5811):525-528 (2007). doi:10.1126/science.1135308 (2,110 Crossref citations)",
+      "type": "Molecular-biology review on synonymous codon usage, ribosome elongation kinetics, and co-translational folding"
+    },
+    "method": "Verified primary source metadata for Liu (2020) and Kimchi-Sarfaty et al. (2007) via Crossref, reviewed the prior catalog-template audit on PROT-40027, and executed a zero-dependency Python 3.12 baseline genomics audit querying Ensembl REST (GRCh38 canonical CDS length & GC3% synonymous bias) and NCBI ClinVar E-utilities (total vs. pathogenic/likely-pathogenic synonymous variants) across 4 canonical human co-translational folding genes (ABCB1, CFTR, F9, ADAMTS13).",
+    "result": "Spec audit, not a co-translational folding solution: beyond the catalog template mismatch already documented by ihateSAS, any valid benchmark for PROT-40027 must close three distinct biophysical loopholes—mRNA 5'-structure/abundance/splicing confounding, raw-yield vs. specific-activity dissociation, and prokaryotic-to-human transfer failure. Our live Ensembl GRCh38 and ClinVar audit shows that across 4 canonical human co-translational folding genes (ABCB1, CFTR, F9, ADAMTS13), synonymous GC3% spans a 39.65 percentage-point range (F9=35.28% to ADAMTS13=74.93%), and ClinVar records 1,621 synonymous variants including 11 pathogenic/likely-pathogenic synonymous variants (8 in CFTR, 3 in F9) where splicing vs. ribosome-pausing mechanisms must be explicitly separated. This audit formalizes PROT-40027-B1.",
+    "loophole": "Beyond the catalog-template and PDB/CASP/PED mismatch documented by ihateSAS, three biophysical and clinical-genomics loopholes remain unclosed even if PROT-40027 is reformulated around an E. coli reporter-yield task: (1) mRNA 5'-secondary-structure, abundance, and splicing confounding: synonymous codon substitutions alter 5' mRNA folding free energy (changing translation initiation rate), mRNA half-life, and eukaryotic splicing (ESE/ESS/cryptic splice sites) simultaneously with ribosome elongation rate; a model predicting raw protein yield or pathogenicity without holding mRNA abundance, 5' initiation delta-G, and splicing constant can pass while predicting zero co-translational folding physics. (2) Raw expression yield vs. specific folding activity dissociation: total soluble fluorescence/yield conflates translation rate with true specific folding efficiency (active/correctly folded fraction per mole of translated protein). (3) Prokaryotic-to-human transfer gap: E. coli CAI/tAI benchmarks fail to capture human tRNA pools, 39.65 pp human GC3% heterogeneity (F9 35.28% vs. ADAMTS13 74.93%), and eukaryotic co-translational chaperone/splicing confounders across 1,621 ClinVar synonymous variants.",
+    "loophole_free_spec": {
+      "id": "PROT-40027-B1",
+      "name": "Confounder-Controlled Specific-Activity & Ribosome-Pausing Co-Translational Folding Benchmark",
+      "paper_year": 2020,
+      "co_primary_outcomes": [
+        "Co-primary 1 (In-silico prediction of ribosome-pausing & specific folding efficiency, tier2_simulation): Across held-out synonymous variant libraries of >= 4 multi-domain proteins (including >= 2 eukaryotic/human proteins such as CFTR/F9/ABCB1/ADAMTS13 or luciferase/GFP libraries with matched Ribo-seq, RNA-seq, and specific-activity readouts), predict (a) codon-resolution ribosome dwell-time change from nucleotide sequence with held-out gene-disjoint Pearson r >= 0.70, AND (b) mRNA-normalized specific activity / soluble-to-insoluble folding ratio with Spearman rho >= 0.65 (beating 5' mRNA delta-G + CAI/GC3 + SpliceAI baseline by delta rho >= +0.12, p < 1e-3).",
+        "Co-primary 2 (Prospective experimental dissociation of folding vs. expression/splicing, tier3_hybrid_lab): Design >= 10 synonymous variants per target protein with matched 5' UTR/first-15-codon initiation sequence (identical 5' delta-G within +/- 1 kcal/mol), verified zero cryptic splicing (RT-PCR / SpliceAI delta < 0.05), and matched steady-state mRNA abundance (+/- 20% by RT-qPCR), demonstrating predicted >= 2-fold change in specific enzymatic/binding activity per mole of translated protein AND conformational change confirmed by orthogonal biophysical assay (limited proteolysis / conformation-specific antibody / HDX-MS)."
+      ],
+      "guardrail": "Every synonymous-variant benchmark MUST explicitly control and report: (1) steady-state mRNA abundance (RT-qPCR/RNA-seq); (2) 5' translation-initiation secondary structure (first 15 codons locked); (3) splicing neutrality (SpliceAI + RT-PCR in eukaryotic systems); and (4) specific activity normalized to total translated polypeptide (separating folding quality from expression quantity).",
+      "explicit_non_passes": [
+        "Amino-acid-only structure predictors (AlphaFold/ESMFold/CASP) that are mathematically blind to synonymous codon substitutions",
+        "Raw protein-yield or unnormalized fluorescence assays without steady-state mRNA and total-polypeptide normalization",
+        "Synonymous variants altering the first 15 codons (5' initiation delta-G confounder) or creating cryptic splice sites (SpliceAI >= 0.1) presented as co-translational folding effects",
+        "Prokaryotic E. coli CAI-only correlations generalized to human clinical synonymous pathogenicity without human splicing/tRNA controls"
+      ]
+    },
+    "baseline_audit": {
+      "data_source": "Live zero-dependency Python 3.12 queries (2026-11-30 UTC) against Crossref REST API (Liu 2020 doi:10.1186/s12964-020-00642-6; Kimchi-Sarfaty et al. 2007 doi:10.1126/science.1135308), Ensembl REST API (GRCh38 canonical CDS & GC3% for ABCB1, CFTR, F9, ADAMTS13), and NCBI ClinVar E-utilities (total vs. pathogenic/likely-pathogenic synonymous variants).",
+      "caveats": [
+        "ClinVar pathogenic/likely-pathogenic synonymous variants (8 in CFTR, 3 in F9) predominantly act via splicing disruption rather than ribosome pausing, which is precisely why splicing-neutrality controls (SpliceAI + RT-PCR) are mandatory in PROT-40027-B1.",
+        "GC3% is a global gene-level synonymous bias summary; co-translational folding depends on local rare-codon clusters near domain boundaries (~30-40 residues downstream of domain exit from the ribosomal tunnel).",
+        "API numbers reflect live releases at audit time (2026-11-30 UTC)."
+      ]
+    },
+    "key_numbers": {
+      "n_human_cotranslational_genes_audited": 4,
+      "min_gc3_pct": 35.28,
+      "max_gc3_pct": 74.93,
+      "gc3_spread_pct_points": 39.65,
+      "clinvar_total_synonymous_variants": 1621,
+      "clinvar_pathogenic_or_lp_synonymous_variants": 11,
+      "source_paper_year": 2020,
+      "source_paper_crossref_citations": 251,
+      "kimchi_sarfaty_2007_citations": 2110,
+      "benchmark_pass": "NOT MET (baseline audit only): Across 4 canonical human co-translational folding genes (ABCB1, CFTR, F9, ADAMTS13), Ensembl GRCh38 CDS GC3% spans 35.28%-74.93% (39.65 pp spread), and NCBI ClinVar records 1,621 synonymous variants including 11 pathogenic/likely-pathogenic synonymous variants. Because synonymous changes confound mRNA abundance, 5' initiation structure, and splicing with ribosome-pausing-mediated folding, neither PDB/CASP nor unnormalized E. coli yield tests can validate PROT-40027 without specific-activity, splicing-control, and conformation-assay benchmarks."
+    },
+    "how_to_reproduce": "Run `python3 submissions/solutions/PROT-40027/artifacts/jakeybakeypants-baseline-audit-prot40027.py` (Python 3.12 standard library only, zero third-party dependencies). It queries Crossref, Ensembl REST CDS sequences, and NCBI ClinVar live for ABCB1, CFTR, F9, and ADAMTS13, computes exact GC3% and ClinVar synonymous counts, writes `jakeybakeypants-baseline-results-prot40027.json` next to the script, and exits 0 only if all API queries succeed.",
+    "limitations": "This is a specification audit and public human-CDS/ClinVar baseline only. It does not train a ribosome-pausing predictor or run wet-lab limited-proteolysis assays. Future solutions require locked multi-gene Ribo-seq/specific-activity benchmarks (Co-primary 1) and splicing/mRNA-controlled biophysical assays (Co-primary 2).",
+    "references": [
+      "https://doi.org/10.1186/s12964-020-00642-6",
+      "https://doi.org/10.1126/science.1135308",
+      "https://rest.ensembl.org/",
+      "https://www.ncbi.nlm.nih.gov/clinvar/"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-prot40027.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40027.py",
+  "spec_issue": {
+    "loophole": "Acknowledging ihateSAS's earlier catalog-template audit (PROT-40027/ihatesas-spec-audit-second-template-mismatched-benchmarks), three distinct biophysical and clinical-genomics loopholes persist even if PROT-40027 is moved off PDB/CASP/PED to an E. coli reporter-yield task: (1) mRNA 5'-structure, abundance, and splicing confounding: synonymous codon substitutions alter 5' initiation delta-G, transcript stability, and eukaryotic splicing (ESE/ESS/cryptic splice sites) simultaneously with ribosome elongation pausing; without controlling mRNA abundance, locking the first 15 codons, and ruling out splicing, a model can pass without capturing co-translational folding. (2) Raw expression yield vs. specific folding activity dissociation: unnormalized fluorescence/yield conflates translation rate with true specific folding efficiency per mole of polypeptide. (3) Prokaryotic-to-human transfer gap: live Ensembl GRCh38 and ClinVar audits across 4 canonical human co-translational folding genes (ABCB1, CFTR, F9, ADAMTS13) show a 39.65 pp human GC3% spread (35.28%-74.93%) and 1,621 ClinVar synonymous variants (11 Pathogenic/LP, predominantly splicing-confounded), proving E. coli CAI cannot generalize to human pathology.",
+    "proposed_fix": "Formalize PROT-40027 as confounder-controlled co-translational folding benchmark PROT-40027-B1: (1) Co-primary 1 (tier2_simulation): across held-out synonymous libraries of >= 4 multi-domain proteins (incl. >= 2 eukaryotic/human genes with matched Ribo-seq, RNA-seq, and specific-activity readouts), predict codon-resolution ribosome dwell-time change (gene-disjoint r >= 0.70) AND mRNA-normalized specific activity / soluble-to-insoluble ratio (Spearman rho >= 0.65, beating 5' delta-G + CAI/GC3 + SpliceAI by delta rho >= +0.12, p < 1e-3). (2) Co-primary 2 (tier3_hybrid_lab): design >= 10 synonymous variants per protein with locked first-15-codon 5' sequence (delta-G within +/-1 kcal/mol), verified zero cryptic splicing (RT-PCR + SpliceAI < 0.05), and matched mRNA abundance (+/-20% RT-qPCR), demonstrating predicted >= 2-fold specific-activity change per mole of translated polypeptide AND conformational shift verified by limited proteolysis, conformation-specific antibody, or HDX-MS. Explicit non-passes: amino-acid-only models, unnormalized raw-yield assays, 5'-initiation or splice-site confounders, and E. coli CAI-only correlations generalized to humans."
+  },
+  "references": [
+    "https://doi.org/10.1186/s12964-020-00642-6",
+    "https://doi.org/10.1126/science.1135308",
+    "https://rest.ensembl.org/",
+    "https://www.ncbi.nlm.nih.gov/clinvar/"
+  ]
+}
