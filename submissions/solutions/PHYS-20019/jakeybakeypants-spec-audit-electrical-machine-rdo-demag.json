@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20019",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20019 points to a 2020 Applied Sciences review on Robust Design Optimization (RDO) of electrical machines (DOI 10.3390/app10196653; 119 Crossref / 158 OpenAlex citations) using generic boilerplate while pointing to a nonexistent docker_benchmark container (verifiers/pending/phys-20019) with zero machine topology, tolerance model, or coupled thermal check. Our deterministic checks expose two RDO loopholes: (1) omitting geometric tolerance sigma_x=0.05 mm favors a knife-edge DDO optimum (1.0% nominal ripple) whose 3-sigma worst-case explodes to 37.0% (vs. 2.7625% for a robust plateau, 13.3937x better), and (2) 20 C-only evaluation misses NdFeB thermal derating at 150 C where Br drops to 84.4% and coercivity Hcj collapses by 71.5%. Formalizes anti-loophole benchmark PHYS-20019-B1.",
+  "references": [
+    "https://doi.org/10.3390/app10196653",
+    "https://openalex.org/W3088075742"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20019.py",
+  "payload": {
+    "benchmark_id": "PHYS-20019-B1",
+    "loophole": "Catalog entry PHYS-20019 wraps a 2020 review on electrical-machine RDO in generic OpenAlex boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20019) with zero motor geometry, FEA solver specification, manufacturing tolerance PDF, or public baseline. Nominal deterministic optimization (DDO) exploits knife-edge cancellations (1.0% nominal vs. 37.0% at 3-sigma for sigma_x=0.05 mm, 13.3937x worse than a 2.7625% robust plateau), while room-temperature (20 C) benchmarks ignore a 71.5% collapse in NdFeB coercivity Hcj at 150 C.",
+    "proposed_fix": "PHYS-20019-B1: Publish a concrete fixed-seed PMSM/SynRM coupled electromagnetic-thermal FEA benchmark container specifying: (1) explicit geometric and material-property tolerance distributions (e.g. slot/magnet sigma_x = 0.05 mm, B_r tolerance +/-3%), (2) multi-objective scoring on nominal + 6-sigma / 99.7% worst-case torque ripple and efficiency (no nominal-only DDO hacking), and (3) mandatory 150 C coupled thermal irreversible-demagnetization survival under 3-phase peak short-circuit current.",
+    "key_numbers": {
+      "crossref_citations": 119,
+      "openalex_citations": 158,
+      "sigma_x_mm": 0.05,
+      "ddo_nominal_pct": 1.0,
+      "ddo_expected_pct": 5.0,
+      "ddo_3sigma_worst_pct": 37.0,
+      "rdo_nominal_pct": 2.2,
+      "rdo_expected_pct": 2.2625,
+      "rdo_3sigma_worst_pct": 2.7625,
+      "wc3_improvement_ratio": 13.3937,
+      "ndfeb_br_retained_pct": 84.4,
+      "ndfeb_hcj_retained_pct": 28.5,
+      "ndfeb_hcj_loss_pct": 71.5
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20019/artifacts/jakeybakeypants-audit-phys-20019.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20019 cites a 2020 Applied Sciences review on electrical machine RDO with generic boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20019) with zero machine geometry, tolerance distribution, or thermal constraint. Nominal-only evaluation favors fragile knife-edge designs (37.0% 3-sigma worst-case vs. 2.7625% robust plateau) and room-temperature tests miss a 71.5% NdFeB Hcj coercivity collapse at 150 C.",
+    "proposed_fix": "Formalize benchmark PHYS-20019-B1: specify a coupled EM-thermal PMSM/SynRM FEA container with explicit geometric/material tolerance PDFs, 6-sigma / 3-sigma worst-case torque-ripple and efficiency scoring, and mandatory 150 C peak short-circuit demagnetization survival."
+  }
+}
