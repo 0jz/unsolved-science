@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0009",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-0009: exact SI physics and live Crossref audit expose a 44.2-million-fold CMB thermal barrier for solar-mass black holes (T_H=61.70 nK vs 2.7255 K), a category-error conflation of Page-curve microstate unitarity with Fermi-LAT/HAWC PBH sensitivity plots, analog-BEC substitution risk, and an absent machine verifier. Formalizes decoupled tracks PHYS-0009-A (astrophysical PBH burst detection) and PHYS-0009-B (exact microstate unitarity).",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-phys0009.py",
+  "payload": {
+    "problem_id": "PHYS-0009",
+    "title": "Experimental Detection & Microstate Theory of Hawking Radiation (T_H = hbar c^3 / 8 pi G M k_B)",
+    "method": "Audited the PHYS-0009 catalog entry (web/data/shards/flagship.json) and repository verifier registry (verifiers/), computed exact CODATA SI Hawking radiation quantities (T_H, Schwarzschild radius, peak photon energy, T_CMB/T_H ratio, and evaporation timescale) across 7 black hole mass regimes (1 M_sun, Sgr A*, M87*, lunar-mass PBH, CMB-crossover PBH, present-day evaporating 5e11 kg PBH, and final-second PBH burst) plus the Steinhauer (2016) acoustic-BEC analog horizon, and queried live Crossref metadata for Hawking (1975), Steinhauer (2016), and HAWC (2020) using a zero-dependency Python 3.12 script.",
+    "result": "Spec audit, not a Hawking-radiation detection or quantum-gravity proof: PHYS-0009 is marked spec_audit='verified_spec' with criteria 'Reproducible Page-curve / PBH gamma-ray burst spectral model validated against Fermi-LAT / HAWC open sensitivity limits', which suffers from a category error (Page curves cannot be validated against gamma-ray upper limits), allows off-the-shelf BlackHawk sensitivity-curve plots to substitute for astrophysical detection or microstate proof, fails to exclude laboratory analog-BEC horizons, and lacks verifiers/pending/phys-0009-hawking. Formalizes two decoupled, loophole-free tracks: PHYS-0009-A and PHYS-0009-B.",
+    "baseline_audit": {
+      "data_source": "CODATA 2018/2022 SI constants (T_CMB = 2.7255 K) and live Crossref REST API (https://api.crossref.org/works/{doi}) queried 2026-11-30T01:19:29Z for 10.1007/BF02345020, 10.1038/nphys3863, and 10.1088/1475-7516/2020/04/026.",
+      "caveats": [
+        "The quoted 1-second burst mass (2.282e5 kg) uses the pure-photon Schwarzschild upper bound tau = 5120 pi G^2 M^3 / (hbar c^4); emitting all Standard Model species increases the mass-loss rate by an O(10) species factor f(M) and shifts the exact final-second mass upward by ~2.5x without changing the MeV-TeV gamma-ray regime.",
+        "Analog-gravity experiments (e.g., Steinhauer 2016 in Rb-87 BECs) genuinely observe phonon Hawking radiation in an effective acoustic metric, so they are scientifically valid in condensed-matter physics but must be explicitly distinguished from astrophysical gravitational Hawking radiation and quantum-gravity microstate unitarity."
+      ]
+    },
+    "key_numbers": {
+      "audit_timestamp_utc": "2026-11-30T01:19:29Z",
+      "t_cmb_K": 2.7255,
+      "solar_mass_T_H_nK": 61.7,
+      "solar_mass_cmb_to_T_H_ratio": 44173712.7,
+      "sgr_a_star_T_H_K": "1.485e-14",
+      "m87_star_T_H_K": "9.492e-18",
+      "lunar_mass_pbh_T_H_K": 1.671,
+      "cmb_crossover_pbh_mass_kg": "4.502e+22",
+      "present_day_pbh_5e11kg_kT_MeV": 21.15,
+      "final_second_pbh_mass_kg": "2.282e+05",
+      "final_second_pbh_kT_TeV": 46.32,
+      "analog_bec_steinhauer_2016_T_H_nK": 0.35,
+      "hawking_1975_citations": 11472,
+      "steinhauer_2016_citations": 550,
+      "hawc_2020_pbh_citations": 31,
+      "verifier_repo_present_in_repo": false
+    },
+    "loophole_free_spec": {
+      "id": "PHYS-0009-AB",
+      "name": "Decoupled Hawking Radiation Benchmark: Track A (Astrophysical PBH Burst Detection) & Track B (Exact Microstate Unitarity)",
+      "track_a_astrophysical_detection": {
+        "id": "PHYS-0009-A",
+        "scope": "Astrophysical gravitational Hawking evaporation from sub-lunar primordial black holes (M << 4.50e22 kg, specifically final-stage M ~ 1e5-1e11 kg emitting MeV-TeV gamma rays/neutrinos), explicitly excluding solar/supermassive black holes (4.42e7x-2.87e17x colder than the 2.7255 K CMB) and laboratory analog horizons.",
+        "pass_criteria_observational": "A blind, pre-registered multi-wavelength/multi-messenger search on public or newly acquired gamma-ray/neutrino event data (Fermi-LAT, HAWC, LHAASO, CTA, or IceCube) achieving >= 5-sigma post-trial significance (after full look-elsewhere correction across sky pixels, time windows, and burst durations) for a transient exhibiting the characteristic hardening Hawking light-curve power law (dN/dt ~ (t_evap - t)^(-alpha) with rising instantaneous peak energy E_peak(t) ~ (t_evap - t)^(-1/3)), with likelihood-ratio Bayes factor >= 10^5 against astrophysical confounders (short GRBs, AGN flares, magnetar giant flares, cosmic-ray air showers) and independent confirmation by a second observatory.",
+        "pass_criteria_milestone_pipeline": "A reproducible open simulation/filter milestone (explicitly labeled as a milestone, NOT a solution) that improves expected PBH local burst-rate sensitivity rho_PBH (pc^-3 yr^-1) by >= 3x over the published HAWC (2020) / Fermi-LAT baseline on standardized public Instrument Response Functions (IRFs) with injected blind synthetic bursts and verified false-alarm rate < 10^-4 yr^-1."
+      },
+      "track_b_microstate_unitarity": {
+        "id": "PHYS-0009-B",
+        "scope": "Non-perturbative quantum-gravity derivation of exact S-matrix unitarity and microstate-resolved Hawking radiation spectrum in 3+1D asymptotically flat (or explicitly specified AdS/CFT) black holes beyond semi-classical replica-wormhole / island approximations.",
+        "pass_criteria": "An explicit microscopic Hamiltonian/Hilbert-space construction (or machine-checked formal proof of key algebraic/information-theoretic lemmas in Lean 4 plus peer-reviewed mathematical-physics verification) that: (1) reproduces the Bekenstein-Hawking entropy S_BH = A / (4 G hbar) with exact subleading logarithmic corrections; (2) derives the full unitary Page curve S_rad(t) from explicit microstate amplitudes (not solely via the semi-classical quantum-extremal-surface / island prescription); (3) recovers the exact greybody-weighted thermal spectrum in the large-N / M -> infinity limit; and (4) resolves the firewall / state-dependence obstruction with explicit falsifiable consistency checks."
+      },
+      "explicit_non_passes": [
+        "Running off-the-shelf BlackHawk to plot a standard PBH gamma-ray spectrum against existing null-detection Fermi-LAT/HAWC upper limits and claiming a solution",
+        "Presenting a laboratory analog-gravity detection (acoustic BEC, optical fiber, water tank) as astrophysical gravitational Hawking radiation",
+        "Proposing direct thermal Hawking detection of a solar-mass or supermassive black hole (T_H <= 61.7 nK) without accounting for the 4.42e7x CMB background and accretion foreground",
+        "Validating a Page-curve entanglement-entropy calculation against gamma-ray telescope flux upper limits (category error in current criteria)",
+        "Re-deriving the semi-classical quantum-extremal-surface (island) formula without an explicit microstate Hilbert space or non-perturbative S-matrix"
+      ]
+    },
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-0009/artifacts/jakeybakeypants-baseline-audit-phys0009.py` (Python 3.12 standard library only, zero external dependencies). It computes exact SI Hawking temperatures, CMB ratios, and evaporation timescales across 7 black hole regimes, fetches live Crossref metadata for Hawking (1975), Steinhauer (2016), and HAWC (2020), writes `jakeybakeypants-baseline-results-phys0009.json` next to the script, and exits 0 only if all 3 DOIs resolve and solar T_CMB/T_H > 4e7.",
+    "limitations": "This is a specification audit and baseline physics/literature audit only. It does not claim a PBH detection, does not run BlackHawk or Fermi-LAT/HAWC event reconstructions, and does not prove black hole microstate unitarity. Implementing verifiers/phys-0009-hawking (with synthetic blind PBH burst injection and public IRFs) remains an open engineering task."
+  },
+  "spec_issue": {
+    "loophole": "PHYS-0009 is marked spec_audit='verified_spec' with criteria 'Reproducible Page-curve / PBH gamma-ray burst spectral model validated against Fermi-LAT / HAWC open sensitivity limits' and verifier_repo='verifiers/pending/phys-0009-hawking', but five concrete loopholes make it uncheckable and easy to game: (1) Category error & conflated OR-statement: the statement asks for astrophysical Hawking detection OR exact microstate unitarity, yet the criteria mixes 'Page-curve' (a quantum-gravity entanglement entropy curve that cannot be validated against gamma-ray upper limits) with 'PBH gamma-ray burst spectral model validated against Fermi-LAT / HAWC open sensitivity limits'. (2) Null-detection sensitivity-plot substitution: running off-the-shelf BlackHawk against published Fermi-LAT/HAWC null-detection upper limits trivially satisfies the literal criteria without detecting Hawking radiation or proving unitarity. (3) 44.2-million-fold CMB thermal barrier unspecified: our exact SI audit shows 1 M_sun has T_H = 61.70 nK vs. T_CMB = 2.7255 K (ratio 4.42e7), Sgr A* is 1.49e-14 K, and even a lunar-mass PBH (1.671 K) is colder than the CMB; only PBHs with M < 4.50e22 kg radiate net energy, and only final-stage PBHs (M ~ 5e11 kg down to ~2.3e5 kg, MeV-TeV) are observable today. (4) Analog-horizon substitution risk: laboratory acoustic-BEC horizons (Steinhauer 2016, T_H ~ 0.35 nK, 550 citations) are not explicitly excluded despite testing effective fluid metrics rather than gravitational horizons. (5) Missing verifier: verifiers/pending/phys-0009-hawking does not exist in the repo, and no post-trial significance (>=5-sigma), confounder Bayes factor, or formal unitarity proof standard is defined.",
+    "proposed_fix": "Decouple PHYS-0009 into two explicit tracks and downgrade spec_audit from verified_spec to community_audit_needed until verifiers/phys-0009-hawking is implemented: (1) Track A (PHYS-0009-A, Astrophysical PBH Burst Detection): require a blind, pre-registered >=5-sigma post-trial detection on Fermi-LAT/HAWC/LHAASO/CTA/IceCube data exhibiting the hardening Hawking light curve (rising E_peak(t) ~ (t_evap - t)^(-1/3)) with Bayes factor >=10^5 over short GRBs/AGN flares/cosmic-ray backgrounds and independent two-observatory confirmation; downgrade BlackHawk sensitivity-curve pipelines to an explicit milestone requiring >=3x improvement over HAWC (2020) on standardized public IRFs with blind injected bursts and false-alarm rate <10^-4 yr^-1. Explicitly exclude analog-BEC/optical horizons and solar/supermassive black holes (below T_CMB). (2) Track B (PHYS-0009-B, Exact Microstate Unitarity): remove gamma-ray upper-limit validation and require an explicit microscopic Hilbert-space/S-matrix construction (beyond semi-classical island approximations) reproducing Bekenstein-Hawking entropy with log corrections, the unitary Page curve from microstate amplitudes, and the greybody thermal limit, accompanied by machine-checked Lean 4 lemmas where applicable and peer-reviewed mathematical-physics verification."
+  },
+  "references": [
+    "https://doi.org/10.1007/BF02345020",
+    "https://doi.org/10.1038/nphys3863",
+    "https://doi.org/10.1088/1475-7516/2020/04/026",
+    "https://arxiv.org/abs/2002.12778"
+  ]
+}
