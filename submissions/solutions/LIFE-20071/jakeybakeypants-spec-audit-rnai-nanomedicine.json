@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20071",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of LIFE-20071: live Crossref, OpenAlex, NCBI PubMed, ClinicalTrials.gov v2, and UniProtKB verification shows the sole source (Goldsmith, Mizrahy & Peer 2011, doi:10.2217/nnm.11.162, PMID 22122585) is a 15-page, 165-reference narrative survey of RNAi delivery platforms with verifiers/pending/life-20071 missing, while only 4/181 siRNA trials target leukocyte/immune modulation (0 Phase III). Formalizes LIFE-20071 into extrahepatic leukocyte RNAi nanomedicine benchmark LIFE-20071-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-life-20071.py",
+  "spec_issue": {
+    "loophole": "LIFE-20071 has four verified specification loopholes: (1) Narrative platform-survey non-problem: its sole source (Meir Goldsmith, Shoshy Mizrahy & Dan Peer 2011, Nanomedicine 6(10):1771-1785, doi:10.2217/nnm.11.162, PMID 22122585, OpenAlex W2064612372) is a 165-reference overview ('Here, we describe the major systemic nanomedicine platforms... Finally, we discuss the hurdles and potential opportunities...') with Crossref has_abstract=false, rather than a falsifiable hypothesis or quantitative protocol; (2) Missing verifier and taxonomy mismatch: verifiers/pending/life-20071 does not exist in the repository and LIFE-20071 is filed under Genetics & Genomic Medicine despite MeSH scope spanning Immunology and Nanomedicine/Drug Delivery ('Leukocytes', 'Liposomes', 'Nanomedicine'); (3) Severe clinical leukocyte-delivery gap: live ClinicalTrials.gov v2 querying shows 181 total siRNA trials (5/30 Phase III in sample, dominated by hepatic delivery) versus only 4 total leukocyte/immune-targeted siRNA trials (0 Phase III); (4) TLR immunostimulation & hepatic-sink confounders: unmodified siRNA/LNP complexes trigger endosomal TLR3 (O15455), TLR7 (Q9NYK1), and TLR8 (Q9NR97) interferon responses that mimic immune modulation independently of AGO2 (Q9UKV8) RISC cleavage, while >80% hepatic sequestration invalidates bulk-tissue or in-vitro-only PBMC claims.",
+    "proposed_fix": "Reclassify LIFE-20071 into Immunology / Nanomedicine Drug Delivery and formalize its core translational bottleneck as benchmark LIFE-20071-B1 (Systemic Extrahepatic Leukocyte-Targeted RNAi Nanomedicine Benchmark): evaluate an intravenous siRNA nanocarrier (2'-O-Me/2'-F chemically stabilized, endotoxin <0.1 EU/mg) in >=2 in vivo mammalian immune-disease/inflammation models (N>=8/group, blinded allocation), requiring: (i) FACS-sorted target-leukocyte subset (e.g., CD4+ T cell, Ly6C^hi monocyte, or B cell) mRNA/protein knockdown >=70% at <=1.0 mg/kg IV (p < 0.01) vs. scrambled-siRNA LNP and isotype-targeted controls; (ii) direct 5'-RACE or Ago2-CLIP cleavage confirmation proving authentic AGO2-dependent RNAi rather than TLR3/TLR7/TLR8 activation, paired with serum IFN-alpha/IL-6/TNF-alpha cytokine-storm absence (<=2-fold over vehicle); (iii) quantitative biodistribution reporting leukocyte-to-liver accumulation ratio and >=10x lower off-target hepatocyte knockdown; and (iv) statistically significant functional disease-score rescue plus 14-day ALT/AST/CBC safety. Explicitly reject literature surveys, in-vitro-only PBMC transfections, unstabilized TLR-activating siRNAs, and bulk-organ qPCR without sorted target-leukocyte verification."
+  },
+  "references": [
+    "https://doi.org/10.2217/nnm.11.162",
+    "https://pubmed.ncbi.nlm.nih.gov/22122585/",
+    "https://openalex.org/W2064612372",
+    "https://clinicaltrials.gov/api/v2/studies?query.intr=(siRNA+OR+%22small+interfering+RNA%22)+AND+(leukocyte+OR+macrophage+OR+lymphocyte+OR+monocyte+OR+dendritic+OR+autoimmune)&countTotal=true",
+    "https://www.uniprot.org/uniprotkb/Q9UKV8",
+    "https://www.uniprot.org/uniprotkb/O15455",
+    "https://www.uniprot.org/uniprotkb/Q9NYK1",
+    "https://www.uniprot.org/uniprotkb/Q9NR97"
+  ]
+}
