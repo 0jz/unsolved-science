@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20113",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit: PHYS-20113 (Stochastic reaction and diffusion systems in molecular communications: Recent results and open problems) wraps a 2021/2022 survey paper (Egan, Akdeniz, Tang, Digital Signal Processing 124:103117) under tier3_hybrid_lab / protocol_peer_review with no reaction-diffusion geometry, receiver binding kinetics, ISI window, or bitrate-reliability target. Formalized as PHYS-20113-B1. Live Crossref/OpenAlex verification and a deterministic 3D absorbing-sphere OOK channel audit (d=10 um, R_rx=2 um, D=100 um^2/s, N_tx=2000) show ignoring ISI (L_isi=0) drops BER at Ts=0.1 s (10 bps) from 0.12231 (L_isi=50, lam_isi_mean=145.714) to 0.0, while slowing symbol rate to Ts=2.0 s (0.5 bps) trivially drives BER to 0.0.",
+  "references": [
+    "https://doi.org/10.1016/j.dsp.2021.103117",
+    "https://api.crossref.org/works/10.1016/j.dsp.2021.103117",
+    "https://api.openalex.org/works/https://doi.org/10.1016/j.dsp.2021.103117",
+    "https://www.sciencedirect.com/science/article/am/pii/S1051200421001561"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20113.py",
+  "spec_issue": {
+    "loophole": "The catalog entry references a multi-topic survey paper (Egan et al., Digital Signal Processing 124:103117) with a generic tier3_hybrid_lab / protocol_peer_review template, defining no stochastic reaction-diffusion PDE/SSA model, transmitter-receiver geometry, molecular degradation/binding rates, ISI memory length L_isi, modulation scheme, or joint throughput-BER criterion. As shown in the artifact (3D absorbing-sphere OOK channel, d=10 um, R_rx=2 um, D=100 um^2/s, N_tx=2000), omitting ISI history (L_isi=0 vs L_isi=50) falsely yields BER=0.0 instead of 0.12231 at Ts=0.1 s (10 bps), and lengthening Ts from 0.1 s to 0.5-2.0 s trivially eliminates errors by sacrificing bitrate.",
+    "proposed_fix": "Formalize as PHYS-20113-B1: specify an explicit 3D stochastic reaction-diffusion benchmark (fixed d, R_rx, D, enzymatic/receptor reaction rates k_on/k_off/k_deg, N_tx molecule budget, and minimum ISI window L_isi >= 50 simulated via exact Gillespie/Smoluchowski SSA), require joint reporting of bit-error rate (BER <= 1e-3), achievable mutual information / goodput (bits/s), and calibration against exact particle-based SSA (not mean-field Gaussian approximations alone), and evaluate in-silico before any wet-lab/microfluidic protocol validation."
+  }
+}
