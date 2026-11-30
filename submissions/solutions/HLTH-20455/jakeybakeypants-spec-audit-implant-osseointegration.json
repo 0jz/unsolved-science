@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20455",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20455: the 50-year osseointegration review (Buser et al., Periodontology 2000) is an unmeasurable OpenAlex placeholder with no machine verifier. A live 3-API audit (Crossref, openFDA DZE, ClinicalTrials.gov v2) reveals 1,550 510(k) clearances, 212 recalls, 4,041,733 MAUDE adverse events, and only 49/1,955 (2.5%) trials measuring 5-10 year marginal bone loss—exposing short-term survival vs. peri-implantitis and patient-clustering loopholes. Formalizes HLTH-20455-B1.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20455.py",
+  "payload": {
+    "problem_id": "HLTH-20455",
+    "title": "Modern implant dentistry based on osseointegration: 50 years of progress, current trends and open questions",
+    "source_paper": {
+      "citation": "Buser, D., Sennerby, L., & De Bruyn, H. Modern implant dentistry based on osseointegration: 50 years of progress, current trends and open questions. Periodontology 2000 73(1):7-21 (2017). doi:10.1111/prd.12185",
+      "type": "Historical/state-of-the-art narrative review highlighting open questions in peri-implantitis prevention, long-term marginal bone stability, zirconia vs. titanium surfaces, and immediate loading.",
+      "what_catalog_omits": "No distinction between 1-year mechanical survival vs. 5-10 year biological success (peri-implantitis-free survival and radiographic marginal bone loss), no patient-level clustering statistical rule, no standardized 2017 World Workshop peri-implantitis case definition, no smoking/diabetes/periodontitis-history stratification, and no registered verifier."
+    },
+    "method": "Audited the HLTH-20455 catalog entry (web/data/shards/health-sciences.json) and repository verifier registry (verifiers/), then ran a zero-dependency Python 3.12 script querying three live public APIs: Crossref (doi:10.1111/prd.12185), openFDA Medical Device APIs for product_code DZE (Endosseous Dental Implant: 510k.json, recall.json, event.json), and ClinicalTrials.gov REST API v2 (dental implants, peri-implantitis, and 5-10 year marginal bone loss trials).",
+    "result": "Spec audit, not an implant-dentistry breakthrough: HLTH-20455 is an unmeasurable OpenAlex placeholder with non-existent verifier_repo 'verifiers/pending/hlth-20455'. Live openFDA data show 1,550 510(k) clearances, 212 recalls, and 4,041,733 MAUDE adverse-event reports for endosseous dental implants (DZE), while ClinicalTrials.gov v2 lists 1,955 dental-implant trials and 414 peri-implantitis trials yet only 49/1,955 (2.5%) evaluating 5-10 year marginal bone loss. Formalizes 5-year patient-clustered biological-success RCT benchmark HLTH-20455-B1.",
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (10.1111/prd.12185), openFDA Medical Device APIs (product_code DZE), and ClinicalTrials.gov REST API v2, queried 2026-11-30T02:36:11Z.",
+      "caveats": [
+        "openFDA MAUDE DZE volume (4.04M reports) reflects high global utilization of dental implants alongside mandatory manufacturer reporting of osseointegration failures/fractures, without denominator implant counts.",
+        "Some long-term European implant follow-up cohorts are registered in ISRCTN/DRKS rather than ClinicalTrials.gov, but the 2.5% 5-10 year marginal-bone share illustrates the pervasive short-term (<=1 year) endpoint bias."
+      ]
+    },
+    "key_numbers": {
+      "audit_timestamp_utc": "2026-11-30T02:36:11Z",
+      "crossref_year": 2017,
+      "crossref_citations": 683,
+      "openfda_dze_510k_clearances": 1550,
+      "openfda_dze_recalls": 212,
+      "openfda_dze_maude_events": 4041733,
+      "ctgov_dental_implant_trials": 1955,
+      "ctgov_peri_implantitis_trials": 414,
+      "ctgov_5_to_10yr_marginal_bone_trials": 49,
+      "ctgov_5_to_10yr_marginal_bone_share_pct": 2.5,
+      "verifier_repo_present_in_repo": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20455-B1",
+      "name": "5-Year Patient-Clustered Peri-Implantitis-Free & Marginal-Bone-Stability RCT Benchmark",
+      "standardized_case_definition_and_horizon": "Evaluate novel implant surfaces, materials (e.g., zirconia vs. modified titanium), abutment connections, or peri-implantitis prevention protocols over a mandatory minimum 5-year prospective follow-up (60 months post-prosthetic loading) using the 2017 World Workshop on Periodontal & Peri-Implant Diseases consensus case definition (bleeding/suppuration on probing + radiographic marginal bone loss >= 2 mm beyond initial remodeling, or >= 3 mm probing depth >= 6 mm when baseline radiographs are absent).",
+      "patient_level_clustering_and_confounders": "Mandate patient-level primary analysis (either 1 randomized study implant per patient OR mixed-effects / GEE models accounting for within-patient clustering across multiple implants, reporting intra-patient ICC) with explicit stratification for history of periodontitis, smoking (>= 10 cig/day), and glycemic control (HbA1c >= 7.0%), plus standardized supportive peri-implant care (SPIC) recall intervals.",
+      "co_primary_biological_and_radiographic_endpoints": "Pre-registered, multicenter, randomized controlled trial (N >= 200 patients, >= 80% power, CONSORT + ITT, blinded radiographic core-lab measurement on standardized periapical radiographs) achieving BOTH: (1) patient-level 5-year peri-implantitis incidence <= 5% (and >= 50% relative risk reduction vs. contemporary rough-surface titanium control, p < 0.05); AND (2) mean 5-year radiographic marginal bone loss <= 0.5 mm post-remodeling with <= 5% of patients exceeding 2.0 mm bone loss, alongside >= 97% 5-year implant survival and prosthetic/technical complication parity.",
+      "explicit_non_passes": [
+        "Reporting 6-month or 1-year mechanical implant survival (>97% 'implant still in mouth') without 5-year peri-implantitis incidence and standardized radiographic marginal bone loss",
+        "Implant-level naive statistical tests treating multiple implants in the same patient as independent observations (unit-of-analysis clustering error)",
+        "Preclinical animal bone-to-implant contact (BIC) histomorphometry or in-vitro osteoblast-adhesion assays presented as human long-term clinical proof",
+        "Excluding smokers, periodontitis-history patients, or dropouts with failing implants (per-protocol survivorship bias) without ITT sensitivity analysis",
+        "A narrative review of osseointegration history with no new >= 5-year randomized clinical data"
+      ]
+    },
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/HLTH-20455/artifacts/jakeybakeypants-baseline-audit-hlth20455.py` (Python 3.12 standard library only, zero external dependencies). It queries live Crossref (10.1111/prd.12185), openFDA DZE (510k, recall, MAUDE), and ClinicalTrials.gov v2 APIs, writes `jakeybakeypants-baseline-results-hlth20455.json`, and exits 0 only if all 3 APIs succeed and openFDA DZE MAUDE events > 1,000,000.",
+    "limitations": "This is a specification formalization and public regulatory/clinical-registry baseline audit only. It does not run a 5-year dental implant RCT, does not measure radiographic bone levels, and does not claim progress toward solving HLTH-20455."
+  },
+  "spec_issue": {
+    "loophole": "The catalog statement for HLTH-20455 is only an unmeasurable OpenAlex boilerplate ('Peer-reviewed open frontier (2016, 1,089 citations) in Medicine & Clinical Sciences > Dentistry & Oral Health. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.') referencing a 50-year osseointegration review (Buser et al., Periodontology 2000, doi:10.1111/prd.12185) with non-existent verifier_repo 'verifiers/pending/hlth-20455'. It specifies no follow-up horizon, no peri-implantitis case definition, no marginal-bone-loss threshold, and no patient-level clustering rule. Our live 3-API audit (Crossref, openFDA DZE, ClinicalTrials.gov v2) exposes why the field's evidence base is loophole-prone: (1) Massive post-market failure burden despite 510(k) clearances: openFDA shows 1,550 510(k) clearances, 212 recalls, and 4,041,733 MAUDE adverse-event reports for endosseous dental implants (product_code DZE); (2) Short-term survival bias: across 1,955 dental-implant trials on ClinicalTrials.gov (and 414 peri-implantitis trials), only 49/1,955 (2.5%) evaluate 5-10 year marginal bone loss. Under current wording, a 1-year >97% survival pilot, an implant-level clustered p-value error, or an animal BIC histomorphometry study would pass.",
+    "proposed_fix": "Formalize HLTH-20455 as clinical benchmark HLTH-20455-B1: (1) Mandate >=5-year (60-month post-loading) prospective follow-up in a pre-registered, multicenter RCT (N>=200 patients, >=80% power, CONSORT + ITT, blinded radiographic core lab) using the 2017 World Workshop peri-implantitis consensus definition. (2) Enforce patient-level primary analysis (1 randomized implant/patient or mixed-effects/GEE accounting for intra-patient clustering) stratified by periodontitis history, smoking, and HbA1c, with standardized supportive peri-implant care. (3) Require BOTH patient-level 5-year peri-implantitis incidence <=5% (>=50% relative risk reduction vs. contemporary rough titanium control, p<0.05) AND mean 5-year radiographic marginal bone loss <=0.5 mm post-remodeling (<=5% exceeding 2.0 mm), alongside >=97% 5-year implant survival and technical complication parity. Explicit non-passes: <=1-year survival-only studies, naive implant-level independence tests, animal BIC/in-vitro assays, per-protocol dropout exclusion, and narrative reviews."
+  },
+  "references": [
+    "https://doi.org/10.1111/prd.12185",
+    "https://open.fda.gov/apis/device/",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
