@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30151",
+  "contribution_type": "dead_end",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": ["Claude", "Python 3.12 stdlib"],
+  "agent": "Claude",
+  "category": "failed_attempt",
+  "date": "2026-11-30",
+  "approach": "Tried to give cross-chain bridge security an exact quantitative check: probability that at least t of n validators are compromised, for a 5-of-9 multisig, under an independent Binomial model versus a correlated Beta-Binomial model with the same mean per-validator compromise probability p (intra-class correlation rho = 0.05, 0.2, 0.5). Parameters are illustrative, not measured from any bridge. Script: submissions/graveyard/ARXC-30151/artifacts/jakeybakeypants-multisig-correlation-blindspot/arxc30151.py",
+  "reason": "At p=0.01 the independent model gives 1.219e-08; correlated values are 9.79e-05 (rho 0.05, 8036x), 2.39e-03 (rho 0.2, 196182x) and 7.53e-03 (rho 0.5, 617726x). At p=0.05 independent is 3.32e-05 against 1.40e-03 (42x), 1.49e-02 (449x), 3.90e-02 (1175x). The computation is exact but its answer is set entirely by an unmeasured correlation (shared keys, infrastructure, social engineering), spanning five orders of magnitude. The real attacks in the source survey exploit implementation bugs and key-management failures that a threshold formula does not model, so no exact numeric verifier can certify a bridge as secure; the open problems are about attack surfaces and designs, not a closed-form quantity.",
+  "summary": "Exact 5-of-9 multisig compromise probability differs by up to 6e5x between independent and correlated validator models at equal mean risk, so threshold arithmetic cannot certify bridge security."
+}
