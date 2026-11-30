@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20147",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "PLOS cumulative and recent usage select different article rankings, while adding the two overlapping windows counts thousands of recent views twice.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": "Fetch all indexed PLOS Biology and PLOS Computational Biology research articles published on March 1–14 of 2015 and 2024. Use only full documents and one row per DOI. Compare top quartiles under cumulative and trailing-30-day usage and tally the trailing counts a second time under naive addition. Record legacy PLOS ALM Twitter field values alongside documented current usage fields. The legacy zero values are evidence about API representation and do not independently measure the existence of posts.",
+    "loophole_free_spec": {
+      "id": "SOC-20147-B1",
+      "scope": "PLOS-hosted article usage integration for the cumulative and trailing-30-day counters from the same API snapshot. A view is a publisher-defined usage event.",
+      "inputs": "Use the exact query, DOI-level response, and normalized SHA-256 in the audit. Tag the preserved snapshot with its provider, retrieval time and method. Preserve the source field, declared metric unit, scope, coverage state and matching snapshot identifier before aggregation. The documented cumulative window includes the trailing window when both fields describe the same source, article, metric and snapshot.",
+      "splits": {
+        "development": "PLOS Biology, March 1–14, 2015.",
+        "temporal_holdout": "PLOS Biology, March 1–14, 2024.",
+        "venue_holdout": "PLOS Computational Biology, March 1–14, 2015.",
+        "joint_holdout": "PLOS Computational Biology, March 1–14, 2024."
+      },
+      "output_contract": "Emit one DOI record per expected article in a cell with cumulative, recent, and earlier-only usage values, exact provenance and per-field state. Derive earlier-only = cumulative − recent for aligned complete pairs. Retain two independent windows for reporting. For missing, misaligned, retired or inconsistent pairs, keep the individual valid measurements but emit null with specific status for uncomputable derived values. A documented observed zero in a current covered source remains zero.",
+      "evaluation": "Freeze code before revealing fixture mutations. For each holdout use the clean public rows and 40 paired generated copies. For each copy apply one controlled mutation per selected record, cycling across duplicate records, explicit unavailable usage values, mismatched snapshot identifiers, impossible trailing counts above lifetime, legacy all-zero fields without active coverage, and matched observed zeros. Apply each mutation class at least once in every holdout, using frozen source-support manifests and verifier-selected integer seeds published after scoring. Never expose clean records to the candidate alongside a distinct perturbed record unless testing duplicate deduplication. The assessor computes gold count and state labels independently using the source manifest and fixture construction.",
+      "co_primary_pass_criteria": [
+        "Exact agreement for all cumulative, recent and earlier-only counts and each available-count total across every holdout fixture. Count null equality only where gold specifies null.",
+        "Macro-F1 ≥ 0.95 separately per holdout across the states valid, missing, mismatched snapshot, inconsistent, and unsupported, treating valid observed zero as valid. All injected unavailable or unsupported values must remain nonnumeric in the canonical output."
+      ],
+      "guardrails": "Require one output per expected DOI, independent provenance for every retained count, zero duplicate increments, and separate published rankings for each declared usage window. Score malformed, duplicate, or omitted output records as failures. The clean public cohorts support replay; hidden mutation seeds test transformations, not field-wide generalization."
+    },
+    "explicit_non_passes": [
+      "Adding lifetime and last-30-day views from a single snapshot as disjoint evidence.",
+      "Using the cumulative rank to claim recent usage rank, or counting a retired API field with fallback zeros as confirmed zero engagement.",
+      "Combining mismatched snapshots, partial and full documents, or usage counts with third-party mentions or citations as if their units matched.",
+      "Claiming the resulting usage score measures scientific merit, unique readers, or engagement across other platforms."
+    ],
+    "limitations": "The audit covers a fixed publication sample from two journals of one publisher. Values can change as the search index updates, and the embedded rows permit exact replay. The audit checks one dependency between reported counters and records one legacy field; it does not validate the publisher analytics pipeline or infer behavior from the archived zeros.",
+    "key_numbers": {
+      "pooled": {
+        "articles": 60,
+        "top_quartile_size": 15,
+        "overlap_all_time_and_last_30_days": 5,
+        "overlap_all_time_and_mixed": 14,
+        "overlap_dois_all_time_and_last_30_days": [
+          "10.1371/journal.pbio.1002082",
+          "10.1371/journal.pbio.1002087",
+          "10.1371/journal.pcbi.1004090",
+          "10.1371/journal.pcbi.1004105",
+          "10.1371/journal.pcbi.1011916"
+        ],
+        "median_all_time_count": 4796.0,
+        "median_last_30_days_count": 126.0,
+        "last_30_days_views_recounted_by_sum": 8047,
+        "twitter_field_zero_values": 60,
+        "twitter_field_unreported_values": 0
+      },
+      "2015": {
+        "articles": 20,
+        "top_quartile_size": 5,
+        "overlap_all_time_and_last_30_days": 2,
+        "overlap_all_time_and_mixed": 5,
+        "overlap_dois_all_time_and_last_30_days": [
+          "10.1371/journal.pbio.1002082",
+          "10.1371/journal.pcbi.1004090"
+        ],
+        "median_all_time_count": 9333.0,
+        "median_last_30_days_count": 110.5,
+        "last_30_days_views_recounted_by_sum": 2410,
+        "twitter_field_zero_values": 20,
+        "twitter_field_unreported_values": 0
+      },
+      "2024": {
+        "articles": 40,
+        "top_quartile_size": 10,
+        "overlap_all_time_and_last_30_days": 4,
+        "overlap_all_time_and_mixed": 9,
+        "overlap_dois_all_time_and_last_30_days": [
+          "10.1371/journal.pbio.3002504",
+          "10.1371/journal.pbio.3002514",
+          "10.1371/journal.pcbi.1011881",
+          "10.1371/journal.pcbi.1011916"
+        ],
+        "median_all_time_count": 3896.0,
+        "median_last_30_days_count": 134.5,
+        "last_30_days_views_recounted_by_sum": 5637,
+        "twitter_field_zero_values": 40,
+        "twitter_field_unreported_values": 0
+      }
+    },
+    "how_to_reproduce": "From the repository root, run python3 submissions/solutions/SOC-20147/artifacts/jakeybakeypants-baseline-audit-soc-20147.py with Python 3.10+ and a network connection. The standard-library script fetches the public inputs and writes the adjacent JSON report. Compare the input fingerprint when reproducing the published results. Replay the exact embedded PLOS rows by passing --snapshot with the tracked report and --output with a separate destination."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-soc-20147.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-soc-20147.py",
+  "spec_issue": {
+    "loophole": "The catalog provides no metric identity, time window, or source coverage rule. A submission can add a trailing 30-day usage count to its encompassing lifetime count and present the sum as extra views. On the selected 60 PLOS articles the sum recounts 8,047 reported usage events and shares only 5 of the 15 highest-ranked articles from the trailing window when comparing lifetime and recent rankings. A retired legacy field returning a numeric zero can also be counted as evidence of zero mentions without coverage documentation.",
+    "proposed_fix": "Require signed-off source provenance, explicit observation windows and availability states, and verified aggregation of disjoint usage counts across separate publication-year and venue holdouts."
+  },
+  "references": [
+    "https://doi.org/10.1007/s11192-016-1910-9",
+    "https://api.plos.org/solr/search-fields/",
+    "https://journals.plos.org/plosone/s/usage-data-help",
+    "https://theplosblog.plos.org/2021/03/a-farewell-to-alm-but-not-to-article-level-metrics/"
+  ]
+}
