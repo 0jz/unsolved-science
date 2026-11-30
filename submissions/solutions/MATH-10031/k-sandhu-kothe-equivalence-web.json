@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10031",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Codex CLI",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Codex CLI",
+  "summary": "Formalizes Köthe's Conjecture (1930) in standalone Lean 4.36.0 + Mathlib v4.36.0 and proves the complete Köthe-Krempa-Sands equivalence web (MATH10031.kothe_equivalence_web, 289 declarations, standard axioms only): (1) left-ideal Köthe <-> right-ideal Köthe via MulOpposite; (2) no nonzero nil two-sided ideal => no nonzero nil left ideal <-> every nil left ideal is contained in a nil two-sided ideal (via upperNilradical and quotient NonUnitalRing QuotNR); (3) Köthe <-> the sum of any two nil left ideals is nil; (4) non-unital <-> unital rings via Dorroh unitization; (5) Köthe <-> for every nil ring R, M_2(R) is nil <-> M_n(R) is nil for all n (Krempa 1972 / Sands 1973); plus resolved special classes for commutative rings and nil-index-2 left ideals.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/k-sandhu-kothe-equivalence-web/KotheConjectureReduction.lean",
+  "reduction": {
+    "target": "Matrix-ring nilness M_2(R) / M_n(R) over nil rings and sum-of-two-nil-left-ideals (Krempa 1972; Sands 1973)",
+    "argument": "We formalize positive powers posPow x n = x^(n+1), nil elements/sets/rings, left/right/two-sided ideals, the upper nilradical upperNilradical R, quotient NonUnitalRing QuotNR I, and Dorroh unitization Dorroh R in Lean 4.36.0 + Mathlib v4.36.0. In MATH10031.kothe_equivalence_web we prove six mutual equivalences across a fixed universe u: (1) kothe_left_iff_right via R^op; (2) kothe_iff_upper_nilradical by proving upperNilradical R is a nil two-sided ideal and QuotNR (upperNilradical R) has no nonzero nil two-sided ideals; (3) kothe_iff_sum_nil_left by generating the two-sided ideal of a nil left ideal L as the directed union of finite sums L + L*r_1 + ... + L*r_k using isNil_mul_comm; (4) kotheSumNilLeft_iff_unital via Dorroh unitization Z x R; (5) kotheSumNilLeft_imp_matrix2Nil via M_2(R) = colLeftIdeal 0 + colLeftIdeal 1; (6) matrix2Nil_imp_matrixNNil via power-of-2 block doubling M_{2^(k+1)}(R) ≅ M_2(M_{2^k}(R)) and embedding M_n(R) ↪ M_{2^n}(R), together with matrixNNil_imp_kotheSumNilLeftUnital constructing an explicit m x m matrix C over the nil ring I satisfying y^j (x+y)^(m(t+1)) = sum_k (C^(t+1))_{j,k} y^k when y^m = 0. We also prove kothe_commutative and index2_left_ideal_aba_zero / index2_left_ideal_mulRight_sq."
+  },
+  "references": [
+    "https://doi.org/10.1016/0021-8693(73)90143-9"
+  ]
+}
