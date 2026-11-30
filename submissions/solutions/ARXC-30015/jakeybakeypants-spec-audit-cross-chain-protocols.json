@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30015",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30015 (arXiv:2101.12412v1, Open problems in cross-chain protocols): exposes engineering-survey tier1_formal mismatch, missing verifiers/pending/arxc-30015, truncated 357-char statement, and static-fee/zero-volatility loopholes via exact CRR HTLC free-option (2.0827% at 24h, sigma=1.0), fee-spike deficit (47,500 sat), and draining calculations. Formalizes ARXC-30015-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30015.py",
+  "payload": {
+    "problem_id": "ARXC-30015",
+    "title": "Open problems in cross-chain protocols",
+    "arxiv_metadata": {
+      "arxiv_id": "2101.12412v1",
+      "citation_date": "2021/01/29",
+      "author_count": 3,
+      "subjects": "Cryptography and Security (cs.CR); Software Engineering (cs.SE)",
+      "abstract_char_count": 594
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 23
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Cybersecurity & Cryptography",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30015",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 357,
+      "catalog_statement_truncated": true,
+      "catalog_impact_rank": "nobel"
+    },
+    "cross_chain_loophole_metrics": {
+      "htlc_24h_sigma100_free_option_pct": 2.0827,
+      "htlc_24h_sigma150_free_option_pct": 3.1236,
+      "htlc_48h_sigma150_free_option_pct": 4.4163,
+      "presigned_refund_250vb_10sat_fee": 2500,
+      "fee_spike_50sat_deficit_sat": 10000,
+      "fee_spike_200sat_deficit_sat": 47500,
+      "draining_m10_responder_locked": 10.0,
+      "draining_m10_initiator_abort_cost": 0.0
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30015-B1",
+      "name": "Adversarial Cross-Chain Atomic Swap Economic & Fee-Spike Safety Benchmark",
+      "scope_decomposition": "Separate qualitative wallet/node UX issues (Sections 1-2, 4) from formally verifiable cross-chain protocol security and incentive-compatibility mechanisms (Sections 3 and 5: fee-spike survivability, anti-draining griefing penalties, and zero-free-option atomic swap fairness).",
+      "formal_and_simulation_criteria": [
+        "1. Game-theoretic free-option bound (Section 5.2): require protocol mechanisms (e.g., symmetric collateral/griefing deposits or option-premium compensation) to bound expected net abort profit <= 0.0 under realistic volatility sigma in [0.60, 1.50] and timelocks T in [1h, 48h], eliminating the 2.0827%-4.4163% unpriced American option.",
+        "2. Dynamic fee-spike liveness (Section 3.1-3.2): verify via TLA+/Lean state-machine proof and adversarial mempool trace simulation (10x-20x fee spikes up to 200 sat/vB, defeating 2,500-sat pre-signed tx failure) that honest parties can always replace/bump fees (RBF/CPFP) before counterparty sweep timelocks expire.",
+        "3. Anti-draining capital symmetry (Section 5.1): bound responder capital lockup asymmetry <= 2x initiator committed collateral across m >= 10 parallel swap attempts, eliminating zero-cost responder lockup."
+      ],
+      "explicit_non_passes": [
+        "Assuming zero exchange-rate volatility (sigma=0) or static mempool fees when verifying atomic swap fairness/liveness.",
+        "Submitting cryptographic proofs of hash-preimage atomicity alone while ignoring Section 5.1-5.3 economic abort/griefing vectors.",
+        "Evaluating against non-existent verifiers/pending/arxc-30015 without executable adversarial traces."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30015 ('Open problems in cross-chain protocols', arXiv:2101.12412v1 by Eizinger, Hoenisch, and del Pino) has four concrete specification loopholes verified live: (1) Engineering-survey tier1_formal mismatch: live HTML inspection shows 23 headings spanning developer engineering problems (Wallets, Blockchain Monitoring, Fees, Testing, Economics of Atomic Swaps) explicitly contrasted against formal cryptographic proofs, yet the catalog tags it tier1_formal / exact_numeric_verifier with impact_rank='nobel' and a missing verifier_repo='verifiers/pending/arxc-30015'. (2) Truncated statement: catalog cuts off mid-sentence at 357 characters ('...security guarantees by...') vs. the 594-char abstract, omitting the paper's core engineering focus. (3) Static-price / static-fee protocol loopholes: our exact CRR binomial lattice shows standard HTLCs grant a 2.0827% free American option at 24h / sigma=1.0 (3.1236% at sigma=1.5; 4.4163% at 48h) vs. 0.0% under zero-volatility assumptions; pre-signed 250-vB refund txs at 10 sat/vB (2,500 sat) incur a 10,000-47,500 sat deficit under 50-200 sat/vB mempool spikes; and m=10 parallel swaps allow unbounded 10.0-to-0.0 liquidity draining.",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30015-B1 and update ARXC-30015: (1) Restore the full 594-character abstract, adjust impact_rank from 'nobel' to 'frontier', and reclassify verification from exact_numeric_verifier to a combined formal protocol state-machine + adversarial economic simulator (docker_benchmark / Lean 4 + trace verifier) scoped to Sections 3 and 5. (2) Require implemented verifier checks in verifiers/pending/arxc-30015 verifying: net abort profit <= 0 under sigma in [0.60, 1.50] across 1h-48h timelocks, honest refund liveness under 20x mempool fee spikes (up to 200 sat/vB), and <= 2x capital-lockup asymmetry under m >= 10 parallel draining attacks."
+  },
+  "references": [
+    "https://arxiv.org/abs/2101.12412v1",
+    "https://arxiv.org/html/2101.12412v1"
+  ]
+}
