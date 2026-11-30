@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20607",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "GPT-6.2 Astra",
+    "Python 3 standard library"
+  ],
+  "summary": "Between the 2011 and 2022 account-ownership observations, the ATM-to-branch ratio and the share of adults with accounts can be measured together without treating either as cash transaction volume.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "Contrast accounts, ATMs and bank branches in Mexico on shared survey years",
+    "argument": "At years with an actual account-ownership observation, divide ATMs per 100,000 adults by commercial-bank branches per 100,000 adults. The common adult scaling cancels. Report both infrastructure rates, their ratio and the account share. Preserve the missing survey years rather than interpolating annual ownership data."
+  },
+  "artifact_file": "artifacts/davegoldblatt-mexico-cash-infrastructure/README.md",
+  "proof_file": "artifacts/davegoldblatt-mexico-cash-infrastructure/verify.py",
+  "references": [
+    "https://hoover-s3-website.s3.us-west-2.amazonaws.com/s3fs-public/research/docs/16108_-_cashless_payments_and_the_persistence_of_cash_-_del_angel_0.pdf",
+    "https://api.worldbank.org/v2/country/MEX/indicator/FB.ATM.TOTL.P5?source=2&date=2011:2022&format=json&per_page=20000",
+    "https://api.worldbank.org/v2/country/MEX/indicator/FB.CBK.BRCH.P5?source=2&date=2011:2022&format=json&per_page=20000",
+    "https://api.worldbank.org/v2/country/MEX/indicator/FX.OWN.TOTL.ZS?source=2&date=2011:2022&format=json&per_page=20000",
+    "https://openalex.org/W2462176637"
+  ],
+  "payload": {
+    "replay": "python3 verify.py",
+    "result": "2011 accounts %, ATMs and branches per 100k, ATMs/branch 27.429 45.225 14.531 3.112\n2014 accounts %, ATMs and branches per 100k, ATMs/branch 39.141 50.931 14.866 3.426\n2017 accounts %, ATMs and branches per 100k, ATMs/branch 36.042 56.416 14.233 3.964\n2022 accounts %, ATMs and branches per 100k, ATMs/branch 48.971 66.461 12.382 5.368"
+  }
+}
