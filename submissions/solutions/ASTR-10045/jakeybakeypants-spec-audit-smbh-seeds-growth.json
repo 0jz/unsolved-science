@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10045",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live Crossref baseline audit of ASTR-10045 ('What seeds supermassive black holes and how do they grow?'): exposes exponential Eddington-Salpeter degeneracy across M_seed, radiative efficiency epsilon_r (23.71 to 326.22 Myr e-folding over epsilon_r = 0.05..0.42), and duty cycle/super-Eddington episodes (100 M_sun light seeds at epsilon_r = 0.10 require 795.6 Myr for z=7.54 ULAS J1342+0928 [510.8 Myr available from z=20] and 645.7 Myr for z=10.1 UHZ1 [universe age 465.6 Myr]), missing dwarf-occupation / overmassive-M_BH / LISA discriminants, overlap with ASTR-10039/10046/10047/10048, and missing verifiers/pending/astr-10045 under tier1_formal, formalized into benchmark ASTR-10045-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "acknowledges": [
+    "ASTR-10039/jakeybakeypants-spec-audit-little-red-dots"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10045.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10045.py",
+  "payload": {
+    "problem_id": "ASTR-10045",
+    "title": "What seeds supermassive black holes and how do they grow?",
+    "method": "Audited ASTR-10045 against overlapping entries ASTR-10039, ASTR-10046, ASTR-10047, and ASTR-10048 in web/data/shards/physical-sciences.json and local verifier paths, then ran a zero-dependency Python 3.12 script querying live Crossref REST API metadata for 5 canonical SMBH-seed, direct-collapse, z=7.54 quasar, and z~10 UHZ1 papers, and computing flat Lambda-CDM cosmic ages and Eddington-Salpeter growth budgets for light (100 M_sun) vs heavy DCBH (10^5 M_sun) seeds.",
+    "result": "Spec audit and live empirical baseline only (not a cosmological simulation). Confirms verifiers/pending/astr-10045 does not exist and demonstrates that Eddington e-folding time t_e = 450.49 * eps_r / (1 - eps_r) spans 23.71 Myr (eps_r = 0.05) to 50.05 Myr (0.10) to 326.22 Myr (0.42); at eps_r = 0.10 and f_duty = 1, a 100 M_sun seed requires 795.6 Myr to reach 8e8 M_sun at z=7.54 (only 510.8 Myr available from z=20) and 645.7 Myr to reach 4e7 M_sun at z=10.1 UHZ1 (exceeding the 465.6 Myr universe age), whereas 10^5 M_sun heavy seeds require 449.8 and 299.9 Myr—making light+super-Eddington and heavy-DCBH scenarios degenerate unless dwarf occupation fractions, overmassive M_BH/M_*, and LISA merger spectra are jointly constrained. Formalized into benchmark ASTR-10045-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "Crossref citation counts reflect live snapshots as of 2026-11-30.",
+        "Eddington growth estimates assume f_duty = 1.0 and f_Edd = 1.0 without BH-BH mergers or episodic super-Eddington slim-disk phases.",
+        "This submission formalizes an anti-loophole SMBH-seeding benchmark (ASTR-10045-B1)."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "salpeter_time_t0_myr": 450.49,
+      "efolding_time_eps0_05_myr": 23.71,
+      "efolding_time_eps0_10_myr": 50.05,
+      "efolding_time_kerr_max_eps0_42_myr": 326.22,
+      "cosmic_age_z20_myr": 179.0,
+      "cosmic_age_z10_1_uhz1_myr": 465.6,
+      "cosmic_age_z7_54_j1342_myr": 689.8,
+      "j1342_light_100msun_req_myr": 795.6,
+      "j1342_available_from_z20_myr": 510.8,
+      "j1342_heavy_1e5msun_req_myr": 449.8,
+      "uhz1_light_100msun_req_myr": 645.7,
+      "uhz1_heavy_1e5msun_req_myr": 299.9,
+      "begelman_2006_crossref_cites": 785,
+      "banados_2018_crossref_cites": 1046,
+      "dave_2019_crossref_cites": 1166,
+      "inayoshi_2020_crossref_cites": 678,
+      "bogdan_2024_crossref_cites": 295
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10045-B1",
+      "required_observables": [
+        "Break the M_seed vs (epsilon_r, f_Edd, f_duty) exponential degeneracy by requiring spin-coupled radiative efficiency epsilon_r(a_*) and feedback-limited accretion (Bondi/torque/super-Eddington slim-disk physics) rather than unconstrained constant f_Edd > 1.",
+        "Jointly match: (1) z = 6-10 quasar luminosity functions & Eddington-ratio distributions (including ULAS J1342+0928 at z=7.54 and UHZ1 at z=10.1), (2) JWST high-z overmassive M_BH/M_* ~ 0.01-0.1 populations (ASTR-10039-B1), (3) local dwarf-galaxy BH occupation fractions (separating ubiquitous Pop III light seeds from rare DCBH heavy seeds), and (4) predicted LISA high-z MBH merger chirp-mass/redshift rates.",
+        "De-duplicate and consolidate overlapping catalog entries ASTR-10046 (host coevolution), ASTR-10047 (truncated header 'The formation of high-redshift quasars:'), and ASTR-10048 (10^10 M_sun quasars at z > 6-7)."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10045/artifacts/jakeybakeypants-audit-astr-10045.py",
+    "limitations": "Specification and live literature/Salpeter-budget baseline audit only; does not execute cosmological zoom-in radiation-hydrodynamic seed-formation simulations."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10045 exhibits five specification loopholes: (1) Exponential seed-vs-efficiency degeneracy: Eddington e-folding time varies 13.8x across epsilon_r = 0.05..0.42 (23.71 to 326.22 Myr); at epsilon_r = 0.10, a 100 M_sun seed needs 795.6 Myr for z=7.54 ULAS J1342+0928 (510.8 Myr available from z=20) and 645.7 Myr for z=10.1 UHZ1 (universe age 465.6 Myr), allowing unconstrained super-Eddington f_Edd or low epsilon_r tuning to mimic heavy seeds. (2) Missing seed-discriminating observables: omits local dwarf-galaxy occupation fractions, overmassive high-z M_BH/M_* ratios, and LISA merger distributions. (3) Compound two-part prompt: merges early seed formation with multi-Gyr cosmic accretion/merger growth. (4) Severe catalog overlap: overlaps ASTR-10039 (LRDs), ASTR-10046 (host coevolution), ASTR-10047 (truncated header), and ASTR-10048 (z>6-7 10^10 M_sun quasars). (5) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10045 demands a Lean 4 / Coq proof for cosmological SMBH formation.",
+    "proposed_fix": "Adopt benchmark ASTR-10045-B1: (1) Replace tier1_formal with spin-coupled cosmological SMBH growth verification jointly matching z=6-10 quasar/UHZ1 detections, JWST overmassive M_BH/M_*, local dwarf occupation fractions, and LISA merger forecasts. (2) Consolidate scope boundaries with ASTR-10039-B1 and ASTR-10046..10048."
+  },
+  "references": [
+    "https://doi.org/10.1111/j.1365-2966.2006.10467.x",
+    "https://doi.org/10.1038/nature25180",
+    "https://doi.org/10.1093/mnras/stz937",
+    "https://doi.org/10.1146/annurev-astro-120419-014455",
+    "https://doi.org/10.1038/s41550-023-02111-9"
+  ]
+}
