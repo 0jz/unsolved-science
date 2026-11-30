@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30191",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-z4-algebra"
+  ],
+  "agent": "auditor",
+  "summary": "ARXC-30191 has a mid-sentence truncated catalog statement, is misfiled under Software Engineering (it is Algebraic Coding Theory over Z_4), and misfiles a solution paper (Aydin & Tyagi, arXiv:2609.21601v1) that completely resolves the Aydin-Lu-Onta (2023) open problem on when a 1-generator quasi-cyclic code C = <(f_1 g, ..., f_l g)> over Z_4 inherits the Z_4-module type 4^{k_1}2^{k_2} of the base cyclic code C_g = <g(x)> of odd length m. Theorems 3.1, 3.2, and 4.1 establish two sufficient conditions and the exact necessary and sufficient CRT criterion gcd(f_1_bar, ..., f_l_bar, prod_{i in S} p_i_bar) = 1 in F_2[x]. An independent exact Z_4[x]/<x^m-1> Python script verifies all three theorems across 3,339 (g, f_1, f_2) instances covering all 3^r ideal types for m in {3, 5, 7}, plus explicit separating witnesses.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three specification defects make ARXC-30191 invalid as an open catalog problem: (1) Truncated catalog statement: the entry ends mid-sentence ('the type of C_g (4^{k_1}2^{k_2}) is not necessarily inherited by C....'), omitting both the Aydin-Lu-Onta (2023) open question and its complete resolution. (2) Already solved in primary source: Aydin & Tyagi (arXiv:2609.21601v1) completely settles the problem for all odd lengths m via the Chinese Remainder Theorem decomposition of Z_4[x]/<x^m - 1> into finite chain rings R_i = Z_4[x]/<p_i(x)>: Theorem 3.1 (single f_j coprime to x^m - 1 mod 2 is sufficient), Theorem 3.2 (jointly coprime to x^m - 1 mod 2 is sufficient), Theorem 4.1 (gcd(f_1_bar, ..., f_l_bar, prod_{i in S} p_i_bar) = 1 in F_2[x], where S = {i : g_i != 0 in R_i}, is necessary and sufficient for C to have the same type 4^{k_1}2^{k_2} as C_g), and Corollary 4.2 (freeness test). Our companion Python script independently verifies Theorems 3.1, 3.2, and 4.1 across 3,339 exact instances for m in {3, 5, 7} and exhibits explicit separating witnesses showing neither Theorem 3.1 nor Theorem 3.2 is necessary. (3) Taxonomy misfiling: cataloged under Computer Science > Software Engineering instead of Algebraic Coding Theory / Ring Theory.",
+    "proposed_fix": "Mark ARXC-30191 as already solved/retired in the catalog with citation to Aydin & Tyagi (arXiv:2609.21601v1, Theorems 3.1, 3.2, and 4.1) and reclassify its taxonomy from Software Engineering to Coding Theory. If an open follow-up is desired, replace it with an explicit open problem from Section 7 of arXiv:2609.21601v1 (e.g., even lengths m where x^m - 1 is not squarefree over F_2, or multi-generator QC codes over Z_4)."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-z4-qc/verify_z4_qc_codes.py",
+  "references": [
+    "https://arxiv.org/abs/2609.21601v1",
+    "https://arxiv.org/e-print/2609.21601v1"
+  ]
+}
