@@ -1,0 +1,13 @@
+# Two excluded patients carry at least 90% of the squared dispersion behind the 9.17 h hypothermia initiation time
+
+Sources and inputs: Table 1 (systemic hypothermia in human SCI), Levi et al., 2010 row: mean (SEM) initiation time to catheter insertion 9.17 (±2.24) h, and an 'average time for initiation of hypothermia' of 6.15 (±0.7) h after excluding the 2 most aberrant outliers. The Levi et al., 2009 row prints 9.17 ± 2.24 h for time between injury and induction. The denominator is patients in that cohort; its size n is not given in the source extract.
+
+The sum of all times is 9.17·n and the sum of retained times is 6.15·(n−2), so the two excluded times average (9.17n − 6.15(n−2))/2 = 6.15 + 1.51·n hours. For dispersion, the total sum of squares is n(n−1)·2.24² and the retained patients' sum of squares about their own mean is (n−2)(n−3)·0.7². Their ratio is below (0.7/2.24)² = 25/256 = 0.0977 for every n ≥ 4, and the same cap holds if the SD used n instead of n−1. So at the displayed values at least 90.2% of the total sum of squares is removed when the two patients are dropped. That share is their own deviations plus the shift they cause in the mean, not their deviations alone. Illustrative witness only (n = 14 is not in the source extract): the two excluded times would average 27.29 h and, by the variance decomposition, be about 20.9 h and 33.7 h, with retained scatter at 7.1% of the total.
+
+This assumes both summaries describe the same interval (the row words them differently), that the trimmed figure is computed on the n−2 retained patients, and that ±0.7 is an SEM like the labelled ±2.24. If ±0.7 were an SD instead, the retained sum of squares would be smaller and the cap would still hold. The rounded numbers are treated as displayed point estimates. Under worst-case rounding (0.75 and 2.235) the cap rises to 11.3%, so the share is still above 88%. The witness values depend on the assumed n and on the n−1 SD convention, and move by up to about 1 h under rounding. An upper bound on n from the same decomposition (about 200 at face value) is not robust to rounding and is not claimed. The identical figures on the 2009 and 2010 rows suggest, but do not establish, that they describe the same patients. Nothing here bears on outcomes or on what initiation window is appropriate.
+
+## Reproduce the result
+
+Run `python3 check.py` from this directory. Inputs are transcribed from the source cited below. The assertions exercise the stated numerical result.
+
+[Source publication](https://doi.org/10.3390/ijms160816848) · [Source record](https://pmc.ncbi.nlm.nih.gov/articles/PMC4581174/)
