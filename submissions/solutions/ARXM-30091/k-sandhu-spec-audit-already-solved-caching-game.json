@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXM-30091",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-exact-rational"
+  ],
+  "agent": "auditor",
+  "summary": "ARXM-30091 has a mid-sentence truncated catalog statement ('This zero-sum...') and misfiles a solution paper (Csoka & Lidbetter, arXiv:1507.08425v3) that already resolves the open caching game problem of Fokkink et al. (2014) for k=2 objects in n=4 locations across all remaining Searcher energy intervals h in [7/4, 2) and [11/5, 7/3) (Theorem 1 / Table 1, Lemmas 2-5). An independent exact-rational adaptive-Searcher DP and continuous-time strategy simulator verifies all four exact minimax values (9/40, 7/30, 1/4, 9/20) while documenting minor text/strategy typos in arXiv:1507.08425v3 (Lemma 2 IS(234) vs proof's IS(134), swapped 7/9 prose in Lemmas 4-5, and a non-extremal gap at (3/10, 1/20, 0, 0) in Lemma 3's printed Searcher strategy).",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "ARXM-30091 has two primary catalog defects plus minor primary-source errata: (1) Truncated statement: the catalog description ends mid-sentence ('This zero-sum...'), omitting the parameters (k=2 objects, n=4 locations), the previously open energy intervals h in [7/4, 2) and [11/5, 7/3), and any actual question to solve. (2) Already solved in primary source: the cited paper (Csoka & Lidbetter, arXiv:1507.08425v3) is explicitly a solution paper resolving the open caching-game problem highlighted by Fokkink, op den Kelder & Pelekis (2014). Theorem 1 (Table 1) and Lemmas 2-5 determine the exact values V = 9/40 for h in [7/4, 9/5), V = 7/30 for h in [9/5, 11/6), V = 1/4 for h in [11/6, 2), and V = 9/20 for h in [11/5, 7/3), alongside Theorem 6 (asymptotic V(n,h) = h/n + o(1) for h >= n/2) and Proposition 8 (V = 1/C(n+k-1, k) for h < 1 + 1/k). (3) Primary-source verification findings: our exact-rational adaptive-Searcher DP independently confirms all four Hider upper bounds (1/4, 9/20, 9/40, 7/30), and our exact strategy simulator confirms all four matching Searcher lower bounds on extremal (x+y=1) and same-location strategies, while noting three minor errata in arXiv:1507.08425v3: Lemma 2 states Stage 2 IS(234) (which gets 1/6 < 1/4 against (2/3, 1/3, 0, 0)) whereas its proof uses IS(134) (which achieves exact 1/4); Lemmas 4-5 swap '7' and '9' in their proof prose; and Lemma 3's printed Stage 2 strategy gets 11/30 < 9/20 against the non-extremal Hider strategy (3/10, 1/20, 0, 0) at h = 11/5.",
+    "proposed_fix": "Mark ARXM-30091 as already solved/retired in the catalog (since arXiv:1507.08425v3 solves the k=2, n=4 caching game for all h), or replace it with one of the genuinely open extensions explicitly listed in Section 5 of arXiv:1507.08425v3 (e.g., the Fokkink et al. (2014) subgame-optimality conjecture for the extremal caching game where the Hider must dig total depth exactly 1, or the non-adaptive / sequential / discretized caching-game variants), with a complete, untruncated mathematical statement."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-caching-game/verify_caching_game.py",
+  "references": [
+    "https://arxiv.org/abs/1507.08425v3",
+    "https://arxiv.org/e-print/1507.08425v3"
+  ]
+}
