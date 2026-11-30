@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10025",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "Both the title and the statement of CS-10025 end 'in time for some ?': the formula that defined 'strongly sub-cubic' was stripped during import, so the entry asks a question whose quantifier and exponent are missing. It also never fixes the graph class or the weight range, and for unweighted undirected graphs a truly subcubic algorithm is already known (Seidel), so the literal question is answered yes there, while the APSP hypothesis concerns weighted directed graphs with weights up to n^c. It is filed under Robotics and given a numeric verifier.",
+  "date": "2026-11-30",
+  "payload": {
+    "tier": "tier1_formal",
+    "adapter": "exact_numeric_verifier",
+    "verifier_path": null,
+    "missing_math": "O(n^{3-delta}) for some delta > 0",
+    "settled_case": "unweighted undirected APSP in O~(n^omega)",
+    "best_known_weighted": "O(n^3 / 2^{Omega(sqrt(log n))}) (Williams 2014)",
+    "subfield_mismatch": "algorithms filed under Robotics"
+  },
+  "spec_issue": {
+    "loophole": "The statement is literally incomplete: 'computed in strongly sub-cubic time, that is, in time for some ?' has lost the expression O(n^{3-delta}) (equivalently O(n^{3-epsilon})) and the quantifier over delta > 0, so there is no well-formed question. Even after restoring the formula, the answer depends on data the entry omits. For unweighted undirected graphs, Seidel's algorithm computes APSP in O(n^omega log n) time with omega < 2.372, which is O(n^{3-delta}) for a positive delta, so the question has a positive answer in that class; the APSP hypothesis is stated for directed graphs with integer weights in [-n^c, n^c], where the best known bound is O(n^3 / 2^{Omega(sqrt(log n))}) (Williams, 2014). A submission can therefore cite Seidel and claim to answer the entry, or prove a lower bound under the hypothesis and also claim to answer it, with no way to tell which was intended. The entry also never says whether it asks for an algorithm or for a lower bound, and 'strongly sub-cubic' is used in the literature both for O(n^{3-delta}) and for O(n^{3-delta} polylog n); the fine-grained literature distinguishes truly subcubic (with poly(log M) factors) from combinatorial subcubic. exact_numeric_verifier cannot certify an asymptotic exponent, and the entry is filed under Robotics rather than Algorithms.",
+    "proposed_fix": "Restore the formula and fix the class. Replace title and statement with: 'Is there a delta > 0 and an algorithm for all-pairs shortest paths on directed graphs with n vertices and integer edge weights in [-n^c, n^c] that runs in O(n^{3-delta}) time? Equivalently, is the APSP hypothesis false for some c?' Add the settled cases as context with citations: Floyd-Warshall O(n^3); Williams 2014 O(n^3/2^{Omega(sqrt(log n))}); unweighted undirected APSP in O(n^omega log n) via Seidel; and the subcubic equivalences with (min,+) product, negative triangle and radius. Say explicitly that a submission may be either an algorithm meeting the exponent or a conditional lower bound, and under which hypothesis. Move the entry to Algorithms & Theory of Computation. Replace exact_numeric_verifier with a proof/reduction checker, or with a runtime-measurement harness on a stated graph family if empirical claims are to be accepted; a numeric verifier cannot check an asymptotic statement without a fixed instance and bound."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_computer_science",
+    "https://people.csail.mit.edu/virgi/6.1420/lecture6.pdf",
+    "https://ieeexplore.ieee.org/iel5/5669376/5670813/05671323.pdf"
+  ]
+}
