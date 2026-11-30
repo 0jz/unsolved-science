@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20100",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20100 (Bandeira, Faulwasser & Engelmann, EPSR 2024): exposes generic template boilerplate, plural open-problem ambiguity, missing verifier (verifiers/pending/phys-20100), and LinDistFlow/Minkowski feasibility & cost-aggregation loopholes, formalizing benchmark PHYS-20100-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20100.py",
+  "payload": {
+    "problem_id": "PHYS-20100",
+    "title": "An ADP framework for flexibility and cost aggregation: Guarantees and open problems",
+    "formalized_benchmark_id": "PHYS-20100-B1",
+    "source_paper": {
+      "doi": "10.1016/j.epsr.2024.110818",
+      "authors": [
+        "Maísa Beraldo Bandeira",
+        "Timm Faulwasser",
+        "Alexander Engelmann"
+      ],
+      "journal": "Electric Power Systems Research",
+      "volume": "234",
+      "article_number": "110818",
+      "published": "2024-09",
+      "openalex_id": "https://openalex.org/W4400084561",
+      "crossref_cited_by_count": 10,
+      "openalex_cited_by_count": 17,
+      "openalex_oa_status": "hybrid"
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20100-B1",
+      "target_task": "Exact-AC-feasible DSO-TSO flexibility and cost aggregation via Approximate Dynamic Programming (ADP) on standardized radial distribution feeders (IEEE 15/33/69/123-bus) with voltage, thermal, and reactive-power constraints.",
+      "required_guarantees": [
+        "Inner-approximation soundness: 100% of boundary and interior aggregated PCC (P0, Q0) operating points must admit a valid disaggregation satisfying exact nonlinear AC DistFlow (P_ij^2 + Q_ij^2 = v_i * l_ij), V_min <= V_i <= V_max, and I_ij <= I_max (zero LinDistFlow false-feasibility leakage).",
+        "Cost-aggregation accuracy: aggregated cost function C_agg(P0, Q0) must match true AC OPF disaggregation cost (including active power losses sum r_ij * l_ij) within <= 2% relative error across feasible (P0, Q0) trajectories.",
+        "Volume & runtime baseline: must report inner-region hypervolume ratio vs. exact AC feasible region (>= 85% on 33-bus feeder) and wall-clock runtime vs. brute-force multi-OPF sampling."
+      ],
+      "explicit_non_passes": [
+        "Unconstrained Minkowski sums ignoring grid voltage/thermal limits (overclaims 33.33% of DER box on 3-bus test feeder)",
+        "Lossless LinDistFlow aggregations without AC-feasibility tightening or post-disaggregation AC power-flow verification (1.63% false-feasibility rate on 3-bus feeder)",
+        "Lossless linear cost aggregation omitting quadratic branch losses (understates cost by 8.99% mean, up to 57.94% max on 3-bus feeder)"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20100-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20100/artifacts/jakeybakeypants-audit-phys-20100.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20100 suffers from four specification loopholes: (1) Its catalog statement is 181 characters of generic template boilerplate ('Peer-reviewed open frontier (2024, 17 citations)...') that never names the authors (Bandeira, Faulwasser, Engelmann, EPSR 234, 110818), ADP/DistFlow methodology, or which of the paper's plural 'open problems' is being posed; (2) verification.verifier_repo points to unimplemented verifiers/pending/phys-20100 with no test feeder, AC power-flow checker, or baseline dataset; (3) Crossref (10 citations, 33 refs) and OpenAlex (17 citations, hybrid OA) metadata are unlinked to any arXiv preprint; (4) Our live deterministic 3-bus radial feeder check (2,025 DER grid points, r=0.05, x=0.04 p.u., V in [0.95, 1.05], I_max=1.00) demonstrates why naive aggregation claims fail: unconstrained Minkowski summation overclaims AC feasibility by 33.33% (675/2025 infeasible points); lossless LinDistFlow certifies 22/1353 (1.63%) points that violate exact nonlinear AC DistFlow (worst witness p1=0.0, q1=-0.3, p2=-0.6, q2=0.3 passes LinDistFlow at V2_min=0.95079 p.u. but drops to V2_min=0.94663 p.u. under exact AC DistFlow); and omitting quadratic branch losses (up to 0.0728 p.u.) understates operating+loss cost by 8.99% mean and up to 57.94% max.",
+    "proposed_fix": "Replace the generic boilerplate with benchmark PHYS-20100-B1: require DSO-TSO flexibility and cost aggregation solvers on standard IEEE radial test feeders (15/33/69/123-bus) to (1) certify 100% inner-approximation feasibility under exact nonlinear AC DistFlow (P_ij^2 + Q_ij^2 = v_i * l_ij, V_i in [0.95, 1.05] p.u., I_ij <= I_max) across dense PCC boundary and interior samples (0% AC-infeasible disaggregations), (2) bound aggregated-vs-AC-OPF disaggregation cost error (including active losses sum r_ij * l_ij) within <= 2%, and (3) report feasible hypervolume coverage (>= 85% on IEEE 33-bus) and runtime speedup vs. brute-force AC OPF sampling, explicitly rejecting unconstrained Minkowski sums and unverified lossless LinDistFlow approximations."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.epsr.2024.110818",
+    "https://api.crossref.org/works/10.1016/j.epsr.2024.110818",
+    "https://api.openalex.org/works/https://doi.org/10.1016/j.epsr.2024.110818"
+  ]
+}
