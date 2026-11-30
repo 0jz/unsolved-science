@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10001",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "CS-10001 states P versus NP as a prose gloss ('whether every problem whose solution can be quickly verified ... can also be quickly solved') with no formal statement, no model of computation and no proof obligation, and grades it under an 'exact_numeric_verifier'. A numeric check cannot decide a separation of complexity classes, and nothing requires a proof to evade the known barriers (relativisation, natural proofs, algebrisation), so a relativising or conditional 'proof' passes as written.",
+  "date": "2026-11-30",
+  "payload": {
+    "known_barriers": {
+      "relativisation": "Baker-Gill-Solovay 1975: there exist oracles A, B with P^A = NP^A and P^B != NP^B, so any proof that relativises cannot settle P vs NP",
+      "natural_proofs": "Razborov-Rudich 1997: natural proofs cannot prove super-polynomial circuit lower bounds if strong pseudorandom generators exist",
+      "algebrisation": "Aaronson-Wigderson 2008: algebrising proofs cannot settle the question either"
+    },
+    "required_specification_missing": [
+      "model of computation (multi-tape Turing machine vs RAM vs circuits)",
+      "definition of 'quickly' as a fixed polynomial bound on a stated resource",
+      "the proposition to be proved (P != NP, or P = NP with an explicit algorithm)"
+    ],
+    "tier": "tier1_formal",
+    "adapter": "exact_numeric_verifier"
+  },
+  "spec_issue": {
+    "loophole": "The entry is a popular-science gloss of a precisely defined question, and the loss of precision is exactly what a submission can exploit. (1) No formal statement. 'Quickly verified' and 'quickly solved' are not definitions: P and NP are classes of languages decided by a deterministic or non-deterministic Turing machine in time bounded by a polynomial, and the entry does not fix the machine model, the resource, or the form of the answer (P != NP, or P = NP with an explicit algorithm and a bound). A submission can therefore choose a convenient model - circuits, RAM, or a restricted machine - and claim the statement for it. (2) The adapter cannot decide it. 'Exact algebraic/numeric verification with zero approximation' is meaningless for a separation of classes: no finite computation distinguishes P from NP, and a numerical experiment on SAT solvers or circuit sizes is evidence about instances, not about the classes. So either every honest submission fails or a numeric artefact is dressed as a proof. (3) The barriers are unmentioned. A proof of P != NP must evade relativisation (Baker-Gill-Solovay 1975: oracles exist in both directions), natural proofs (Razborov-Rudich 1997), and algebrisation (Aaronson-Wigderson 2008); the entry does not require the submission to state which barrier it evades and how, which is the single most useful check a reviewer could apply. (4) Conditional results are not separated from unconditional ones: a proof from an unproven assumption (ETH, the existence of one-way functions, or a circuit lower bound) is a different claim and must be flagged.",
+    "proposed_fix": "Fix the proposition and the proof format. Statement: 'Prove, in Lean 4 with no sorry and standard axioms only, that P != NP for multi-tape Turing machines with time measured in the number of steps and P, NP defined as the usual classes of decidable languages; or exhibit an explicit polynomial-time algorithm for an NP-complete language with its running-time bound proved.' Requirements: (i) the machine model and the resource bound are part of the formal statement, not prose; (ii) the submission states which known barrier its argument evades (relativisation, natural proofs, algebrisation) and where the evasion occurs, or proves that the argument is unaffected by that barrier; (iii) if the proof is conditional, the assumption is stated formally and the submission is filed as a conditional result, scored separately; (iv) numerical evidence (SAT-solver scaling, circuit-size data) is explicitly a non-pass and may be filed only as a tier2 experiment. Non-passes to list: prose arguments; relativising oracle constructions; proofs that assume what they prove; claims about 'all known algorithms' rather than a proved lower bound; and any submission that does not name the class definitions it uses. Remove the exact_numeric_verifier adapter for this entry; the only admissible adapters are Lean 4 and referee review."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/P_versus_NP_problem",
+    "https://en.wikipedia.org/wiki/Oracle_machine",
+    "https://en.wikipedia.org/wiki/Natural_proofs",
+    "https://www.claymath.org/millennium/p-vs-np/",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+  ]
+}
