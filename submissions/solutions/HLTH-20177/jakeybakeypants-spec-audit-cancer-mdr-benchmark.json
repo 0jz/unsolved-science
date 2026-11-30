@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20177",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: HLTH-20177 is mis-tiered as tier2_simulation and unmeasurable as written; formalized as a pharmacokinetic-safe, biomarker-selected cancer MDR reversal benchmark (HLTH-20177-B1) with a live GTEx v8, Open Targets v4, and ClinicalTrials.gov v2 baseline audit.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "payload": {
+    "problem_id": "HLTH-20177",
+    "title": "An overview of cancer multidrug resistance: a still unsolved problem",
+    "source_paper": {
+      "citation": "Lage H. An overview of cancer multidrug resistance: a still unsolved problem. Cell. Mol. Life Sci. 65(20):3145-3167 (2008). doi:10.1007/s00018-008-8111-5",
+      "type": "Comprehensive oncology review surveying ABC-transporter-mediated and non-transporter mechanisms of cancer multidrug resistance (MDR), not a hypothesis-testing clinical trial",
+      "what_it_does_not_contain": "No single falsifiable hypothesis, no tumor-type or MDR-biomarker inclusion criteria, no pharmacokinetic (PK) drug-drug interaction safety guardrail, no in-vivo therapeutic-window threshold, no randomized clinical endpoint (PFS/OS), and no falsification criterion."
+    },
+    "method": "Verified primary source metadata for Lage (2008, doi:10.1007/s00018-008-8111-5) via Crossref, audited HLTH-20177 in web/data/shards/health-sciences.json (including its mismatched tier2_simulation / docker_benchmark classification), and ran a zero-dependency Python 3.12 baseline audit querying Ensembl REST (GRCh38), GTEx v8 (54 human tissues), Open Targets v4 GraphQL across 4 canonical ABC efflux transporters (ABCB1, ABCG2, ABCC1, ABCC2), and ClinicalTrials.gov v2 for historical third-generation MDR inhibitors (tariquidar, zosuquidar).",
+    "result": "Spec audit, not an oncology breakthrough: HLTH-20177 is unmeasurable as written and mis-tiered as tier2_simulation / docker_benchmark with no implemented verifier. Our live GTEx v8 and ClinicalTrials.gov v2 baseline quantifies why 2D cell-line IC50 reversal and in-silico P-gp docking fail clinically: ABCB1 (48/54 tissues >= 1 TPM; Adrenal=155.95, Gut=24.36, Brain=8.14, Liver=7.28 TPM), ABCG2 (44/54 tissues; Brain=10.86, Gut=9.38 TPM), ABCC1 (54/54 tissues), and ABCC2 (Liver=60.10, Kidney=7.53 TPM) protect vital normal-tissue barriers, and both Phase III tariquidar trials (NCT00042302, NCT00042315) were terminated while Phase III zosuquidar (NCT00046930) yielded no FDA approval. This audit formalizes HLTH-20177 into a pharmacokinetic-safe, biomarker-selected MDR reversal benchmark (HLTH-20177-B1).",
+    "loophole": "Two structural loopholes render HLTH-20177 exploitable as cataloged: (1) Mismatched verification tier & missing verifier: HLTH-20177 is tagged tier2_simulation / docker_benchmark ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline'), yet verifiers/pending/hlth-20177 does not exist, and cancer MDR reversal cannot be solved purely in silico because three generations of potent P-gp inhibitors (verapamil, valspodar, tariquidar, zosuquidar) aced in-silico docking and 2D cell-line IC50 assays before failing in Phase III due to normal-tissue PK/BBB/hepatic toxicity. (2) Unfalsifiable placeholder statement: the catalog statement names zero tumor type, resistance mechanism, biomarker selection, PK safety boundary, or clinical endpoint (PFS/OS), allowing docking scores, 2D cell-line fold-reversal assays, unstratified all-comer trials, or review essays to claim a 'solution'.",
+    "loophole_free_spec": {
+      "id": "HLTH-20177-B1",
+      "name": "Pharmacokinetic-Safe, Biomarker-Selected Cancer MDR Reversal & Prediction Benchmark",
+      "paper_year": 2008,
+      "tier_correction": "Reclassify clinical/therapeutic MDR reversal claims to tier3_hybrid_lab / protocol_peer_review; restrict tier2_simulation strictly to pre-registered in-silico/omics resistance-prediction sub-benchmarks (Track A below).",
+      "co_primary_outcomes": [
+        "Track A (In-silico/Multi-omics MDR prediction, tier2_simulation): On locked, cohort-disjoint clinical tumor cohorts (e.g., TCGA/BeatAML/Hartwig/external biopsies with matched pre-treatment RNA/DNA/protein and RECIST/PFS response across >= 3 tumor types), predict intrinsic or acquired MDR (non-response / early progression) with external AUROC >= 0.80 and calibration ECE <= 0.05, outperforming clinical stage + ABCB1/ABCG2 expression alone by delta AUROC >= 0.08 (p < 1e-3), explicitly modeling non-efflux resistance (apoptosis/DDR/target mutation) alongside ABC efflux.",
+        "Track B (Therapeutic MDR reversal / evasion, tier3_hybrid_lab): Demonstrate a tumor-selective MDR-evading or reversal strategy (e.g., non-substrate ADC/prodrug, tumor-pH/protease-activated inhibitor, or synthetic-lethal collateral sensitivity) in >= 3 patient-derived xenograft (PDX) models with confirmed ABCB1/ABCG2-mediated resistance (tumor growth inhibition >= 70% AND >= 2x survival extension vs. standard-of-care chemotherapy alone, p < 1e-3) WITHOUT altering systemic parent-drug plasma AUC by > 25% or increasing brain/myelosuppression toxicity (grade 3/4 equivalent)."
+      ],
+      "clinical_translation_track": "Track C (HLTH-20177-I1): Pre-registered, biomarker-selected (confirmed MDR/ABCB1/ABCG2-high or resistant-relapse tumors, NOT unstratified all-comers) randomized Phase II/III clinical trial (CONSORT, ITT, 80% power) showing statistically significant PFS (HR <= 0.70) or OS (HR <= 0.75) improvement over standard of care with mandatory PK monitoring and <= 10% excess grade 3-5 treatment-related adverse events.",
+      "guardrail": "Every therapeutic candidate must quantify normal-tissue ABCB1/ABCG2/ABCC1/ABCC2 liability across BBB (brain-to-plasma ratio), hepatobiliary clearance (liver/biliary AUC), gut absorption, and myelosuppression; 2D cell-line IC50 fold-reversal without in-vivo PK/toxicity profiling is automatically rejected.",
+      "explicit_non_passes": [
+        "In-silico molecular docking or binding-affinity scores against ABCB1/ABCG2 claimed as solving cancer MDR",
+        "2D drug-resistant cell-line IC50 fold-reversal assays without in-vivo PDX efficacy and systemic PK-interaction/BBB toxicity testing",
+        "Unstratified all-comer clinical trials that do not enrich for confirmed MDR/efflux-driven tumors",
+        "Broad systemic ABC-transporter inhibitors that increase chemotherapy plasma AUC > 25% or cause excess grade 3-5 hematologic/neurologic toxicity",
+        "Narrative oncology reviews with no pre-registered quantitative or experimental validation"
+      ]
+    },
+    "baseline_audit": {
+      "data_source": "Live zero-dependency Python 3.12 queries (2026-11-30 UTC) against Crossref REST API (doi:10.1007/s00018-008-8111-5), Ensembl REST API (GRCh38), GTEx Portal API v2 (gtex_v8, 54 human tissues), Open Targets Platform v4 GraphQL for ABCB1, ABCG2, ABCC1, and ABCC2, plus ClinicalTrials.gov v2 REST API for tariquidar and zosuquidar.",
+      "caveats": [
+        "GTEx v8 bulk tissue TPM reflects physiological baseline expression in non-malignant human organs; brain capillary endothelial cells (the anatomical BBB) are a small fraction of bulk Brain_Cortex, meaning local endothelial ABCB1/ABCG2 density is even higher than bulk cortex TPM (8.14 and 10.86 TPM).",
+        "ClinicalTrials.gov v2 counts capture registered interventional trials for tariquidar (10 trials, 2 Phase III both terminated: NCT00042302, NCT00042315) and zosuquidar (3 trials, 1 Phase III: NCT00046930); earlier first/second-generation inhibitors (verapamil, cyclosporine A, valspodar) similarly failed to achieve FDA approval for MDR reversal.",
+        "API numbers reflect live releases at audit time (2026-11-30 UTC)."
+      ]
+    },
+    "key_numbers": {
+      "n_abc_transporters_audited": 4,
+      "n_gtex_tissues_per_gene": 54,
+      "abcb1_adrenal_tpm": 155.953,
+      "abcb1_liver_tpm": 7.2785,
+      "abcb1_small_intestine_tpm": 24.3608,
+      "abcb1_brain_cortex_tpm": 8.1352,
+      "abcg2_small_intestine_tpm": 9.3754,
+      "abcg2_liver_tpm": 4.0431,
+      "abcc2_liver_tpm": 60.102,
+      "abcc2_kidney_cortex_tpm": 7.5305,
+      "tariquidar_total_trials": 10,
+      "tariquidar_phase3_trials": 2,
+      "tariquidar_terminated_trials": 3,
+      "zosuquidar_total_trials": 3,
+      "zosuquidar_phase3_trials": 1,
+      "source_paper_year": 2008,
+      "source_paper_crossref_citations": 336,
+      "benchmark_pass": "NOT MET (baseline audit only): Canonical ABC efflux transporters are heavily expressed across vital normal-tissue barriers in GTEx v8 (ABCB1: Adrenal=155.953, Liver=7.2785, Gut=24.3608, Brain=8.1352 TPM; ABCG2: Gut=9.3754, Liver=4.0431 TPM; ABCC2: Liver=60.102, Kidney=7.5305 TPM), and ClinicalTrials.gov v2 documents 10 tariquidar trials (2 Phase III, 3 terminated) and 3 zosuquidar trials (1 Phase III) with zero FDA approvals. Without PK-interaction safety guardrails, biomarker-selected MDR tumors, and randomized PFS/OS endpoints, HLTH-20177 cannot be solved by in-silico docking or 2D cell-line IC50 shifts."
+    },
+    "how_to_reproduce": "Run `python3 submissions/solutions/HLTH-20177/artifacts/jakeybakeypants-baseline-audit-hlth20177.py` (Python 3.12 standard library only, zero third-party dependencies). It queries Crossref, Ensembl REST, GTEx v8, Open Targets v4 GraphQL, and ClinicalTrials.gov v2 live for ABCB1/ABCG2/ABCC1/ABCC2 and tariquidar/zosuquidar, prints the tables, writes `jakeybakeypants-baseline-results-hlth20177.json` next to the script, and exits 0 only if all 5 API sources succeed.",
+    "limitations": "This is a specification audit and public pharmacology/clinical-trial baseline only. It does not train an MDR response predictor or evaluate a new MDR-evading therapeutic. Future solutions require locked clinical-cohort or PDX/RCT validation under the appropriate tier.",
+    "references": [
+      "https://doi.org/10.1007/s00018-008-8111-5",
+      "https://clinicaltrials.gov/study/NCT00042302",
+      "https://clinicaltrials.gov/study/NCT00042315",
+      "https://clinicaltrials.gov/study/NCT00046930",
+      "https://gtexportal.org/home/"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-hlth20177.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20177.py",
+  "spec_issue": {
+    "loophole": "HLTH-20177 ('Peer-reviewed open frontier (2008, 459 citations) in Medicine & Clinical Sciences > Oncology') is a broad review (Lage 2008, Cell. Mol. Life Sci., doi:10.1007/s00018-008-8111-5) that is both unmeasurable as written and mis-tiered as tier2_simulation / docker_benchmark with no implemented verifier (verifiers/pending/hlth-20177 does not exist). It names zero tumor type, MDR biomarker selection, pharmacokinetic (PK) interaction guardrail, or clinical PFS/OS endpoint. Under this wording, in-silico P-gp docking scores or 2D cell-line IC50 fold-reversal assays—the exact surrogates that led to Phase III failures of third-generation inhibitors—could falsely claim a 'solution'. Live GTEx v8 and ClinicalTrials.gov v2 audits confirm broad normal-tissue barrier expression of ABCB1 (48/54 tissues; Adrenal=155.95, Gut=24.36, Brain=8.14, Liver=7.28 TPM), ABCG2 (44/54), ABCC1 (54/54), and ABCC2 (Liver=60.10 TPM), while both Phase III tariquidar trials (NCT00042302, NCT00042315) were terminated and Phase III zosuquidar (NCT00046930) yielded zero FDA approvals.",
+    "proposed_fix": "Formalize HLTH-20177 as pharmacokinetic-safe, biomarker-selected cancer MDR benchmark HLTH-20177-B1 and reclassify therapeutic reversal to tier3_hybrid_lab: (1) Track A (in-silico/multi-omics prediction, tier2_simulation): on locked cohort-disjoint clinical tumor cohorts (>= 3 tumor types with matched pre-treatment omics and RECIST/PFS response), predict intrinsic/acquired MDR with external AUROC >= 0.80 and ECE <= 0.05, beating stage + ABCB1/ABCG2 expression by delta AUROC >= 0.08 (p < 1e-3). (2) Track B (therapeutic MDR reversal/evasion, tier3_hybrid_lab): in >= 3 ABCB1/ABCG2-high resistant PDX models, achieve >= 70% tumor growth inhibition AND >= 2x survival extension vs. chemo alone (p < 1e-3) WITHOUT altering systemic parent-drug plasma AUC > 25% or increasing brain/myelosuppression toxicity. (3) Track C (HLTH-20177-I1): pre-registered, biomarker-selected (MDR-enriched, not all-comer) Phase II/III CONSORT ITT RCT showing PFS HR <= 0.70 or OS HR <= 0.75 with PK monitoring and <= 10% excess grade 3-5 toxicity. Explicit non-passes: in-silico P-gp docking, 2D cell-line IC50 assays without in-vivo PK/BBB safety, unstratified all-comer trials, PK-toxic systemic inhibitors, and narrative reviews."
+  },
+  "references": [
+    "https://doi.org/10.1007/s00018-008-8111-5",
+    "https://clinicaltrials.gov/study/NCT00042302",
+    "https://clinicaltrials.gov/study/NCT00042315",
+    "https://clinicaltrials.gov/study/NCT00046930",
+    "https://gtexportal.org/home/"
+  ]
+}
