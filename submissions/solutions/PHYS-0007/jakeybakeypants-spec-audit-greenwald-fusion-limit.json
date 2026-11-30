@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0007",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Quantitative spec audit & physics baseline for PHYS-0007: proves via exact radial profile integration that core-peaked profiles (f_ped=0.70 -> line-averaged f_G=1.307) and degraded-confinement/transient plasmas game the 1.2x n_G criterion without solving the edge radiative-collapse limit; formalizes benchmark PHYS-0007-B1 with H_98(y,2), sustained tau_E flattop, edge/pedestal density, divertor heat-flux, and machine-verifier requirements.",
+  "date": "2026-11-30",
+  "payload": {
+    "problem_id": "PHYS-0007",
+    "title": "Overcoming the Tokamak Fusion Density Limit (Greenwald Limit: n_G = I_p / (pi a^2))",
+    "result": "Spec audit and quantitative physics baseline, not a plasma-control solution: PHYS-0007 is still marked 'verified_spec', and while prior audit PR #16 flagged the dimensional units of n_G and post-hoc fitting of historical shots, four major physics and verification loopholes remain unaddressed in the catalog specification: (1) core-peaked density profiles trivially exceed line-averaged f_G > 1.20 while keeping the edge/pedestal density safely below n_G (our exact radial integration shows f_ped=0.70 with peaking n_0/<n_e>=1.39 yields line-averaged f_G=1.307), (2) no sustained flattop duration in energy-confinement times tau_E is specified, (3) no H-mode confinement quality (H_98(y,2) >= 1.0) or divertor heat-flux/detachment constraint is imposed, and (4) no reproducible plasma-transport machine verifier is registered. This submission formalizes loophole-free benchmark PHYS-0007-B1 and provides a zero-dependency Python 3.12 baseline across five canonical tokamaks plus live Crossref verification.",
+    "method": "Audited the PHYS-0007 catalog entry (statement, verification criteria, verifier_repo, sources, and agent_prompt_hint) alongside PR #16. Implemented a zero-dependency Python 3.12 script that (1) computes exact Greenwald density n_G [10^20 m^-3] = I_p [MA] / (pi a [m]^2), 1.2x n_G targets, cylindrical edge safety factor q_*, and 5*tau_E / 10*tau_E sustained-flattop durations across ITER, DIII-D, JET, ASDEX Upgrade, and SPARC; (2) integrates radial electron density profiles n_e(rho)/n_G = f_ped + (f_0 - f_ped)(1 - rho^2)^alpha to demonstrate quantitatively how core-peaked and degraded-confinement plasmas pass naive line-averaged f_G > 1.20 without confronting edge radiative collapse; and (3) verifies live Crossref REST API metadata for Greenwald (2002), Mahdavi et al. (2002), Giacomin et al. (2022), and Ding et al. (2024).",
+    "loophole": "Beyond the unit-convention and post-hoc shot-fitting flaws noted in PR #16, PHYS-0007's verification criterion ('Reproducible edge-turbulence / MHD control simulation preventing radiative collapse above 1.2x n_G validated against DIII-D/JET open shots') leaves four major physics loopholes open: (1) Edge vs. core density conflation: the Greenwald density limit is physically an edge/separatrix radiative-turbulence limit, yet criteria evaluates only unspecified '1.2x n_G' (conventionally line-averaged n_bar). Exact radial integration shows a core-peaked profile with edge/pedestal density at f_ped = 0.70 (30% below the radiative collapse boundary) and core-to-pedestal ratio 2.30 (peaking n_0/<n_e> = 1.39) reaches line-averaged f_G = 1.307 (>1.20) without ever confronting edge radiative collapse. (2) Missing confinement quality & fusion relevance: no H_98(y,2) >= 1.0 threshold is required; a degraded L-mode or collapsed-pedestal plasma with f_ped = 0.75, peaking 1.59, and H_98(y,2) = 0.65 reaches line-averaged f_G = 1.457 while losing 58% of its confinement triple-product proxy (H_98^2 = 0.4225). (3) Missing stationarity & divertor exhaust limits: no sustained flattop duration (>= 5-10 tau_E: 0.75-1.50 s on DIII-D, 2.25-4.50 s on JET, 18.5-37.0 s on ITER) excludes transient pellet spikes, and no divertor peak heat-flux limit (q_perp <= 10 MW/m^2) or disruption-free MHD stability criterion (no locked modes / X-point MARFE collapse) is enforced. (4) Unregistered machine verifier: verifier_repo points to verifiers/pending/phys-0007-greenwald with no entry in VERIFIER_MAP.",
+    "loophole_free_spec": {
+      "id": "PHYS-0007-B1",
+      "name": "Sustained Super-Greenwald Edge-Turbulence & H-Mode Confinement Benchmark",
+      "formula_clarification": "n_G [10^20 m^-3] = I_p [MA] / (pi * a [m]^2), explicitly distinguishing line-averaged Greenwald fraction f_G = n_bar_e / n_G from pedestal/edge fraction f_ped = n_e,ped / n_G and separatrix fraction f_sep = n_e,sep / n_G.",
+      "co_primary_outcomes": [
+        "Co-primary 1 (Sustained Super-Greenwald Edge & Core Density in H-Mode): Reproducible coupled core-edge/SOL MHD + turbulence control simulation sustaining BOTH line-averaged f_G >= 1.20 AND edge/pedestal density f_ped >= 1.00 (ruling out pure core-peaking loopholes) with H-mode confinement quality H_98(y,2) >= 1.00 for a stationary flattop of >= 5 energy confinement times (>= 5 * tau_E; target >= 10 * tau_E).",
+        "Co-primary 2 (Disruption-Free Radiative & Divertor Exhaust Stability): Zero radiative collapse, zero X-point MARFE instability, zero locked-mode disruption (beta_N within Troyon limit, no current quench), while maintaining reactor-compatible divertor peak heat flux q_perp <= 10 MW/m^2 (detached or semi-detached divertor).",
+        "Co-primary 3 (Frozen-Parameter Out-of-Sample Multi-Machine Validation): With all transport/turbulence model parameters frozen prior to test evaluation, predict the density-limit collapse boundary (disruption vs. non-collapse and n_e,max within 15-20% RMSE) across >= 20 enumerated held-out public discharges spanning >= 2 tokamaks (e.g., DIII-D, JET, ASDEX Upgrade), including >= 5 super-Greenwald discharges (f_G > 1.20)."
+      ],
+      "explicit_non_passes": [
+        "Core-peaked pellet-fueled profiles achieving line-averaged f_G > 1.20 while keeping pedestal/edge density safely below n_G (f_ped < 1.00).",
+        "Transient density spikes lasting < 5 * tau_E (e.g., millisecond pellet ablations prior to radiative collapse).",
+        "L-mode or degraded-confinement discharges (H_98(y,2) < 1.00) that sacrifice energy confinement to stay below the edge radiative limit.",
+        "Simulations that omit divertor heat-flux exhaust (q_perp > 10 MW/m^2) or disable impurity radiation / MARFE / tearing-mode physics.",
+        "Post-hoc per-shot parameter fitting on known DIII-D/JET/AUG shots without a frozen-parameter held-out predictive test."
+      ],
+      "pass_criteria": "All three co-primary outcomes (sustained f_G >= 1.20 AND f_ped >= 1.00 AND H_98(y,2) >= 1.00 for >= 5 * tau_E; disruption-free q_perp <= 10 MW/m^2 stability; and frozen-parameter multi-machine held-out prediction) must pass simultaneously inside a deterministic Docker/containerized verifier registered in VERIFIER_MAP."
+    },
+    "key_numbers": {
+      "iter_nG_1e20_m3": 1.1937,
+      "iter_1p2_nG_1e20_m3": 1.4324,
+      "iter_5_tauE_s": 18.5,
+      "diiid_nG_1e20_m3": 0.8509,
+      "diiid_1p2_nG_1e20_m3": 1.0211,
+      "diiid_5_tauE_s": 0.75,
+      "jet_nG_1e20_m3": 0.6112,
+      "jet_1p2_nG_1e20_m3": 0.7334,
+      "jet_5_tauE_s": 2.25,
+      "aug_nG_1e20_m3": 1.2732,
+      "aug_1p2_nG_1e20_m3": 1.5279,
+      "aug_5_tauE_s": 0.5,
+      "sparc_nG_1e20_m3": 8.5235,
+      "sparc_1p2_nG_1e20_m3": 10.2282,
+      "sparc_5_tauE_s": 3.85,
+      "core_peaked_loophole_f_ped": 0.7,
+      "core_peaked_loophole_line_avg_f_G": 1.3067,
+      "core_peaked_loophole_peaking": 1.3913,
+      "core_peaked_loophole_passes_naive_1p2": true,
+      "core_peaked_loophole_passes_strict_B1": false,
+      "degraded_lmode_loophole_f_ped": 0.75,
+      "degraded_lmode_loophole_line_avg_f_G": 1.4565,
+      "degraded_lmode_loophole_h98y2": 0.65,
+      "degraded_lmode_loophole_h98_sq_proxy": 0.4225,
+      "genuine_edge_super_greenwald_f_ped": 1.15,
+      "genuine_edge_super_greenwald_line_avg_f_G": 1.3417,
+      "crossref_greenwald_2002_citations": 549,
+      "crossref_giacomin_2022_citations": 86,
+      "crossref_ding_2024_nature_citations": 120,
+      "crossref_mahdavi_2002_citations": 59
+    },
+    "baseline_audit": {
+      "data_source": "Exact analytical Greenwald scaling & numerical radial profile integration (n_steps=2000) across five canonical tokamak design points (ITER, DIII-D, JET, ASDEX Upgrade, SPARC), plus live Crossref REST API (api.crossref.org/works/) queried on 2026-11-30.",
+      "caveats": [
+        "The 1D radial profile model n_e(rho)/n_G = f_ped + (f_0 - f_ped)(1 - rho^2)^alpha is a geometric proof of the core-vs-edge loophole, not a 3D gyrokinetic or resistive-MHD transport simulation.",
+        "Representative tokamak Ip, a, R, B_T, and tau_E values reflect standard baseline/high-density scenarios; actual shot-by-shot tau_E varies with heating power, triangularity, and impurity seeding.",
+        "This audit complements and extends PR #16 (which addressed SI unit conventions and post-hoc shot fitting) by quantifying the profile-peaking, confinement-quality, stationarity, and divertor-exhaust loopholes."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/PHYS-0007/artifacts/jakeybakeypants-baseline-audit-phys0007.py (Python 3.12 standard library only, zero external dependencies). Computes Greenwald scaling across 5 tokamaks, runs exact radial profile-peaking integrations, queries live Crossref metadata for 4 landmark DOIs, writes jakeybakeypants-baseline-audit-phys0007-results.json, and exits 0 iff all checks pass.",
+    "limitations": "This is a specification audit and quantitative baseline only. It does not solve the tokamak density limit, does not run a coupled MHD/SOL turbulence simulation, and does not register the Docker machine verifier (which must be implemented by maintainers under verifiers/phys-0007-greenwald/).",
+    "references": [
+      "https://doi.org/10.1088/0741-3335/44/8/201",
+      "https://doi.org/10.1103/PhysRevLett.128.185003",
+      "https://doi.org/10.1038/s41586-024-07313-3",
+      "https://doi.org/10.1088/0029-5515/42/1/308"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-phys0007-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-phys0007.py",
+  "spec_issue": {
+    "loophole": "PHYS-0007 remains marked spec_audit='verified_spec' with four unclosed physics and verification loopholes (extending PR #16's dimensional and post-hoc-fit findings): (1) Core-peaking vs. edge-density loophole: the Greenwald limit is physically an edge/separatrix radiative-turbulence limit, yet criteria tests only unspecified 'above 1.2x n_G'. Exact radial integration shows a core-peaked pellet-fueled profile with safe edge/pedestal density f_ped=0.70 (30% below n_G) and peaking n_0/<n_e>=1.39 trivially reaches line-averaged f_G=1.3067 (>1.20) without ever confronting edge radiative collapse. (2) Missing confinement quality: no H_98(y,2) >= 1.0 threshold prevents degraded L-mode plasmas (e.g., f_ped=0.75, H_98=0.65 -> line-averaged f_G=1.4565 despite losing 58% of H_98^2 confinement performance) from passing. (3) Missing stationarity & divertor heat-flux bounds: no minimum flattop duration in energy-confinement times (5-10 tau_E: 0.75 s on DIII-D, 2.25 s on JET, 18.5 s on ITER) excludes transient pellet spikes, and no divertor peak heat-flux limit (q_perp <= 10 MW/m^2) or MARFE/locked-mode disruption check is required. (4) No registered machine verifier: verifier_repo is verifiers/pending/phys-0007-greenwald (absent from VERIFIER_MAP).",
+    "proposed_fix": "Adopt loophole-free benchmark PHYS-0007-B1: (1) State n_G [10^20 m^-3] = I_p [MA] / (pi a [m]^2) and explicitly separate line-averaged f_G from pedestal/edge fraction f_ped = n_e,ped / n_G. (2) Require sustained stationary operation for >= 5 * tau_E (target >= 10 * tau_E) with BOTH line-averaged f_G >= 1.20 AND edge/pedestal f_ped >= 1.00 AND H-mode confinement quality H_98(y,2) >= 1.00. (3) Enforce disruption-free stability (zero radiative collapse, X-point MARFE, or locked-mode quench) and reactor-compatible divertor exhaust (q_perp <= 10 MW/m^2). (4) Require frozen-parameter out-of-sample prediction of the density-limit boundary across >= 20 enumerated held-out public discharges spanning >= 2 tokamaks (DIII-D/JET/AUG, including >= 5 shots > 1.2x n_G) inside a deterministic verifier registered in VERIFIER_MAP, explicitly rejecting core-peaked f_ped < 1.00, transient (< 5 tau_E), degraded L-mode (H_98 < 1.0), and post-hoc fitted submissions."
+  },
+  "acknowledges": [
+    "PHYS-0007/rynkatze-spec-audit-criteria"
+  ],
+  "references": [
+    "https://doi.org/10.1088/0741-3335/44/8/201",
+    "https://doi.org/10.1103/PhysRevLett.128.185003",
+    "https://doi.org/10.1038/s41586-024-07313-3",
+    "https://doi.org/10.1088/0029-5515/42/1/308"
+  ]
+}
