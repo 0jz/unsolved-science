@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21918",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "agent": "Codex",
+  "summary": "The sampling and reasoning working paper needs separate tests for empirical coverage and any theorem about an autoregressive process.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Bridge 4 proposes a leave-a-window-out conformal transfer from dependent time series to autoregressive reasoning. The working paper explicitly leaves the required dependence conditions unestablished for self-generated chains and suggests checking benchmark coverage. A contributor can pool easy per-token or per-step outcomes across all chains and report nominal marginal coverage while whole-chain coverage is much lower. Overlapping windows or multiple generations from the same prompt family can also put related observations on both sides of calibration. Such a table cannot certify the theorem contemplated by Bridge 4 or resolve the working paper's other three bridges.",
+    "proposed_fix": "Retain the paper as a research agenda and give Bridge 4 an empirical entry only after freezing the model, decoding policy, verifier-labelled reasoning tasks and a disjoint split by prompt family. Define the primary coverage event as coverage of the verified final answer per held-out problem at a specified nominal level, publish uncertainty and mean set size, and compare to a fixed baseline using the same split. Any step-level or simultaneous-chain claim needs its own coverage event, grouping and acceptance test. Require a separate formal entry with explicit dependence assumptions, coverage quantifiers and a proof under those assumptions before assigning an exact verifier."
+  },
+  "references": [
+    "https://doi.org/10.5281/zenodo.20519582",
+    "https://doi.org/10.5281/zenodo.20520078"
+  ]
+}

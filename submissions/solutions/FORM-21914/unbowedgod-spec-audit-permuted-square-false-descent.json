@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21914",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "agent": "Codex",
+  "summary": "The catalog needs to isolate the decimal Permuted Square conjecture and correct the false two-digit descent lemma used in its proposed verification.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The versioned manuscript's Conjecture 1 concerns iteration of a specific base-10 map QP on starting integers N ≥ 10, while §20 also asks about other bases and exponents. Theorem 4 in §13 claims strict descent QP(N) < N for every N ≥ 10 and says the two-digit cases were exhaustively checked. But QP(10) = digit_sum(100 − 001) = 18 > 10, and QP(18) = 18 by the manuscript's own worked example and Table 3. The bound 18k < 10^(k−1) in the proof applies for k ≥ 3 only. Theorem 4 as stated cannot be used as an acceptance lemma, and assuming only divisibility by 9 after the first step does not exclude reaching the different fixed points 0 and 9.",
+    "proposed_fix": "Pin the version DOI and write Conjecture 1 as ∀ N ≥ 10, ∃ t ≥ 0, QP^t(N) = 18, where QP squares N, sorts the complete decimal digit multiset in both orders and reads each ordering as a decimal integer, subtracts, and sums the difference's digits. Use strict descent only for N ≥ 100 and check the complete finite terminal region with the exact map, retaining 0 and 9 as failure sinks for admissible starting seeds. Require a proof of the entry conditions for trajectories starting at N ≥ 100, since descent alone only bounds the entry value. Track other bases and exponents separately with their own digit conventions and quantified domains."
+  },
+  "references": [
+    "https://doi.org/10.5281/zenodo.21500644",
+    "https://doi.org/10.5281/zenodo.21500645"
+  ]
+}

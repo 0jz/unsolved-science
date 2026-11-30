@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21917",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "agent": "Codex",
+  "summary": "Question B needs a stimulus-preserving null to identify dialogue coupling beyond a shared response to the same words.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Section 5.2 of the position paper proposes comparing human EEG with token- or turn-aligned model features, and allows circular shifts or a different conversation matched on stimulus statistics as surrogate pairs. A shared event such as the same salient word can produce time-locked peaks in both streams without interaction-specific coupling. Shifting one stream or pairing conversations with similar aggregate lexical statistics breaks that event alignment, so the real pair can beat such a surrogate under the common-input null. A proof about correlation or a numerically exact significance calculation would leave this failure mode intact. Section 5.2 also requires signal reliability, minimum detectable effect and a positive control before interpreting a null.",
+    "proposed_fix": "Split Questions A, B and C into independently reviewable research targets. For B, require a preregistered empirical protocol with actual token presentation timestamps, fixed EEG/model features and lag window, and a yoked replay that exposes control participants to the same dialogue content and timing without live contingency. Score a predeclared live-versus-yoked contrast with inference at the participant/session level and explicitly check residual timing and task differences. Pin the model and feature access, the signal reliability floor, minimum detectable effect and positive control. Treat circular-shift or coarse matched-dialogue controls as secondary checks."
+  },
+  "references": [
+    "https://doi.org/10.5281/zenodo.20568514",
+    "https://doi.org/10.5281/zenodo.20581739"
+  ]
+}
