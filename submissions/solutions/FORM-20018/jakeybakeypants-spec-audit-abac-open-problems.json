@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20018",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: FORM-20018 wraps Servos & Osborn's 2017 ACM Computing Surveys taxonomy on Attribute-Based Access Control (doi:10.1145/3007204; 341 OpenAlex / 226 Crossref cites) inside an inapplicable tier1_formal exact_numeric_verifier stub (verifiers/pending/form-20018) with no policy algebra, combiner semantics, or threat model. Live Python 3.12 audits expose three quantitative loopholes: (1) on 800 ABAC requests (true permit rate 0.3613), deny-all gets 0.6388 accuracy (1.0 FNR) while permit-overrides scores 0.9613 accuracy yet leaks 0.0607 unauthorized escalations (31 combiner disagreements vs deny-overrides); (2) static snapshot checks at P0 report access=false while exact BFS uncovers a 3-step delegation/hierarchy escalation breach; (3) naive linear scan over 4000 rules runs 92.1x slower than indexed lookup (54.788 vs 0.595 ms). Formalizes FORM-20018-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20018.py",
+  "references": [
+    "https://doi.org/10.1145/3007204",
+    "https://openalex.org/W2566006170",
+    "https://api.crossref.org/works/10.1145/3007204",
+    "http://arxiv.org/abs/1306.2401v4",
+    "http://arxiv.org/abs/1403.5715v5"
+  ],
+  "spec_issue": {
+    "loophole": "FORM-20018 cites Servos & Osborn (2017, 'Current Research and Open Problems in Attribute-Based Access Control', ACM Comput. Surv., doi:10.1145/3007204; 341 OpenAlex / 226 Crossref cites)—a broad survey covering ABAC formalization, delegation, administration, auditability, scalability, and hierarchies—under tier1_formal / exact_numeric_verifier (verifiers/pending/form-20018) with no concrete semantics or verifier. Three loopholes allow trivial claims: (1) Combiner & accuracy gaming: across 800 synthetic ABAC queries (36.13% true permits), deny-all attains 63.88% accuracy (0% escalation, 100% false-deny), while permit-overrides scores 96.13% accuracy yet leaks 6.07% forbidden denials (31 disagreements with deny-overrides). (2) Static-snapshot safety blindness: auditing only the initial policy state P0 reports unauthorized access=False, missing a 3-step administrative/delegation privilege escalation discovered via exact BFS (alice_delegates_temp_badge -> eve_enrolls_project_via_temp_badge -> hierarchy_grants_audit_ok_to_proj_member). (3) Toy-scale timing illusion: over 4000 rules and 1000 queries (841 permits), naive linear scanning takes 54.788 ms vs 0.595 ms for attribute-indexed evaluation (92.1x gap), hidden on toy rule counts.",
+    "proposed_fix": "Reclassify FORM-20018 to a dual-track security-verification and systems benchmark FORM-20018-B1 (tier2_simulation / docker_benchmark for scalable PDP evaluation + formal safety-reachability checking): (1) Specify exact XACML/ABAC rule-combining semantics (deny-overrides vs permit-overrides) and require zero privilege-escalation false positives (FPR=0.0) alongside <=1% false-deny FNR across overlapping hierarchical policies; (2) Require multi-step administrative/delegation safety verification (bounded model checking / exact state-space reachability over attribute-mutation rules, not just P0 static checks); (3) Enforce enterprise-scale PDP latency/throughput evaluation (>=4000 rules, >=1000 concurrent queries) with exact decision equivalence against a reference evaluator."
+  }
+}
