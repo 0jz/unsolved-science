@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-10002",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "PHYS-10002 fuses two unrelated Millennium problems (3D Navier-Stokes regularity and the Yang-Mills mass gap) under a single 'exact_numeric_verifier' criterion, fixes neither the solution class nor the equation domain, and accepts numeric evidence for an existence theorem. A numerically converged blow-up candidate, or a proof of the easier of the two statements, would pass as written.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three defects, each independently exploitable. (1) Bundling. The statement joins the Navier-Stokes existence/smoothness problem and the Yang-Mills existence/mass-gap problem with 'and'. They have disjoint statements, disjoint proof techniques and disjoint formal targets, yet one catalog id, one tier and one verifier path. A submission that proves either one is credited against the entry that claims both, so the harder half is never required; a maintainer cannot reject a Yang-Mills-only proof without rejecting the entry's own wording. (2) Adapter mismatch. Both problems are existence/uniqueness theorems over an infinite-dimensional function space. 'Exact algebraic/numeric verification with zero approximation' cannot decide either: every numerical fluid simulation has a finite grid, a finite time horizon and truncation error, so the adapter can only ever return evidence, never a proof. Conversely, the 'zero approximation' clause makes every honest numerical submission fail, so the only artifacts that can pass are ones that dress a finite computation as an exact result. (3) No solution class or domain. Global regularity is formulation-dependent: for Leray-Hopf weak solutions in 3D the question is uniqueness and regularity, for mild solutions in L^3 it is a different theorem, and the domains R^3 (finite energy, Schwartz data) and T^3 (periodic, zero mean) have different known results and different critical spaces. As written, a contributor chooses whichever formulation their lemma set makes tractable and declares the Millennium problem solved. 'Smoothness' is likewise unquantified (C^infinity for all time? bounded Sobolev norm? analyticity?), and the Yang-Mills half does not state the axiom system (Wightman vs Osterwalder-Schrader), the gauge group and representation (SU(3) without quarks?), the spacetime dimension, or the infinite-volume/continuum limit in which the mass gap must be shown positive.",
+    "proposed_fix": "Split the entry and route each half to a proof adapter only. PHYS-10002A (Navier-Stokes): fix the statement verbatim as 'For every divergence-free u0 in the Schwartz space on R^3, there exists a unique global solution u in C^infinity(R^3 x [0,inf)) to the incompressible Navier-Stokes equations with finite kinetic energy', forbid T^3, forced and averaged variants, and require a Lean 4 statement of the full quantification plus a sorry-free proof; numerical blow-up candidates and finite-time simulations are explicitly non-passing evidence and may be filed only as tier2 milestones with a stated grid/time convergence study. PHYS-10002B (Yang-Mills): fix SU(3) pure gauge theory in 4D, name the axiom system (Wightman), require the two-point function and a proof that the mass operator has a gap above the vacuum in the infinite-volume continuum limit, and require the formal statement to be machine-checked. Both halves must name the critical space (L^3 or H^{1/2}) and the norm used for smoothness. Add to the entry schema a 'statement_is_atomic' check: a statement containing 'and' between two named conjectures, or two Clay problem names, must be split. Add explicit non-passes: proof of one conjunct claimed for the pair; numerical evidence; a result in a weaker formulation (e.g. hyperdissipative NS, axisymmetric without swirl, or 2D); a finite-volume or lattice-only mass-gap bound."
+  },
+  "references": [
+    "https://www.claymath.org/millennium/navier-stokes-equation/",
+    "https://www.claymath.org/millennium/yang-mills-the-mills/",
+    "https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_existence_and_smoothness",
+    "https://en.wikipedia.org/wiki/Yang%E2%80%93Mills_existence_and_mass_gap",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_physics#Mathematical_lists"
+  ]
+}
