@@ -1,0 +1,185 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20628",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "This audit quantifies how a cross-section of older and richer economies can substitute output levels for growth, then tests whether lagged aging improves four-year forecasts of GDP per capita and GDP per person employed.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": {
+      "source_scope": "Sections 3.2 and 3.3 of Calvo-Sotomayor, Atutxa, and Aguado discuss economic growth and labor productivity. The audit extracts an aggregate prediction question. The paper's discussion of reform, older workers' individual productivity, and automation mechanisms requires other evidence.",
+      "data": "World Development Indicators, source 2, three annual series from 1991 through 2024 for the 19 national members of the G20. The script requires the complete country-year-indicator grid and records the normalized input hash.",
+      "method": "Compare the Pearson correlation between 2024 levels with the correlation between age-share changes and annualized growth over 2015–2019 and 2020–2024. Then fit three separate forecasting rules per target on the development sample and compare their mean absolute errors in each fixed holdout.",
+      "result": "The GDP-per-capita level correlation is above 0.6, while its change correlations are below 0.23 in both windows. Adding lagged age-share change to the lagged-growth regression worsens GDP-per-capita MAE in both holdouts. GDP-per-person-employed MAE improves slightly in the temporal panel and worsens in the geographic and temporal panel. The augmented regression therefore fails the proposed joint pass rule."
+    },
+    "key_numbers": {
+      "real_gdp_per_capita": {
+        "geographic_and_temporal": {
+          "country_origins": 12,
+          "mae_log_percentage_points_per_year": {
+            "lagged_growth_ols": 1.66809119,
+            "lagged_growth_plus_age_change_ols": 1.6975881,
+            "training_mean": 1.66455969
+          }
+        },
+        "pearson_share_vs_log_output_level_2024": 0.6324497,
+        "same_window_change_comparison": {
+          "2015_2019": {
+            "countries_with_rising_share_and_positive_growth": 16,
+            "pearson_share_change_vs_output_growth": 0.22096785
+          },
+          "2020_2024": {
+            "countries_with_rising_share_and_positive_growth": 19,
+            "pearson_share_change_vs_output_growth": 0.03581781
+          }
+        },
+        "temporal": {
+          "country_origins": 26,
+          "mae_log_percentage_points_per_year": {
+            "lagged_growth_ols": 1.90491867,
+            "lagged_growth_plus_age_change_ols": 1.91341681,
+            "training_mean": 1.90348425
+          }
+        }
+      },
+      "real_gdp_per_person_employed": {
+        "geographic_and_temporal": {
+          "country_origins": 12,
+          "mae_log_percentage_points_per_year": {
+            "lagged_growth_ols": 1.30961346,
+            "lagged_growth_plus_age_change_ols": 1.32083351,
+            "training_mean": 1.60425825
+          }
+        },
+        "pearson_share_vs_log_output_level_2024": 0.57851818,
+        "same_window_change_comparison": {
+          "2015_2019": {
+            "countries_with_rising_share_and_positive_growth": 14,
+            "pearson_share_change_vs_output_growth": 0.26225081
+          },
+          "2020_2024": {
+            "countries_with_rising_share_and_positive_growth": 13,
+            "pearson_share_change_vs_output_growth": 0.23449726
+          }
+        },
+        "temporal": {
+          "country_origins": 26,
+          "mae_log_percentage_points_per_year": {
+            "lagged_growth_ols": 1.26728694,
+            "lagged_growth_plus_age_change_ols": 1.26259428,
+            "training_mean": 1.41323939
+          }
+        }
+      }
+    },
+    "loophole_free_spec": {
+      "id": "SOC-20628-B1",
+      "name": "Incremental four-year forecast skill from lagged population aging",
+      "scope": "For the fixed national G20 panel, does recent change in the population share aged 65+ improve country-level forecasts of subsequent real GDP per capita and output per employed person beyond historical growth?",
+      "datasets": {
+        "source_url": "https://api.worldbank.org/v2/country/ARG;AUS;BRA;CAN;CHN;DEU;FRA;GBR;IDN;IND;ITA;JPN;KOR;MEX;RUS;SAU;TUR;USA;ZAF/indicator/SP.POP.65UP.TO.ZS;NY.GDP.PCAP.PP.KD;SL.GDP.PCAP.EM.KD?source=2&date=1991:2024&format=json&per_page=3000",
+        "countries": [
+          "ARG",
+          "AUS",
+          "BRA",
+          "CAN",
+          "CHN",
+          "DEU",
+          "FRA",
+          "GBR",
+          "IDN",
+          "IND",
+          "ITA",
+          "JPN",
+          "KOR",
+          "MEX",
+          "RUS",
+          "SAU",
+          "TUR",
+          "USA",
+          "ZAF"
+        ],
+        "feature": "World Bank SP.POP.65UP.TO.ZS at t−1 minus its value at t−5, in percentage points.",
+        "co_primary_targets": {
+          "GDP_per_capita": "World Bank NY.GDP.PCAP.PP.KD, annualized log change 25 × ln(level[t+4]/level[t]).",
+          "GDP_per_person_employed": "World Bank SL.GDP.PCAP.EM.KD, annualized log change 25 × ln(level[t+4]/level[t])."
+        },
+        "vintage": "Freeze the exact historical WDI response and record the normalized SHA-256 before comparing models. The report identifies the baseline vintage. Future revisions define a new benchmark version."
+      },
+      "input_contract": "For each outcome, issue one prediction per eligible country and origin. The forecast code receives the same outcome's lagged growth 25 × ln(level[t−1]/level[t−5]) and the 65+ share change through t−1. The evaluator joins predictions to countries and years outside the model. For the ablation, refit the same model class, preprocessing, hyperparameters and development rows with only lagged growth. Do not use external inputs or cross-outcome predictors.",
+      "split": {
+        "development_origins": [
+          1996,
+          2000,
+          2004,
+          2008
+        ],
+        "development_countries": [
+          "ARG",
+          "BRA",
+          "CAN",
+          "DEU",
+          "FRA",
+          "GBR",
+          "ITA",
+          "MEX",
+          "RUS",
+          "SAU",
+          "TUR",
+          "USA",
+          "ZAF"
+        ],
+        "historical_scoring_origins": [
+          2016,
+          2020
+        ],
+        "temporal_scoring_panel": "Development countries at the two scoring origins.",
+        "geographic_and_temporal_scoring_panel": [
+          "AUS",
+          "CHN",
+          "IDN",
+          "IND",
+          "JPN",
+          "KOR"
+        ],
+        "holdout_control": "Freeze transforms, model code and hyperparameters before scoring. The historical labels are public, so these panels provide retrospective tests. A prospective claim must repeat the frozen test at origin 2028, with predictors archived from the WDI release available on 31 December 2028 and scoring labels from a release frozen on 31 December 2034."
+      },
+      "fixed_baselines": [
+        "For each outcome, use the arithmetic mean of the development targets as a pooled constant.",
+        "For each outcome, fit pooled OLS with an intercept and the same outcome's lagged growth on development rows. Freeze the coefficients across all held-out origins and both panels."
+      ],
+      "pass_rule": "For each of the two outcomes in each of the two panels, compute MAE with equal weight per country-origin pair. Using unrounded losses, require model MAE ≤ 0.95 times the minimum of the two fixed-baseline MAEs and ≤ 0.95 times the matched age-ablation MAE. Both comparators must have positive MAE. Require finite forecasts for every expected row, publish the row-level predictions and errors from the full model, both fixed baselines and ablation, and report each origin separately. If the frozen vintage is incomplete, suspend scoring for that vintage rather than dropping cases. Five percent is a proposed minimum improvement for the benchmark.",
+      "explicit_non_passes": [
+        "Scoring a correlation of output levels against age-share levels as a forecast of economic growth.",
+        "Using the realized age-share change during the forecast window, the target value, country identifiers as a lookup, manually encoded target values, or model selection based on evaluation results.",
+        "Beating a weaker baseline while losing to the other fixed comparator, passing on only one outcome or panel, dropping adverse cases, or assigning different country weights after inspection.",
+        "Substituting total GDP, nominal GDP, output per hour, or a selected age group's estimated productivity for the specified WDI targets.",
+        "Inferring an individual worker's productivity, an automation mechanism, or a causal effect of aging from country-level correlations, forecast skill, or the age-feature ablation."
+      ]
+    },
+    "explicit_non_passes": [
+      "Scoring a correlation of output levels against age-share levels as a forecast of economic growth.",
+      "Using the realized age-share change during the forecast window, the target value, country identifiers as a lookup, manually encoded target values, or model selection based on evaluation results.",
+      "Beating a weaker baseline while losing to the other fixed comparator, passing on only one outcome or panel, dropping adverse cases, or assigning different country weights after inspection.",
+      "Substituting total GDP, nominal GDP, output per hour, or a selected age group's estimated productivity for the specified WDI targets.",
+      "Inferring an individual worker's productivity, an automation mechanism, or a causal effect of aging from country-level correlations, forecast skill, or the age-feature ablation."
+    ],
+    "how_to_reproduce": "From the repository root, run python3 submissions/solutions/SOC-20628/artifacts/jakeybakeypants-baseline-audit-soc-20628.py with Python 3.10 or newer. It fetches the public WDI API, writes the sibling results JSON, and prints the same JSON. Use --input with an archived API response to replay the same vintage or --output to write a comparison file.",
+    "limitations": "The 19-country panel is not a global sample. The data are annual, retrospective and revision-prone. A one-year reference-period lag does not reconstruct original statistical release vintages. The 2020–2024 comparison starts during the pandemic and can include rebound growth. The positive growth counts and correlations are descriptive and do not control for convergence, migration, policy, sectoral composition or common shocks. GDP per employed person is aggregate output per head and does not separate hours, composition, capital intensity or individual workers' productivity. The proposed 5% margin is an operational benchmark threshold, not a test of statistical significance or a causal estimate."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-soc-20628.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-soc-20628.py",
+  "spec_issue": {
+    "loophole": "The catalog's public-baseline requirement names no demographic input, growth target, horizon, panel, or data cutoff. A submission could use the positive cross-sectional relationship between the 65+ share and log GDP per capita in 2024 as evidence that older economies grow faster. Across the same 19 economies, that correlation is 0.63244970, while the correlation between changes in age share and annualized GDP-per-capita growth over 2020–2024 is 0.03581781. The same substitution changes the GDP-per-person-employed correlation from 0.57851818 in levels to 0.23449726 in changes. A level correlation can clear a nominal 0.5 cutoff for both outcomes while providing no out-of-sample forecast. A lagged-growth model augmented with lagged age-share change also fails the proposed improvement requirement.",
+    "proposed_fix": "Adopt SOC-20628-B1 as a macroeconomic prediction benchmark. Fix the age-share-change feature, two annualized real growth targets, a four-year horizon, training cutoff, time and geography holdouts, and the exact forecast baselines. Score every preregistered observation against the stronger baseline and a matched age-feature ablation on both targets in both panels."
+  },
+  "references": [
+    "https://doi.org/10.3390/ijerph17155277",
+    "https://data.worldbank.org/indicator/SP.POP.65UP.TO.ZS",
+    "https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.KD",
+    "https://data.worldbank.org/indicator/SL.GDP.PCAP.EM.KD"
+  ]
+}
