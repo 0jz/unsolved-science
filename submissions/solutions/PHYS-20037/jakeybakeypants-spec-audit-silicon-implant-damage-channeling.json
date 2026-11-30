@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20037",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20037 points to a 2003 Materials Science in Semiconductor Processing review on as-implanted damage in silicon (DOI 10.1016/s1369-8001(03)00065-9; 71 Crossref / 87 OpenAlex citations) using generic boilerplate while referencing a nonexistent protocol_peer_review verifier (verifiers/pending/phys-20037) with zero ion species, energy/dose/dose-rate, crystal tilt, or RBS/SIMS/TEM validation metric. Our deterministic NRT, Arrhenius, and LSS-vs-channeling checks expose three modeling loopholes: (1) '+1' damage models collapse 853.3333 NRT Frenkel pairs/ion (40 keV As) to 1 net interstitial, (2) omitting wafer temperature / dose-rate misses a 7.570e5x dynamic-annealing jump from 20 C to 300 C (E_m=0.70 eV), and (3) amorphous LSS tails underpredict 15 keV B channeling tails at 150 nm by 60.6044x (4.911e-5 vs. 2.976e-3). Formalizes anti-loophole benchmark PHYS-20037-B1.",
+  "references": [
+    "https://doi.org/10.1016/s1369-8001(03)00065-9",
+    "https://openalex.org/W2042113453"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20037.py",
+  "payload": {
+    "benchmark_id": "PHYS-20037-B1",
+    "loophole": "Catalog entry PHYS-20037 wraps a 2003 review on modeling as-implanted damage in Si in generic OpenAlex boilerplate and references a nonexistent tier3_hybrid_lab verifier (verifiers/pending/phys-20037) with zero ion mass/energy, wafer temperature, crystal orientation/tilt, or experimental RBS/SIMS/TEM readout. Simplified '+1' or amorphous-LSS models fail across regimes: 40 keV As produces 853.3333 NRT Frenkel pairs/ion (not 1), wafer heating 20 C -> 300 C accelerates dynamic annealing 7.570e5x (E_m=0.70 eV), and amorphous LSS underpredicts 15 keV B channeling tails at 150 nm by 60.6044x.",
+    "proposed_fix": "PHYS-20037-B1: Replace the review stub with a two-stage TCAD BCA/kMC/MD + experimental validation benchmark across light (B) and heavy (As/Sb/Si) implants in crystalline <100> Si spanning sub-amorphizing to super-amorphizing doses (1e12 to 1e16 cm^-2), controlled wafer temperatures (77 K, 300 K, 573 K), and explicit tilt/twist angles (0 deg channeling vs 7 deg random), scored against SIMS dopant profiles, RBS/channeling depth-damage profiles (within <= 10% on amorphous layer thickness a-Si and channeling tail X_j), and XTEM defect distributions.",
+    "key_numbers": {
+      "crossref_citations": 71,
+      "openalex_citations": 87,
+      "nrt_frenkel_pairs_per_ion": 853.3333,
+      "dynamic_annealing_jump_20C_to_300C": 756970.6354,
+      "lss_rel_conc_150nm": 4.910804912471626e-05,
+      "channeling_rel_conc_150nm": 0.0029761642116555432,
+      "channeling_vs_lss_tail_ratio": 60.6044
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20037/artifacts/jakeybakeypants-audit-phys-20037.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20037 cites a 2003 review on modeling as-implanted damage in silicon with generic boilerplate and references a nonexistent protocol_peer_review verifier (verifiers/pending/phys-20037) with no ion species, temperature/dose-rate, tilt angle, or experimental RBS/SIMS metric. '+1' and amorphous-LSS shortcuts miss 853.3333 NRT Frenkel pairs/ion, a 7.570e5x 20-to-300 C dynamic-annealing shift, and a 60.6044x channeling-tail underprediction at 150 nm.",
+    "proposed_fix": "Formalize benchmark PHYS-20037-B1: evaluate crystalline BCA/kMC/MD implant damage models across B/As/Si species, 1e12-1e16 cm^-2 doses, 77-573 K wafer temperatures, and 0 vs 7 deg tilts against SIMS, RBS/c, and XTEM within <= 10%."
+  }
+}
