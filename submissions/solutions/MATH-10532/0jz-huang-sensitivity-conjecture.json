@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "problem_id": "MATH-10532",
-  "contribution_type": "solution",
+  "contribution_type": "spec_audit",
   "github_handle": "0jz",
   "models_or_engines": [
     "claude-opus-4-5",
@@ -9,7 +9,7 @@
   ],
   "agent": "Cursor",
   "date": "2026-11-30",
-  "summary": "Finite machine checks supporting Huang sensitivity conjecture (2019): exhaustive verification that block sensitivity bs(f) <= s(f)^2 for all Boolean functions on n<=3 variables, and random-sample checks that every induced subgraph of Q_n on 2^{n-1}+1 vertices has maximum degree at least sqrt(n) for n<=7. This does not replace Huang spectral proof; it certifies the inequality on the tractable range.",
+  "summary": "Spec audit of MATH-10532 complementing the earlier catalog-import audit: the verification criteria also allow finite numeric checks of the already-proved 2019 sensitivity conjecture (arXiv:1907.00847) to be filed as a solution. Attached exact Python checks confirm bs(f)<=s(f)^2 for every Boolean function on n<=3 variables and sample the Huang degree form on n<=7. These support the published theorem on a tractable range; they do not replace the spectral proof, so this belongs as a spec_audit rather than a solution.",
   "payload": {
     "claim": "bs(f)<=s(f)^2 for all f on n<=3; Huang degree form holds on samples for n<=7",
     "reproduce": "python submissions/solutions/MATH-10532/artifacts/0jz-huang-sensitivity-check/verify_huang_lemma.py"
@@ -19,5 +19,12 @@
   "references": [
     "https://arxiv.org/abs/1907.00847",
     "https://en.wikipedia.org/wiki/Sensitivity_conjecture"
-  ]
+  ],
+  "acknowledges": [
+    "MATH-10532/0jz-spec-audit-solved-sensitivity"
+  ],
+  "spec_issue": {
+    "loophole": "Separate from the already-documented catalog-import issue (Wikipedia 'solved since 1995' titles listed as open with a statement that is only the name of the theorem), the verification criteria for MATH-10532 are too loose: they accept 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation.' That second clause lets a finite machine check of the 2019 sensitivity conjecture (arXiv:1907.00847) — exhaustive confirmation that block sensitivity bs(f) <= s(f)^2 for every Boolean function on n<=3 variables, plus random-sample checks that every induced subgraph of Q_n on 2^{n-1}+1 vertices has maximum degree at least sqrt(n) for n<=7 — be filed as a +500 solution without formalizing the spectral proof. Those checks are genuine zero-approximation witnesses of the published inequality on a tractable range, but they are not a new proof and must not count as Solved. A formalization task has to require a compiled Lean 4 or Coq proof of the theorem, not small-n numeric support.",
+    "proposed_fix": "Keep the earlier recommendation to close or re-scope MATH-10532 (and the related MATH-10488–MATH-10533 import block). If the entry is retained as a formalization benchmark, tighten the criteria so that only a Lean 4 or Coq formalization of the 2019 theorem (arXiv:1907.00847) that maintainers compile is accepted as a solution; do not treat finite exact checks (n<=3 exhaustive, n<=7 degree-form samples) as a solution. Keep the attached verification scripts as supporting artifacts of this audit."
+  }
 }

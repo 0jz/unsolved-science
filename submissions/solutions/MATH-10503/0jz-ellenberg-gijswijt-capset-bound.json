@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "problem_id": "MATH-10503",
-  "contribution_type": "solution",
+  "contribution_type": "spec_audit",
   "github_handle": "0jz",
   "models_or_engines": [
     "claude-opus-4-5",
@@ -9,7 +9,7 @@
   ],
   "agent": "Cursor",
   "date": "2026-11-30",
-  "summary": "Machine-checked support for the Ellenberg-Gijswijt cap-set upper bound (2016): explicit maximum caps of sizes 2,4,9 in F_3^{1,2,3} pass an exact no-3-AP test, and the published exponential barrier 2.756^n strictly exceeds the known maxima through n=6. This does not re-prove the polynomial method; it certifies the small-n landscape the breakthrough bounds.",
+  "summary": "Spec audit of MATH-10503: the catalog still lists the cap-set upper bound as an open tier1_formal problem, but the exponential barrier was already proved in 2016 (arXiv:1605.09223). Attached exact Python checks recover maximum cap sizes 2, 4, 9 in F_3^{1,2,3} and confirm that the published 2.756^n barrier strictly exceeds known maxima through n=6. These certify the small-n landscape of the published breakthrough; they do not re-prove the polynomial method, so this belongs as a spec_audit rather than a solution.",
   "payload": {
     "claim": "EG barrier holds against known maxima; exact caps for n<=3 verified",
     "EG_constant": 2.756,
@@ -20,5 +20,9 @@
   "references": [
     "https://arxiv.org/abs/1605.09223",
     "https://en.wikipedia.org/wiki/Cap_set"
-  ]
+  ],
+  "spec_issue": {
+    "loophole": "MATH-10503 is ingested as an open tier1_formal problem whose title and statement are only 'Upper bound for the cap set problem (…, 2016)', i.e. the already-published Ellenberg–Gijswijt bound (arXiv:1605.09223). The entry still offers +500 solution credit under an exact_numeric_verifier, so a small-n machine check — exact maximum caps of sizes 2, 4, 9 in F_3^{1,2,3} plus the published 2.756^n barrier compared with known maxima through n=6 — can be filed as a solution of a 2016 theorem without re-proving the polynomial method. That inflates the Solved tally with a literature witness rather than a new proof. The attached stdlib script is a zero-approximation check of the small-n landscape the 2016 bound controls, not a new cap-set result.",
+    "proposed_fix": "Take MATH-10503 out of the open / solution-credit pool: mark it settled by the 2016 upper bound (arXiv:1605.09223), or re-scope it as a formalization benchmark that accepts only a Lean 4 or Coq formalization of that bound. Keep the attached small-n cap checks as supporting artifacts of this audit, not as a solution."
+  }
 }

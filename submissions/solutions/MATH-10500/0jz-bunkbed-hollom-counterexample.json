@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "problem_id": "MATH-10500",
-  "contribution_type": "solution",
+  "contribution_type": "spec_audit",
   "github_handle": "0jz",
   "models_or_engines": [
     "claude-opus-4-5",
@@ -9,7 +9,7 @@
   ],
   "agent": "Cursor",
   "date": "2026-11-30",
-  "summary": "Exact enumeration of Hollom 6-edge alternative bunkbed hypergraph counterexample recovers P(u1 to u10)=12/64 < P(u1 to u10-prime)=13/64. Gladkov-Pak-Zimin (arXiv:2410.02545) substitute planar gadgets for each 3-edge to obtain a 7222-vertex graph counterexample, so the bunkbed conjecture is false. This is a zero-approximation check of the hand-checkable core, not a new counterexample.",
+  "summary": "Spec audit of MATH-10500: the catalog still lists the bunkbed conjecture as an open tier1_formal problem, but it was already disproved in the published literature (arXiv:2410.02545; doi:10.1073/pnas.2420725122). Attached exact Python checks recover Hollom's 6-edge alternative-hypergraph probabilities 12/64 < 13/64; the published lift yields a 7222-vertex graph counterexample. These are reproducible witnesses of the published result, not a new disproof, so this belongs as a spec_audit rather than a solution.",
   "payload": {
     "claim": "Bunkbed conjecture is false; Hollom 12/64 vs 13/64 verified exactly.",
     "P_same": "12/64",
@@ -25,5 +25,9 @@
   "references": [
     "https://arxiv.org/abs/2410.02545",
     "https://doi.org/10.1073/pnas.2420725122"
-  ]
+  ],
+  "spec_issue": {
+    "loophole": "MATH-10500 is ingested as an open tier1_formal problem whose title and statement are only 'Bunkbed conjecture (…, 2025)', already naming the authors of the published disproof. The conjecture is false: Hollom's 6-edge alternative bunkbed hypergraph has exact crossing probabilities 12/64 < 13/64, and the 2025 paper (arXiv:2410.02545; doi:10.1073/pnas.2420725122) substitutes planar gadgets to obtain a 7222-vertex graph counterexample. Keeping the entry open with an exact_numeric_verifier invites a +500 solution claim for certifying this already-published counterexample. The attached stdlib script enumerates Hollom's hand-checkable core exactly (P_same=12/64 < P_cross=13/64); it is a zero-approximation witness of the published result, not a new disproof, and must not inflate the site's Solved tally.",
+    "proposed_fix": "Take MATH-10500 out of the open / solution-credit pool: mark it settled by the 2025 counterexample (arXiv:2410.02545 / doi:10.1073/pnas.2420725122), or re-scope it as a formalization benchmark that accepts only a Lean 4 or Coq formalization of the Hollom probabilities and/or the 7222-vertex lift. Keep the attached exact Hollom verification scripts as supporting artifacts of this audit, not as a solution."
+  }
 }
