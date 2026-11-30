@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20041",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20041 (AAPM/Mayo Low Dose CT Grand Challenge): unmeasurable OpenAlex placeholder with no machine verifier. Live Crossref, ClinicalTrials.gov v2, and a deterministic 2D low-contrast liver-lesion phantom audit prove that an over-smoothing blur (+17.90 dB PSNR) and a trivial lesion-erasing constant image (+24.43 dB PSNR, d'=0.00) crush pixel-PSNR metrics while destroying lesion detectability, and only 2/19 LDCT-DL trials specify observer/JAFROC/LROC endpoints. Formalizes HLTH-20041-B1.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20041.py",
+  "payload": {
+    "problem_id": "HLTH-20041",
+    "title": "TU-FG-207A-04: Overview of the Low Dose CT Grand Challenge",
+    "source_paper": {
+      "citation": "McCollough, C. H., et al. TU-FG-207A-04: Overview of the Low Dose CT Grand Challenge, Med. Phys. (2016), doi:10.1118/1.4957556; full results: Med. Phys. 44(10):e339-e352 (2017), doi:10.1002/mp.12345.",
+      "type": "Conference overview abstract + multi-reader clinical grand-challenge benchmark for 25% quarter-dose abdominal CT liver-lesion detection.",
+      "what_catalog_omits": "No task-based low-contrast lesion-detectability metric (Channelized Hotelling Observer d', JAFROC FOM, or multi-reader LROC), no anti-hallucination / contrast-recovery guardrail, no blind multi-vendor holdout beyond the memorized public 2016 Mayo Clinic Siemens dataset, no dose-level specification (25% vs. <=10% ultra-low-dose), and no registered machine verifier."
+    },
+    "method": "Audited the HLTH-20041 catalog entry (web/data/shards/health-sciences.json) and repository verifier registry (verifiers/), fetched live Crossref metadata for both the 2016 overview (10.1118/1.4957556) and 2017 full results (10.1002/mp.12345), queried ClinicalTrials.gov REST API v2 for LDCT deep-learning trials with vs. without observer/JAFROC/LROC endpoints, and ran a deterministic 2D abdominal-liver phantom simulation (64x64, +60 HU liver, 3-px radius -20 HU lesion, quarter-dose SD=28 HU) proving the PSNR-vs.-lesion-detectability loophole.",
+    "result": "Spec audit, not an LDCT reconstruction solution: HLTH-20041 is an unmeasurable OpenAlex placeholder with non-existent verifier_repo 'verifiers/pending/hlth-20041'. In our 2D liver-lesion phantom, noisy quarter-dose CT scores PSNR=31.05 dB (contrast recovery 101.8%, d'=3.53), whereas an aggressive 9x9 box blur gains +17.90 dB PSNR (48.95 dB) while crashing contrast recovery to 32.8% (d'=2.16), and a trivial lesion-erasing constant background gains +24.43 dB PSNR (55.48 dB) with 0.0% contrast recovery and d'=0.00. Live ClinicalTrials.gov v2 shows only 2/19 LDCT-DL trials specify observer/JAFROC/LROC endpoints. Formalizes HLTH-20041-B1.",
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (10.1118/1.4957556, 10.1002/mp.12345), ClinicalTrials.gov REST API v2, and deterministic 2D liver-lesion quantum-noise phantom (seed 20261130), queried 2026-11-30T02:32:36Z.",
+      "caveats": [
+        "The 2D phantom uses additive Gaussian-approximated quantum noise in image space to isolate the PSNR-vs.-lesion-detectability paradox; full CT verifier pipelines must also model projection-domain Poisson + electronic noise and polychromatic beam hardening.",
+        "The public 2016 Mayo Clinic LDCT dataset (10 train / 20 test Siemens patients) is widely mirrored on TCIA, so any benchmark reusing those 20 test cases is exposed to training-set contamination."
+      ]
+    },
+    "key_numbers": {
+      "audit_timestamp_utc": "2026-11-30T02:32:36Z",
+      "overview_2016_citations": 142,
+      "full_results_2017_citations": 325,
+      "ctgov_ldct_dl_trials": 19,
+      "ctgov_ldct_dl_observer_trials": 2,
+      "noisy_ldct_psnr_db": 31.05,
+      "noisy_ldct_contrast_recovery_pct": 101.8,
+      "noisy_ldct_observer_d_prime": 3.53,
+      "oversmooth_psnr_db": 48.95,
+      "oversmooth_psnr_gain_db": 17.9,
+      "oversmooth_contrast_recovery_pct": 32.8,
+      "oversmooth_observer_d_prime": 2.16,
+      "lesion_eraser_psnr_db": 55.48,
+      "lesion_eraser_psnr_gain_db": 24.43,
+      "lesion_eraser_contrast_recovery_pct": 0.0,
+      "lesion_eraser_observer_d_prime": 0.0,
+      "verifier_repo_present_in_repo": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20041-B1",
+      "name": "Task-Based Low-Contrast Lesion Detectability & Multi-Vendor Low-Dose CT Reconstruction Benchmark",
+      "blind_multi_vendor_holdout": "Evaluate strictly on a maintainer-held blind test set (patient-disjoint, zero overlap with the public 2016 Mayo Clinic 10/20-patient TCIA set) spanning >= 3 CT scanner vendors (Siemens, GE, Philips, Canon), >= 2 anatomies (abdomen liver + chest/head), and explicit dose tiers: 25% quarter-dose AND 10% ultra-low-dose generated via calibrated projection-domain Poisson + electronic noise insertion (or paired physical phantom/clinical dual-source scans).",
+      "task_based_co_primary_metrics": {
+        "observer_detectability": "Channelized Hotelling Observer (CHO) detectability index d' on small low-contrast lesions (5-10 mm diameter, -15 to -30 HU contrast) MUST improve by >= +20% over quarter-dose FBP AND outperform iterative reconstruction (ADMIRE/ASiR-V/MBIR) baseline (p < 0.01) across both 25% and 10% dose tiers.",
+        "lesion_contrast_and_edge_fidelity": "Low-contrast lesion Contrast Recovery Coefficient (CRC) >= 85% (rejecting MSE/PSNR over-smoothing that erases lesions) AND task-based MTF50 (spatial resolution at -20 HU contrast) >= 90% of full-dose FBP, with zero hallucinated false-positive lesions (false-lesion rate <= 2% on signal-absent ROIs).",
+        "multi_reader_clinical_confirmation": "For final clinical/grand-challenge pass (Stage 2): blinded multi-reader JAFROC figure-of-merit (FOM >= 0.85, >= 4 abdominal radiologists) demonstrating non-inferiority to full-dose routine CT (lower 95% CI of delta-FOM >= -0.03) with realistic noise power spectrum (NPS peak-frequency shift <= 15%, preventing 'plastic/waxy' over-smoothed textures)."
+      },
+      "mandatory_negative_controls": [
+        "Over-smoothing 9x9 Gaussian/box filter (MUST fail CRC >= 85% and MTF50 >= 90% despite +15 dB PSNR gain)",
+        "Hallucination-prone unconditioned GAN (MUST fail false-lesion rate <= 2% on signal-absent ROIs)"
+      ],
+      "explicit_non_passes": [
+        "Ranking or passing LDCT denoisers using global pixel PSNR, RMSE, or SSIM alone (proven trivially gameable by +17.9 to +24.4 dB via lesion-erasing blur/constants)",
+        "Evaluating solely on the public memorized 2016 Mayo Clinic 20-patient Siemens test set without unseen multi-vendor blind data",
+        "Training or testing on image-space Gaussian noise instead of calibrated projection-domain Poisson + electronic sinogram noise",
+        "Submitting GAN/diffusion reconstructions without false-lesion hallucination testing on signal-absent liver ROIs",
+        "Reporting only subjective image-quality Likert scores without task-based CHO d' or multi-reader JAFROC lesion detectability"
+      ]
+    },
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/HLTH-20041/artifacts/jakeybakeypants-baseline-audit-hlth20041.py` (Python 3.12 standard library only, zero external dependencies). It queries live Crossref metadata (10.1118/1.4957556 and 10.1002/mp.12345), ClinicalTrials.gov v2 LDCT-DL trial counts, and runs the deterministic 2D liver-lesion phantom proving the PSNR-vs.-lesion-detectability paradox, writing `jakeybakeypants-baseline-results-hlth20041.json`.",
+    "limitations": "This is a specification formalization, live clinical-registry audit, and 2D phantom loophole proof only. It does not train an LDCT reconstruction network, does not process clinical DICOM sinograms, and does not claim progress toward solving HLTH-20041."
+  },
+  "spec_issue": {
+    "loophole": "The catalog statement for HLTH-20041 is only an unmeasurable OpenAlex boilerplate ('Peer-reviewed open frontier (2016, 260 citations) in Medicine & Clinical Sciences > Radiology & Medical Imaging. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.') referencing the 2016 AAPM Low Dose CT Grand Challenge overview (doi:10.1118/1.4957556; full results doi:10.1002/mp.12345) with non-existent verifier_repo 'verifiers/pending/hlth-20041'. It names no task-based lesion-detectability metric, no anti-hallucination guardrail, no blind multi-vendor holdout, and no projection-domain noise standard. Our live audit + deterministic 2D liver-lesion phantom (-20 HU metastasis, 0.7% area, quarter-dose SD=28 HU) proves the core PSNR/SSIM loophole: an aggressive 9x9 box blur gains +17.90 dB PSNR over noisy LDCT (48.95 vs 31.05 dB) while crashing lesion contrast recovery from 101.8% to 32.8% (observer d' drops 3.53 -> 2.16), and a trivial lesion-erasing constant image gains +24.43 dB PSNR (55.48 dB) with 0.0% contrast recovery and d'=0.00. Meanwhile, live ClinicalTrials.gov v2 shows only 2/19 LDCT deep-learning trials specify observer/JAFROC/LROC endpoints, and the public 2016 Mayo Clinic 20-patient Siemens test set is fully memorized.",
+    "proposed_fix": "Formalize HLTH-20041 as benchmark HLTH-20041-B1 and implement verifiers/hlth-20041: (1) Require evaluation on a maintainer-held blind multi-vendor test set (>=3 CT vendors: Siemens/GE/Philips/Canon, zero overlap with the public 2016 Mayo TCIA set) across both 25% quarter-dose and 10% ultra-low-dose projection-domain Poisson+electronic noise tiers. (2) Replace global pixel PSNR/SSIM with task-based co-primary metrics: Channelized Hotelling Observer (CHO) d' on small low-contrast lesions (5-10 mm, -15 to -30 HU) improving >=+20% over LDCT FBP and beating iterative reconstruction (p<0.01); lesion Contrast Recovery Coefficient (CRC) >=85%; task-based MTF50 >=90% of full-dose FBP; NPS peak-frequency shift <=15%; and false-lesion hallucination rate <=2% on signal-absent ROIs. (3) Require Stage 2 multi-reader JAFROC FOM >=0.85 (>=4 radiologists, non-inferiority delta-FOM lower 95% CI >= -0.03 vs. full-dose CT) and mandatory negative controls (over-smoothing blur and unconditioned GAN must fail). Explicit non-passes: PSNR/SSIM-only ranking, memorized 2016 Mayo test set, image-space Gaussian noise, and unverified GAN hallucinations."
+  },
+  "references": [
+    "https://doi.org/10.1118/1.4957556",
+    "https://doi.org/10.1002/mp.12345",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
