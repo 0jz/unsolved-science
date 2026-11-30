@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20108",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit of FORM-20108: catalog ingests Alexander Gorodnik's closed-access 35-page AIM workshop compendium ('Open problems in dynamics and related fields', J. Mod. Dyn. 1(1):1-35, 2007; doi:10.3934/jmd.2007.1.1; oa_status=closed) as a generic OpenAlex stub with exact_numeric_verifier, specifying none of the collected problems across measure rigidity, Diophantine approximation, arithmetic geometry, and quantum chaos—many of which have since seen major resolutions among its 35 citing works (2009-2026); formalized as FORM-20108-B1 with live Crossref/OpenAlex/arXiv checks (24/41 citations, 0 arXiv matches) and a deterministic x2/(x2,x3) mod 1 rigidity-hypothesis check.",
+  "references": [
+    "https://doi.org/10.3934/jmd.2007.1.1",
+    "https://api.crossref.org/works/10.3934/jmd.2007.1.1",
+    "https://api.openalex.org/works/W1992532192",
+    "https://doi.org/10.4007/annals.2026.204.2.4"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20108.py",
+  "spec_issue": {
+    "loophole": "FORM-20108 is an OpenAlex stub for Gorodnik (2007, doi:10.3934/jmd.2007.1.1) with adapter='exact_numeric_verifier' (verifiers/pending/form-20108) exhibiting four critical loopholes: (1) Closed-access multi-author workshop compendium: the 35-page AIM workshop report ('Emerging applications of measure rigidity', oa_status='closed', 0 arXiv exact matches) collects numerous distinct conjectures across dynamical systems, Diophantine approximation, arithmetic geometry, and quantum chaos without picking any single problem; (2) Stale 2007 open-status assumption: OpenAlex records 35 citing works (2009-2026) including landmark resolutions/advances on periodic torus orbits (Duke 2009), global rigidity of higher-rank Anosov actions (Invent. 2014), prime-time horocycle flows (JMPA 2014), and effective unipotent equidistribution (Annals 2026), so an agent could submit an already-solved sub-problem from the 2007 list; (3) Missing rank and positive-entropy hypotheses: in measure rigidity on T^1=R/Z, omitting positive entropy allows the finite orbit {1/5,2/5,4/5,3/5} invariant under both x2 and x3 as a trivial non-Lebesgue measure, while omitting higher-rank allows rank-1 x2 Bernoulli measures (e.g. p=0.25, entropy 0.811278 bits < 1); (4) Verifier mismatch: homogeneous/ergodic rigidity theorems cannot be certified by exact_numeric_verifier without Lean 4 / Coq formalization.",
+    "proposed_fix": "Formalize FORM-20108-B1 by extracting only still-open problems from Gorodnik (2007) verified against the 2007-2026 literature (excluding settled items like higher-rank Anosov global rigidity or already-proved equidistribution cases), pinning for each entry the exact phase space (e.g. G/Gamma or T^d), acting group/rank (rank-1 unipotent vs. higher-rank diagonalizable), measure/entropy hypotheses (e.g. positive metric entropy, ergodicity), and switching verification.adapter from 'exact_numeric_verifier' to 'formal_proof'."
+  }
+}
