@@ -1,0 +1,7 @@
+# Two functions of Galileo's book metaphor
+
+In the letter to Benedetto Castelli (Florence, 21 December 1613), Galileo treats Scripture and nature as deriving from the divine Word. His interpretive problem concerns accommodation to readers and apparent conflict with natural inquiry. The Royal Society identifies manuscript EL/G1/1 and provides the document images. In the Assayer (1623), the passage about the universe as a book gives triangles and circles as examples of mathematical characters. The immediate test there is whether the reader knows the language needed to understand it.
+
+These two records let a reader test a later allusion. A reference to geometric figures identifies the second passage. A claim about reconciling a reading of Joshua with the natural order points to the first. Tanzella-Nitti's discussion of Galileo and the theological use of the two-book image (pp. 17–18) motivates this distinction. Neither textual match establishes direct borrowing without further transmission evidence.
+
+[Catalog source](https://doi.org/10.29285/actapinteriana.2020.6.11) · [Tanzella-Nitti, full article](https://acta-pinteriana.hu/archivum/acta_pinteriana-6_tanzella-nitti_a.pdf) · [Castelli manuscript](https://makingscience.royalsociety.org/items/el_g1_1/letter-from-galileo-galilei-to-padre-benedetto-castelli-dated-at-florence) · [The Assayer in translation](https://web.stanford.edu/~jsabol/certainty/readings/Galileo-Assayer.pdf)
