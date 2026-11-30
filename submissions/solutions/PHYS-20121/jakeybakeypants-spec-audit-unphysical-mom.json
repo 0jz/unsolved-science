@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20121",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit: PHYS-20121 (Unphysical Moment-Method Solutions of an Approximate Integral Equation of Electrostatics) wraps a closed-access 2017 IEEE AP Magazine paper (Fikioris et al., 59(3):142-153) under tier2_simulation / docker_benchmark with no baseline, geometry (h, a), discretization sweep, or physical regularity metric. Formalized as PHYS-20121-B1. Live Crossref/OpenAlex check verifies the closed-access record, and an exact pulse-MoM solve of the reduced thin-wire kernel (h=1.0, a=0.05) across N in {11, 21, 41, 81} shows residual_Linf stays <= 8.882e-16 while at N=81 (dz/a=0.494) min_q plunges to -0.792 with 8 sign flips and total variation jumping from 0.1751 (N=11) to 11.379 (N=81).",
+  "references": [
+    "https://doi.org/10.1109/map.2017.2686318",
+    "https://api.crossref.org/works/10.1109/map.2017.2686318",
+    "https://api.openalex.org/works/https://doi.org/10.1109/map.2017.2686318"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20121.py",
+  "spec_issue": {
+    "loophole": "The catalog entry references a closed-access IEEE Antennas and Propagation Magazine article (Fikioris et al. 2017, oa_url=null) under tier2_simulation / docker_benchmark ('objectively beating the public baseline'), yet defines no public baseline, no wire aspect ratio a/h, no discretization regime N (or dz/a), and no physical admissibility check on the solved charge density q(z). As demonstrated in the artifact (pulse-basis point-matching MoM for h=1.0, a=0.05), grading by matrix residual ||Zq - 1||_inf alone passes violently oscillating unphysical solutions at N=81 (dz/a=0.494): residual_Linf=8.882e-16 even as min_q=-0.792 (unphysical sign reversal), sign_flips=8, and total variation explodes 65x from 0.1751 (N=11) to 11.379 (N=81).",
+    "proposed_fix": "Formalize as PHYS-20121-B1: fix a public thin-wire benchmark suite (h=1.0, a/h in {0.05, 0.01}, constant V_0=1) swept across fine discretizations N in {41, 81, 161, 321} where dz/a < 1; require any regularized reduced-kernel or exact-cylindrical-kernel solver to simultaneously satisfy (1) physical positivity q(z) >= 0 on [-h, h], (2) bounded total variation TV(q) converging as N grows (no sign-flip blow-up), (3) matrix/potential residual <= 1e-3 against the exact 3D cylindrical surface kernel reference, and (4) matching total capacitance C = int q(z) dz within 0.5% of the exact cylindrical-wire benchmark."
+  }
+}
