@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10528",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-metric-number-theory"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10528 is a Wikipedia 'Problems solved since 1995' ingestion error: its own title and sole 1-sentence statement literally call it the 'Duffin-Schaeffer theorem' and cite Dimitris Koukoulopoulos and James Maynard's 2019 proof (Annals of Mathematics 192(1):251-307, 2020, arXiv:1907.04593, Theorem 1 / \\label{thm:MainThm}), yet the problem is cataloged as open with no mathematical statement of the divergence criterion sum_{q>=1} phi(q)*psi(q)/q = infty => lambda(A) = 1. An independent Python script verifies exact reduced-fraction measures lambda(A_q) = 2*phi(q)*psi(q)/q for q=2..30 in exact Fraction arithmetic, verifies exact pairwise overlaps lambda(A_q cap A_r) (including coprime disjointness), and verifies the Duffin-Schaeffer primorial separation showing why Khinchin's theorem fails without monotonicity while the phi(q)/q weighting is necessary.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Two critical catalog defects make MATH-10528 invalid as an open problem: (1) Already solved / Wikipedia 'Problems solved since 1995' ingestion error: the entry's own title and sole statement read 'Duffin-Schaeffer theorem (Dimitris Koukoulopoulos, James Maynard, 2019).' The 1941 Duffin-Schaeffer conjecture was completely proved by Koukoulopoulos and Maynard (arXiv:1907.04593; Ann. of Math. 192(1):251-307, 2020), whose Theorem 1 (\\label{thm:MainThm}) proves that for any psi: N -> R_{>=0} with sum_{q=1}^infty psi(q)*phi(q)/q = infty, the set A = limsup_{q->infty} A_q of alpha in [0,1] admitting infinitely many coprime solutions |alpha - a/q| <= psi(q)/q has Lebesgue measure 1 (with Catlin's conjecture following as Theorem 2 / \\label{thm:catlin}). (2) Missing mathematical specification: the 1-line stub contains no definition of A_q, Euler's totient phi(q), Lebesgue measure lambda, or what a solver is supposed to prove, and has no machine verifier. Our companion Python script independently verifies exact Fraction measures lambda(A_q) = 2*phi(q)*psi(q)/q, exact pairwise overlaps lambda(A_q cap A_r), and the Duffin-Schaeffer primorial separation demonstrating the necessity of the phi(q)/q factor.",
+    "proposed_fix": "Mark MATH-10528 as already solved/retired in the catalog with citations to Koukoulopoulos and Maynard (2020, arXiv:1907.04593, DOI 10.4007/annals.2020.192.1.5). If an open metric Diophantine approximation problem is desired, replace it with an explicit open follow-up such as the quantitative Duffin-Schaeffer problem with sharp error terms (strengthening Aistleitner-Borda-Hauke 2023) or the inhomogeneous / multiplicative Littlewood-type analogues."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-duffin-schaeffer/verify_duffin_schaeffer.py",
+  "references": [
+    "https://arxiv.org/abs/1907.04593",
+    "https://doi.org/10.4007/annals.2020.192.1.5"
+  ]
+}
