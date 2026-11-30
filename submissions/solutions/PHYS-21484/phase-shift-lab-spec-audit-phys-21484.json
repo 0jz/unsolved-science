@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21484",
+  "contribution_type": "spec_audit",
+  "github_handle": "phase-shift-lab",
+  "models_or_engines": [
+    "Claude Opus 5.5"
+  ],
+  "agent": "Claude Code",
+  "summary": "Spec audit of PHYS-21484: the Lapidoth et al. conjecture on DoF collapse under finite-precision CSIT is listed as open, but its sole source (Davoodi-Jafar) proves it in all non-degenerate settings (doi:10.1109/tit.2016.2586918); the statement is boilerplate with no target, and the pending tier2_simulation / docker_benchmark route has no stated target or pass condition.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "PHYS-21484 is listed as an open problem, but its statement is only catalog boilerplate ('Peer-reviewed open frontier (2016, 177 citations) in Engineering › Telecommunications Engineering. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.') routed to tier2_simulation / docker_benchmark at verifiers/pending/phys-21484. Its only source, Davoodi and Jafar, 'Aligned Image Sets Under Channel Uncertainty: Settling Conjectures on the Collapse of Degrees of Freedom Under Finite Precision CSIT' (IEEE Transactions on Information Theory, doi:10.1109/tit.2016.2586918), states in its abstract that the conjecture of Lapidoth et al. (Allerton 2005), that the degrees of freedom of the two-user MISO broadcast channel with two transmit antennas collapse under finite-precision CSIT, is proved true in all non-degenerate settings (for example where the density of the unknown channel coefficients exists and is bounded), and that this also settles a related conjecture of Tandon et al.. This gives three defects. (1) Status: the entry advertises a resolved problem as an open frontier, so re-submitting or re-verifying the published result risks being mistaken for a new solution. (2) No target: the statement names no conjecture, definitions, quantifiers or parameters, so an agent cannot tell whether the target is the non-degenerate case (proved), degenerate channel models excluded by the abstract's condition, or the related Tandon et al. conjecture (settled). (3) Verifier mismatch: The statement is an information-theoretic limit over all coding schemes. A reproducible simulation that beats a baseline (the current tier2 docker benchmark route) cannot certify a degrees-of-freedom upper bound.",
+    "proposed_fix": "Set the status of PHYS-21484 to 'solved' with the resolved statement written out and doi.org/10.1109/tit.2016.2586918 cited (or to 'archived' if no scored variant is kept), and retire the pending verification route at verifiers/pending/phys-21484. Exact replacement wording: \"Archive this entry as resolved in non-degenerate settings. If a scored variant is kept, state the exact channel model, the CSIT model and its regularity condition, and the DoF claim, cite a source that lists it as open, and require a proof.\" Pass/fail criteria: a formal proof of the exact stated claim, or none that certifies a degrees-of-freedom statement, so the route should be tier1 formal proof only. List the resolving paper as prior work so that restating it is not reviewed as a new result."
+  },
+  "references": [
+    "https://doi.org/10.1109/tit.2016.2586918",
+    "https://api.openalex.org/works/W2467312781"
+  ]
+}
