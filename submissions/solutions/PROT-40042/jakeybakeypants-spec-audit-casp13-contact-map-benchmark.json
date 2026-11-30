@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40042",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Specification audit of PROT-40042 ('Deep-learning contact-map guided protein structure prediction in CASP13', Proteins 2019, DOI 10.1002/prot.25792; 194 Crossref / 222 OpenAlex citations). Our live Crossref and RCSB PDB v2 audit exposes three structural defects: (1) Catalog duplication & obsolescence—PROT-40042 duplicates PROT-40012 (CASP Round XIII, 10.1002/prot.25823, 507 Crossref cites) and PROT-40018 (Multiple deep neural networks in CASP13, 10.1002/prot.25834, 309 Crossref cites) with identical generic CASP RMSD/lDDT boilerplate and a non-existent verifier_repo (verifiers/pending/prot-40042), despite 2018 CASP13 monomer folding being superseded by AlphaFold2 in 2020; (2) Binary 8 A C-beta contact-map chirality & sparsity loophole—our exact 3D geometric proof (L=100) demonstrates that a mirror reflection (x, y, z) -> (x, y, -z) preserves 100.0% of binary 8 A Top-L/5 long-range contact precision while inverting 100.0% of chiral tetrahedron volumes into unphysical D-amino acids; and (3) Post-2024 blind frontier shift—live RCSB PDB v2 counts show 37,561 post-2024-10-01 protein entries including 13,536 (36.04%) heteromeric complexes, 2,576 RNA-containing structures, and 28,470 (75.80%) protein-ligand complexes where contact-map monomer folding is obsolete. We recommend deduplicating/archiving CASP13 monomer tasks or replacing criteria with PROT-40042-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40042.py",
+  "spec_issue": {
+    "loophole": "1. Catalog duplication & superseded benchmark: PROT-40042 (10.1002/prot.25792, 194 Crossref cites) is one of three near-identical 2019 CASP13 entries in life-sciences.json alongside PROT-40012 (10.1002/prot.25823, 507 cites) and PROT-40018 (10.1002/prot.25834, 309 cites), all sharing identical generic CASP RMSD/lDDT criteria and non-existent verifiers/pending/* repos. Because CASP13 monomer folding (2018) was superseded by AlphaFold2 (2020) and all CASP13 targets are now memorized in modern model weights, evaluating against CASP13 allows trivial historical pass-through. 2. Binary 8 A C-beta contact-map chirality & sparsity loophole: Contact-map evaluation (Top-L/5 long-range |i-j| >= 24 precision at 8 A C-beta) is invariant to mirror reflections and ignores >95% of pairwise atomic geometry. Our exact 3D geometric proof (L=100 helical hairpin) proves a mirror reflection (x, y, z) -> (x, y, -z) achieves 100.0% Top-L/5 binary contact precision while inverting 100.0% of local chiral centers into unphysical D-amino acids, and fails to verify side-chain packing, stereochemical bond/clash validity, or inter-chain interfaces. 3. Monomer-only scope ignores modern blind frontiers: Live RCSB PDB v2 audit of 37,561 post-2024-10-01 protein entries shows 13,536 (36.04%) are heteromeric multi-chain complexes, 2,576 contain RNA, and 28,470 (75.80%) contain non-polymer ligands—none of which are tested by single-chain CASP13 contact-map metrics.",
+    "proposed_fix": "Either (A) deduplicate and retire PROT-40042 alongside PROT-40012/PROT-40018 as a superseded historical CASP13 monomer milestone, OR (B) upgrade its specification to the post-2024 blind all-atom 3D complex/RNA benchmark PROT-40042-B1 (tier2_simulation): (1) Strict Post-Cutoff Blind Holdout: Evaluate exclusively on PDB entries released strictly after the model's training cutoff (e.g., >=2024-10-01, <30% sequence identity to training clusters) spanning heteromeric protein complexes (>=2 distinct chains), protein-RNA / orphan RNA structures, and protein-small-molecule ligand complexes, with PDB template access disabled. (2) End-to-End 3D Chiral All-Atom Coordinates (No Contact-Map-Only Scoring): Require full 3D atomic coordinates scored by SE(3)-equivariant (chirality-sensitive) all-atom metrics—DockQ >= 0.49 (medium/high interface quality) and interface lDDT-Cbeta/all-atom lDDT >= 0.75 on heteromers, RNA lDDT >= 0.65 / TM-score >= 0.50 on blind RNA targets, and ligand pocket-aligned RMSD <= 2.0 A with PoseBusters chemical validity >= 95% on protein-ligand complexes—plus MolProbity clashscore <= 15 and 0% D-amino-acid chiral inversions. (3) Statistical Baseline Gate: Outperform open-weight AlphaFold3-class / Boltz-1 / Chai-1 baselines with bootstrapped 95% CI across >=50 stratified post-cutoff targets."
+  },
+  "payload": {
+    "source_paper": {
+      "doi": "10.1002/prot.25792",
+      "title": "Deep-learning contact-map guided protein structure prediction in CASP13",
+      "journal": "Proteins: Structure, Function, and Bioinformatics",
+      "year": 2019,
+      "crossref_citations": 194,
+      "openalex_citations_in_catalog": 222
+    },
+    "catalog_duplication": [
+      {
+        "problem_id": "PROT-40012",
+        "doi": "10.1002/prot.25823",
+        "year": 2019,
+        "crossref_citations": 507
+      },
+      {
+        "problem_id": "PROT-40018",
+        "doi": "10.1002/prot.25834",
+        "year": 2019,
+        "crossref_citations": 309
+      }
+    ],
+    "baseline_audit": {
+      "script": "artifacts/jakeybakeypants-baseline-audit-prot40042.py",
+      "results_json": "artifacts/jakeybakeypants-baseline-results-prot40042.json",
+      "apis_queried": [
+        "Crossref REST API (10.1002/prot.25792, 10.1002/prot.25823, 10.1002/prot.25834)",
+        "RCSB PDB Search API v2 (post-2024-10-01 proteins, heteromers, RNA structures, protein-ligand complexes)"
+      ]
+    },
+    "key_numbers": {
+      "prot40042_crossref_citations": 194,
+      "prot40012_crossref_citations": 507,
+      "prot40018_crossref_citations": 309,
+      "chirality_proof_chain_length": 100,
+      "mirror_top_L_over_5_precision": 1.0,
+      "mirror_chiral_quads_inverted_pct": 100.0,
+      "rcsb_post_2024_10_01_total_proteins": 37561,
+      "rcsb_post_2024_10_01_heteromers": 13536,
+      "rcsb_post_2024_10_01_heteromers_share_pct": 36.04,
+      "rcsb_post_2024_10_01_rna_structures": 2576,
+      "rcsb_post_2024_10_01_protein_ligand_complexes": 28470,
+      "rcsb_post_2024_10_01_protein_ligand_share_pct": 75.8
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "PROT-40042-B1",
+      "recommended_action": "Deduplicate/retire superseded CASP13 monomer entry (duplicate of PROT-40012/PROT-40018) OR upgrade to post-2024 blind all-atom complex/RNA benchmark.",
+      "recommended_tier": "tier2_simulation",
+      "holdout_rule": "Strictly post-cutoff PDB entries (>=2024-10-01, <30% seqID to training set), zero template leakage.",
+      "metrics": "SE(3)-equivariant all-atom 3D coordinates: heteromer DockQ >= 0.49 & interface lDDT >= 0.75; RNA lDDT >= 0.65 / TM >= 0.50; ligand pocket RMSD <= 2.0 A & PoseBusters validity >= 95%; MolProbity clashscore <= 15; 0% D-amino-acid chiral inversions.",
+      "baseline_gate": "Statistically significant improvement (bootstrapped 95% CI) over open-weight Boltz-1 / Chai-1 / AF3-class baselines across >=50 stratified targets."
+    },
+    "explicit_non_passes": [
+      "Reporting binary 8 A C-beta contact-map Top-L/5 precision without full 3D chiral all-atom coordinates and stereochemical validation.",
+      "Evaluating modern models on historical 2018 CASP13 monomer targets already memorized in pretraining weights.",
+      "Scoring single-chain monomeric accuracy alone while omitting heteromeric interfaces, RNA structures, and small-molecule ligand pockets.",
+      "Using mirror-invariant distance-matrix metrics (e.g., dRMSD or binary contacts) without checking signed chiral volumes and MolProbity clashscore."
+    ],
+    "how_to_reproduce": "python3.12 submissions/solutions/PROT-40042/artifacts/jakeybakeypants-baseline-audit-prot40042.py",
+    "limitations": "Live Crossref citation counts and RCSB PDB post-2024-10-01 entry counts increase monotonically over time; exact counts reflect the UTC timestamp in jakeybakeypants-baseline-results-prot40042.json."
+  }
+}
