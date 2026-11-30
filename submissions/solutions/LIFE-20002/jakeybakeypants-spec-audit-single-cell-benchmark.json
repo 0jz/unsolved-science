@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20002",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Specification audit of LIFE-20002 ('Defining and benchmarking open problems in single-cell analysis', Nature Biotechnology, 2025-07-01, DOI 10.1038/s41587-025-02694-w; 58 Crossref / 107 OpenAlex citations). The catalog misclassifies this computational multi-task single-cell benchmarking framework as tier3_hybrid_lab / protocol_peer_review with a non-existent verifier_repo (verifiers/pending/life-20002) and no specific task or metric. Our live GitHub REST API audit confirms 23 active `task_*` repositories under `openproblems-bio` (including `task_batch_integration`, `task_perturbation_prediction`, `task_grn_inference`, `task_foundation_models`, and `task_spatial_decomposition`), proving umbrella bundling without a concrete task makes pass/fail undefined. Furthermore, our exact mathematical proofs demonstrate two canonical single-cell metric loopholes: (1) pure isotropic Gaussian noise achieves near-perfect batch mixing (`batch_ASW = 0.9998`) while destroying all biological cell-type structure (`raw_bio_silhouette = -0.0445`); and (2) on a 2,000-gene perturbation transcriptome (5% true DEGs), predicting the unperturbed control mean achieves all-gene Pearson `r = 0.9905` despite `delta-R^2 = 0.0`. We propose reclassifying LIFE-20002 to tier2_simulation under benchmark LIFE-20002-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-life20002.py",
+  "spec_issue": {
+    "loophole": "1. Tier mismatch & umbrella meta-benchmark bundling: LIFE-20002 cites the Nature Biotechnology (2025) Open Problems in Single-Cell Analysis paper, which defines a containerized computational benchmarking platform (`openproblems-bio`, 23 active `task_*` repositories confirmed via live GitHub API). Classifying it as `tier3_hybrid_lab / protocol_peer_review` with a non-existent `verifiers/pending/life-20002` repo and no concrete task, dataset split, or metric leaves pass/fail completely undefined. 2. Batch-integration over-correction loophole (exact proof): Single-axis batch-mixing metrics can be trivially gamed by collapsing biological variance; our exact simulation (120 cells, 3 cell types, 2 batches) proves pure isotropic Gaussian noise achieves `batch_ASW = 0.9998` while destroying all cell-type separation (`raw_bio_silhouette = -0.0445`). 3. Perturbation-prediction control-mean loophole (exact proof): On sparse single-cell perturbation datasets (2,000 genes, 5% true DEGs), a zero-parameter predictor that always outputs the unperturbed control mean achieves all-gene Pearson `r = 0.9905` while scoring `delta-R^2 = 0.0`—making raw expression correlation meaningless. Without donor/cell-line held-out splits, Pareto bio-vs-batch gating, and delta-expression / mean-baseline beating requirements, trivial or data-leaking models appear state-of-the-art.",
+    "proposed_fix": "Reclassify LIFE-20002 from tier3_hybrid_lab to tier2_simulation (`docker_benchmark` wired directly to version-pinned Viash/Nextflow containers from `openproblems-bio`) and scope verification to benchmark LIFE-20002-B1 across two flagship anti-loophole tasks: Task A (Batch Integration — `task_batch_integration`): Require simultaneous Pareto dominance on both biological conservation and batch mixing across >=5 multi-donor/multi-protocol datasets with held-out donors/tissues—specifically harmonic mean of scaled `bio_conservation` (NMI, ARI, cLISI, bio_ASW, isolated-label F1 >= 0.70) AND `batch_correction` (iLISI, batch_ASW, kBET, graph connectivity >= 0.70), strictly beating Harmony, scVI, and Scanorama (bootstrapped 95% CI) while disqualifying any method whose `bio_ASW` or rare-cell-type recall drops below the unintegrated baseline. Task B (Unseen Perturbation Prediction — `task_perturbation_prediction`): Require strictly unseen perturbation / unseen cell-type holdout splits (zero donor/gene leakage) evaluated on **delta-expression** relative to unperturbed controls—specifically Top-50/Top-100 DEG `delta-R^2`, `delta-Pearson r`, and directional sign-accuracy—strictly outperforming both the unperturbed control mean AND the dataset-mean perturbation baseline (bootstrapped 95% CI, paired Wilcoxon p < 0.01) alongside deterministic container reproducibility."
+  },
+  "payload": {
+    "source_paper": {
+      "doi": "10.1038/s41587-025-02694-w",
+      "title": "Defining and benchmarking open problems in single-cell analysis",
+      "journal": "Nature Biotechnology",
+      "publication_date": "2025-07-01",
+      "crossref_citations": 58,
+      "openalex_citations_in_catalog": 107
+    },
+    "baseline_audit": {
+      "script": "artifacts/jakeybakeypants-baseline-audit-life20002.py",
+      "results_json": "artifacts/jakeybakeypants-baseline-results-life20002.json",
+      "apis_queried": [
+        "Crossref REST API (https://api.crossref.org/works/10.1038/s41587-025-02694-w)",
+        "GitHub REST API (https://api.github.com/orgs/openproblems-bio/repos)"
+      ]
+    },
+    "key_numbers": {
+      "crossref_citations": 58,
+      "openproblems_bio_active_task_repos": 23,
+      "noise_collapse_batch_asw": 0.9998,
+      "noise_collapse_raw_bio_silhouette": -0.0445,
+      "control_mean_all_gene_pearson_r": 0.9905,
+      "control_mean_delta_r2": 0.0
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "LIFE-20002-B1",
+      "recommended_tier": "tier2_simulation",
+      "container_harness": "Version-pinned Viash/Nextflow containers from openproblems-bio.",
+      "task_a_batch_integration": "Pareto gate requiring harmonic mean of bio-conservation >= 0.70 AND batch-correction >= 0.70 across >=5 multi-donor datasets, beating Harmony/scVI/Scanorama (95% CI) without degrading rare-cell-type recall below unintegrated baseline.",
+      "task_b_perturbation_prediction": "Unseen-perturbation and unseen-cell-type holdouts scored on Top-50/100 DEG delta-R^2, delta-Pearson r, and directional sign accuracy, strictly beating both unperturbed control-mean and dataset-mean perturbation baselines (Wilcoxon p < 0.01)."
+    },
+    "explicit_non_passes": [
+      "Optimizing single-axis batch-mixing scores (batch_ASW/iLISI) by over-correcting or collapsing cell-type biological variance.",
+      "Reporting raw all-gene Pearson r on perturbation prediction without subtracting unperturbed control expression (delta-R^2 / delta-Pearson on true DEGs).",
+      "Random cell-level train/test splitting across donors or shared perturbations (leaking donor/batch identity into test cells).",
+      "Claiming progress on an unversioned subset of 1-2 toy datasets without containerized reproducibility across the pinned openproblems-bio harness."
+    ],
+    "how_to_reproduce": "python3.12 submissions/solutions/LIFE-20002/artifacts/jakeybakeypants-baseline-audit-life20002.py",
+    "limitations": "Live Crossref citation counts and `openproblems-bio` GitHub repository counts evolve over time; exact counts reflect the UTC timestamp in jakeybakeypants-baseline-results-life20002.json."
+  }
+}
