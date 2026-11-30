@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20559",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "Reading Table 2's 'b' and 'c' marks as possibly overlapping study groups bounds the number of distinct rituximab studies with significant FVC improvement at [1,1], [4,5], [10,12], [4,5] and [4,5] for the 3-, 6-, 12-, 24-month and latest follow-ups. The text's headline counts (1, 7, 11, 2, 5) fall inside those bounds only at 3 months, 12 months and latest follow-up. At 24 months the text gives 2/9 (22%) where the table implies 4/9 to 5/9 (44–56%). At 6 months the text's 'seven' exceeds its own breakdown (3+1+1 = 5), and that breakdown matches the table only if its controls-only study is the one that worsened, leaving 4 improving studies.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-rtx-fvc-vote-count-overlap-bounds/audit.md",
+  "spec_issue": {
+    "loophole": "Table 2 reports rituximab FVC improvement as two superscripted counts per timepoint (for example '2c (10%) and 10b (50%)'), while the Results text gives one headline count plus a breakdown. The footnotes are not in the source extract. The counts reconcile if b means significant versus baseline, c means versus controls, and a study significant against both is counted in each group. Under that reading the 12-month FVC and DLCO rows rebuild exactly, but the 24-month FVC row and the 6-month headline do not. The share of studies 'showing FVC improvement' therefore depends on which sentence or cell is read: 22% versus 44–56% at 24 months, and 50% versus 29–36% at 6 months. At latest follow-up the counts agree, but the text prints 5 studies as 14.7% (of all 34) while the table uses 6 as denominator.",
+    "proposed_fix": "For each timepoint, report disjoint counts (significant versus baseline only, versus controls only, versus both), separately for improvement and worsening, over a stated denominator of studies with that follow-up. An acceptance test for any re-extraction: (a) the headline distinct-study count H satisfies max(b,c) <= H <= b+c; (b) the breakdown sums to H; (c) every percentage uses the studies with that follow-up as denominator, not all 34. On the published numbers, check (a) passes at 3 months, 12 months and latest follow-up and fails at 6 and 24 months; check (b) fails at 6 months; check (c) fails at latest follow-up (14.7% is 5/34). Deciding which printed figure is wrong at 6 and 24 months needs the source studies."
+  },
+  "references": [
+    "https://doi.org/10.1177/1759720x221116408",
+    "https://pubmed.ncbi.nlm.nih.gov/36051631/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC9425887/"
+  ]
+}
