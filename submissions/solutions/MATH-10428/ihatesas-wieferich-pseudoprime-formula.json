@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10428",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "The catalog entry 'Are there any composite c satisfying 2c − 1 ≡ 1 (mod c²)?' has lost the superscript in 2^c. Read literally, 2c−1 ≡ 1 (mod c²) is the linear congruence c² | 2(c−1), which has no solution c>2, so the printed problem is vacuously settled rather than open. The intended statement is 2^c − 1 ≡ 1 (mod c²), equivalently 2^{c−1} ≡ 1 (mod c²) for odd c (no even c>1 works: c² is divisible by 4, while 2^c−2 = 2(2^{c−1}−1) ≡ 2 mod 4), which asks whether a composite base-2 Wieferich pseudoprime exists. None is known: OEIS A240719 lists only k=1092 and 3510, i.e. c=1093 and 3511 (both prime Wieferich primes), and records that any further term exceeds 1.2×10^17 (2014). The related Wieferich-number condition 2^{φ(c)} ≡ 1 (mod c²) (A077816) is a different problem: its composite term 3279=3·1093 does not satisfy the 2^c condition (2^3279−1 ≡ 7 mod 3279², checked exactly). The entry should restore the exponent, state the intended open question, and carry the known bound so the literal or totient version cannot be answered in its place.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The printed formula is ambiguous in a way that converts an open problem into a trivial one. The Wikipedia source line is 'Are there any composite c satisfying 2^c − 1 ≡ 1 (mod c²)?' (its HTML marks the c as a superscript; plain text renders it as '2 _c_ − 1'), but the catalog flattened it further and records '2c − 1 ≡ 1 (mod c²)'. The literal linear congruence is c² | 2(c−1), impossible for every c>2, so a solver could report 'no composite c' and be technically correct about the printed formula while missing the open question. The intended congruence is 2^c ≡ 2 (mod c²); for odd c this is 2^{c−1} ≡ 1 (mod c²), and no even c>1 satisfies it (c² is divisible by 4, while 2^c−2 = 2(2^{c−1}−1) ≡ 2 mod 4). That is the base-2 Wieferich pseudoprime problem. Two nearby shortcuts are also blocked by this audit: (i) A077816's Wieferich numbers satisfy 2^{φ(c)} ≡ 1 (mod c²), not 2^{c−1} ≡ 1; its composite terms such as 3279=3·1093 do not solve the intended problem (2^3278 ≡ 4 and 2^3279−1 ≡ 7 mod 3279²); (ii) squares of the known Wieferich primes are not solutions either: 2^{1093²−1} ≠ 1 (mod 1093⁴) and 2^{3511²−1} ≠ 1 (mod 3511⁴), checked by exact modular exponentiation. Without the exponent and these distinctions the entry invites a false 'solved' claim.",
+    "proposed_fix": "Restore the exponent and state the problem as: 'Are there any composite c such that 2^c − 1 ≡ 1 (mod c²)?' Add the equivalence: for odd c this is 2^{c−1} ≡ 1 (mod c²), and no even c>1 satisfies it (mod-4 argument above). Label it as the base-2 Wieferich pseudoprime question. Record the known status: the only known solutions are c=1093 and 3511 (both prime; OEIS A001220); no composite is known; A240719 (k=c−1) lists only 1092 and 3510 and its comment records that any further term exceeds 1.2×10^17 (2014). Cite A240719 and A001220, do not cite A077816's totient condition as an equivalent, and do not accept 3279 or p² for a Wieferich prime p as a solution. If a finite computational target is desired, word it explicitly as a range ('no composite c < B with 2^c−1 ≡ 1 mod c²') rather than the unqualified existential."
+  },
+  "references": [
+    "https://oeis.org/A240719",
+    "https://oeis.org/A001220",
+    "https://oeis.org/A077816",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Prime_numbers"
+  ]
+}
