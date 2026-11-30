@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10006",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10006 contains a garbled statement ('into hi chemical energy'), mismatches tier2_simulation/docker_benchmark for a physical photoelectrochemical + techno-economic problem, and omits STH efficiency, sacrificial-reagent exclusion, durability, and $/kg H2 targets; formalized into CHEM-10006-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10006.py",
+  "payload": {
+    "problem_id": "CHEM-10006",
+    "title": "How can photon energy be efficiently converted into hi chemical energy, such as splitting water to produce hydrogen, at low cost and high efficiency?",
+    "benchmark_id": "CHEM-10006-B1",
+    "audit_findings": {
+      "statement_corruption": "Both title and statement contain the typo 'converted into hi chemical energy' and leave 'low cost and high efficiency' completely unquantified.",
+      "verification_tier_mismatch": "Catalog assigns tier2_simulation / docker_benchmark ('beating the public baseline') to verifiers/pending/chem-10006, even though solar-to-hydrogen (STH) water splitting (E_rev = 1.229 V) is an experimental photoelectrochemical/catalytic + techno-economic challenge requiring tier3_hybrid_lab validation.",
+      "crossref_literature_resolved": [
+        {
+          "doi": "10.1038/238037a0",
+          "title": "Electrochemical Photolysis of Water at a Semiconductor Electrode",
+          "journal": "Nature",
+          "year": 1972,
+          "citations": 32872
+        },
+        {
+          "doi": "10.1038/s41586-020-2278-9",
+          "title": "Photocatalytic water splitting with a quantum efficiency of almost unity",
+          "journal": "Nature",
+          "year": 2020,
+          "citations": 2336
+        },
+        {
+          "doi": "10.1038/ncomms13237",
+          "title": "Solar water splitting by photovoltaic-electrolysis with a solar-to-hydrogen efficiency over 30%",
+          "journal": "Nature Communications",
+          "year": 2016,
+          "citations": 933
+        }
+      ],
+      "pubchem_species_audited": [
+        {
+          "label": "H2O",
+          "cid": 962,
+          "formula": "H2O",
+          "molecular_weight": 18.015
+        },
+        {
+          "label": "H2",
+          "cid": 783,
+          "formula": "H2",
+          "molecular_weight": 2.016
+        },
+        {
+          "label": "O2",
+          "cid": 977,
+          "formula": "O2",
+          "molecular_weight": 31.999
+        },
+        {
+          "label": "TiO2",
+          "cid": 26042,
+          "formula": "O2Ti",
+          "molecular_weight": 79.866
+        }
+      ],
+      "sth_thermodynamic_limits_5778K": {
+        "SrTiO3_or_TiO2_3.2eV": {
+          "cutoff_nm": 387.5,
+          "ideal_max_STH_pct": 3.42
+        },
+        "BiVO4_2.4eV": {
+          "cutoff_nm": 516.6,
+          "ideal_max_STH_pct": 10.69
+        },
+        "single_gap_1.73eV": {
+          "cutoff_nm": 716.7,
+          "ideal_max_STH_pct": 25.01
+        },
+        "tandem_1.75eV_1.12eV": {
+          "ideal_max_STH_pct": 23.63
+        },
+        "tandem_1.60eV_0.95eV": {
+          "ideal_max_STH_pct": 26.99
+        }
+      }
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10006-B1",
+      "name": "Unassisted AM 1.5G Solar-to-Hydrogen Efficiency, Durability & Levelized-Cost Benchmark",
+      "track_a_unassisted_sth_and_durability": {
+        "requirement": "Unassisted overall water splitting (2 H2O -> 2 H2 + O2) under calibrated AM 1.5G (1000 W/m2) illumination with zero external electrical bias and zero sacrificial electron donors/acceptors, verified by stoichiometric 2:1 H2:O2 gas chromatography and Faradaic/quantum accountability.",
+        "pass_criteria": "Sustained STH >= 15% for direct PEC/photocatalytic systems (or >= 20% for integrated PV-EC) over >= 1,000 h continuous operation (< 10% relative decay) using non-critical/low-PGM loading."
+      },
+      "track_b_technoeconomic_h2_cost": {
+        "requirement": "Audited bottom-up techno-economic analysis (H2A-compatible) tied to experimentally demonstrated STH, module area cost ($/m2), balance-of-plant, and catalyst replacement lifetime.",
+        "pass_criteria": "Demonstrated levelized cost of hydrogen LCOH <= $2.00/kg H2 (aligned with US DOE Hydrogen Shot $1–$2/kg target) under realistic solar capacity factors without III-V single-crystal wafer subsidies."
+      },
+      "explicit_non_passes": [
+        "UV-only apparent quantum yield (AQY) or wide-bandgap oxides (e.g., 3.2 eV SrTiO3/TiO2 capped at 3.42% ideal blackbody STH) presented as full-spectrum solar efficiency",
+        "Half-reaction measurements using sacrificial reagents (methanol, TEOA, AgNO3, Na2S/Na2SO3)",
+        "Expensive III-V PV-electrolysis (>30% STH, DOI:10.1038/ncomms13237) without audited LCOH <= $2.00/kg H2",
+        "Pure Docker/DFT band-edge alignment screens without physical stability and LCOH verification"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10006/artifacts/jakeybakeypants-audit-chem-10006.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10006 has four specification loopholes: (1) Corrupted statement & unquantified targets: both title and statement say 'converted into hi chemical energy' and omit numeric STH efficiency, durability, and levelized cost ($/kg H2) thresholds; (2) Verification tier mismatch: assigned tier2_simulation / docker_benchmark ('beating the public baseline') with unimplemented verifiers/pending/chem-10006, despite solar water splitting being an experimental + techno-economic problem (tier3_hybrid_lab); (3) UV-only quantum-yield & sacrificial-reagent loophole: narrow-UV catalysts achieve near-unity IQE (Takata et al. 2020, DOI:10.1038/s41586-020-2278-9, 2,336 citations) while our Planck 5778 K audit proves a 3.2 eV absorber is capped at 3.42% ideal STH; (4) Cost-blind efficiency loophole: PV-electrolysis already exceeds 30% STH (Jia et al. 2016, DOI:10.1038/ncomms13237, 933 citations) using expensive III-V photovoltaics, so without a $/kg H2 and lifetime floor, 'high efficiency' is already met.",
+    "proposed_fix": "Fix the statement typo ('hi' -> 'high'), reclassify verification from tier2_simulation to tier3_hybrid_lab, and formalize anti-loophole benchmark CHEM-10006-B1: require unassisted AM 1.5G overall water splitting (2:1 H2:O2 stoichiometry, zero sacrificial reagents, zero external bias) achieving >= 15% STH (PEC/photocatalytic) or >= 20% STH (integrated PV-EC) over >= 1,000 h (< 10% decay) AND audited levelized cost <= $2.00/kg H2, explicitly rejecting UV-only AQY proxies, sacrificial half-reactions, and pure simulation screens."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Physical_chemistry_problems",
+    "https://doi.org/10.1038/238037a0",
+    "https://doi.org/10.1038/s41586-020-2278-9",
+    "https://doi.org/10.1038/ncomms13237",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/962"
+  ]
+}
