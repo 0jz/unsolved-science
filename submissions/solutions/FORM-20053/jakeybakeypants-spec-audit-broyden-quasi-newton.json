@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20053",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: FORM-20053 wraps Al-Baali, Spedicato & Maggioni's 2013 review ('Broyden's quasi-Newton methods for a nonlinear system of equations and unconstrained optimization: a review and open problems', Optim. Methods Softw., doi:10.1080/10556788.2013.856909; 99 OpenAlex / 71 Crossref cites) in an ungrounded tier1_formal exact_numeric_verifier stub (verifiers/pending/form-20053) mixing nonlinear systems and unconstrained optimization with no test suite or safeguard spec. Live Python 3.12 audits expose three loopholes: (1) with badly scaled H0=1e-4*I on 6D quadratic, BFGS self-corrects (55 iters, ||g||=3.013e-10) while DFP stalls (80 iters, f=2.7168, ||g||=6.206); (2) on nonconvex double-well under Armijo search, raw BFGS halts at iter 2 (s^T y <= 0, f=-0.07205) vs Powell-damped BFGS (13 iters, f=-0.25); (3) undamped Broyden rank-1 solves Powell Badly Scaled from [0,1] (1.455e-12) yet hits singular Jacobian from [1,1] (res=9999.0). Formalizes FORM-20053-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20053.py",
+  "references": [
+    "https://doi.org/10.1080/10556788.2013.856909",
+    "https://openalex.org/W1988431651",
+    "https://api.crossref.org/works/10.1080/10556788.2013.856909"
+  ],
+  "spec_issue": {
+    "loophole": "FORM-20053 cites Al-Baali, Spedicato & Maggioni (2013, 'Broyden's quasi-Newton methods for a nonlinear system of equations and unconstrained optimization: a review and open problems', doi:10.1080/10556788.2013.856909; 99 OpenAlex / 71 Crossref citations)—a review spanning both Broyden rank-1 nonlinear-system solvers and Broyden phi-class optimization methods—under tier1_formal / exact_numeric_verifier (verifiers/pending/form-20053) without separating problem tracks, scaling regimes, or curvature safeguards. Three loopholes invalidate ungrounded checks: (1) Well-scaled quadratic blindness: with H0=I on a 6D quadratic, BFGS (phi=0, 12 iters) and DFP (phi=1, 11 iters) behave identically, whereas under badly scaled H0=1e-4*I (B0=1e4*I) BFGS self-corrects (55 iters, ||g||_inf=3.013e-10) while DFP stalls at f=2.71680423 (||g||_inf=6.206 after 80 iters). (2) Nonconvex curvature breakdown: on f(x,y)=x^4/4-x^2/2+y^2/2 from (0.1,1.0) under Armijo backtracking, raw BFGS encounters s^T y <= 0 and halts at iter 2 (f=-0.07205351, ||g||=0.3347), unlike Powell-safeguarded BFGS (13 iters, f=-0.25, ||g||=8.94e-9). (3) Initial-point singular breakdown in nonlinear systems: undamped Broyden rank-1 solves Powell Badly Scaled from [0,1] (res=1.455e-12) yet hits exact Jacobian singularity (singular=True, res=9999.0) from [1,1].",
+    "proposed_fix": "Split FORM-20053 into two concrete tracks under benchmark FORM-20053-B1: (1) Nonlinear Systems Track (F(x)=0): test Broyden rank-1/damped-Broyden variants across Moré-Garbow-Hillstrom badly scaled & singular-Jacobian starts (including [1,1] on Powell Badly Scaled), enforcing safeguarded non-monotone line-search/trust-region stabilization with bounded condition number kappa(B_k); (2) Unconstrained Optimization Track (Broyden phi-class): evaluate badly scaled H0 in {1e-4*I, 1e4*I} and nonconvex multi-well functions under Armijo and Wolfe search, requiring positive-definite Hessian preservation (Powell damping or Wolfe s^T y > 0) and absolute ||g_k||_inf <= 1e-8."
+  }
+}
