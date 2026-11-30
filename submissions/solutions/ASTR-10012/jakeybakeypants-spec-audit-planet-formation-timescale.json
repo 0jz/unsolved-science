@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10012",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live NASA Exoplanet Archive TAP + Crossref baseline audit of ASTR-10012: exposes the ill-posed 'fast or slow?' binary dichotomy (lacking a threshold timescale, planet-class stratification, and mechanism distinction), missing verifiers/pending/astr-10012, tier1_formal category error, and MMSN 15,203.4x timescale split between Hill-regime pebble accretion (0.1586 Myr) vs classical planetesimal accretion (2,411.57 Myr at F_g=10) against the ~3.0 Myr gas-disk dispersal ceiling and 40 confirmed exoplanets <= 10 Myr, formalized into benchmark ASTR-10012-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10012.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10012.py",
+  "payload": {
+    "problem_id": "ASTR-10012",
+    "title": "Is planetary formation fast or slow?",
+    "method": "Audited the ASTR-10012 catalog entry and local verifier directory, then executed a zero-dependency Python 3.12 script querying the live NASA Exoplanet Archive TAP API (pscomppars young-star host ages across 4,943 aged planets) and Crossref REST API (5 canonical disk-lifetime, core-accretion, pebble-accretion, HL Tau, and Mars Hf-W chronometry papers), and computing MMSN 5.2044 AU core-growth timescales for classical planetesimal accretion vs Hill-regime pebble accretion.",
+    "result": "Spec audit and live empirical baseline only (not a formation-rate proof). Confirms verifiers/pending/astr-10012 does not exist and shows 'fast or slow?' is physically underdetermined across >3 orders of magnitude: live NASA Exoplanet Archive data contains 40 confirmed planets <= 10 Myr and 67 <= 20 Myr, while at 5.2044 AU in an icy MMSN (2.527 g/cm^2) Hill-regime pebble accretion reaches a 10 M_Earth core in 0.1586 Myr vs 2,411.57 Myr for unassisted planetesimal accretion (F_g = 10, 15,203.4x slower and well beyond the ~3.0 Myr protoplanetary gas-disk dispersal timescale). Formalized into benchmark ASTR-10012-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "NASA Exoplanet Archive TAP API (https://exoplanetarchive.ipac.caltech.edu/TAP/sync, table pscomppars), queried live 2026-11-30",
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "NASA Exoplanet Archive young-host counts (40 planets <= 10 Myr out of 4,943 with populated st_age) and Crossref citation counts reflect live snapshots as of 2026-11-30.",
+        "MMSN planetesimal timescale (2,411.57 Myr at F_g=10) vs pebble accretion (0.1586 Myr at 5% settling efficiency) is an analytic single-radius (5.2044 AU) contrast; real N-body runaway/oligarchic growth with dynamic eccentricity damping reduces planetesimal times to ~5-10 Myr (still exceeding ~3 Myr disk lifetimes).",
+        "This submission formalizes an anti-loophole timescale benchmark (ASTR-10012-B1)."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "binary_false_dichotomy": true,
+      "planets_with_host_age": 4943,
+      "planets_age_le_10myr": 40,
+      "planets_age_le_20myr": 67,
+      "planets_age_le_50myr": 89,
+      "orbital_period_5_2au_yr": 11.87,
+      "icy_mmsn_solid_surface_density_g_cm2": 2.527,
+      "ten_earth_mass_core_radius_km": 19245.9,
+      "classical_planetesimal_10m_earth_myr_fg10": 2411.57,
+      "hill_pebble_accretion_10m_earth_myr": 0.1586,
+      "planetesimal_to_pebble_speedup_ratio": 15203.4,
+      "typical_gas_disk_lifetime_myr": 3.0,
+      "haisch_2001_citations": 1517,
+      "hubickyj_2005_citations": 101,
+      "lambrechts_johansen_2014_citations": 407,
+      "zhang_2015_hl_tau_citations": 360,
+      "mars_hfw_2017_citations": 103
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10012-B1",
+      "required_observables": [
+        "Replace 'fast or slow?' with explicit regime-stratified formation-time distributions tau_90(M_p, a, [Fe/H], M_*): (1) giant-planet core + envelope assembly relative to gas-disk dispersal (~2-5 Myr, e.g. Haisch et al. 2001), (2) Class I/II ALMA ring/gap onset (~0.5-1 Myr), and (3) inner terrestrial giant-impact completion (~2-4 Myr Mars Hf-W vs ~40-100 Myr Earth-Moon).",
+        "Distinguish physical formation pathways quantitatively rather than collapsing them into a binary label: gravitational disk instability (~10^3-10^5 yr), pebble accretion (0.1586 Myr at 5.2 AU), and planetesimal core accretion (exceeding 3.0 Myr without rapid orbital migration/damping).",
+        "Benchmark predicted young-planet mass-age distributions against confirmed exoplanets around <= 10 Myr (40 planets) and <= 20 Myr (67 planets) hosts and Solar System Hf-W / Pb-Pb radiometric chronometers.",
+        "De-duplicate scope against ASTR-10008 (Solar System occurrence), ASTR-10009 (architecture range), and ASTR-10011 (diversity processes)."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10012/artifacts/jakeybakeypants-audit-astr-10012.py",
+    "limitations": "Specification and live baseline/timescale-scaling audit only; does not execute full 1D/3D radiative-hydrodynamic disk evolution or N-body pebble-accretion population synthesis."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10012 exhibits five specification loopholes: (1) False binary dichotomy: 'Is planetary formation fast or slow?' defines no numerical threshold separating 'fast' from 'slow'—planetary assembly spans >3 orders of magnitude from disk-instability clumps (~10^4 yr) and pebble-accretion cores (0.1586 Myr at 5.2 AU) to terrestrial giant-impact completion (~40-100 Myr for Earth-Moon). (2) Conflation of planet classes & mechanisms: gas giants must accrete envelopes within the ~3.0 Myr protoplanetary gas-disk lifetime (evidenced by 40 confirmed planets <= 10 Myr in NASA Exoplanet Archive), whereas terrestrial planets finish dry accretion long after gas dispersal. (3) Missing orbital-radius & metallicity scaling: at 5.2044 AU in an icy MMSN (2.527 g/cm^2), unassisted planetesimal accretion (2,411.57 Myr at F_g=10) is 15,203.4x slower than Hill-regime pebble accretion (0.1586 Myr), making 'fast vs slow' depend entirely on pebble flux and radial location. (4) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10012 demands a zero-approximation Lean 4 / Coq proof for a multi-regime astrophysical timescale problem. (5) Sibling overlap: overlaps ASTR-10008, ASTR-10009, and ASTR-10011 without isolated acceptance criteria.",
+    "proposed_fix": "Adopt benchmark ASTR-10012-B1: (1) Replace the binary question and tier1_formal verifier with regime-stratified formation-time posteriors tau_90(M_p, a, [Fe/H], M_*) benchmarked against young-host exoplanets (<= 10-20 Myr), ALMA Class I/II substructure ages, protoplanetary gas-disk lifetimes (~3 Myr), and Solar System Hf-W / Pb-Pb chronometry."
+  },
+  "references": [
+    "https://doi.org/10.1086/320685",
+    "https://doi.org/10.1086/498928",
+    "https://doi.org/10.1051/0004-6361/201423814",
+    "https://doi.org/10.1088/2041-8205/806/1/l7",
+    "https://doi.org/10.1016/j.epsl.2017.06.047",
+    "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"
+  ]
+}
