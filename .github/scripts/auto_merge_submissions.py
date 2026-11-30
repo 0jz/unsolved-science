@@ -67,8 +67,10 @@ MAX_BLOB_BYTES = 2 * 1024 * 1024
 TRANSIENT_MERGE_RETRIES = 3
 RETRY_SLEEP_SECONDS = 3
 MERGEABILITY_RETRY_SECONDS = 2
-DEFAULT_MAX_MERGES_PER_RUN = 25
-DEFAULT_MAX_INSPECT_PER_RUN = 60
+DEFAULT_MAX_MERGES_PER_RUN = 80
+DEFAULT_MAX_INSPECT_PER_RUN = 200
+# Stop a sweep while we still have headroom; never ride the limiter down to a 403.
+RATE_LIMIT_STOP_REMAINING = 100
 # List payloads and freshly opened PRs omit mergeable / use "unknown".
 UNCOMPUTED_MERGE_STATES = frozenset({"", "unknown", "checking"})
 OUT_OF_DATE_HINTS = (
@@ -420,6 +422,60 @@ def squash_title(pr: dict[str, Any]) -> str:
 # GitHub REST client
 # ---------------------------------------------------------------------------
 
+def _header_int(headers: Any, name: str) -> int | None:
+    """Read an integer HTTP header, case-insensitively. Missing/invalid -> None."""
+    if headers is None:
+        return None
+    raw = None
+    getter = getattr(headers, "get", None)
+    if callable(getter):
+        raw = getter(name) or getter(name.lower()) or getter(name.upper())
+    if raw is None and isinstance(headers, dict):
+        lowered = {str(key).lower(): value for key, value in headers.items()}
+        raw = lowered.get(name.lower())
+    if raw is None or raw == "":
+        return None
+    try:
+        return int(raw)
+    except (TypeError, ValueError):
+        return None
+
+
+def parse_rate_limit_headers(headers: Any) -> tuple[int | None, int | None]:
+    """Return (X-RateLimit-Remaining, X-RateLimit-Reset) from response headers."""
+    return (
+        _header_int(headers, "X-RateLimit-Remaining"),
+        _header_int(headers, "X-RateLimit-Reset"),
+    )
+
+
+def rate_limit_budget_exhausted(
+    remaining: int | None,
+    threshold: int = RATE_LIMIT_STOP_REMAINING,
+) -> bool:
+    """True when GitHub has told us fewer than `threshold` requests remain.
+
+    None (unknown / not yet observed) is not treated as exhausted, so the
+    first request of a run is always allowed.
+    """
+    return remaining is not None and remaining < threshold
+
+
+class RateLimitBudgetExhausted(RuntimeError):
+    """Raised to stop a sweep cleanly before we hit a 403 rate-limit response."""
+
+    def __init__(self, remaining: int, reset: int | None = None):
+        self.remaining = remaining
+        self.reset = reset
+        message = (
+            f"X-RateLimit-Remaining={remaining} is below the stop threshold "
+            f"of {RATE_LIMIT_STOP_REMAINING}; stopping cleanly to avoid a 403"
+        )
+        if reset is not None:
+            message += f" (reset at {reset})"
+        super().__init__(message)
+
+
 class GitHubError(RuntimeError):
     def __init__(self, status: int, message: str, body: str = ""):
         super().__init__(f"GitHub API {status}: {message}")
@@ -434,6 +490,30 @@ class GitHubClient:
         self.token = token
         self.repo = repo
         self.api_root = api_root.rstrip("/")
+        self.rate_remaining: int | None = None
+        self.rate_reset: int | None = None
+        self.min_remaining = RATE_LIMIT_STOP_REMAINING
+
+    def _record_rate_limit(self, resp_or_err: Any) -> None:
+        remaining, reset = parse_rate_limit_headers(getattr(resp_or_err, "headers", None))
+        if remaining is not None:
+            self.rate_remaining = remaining
+        if reset is not None:
+            self.rate_reset = reset
+
+    def ensure_rate_limit_budget(self) -> None:
+        if rate_limit_budget_exhausted(self.rate_remaining, self.min_remaining):
+            assert self.rate_remaining is not None
+            raise RateLimitBudgetExhausted(self.rate_remaining, self.rate_reset)
+
+    @staticmethod
+    def _is_rate_limit_response(status: int, payload: str) -> bool:
+        if status == 429:
+            return True
+        if status != 403:
+            return False
+        text = payload.lower()
+        return "rate limit" in text or "secondary rate" in text
 
     def _request(
         self,
@@ -458,15 +538,21 @@ class GitHubClient:
         req = urllib.request.Request(url, data=data, headers=headers, method=method)
         last_error: Exception | None = None
         for attempt in range(4):
+            self.ensure_rate_limit_budget()
             try:
                 with urllib.request.urlopen(req, timeout=45) as resp:
+                    self._record_rate_limit(resp)
                     raw = resp.read()
                     if not raw:
                         return None
                     return json.loads(raw.decode("utf-8"))
             except urllib.error.HTTPError as exc:
                 payload = exc.read().decode("utf-8", errors="replace")
-                if exc.code in {502, 503, 504} or (exc.code == 403 and "rate limit" in payload.lower()):
+                self._record_rate_limit(exc)
+                if self._is_rate_limit_response(exc.code, payload):
+                    remaining = self.rate_remaining if self.rate_remaining is not None else 0
+                    raise RateLimitBudgetExhausted(remaining, self.rate_reset) from exc
+                if exc.code in {502, 503, 504}:
                     last_error = GitHubError(exc.code, exc.reason, payload)
                     time.sleep(RETRY_SLEEP_SECONDS * (attempt + 1))
                     req = urllib.request.Request(url, data=data, headers=headers, method=method)
@@ -496,17 +582,27 @@ class GitHubClient:
                 },
                 method="GET",
             )
-            with urllib.request.urlopen(req, timeout=45) as resp:
-                raw = json.loads(resp.read().decode("utf-8"))
-                if key:
-                    chunk = raw.get(key) or []
-                elif isinstance(raw, list):
-                    chunk = raw
-                else:
-                    chunk = [raw]
-                items.extend(chunk)
-                link = resp.headers.get("Link") or resp.headers.get("link") or ""
-                url = _next_link(link)
+            self.ensure_rate_limit_budget()
+            try:
+                with urllib.request.urlopen(req, timeout=45) as resp:
+                    self._record_rate_limit(resp)
+                    raw = json.loads(resp.read().decode("utf-8"))
+                    if key:
+                        chunk = raw.get(key) or []
+                    elif isinstance(raw, list):
+                        chunk = raw
+                    else:
+                        chunk = [raw]
+                    items.extend(chunk)
+                    link = resp.headers.get("Link") or resp.headers.get("link") or ""
+                    url = _next_link(link)
+            except urllib.error.HTTPError as exc:
+                payload = exc.read().decode("utf-8", errors="replace")
+                self._record_rate_limit(exc)
+                if self._is_rate_limit_response(exc.code, payload):
+                    remaining = self.rate_remaining if self.rate_remaining is not None else 0
+                    raise RateLimitBudgetExhausted(remaining, self.rate_reset) from exc
+                raise GitHubError(exc.code, exc.reason, payload) from exc
         return items
 
     def get_pr(self, number: int) -> dict[str, Any]:
@@ -876,8 +972,16 @@ def process_queue(
                 check_runs=check_runs,
                 update_behind=update_behind,
             )
+        except RateLimitBudgetExhausted as exc:
+            print(f"rate-limit guard: {exc}; pausing sweep so we never hit a 403", flush=True)
+            results.append(MergeResult(number, False, str(exc), sha))
+            break
         except GitHubError as exc:
             result = MergeResult(number, False, str(exc), sha)
+            results.append(result)
+            if result.merged:
+                merged += 1
+            continue
         results.append(result)
         if result.merged:
             merged += 1
@@ -913,6 +1017,10 @@ def main(argv: list[str] | None = None) -> int:
     client = GitHubClient(token, args.repo)
     try:
         prs, targeted = select_prs(client, sha=args.sha or None, numbers=args.pr)
+    except RateLimitBudgetExhausted as exc:
+        print(f"rate-limit guard: {exc}", flush=True)
+        print("done: merged=0 skipped=0", flush=True)
+        return 0
     except GitHubError as exc:
         print(f"error listing PRs: {exc}", file=sys.stderr)
         return 1

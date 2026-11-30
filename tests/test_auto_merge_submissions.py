@@ -415,6 +415,11 @@ class _FakeClient:
 
     def list_check_runs(self, sha: str) -> list[dict]:
         self.check_calls += 1
+        if (
+            getattr(self, "_raise_rate_limit_after_checks", None) is not None
+            and self.check_calls >= self._raise_rate_limit_after_checks
+        ):
+            raise am.RateLimitBudgetExhausted(42, 1730000000)
         return list(self.checks.get(sha, []))
 
     def list_issue_comments(self, number: int) -> list[dict]:
@@ -545,6 +550,76 @@ class SelectAndBudgetTests(unittest.TestCase):
         self.assertEqual(client.file_calls, 0)
         self.assertEqual(client.merge_calls, 0)
         self.assertEqual(client.get_pr_calls, 0)
+
+
+class RateLimitGuardTests(unittest.TestCase):
+    def test_defaults_match_the_higher_throughput_sweep(self) -> None:
+        self.assertEqual(am.DEFAULT_MAX_MERGES_PER_RUN, 80)
+        self.assertEqual(am.DEFAULT_MAX_INSPECT_PER_RUN, 200)
+        self.assertEqual(am.RATE_LIMIT_STOP_REMAINING, 100)
+
+    def test_parse_rate_limit_headers_case_insensitive(self) -> None:
+        remaining, reset = am.parse_rate_limit_headers(
+            {"X-RateLimit-Remaining": "99", "X-RateLimit-Reset": "1730000000"}
+        )
+        self.assertEqual(remaining, 99)
+        self.assertEqual(reset, 1730000000)
+        remaining, reset = am.parse_rate_limit_headers({"x-ratelimit-remaining": "5000"})
+        self.assertEqual(remaining, 5000)
+        self.assertIsNone(reset)
+
+    def test_parse_missing_or_invalid_headers(self) -> None:
+        self.assertEqual(am.parse_rate_limit_headers({}), (None, None))
+        self.assertEqual(am.parse_rate_limit_headers(None), (None, None))
+        self.assertEqual(
+            am.parse_rate_limit_headers({"X-RateLimit-Remaining": "nope"}),
+            (None, None),
+        )
+
+    def test_budget_exhausted_only_when_remaining_is_known_and_below_threshold(self) -> None:
+        self.assertTrue(am.rate_limit_budget_exhausted(99))
+        self.assertTrue(am.rate_limit_budget_exhausted(0))
+        self.assertFalse(am.rate_limit_budget_exhausted(100))
+        self.assertFalse(am.rate_limit_budget_exhausted(5000))
+        self.assertFalse(am.rate_limit_budget_exhausted(None))
+
+    def test_client_stops_before_the_next_request_when_remaining_is_low(self) -> None:
+        client = am.GitHubClient("token", "Okidoki9903/unsolved-science")
+        client.rate_remaining = 99
+        with self.assertRaises(am.RateLimitBudgetExhausted) as ctx:
+            client.ensure_rate_limit_budget()
+        self.assertEqual(ctx.exception.remaining, 99)
+        client.rate_remaining = 100
+        client.ensure_rate_limit_budget()  # exactly at the threshold is still allowed
+        client.rate_remaining = None
+        client.ensure_rate_limit_budget()  # unknown remaining: first request is allowed
+
+    def test_process_queue_stops_cleanly_when_budget_is_exhausted(self) -> None:
+        client = _FakeClient()
+        for i in range(1, 6):
+            _ready_submission(client, i, f"sha-{i}")
+        client._raise_rate_limit_after_checks = 2
+        results = am.process_queue(
+            client,
+            client.open_list,
+            dry_run=False,
+            limits=am.RunLimits(max_merges=80, max_inspect=200),
+            update_behind=False,
+        )
+        self.assertEqual([r.number for r in results if r.merged], [1])
+        self.assertEqual(client.merge_calls, 1)
+        self.assertEqual(client.check_calls, 2)
+        # We stop immediately; later green PRs are not inspected or merged.
+        self.assertEqual([r.number for r in results], [1, 2])
+        self.assertIn("X-RateLimit-Remaining=42", results[1].reason)
+        self.assertFalse(results[1].merged)
+
+    def test_is_rate_limit_response_detects_primary_and_secondary_limits(self) -> None:
+        self.assertTrue(am.GitHubClient._is_rate_limit_response(403, "API rate limit exceeded"))
+        self.assertTrue(am.GitHubClient._is_rate_limit_response(403, "You have exceeded a secondary rate limit"))
+        self.assertTrue(am.GitHubClient._is_rate_limit_response(429, "too many requests"))
+        self.assertFalse(am.GitHubClient._is_rate_limit_response(403, "Resource not accessible by integration"))
+        self.assertFalse(am.GitHubClient._is_rate_limit_response(502, "rate limit mentioned in a 502 is ignored"))
 
 
 if __name__ == "__main__":

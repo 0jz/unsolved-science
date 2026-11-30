@@ -11,19 +11,30 @@ on:
       - "Chemistry & biology in-silico verification"
     types: [completed]
   schedule:
-    - cron: "*/20 * * * *"
+    - cron: "*/10 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# SHA-targeted workflow_run jobs must not starve the scheduled/dispatch full
+# sweep: GitHub skips a scheduled run when the same concurrency group is busy.
+# SHA jobs may cancel each other; the 10-minute sweep catches anything missed.
 concurrency:
-  group: auto-merge-submissions
-  cancel-in-progress: false
+  group: auto-merge-submissions-${{ github.event_name == 'workflow_run' && 'sha' || 'sweep' }}
+  cancel-in-progress: ${{ github.event_name == 'workflow_run' }}
 
 jobs:
   auto-merge:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # Skip push-to-main verify runs (merge commits are not open PRs and were
+    # flooding this workflow with no-op SHA lookups). Pull-request CI
+    # completions still trigger a targeted merge attempt.
+    if: >
+      github.event_name != 'workflow_run'
+      || (
+        github.event.workflow_run.conclusion == 'success'
+        && github.event.workflow_run.event != 'push'
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -48,8 +59,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           WORKFLOW_HEAD_SHA: ${{ github.event.workflow_run.head_sha || '' }}
-          MAX_MERGES_PER_RUN: "25"
-          MAX_INSPECT_PER_RUN: "60"
+          MAX_MERGES_PER_RUN: "80"
+          MAX_INSPECT_PER_RUN: "200"
         run: |
           extra=()
           if [ -n "$WORKFLOW_HEAD_SHA" ]; then
