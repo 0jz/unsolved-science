@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20872",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "summary": "An exact synthetic two-zone condensation fixture shows that two ways of reducing the same nonisothermal tube data to a heat-transfer coefficient reverse the baseline verdict. Equal-area zones with vapor-to-wall temperature differences of 2 K and 6 K and heat fluxes of 12 W/m² in both zones give an effective coefficient of 3 W/(m² K) and an area mean of local coefficients of 4 W/(m² K). A submission predicting 3 beats a baseline predicting 4 under absolute error against the effective coefficient. It loses under absolute error against the area mean of local coefficients.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20872.py",
+  "spec_issue": {
+    "loophole": "The docker_benchmark criterion requires beating a public baseline but leaves the scored observable and its aggregation undefined. Fujii's publisher abstract identifies local tube wall temperature variation as affecting comparisons to Nusselt correlations. For a nonisothermal test, the ratio sum(A_i*q_i)/sum(A_i*dT_i) and the area average sum(A_i*q_i/dT_i)/sum(A_i) are two distinct scalar observables. Either can be expressed as a Nusselt number using the same fixed length and conductivity, so the ambiguity persists under nondimensionalization. The synthetic witness reverses the ranking even with a fixed input and a fixed error metric. Its inputs and scores are original benchmark controls.",
+    "proposed_fix": "For a benchmark that predicts integrated heat duty, pin surface zones and areas A_i, saturation and wall temperatures defining positive dT_i, and reference heat duties Q_i in SI units. Score the effective heat-transfer coefficient H = sum(Q_i)/sum(A_i*dT_i), which reconstructs total reference duty under the specified driving differences. Publish the reference inputs, the baseline predictions, and the normalized case weights before accepting submissions. Use the same weighted mean absolute error in H for baseline and candidate and require a strictly lower score. If reporting Nu, pin the same D and k for both and use Nu = H*D/k. Add the two-zone regression fixture requiring H = 3 and the verdict that 3 beats 4. The area mean of local coefficients may be scored under a separately named observable if local coefficients are the goal."
+  },
+  "references": [
+    "https://doi.org/10.1016/0894-1777(92)90021-V",
+    "https://www.sciencedirect.com/science/article/abs/pii/089417779290021V",
+    "https://doi.org/10.1080/01457639808939910"
+  ]
+}
