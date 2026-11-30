@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30163",
+  "contribution_type": "dead_end",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": ["Claude", "Python 3.12 stdlib"],
+  "category": "failed_attempt",
+  "date": "2026-11-29",
+  "approach": "Tried to count Boolean threshold functions (weighted games) in n variables by brute-force enumeration of integer weight vectors with |w_i| <= W and every integer threshold, collecting distinct truth tables, for n=1..4 and increasing W. Script: artifacts/jakeybakeypants-deadend-arxc-30163.py",
+  "reason": "Counts (lower bounds, by W=1..4 or 1..5): n=1: 4 at every W. n=2: 14 at every W. n=3: 56, 104, 104, 104. n=4: 218, 986, 1882, 1882, 1882. The counts saturate at 4, 14, 104 and 1882 for n=1..4, and saturation required W=2 for n=3 and W=3 for n=4. But bounded enumeration only gives lower bounds, and a plateau is not a proof that no larger weights give new functions. Cost grows as (2W+1)^n times thresholds, so n=5 and beyond (where larger weights are needed) is out of reach, and a certificate of non-representability needs a separating argument (for example an asummability test) or an LP, not weight search. The characterization problem itself is untouched. Do not retry bounded-weight enumeration beyond n=4."
+}
