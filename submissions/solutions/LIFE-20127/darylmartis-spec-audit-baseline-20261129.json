@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20127",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: LIFE-20127 is unmeasurable as written; formalized as defeating-aging benchmark LIFE-20127-B1.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "There is no global series for senescent-cell burden, damage-repair efficacy, or any SENS intervention, so healthy life expectancy and life expectancy are population proxies for healthy longevity, not measures of a biogerontology intervention; a pass would show the world living longer and healthier, not proof that a named longevity intervention caused it.",
+        "Healthy life expectancy is a modelled WHO estimate and is subject to revision; it fell in 2020-2021 with the COVID-19 pandemic (63.2 in 2019 to 61.4 in 2021) before recovering to 62.8 in 2023, so the series is sensitive to pandemic shocks as well as to ageing biology.",
+        "The source paper is closed access and its DOI page returned 403, so the full text was not read; the audit rests on the Crossref abstract and OpenAlex / Crossref metadata, which confirm the paper's argument and its lack of a testable claim."
+      ],
+      "data_source": "WHO Global Health Observatory API, indicator WHOSIS_000002 (healthy life expectancy at birth, years), GLOBAL, both sexes, 2000-2023; World Bank Open Data API, country=WLD, 2000-2024, indicators SP.DYN.LE00.IN, SH.DYN.MORT; World Bank last updated 2026-11-11 in the API response.",
+      "key_numbers": {
+        "benchmark_pass": "NOT MET: healthy life expectancy at birth was 62.8 years in 2023 (2007 baseline 60.2, target >= 70.0) and life expectancy at birth was 73.48 years in 2024 (2007 baseline 69.80, target >= 75.0), so both co-primaries fail; under-5 mortality was 37.4 per 1,000 in 2024 vs 57.0 in 2007, so the guardrail holds so far.",
+        "hale_2007": 60.2,
+        "hale_change_pct_rel_2007_to_latest": 4.32,
+        "hale_latest": 62.8,
+        "hale_latest_year": "2023",
+        "hale_target_years": 70.0,
+        "life_expectancy_2007": 69.8,
+        "life_expectancy_change_pct_rel_2007_to_latest": 5.27,
+        "life_expectancy_latest": 73.48,
+        "life_expectancy_latest_year": "2024",
+        "life_expectancy_target_years": 75.0,
+        "under5_mortality_2007": 57.0,
+        "under5_mortality_latest": 37.4
+      }
+    },
+    "how_to_reproduce": "python3 baseline_audit_life20127.py (standard library only, in the submission artifacts). It fetches the WHO Global Health Observatory API for healthy life expectancy and the World Bank API live for life expectancy and under-5 mortality, prints the full tables, writes baseline_results_life20127.json, and exits 0 only if healthy life expectancy and life expectancy have 2007 values. Re-run with the same indicators and dates to get the same numbers, subject to WHO / World Bank revisions.",
+    "limitations": "This is a formalization and baseline audit only. It does not test any longevity intervention, does not run a trial, and does not claim a breakthrough in biogerontology, damage repair, or healthy ageing. Lab confirmation / expert review is still required for any future intervention claim under tier3_hybrid_lab.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2007, 9 citations) in Biomedical Sciences › Genetics & Genomic Medicine. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a narrative review of ageing biology with no new data; a life-extending genetic manipulation in a model organism presented as a human result; a one-year rise in healthy life expectancy with no sustained pass; meeting only one co-primary while the other worsens or is unreported; or a longevity gain achieved while child mortality worsens.",
+    "loophole_free_spec": {
+      "baseline_year": 2007,
+      "co_primary_outcomes": [
+        "Healthy life expectancy (HALE) at birth (years), WHO Global Health Observatory WHOSIS_000002, GLOBAL, both sexes",
+        "Life expectancy at birth, total (years), World Bank SP.DYN.LE00.IN"
+      ],
+      "explicit_non_passes": [
+        "A narrative review of ageing biology with no new data or pre-registered test",
+        "A life-extending genetic manipulation in a model organism presented as a human result",
+        "A one-year crossing with no sustained two-year pass",
+        "Meeting only one co-primary while the other worsens or is unreported",
+        "A longevity gain achieved while under-5 mortality rises above its 2007 level",
+        "A laboratory senolytics or damage-repair assay with no population outcome"
+      ],
+      "guardrail": "Mortality rate, under-5 (per 1,000 live births), World Bank SH.DYN.MORT, must not rise above its 2007 level of 57.0 in the pass years (it was 37.4 in 2024).",
+      "id": "LIFE-20127-B1",
+      "integration_track": "The paper's SENS damage-repair strategies (cell loss and atrophy, division-obsessed cells, death-resistant cells, mitochondrial mutations, intracellular and extracellular aggregates, extracellular matrix stiffening) have no global indicator series and are separate tracks with their own pre-registered protocols and measured outcomes (senescent-cell burden, damage-repair efficacy, trial endpoints), not substitutes for the healthy-life-expectancy and life-expectancy co-primaries. This benchmark shares the life-expectancy target of 75.0 years with HLTH-20120-B1 but differs in its co-primary pair (healthy life expectancy instead of adult smoking) and its intervention track (biogerontology and longevity interventions instead of healthy ageing).",
+      "name": "Defeating aging benchmark",
+      "paper_year": 2007,
+      "pass_criteria_benchmark_only": "Healthy life expectancy at birth at or above 70.0 years (from 60.2 in 2007) AND life expectancy at birth at or above 75.0 years (from 69.80 in 2007), both sustained for two consecutive years, with the under-5 mortality guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass.",
+      "pass_criteria_intervention": "A pre-registered trial or a pre-registered quasi-experiment with a stated identification strategy for a named longevity intervention (a senolytic, a damage-repair therapy, a named geroprotective programme, or a named healthy-ageing policy), in a named population, showing a pre-specified effect on healthy life expectancy or life expectancy with the other co-primary reported and not significantly worsened, powered at 80% for the stated effect, with CONSORT-style reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Laboratory assays in model organisms, publication counts, funding announcements and post-hoc analyses do not pass.",
+      "population": "World (WLD / GLOBAL aggregate); country-level claims must pre-specify the country and may not be generalised to the world",
+      "primary_outcome": "Healthy life expectancy (HALE) at birth (years), WHO Global Health Observatory WHOSIS_000002, GLOBAL, both sexes"
+    },
+    "method": "Verified the source paper through its Crossref abstract and OpenAlex / Crossref metadata (de Grey, Ann. N.Y. Acad. Sci. 1100:409-423, 2007, doi:10.1196/annals.1395.046): a strategy argument that biogerontology should openly pursue the elimination of aging through a portfolio of damage-repair strategies, funded at the level the prospect of even a modest postponement of aging would justify. The paper is closed access and its DOI page returned 403, so the full text was not read; the abstract and metadata confirm its argument and its lack of a testable claim. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the WHO Global Health Observatory API for healthy life expectancy and the World Bank Open Data API for life expectancy and under-5 mortality. No intervention was tested and none is claimed.",
+    "problem_id": "LIFE-20127",
+    "references": [
+      "https://doi.org/10.1196/annals.1395.046",
+      "https://ghoapi.azureedge.net/api/WHOSIS_000002",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SP.DYN.LE00.IN?format=json&date=2000:2024",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.DYN.MORT?format=json&date=2000:2024"
+    ],
+    "result": "Spec audit, not a longevity solution: the catalog entry for LIFE-20127 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free defeating-aging benchmark (LIFE-20127-B1) and computes its 2007 baseline from public data. Healthy life expectancy at birth was 62.8 years in 2023 (2007 baseline 60.2, target at least 70.0) and life expectancy at birth was 73.48 years in 2024 (2007 baseline 69.80, target at least 75.0), while under-5 mortality was 37.4 per 1,000 in 2024 - so the problem remains open.",
+    "source_paper": {
+      "citation": "de Grey, \"The Natural Biogerontology Portfolio: 'Defeating Aging' as a Multi-stage Ultra-grand Challenge\", Ann. N.Y. Acad. Sci. 1100:409-423 (2007), doi:10.1196/annals.1395.046",
+      "headline_challenges": [
+        "Biogerontology's early leaders declared the desirability of eliminating aging as openly as oncologists seek a cure for cancer, but the field retreated from that position for political acceptability and public funding",
+        "That funding still falls vastly short of what the prospect of even a modest postponement of aging would logically justify",
+        "The past 20 years' discoveries of life-extending genetic manipulations in model organisms point to a portfolio of damage-repair strategies that could, in stages, defeat aging - but the portfolio needs to be pursued as a multi-stage ultra-grand challenge, not as incremental single-target research"
+      ],
+      "type": "Strategy / portfolio argument for biogerontology, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no named intervention with an effect size in humans, no population beyond the world in general, no outcome measure, no baseline, no threshold, no time horizon, and no falsification criterion."
+    },
+    "title": "The Natural Biogerontology Portfolio: “Defeating Aging” as a Multi‐stage Ultra‐grand Challenge"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_life20127.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2007, 9 citations) in Biomedical Sciences › Genetics & Genomic Medicine. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a narrative review of ageing biology with no new data; a life-extending genetic manipulation in a model organism presented as a human result; a one-year rise in healthy life expectancy with no sustained pass; meeting only one co-primary while the other worsens or is unreported; or a longevity gain achieved while child mortality worsens.",
+    "proposed_fix": "Formalize the problem as benchmark LIFE-20127-B1 (Defeating aging benchmark): population World (WLD / GLOBAL aggregate); country-level claims must pre-specify the country and may not be generalised to the world; baseline year 2007; primary outcome(s) Healthy life expectancy (HALE) at birth (years), WHO Global Health Observatory WHOSIS_000002, GLOBAL, both sexes; Life expectancy at birth, total (years), World Bank SP.DYN.LE00.IN; pass criteria: Healthy life expectancy at birth at or above 70.0 years (from 60.2 in 2007) AND life expectancy at birth at or above 75.0 years (from 69.80 in 2007), both sustained for two consecutive years, with the under-5 mortality guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass. Intervention claims must meet: A pre-registered trial or a pre-registered quasi-experiment with a stated identification strategy for a named longevity intervention (a senolytic, a damage-repair therapy, a named geroprotective programme, or a named healthy-ageing policy), in a named population, showing a pre-specified effect on healthy life expectancy or life expectancy with the other co-primary reported and not significantly worsened, powered at 80% for the stated effect, with CONSORT-style reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Laboratory assays in model organisms, publication counts, funding announcements and post-hoc analyses do not pass. Explicit non-passes: A narrative review of ageing biology with no new data or pre-registered test; A life-extending genetic manipulation in a model organism presented as a human result; A one-year crossing with no sustained two-year pass; Meeting only one co-primary while the other worsens or is unreported; A longevity gain achieved while under-5 mortality rises above its 2007 level; A laboratory senolytics or damage-repair assay with no population outcome"
+  },
+  "references": [
+    "https://doi.org/10.1196/annals.1395.046"
+  ]
+}
