@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20114",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "date": "2026-11-30",
+  "summary": "The suggested robustness objective treats faster service of failure events as slower failure propagation. Its sign depends on what service physically represents.",
+  "references": [
+    "https://zenodo.org/api/records/17793000"
+  ],
+  "spec_issue": {
+    "loophole": "Section 3.2 models components as servers and failures as customers, then says that minimizing expected failure-event waiting time reduces propagation speed. If service represents transmission to a downstream component, decreasing that delay can accelerate spread. If service represents repair, the same delay can improve containment. A numerically optimal queue could satisfy the stated proxy while worsening the actual cascade.",
+    "proposed_fix": "Split the three questions in Section 3 into separate entries. For §3.2, specify distinct failure-transmission and recovery processes on a fixed graph, a fixed intervention budget, initial failure scenarios and horizon. Compare policies by expected lost production or expected failed components at that horizon, with an untouched scenario set, fixed seeds and an uncertainty rule. Include a two-node test where speeding transmission must increase early spread and speeding repair must reduce exposure."
+  }
+}
