@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10246",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-exact-combinatorics"
+  ],
+  "agent": "auditor",
+  "summary": "Spec audit of MATH-10246 (Reconstruction conjecture and new digraph reconstruction conjecture): the catalog entry conflates TWO distinct open conjectures into one item, omits the mandatory |V(G)| >= 3 hypothesis (fatal loophole: for n = 2, K_2 and E_2 are non-isomorphic yet have the identical vertex-deleted deck {K_1, K_1}), omits that the original digraph reconstruction conjecture was DISPROVED by Stockmeyer (J. Graph Theory 1(1):19-25, 1977, DOI 10.1002/jgt.3190010108), is misfiled under Algebra instead of Combinatorics & Discrete Mathematics, and ends in raw MediaWiki markup ('.{{citation'). Backed by an exact Python verifier checking the n=2 loophole, Kelly's Lemma & exhaustive reconstructibility for all 49 non-isomorphic undirected graphs on n=3,4,5, and the n=4 tournament non-reconstructibility counterexample.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Four critical catalog defects make MATH-10246 invalid as a single open problem: (1) Multi-problem conflation: the entry bundles TWO distinct open problems — the Kelly-Ulam undirected graph reconstruction conjecture and the 'new digraph reconstruction conjecture' (which restricts to digraphs on n >= 7 vertices that are NOT in Stockmeyer's infinite counterexample families, or uses modified decks) — without stating either conjecture or noting that the original digraph reconstruction conjecture was DISPROVED by Paul K. Stockmeyer ('The falsity of the reconstruction conjecture for tournaments', Journal of Graph Theory 1(1):19-25, 1977, DOI 10.1002/jgt.3190010108; see also Bondy & Hemminger, J. Graph Theory 1(3):227-268, 1977, DOI 10.1002/jgt.3190010306). (2) Critical |V(G)| >= 3 loophole: the statement omits the mandatory hypothesis n >= 3; for n = 2, K_2 and the empty graph E_2 are non-isomorphic yet share the identical vertex-deleted deck {K_1, K_1}, trivially falsifying the literal statement. (3) Misfiled taxonomy: filed under 'Formal Sciences > Mathematics > Algebra' instead of 'Combinatorics & Discrete Mathematics' (graph theory). (4) Broken raw MediaWiki markup and pending verifier (verifiers/pending/math-10246): ends with '.{{citation'. Our companion exact Python script verifies the n = 2 loophole (K_2 vs E_2), verifies Kelly's Lemma and unique vertex-deleted decks exhaustively across all 4 + 11 + 34 = 49 non-isomorphic undirected graphs on n = 3, 4, 5 vertices, and exhibits the exact n = 4 tournament counterexample (score sequences (0,2,2,2) and (1,1,1,3) are non-isomorphic yet have identical vertex-deleted decks).",
+    "proposed_fix": "Split MATH-10246 into two cleanly separated catalog entries under Combinatorics & Discrete Mathematics, strip '.{{citation', and state the undirected Reconstruction Conjecture formally with |V(G)| >= 3 (citing Bondy & Hemminger 1977 DOI 10.1002/jgt.3190010306) and the New Digraph Reconstruction Conjecture separately with its exact restricted hypotheses (citing Stockmeyer 1977 DOI 10.1002/jgt.3190010108 for the disproof of the unrestricted digraph version)."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-reconstruction-conjecture/verify_reconstruction_audit.py",
+  "references": [
+    "https://doi.org/10.1002/jgt.3190010108",
+    "https://doi.org/10.1002/jgt.3190010306"
+  ]
+}
