@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXP-30004",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit of ARXP-30004 formalizing ARXP-30004-B1: exposes severe subfield misclassification (filed under Statistical Mechanics & Thermodynamics despite q-bio.QM/physics.bio-ph Mathematical Biosciences content), a 361-char truncated abstract (31.34% of 1,152 chars ending in '...'), zero numeric targets, an absent verifier (verifiers/pending/arxp-30004), and exact structural non-identifiability / sloppy-FIM loopholes in biological hypothesis testing.",
+  "spec_issue": {
+    "loophole": "ARXP-30004 truncates the 1,152-character abstract of Sean T. Vittadello & Michael P. H. Stumpf (2022, 'Open Problems in Mathematical Biology', arXiv:2206.09516v1, Mathematical Biosciences 2022, doi:10.1016/j.mbs.2022.108926, 24 Crossref cites) to 361 characters (31.34%) ending mid-sentence in '...' ('increasingly challenging...'), cutting off before the paper even introduces its selection of open problems, while assigning tier1_formal / exact_numeric_verifier with missing verifiers/pending/arxp-30004. Four concrete loopholes result: (1) Severe domain/subfield misclassification: filed under Physics & Astronomy -> Statistical Mechanics & Thermodynamics (physics-astronomy__statistical-mechanics-thermodynamics), whereas arXiv places it in Quantitative Methods (q-bio.QM) and Biological Physics (physics.bio-ph) and it appeared in Mathematical Biosciences. (2) Truncation & missing falsifiable target: numeric_tokens_in_statement=[], leaving no dynamical system, biological dataset, likelihood criterion, or mathematical theorem specified. (3) Structural non-identifiability loophole: our live Python 3.12 script proves that for a standard two-compartment cascade x1' = -k1*x1, x2' = k1*x1 - k2*x2 with observed output y = scale*x2, the distinct parameter vectors (0.4, 1.7, 2.5) and (1.7, 0.4, 0.588235) produce max_observable_trajectory_diff = 0.0 across t in [0.1, 10.0], meaning any unregularized statistical hypothesis-fitting claim fails parameter uniqueness. (4) Sloppy Fisher Information conditioning loophole: even in a structurally identifiable two-exponential decay y(t) = e^(-lam1*t) + e^(-lam2*t), exact 2x2 FIM condition numbers degrade from 171.2337 (rates 1.0 vs 5.0, eig_min = 5.846255e-3) to 2255.233 (rates 1.0 vs 1.05, eig_min = 8.258518e-4), invalidating 'exact_numeric_verifier' without explicit identifiability/experimental-design bounds.",
+    "proposed_fix": "Restore the full 1,152-character arXiv:2206.09516v1 context, reclassify ARXP-30004 to Quantitative Biology / Biological Physics (q-bio.QM / physics.bio-ph), and formalize ARXP-30004-B1 as an exact biological model-identifiability and statistical-inference benchmark with an implemented verifier (verifiers/arxp-30004): (1) Pin a single well-posed problem from Vittadello & Stumpf (2022) (e.g., structural + practical identifiability and optimal experimental design for a fixed multi-compartment ODE/stochastic reaction network). (2) Require exact Lie-symmetry / differential-algebraic characterization of the identifiable parameter combinations (or equivalence classes) AND an explicit Fisher Information Matrix lower bound (lambda_min(FIM) >= threshold under fixed sampling schedule and noise variance). (3) Reclassify verification from unparameterized 'zero approximation' exact_numeric_verifier to a deterministic symbolic-identifiability + likelihood/FIM verifier, explicitly excluding truncated-abstract surveys and non-identifiable point fits."
+  },
+  "references": [
+    "http://arxiv.org/abs/2206.09516v1",
+    "https://doi.org/10.1016/j.mbs.2022.108926"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxp-30004.py"
+}
