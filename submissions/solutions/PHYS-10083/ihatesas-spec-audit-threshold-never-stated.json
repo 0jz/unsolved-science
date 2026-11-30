@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-10083",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "PHYS-10083, the quantum 'threshold problem', is four rhetorical yes/no questions with no threshold value, no code, no error model and no architecture named, routed to exact_numeric_verifier. Each question is a research programme rather than a problem, and none has a pass condition.",
+  "date": "2026-11-30",
+  "payload": {
+    "statement_words": 39,
+    "question_count": 4,
+    "stated_threshold": null,
+    "stated_error_model": null,
+    "stated_code_family": null,
+    "tier": "tier1_formal",
+    "adapter": "exact_numeric_verifier",
+    "verifier_path": null
+  },
+  "spec_issue": {
+    "loophole": "The entry is titled 'Threshold problem' and never states a threshold. Its four questions are 'Can we go beyond the noisy intermediate-scale quantum era?', 'Can quantum computers reach fault tolerance?', 'Is it possible to have enough qubit scalability to implement quantum error correction?' and 'What are the most promising candidate platforms to physically implement qubits?'. None has a subject that can be measured: 'beyond NISQ' is a funding-era label, 'reach fault tolerance' presupposes a target error rate that is never given (surface-code thresholds sit near 1% per-operation error depending on the circuit-level model, so the number is model-dependent and must be stated), 'enough qubit scalability' names no qubit count, no connectivity and no cycle time, and 'most promising platform' is a forecast with no falsification condition and no scoring rule. Because no error model, code family or device specification is fixed, a proposal can satisfy any of the four by choosing the regime after the fact. The metadata compounds it: exact_numeric_verifier cannot check a yes/no roadmap question, and no verifier path exists, so even a submission that produced a threshold number would have nothing to be compared against.",
+    "proposed_fix": "Replace the roadmap with one quantified target and one forecast, separated. (1) Threshold: 'For a specified circuit-level noise model (depolarising error p per single-qubit gate, cp per two-qubit gate, measurement error m), determine the threshold p* of a named code family (e.g. rotated surface code with a stated decoder) and report p* with a confidence interval from a Monte Carlo study of at least 10^8 shots per lattice size, showing that logical error rate decreases with distance at p < p* and increases at p > p*.' This is measurable, model-explicit, and can be regenerated. (2) Scalability: state a device target as 'demonstrate fault-tolerant memory with logical error rate below 10^-6 per cycle at code distance d >= 7 on a device with at least N physical qubits and stated connectivity', which fixes the numbers a submission must hit. (3) If forecasting is wanted, split it into a dated prediction market item ('which platform achieves X by year Y') scored by resolution, not by argument. Keep exact_numeric_verifier only for (1) and (2) with the numbers above written into the entry, and drop it for (3)."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Quantum_error_correction",
+    "https://en.wikipedia.org/wiki/Quantum_threshold_theorem",
+    "https://en.wikipedia.org/wiki/Noisy_intermediate-scale_quantum_era"
+  ]
+}
