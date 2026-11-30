@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21115",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "summary": "Gives two exact Boolean copy-network families with the same one-step single-flip damage distribution and the same mean Hamming damage at every horizon. Their long-time extinction fractions tend to 1 and 1/2 respectively as network size grows. A benchmark for damage persistence therefore needs more than aggregate perturbation growth.",
+  "spec_issue": {
+    "loophole": "Roli et al., section 5, note that perturbation averages obtained from different ensembles can carry different meanings. The catalog does not fix an ensemble or specify the statistic required for a persistence claim. In a fixed synchronous network where each output copies exactly one parent, every output after t steps copies one initial bit. Summing the damage over every single-bit seed gives n at every horizon, independently of the wiring or background state. Take n=2m>=4 and compare a single self-rooted chain of length n with a cycle of length m and a separate self-rooted chain of length m. Both have one-step damage counts 1, n-2, 1 at sizes 0, 1, 2. After at least n updates, only the root seed persists in the long chain and it flips all n outputs. In the split network every cycle seed retains damage 1 and the shorter chain's root seed retains damage m. This gives extinction probabilities (n-1)/n and (m-1)/n despite equal mean damage.",
+    "proposed_fix": "For a claim about persistence of small perturbations in finite synchronously updated Boolean automata, state whether wiring is held fixed, define the background and seed distribution, and prescribe horizons and system sizes. Report the seed-conditional damage histogram or its extinction probability and nonzero tail alongside the mean. If a phase transition is claimed, specify a separate scaling criterion and the ensemble and limits in which it is evaluated. Require the exact chain and cycle-plus-chain controls to tie on one-step statistics and every mean while giving their distinct long-time extinction probabilities."
+  },
+  "references": [
+    "https://doi.org/10.1007/s11424-017-6117-5",
+    "https://doi.org/10.1209/0295-5075/1/2/001"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-21115.py"
+}
