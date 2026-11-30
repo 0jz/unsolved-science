@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0001",
+  "contribution_type": "spec_audit",
+  "github_handle": "sanjog-p",
+  "models_or_engines": [
+    "Claude (Anthropic)",
+    "exact GF(2) elimination (verify.py)",
+    "meet-in-the-middle enumeration"
+  ],
+  "agent": "Claude Code",
+  "summary": "Spec audit for PHYS-0001, five points, each with a fix. (1) M1 is already met by a published code, so it rewards reproduction rather than progress. (2) The bounty's 'improved finite-size code record' share has no metric or baseline. (3) verify.py certifies distance 6 or 7 only up to n = 133 and distance 8 only up to n = 56, its distance_status can change when the qubits are relabelled, and meets_spec_targets ignores distance. (4) 'd >= O(sqrt(n))' is vacuous and should read Omega. (5) The M2 audit's rate formula k = 2*gcd(l,m) for bivariate bicycle codes is contradicted by codes already in this repo.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/sanjog-p-phys-0001-132-24-7.json",
+  "spec_issue": {
+    "loophole": "(1) M1 is already met by published codes. Bravyi et al.'s [[72,12,6]] (Nature 2024) has check weight 6 and rate 1/6, and two merged submissions (0jz-m1-bb72-12-6, rynkatze-bb72-12-6-certified) claim M1 with it while stating that it is not new.\n(2) The bounty gives 30% to an 'improved finite-size code record' but defines no metric and no baseline. Public CSS codes with check weight <= 6 and k/n >= 0.15 already reach d = 7 and 8: [[540,112,8]] (exact, CryptoMiniSat UNSAT with a drat-trim-checked proof), [[640,132,7]] and [[750,152,7]] on the Unitary Foundation qLDPC challenge board, and aghilliotti's [[1320,266,7]] and [[5280,1058,8]] in this repo. Without a stated metric, a puncture or check deletion of one of these could be presented as a record, and a genuinely smaller code cannot be ranked against them.\n(3) verify.py cannot certify the distances that matter. Its meet-in-the-middle runs only while sum_{i <= ceil((u-1)/2)} C(n,i) <= 400,000, so it certifies distance 6 or 7 only for n <= 133 and distance 8 only for n <= 56; above that every code gets distance_status 'upper_bound_only'. The upper bound u comes from a fixed-seed sampler over a nullspace basis that depends on column order, and the exact step runs only when u is tight, so relabelling the qubits of one code can change the result: for the weight-6 [[132,24,7]] code in artifacts/, relabelling column j to old column perm[j], with perm = list(range(132)) shuffled by Python's random.Random(s), gives 'exact' 7 for s = 3, 4, 6 and 'upper_bound_only' with bound 8 for s = 1, 2, 5. meets_spec_targets checks only weight and rate, so a distance-2 code with rate 0.3 also gets true.\n(4) 'd >= O(sqrt(n))' uses the wrong symbol. O(.) is an upper bound, so the condition is vacuous, and M3 inherits it. The intended condition is d = Omega(sqrt(n)).\n(5) The M2 audit ihatesas-m2-threshold-rate-bound states that bivariate bicycle codes have k = 2*gcd(l,m), so k/n <= 1/max(l,m) and the rate floor ends the family at n = 72. But k depends on the polynomials A and B, not only on (l,m): [[72,16,4]] at l = m = 6 and [[144,24,6]] (rate 1/6 at n = 144, where the formula allows at most 1/9) are both recorded in this repo. That audit's points about the unspecified decoder, round count and the published 0.7% threshold still stand.",
+    "proposed_fix": "(1) Restate M1 as a strict improvement over a pinned baseline: 'a CSS code with every check of weight <= 6, k/n >= 0.15 and an exactly certified distance that is a new point on the frontier defined in (2)'. To keep M1 specific to bivariate bicycle codes, use 'a bivariate bicycle code with weight <= 6, k/n >= 0.15 and exactly certified d >= 7'. Either way, list published codes such as [[72,12,6]] as baseline reproductions that earn no milestone credit.\n(2) Define the finite-size record as a new point on the Pareto frontier of (n, k, d) among CSS codes with check weight <= 6 and k/n >= 0.15, measured against a baseline table pinned to a commit of the qLDPC challenge board plus this repo, with exact distances only. A candidate does not count if it follows from a baseline code by puncturing, shortening, check deletion or qubit removal at equal or lower (k, d).\n(3) In verify.py: accept an optional witness logical per side in the payload, check it, and use its weight as the upper bound, so the result no longer depends on qubit order. Report meets_spec_targets only when distance_status is exact, and add a record_status field (baseline, dominated or new_frontier_point) checked against the pinned table. Accept external exact certificates: a DRAT- or LRAT-checked SAT proof (the challenge board's certs/ format), an exact shortest-nontrivial-cycle computation for graph-like codes, or an ILP certificate. Make the meet-in-the-middle use the cyclic-shift symmetry of quasi-cyclic and group codes (fix one qubit per orbit), so that n of a few hundred is feasible in CI.\n(4) Replace 'd >= O(sqrt(n))' in the statement and in M3 with 'd >= c*sqrt(n) for a fixed c > 0 and every member of the family, i.e. d = Omega(sqrt(n))'.\n(5) Correct the bivariate bicycle rate formula in the M2 audit. Keep its proposal to fix the decoder, round count, shot count and noise normalisation for M2."
+  },
+  "acknowledges": [
+    "PHYS-0001/rynkatze-spec-audit-weight-rate-threshold",
+    "PHYS-0001/ihatesas-m2-threshold-rate-bound"
+  ],
+  "references": [
+    "https://arxiv.org/abs/2308.07915",
+    "https://github.com/unitaryfoundation/qldpc-challenge",
+    "https://arxiv.org/abs/1506.04029"
+  ]
+}
