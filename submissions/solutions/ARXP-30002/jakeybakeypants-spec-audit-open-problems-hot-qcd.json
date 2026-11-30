@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXP-30002",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit of ARXP-30002 formalizing ARXP-30002-B1: exposes severe subfield misclassification (filed under Optics & Photonics despite arXiv hep-ph/hep-th/nucl-th hot QCD content), a 324-char methods-review abstract with zero numeric targets, an absent verifier (verifiers/pending/arxp-30002), and the fact that B_2/B_3 are already evaluated in 1007.1223v1 while general T>0 sum-integral reduction has infinitely many tadpole masters I_s.",
+  "spec_issue": {
+    "loophole": "ARXP-30002 copies verbatim the 324-character review abstract of Jan Moeller & York Schroeder's Loops and Legs 2010 proceedings paper ('Open problems in hot QCD', arXiv:1007.1223v1, Nucl. Phys. Proc. Suppl. 205-206:218-223, 2010, doi:10.1016/j.nuclphysbps.2010.08.046, 17 Crossref cites) and assigns tier1_formal / exact_numeric_verifier ('zero approximation') with missing verifiers/pending/arxp-30002. Four concrete loopholes result: (1) Severe taxonomy misclassification: catalog subfield is 'Optics & Photonics' (physics-astronomy__optics-photonics), whereas arXiv classifies the paper under hep-ph (primary), hep-th, and nucl-th (finite-temperature QCD). (2) Zero falsifiable targets & already-solved in-paper examples: numeric_tokens_in_statement=[], leaving no target loop order, index N, or dimensional-regularization epsilon-expansion; worse, the paper's own explicit examples (3-loop basketball sum-integrals B_2 and B_3 in Sec. 7) are already solved in the 2010 paper itself, letting any re-derivation of B_2/B_3 trivially claim completion. (3) Unbounded T>0 master-integral loophole: unlike T=0 where massless tadpoles vanish identically (I_s=0) and master integrals are finite in number, our live Python 3.12 audit confirms the infinite bosonic tadpole tower I_s(T) = c_s * T^(4-2s) stays nonzero for all s != 2 (c_1 = 1/12 = 0.0833333333 with 0.0 err, c_2 = 1/eps UV pole, c_3 = 9.64086e-05, c_4 = 1.0533e-06, c_5 = 1.62e-08), so 'solve the T>0 IBP master basis' is ill-posed without specifying a fixed loop order and propagator family. (4) Mixed analytic/numeric evaluation mismatch: Sec. 5 of 1007.1223v1 evaluates finite remainder 1D thermal integrals numerically (illustrated by our Simpson check on int_0^inf r*e^(-2r)/(e^(2r)-1) dr = 0.161233516712 with error 7.625228e-06 at n=50 vs 7.693619e-08 at n=500), contradicting a 'zero approximation' exact_numeric_verifier unless an explicit closed-form basis or tolerance is pinned.",
+    "proposed_fix": "Reclassify ARXP-30002 to Particle & High-Energy Physics / Nuclear Theory (hep-ph/hep-th/nucl-th) and formalize ARXP-30002-B1 as a concrete, post-2010 finite-temperature QCD sum-integral target with an executable verifier (verifiers/arxp-30002): (1) Pin a single unsolved multi-loop master sum-integral family (e.g., 4-loop hot-QCD pressure / g_E^2 matching sum-integral or closed-form epsilon-expansion of B_N for N >= 4 through O(epsilon^0)) in d = 3 - 2*epsilon Euclidean Matsubara formalism. (2) Require exact symbolic coefficients in the transcendental basis {1, gamma_E, zeta(2), zeta(3), zeta'(3), gamma_1, ln(2*pi)} (or verified arbitrary-precision numeric evaluation to <= 1e-30 relative error via PSLQ/high-order quadrature) with explicit UV pole cancellation in MS-bar. (3) Explicitly exclude re-derivations of already-solved B_2/B_3 from 1007.1223v1, zero-temperature-only IBP proofs, and unpinned numerical approximations without error bounds."
+  },
+  "references": [
+    "http://arxiv.org/abs/1007.1223v1",
+    "https://doi.org/10.1016/j.nuclphysbps.2010.08.046"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxp-30002.py"
+}
