@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10013",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Specification audit of CS-10013 ('Can a simultaneous embedding with fixed edges for two given graphs be found in polynomial time?') exposing four loopholes: (1) missing verifier verifiers/pending/cs-10013 paired with an incompatible scalar exact_numeric_verifier adapter, (2) topological SEFE (Jordan curves) vs. straight-line SGE (already NP-hard) and fixed-embedding 2-SEFE (already in P per Angelini et al. 2013) conflation, (3) solved connected/2-connected intersection G1 cap G2 subclasses vs. the open disconnected-intersection core (and k >= 3 NP-completeness), and (4) 'found' vs. decision/certification phrasing omitting non-SEFE planar pairs. Reproducible Python 3.12 script verifies K5-union (9+9=10>9 edges, 2-connected intersection) and disconnected 2xK4 (8 vertices, 2 Whitney-3-connected components) witnesses alongside live Crossref lookups, formalizing benchmark CS-10013-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-cs-10013.py",
+  "spec_issue": {
+    "loophole": "CS-10013 has four compounding specification loopholes verified against the repository and live Crossref records: (1) Missing verifier & adapter mismatch: verifiers/pending/cs-10013 does not exist on disk, and exact_numeric_verifier checks a scalar number rather than deciding 2-SEFE existence and verifying a simultaneous planar rotation/Jordan-curve embedding. (2) Topological SEFE vs. SGE & fixed-embedding loopholes: 'simultaneous embedding with fixed edges' omits whether edges are arbitrary non-self-intersecting Jordan arcs (topological SEFE, open for two unembedded planar graphs) vs. straight-line segments (SGE, already NP-hard for k=2) vs. fixed combinatorial embeddings E1, E2 (already in P, DOI 10.1142/s0218195913600029). (3) Solved connected-intersection & k >= 3 evasion: SEFE for k >= 3 graphs is already NP-complete, whereas for k=2 when G1 cap G2 is connected, biconnected, or outerplanar/tree-restricted, 2-SEFE is already in P (Blasius, Kobourov, Rutter 2013, DOI 10.1201/b15385-14). The open core is k=2 unembedded planar graphs with disconnected shared subgraph G1 cap G2. (4) 'Can one find' vs. decision phrasing: fails to state that negative instances exist and must be rejected with a certificate. Live script jakeybakeypants-audit-cs-10013.py confirms K5 minus disjoint edges has 2-connected 1-component intersection (9+9=10>9) while an 8-vertex 2xK4 bridge pair has 2 Whitney-3-connected components (15+15=18 union edges).",
+    "proposed_fix": "Adopt anti-loophole benchmark CS-10013-B1 and replace exact_numeric_verifier with a topological-embedding + formal complexity verifier: (1) Pin the exact decision-and-construction problem 2-SEFE: given two unembedded finite planar graphs G1=(V, E1) and G2=(V, E2) on shared vertex set V with arbitrary (possibly disconnected, >= 2 components) intersection G1 cap G2, decide in worst-case O(poly(|V|)) time whether there exist planar topological drawings Gamma1, Gamma2 sharing vertex positions and identical Jordan curves for every e in E1 cap E2 (while allowing edges in E1 \\ E2 and E2 \\ E1 to cross). (2) Require YES instances to output a verified combinatorial simultaneous rotation/nesting certificate (and NO instances to be rejected, or proved NP-complete via a polynomial-time reduction). (3) Explicitly disallow SGE (straight-line) hardness reductions, k >= 3 graph reductions, fixed-embedding 2-SEFE solvers, and connected-intersection restrictions, and require passing CS-10013-B1 regression tests (accepting K5 minus two disjoint edges; handling disconnected multi-K4 components)."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_computer_science#Polynomial_versus_nondeterministic-polynomial_time_for_specific_algorithmic_problems",
+    "https://doi.org/10.1201/b15385-14",
+    "https://doi.org/10.1142/s0218195913600029"
+  ]
+}
