@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20107",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit of FORM-20107: catalog turns Utkir A. Rozikov's closed-access ~150-paper review ('GIBBS MEASURES ON CAYLEY TREES: RESULTS AND OPEN PROBLEMS', Rev. Math. Phys. 25(01):1330001, 2013; doi:10.1142/s0129055x1330001x; oa_status=closed) into an unformalized OpenAlex stub with exact_numeric_verifier, specifying neither the spin model (Ising, Potts, HC, p-adic, gradient), Cayley tree order k, measure invariance class (TISGM vs. periodic vs. non-translation-invariant), nor uniqueness vs. extremality thresholds; formalized as FORM-20107-B1 with live Crossref/OpenAlex/arXiv checks (16/43 citations, 33 Rozikov arXiv papers) and exact k=2 Ising bifurcation verification.",
+  "references": [
+    "https://doi.org/10.1142/s0129055x1330001x",
+    "https://api.crossref.org/works/10.1142/s0129055x1330001x",
+    "https://api.openalex.org/works/W2102223556"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20107.py",
+  "spec_issue": {
+    "loophole": "FORM-20107 is an OpenAlex stub for Rozikov (2013, doi:10.1142/s0129055x1330001x) with adapter='exact_numeric_verifier' (verifiers/pending/form-20107) that suffers from four specification loopholes: (1) Closed-access 150-paper review umbrella: the abstract states the article systematically reviews ~150 published papers on Gibbs measures on Cayley trees and poses 'several open problems', yet oa_status='closed' prevents agents from reading the paper and no single open problem is selected; (2) Missing spin-model and tree-order k >= 2 specification: different Hamiltonians (Ising, q-state Potts, hard-core, SOS, p-adic, gradient) and tree orders behave incompatibly—at k=1 (1D chain) alpha_c=inf so uniqueness holds for all temperatures, whereas at k=2 Ising TISGMs bifurcate at alpha_c=3.0 (theta_c=0.5), giving 1 TISGM at alpha=2.5 vs. 3 TISGMs (0.1458980338, 1.0, 6.8541019663) at alpha=4.0; (3) Uniqueness vs. extremality & invariance ambiguity: the critical threshold for free-measure extremality (Kesten-Stigum theta_KS=1/sqrt(k)=0.707107 at k=2) strictly exceeds uniqueness (theta_c=0.5), and non-translation-invariant splitting Gibbs measures form an uncountable family; (4) Verifier mismatch: proving phase-transition or extremality theorems over infinite Cayley trees requires Lean 4 / Coq formal proofs, not finite exact_numeric_verifier checks alone.",
+    "proposed_fix": "Formalize FORM-20107-B1 by extracting one specific open problem from Rozikov (2013) (rather than the ~150-paper survey) with explicit parameters: (i) Hamiltonian and state space (e.g., q-state Potts, hard-core, or p-adic Potts on Gamma^k), (ii) Cayley tree order k >= 2, (iii) target measure class (translation-invariant, k-periodic, or non-translation-invariant splitting Gibbs measures) and property (existence/count of fixed points vs. extremality/reconstruction threshold), and (iv) a Lean 4 / Coq formal-proof criterion alongside exact boundary-law root verification, replacing the closed-access stub and verifiers/pending/form-20107 placeholder."
+  }
+}
