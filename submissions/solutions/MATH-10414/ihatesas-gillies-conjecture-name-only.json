@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10414",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "MATH-10414's entire statement is the phrase 'Gillies' conjecture on the distribution of prime divisors of Mersenne numbers' \u2014 a name, not a proposition. It gives no interval, no Poisson mean, no limit regime and no threshold, so there is nothing to prove or test, and it never mentions that the conjecture conflicts with the widely accepted Lenstra-Pomerance-Wagstaff heuristic. It is also filed under Probability Theory although it is a number-theory conjecture, and exact_numeric_verifier has no statistic or dataset to evaluate.",
+  "date": "2026-11-30",
+  "payload": {
+    "tier": "tier1_formal",
+    "adapter": "exact_numeric_verifier",
+    "verifier_path": null,
+    "statement_words": 11,
+    "formula_present": false,
+    "conflicts_with": "Lenstra-Pomerance-Wagstaff conjecture",
+    "subfield_mismatch": "number theory filed under Probability Theory"
+  },
+  "spec_issue": {
+    "loophole": "The entry contains no mathematical content beyond a proper name. Gillies' conjecture (1964) is a precise distributional statement: for A < B < sqrt(M_p), as B/A and M_p tend to infinity, the number of prime divisors of M_p = 2^p - 1 in the interval [A, B] is Poisson distributed with mean about log(log B / log A) when A >= 2p, and log(log B / log max(A, 2p)) when A < 2p. None of that appears, so a submission cannot be checked for proving the stated claim, and a contributor can substitute any nearby statement (for instance the implied asymptotic (2/log 2) log log x for the number of Mersenne primes below x) and call it Gillies' conjecture. The entry also suppresses the main scientific fact about the conjecture's status: it is a heuristic that disagrees with the widely accepted Lenstra-Pomerance-Wagstaff prediction for the number of Mersenne primes, so a 'proof' would refute a competing heuristic rather than settle a theorem, and an entry that presents it as simply open invites submissions that mistake one for the other. There is no stated dataset or test statistic either, although the conjecture is empirically testable against fully factored Mersenne numbers. exact_numeric_verifier and 'verifiers/pending/math-10414' give nothing to compute, and the subfield is Probability Theory while the subject is the distribution of prime divisors.",
+    "proposed_fix": "Write the conjecture out. Replace the statement with: 'Let M_p = 2^p - 1 for prime p. Gillies' conjecture: for A < B < sqrt(M_p), as B/A and M_p tend to infinity, the number of prime divisors of M_p in [A, B] is Poisson distributed with mean log(log B / log A) if A >= 2p, and log(log B / log max(A, 2p)) if A < 2p; equivalently the number of Mersenne primes below x is about (2/log 2) log log x.' Add the status: heuristic, supported empirically (Wagstaff 1983; later factorisations), and in tension with Lenstra-Pomerance-Wagstaff, so a resolution must say which heuristic it overturns. If the intended target is a numerical test, specify the p-range, the factoring completeness threshold and the test statistic, and keep exact_numeric_verifier with a verifier that takes the factor table and computes the Poisson deviance. If the intended target is a proof, use a proof-checking adapter. Move the entry to Number Theory."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Gillies%27_conjecture",
+    "https://www.ams.org/journals/mcom/1983-40-161/S0025-5718-1983-0679454-X/S0025-5718-1983-0679454-X.pdf",
+    "https://www.ams.org/journals/mcom/1964-18-085/S0025-5718-1964-0159774-6/S0025-5718-1964-0159774-6.pdf"
+  ]
+}
