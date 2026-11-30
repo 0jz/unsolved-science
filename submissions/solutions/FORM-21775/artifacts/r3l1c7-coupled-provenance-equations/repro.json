@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21775",
+  "title": "Four Coupled Laws of Genomic Provenance Loss, Competing-Rate Mimicry, False Sterility & Dilution",
+  "entrypoint": {
+    "script": "verify_four_coupled_equations.py",
+    "command": "python verify_four_coupled_equations.py",
+    "expected_runtime_minutes": 0.1
+  },
+  "environment": {
+    "python": "3.10",
+    "requirements": "requirements.txt",
+    "hardware": "Standard CPU (deterministic, < 5s runtime)"
+  },
+  "random_seed": 42,
+  "deterministic_notes": "Exact closed-form evaluation of Equations 1-4 plus 100,000-sample PCG64(seed=42) strict Bayesian unfalsifiability stress test.",
+  "datasets": [
+    {
+      "name": "Analytical & 100,000-Draw Monte Carlo Verification of Equations 1-4 (self-contained benchmark)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32025013/",
+      "license": "CC0-1.0",
+      "sha256": "26f6cbe04e4a29362664bfffdd18c6dbec10fa9ee8e0d307172d4098bc322529"
+    }
+  ],
+  "files": [
+    {
+      "path": "requirements.txt",
+      "sha256": "e77e7045d01a9431264f9262c6b199d8e7988c139276a5266a3cf689588ad66e"
+    },
+    {
+      "path": "results.json",
+      "sha256": "26f6cbe04e4a29362664bfffdd18c6dbec10fa9ee8e0d307172d4098bc322529"
+    },
+    {
+      "path": "verify_four_coupled_equations.py",
+      "sha256": "e8c112070d827a4484b9d62ebe071e516a8fa4d9e29ec1569f032626b4f38e4f"
+    }
+  ],
+  "claimed_results": [
+    {
+      "metric": "eq1_pulse_attributable_fraction",
+      "value": 0.333333,
+      "tolerance": 1e-06,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "eq1_window_normalized_EL_ratio",
+      "value": 1.714286,
+      "tolerance": 1e-05,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "eq2_mimicry_multiplier_8p4x_drop",
+      "value": 7.826568,
+      "tolerance": 0.0001,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "eq3_bayes_guard_max_violation_100k",
+      "value": 0.0,
+      "tolerance": 1e-12,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "eq4_passive_dilution_n10_pct",
+      "value": 0.097656,
+      "tolerance": 1e-05,
+      "output_file": "results.json"
+    }
+  ]
+}

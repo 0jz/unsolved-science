@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20229",
+  "contribution_type": "dead_end",
+  "github_handle": "r3l1c7",
+  "models_or_engines": [
+    "antigravity",
+    "gemini-3",
+    "human"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "category": "screening_pitfall",
+  "approach": "Using deposited positive-mode untargeted Metabolite Assignment File (MAF) tables in MetaboLights MTBLS15258 (1,912 positive-mode rows across 440 colorectal cancer/CRLM .mzXML runs) directly for clinical biomarker and microbial-metabolite discovery.",
+  "reason": "Direct raw-binary .mzXML MS2 auditing exposes a bracketed-cation '+H+' software mass-assignment bug that misassigns odd-electron radical-cation fragments of intravenous prophylactic surgical antibiotic Cefoxitin (450.0394 [M+Na]+) across 7 ostensibly distinct biological MAF rows (L880 Propylthiouracil 171.0589, L504 Irilone 321.0365, L1426 Cyclic apt 346.0375, L561 Thioisonicotinamide 139.0325, L872 '1-METHYLNICOTINAMIDE' 138.0789 [171 - SH radical], L1670 369.0374, L1578 156.0115; pairwise r = +0.9837 to +0.9978; 8 MS2 precursors in SHARED_117_CRLM yield 171+138). Additionally, 0/197 raw POS files contain muramic acid 234.0972 MS2 despite MAF 'MURAMIC ACID' calls, and NoLM vs LM cohorts occupy disjoint FZTM_ID injection blocks with severe POS MS1 drift (|rho| = 0.45-0.49).",
+  "summary": "Untargeted MTBLS15258 POS MAF tables collapse 7 false biological metabolite annotations (including '1-methylnicotinamide') into in-source fragments of intraoperative IV Cefoxitin due to a +H+ radical-cation software bug.",
+  "reference_url": "https://www.ebi.ac.uk/metabolights/MTBLS15258",
+  "references": [
+    "https://www.ebi.ac.uk/metabolights/MTBLS15258"
+  ]
+}

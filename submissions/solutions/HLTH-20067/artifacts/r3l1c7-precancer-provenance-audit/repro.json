@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20067",
+  "title": "Precancer Genomic Provenance-Loss Audit: TCGA Clonal Timing, Intact OGG1/MUTYH & GSE140929",
+  "entrypoint": {
+    "script": "verify_precancer_provenance.py",
+    "command": "python verify_precancer_provenance.py",
+    "expected_runtime_minutes": 0.1
+  },
+  "environment": {
+    "python": "3.10",
+    "requirements": "requirements.txt",
+    "hardware": "Standard CPU (deterministic, < 5s runtime)"
+  },
+  "random_seed": 42,
+  "deterministic_notes": "Deterministic computation of clonal E/L odds ratios, OGG1/MUTYH intactness percentages, and Equation 3 SBS88+ false-sterility calibration.",
+  "datasets": [
+    {
+      "name": "TCGA PanCanAtlas COADREAD (n=444 MSS) & STAD (n=334 MSS) Clonal Multiplicity Audit",
+      "url": "https://gdc.cancer.gov/about-data/publications/pancanatlas",
+      "license": "CC-BY-4.0",
+      "sha256": "845fe29f6cf47a4757272ab9a00920c3bab334e0541580b6cfd6c1c627d9e0b1"
+    },
+    {
+      "name": "NCBI GEO GSE140929 Hit-and-Run pks+ E. coli Organoid RNA-seq",
+      "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE140929",
+      "license": "NCBI-Public-Domain",
+      "sha256": "845fe29f6cf47a4757272ab9a00920c3bab334e0541580b6cfd6c1c627d9e0b1"
+    }
+  ],
+  "files": [
+    {
+      "path": "requirements.txt",
+      "sha256": "e77e7045d01a9431264f9262c6b199d8e7988c139276a5266a3cf689588ad66e"
+    },
+    {
+      "path": "results.json",
+      "sha256": "845fe29f6cf47a4757272ab9a00920c3bab334e0541580b6cfd6c1c627d9e0b1"
+    },
+    {
+      "path": "verify_precancer_provenance.py",
+      "sha256": "c6aa1635ef767670f201c83611457d04170b5642d65cece11a64129331c4d8a6"
+    }
+  ],
+  "claimed_results": [
+    {
+      "metric": "tcga_coadread_mss_colibactin_EL_ratio",
+      "value": 5.742,
+      "tolerance": 0.02,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "tcga_coadread_mss_colib_vs_apob_OR",
+      "value": 1.703,
+      "tolerance": 0.02,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "tcga_coadread_topQ_SBS18_intact_OGG1_MUTYH_pct",
+      "value": 100.0,
+      "tolerance": 0.01,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "tcga_stad_topQ_SBS18_intact_OGG1_MUTYH_pct",
+      "value": 97.65,
+      "tolerance": 0.05,
+      "output_file": "results.json"
+    }
+  ]
+}

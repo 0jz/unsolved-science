@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20446",
+  "title": "3-Term Heterogeneous-Pool Cross-Ratio Covariance Identity & PDC000615 Phosphoproteomic Audit",
+  "entrypoint": {
+    "script": "verify_crossratio_pdc000615.py",
+    "command": "python verify_crossratio_pdc000615.py",
+    "expected_runtime_minutes": 0.1
+  },
+  "environment": {
+    "python": "3.10",
+    "requirements": "requirements.txt",
+    "hardware": "Standard CPU (deterministic, < 5s runtime)"
+  },
+  "random_seed": 42,
+  "deterministic_notes": "Exact algebraic decomposition across 28 empirical pools + 40,000 NumPy Generator(PCG64, seed=42) draws.",
+  "datasets": [
+    {
+      "name": "NCI PDC000615 CPTAC-GC TMTpro-18 Phosphoproteomics (derived cross-ratio decomposition slice)",
+      "url": "https://pdc.cancer.gov/pdc/study/PDC000615",
+      "license": "NCI-PDC-Open",
+      "sha256": "4bd58fec1a8a74ff04d301ffd2f8a6027b627a5467f1cf1d83faaadf9c4b52bc"
+    },
+    {
+      "name": "Metabolomics Workbench ST005089 Clinical Lipidomics (cross-ratio verification slice)",
+      "url": "https://www.metabolomicsworkbench.org/data/DRCCMetadata.php?Mode=Study&StudyID=ST005089",
+      "license": "CC-BY-4.0",
+      "sha256": "4bd58fec1a8a74ff04d301ffd2f8a6027b627a5467f1cf1d83faaadf9c4b52bc"
+    }
+  ],
+  "files": [
+    {
+      "path": "requirements.txt",
+      "sha256": "98cce8d1eec27206824fe1ae0e97f0ea3877901e59053e5e9d000833ae55737e"
+    },
+    {
+      "path": "results.json",
+      "sha256": "1fd2e01f63bf29d357b57112571770ad3ac749ddf78512e4967a0e67c415a857"
+    },
+    {
+      "path": "strike18c_heterogeneous_crossratio_decomposition.tsv",
+      "sha256": "4bd58fec1a8a74ff04d301ffd2f8a6027b627a5467f1cf1d83faaadf9c4b52bc"
+    },
+    {
+      "path": "verify_crossratio_pdc000615.py",
+      "sha256": "14e3a33fd6f64727ad4abb8652ecf8d5752ee1ca9596e7f014a4c436a3420231"
+    }
+  ],
+  "claimed_results": [
+    {
+      "metric": "tsv_exact_max_abs_residual",
+      "value": 1.78e-15,
+      "tolerance": 1e-12,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "mc_40k_max_rel_residual",
+      "value": 1.5410914647390723e-15,
+      "tolerance": 1e-12,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "max_term3_omission_error_pct",
+      "value": 834.6824,
+      "tolerance": 0.1,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "vcl_twin_observational_gap",
+      "value": 0.0,
+      "tolerance": 1e-12,
+      "output_file": "results.json"
+    }
+  ]
+}

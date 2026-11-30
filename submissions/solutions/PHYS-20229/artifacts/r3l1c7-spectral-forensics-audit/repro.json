@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20229",
+  "title": "Operational Sterility Raw-Binary MS/MS Adjudication & Exact-Mass Isomer Collision Benchmark",
+  "entrypoint": {
+    "script": "verify_spectral_forensics.py",
+    "command": "python verify_spectral_forensics.py",
+    "expected_runtime_minutes": 0.1
+  },
+  "environment": {
+    "python": "3.10",
+    "requirements": "requirements.txt",
+    "hardware": "Standard CPU (deterministic, < 5s runtime)"
+  },
+  "random_seed": 42,
+  "deterministic_notes": "Purely deterministic RDKit exact-mass computation and MGF/USI catalog verification.",
+  "datasets": [
+    {
+      "name": "NCI PDC000621 CPTAC-GC Orbitrap IQ-X Metabolomics (adjudicated MGF export)",
+      "url": "https://pdc.cancer.gov/pdc/study/PDC000621",
+      "license": "NCI-PDC-Open",
+      "sha256": "014583737526bfaec041eeaa4da55f9709b199e09a11fa7877da540720b29237"
+    },
+    {
+      "name": "EBI MetaboLights MTBLS15258 CRC/CRLM Raw LC-MS/MS (USI catalog export)",
+      "url": "https://www.ebi.ac.uk/metabolights/MTBLS15258",
+      "license": "CC0-1.0",
+      "sha256": "25ee5834ff438233f5655daf9cf4b05526c8ede2784dd92459115c470c2dbaac"
+    }
+  ],
+  "files": [
+    {
+      "path": "adjudicated_clinical_spectra.mgf",
+      "sha256": "014583737526bfaec041eeaa4da55f9709b199e09a11fa7877da540720b29237"
+    },
+    {
+      "path": "clinical_metabolite_isomer_panel.smi",
+      "sha256": "bea8ad8fd47270d9f1ee3533d730703c7b2b8a5c348a5acb65624cd3bb260a07"
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "c2a69235485008f05b16c395ee3090cd8adb39e39154f2a08aa044064a9d920a"
+    },
+    {
+      "path": "results.json",
+      "sha256": "a1b145061100c1c811002f0e43697af267e0b849a167556bdabb29e22fdad9b1"
+    },
+    {
+      "path": "spectral_usi_catalog.tsv",
+      "sha256": "25ee5834ff438233f5655daf9cf4b05526c8ede2784dd92459115c470c2dbaac"
+    },
+    {
+      "path": "verify_spectral_forensics.py",
+      "sha256": "3764ea45e721057b5ebc32968a2f088ad77c91a2eaaf2cf7d61cc98a6dbac9a6"
+    }
+  ],
+  "claimed_results": [
+    {
+      "metric": "n_mgf_spectra",
+      "value": 31,
+      "tolerance": 0,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "imp_vs_1miaa_exact_mass_diff_da",
+      "value": 0.0,
+      "tolerance": 1e-06,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "na_vs_ina_exact_mass_diff_da",
+      "value": 0.0,
+      "tolerance": 1e-06,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "cefoxitin_exact_mw_da",
+      "value": 427.050792,
+      "tolerance": 0.001,
+      "output_file": "results.json"
+    }
+  ]
+}

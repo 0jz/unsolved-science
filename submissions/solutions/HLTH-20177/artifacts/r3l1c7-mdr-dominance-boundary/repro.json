@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20177",
+  "title": "Two-Regime Predictive-Dominance Boundary & Growth/Media-Adjusted Collateral-Sensitivity Audit",
+  "entrypoint": {
+    "script": "verify_mdr_dominance.py",
+    "command": "python verify_mdr_dominance.py",
+    "expected_runtime_minutes": 0.1
+  },
+  "environment": {
+    "python": "3.10",
+    "requirements": "requirements.txt",
+    "hardware": "Standard CPU (deterministic, < 5s runtime)"
+  },
+  "random_seed": 42,
+  "deterministic_notes": "Deterministic verification of 5x5 CV predictive-dominance index D and 285-pair Tier-1/2 growth-rate and media adjustment tables.",
+  "datasets": [
+    {
+      "name": "Broad DepMap 24Q4 + CTRPv2 + Sanger GDSC2 8.5 Predictive-Dominance Audit Table",
+      "url": "https://depmap.org/portal/data_page/?tab=allData",
+      "license": "CC-BY-4.0",
+      "sha256": "f92ed5dc28d4e710291f79bd1e4bebdbe4235b8d4229b0ae951bb8a16c8f1f9d"
+    },
+    {
+      "name": "285-Pair Drug-Node Collateral-Sensitivity Growth/Media Audit Table",
+      "url": "https://www.cancerrxgene.org/downloads/bulk_download",
+      "license": "CC-BY-4.0",
+      "sha256": "45cea4c9d1a994dc5bdf010bd46772c8d4c3b2dd79bc1c8496b37c960b68ffcb"
+    }
+  ],
+  "files": [
+    {
+      "path": "requirements.txt",
+      "sha256": "98cce8d1eec27206824fe1ae0e97f0ea3877901e59053e5e9d000833ae55737e"
+    },
+    {
+      "path": "results.json",
+      "sha256": "1071c9255e20a8e5be4eea034a24f10020732656b6b2e1a4e2fd76572f782017"
+    },
+    {
+      "path": "strike18b_collateral_285_growth_media_audit.tsv",
+      "sha256": "45cea4c9d1a994dc5bdf010bd46772c8d4c3b2dd79bc1c8496b37c960b68ffcb"
+    },
+    {
+      "path": "strike18b_dominance_and_growth_audit.tsv",
+      "sha256": "f92ed5dc28d4e710291f79bd1e4bebdbe4235b8d4229b0ae951bb8a16c8f1f9d"
+    },
+    {
+      "path": "verify_mdr_dominance.py",
+      "sha256": "55eea11ef09b1a27e8f13b00bb3d5b4a0d5626ac6316eca9645288b8f9fa758d"
+    }
+  ],
+  "claimed_results": [
+    {
+      "metric": "n_dominance_endpoints",
+      "value": 44,
+      "tolerance": 0,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "n_curated_state_dominant",
+      "value": 14,
+      "tolerance": 0,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "D_curated_CRISPR_KRAS",
+      "value": -0.2488,
+      "tolerance": 0.001,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "D_curated_CTRPv2_ML210",
+      "value": 0.1411,
+      "tolerance": 0.001,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "n_collateral_drug_node_pairs",
+      "value": 285,
+      "tolerance": 0,
+      "output_file": "results.json"
+    }
+  ]
+}

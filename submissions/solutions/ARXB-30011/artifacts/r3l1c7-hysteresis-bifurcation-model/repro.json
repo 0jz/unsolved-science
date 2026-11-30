@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXB-30011",
+  "title": "3-Axis Saddle-Node Hysteresis Bifurcation Model of Epigenetic Lock-In vs Reversible Dependence",
+  "entrypoint": {
+    "script": "verify_hysteresis_bifurcation.py",
+    "command": "python verify_hysteresis_bifurcation.py",
+    "expected_runtime_minutes": 0.1
+  },
+  "environment": {
+    "python": "3.10",
+    "requirements": "requirements.txt",
+    "hardware": "Standard CPU (deterministic, < 5s runtime)"
+  },
+  "random_seed": 42,
+  "deterministic_notes": "Exact analytical saddle-node threshold c_auto and deterministic forward Euler ODE integration (dt=0.005).",
+  "datasets": [
+    {
+      "name": "GLASS Diffuse Glioma Longitudinal DNA+CNA+RNA Cohort (cBioPortal / Synapse)",
+      "url": "https://www.cbioportal.org/study/summary?id=glioma_glass_2019",
+      "license": "CC-BY-4.0",
+      "sha256": "bacd76dcaf5653e544e4582707a72f1f5d9e1f5be81ab791f4c8713be443c140"
+    }
+  ],
+  "files": [
+    {
+      "path": "requirements.txt",
+      "sha256": "e77e7045d01a9431264f9262c6b199d8e7988c139276a5266a3cf689588ad66e"
+    },
+    {
+      "path": "results.json",
+      "sha256": "bacd76dcaf5653e544e4582707a72f1f5d9e1f5be81ab791f4c8713be443c140"
+    },
+    {
+      "path": "verify_hysteresis_bifurcation.py",
+      "sha256": "a474ec1f281053d07bce6629b55abb10d01b79bbbbb7d110edb651afcce6b871"
+    }
+  ],
+  "claimed_results": [
+    {
+      "metric": "exact_c_auto_hill_n2",
+      "value": 2.0,
+      "tolerance": 1e-06,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "exact_c_auto_hill_n4",
+      "value": 1.754765,
+      "tolerance": 1e-06,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "subcritical_post_withdrawal_x",
+      "value": 0.0,
+      "tolerance": 0.0001,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "supercritical_post_withdrawal_x",
+      "value": 2.082776,
+      "tolerance": 0.001,
+      "output_file": "results.json"
+    }
+  ]
+}

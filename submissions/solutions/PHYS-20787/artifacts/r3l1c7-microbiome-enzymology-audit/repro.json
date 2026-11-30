@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20787",
+  "title": "Full-Domain UrdA Tyr373 vs Fusobacterium His373 FrdA Misannotation & CPTAC-GC Sequence Audit",
+  "entrypoint": {
+    "script": "verify_urda_frda_audit.py",
+    "command": "python verify_urda_frda_audit.py",
+    "expected_runtime_minutes": 0.1
+  },
+  "environment": {
+    "python": "3.10",
+    "requirements": "requirements.txt",
+    "hardware": "Standard CPU (deterministic, < 5s runtime)"
+  },
+  "random_seed": 42,
+  "deterministic_notes": "Deterministic BioPython FASTA parsing and motif verification across UniProt reference accessions.",
+  "datasets": [
+    {
+      "name": "UniProtKB Reference UrdA/FrdA/HAL Protein Panel (verified FASTA export)",
+      "url": "https://rest.uniprot.org/uniprotkb/Q8CVD0.fasta",
+      "license": "CC-BY-4.0",
+      "sha256": "b95c8073efb7097f14bda63da7e52596d7360da238bad8ea4362303c968b4c50"
+    },
+    {
+      "name": "CPTAC-GC 223-Species UrdA/HAL Alignment Audit Table",
+      "url": "https://pdc.cancer.gov/pdc/study/PDC000614",
+      "license": "NCI-PDC-Open",
+      "sha256": "117c48b0fcafb7f3d0db0e8b75cc268e400e0c5b2e4f6a42793941cd4901b8c2"
+    }
+  ],
+  "files": [
+    {
+      "path": "fusobacterium_genus_urda_scan.tsv",
+      "sha256": "967a53366510e3b569656210b76460d23becdef8bb11f7eca5c4430232fe6c9e"
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "7a32a5f36ed13025e507570ff39895c871e21cb09e3be6974e4e5d7fb2f625e2"
+    },
+    {
+      "path": "results.json",
+      "sha256": "5de7058a78d527769db25dc4a8a60d1edc20797a5b7fe7a13263a6f4ab3776d8"
+    },
+    {
+      "path": "urda_hal_verified_panel.fasta",
+      "sha256": "b95c8073efb7097f14bda63da7e52596d7360da238bad8ea4362303c968b4c50"
+    },
+    {
+      "path": "urda_tyr373_hal_alignment_catalog.tsv",
+      "sha256": "117c48b0fcafb7f3d0db0e8b75cc268e400e0c5b2e4f6a42793941cd4901b8c2"
+    },
+    {
+      "path": "verify_urda_frda_audit.py",
+      "sha256": "7d43de5a1481fa8a2844a7a7355f004671e8d5e8a12663d86ceed9d9d2e7f68b"
+    }
+  ],
+  "claimed_results": [
+    {
+      "metric": "fusobacterium_frda_like_misannotated_count",
+      "value": 15,
+      "tolerance": 0,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "fusobacterium_frda_like_pct",
+      "value": 62.5,
+      "tolerance": 0.1,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "fasta_records_verified",
+      "value": 14,
+      "tolerance": 0,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "fasta_fuso_his352_frda_confirmed",
+      "value": 2,
+      "tolerance": 0,
+      "output_file": "results.json"
+    }
+  ]
+}

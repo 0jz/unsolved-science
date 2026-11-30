@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20586",
+  "title": "Hysteresis Threshold vs Intracellular VacA-TRPML1 Persistence in Post-Eradication Gastric Atrophy",
+  "entrypoint": {
+    "script": "verify_hpylori_lockin.py",
+    "command": "python verify_hpylori_lockin.py",
+    "expected_runtime_minutes": 0.1
+  },
+  "environment": {
+    "python": "3.10",
+    "requirements": "requirements.txt",
+    "hardware": "Standard CPU (deterministic, < 5s runtime)"
+  },
+  "random_seed": 42,
+  "deterministic_notes": "Deterministic forward Euler integration comparing subcritical reversion, supercritical stem-cell lock-in, and occult intracellular persistence.",
+  "datasets": [
+    {
+      "name": "H. pylori Post-Eradication Atrophy Hysteresis & VacA-TRPML1 False-Sterility Calibration",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30853277/",
+      "license": "CC-BY-4.0",
+      "sha256": "91edcf52c67925a35f085ef53c870fa9bcd8ead45ddfc4ffc608185948c839dc"
+    }
+  ],
+  "files": [
+    {
+      "path": "requirements.txt",
+      "sha256": "e77e7045d01a9431264f9262c6b199d8e7988c139276a5266a3cf689588ad66e"
+    },
+    {
+      "path": "results.json",
+      "sha256": "91edcf52c67925a35f085ef53c870fa9bcd8ead45ddfc4ffc608185948c839dc"
+    },
+    {
+      "path": "verify_hpylori_lockin.py",
+      "sha256": "860931f11203da0c00433e32ad4f77f5edcccbdee307076b997215b381a66b1a"
+    }
+  ],
+  "claimed_results": [
+    {
+      "metric": "c_auto_saddle_node_threshold",
+      "value": 1.754765,
+      "tolerance": 1e-06,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "subcritical_eradicated_attractor_x",
+      "value": 0.0,
+      "tolerance": 0.0001,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "supercritical_epigenetic_lockin_x",
+      "value": 2.185384,
+      "tolerance": 0.001,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "vaca_trpml1_biopsy_false_sterility_prob",
+      "value": 0.9645,
+      "tolerance": 0.001,
+      "output_file": "results.json"
+    }
+  ]
+}

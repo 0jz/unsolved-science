@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20229",
+  "contribution_type": "spec_audit",
+  "github_handle": "r3l1c7",
+  "models_or_engines": [
+    "antigravity",
+    "gemini-3",
+    "human"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit of MS-based clinical proteomics and metabolomics across 12.99M live clinical MS2 spectra: catalogs 22 attribution traps (isobars, surgical-drug radical cations, structural isomers, metadata swaps) with RDKit-validated isomer standards and adjudicated MGF/USI benchmarks.",
+  "artifact_file": "artifacts/r3l1c7-spectral-forensics-audit/repro.json",
+  "proof_file": "artifacts/r3l1c7-spectral-forensics-audit/clinical_metabolite_isomer_panel.smi",
+  "spec_issue": {
+    "loophole": "Differential MS proteomics and metabolomics pipelines accept MS1 exact-mass matches, vendor MAF summary tables, and unit-resolution library hits as ground-truth analyte identifications without raw-binary MS2 adjudication, blank-carryover tracking, or constitutional-isomer separation. Auditing 12,993,654 live clinical MS2 spectra (+962,544 bone and 537,469 paired scans) reveals 22 recurring traps across four classes: exact-mass isobars (PC(42:0)+HCOO- == Acyl-PGDHC; +4.02275 mDa N2O2 vs C5), intraoperative Cefoxitin collapsing 7 MAF rows in MTBLS15258, structural isomers sharing exact mass to 0.000000 Da (ImP vs 1-MIAA with 257x CID30 inversion; nicotinic vs isonicotinic vs picolinic acid), and repository metadata/swap errors (60/60 swaps in MTBLS13729, 0/197 raw muramic acid scans in MTBLS15258).",
+    "proposed_fix": "Formalize an Operational Sterility raw-binary benchmark protocol requiring: (1) raw .raw/.mzXML MS2 precursor and diagnostic-fragment verification with USI/MGF archival (31 adjudicated clinical/reference spectra bundled), (2) explicit constitutional-isomer discrimination via collision-energy diagnostic ratios (e.g., CID30 m/z 95/81 for ImP vs 1-MIAA) and authentic RT standards, (3) blank-carryover, injection-block (FZTM_ID), and intraoperative-drug radical-cation quarantine, and (4) BECDL 4-gate logical closure before assigning differential clinical MS features to microbial or host pathways."
+  },
+  "references": [
+    "https://pdc.cancer.gov/pdc/study/PDC000621",
+    "https://www.ebi.ac.uk/metabolights/MTBLS15258",
+    "https://www.ebi.ac.uk/metabolights/MTBLS13729",
+    "https://www.ebi.ac.uk/metabolights/MTBLS289"
+  ]
+}

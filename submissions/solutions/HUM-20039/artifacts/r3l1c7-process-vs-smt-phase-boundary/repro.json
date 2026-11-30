@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HUM-20039",
+  "title": "Quantitative Operationalization of SMT vs Neo-SMT vs Non-SMT Predictive-Dominance Boundaries",
+  "entrypoint": {
+    "script": "verify_process_boundary.py",
+    "command": "python verify_process_boundary.py",
+    "expected_runtime_minutes": 0.1
+  },
+  "environment": {
+    "python": "3.10",
+    "requirements": "requirements.txt",
+    "hardware": "Standard CPU (deterministic, < 5s runtime)"
+  },
+  "random_seed": 42,
+  "deterministic_notes": "Deterministic tally of positive-control-calibrated Regime 1 vs Regime 2 predictive dominance endpoints.",
+  "datasets": [
+    {
+      "name": "DepMap 24Q4 / CTRPv2 / GDSC2 Symmetric Predictive-Dominance Boundary Table",
+      "url": "https://depmap.org/portal/data_page/?tab=allData",
+      "license": "CC-BY-4.0",
+      "sha256": "f92ed5dc28d4e710291f79bd1e4bebdbe4235b8d4229b0ae951bb8a16c8f1f9d"
+    }
+  ],
+  "files": [
+    {
+      "path": "requirements.txt",
+      "sha256": "98cce8d1eec27206824fe1ae0e97f0ea3877901e59053e5e9d000833ae55737e"
+    },
+    {
+      "path": "results.json",
+      "sha256": "e3bf61b17c95e3d00750847ef95ab3e43158d3416cb84bdd59d3b30a94bb10fa"
+    },
+    {
+      "path": "strike18b_dominance_and_growth_audit.tsv",
+      "sha256": "f92ed5dc28d4e710291f79bd1e4bebdbe4235b8d4229b0ae951bb8a16c8f1f9d"
+    },
+    {
+      "path": "verify_process_boundary.py",
+      "sha256": "c0480a54e2d2e8236498430848da892ba10b842f285e7b32faf43295fbbaaae1"
+    }
+  ],
+  "claimed_results": [
+    {
+      "metric": "total_audited_functional_endpoints",
+      "value": 44,
+      "tolerance": 0,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "regime1_genomic_dominant_count",
+      "value": 3,
+      "tolerance": 0,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "regime2_state_dominant_count",
+      "value": 14,
+      "tolerance": 0,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "hpv_tp53_cdkn2a_substitution_fold",
+      "value": 9.42,
+      "tolerance": 0.05,
+      "output_file": "results.json"
+    }
+  ]
+}

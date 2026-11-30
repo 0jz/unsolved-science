@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20787",
+  "contribution_type": "spec_audit",
+  "github_handle": "r3l1c7",
+  "models_or_engines": [
+    "antigravity",
+    "gemini-3",
+    "human"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit showing 16S/species-level microbiome surveys suffer severe catalytic-site misannotation and guild co-blooming even after copy-number adjustment: 15/24 (62.5%) Fusobacterium 'UrdA' entries and 7/7 oral F. nucleatum complex species are His373 FrdA paralogs.",
+  "artifact_file": "artifacts/r3l1c7-microbiome-enzymology-audit/repro.json",
+  "proof_file": "artifacts/r3l1c7-microbiome-enzymology-audit/urda_hal_verified_panel.fasta",
+  "spec_issue": {
+    "loophole": "Correcting 16S rRNA gene copy number or taxonomic abundance alone does not make species-level microbiome surveys functionally interpretable because reference databases systematically misannotate paralogous catalytic sites and bulk species co-blooming confounds guild-level regression. Full-domain Smith-Waterman alignment against Shewanella oneidensis UrdA (Q8CVD0, PDB 6T87) shows 15/24 (62.5%) Fusobacterium entries annotated as 'urocanate reductase'—including 7/7 (100%) oral F. nucleatum complex species (e.g. Q8RH60, F7L3F6)—encode fumarate-reductase His373+Gly391 (FrdA) active sites rather than catalytic Tyr373/Met373 UrdA. Furthermore, B=1,000 abundance-matched random guild nulls in CPTAC-GC (n=146) yield parametric p_guild = 0.12-0.71 due to oral-consortium co-blooming.",
+    "proposed_fix": "Extend microbiome survey benchmarks beyond 16S copy-number correction by requiring: (1) full-domain active-site motif verification (Tyr373/Met373 vs His373+Gly391 in the 14-aa catalytic window, verified across the bundled 14-sequence BioPython-checked UniProt FASTA panel and 223-species CPTAC-GC catalog), (2) abundance-matched random guild permutation nulls (B >= 1,000) to test functional specificity above consortium co-blooming, and (3) direct gene-level metatranscriptomic or stable-isotope ([13C6,15N3]-histidine) flux validation."
+  },
+  "references": [
+    "https://rest.uniprot.org/uniprotkb/Q8CVD0.fasta",
+    "https://rest.uniprot.org/uniprotkb/Q8RH60.fasta",
+    "https://pdc.cancer.gov/pdc/study/PDC000614"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20129",
+  "title": "BECDL Four-Gate Logical Closure & Cross-Kingdom Enzymology/Metabolite Attribution Audit",
+  "entrypoint": {
+    "script": "verify_cross_kingdom_gates.py",
+    "command": "python verify_cross_kingdom_gates.py",
+    "expected_runtime_minutes": 0.1
+  },
+  "environment": {
+    "python": "3.10",
+    "requirements": "requirements.txt",
+    "hardware": "Standard CPU (deterministic, < 5s runtime)"
+  },
+  "random_seed": 42,
+  "deterministic_notes": "Deterministic evaluation of BECDL 4-gate closure and RDKit/BioPython verification of cross-kingdom reference standards.",
+  "datasets": [
+    {
+      "name": "UniProtKB Reference UrdA/FrdA/HAL Enzyme Panel (FASTA)",
+      "url": "https://rest.uniprot.org/uniprotkb/Q8CVD0.fasta",
+      "license": "CC-BY-4.0",
+      "sha256": "b95c8073efb7097f14bda63da7e52596d7360da238bad8ea4362303c968b4c50"
+    },
+    {
+      "name": "Clinically Audited Host-Microbe Metabolite & Isomer Panel (SMILES)",
+      "url": "https://pdc.cancer.gov/pdc/study/PDC000621",
+      "license": "NCI-PDC-Open",
+      "sha256": "bea8ad8fd47270d9f1ee3533d730703c7b2b8a5c348a5acb65624cd3bb260a07"
+    }
+  ],
+  "files": [
+    {
+      "path": "clinical_metabolite_isomer_panel.smi",
+      "sha256": "bea8ad8fd47270d9f1ee3533d730703c7b2b8a5c348a5acb65624cd3bb260a07"
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "1a2d83a657c2e21d2895952b343e24e31bda329f8383f784a86e1906d0ba18a9"
+    },
+    {
+      "path": "results.json",
+      "sha256": "330f96b4b393c2bf662848f184d36f5f4ac9ab3300448551f3f0faaab8078223"
+    },
+    {
+      "path": "urda_hal_verified_panel.fasta",
+      "sha256": "b95c8073efb7097f14bda63da7e52596d7360da238bad8ea4362303c968b4c50"
+    },
+    {
+      "path": "verify_cross_kingdom_gates.py",
+      "sha256": "3092049b57ad3224fd04c1bf77b86767c96ab181c08bf4a82e4ce6f98901a5af"
+    }
+  ],
+  "claimed_results": [
+    {
+      "metric": "fnuc_single_species_becdl_product",
+      "value": 0,
+      "tolerance": 0,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "distributed_hal_urda_becdl_product",
+      "value": 1,
+      "tolerance": 0,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "fasta_verified_enzymes",
+      "value": 14,
+      "tolerance": 0,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "smi_verified_metabolites",
+      "value": 10,
+      "tolerance": 0,
+      "output_file": "results.json"
+    }
+  ]
+}

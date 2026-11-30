@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20712",
+  "title": "CPTAC-GC Distributed HAL x UrdA -> Imidazole Propionate Cross-Feeding & Guild-Null Audit",
+  "entrypoint": {
+    "script": "verify_ge_crossfeeding.py",
+    "command": "python verify_ge_crossfeeding.py",
+    "expected_runtime_minutes": 0.1
+  },
+  "environment": {
+    "python": "3.10",
+    "requirements": "requirements.txt",
+    "hardware": "Standard CPU (deterministic, < 5s runtime)"
+  },
+  "random_seed": 42,
+  "deterministic_notes": "Deterministic audit of CPTAC-GC n=146 HC3/rank regressions, B=1,000 guild nulls, PDC000621 RT-resolved cases, and FASTA/SMILES standards.",
+  "datasets": [
+    {
+      "name": "CPTAC-GC PDC000614/PDC000621 Distributed Cross-Feeding Summary Table",
+      "url": "https://pdc.cancer.gov/pdc/study/PDC000621",
+      "license": "NCI-PDC-Open",
+      "sha256": "9c4d34e6dcf3f6ae0d4eb8f4be4ec4269658f08ec6346725a51f6f3dbe915a6b"
+    },
+    {
+      "name": "CPTAC-GC B=1000 Abundance-Matched Random Guild Null Table",
+      "url": "https://pdc.cancer.gov/pdc/study/PDC000614",
+      "license": "NCI-PDC-Open",
+      "sha256": "3c135473c870d149ce2e864b4437ecb089bd4846eccde30754ca03770335195e"
+    }
+  ],
+  "files": [
+    {
+      "path": "clinical_metabolite_isomer_panel.smi",
+      "sha256": "bea8ad8fd47270d9f1ee3533d730703c7b2b8a5c348a5acb65624cd3bb260a07"
+    },
+    {
+      "path": "crossfeeding_cptac_gc_summary.tsv",
+      "sha256": "9c4d34e6dcf3f6ae0d4eb8f4be4ec4269658f08ec6346725a51f6f3dbe915a6b"
+    },
+    {
+      "path": "pdc000621_n13_imp_crossfeeding_cases.tsv",
+      "sha256": "5fc37b8f1725ee257b128046087ca7f2d1f16d0aa2f79bac1720273623eccc8d"
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "1a2d83a657c2e21d2895952b343e24e31bda329f8383f784a86e1906d0ba18a9"
+    },
+    {
+      "path": "results.json",
+      "sha256": "2452f01dd3e34711f63d9998e6f0ca5a1b9398ad1467f4fb224e9bf96adc116a"
+    },
+    {
+      "path": "strike18a_five_outcome_decomposition.tsv",
+      "sha256": "b3991c83632b579ba7c1d37a7e57dd1fc6d1c90e0b5bc52396f3be18ee4456cb"
+    },
+    {
+      "path": "strike18a_guild_nulls_B1000.tsv",
+      "sha256": "3c135473c870d149ce2e864b4437ecb089bd4846eccde30754ca03770335195e"
+    },
+    {
+      "path": "urda_hal_verified_panel.fasta",
+      "sha256": "b95c8073efb7097f14bda63da7e52596d7360da238bad8ea4362303c968b4c50"
+    },
+    {
+      "path": "verify_ge_crossfeeding.py",
+      "sha256": "133489486f5dcebffd327224758bc0e7b01daaf357a1a71ce094ae27f2432d0c"
+    }
+  ],
+  "claimed_results": [
+    {
+      "metric": "B3_HAL_x_UrdA_beta_std",
+      "value": 0.2931,
+      "tolerance": 0.001,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "B3_HAL_x_UrdA_p_hc3",
+      "value": 0.0006335,
+      "tolerance": 0.0001,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "B3_HAL_x_UrdA_p_rank_hc3",
+      "value": 0.0001277,
+      "tolerance": 0.0001,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "guild_null_joint_rank_p_emp",
+      "value": 0.034,
+      "tolerance": 0.001,
+      "output_file": "results.json"
+    },
+    {
+      "metric": "pdc000621_rt_resolved_cases",
+      "value": 13,
+      "tolerance": 0,
+      "output_file": "results.json"
+    }
+  ]
+}
