@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20076",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: HLTH-20076 is unmeasurable as written; formalized as malaria-incidence benchmark HLTH-20076-B1.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "problem_id": "HLTH-20076",
+    "title": "Grand Challenges in Vector-Borne Disease Control Targeting Vectors",
+    "source_paper": {
+      "citation": "Grand Challenges in Vector-Borne Disease Control Targeting Vectors. Front. Trop. Dis. 1:635356 (2021). doi:10.3389/fitd.2020.635356",
+      "headline_challenges": [
+        "80% of the world's population is at risk of one or more vector-borne diseases; about 20% of the global tropical infectious disease burden is vector-borne, accounting for about 1 million human deaths annually",
+        "Previously controlled vector-borne diseases have resurged or re-emerged in new areas in the last 3 decades, with outbreaks triggered by novel pathogens",
+        "Few vaccines exist for vector-borne diseases, and resistance to drugs by pathogens and to insecticides by vectors is increasing",
+        "Vector bioecology (physical and chemical cues, host seeking, oviposition) must be understood to build better bait, attractant, repellent and push-pull strategies",
+        "Vector microbiome and endosymbionts (e.g. Wolbachia against dengue, microsporidia against malaria transmission) are a new transmission-blocking target",
+        "Genetic control (gene drive, CRISPR) has succeeded mainly in the laboratory for Anopheles stephensi and An. gambiae; field efficacy, population structure and ethics are unresolved",
+        "Sterile insect technique is being revived for mosquitoes but needs work on handling, release and surveillance; insecticide stewardship remains a cornerstone"
+      ],
+      "type": "Specialty grand-challenge editorial, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no vector, pathogen or intervention, no population, no outcome measure, no baseline, no effect-size threshold, no time horizon, and no falsification criterion."
+    },
+    "method": "Read the source paper 'Grand Challenges in Vector-Borne Disease Control Targeting Vectors', Front. Trop. Dis. 1:635356 (2021), doi:10.3389/fitd.2020.635356, in full. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the malaria incidence indicator the paper's argument is about, with tuberculosis incidence as guardrail. No vector, tool or intervention was tested and none is claimed.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2021, 36 citations) in Medicine & Clinical Sciences > Infectious Disease. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no vector, pathogen, intervention, population, outcome, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a laboratory gene-drive result with no field data, a mosquito-behaviour study with no disease outcome, a repellent tested only in a cage, a modelling paper with no data, a literature review of control tools, or a single-village pilot with no control group. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "loophole_free_spec": {
+      "id": "HLTH-20076-B1",
+      "name": "Vector-borne disease (malaria incidence) benchmark",
+      "paper_year": 2021,
+      "baseline_year": 2019,
+      "population": "World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world",
+      "primary_outcome": "Incidence of malaria (per 1,000 population at risk, World Bank SH.MLR.INCD.P3)",
+      "pass_criteria_benchmark_only": "Malaria incidence down at least 25% relative to 2019 (to 43.49 per 1,000 at risk or below), sustained for two consecutive years, with the tuberculosis guardrail met. A one-year dip does not pass.",
+      "pass_criteria_intervention": "A pre-registered cluster-randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named vector-control tool (e.g. insecticide-treated nets, indoor residual spraying, Wolbachia, sterile insect technique, gene drive) against a named vector and pathogen, in a named population, showing a pre-specified effect on malaria incidence (or on a named vector-borne disease incidence with malaria reported), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Laboratory-only results, cage-only repellent tests, modelling with no field data and unregistered analyses do not pass.",
+      "guardrail": "Incidence of tuberculosis (per 100,000 population, World Bank SH.TBS.INCD) must not rise above its 2019 level of 134 in the pass years.",
+      "explicit_non_passes": [
+        "A laboratory gene-drive or Wolbachia result with no field data",
+        "A mosquito-behaviour or olfaction study with no disease outcome",
+        "A repellent or attractant tested only in a cage or laboratory",
+        "A modelling paper or review with no new field data or pre-registered test",
+        "A single-village or single-site pilot with no control group",
+        "A vector-control claim based on a different disease with malaria incidence unreported"
+      ],
+      "integration_track": "Dengue, Zika, leishmaniasis, onchocerciasis and other vector-borne diseases are separate narrow tracks with their own pre-registered protocols and named incidence outcomes, not substitutes for the malaria benchmark (see pass_criteria_intervention)."
+    },
+    "baseline_audit": {
+      "data_source": "World Bank Open Data API, country=WLD, 2015-2023, indicators SH.MLR.INCD.P3, SH.TBS.INCD; last updated 2026-11-11 in the API response. Malaria series ends 2022 and has no 2021 or 2023 value.",
+      "key_numbers": {
+        "malaria_incidence_2015": 59.01,
+        "malaria_incidence_2019": 57.99,
+        "malaria_incidence_2020": 60.26,
+        "malaria_incidence_2022": 60.73,
+        "malaria_change_2019_to_2022": 2.74,
+        "malaria_change_pct_rel_2019_to_2022": 4.72,
+        "malaria_target_25pct_down": 43.49,
+        "tb_incidence_2019": 134.0,
+        "tb_incidence_2023": 134.0,
+        "benchmark_pass": "NOT MET: malaria incidence rose 4.72% relative (57.99 per 1,000 at risk in 2019 to 60.73 in 2022), instead of falling 25% to 43.49, and the series has no 2021 or 2023 value so a sustained two-year pass cannot yet be fully assessed."
+      },
+      "caveats": [
+        "Malaria incidence is a population outcome, not a vector-control outcome: it says nothing about whether a named vector-control tool exists or works, so vector control is a required intervention criterion in B1, not a population series.",
+        "The World Bank malaria series ends in 2022 in the API response and has no 2021 or 2023 value, so a sustained two-year pass cannot yet be fully assessed; this lag is stated, not hidden.",
+        "Malaria incidence rose in 2020 (60.26, from 57.99 in 2019) during COVID service disruptions, so the baseline is 2019, the last clean pre-pandemic year, rather than the paper year 2021.",
+        "Malaria is only one vector-borne disease; the paper covers many others (dengue, Zika, leishmaniasis, onchocerciasis), and no World Bank WLD incidence series exists for them, so B1 is a malaria benchmark, not a whole-field benchmark, and says so.",
+        "Insecticide-treated bed-net use (SH.MLR.NETS.ZS) returns null for WLD, so it is not used as an outcome or guardrail.",
+        "Global trends do not attribute causation to any single tool or policy; B1 therefore separates the benchmark (is malaria incidence falling?) from an intervention claim (did X cause it?)."
+      ]
+    },
+    "result": "Spec audit, not a clinical solution: the catalog entry for HLTH-20076 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free malaria-incidence benchmark (HLTH-20076-B1) and computes its 2019 baseline from public data. Malaria incidence rose from 57.99 to 60.73 per 1,000 at risk (2019 to 2022, +4.72%), instead of falling 25% to 43.49 - so the problem remains open.",
+    "limitations": "This is a formalization and baseline audit only. It does not test any vector, tool or intervention, does not run a trial, and does not claim a breakthrough in vector control, gene drive, Wolbachia, sterile insect technique, or malaria control. Lab confirmation / expert review is still required for any future intervention claim under tier3_hybrid_lab.",
+    "references": [
+      "https://doi.org/10.3389/fitd.2020.635356",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.MLR.INCD.P3?format=json&date=2015:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.TBS.INCD?format=json&date=2015:2023"
+    ],
+    "how_to_reproduce": "python3 baseline_audit_hlth20076.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_hlth20076.json, and exits 0 only if malaria incidence has 2019 and 2022 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions."
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_hlth20076.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2021, 36 citations) in Medicine & Clinical Sciences > Infectious Disease. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no vector, pathogen, intervention, population, outcome, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a laboratory gene-drive result with no field data, a mosquito-behaviour study with no disease outcome, a repellent tested only in a cage, a modelling paper with no data, a literature review of control tools, or a single-village pilot with no control group. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "proposed_fix": "Formalize the problem as benchmark HLTH-20076-B1 (Vector-borne disease (malaria incidence) benchmark): population World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world; baseline year 2019; primary outcome(s) Incidence of malaria (per 1,000 population at risk, World Bank SH.MLR.INCD.P3); pass criteria: Malaria incidence down at least 25% relative to 2019 (to 43.49 per 1,000 at risk or below), sustained for two consecutive years, with the tuberculosis guardrail met. A one-year dip does not pass. Intervention claims must meet: A pre-registered cluster-randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named vector-control tool (e.g. insecticide-treated nets, indoor residual spraying, Wolbachia, sterile insect technique, gene drive) against a named vector and pathogen, in a named population, showing a pre-specified effect on malaria incidence (or on a named vector-borne disease incidence with malaria reported), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Laboratory-only results, cage-only repellent tests, modelling with no field data and unregistered analyses do not pass. Explicit non-passes: A laboratory gene-drive or Wolbachia result with no field data; A mosquito-behaviour or olfaction study with no disease outcome; A repellent or attractant tested only in a cage or laboratory; A modelling paper or review with no new field data or pre-registered test; A single-village or single-site pilot with no control group; A vector-control claim based on a different disease with malaria incidence unreported"
+  },
+  "references": [
+    "https://doi.org/10.3389/fitd.2020.635356"
+  ]
+}
