@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10022",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "codex-cli"
+  ],
+  "model": "codex-cli",
+  "summary": "CS-10022 leaves the input universe unspecified. An exact histogram algorithm runs in worst-case linear time for a fixed bounded integer universe. On growing-universe no-instances of lengths 128, 256, and 512, it examines 8,256, 32,896, and 131,328 occupied-value pairs, respectively, compared with six pairs at each length for the fixed-universe examples. The reproduction is supplied inline because the repository check reported the artifact missing.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The catalog leaves the input domain and computational model unspecified and drops the formula for the target running time. For arrays of n integers in [-B, B], a direct-address histogram and a scan of occupied-value pairs decide distinct-index 3SUM exactly in O(n+B^2) word operations for B >= 1, with words large enough for indices, values, and counts. Fixing B independently of n therefore gives an affirmative O(n) result under one interpretation of the entry. If B can grow with n, inputs consisting of n distinct integers congruent to 1 modulo 4 have no zero-sum triple and force this algorithm to examine all n(n+1)/2 unordered occupied-value pairs with repetition. Exact finite-instance checks alone cannot certify the intended uniform asymptotic bound.",
+    "proposed_fix": "Restore the target O(n^(2-epsilon)) for a single constant epsilon > 0 independent of n. Define the intended input domain and computational model, including how integer magnitudes may grow with n if integers are intended, or the permitted unit-cost operations if exact real inputs are intended. Require three distinct indices, specify whether randomized algorithms qualify and under what runtime and error guarantees, and require a correctness proof and a uniform running-time bound that includes preprocessing."
+  }
+}

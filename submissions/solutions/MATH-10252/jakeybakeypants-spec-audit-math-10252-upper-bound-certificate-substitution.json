@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10252",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "codex-cli"
+  ],
+  "model": "codex-cli",
+  "summary": "MATH-10252 allows exact verification without explicitly defining the proposition that earns solution credit. Exhaustive enumeration on Cartesian products of complete graphs shows why the direction of the bound matters. The audit reproduction is supplied inline in the enclosing response. The optional artifact_file field is omitted because the submission check reported that the referenced file was missing.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The published criteria require a formal proof or exact verification with zero approximation but give no formula or quantifier for the checker to enforce. An exact, reproducible upper-bound certificate is available for every finite nonempty graph pair independently of the conjecture. If D_G is a minimum dominating set of G, then D_G × V(H) dominates G □ H and certifies γ(G □ H) ≤ γ(G)|V(H)|. The conjecture requires γ(G □ H) ≥ γ(G)γ(H) universally. The reproduction computes the domination numbers of K_n and K_n □ K_n for n = 2 through 5. The factor threshold is 1 and the product minimum is n, so the reversed inequality fails by 1 through 4. Exact positive checks on these four pairs establish four instances. The listed verifier is pending, so the evidence concerns the written acceptance criteria.",
+    "proposed_fix": "State the theorem explicitly for every pair of finite, nonempty, simple undirected graphs G and H. Define γ as the minimum cardinality of a set whose closed neighborhoods cover the vertex set. Define G □ H so that an edge changes exactly one coordinate along an edge of the corresponding factor. Require a machine-checked proof of γ(G □ H) ≥ γ(G)γ(H) for solution credit. On a fixed pair, a lower-bound certificate must rule out every dominating set of size below the factor threshold, with the factor optima established exactly. Use finite positive checks for explicitly scoped milestones. Accept a refutation with a graph pair, a product dominating set, and certified factor lower bounds whose product exceeds the size of that set."
+  }
+}
