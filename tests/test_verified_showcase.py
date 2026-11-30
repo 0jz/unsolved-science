@@ -164,16 +164,35 @@ class ShowcaseFeedTests(unittest.TestCase):
                 self.assertTrue(e.get("proof_path"), e)
                 self.assertTrue((ROOT / e["proof_path"]).is_file(), e["proof_path"])
 
+    def _strip_doi(self, entry: dict) -> dict:
+        return {k: v for k, v in entry.items() if k not in {"doi", "doi_url"}}
+
     def _assert_committed_subset_of(self, committed: dict, generated: dict) -> None:
         generated_by_path = {e["submission_path"]: e for e in generated["entries"]}
         self.assertEqual(len(generated_by_path), len(generated["entries"]))
         for e in committed["entries"]:
             path = e["submission_path"]
             self.assertIn(path, generated_by_path, f"committed entry missing from generator: {path}")
-            self.assertEqual(e, generated_by_path[path])
+            gen = generated_by_path[path]
+            # The live generator may attach a newly minted DOI before the
+            # committed snapshot is refreshed; compare the rest exactly.
+            self.assertEqual(self._strip_doi(e), self._strip_doi(gen))
+            if e.get("doi"):
+                self.assertEqual(e["doi"], gen.get("doi"))
+                self.assertEqual(e.get("doi_url"), gen.get("doi_url"))
         self.assertLessEqual(committed["counts"]["total"], generated["counts"]["total"])
         self.assertLessEqual(committed["counts"]["lean4"], generated["counts"]["lean4"])
         self.assertLessEqual(committed["counts"]["machine"], generated["counts"]["machine"])
+
+    def test_phys_0005_picks_up_official_doi(self) -> None:
+        phys = [e for e in self.entries if e["problem_id"] == "PHYS-0005"]
+        self.assertEqual(len(phys), 1, phys)
+        entry = phys[0]
+        self.assertEqual(entry["doi"], "10.5281/zenodo.24686487")
+        self.assertEqual(entry["doi_url"], "https://zenodo.org/record/24686487")
+        committed = json.loads(FEED.read_text(encoding="utf-8"))
+        c_phys = next(e for e in committed["entries"] if e["problem_id"] == "PHYS-0005")
+        self.assertEqual(c_phys["doi"], "10.5281/zenodo.24686487")
 
     def test_newest_first(self) -> None:
         dates = [e["date"] for e in self.entries]
@@ -207,6 +226,8 @@ class ShowcaseSiteTests(unittest.TestCase):
         styles = (WEB / "assets" / "styles.css").read_text(encoding="utf-8")
         self.assertIn("function vfBibtex(", app)
         self.assertIn("function citeVerified(", app)
+        self.assertIn("function vfDoiBadge(", app)
+        self.assertIn("function vfDoiHref(", app)
         self.assertIn("@misc{", app)
         self.assertIn("https://unsolvedscience.org/verified/", app)
         self.assertIn('vf_cite: "Cite (BibTeX)"', app)
@@ -215,10 +236,14 @@ class ShowcaseSiteTests(unittest.TestCase):
         self.assertIn('vf_copied: "Copied!"', app)
         self.assertIn('class="vf-cite"', app)
         self.assertIn('class="vf-reproduce"', app)
+        self.assertIn('class="vf-doi"', app)
         self.assertIn("citeVerified(this,", app)
         self.assertIn("vfProofHref(e)", app)
+        self.assertIn("vfDoiBadge(e)", app)
+        self.assertIn("doi          = {", app)
         self.assertIn(".vf-cite", styles)
         self.assertIn("a.vf-reproduce", styles)
+        self.assertIn("a.vf-doi", styles)
 
     def test_bibtex_citations_are_valid_for_every_feed_entry(self) -> None:
         """Execute the site's vfBibtex() against the committed feed."""
@@ -244,6 +269,12 @@ for (const e of entries) {
   if (!bib.includes("url          = {https://unsolvedscience.org/verified/}")) bad.push(["url", e.problem_id, bib]);
   if (e.submission_url && !bib.includes(e.submission_url)) bad.push(["submission", e.problem_id, bib]);
   if (!bib.includes("GitHub: ")) bad.push(["github", e.problem_id, bib]);
+  if (e.doi) {
+    const field = "doi          = {" + e.doi + "}";
+    if (!bib.includes(field)) bad.push(["doi", e.problem_id, bib]);
+  } else if (/doi\\s*=/.test(bib)) {
+    bad.push(["unexpected-doi", e.problem_id, bib]);
+  }
   if ((bib.match(/@misc\\{/g) || []).length !== 1) bad.push(["count", e.problem_id, bib]);
 }
 if (bad.length) {

@@ -146,13 +146,23 @@ python -m http.server 8080 --directory web
 
 ## Citing verified results (DOI)
 
-Machine-checked breakthroughs are listed at [unsolvedscience.org/verified](https://unsolvedscience.org/verified/), with a one-click BibTeX citation and a link to the proof on GitHub. To package a verified result (or a full `/verified` snapshot) for an official Zenodo DOI:
+Machine-checked breakthroughs are listed at [unsolvedscience.org/verified](https://unsolvedscience.org/verified/), with a one-click BibTeX citation and a link to the proof on GitHub. When a result has an official Zenodo DOI it also appears as a clickable badge on the card and as a `doi = {...}` field in the BibTeX. Published DOIs live in [`web/data/dois.json`](web/data/dois.json). The first minted DOI is [PHYS-0005](https://doi.org/10.5281/zenodo.24686487) (`10.5281/zenodo.24686487`).
+
+To package a verified result (or a full `/verified` snapshot) locally:
 
 ```bash
 python scripts/zenodo_publish.py --problem-id PHYS-0005 --dry-run
 ```
 
-The [Zenodo publish workflow](.github/workflows/zenodo-publish.yml) can then deposit the bundle as a **draft** (default, one-click review on Zenodo) or publish it once the `ZENODO_TOKEN` repository secret is set. GitHub releases are packaged automatically and skipped cleanly until that secret exists. `--publish` mints the permanent DOI.
+The [Zenodo publish workflow](.github/workflows/zenodo-publish.yml) deposits a **draft** by default on a manual run (one-click review on Zenodo). Once the `ZENODO_TOKEN` repository secret is set, a push to `main` that lands new files under `submissions/` automatically mints DOIs for verified problem IDs missing from the registry (at most five per run, skip if the secret is absent, no loops). GitHub releases are packaged automatically and skipped cleanly until that secret exists. `--publish` mints the permanent DOI; `--sync-missing` is the automatic backfill path.
+
+## Propose a Mathlib4 upstream (one click)
+
+Clean Lean 4 verified proofs can be prepared for a *human* Mathlib discussion — this project never opens a PR or issue on [`leanprover-community/mathlib4`](https://github.com/leanprover-community/mathlib4) by itself.
+
+1. Open [Actions → Prepare Mathlib4 upstream pack](https://github.com/Okidoki9903/unsolved-science/actions/workflows/mathlib-prep.yml).
+2. Click **Run workflow** (optionally set a problem ID such as `ARXM-30034`).
+3. In the finished run, open the job summary (or the `mathlib-prep` artifact) and click **Open a pre-filled mathlib4 issue**.
 
 ---
 

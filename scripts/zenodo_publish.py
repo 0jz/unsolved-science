@@ -10,6 +10,8 @@ Examples
   python scripts/zenodo_publish.py --problem-id PHYS-0005 --dry-run
   python scripts/zenodo_publish.py --problem-id PHYS-0005 --sandbox --draft-only
   python scripts/zenodo_publish.py --all-verified-release --release-tag v1.0.0 --sandbox
+  python scripts/zenodo_publish.py --sync-missing --dry-run
+  python scripts/zenodo_publish.py --sync-missing --publish --commit-registry
 """
 from __future__ import annotations
 
@@ -28,6 +30,8 @@ from typing import Any, Callable, Iterable
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
+
+import doi_registry as dois  # noqa: E402
 
 ROOT_DEFAULT = Path(__file__).resolve().parent.parent
 VERIFIED_REL = Path("web/data/verified.json")
@@ -49,6 +53,15 @@ MISSING_TOKEN_MESSAGE = (
     "with --dry-run to package and validate the bundle locally without "
     "contacting Zenodo."
 )
+SYNC_SKIP_TOKEN_MESSAGE = (
+    "ZENODO_TOKEN is not set; skipping DOI sync. Add a repository secret "
+    "named ZENODO_TOKEN (deposit:write) to mint DOIs for newly verified results."
+)
+REGISTRY_COMMITTER_NAME = "Unsolved Maintainer"
+REGISTRY_COMMITTER_EMAIL = "maintainers@unsolved.science"
+REGISTRY_SKIP_MARKER = "[skip zenodo]"
+ZENODO_RECORDS_PROD = "https://zenodo.org/api/records"
+ZENODO_RECORDS_SANDBOX = "https://sandbox.zenodo.org/api/records"
 
 HttpRequest = Callable[..., tuple[int, Any]]
 
@@ -966,6 +979,358 @@ def format_console_report(result: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def verified_entries_for_sync(root: Path) -> list[dict[str, Any]]:
+    """Prefer a live showcase scan when `root` is this repository; else the committed feed."""
+    try:
+        import build_community as bc
+    except ImportError:
+        bc = None
+    if bc is not None and root.resolve() == Path(bc.ROOT).resolve():
+        payload = bc.verified_showcase()
+        entries = list(payload.get("entries") or [])
+        if entries:
+            return entries
+    payload = load_verified(root)
+    return list(payload["entries"])
+
+
+def _record_hits(body: Any) -> list[dict[str, Any]]:
+    if isinstance(body, list):
+        return [item for item in body if isinstance(item, dict)]
+    if not isinstance(body, dict):
+        return []
+    hits = body.get("hits")
+    if isinstance(hits, dict) and isinstance(hits.get("hits"), list):
+        return [item for item in hits["hits"] if isinstance(item, dict)]
+    if isinstance(body.get("hits"), list):
+        return [item for item in body["hits"] if isinstance(item, dict)]
+    if "doi" in body or "metadata" in body or "id" in body:
+        return [body]
+    return []
+
+
+def _record_mentions_problem(record: dict[str, Any], problem_id: str, problem_href: str) -> bool:
+    blob = json.dumps(record, ensure_ascii=False)
+    if problem_href in blob:
+        return True
+    # Problem IDs are token-like (PHYS-0005); require a boundary-ish match.
+    return re.search(rf"(?<![A-Za-z0-9-]){re.escape(problem_id)}(?![A-Za-z0-9-])", blob) is not None
+
+
+def existing_zenodo_doi(
+    problem_id: str,
+    *,
+    token: str | None,
+    sandbox: bool,
+    http_request: HttpRequest,
+) -> dict[str, Any] | None:
+    """Return a published (or prereserved) DOI already filed on Zenodo for this problem, if any."""
+    records_base = ZENODO_RECORDS_SANDBOX if sandbox else ZENODO_RECORDS_PROD
+    deposit_base = ZENODO_SANDBOX if sandbox else ZENODO_PROD
+    problem_href = problem_url(problem_id)
+    queries = (
+        f'related.identifier:"{problem_href}"',
+        f'"{problem_id}" AND "unsolvedscience.org"',
+    )
+    for query in queries:
+        url = f"{records_base}?q={quote(query)}&size=20&all_versions=false"
+        try:
+            _status, body = http_request("GET", url, token=token or None)
+        except ZenodoPublishError:
+            continue
+        for record in _record_hits(body):
+            if not _record_mentions_problem(record, problem_id, problem_href):
+                continue
+            doi = _extract_doi(record)
+            if not doi:
+                continue
+            rec_url = _extract_url(record, sandbox=sandbox, dep_id=record.get("id"), published=True)
+            return {
+                "doi": doi,
+                "url": rec_url,
+                "deposition_id": record.get("id"),
+                "source": "records",
+                "published": True,
+            }
+    if not token:
+        return None
+    url = f"{deposit_base}?q={quote(problem_id)}&size=25"
+    try:
+        _status, body = http_request("GET", url, token=token)
+    except ZenodoPublishError:
+        return None
+    for record in _record_hits(body):
+        if not _record_mentions_problem(record, problem_id, problem_href):
+            continue
+        doi = _extract_doi(record)
+        if not doi:
+            continue
+        # Prefer a published deposition; otherwise keep looking, then accept a draft DOI.
+        published = bool(record.get("submitted") or record.get("doi") or (record.get("state") == "done"))
+        rec_url = _extract_url(record, sandbox=sandbox, dep_id=record.get("id"), published=published)
+        if published:
+            return {
+                "doi": doi,
+                "url": rec_url,
+                "deposition_id": record.get("id"),
+                "source": "depositions",
+                "published": True,
+            }
+    return None
+
+
+def commit_registry_update(root: Path, paths: list[Path], message: str) -> bool:
+    """Commit and push registry updates as Unsolved Maintainer. Returns True if a commit was made."""
+    rels = []
+    for path in paths:
+        resolved = path if path.is_absolute() else (root / path)
+        if not resolved.exists():
+            continue
+        try:
+            rels.append(str(resolved.resolve().relative_to(root.resolve())))
+        except ValueError:
+            rels.append(str(resolved))
+    if not rels:
+        return False
+    subprocess.run(["git", "add", "--", *rels], cwd=root, check=True, capture_output=True, text=True)
+    cached = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=root)
+    if cached.returncode == 0:
+        return False
+    env = os.environ.copy()
+    env.update(
+        {
+            "GIT_AUTHOR_NAME": REGISTRY_COMMITTER_NAME,
+            "GIT_AUTHOR_EMAIL": REGISTRY_COMMITTER_EMAIL,
+            "GIT_COMMITTER_NAME": REGISTRY_COMMITTER_NAME,
+            "GIT_COMMITTER_EMAIL": REGISTRY_COMMITTER_EMAIL,
+        }
+    )
+    if REGISTRY_SKIP_MARKER not in message:
+        message = message.rstrip() + f"\n\n{REGISTRY_SKIP_MARKER}"
+    subprocess.run(["git", "commit", "-m", message], cwd=root, check=True, env=env, capture_output=True, text=True)
+    push = subprocess.run(["git", "push", "origin", "HEAD"], cwd=root, env=env, capture_output=True, text=True)
+    if push.returncode != 0:
+        raise ZenodoPublishError(
+            f"Recorded DOIs locally but failed to push the registry update: {push.stderr or push.stdout}"
+        )
+    return True
+
+
+def sync_missing_dois(
+    root: Path,
+    *,
+    sha: str,
+    output_dir: Path,
+    dry_run: bool,
+    sandbox: bool,
+    publish: bool,
+    max_per_run: int,
+    commit_registry: bool,
+    token: str | None,
+    http_request: HttpRequest,
+) -> dict[str, Any]:
+    if max_per_run < 1:
+        raise ZenodoPublishError("--max-per-run must be at least 1")
+    registry = dois.load_doi_registry(root)
+    entries = verified_entries_for_sync(root)
+    missing = dois.missing_problem_ids(entries, registry)
+    planned = missing[:max_per_run]
+    leftover = missing[max_per_run:]
+    actions: list[dict[str, Any]] = []
+    minted = 0
+    reused = 0
+    errors: list[str] = []
+
+    if dry_run:
+        result = {
+            "sync_missing": True,
+            "dry_run": True,
+            "published": False,
+            "sandbox": sandbox,
+            "environment": "sandbox" if sandbox else "production",
+            "doi": None,
+            "url": None,
+            "title": "DOI registry sync (dry run)",
+            "missing": missing,
+            "planned": planned,
+            "deferred": leftover,
+            "actions": [{"problem_id": pid, "action": "would-mint"} for pid in planned],
+            "minted": 0,
+            "reused": 0,
+            "registry_updated": False,
+            "committed": False,
+            "source_commit": sha,
+            "zip_path": "",
+            "sha256": "",
+            "metadata_path": "",
+            "entries": [e for e in entries if e.get("problem_id") in set(planned)],
+        }
+        return result
+
+    assert token, "token is required when not dry-running sync-missing"
+    for pid in planned:
+        if dois.has_doi(registry, pid):
+            actions.append({"problem_id": pid, "action": "skipped-already-recorded"})
+            continue
+        try:
+            existing = existing_zenodo_doi(
+                pid, token=token, sandbox=sandbox, http_request=http_request
+            )
+        except ZenodoPublishError as exc:
+            existing = None
+            errors.append(f"{pid}: lookup failed: {exc}")
+        if existing and existing.get("doi") and existing.get("published"):
+            rec = dois.record_doi(
+                registry,
+                pid,
+                doi=str(existing["doi"]),
+                doi_url=str(existing.get("url") or ""),
+                published=dois.utc_today(),
+                environment="sandbox" if sandbox else "production",
+            )
+            reused += 1
+            actions.append(
+                {
+                    "problem_id": pid,
+                    "action": "reused",
+                    "doi": rec["doi"],
+                    "url": rec["doi_url"],
+                    "source": existing.get("source"),
+                }
+            )
+            continue
+        try:
+            matched = select_entries({"entries": entries}, pid, False)
+            bundle = build_bundle(
+                root,
+                matched,
+                sha=sha,
+                all_verified=False,
+                release_tag=None,
+                output_dir=output_dir / pid,
+            )
+            deposited = deposit_on_zenodo(
+                bundle,
+                token=token,
+                sandbox=sandbox,
+                publish=publish,
+                http_request=http_request,
+            )
+            doi = deposited.get("doi")
+            if not doi:
+                raise ZenodoPublishError(f"Zenodo did not return a DOI for {pid}")
+            # Only published DOIs are recorded in the official registry, so a
+            # draft cannot block a later permanent mint.
+            if not publish:
+                actions.append(
+                    {
+                        "problem_id": pid,
+                        "action": "drafted",
+                        "doi": doi,
+                        "url": deposited.get("url"),
+                        "deposition_id": deposited.get("deposition_id"),
+                        "zip_path": bundle.get("zip_path"),
+                    }
+                )
+                continue
+            rec = dois.record_doi(
+                registry,
+                pid,
+                doi=str(doi),
+                doi_url=str(deposited.get("url") or ""),
+                published=dois.utc_today(),
+                record_id=deposited.get("deposition_id"),
+                environment="sandbox" if sandbox else "production",
+            )
+            minted += 1
+            actions.append(
+                {
+                    "problem_id": pid,
+                    "action": "published",
+                    "doi": rec["doi"],
+                    "url": rec["doi_url"],
+                    "deposition_id": deposited.get("deposition_id"),
+                    "zip_path": bundle.get("zip_path"),
+                }
+            )
+        except ZenodoPublishError as exc:
+            errors.append(f"{pid}: {exc}")
+            actions.append({"problem_id": pid, "action": "error", "error": str(exc)})
+
+    registry_updated = bool(minted or reused)
+    committed = False
+    if registry_updated:
+        dois.save_doi_registry(root, registry)
+        dois.patch_verified_feed_dois(root, registry)
+        if commit_registry:
+            committed = commit_registry_update(
+                root,
+                [dois.doi_registry_path(root)],
+                "Record Zenodo DOIs for newly verified results.",
+            )
+
+    result = {
+        "sync_missing": True,
+        "dry_run": False,
+        "published": bool(publish and minted),
+        "sandbox": sandbox,
+        "environment": "sandbox" if sandbox else "production",
+        "doi": actions[-1]["doi"] if actions and actions[-1].get("doi") else None,
+        "url": actions[-1]["url"] if actions and actions[-1].get("url") else None,
+        "title": "DOI registry sync",
+        "missing": missing,
+        "planned": planned,
+        "deferred": leftover,
+        "actions": actions,
+        "minted": minted,
+        "reused": reused,
+        "errors": errors,
+        "registry_updated": registry_updated,
+        "committed": committed,
+        "source_commit": sha,
+        "zip_path": next((a.get("zip_path") for a in reversed(actions) if a.get("zip_path")), ""),
+        "sha256": "",
+        "metadata_path": "",
+        "entries": [e for e in entries if e.get("problem_id") in set(planned)],
+    }
+    return result
+
+
+def format_sync_report(result: dict[str, Any]) -> str:
+    lines = []
+    if result.get("dry_run"):
+        lines.append("DOI sync dry run (no network calls, registry not written).")
+    else:
+        env = result.get("environment", "production")
+        lines.append(f"DOI registry sync complete ({env}).")
+    planned = result.get("planned") or []
+    missing = result.get("missing") or []
+    deferred = result.get("deferred") or []
+    lines.append(f"  Missing verified problem IDs: {len(missing)}")
+    if planned:
+        lines.append(f"  Planned this run (max cap): {', '.join(planned)}")
+    else:
+        lines.append("  Nothing to mint: every verified problem already has a DOI, or the feed is empty.")
+    if deferred:
+        lines.append(f"  Deferred to a later run: {', '.join(deferred)}")
+    for action in result.get("actions") or []:
+        pid = action.get("problem_id", "?")
+        kind = action.get("action", "?")
+        if action.get("doi"):
+            lines.append(f"  - {pid}: {kind} -> {action['doi']}")
+        elif action.get("error"):
+            lines.append(f"  - {pid}: {kind} ({action['error']})")
+        else:
+            lines.append(f"  - {pid}: {kind}")
+    if result.get("registry_updated"):
+        lines.append("  Registry: web/data/dois.json updated.")
+    if result.get("committed"):
+        lines.append("  Registry commit pushed as Unsolved Maintainer.")
+    if result.get("errors"):
+        lines.append(f"  Errors: {len(result['errors'])}")
+    return "\n".join(lines)
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Package verified Unsolved Science proofs and deposit them on Zenodo."
@@ -976,6 +1341,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--all-verified-release",
         action="store_true",
         help="Package every entry in web/data/verified.json (GitHub release snapshot)",
+    )
+    source.add_argument(
+        "--sync-missing",
+        action="store_true",
+        help=(
+            "Mint (or record existing) Zenodo DOIs for verified problem IDs not yet in "
+            "web/data/dois.json, at most --max-per-run per invocation"
+        ),
     )
     parser.add_argument(
         "--dry-run",
@@ -1007,6 +1380,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--commit", help="Canonical source commit SHA (default: git rev-parse HEAD)")
     parser.add_argument("--release-tag", help="GitHub release tag to record in the metadata")
     parser.add_argument(
+        "--max-per-run",
+        type=int,
+        default=dois.DEFAULT_SYNC_LIMIT,
+        help=f"Maximum new DOIs to mint during --sync-missing (default: {dois.DEFAULT_SYNC_LIMIT})",
+    )
+    parser.add_argument(
+        "--commit-registry",
+        action="store_true",
+        help="Commit and push web/data/dois.json as Unsolved Maintainer after --sync-missing updates",
+    )
+    parser.add_argument(
         "--root",
         type=Path,
         default=ROOT_DEFAULT,
@@ -1021,6 +1405,66 @@ def main(argv: list[str] | None = None, *, http_request: HttpRequest | None = No
     output_dir = args.output_dir if args.output_dir.is_absolute() else (Path.cwd() / args.output_dir)
     try:
         sha = git_commit_sha(root, args.commit)
+        if args.sync_missing:
+            token = os.environ.get(TOKEN_ENV, "").strip()
+            if not args.dry_run and not token:
+                print(SYNC_SKIP_TOKEN_MESSAGE)
+                result = {
+                    "sync_missing": True,
+                    "dry_run": False,
+                    "skipped": "missing ZENODO_TOKEN",
+                    "published": False,
+                    "sandbox": bool(args.sandbox),
+                    "environment": "sandbox" if args.sandbox else "production",
+                    "doi": None,
+                    "url": None,
+                    "title": "DOI registry sync skipped",
+                    "missing": [],
+                    "planned": [],
+                    "actions": [],
+                    "minted": 0,
+                    "reused": 0,
+                    "registry_updated": False,
+                    "committed": False,
+                    "source_commit": sha,
+                    "zip_path": "",
+                    "sha256": "",
+                    "metadata_path": "",
+                }
+                output_dir.mkdir(parents=True, exist_ok=True)
+                result_path = output_dir / "zenodo-result.json"
+                result_path.write_bytes(dump_json(result))
+                result["result_path"] = str(result_path)
+                print(format_sync_report(result))
+                append_github_summary(result)
+                return 0
+            # Automatic sync mints permanent DOIs unless the caller asked for a draft or a dry run.
+            publish = bool(args.publish or (not args.draft_only and not args.dry_run))
+            result = sync_missing_dois(
+                root,
+                sha=sha,
+                output_dir=output_dir,
+                dry_run=bool(args.dry_run),
+                sandbox=bool(args.sandbox),
+                publish=publish and not args.dry_run,
+                max_per_run=int(args.max_per_run),
+                commit_registry=bool(args.commit_registry) and not args.dry_run,
+                token=token or None,
+                http_request=http_request or default_http_request,
+            )
+            output_dir.mkdir(parents=True, exist_ok=True)
+            result_path = output_dir / "zenodo-result.json"
+            serializable = {k: v for k, v in result.items() if k != "record"}
+            result_path.write_bytes(dump_json(serializable))
+            result["result_path"] = str(result_path)
+            print(format_sync_report(result))
+            append_github_summary(result)
+            if result.get("errors"):
+                for err in result["errors"]:
+                    print(f"error: {err}", file=sys.stderr)
+                return 1
+            return 0
+
         payload = load_verified(root)
         entries = select_entries(payload, args.problem_id, args.all_verified_release)
         bundle = build_bundle(
@@ -1031,7 +1475,7 @@ def main(argv: list[str] | None = None, *, http_request: HttpRequest | None = No
             release_tag=args.release_tag,
             output_dir=output_dir,
         )
-        result: dict[str, Any] = {
+        result = {
             **bundle,
             "dry_run": bool(args.dry_run),
             "published": False,
@@ -1056,9 +1500,6 @@ def main(argv: list[str] | None = None, *, http_request: HttpRequest | None = No
         result_path = output_dir / "zenodo-result.json"
         # Do not persist the full metadata twice in a huge result; keep it inspectable.
         serializable = {k: v for k, v in result.items() if k != "record"}
-        if "metadata" in serializable:
-            # metadata is already written to metadata.json; keep a copy in the result too.
-            pass
         result_path.write_bytes(dump_json(serializable))
         result["result_path"] = str(result_path)
         report = format_console_report(result)

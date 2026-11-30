@@ -1,8 +1,11 @@
 name: Publish verified proofs to Zenodo
 
 # Packages a verified proof (or a full /verified snapshot) and deposits it on
-# Zenodo. Drafts are the default so a human can review before the DOI is minted.
-# GitHub releases skip cleanly when the ZENODO_TOKEN secret is not yet set.
+# Zenodo. Manual runs default to a draft so a human can review before the DOI
+# is minted. Pushes to main that land new submissions automatically mint DOIs
+# for verified problem IDs missing from web/data/dois.json (capped per run,
+# deduplicated against the registry and the Zenodo API). GitHub releases and
+# automatic sync skip cleanly when the ZENODO_TOKEN secret is not set.
 on:
   workflow_dispatch:
     inputs:
@@ -28,11 +31,21 @@ on:
         required: false
         type: boolean
         default: false
+      sync_missing:
+        description: "Instead of a single package: mint DOIs for verified problems not yet in web/data/dois.json"
+        required: false
+        type: boolean
+        default: false
   release:
     types: [published]
+  push:
+    branches: [main]
+    paths:
+      - "submissions/**"
 
 permissions:
-  contents: read
+  contents: write
+  actions: write
 
 concurrency:
   group: zenodo-publish
@@ -41,7 +54,10 @@ concurrency:
 jobs:
   zenodo:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    if: >-
+      github.event_name != 'push' ||
+      !contains(github.event.head_commit.message || '', '[skip zenodo]')
     env:
       HAS_ZENODO: ${{ secrets.ZENODO_TOKEN != '' }}
       ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
@@ -55,20 +71,26 @@ jobs:
           if [ "$EVENT" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
             DRY="true"
           fi
-          if [ "$EVENT" = "release" ] && [ "${HAS_ZENODO}" != "true" ]; then
+          if [ "$DRY" != "true" ] && [ "${HAS_ZENODO}" != "true" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Zenodo skipped::Add the ZENODO_TOKEN repository secret (a Zenodo personal access token with deposit:write) to enable automatic Zenodo drafts when a GitHub release is published. This run succeeded without contacting Zenodo."
+            echo "::notice title=Zenodo skipped::Add the ZENODO_TOKEN repository secret (a Zenodo personal access token with deposit:write) to enable Zenodo deposits. This run succeeded without contacting Zenodo."
             exit 0
           fi
-          if [ "$DRY" != "true" ] && [ "${HAS_ZENODO}" != "true" ]; then
-            echo "::error title=Missing ZENODO_TOKEN::Add a repository secret named ZENODO_TOKEN (a Zenodo personal access token with deposit:write). To package a bundle without contacting Zenodo, re-run this workflow with dry_run=true."
-            exit 1
+          MODE="package"
+          if [ "$EVENT" = "push" ]; then
+            MODE="sync"
+          elif [ "$EVENT" = "workflow_dispatch" ] && [ "${{ inputs.sync_missing }}" = "true" ]; then
+            MODE="sync"
           fi
           echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
 
       - name: Checkout repository
         if: steps.gate.outputs.skip != 'true'
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref_name || github.ref }}
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Python
         if: steps.gate.outputs.skip != 'true'
@@ -85,10 +107,25 @@ jobs:
           set -euo pipefail
           OUT="${RUNNER_TEMP}/zenodo-out"
           mkdir -p "$OUT"
-          ARGS=(--output-dir "$OUT" --commit "${GITHUB_SHA}")
-          if [ "${{ github.event_name }}" = "release" ]; then
-            ARGS+=(--all-verified-release --release-tag "${{ github.event.release.tag_name }}" --draft-only)
+          EVENT="${{ github.event_name }}"
+          if [ "$EVENT" = "push" ]; then
+            ARGS=(--sync-missing --publish --commit-registry --max-per-run 5 --output-dir "$OUT" --commit "${GITHUB_SHA}")
+          elif [ "$EVENT" = "release" ]; then
+            ARGS=(--all-verified-release --release-tag "${{ github.event.release.tag_name }}" --draft-only --output-dir "$OUT" --commit "${GITHUB_SHA}")
+          elif [ "${{ inputs.sync_missing }}" = "true" ]; then
+            ARGS=(--sync-missing --max-per-run 5 --output-dir "$OUT" --commit "${GITHUB_SHA}")
+            if [ "${{ inputs.environment }}" = "sandbox" ]; then
+              ARGS+=(--sandbox)
+            fi
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              ARGS+=(--dry-run)
+            elif [ "${{ inputs.publish }}" = "true" ]; then
+              ARGS+=(--publish --commit-registry)
+            else
+              ARGS+=(--draft-only)
+            fi
           else
+            ARGS=(--output-dir "$OUT" --commit "${GITHUB_SHA}")
             if [ -n "${{ inputs.problem_id }}" ]; then
               ARGS+=(--problem-id "${{ inputs.problem_id }}")
             else
@@ -115,8 +152,21 @@ jobs:
         with:
           name: zenodo-bundle
           path: |
+            ${{ runner.temp }}/zenodo-out/**
             ${{ runner.temp }}/zenodo-out/*.zip
             ${{ runner.temp }}/zenodo-out/metadata.json
             ${{ runner.temp }}/zenodo-out/README.md
             ${{ runner.temp }}/zenodo-out/zenodo-result.json
-          if-no-files-found: error
+          if-no-files-found: warn
+
+      - name: Refresh the live /verified page
+        if: steps.gate.outputs.skip != 'true' && github.event_name == 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if git log -1 --pretty=%s | grep -q '\[skip zenodo\]'; then
+            gh workflow run "Rebuild & deploy site" --ref main
+            echo "Requested a site rebuild so new DOI badges appear on /verified."
+          fi

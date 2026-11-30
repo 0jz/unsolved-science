@@ -36,8 +36,10 @@ from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "scripts"))
 import submission_lib as sl  # noqa: E402
 from unsolved import VERIFIER_MAP  # noqa: E402
+import doi_registry as dois  # noqa: E402
 
 WEB_DATA = ROOT / "web" / "data"
 GRAVEYARD_PATH = WEB_DATA / "graveyard.json"
@@ -270,6 +272,7 @@ def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
             entry["milestone_id"] = data["milestone_id"]
         entries.append(entry)
 
+    dois.attach_dois_to_entries(entries, dois.load_doi_registry(ROOT))
     entries.sort(key=lambda e: (e["problem_id"], e["handle"].lower(), e["submission_path"]))
     entries.sort(key=lambda e: e["date"] or "", reverse=True)  # stable: newest date first, then id/handle
 

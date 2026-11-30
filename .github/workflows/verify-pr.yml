@@ -83,6 +83,12 @@ jobs:
       - name: Zenodo packaging and publish helpers (dry-run bundles, metadata, mocked API)
         run: python tests/test_zenodo_publish.py
 
+      - name: DOI registry and automatic Zenodo --sync-missing (dedup, cap, skip without token)
+        run: python tests/test_doi_registry.py
+
+      - name: Mathlib4 one-click upstream prep (filters, hygiene, pre-filled issue URL; never opens a PR)
+        run: python tests/test_mathlib_prep.py
+
       - name: End-to-end pipeline self-test (temporary submissions, auto-cleaned)
         run: python tests/e2e_submission_pipeline.py
 

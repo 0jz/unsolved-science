@@ -1813,6 +1813,12 @@ function vfBadge(e, u) {
   return `<span class="vf-badge vf-badge-${kind}">${esc(kind === "lean4" ? u.vf_badge_lean4 : u.vf_badge_machine)}</span>`;
 }
 function vfProofHref(e) { return e.proof_url || e.submission_url || e.problem_path; }
+function vfDoiHref(e) { return e.doi_url || (e.doi ? ("https://doi.org/" + e.doi) : ""); }
+function vfDoiBadge(e) {
+  if (!e.doi) return "";
+  const href = vfDoiHref(e);
+  return `<a class="vf-doi" href="${esc(href)}" target="_blank" rel="noopener">DOI: ${esc(e.doi)}</a>`;
+}
 function vfProofLabel(e, u) {
   if (e.kind === "lean4" && e.proof_url) return u.vf_open_proof || u.vf_proof;
   if (e.proof_url) return u.vf_reproduce || u.vf_artifact;
@@ -1835,16 +1841,18 @@ function vfBibtex(e) {
   const page = "https://unsolvedscience.org/verified/";
   const submission = e.submission_url || e.proof_url || page;
   const kind = e.kind === "lean4" ? "Lean 4 formal proof" : "Machine-verified result";
-  return [
+  const lines = [
     `@misc{${vfBibtexKey(e)},`,
     `  author       = {{${author}}},`,
     `  title        = {{${title}}},`,
     `  year         = {${year}},`,
     `  howpublished = {{Unsolved Science}},`,
-    `  url          = {${page}},`,
-    `  note         = {${kind}. Contributor: @${author}. GitHub: ${submission}}`,
-    `}`
-  ].join("\n");
+    `  url          = {${page}},`
+  ];
+  if (e.doi) lines.push(`  doi          = {${vfBibtexEscape(e.doi)}},`);
+  lines.push(`  note         = {${kind}. Contributor: @${author}. GitHub: ${submission}}`);
+  lines.push(`}`);
+  return lines.join("\n");
 }
 function citeVerified(btn, text) {
   const label = btn.textContent;
@@ -1878,6 +1886,7 @@ function renderVfRow(e, u, compact) {
       ${summary}
       <div class="vf-meta">
         ${vfBadge(e, u)}
+        ${vfDoiBadge(e)}
         <span>${esc(vfTypeLabel(e, u))}</span>
         <a class="vf-handle" href="${esc(e.handle_url)}" target="_blank" rel="noopener">@${esc(e.handle)}</a>
         ${e.date ? `<time datetime="${esc(e.date)}">${esc(formatVfDate(e.date))}</time>` : ""}

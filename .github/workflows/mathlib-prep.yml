@@ -1,0 +1,62 @@
+name: Prepare Mathlib4 upstream pack
+
+# Scans merged Lean 4 verified proofs and writes a one-click pack (summary,
+# .lean artifacts, pre-filled mathlib4 issue URL). This workflow never opens
+# an issue or pull request on leanprover-community/mathlib4.
+on:
+  workflow_dispatch:
+    inputs:
+      problem_id:
+        description: "Optional verified problem ID to pack (e.g. ARXM-30034). Leave empty to scan every Lean 4 verified proof."
+        required: false
+        type: string
+  schedule:
+    - cron: "0 11 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - "submissions/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mathlib-prep
+  cancel-in-progress: true
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Prepare the one-click Mathlib pack
+        env:
+          PROBLEM_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.problem_id || '' }}
+        run: |
+          set -euo pipefail
+          OUT="${RUNNER_TEMP}/mathlib-prep-out"
+          mkdir -p "$OUT"
+          ARGS=(--output-dir "$OUT")
+          if [ -n "${PROBLEM_ID}" ]; then
+            ARGS+=(--problem-id "${PROBLEM_ID}")
+          fi
+          python scripts/mathlib_prep.py "${ARGS[@]}"
+          echo "Pack written to $OUT"
+
+      - name: Upload Mathlib prep artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mathlib-prep
+          path: |
+            ${{ runner.temp }}/mathlib-prep-out/mathlib-candidates.md
+            ${{ runner.temp }}/mathlib-prep-out/mathlib-candidates.json
+            ${{ runner.temp }}/mathlib-prep-out/lean/**
+          if-no-files-found: error
