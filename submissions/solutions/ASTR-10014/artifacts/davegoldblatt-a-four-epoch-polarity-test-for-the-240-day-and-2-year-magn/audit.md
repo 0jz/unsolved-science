@@ -1,0 +1,11 @@
+# A four-epoch polarity test for the 240-day and 2-year magnetic periods proposed for τ Boötis
+
+At exact 365.25-day intervals the 240-day candidate drifts by 7/320 cycle per year relative to the exact half-cycle alternation of the 730.5-day candidate. With both initialized at a positive polarity maximum, signs agree at epochs 0 through 11 and first disagree at epoch 12, when the residual phase is 0.2625 cycle. A 120-day pair flips at every measurable phase for the 240-day model. Under the 730.5-day model it flips for a fraction 120/365.25 = 160/487 = 0.32854209 of uniformly distributed initial phases. Three independent starting phases would give an all-flip probability of 0.03546280. Three starts spaced by 365.25 days give an all-flip probability of 0.32854209 because the reversal event is identical for every pair. For starts separated by 182.625 days, the two 120-day reversal windows are disjoint on the 365.25-day phase circle, so the all-flip probability is zero for the 730.5-day model and one for the 240-day model, excluding exact zero-field epochs.
+
+## Acceptance rule
+
+Specify the signed large-scale field component, polarity uncertainty, observing times, and candidate full magnetic periods. Evaluate each candidate at the same timestamps with one unknown initial phase per candidate and report the periods consistent with the measurements and their uncertainties. Check the discriminating power of feasible observing windows before interpreting a reversal sequence. For the two exact periods and ideal polarity measurements, test pairs starting at 0 and 182.625 days with a 120-day gap in each pair. Two observed flips exclude the 730.5-day candidate under the stated model. The example requires four accessible epochs over 302.625 days. For uncertain periods, irregular reversals, or field measurements near zero, evaluate the actual timing and measurement uncertainties.
+
+Run `python3 check.py` to reproduce the numerical example.
+
+[A small survey of the magnetic fields of planet-host stars★](https://doi.org/10.1093/mnras/stt1386) · [The relation between stellar magnetic field geometry and chromospheric activity cycles – II The rapid 120-day magne](https://doi.org/10.1093/mnras/sty1717)
