@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20458",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit and live Crossref / ClinicalTrials.gov v2 baseline audit of HLTH-20458: exposes unmeasurable 2019 review boilerplate and shows that across 616 geriatric malnutrition trials, 71 (11.53%) cite inflammation-confounded albumin/prealbumin surrogates while only 22 (3.57%) use GLIM criteria and 5 (0.81%) combine GLIM + hard mortality/readmission + CRP stratification, formalized into benchmark HLTH-20458-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-hlth20458.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20458.py",
+  "payload": {
+    "problem_id": "HLTH-20458",
+    "title": "Management of Malnutrition in Older Patients—Current Approaches, Evidence and Open Questions",
+    "method": "Audited HLTH-20458 (J. Clin. Med. 2019, 8(7):974; doi:10.3390/jcm8070974), then executed a reproducible zero-dependency Python 3.12 baseline audit querying live Crossref and ClinicalTrials.gov v2 across 616 geriatric malnutrition trials stratified by GLIM diagnostic criteria, albumin/prealbumin surrogate usage, hard clinical + functional endpoints (mortality/readmission + SPPB/handgrip/Barthel), and CRP/inflammation stratification.",
+    "result": "Spec audit and live trial-registry baseline only (not a nutritional intervention). Confirms HLTH-20458 is unmeasurable OpenAlex boilerplate pointing to a 2019 JCM review (193 Crossref citations) with no registered verifier (verifiers/pending/hlth-20458). Live ClinicalTrials.gov v2 shows 616 geriatric malnutrition studies, of which 71 (11.53%) rely on albumin/prealbumin surrogates (negative acute-phase reactants driven by inflammation rather than nutrition), only 22 (3.57%) use standardized GLIM criteria, only 28 (4.55%) combine hard mortality/readmission with functional endpoints, and only 5 (0.81%) combine GLIM + hard endpoints + CRP stratification. Formalized into GLIM-diagnosed, CRP-stratified geriatric nutrition benchmark HLTH-20458-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (10.3390/jcm8070974), queried live 2026-11-30",
+        "ClinicalTrials.gov v2 REST API (https://clinicaltrials.gov/api/v2/studies), queried live 2026-11-30"
+      ],
+      "caveats": [
+        "ClinicalTrials.gov counts reflect indexed trial records as of 2026-11-30; older trials predating the 2019 GLIM consensus used NRS-2002 or MNA-SF, yet the 0.81% overlap of GLIM + hard endpoints + CRP stratification underscores the lack of standardized, inflammation-stratified clinical benchmarks.",
+        "This submission formalizes a loophole-free geriatric nutrition trial and prognostic benchmark and does not claim clinical efficacy for any supplement."
+      ]
+    },
+    "key_numbers": {
+      "source_paper_year": 2019,
+      "source_paper_citations": 193,
+      "ctgov_geriatric_malnutrition_all": 616,
+      "ctgov_geriatric_malnutrition_albumin_surrogate": 71,
+      "ctgov_geriatric_malnutrition_albumin_pct": 11.53,
+      "ctgov_geriatric_malnutrition_glim": 22,
+      "ctgov_geriatric_malnutrition_glim_pct": 3.57,
+      "ctgov_geriatric_malnutrition_hard_clinical_functional": 28,
+      "ctgov_geriatric_malnutrition_glim_hard_crp": 5,
+      "ctgov_geriatric_malnutrition_glim_hard_crp_pct": 0.81,
+      "registered_machine_verifier": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20458-B1",
+      "name": "GLIM-Diagnosed, Inflammation-Stratified Hard-Outcome & Functional Geriatric Malnutrition Benchmark",
+      "mandatory_diagnostic_and_stratification_gates": [
+        "Standardized GLIM diagnosis: enroll adults age >= 65 meeting Global Leadership Initiative on Malnutrition (GLIM) criteria (>= 1 phenotypic criterion: weight loss, low BMI, or DXA/BIA/CT-verified reduced muscle mass + >= 1 etiologic criterion: reduced intake/assimilation or inflammation/disease burden).",
+        "Inflammation / cachexia stratification: mandatory baseline CRP (> 10 mg/L vs <= 10 mg/L) and IL-6 stratification separating Disease-Related Malnutrition with Inflammation (DRM-I / cachexia, which responds poorly to calories alone) from non-inflammatory malnutrition.",
+        "Verified adherence & actual intake accounting: quantify actual protein (g/kg/day) and caloric intake achieved (not merely prescribed oral nutritional supplements), plus refeeding-syndrome electrolyte safety monitoring."
+      ],
+      "co_primary_tracks": {
+        "track_A_hospital_to_home_rct": "Pre-registered multi-center RCT (n >= 400 hospitalized or post-discharge older adults >= 65 meeting GLIM criteria, >= 180-day follow-up, intention-to-treat, blinded outcome adjudication) comparing individualized dietitian-guided protein/energy + resistance-exercise support vs standard hospital care. Co-primary endpoints at 90-180 days: (1) >= 20% relative risk reduction (HR <= 0.80, p < 0.05) in composite all-cause mortality or unplanned hospital readmission, AND (2) clinically meaningful functional gain (SPPB >= +1.0 point OR handgrip strength >= +2.0 kg OR Barthel ADL >= +5 points, p < 0.01), reported separately in CRP <= 10 mg/L vs CRP > 10 mg/L strata.",
+        "track_B_external_malnutrition_prognosis": "External multi-center validation (n >= 1,000 older patients across >= 3 hospitals) predicting 90-day mortality/readmission and functional decline from GLIM + body-composition + inflammatory biomarkers. Pass requires externally validated AUROC >= 0.80 (95% CI lower bound >= 0.76) and calibration slope in [0.85, 1.15], beating age+Charlson+albumin baselines (DeLong p < 0.01)."
+      },
+      "verifier_requirement": "Register a deterministic Stage 1 verifier in tools/unsolved.py (replacing verifiers/pending/hlth-20458) checking GLIM phenotypic+etiologic eligibility, CRP inflammation stratification, ITT mortality/readmission HR + functional MCID deltas, and external AUROC/DeLong superiority over albumin-only baselines.",
+      "explicit_non_passes": [
+        "Claiming nutritional efficacy solely from serum albumin or prealbumin increases (negative acute-phase reactants that rise as acute inflammation resolves).",
+        "Reporting short-term body-weight gain (confounded by fluid retention/edema) or prescribed caloric intake without actual adherence, lean-mass/functional outcomes (SPPB/handgrip/ADL), and 90-180 day mortality/readmission.",
+        "Enrolling unstandardized 'at-risk' older adults without GLIM phenotypic+etiologic confirmation or pooling high-CRP cancer/sepsis cachexia with non-inflammatory malnutrition without pre-specified stratification.",
+        "Single-center unblinded diet-counseling pilots (< 50 patients) or narrative reviews."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/HLTH-20458/artifacts/jakeybakeypants-baseline-audit-hlth20458.py (Python 3.12 stdlib only, zero external dependencies). Queries Crossref and ClinicalTrials.gov v2 live, prints the trial-rigor funnel, writes jakeybakeypants-baseline-results-hlth20458.json, and exits 0.",
+    "limitations": "This is a specification audit and live clinical-trial registry baseline audit only. It does not evaluate any nutritional supplement, clinical diet protocol, or patient cohort."
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20458's catalog statement is generic OpenAlex boilerplate pointing to a 2019 J. Clin. Med. review (doi:10.3390/jcm8070974, 193 Crossref citations) with no registered verifier (verifiers/pending/hlth-20458), no standardized diagnostic criteria, no inflammation stratification, and no clinical or functional endpoint. Five specific loopholes make it trivially gameable: (1) Inflammation-confounded surrogate substitution: our live ClinicalTrials.gov v2 audit shows that across 616 geriatric malnutrition studies, 71 (11.53%) cite serum albumin or prealbumin surrogates — negative acute-phase reactants that rise as infection/inflammation resolves regardless of nutrition. (2) Missing diagnostic & inflammation rigor: only 22/616 (3.57%) use standardized GLIM criteria, only 28/616 (4.55%) combine hard mortality/readmission with functional outcomes (SPPB/handgrip/Barthel), and only 5/616 (0.81%) combine GLIM + hard endpoints + CRP stratification. (3) Fluid-confounded weight gain: short-term weight increase reflects edema/fluid shifts rather than lean muscle accretion. (4) Unstratified cachexia pooling: conflating high-CRP disease-related malnutrition (cachexia) with non-inflammatory starvation masks heterogeneous treatment response. (5) Prescribed vs actual intake gap without adherence verification or refeeding safety monitoring.",
+    "proposed_fix": "Register a deterministic Stage 1 verifier in tools/unsolved.py and formalize benchmark HLTH-20458-B1 enforcing standardized GLIM diagnosis (phenotypic + etiologic), mandatory baseline CRP (>10 vs <=10 mg/L) inflammation stratification, verified actual protein/caloric adherence, and refeeding safety across two tracks: (A) Multi-center hospital-to-home RCT (n >=400 adults >=65, >=180-day ITT follow-up, blinded adjudication): co-primary pass requires >=20% relative risk reduction (HR <=0.80, p <0.05) in 90-180 day mortality/unplanned readmission AND functional MCID gain (SPPB >= +1.0, handgrip >= +2.0 kg, or Barthel >= +5, p <0.01), reported by CRP stratum. (B) External multi-center prognostic validation (n >=1,000 across >=3 hospitals): pass requires externally validated 90-day mortality/readmission AUROC >=0.80 (calibration slope [0.85, 1.15]), beating age+Charlson+albumin baselines (DeLong p <0.01). Explicitly reject albumin/prealbumin-only claims, fluid-confounded weight-only endpoints, unstandardized enrollment without GLIM, and narrative reviews."
+  },
+  "references": [
+    "https://doi.org/10.3390/jcm8070974",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
