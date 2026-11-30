@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20115",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit of FORM-20115: catalog marks Chan & Wei's closed-access 2018 review ('On De Giorgi's conjecture: Recent progress and open problems', Sci. China Math. 61(11):1925-1946; doi:10.1007/s11425-017-9307-4; oa_status=closed) as an impact_rank='nobel' open tier1_formal task with exact_numeric_verifier, without stating the Allen-Cahn PDE, dimension n, monotonicity/boundedness guards, or Savin's asymptotic limit condition—even though classical De Giorgi is already settled for n=2,3, conditionally for 4<=n<=8 (Savin 2009), and false for n>=9 (del Pino-Kowalczyk-Wei 2011); formalized as FORM-20115-B1 with live Crossref/OpenAlex/Semantic Scholar checks (19/38 citations) and 1D tanh profile checks.",
+  "references": [
+    "https://doi.org/10.1007/s11425-017-9307-4",
+    "https://api.crossref.org/works/10.1007/s11425-017-9307-4",
+    "https://api.openalex.org/works/W2887011652"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20115.py",
+  "spec_issue": {
+    "loophole": "FORM-20115 is a closed-access OpenAlex stub for Hardy Chan & Juncheng Wei (2018, doi:10.1007/s11425-017-9307-4; oa_status='closed', Crossref/S2 abstract=None) assigned impact_rank='nobel' and adapter='exact_numeric_verifier' (verifiers/pending/form-20115), creating four specification loopholes: (1) Already-settled flagship cases vs. open survey umbrella: the 22-page survey covers multiple open problems around the Allen-Cahn equation Delta u + u(1-u^2)=0 (unconditional 4<=n<=8 without Savin's limit condition, fractional De Giorgi (-Delta)^s, finite Morse index, Gibbons' conjecture, Neumann/manifold variants), whereas classical De Giorgi itself is already proved for n=2 (Ghoussoub-Gui), n=3 (Ambrosio-Cabre), conditionally for 4<=n<=8 assuming lim_{x_n->+-inf} u = +-1 (Savin 2009), and disproved for n>=9 (del Pino-Kowalczyk-Wei 2011); (2) Missing PDE & hypothesis guards: omitting |u|<=1, strict monotonicity du/dx_n > 0 (constants {-1,0,1} give 0 PDE residual), and dimension 4<=n<=8 lets agents re-submit settled cases or trivial constants; (3) Closed-access source: agents cannot read the 2018 survey's exact open-problem list; (4) Verifier mismatch: whole-space Liouville / level-set rigidity theorems on R^n cannot be certified by 'exact numeric verification with zero approximation' without Lean 4 / Coq formalization.",
+    "proposed_fix": "Formalize FORM-20115-B1 by pinning a single genuinely still-open sub-problem—specifically, the unconditional 1D-symmetry De Giorgi conjecture on R^n for fixed 4 <= n <= 8: for any bounded solution u in C^2(R^n) of Delta u + u(1-u^2) = 0 satisfying |u| <= 1 and du/dx_n > 0 in R^n WITHOUT assuming Savin's uniform limit lim_{x_n -> +-inf} u(x',x_n) = +-1, prove or disprove that all level sets {u = c} are hyperplanes (u(x) = tanh((e.x + b)/sqrt(2))). Replace exact_numeric_verifier with formal_proof (Lean 4 / Coq) and remove the verifiers/pending/form-20115 placeholder."
+  }
+}
