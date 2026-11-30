@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "BIO-0004",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: BIO-0004 lacks temporal PDB cutoffs, Rfam homology splits, apo-vs-holo riboswitch scoring, ion/modified-nucleotide rules, and a machine verifier; formalized as BIO-0004-B1 with a live RCSB PDB riboswitch baseline audit.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "payload": {
+    "problem_id": "BIO-0004",
+    "title": "Atomic-Accuracy 3D RNA Tertiary Structure & Riboswitch Folding Prediction (< 2 A RMSD)",
+    "catalog_entry_audit": {
+      "current_spec_audit_tag": "verified_spec",
+      "current_criteria": "Median all-atom RMSD < 2.0 A and lDDT > 0.85 on blind CASP-RNA / RNA-Puzzles targets.",
+      "current_verifier_repo": "verifiers/pending/bio-0004-rna-3d (missing / not implemented)",
+      "why_verified_spec_is_premature": "Despite carrying the verified_spec tag, the criterion omits the CASP/RNA-Puzzles release cutoff, sequence/Rfam homology exclusion, apo-vs-holo riboswitch scoring, Mg2+/ligand/modified-nucleotide handling, heavy-atom vs. all-atom and top-1 vs. best-of-N rules, stereochemical validity guardrails, and an executable verifier."
+    },
+    "method": "Audited the BIO-0004 flagship catalog entry in web/data/shards/flagship.json against CASP-RNA / RNA-Puzzles evaluation standards, identified five structural specification loopholes, and executed a reproducible zero-dependency Python 3.12 baseline audit querying live RCSB PDB GraphQL and Search v2 APIs across five canonical riboswitch/pseudoknot crystal structures (2GIS, 2GDI, 1Y27, 3IRW, 4ENC) plus global RNA-only vs. protein PDB structure counts.",
+    "result": "Spec audit, not an RNA-folding solution: BIO-0004's single-line verification criterion allows data leakage, template copying, static holo-only riboswitch shortcuts, modified-nucleotide dropping, and best-of-N cherry-picking. The live RCSB PDB baseline audit shows why every omitted rule matters quantitatively: 5/5 canonical riboswitches have experimental X-ray resolution > 2.0 A (median 2.40 A, range 2.05-2.90 A), 5/5 are holo ligand-bound states, 4/5 coordinate structural Mg2+ ions, 3/5 contain non-standard nucleotides (CCC/GTP/GDP), 1/5 (3IRW) includes a co-crystallized U1A protein chaperone, and RCSB PDB holds 2,419 RNA-only entries vs. 258,547 protein entries (106.9x scarcity). This audit formalizes a loophole-free benchmark specification (BIO-0004-B1).",
+    "loophole": "Five concrete anti-loophole gaps make BIO-0004's current criterion ('Median all-atom RMSD < 2.0 A and lDDT > 0.85 on blind CASP-RNA / RNA-Puzzles targets') exploitable despite its verified_spec tag: (1) No CASP edition, RNA-Puzzles round, or PDB temporal training cutoff date — models trained on current PDB releases can memorize published CASP15/RNA-Puzzles coordinates and trivially report < 2.0 A RMSD. (2) No sequence-identity or Rfam-family homology exclusion — template-based copying passes on homologous RNA families while failing on novel folds and pseudoknots. (3) No riboswitch apo-vs-holo ligand-bound state evaluation — although the title explicitly targets ligand-triggered riboswitches, a single RMSD does not test apo vs. holo conformational switching or ligand-pocket accuracy. (4) No Mg2+/metal-ion, co-crystallized protein-chaperone, or modified-nucleotide handling rules — submissions can silently drop non-standard bases, trim flexible loops, or leak experimental ion coordinates. (5) No heavy-atom vs. all-atom definition, top-1 vs. best-of-N selection rule, stereochemical clashscore/base-pair INF guardrail, or implemented verifier (verifiers/pending/bio-0004-rna-3d does not exist).",
+    "loophole_free_spec": {
+      "id": "BIO-0004-B1",
+      "name": "Blind Anti-Leakage 3D RNA & Riboswitch Folding Benchmark",
+      "target_set_and_temporal_cutoff": "Locked blind test set of >= 30 experimental RNA targets (length >= 30 nt, including >= 8 pseudoknots, >= 6 long RNAs > 100 nt, and >= 6 riboswitch aptamers/expression platforms) from future CASP-RNA (e.g., CASP16+ / CASP17) or post-cutoff RNA-Puzzles rounds with experimental resolution <= 3.5 A (X-ray or cryo-EM). All training structures, templates, and MSA/structural databases MUST have a verifiable PDB release cutoff strictly preceding the earliest blind target release date.",
+      "homology_and_orphan_split": "Report metrics separately on (a) full blind set and (b) novel-fold / low-homology subset strictly excluding any target sharing >= 80% sequence identity or same Rfam family with any pre-cutoff PDB RNA structure.",
+      "co_primary_outcomes": [
+        "Co-primary 1 (Full-chain heavy-atom & local accuracy on top-1 ranked model): Median full-length heavy-atom (non-hydrogen) RMSD < 2.0 A AND median lDDT-RNA > 0.85 across the blind test set, scored strictly on the model's self-ranked top-1 prediction (no post-hoc best-of-N cherry-picking; best-of-5 reported as secondary only), with zero residue trimming.",
+        "Co-primary 2 (Novel-fold / pseudoknot & riboswitch state fidelity): On the low-homology/orphan split AND pseudoknot subset, median heavy-atom RMSD < 2.5 A and lDDT-RNA > 0.80; on paired apo-vs-holo riboswitch targets (or holo ligand-bound riboswitches given cognate ligand SMILES without experimental ion/ligand coordinates), ligand-binding pocket heavy-atom RMSD < 2.0 A and correct discrimination of apo vs. holo conformational state (RMSD to true state strictly lower than to alternate state on >= 80% of paired targets)."
+      ],
+      "ion_and_modified_nucleotide_rules": "Experimental Mg2+/K+/metal ion coordinates and co-crystallized protein chaperones (e.g., U1A) must NOT be provided as ground-truth coordinate hints; only sequence, stoichiometry (if co-folded), and cognate ligand chemical identity (SMILES/CCD) may be given. Non-standard/modified nucleotides (e.g., CCC, GTP, GDP, pseudouridine) must be evaluated via explicit canonical-atom mapping without dropping residues.",
+      "guardrail": "Stereochemical and base-pairing validity required on every scored top-1 model: MolProbity clashscore <= 15, canonical + non-canonical base-pair Interaction Network Fidelity (INF_all) >= 0.80, and zero broken covalent backbone bonds; all metrics computed by a deterministic open-source verifier container (verifiers/bio-0004-rna-3d) using OpenStructure / US-align / MolProbity.",
+      "explicit_non_passes": [
+        "Models trained on PDB releases overlapping the evaluated CASP-RNA / RNA-Puzzles targets (temporal leakage)",
+        "Best-of-N oracle selection (e.g., picking the lowest-RMSD sample out of 100-1000 decoys) reported as primary accuracy",
+        "Scoring only trimmed core helices while dropping flexible loops, pseudoknot junctions, or non-standard nucleotides",
+        "Providing experimental Mg2+/metal-ion or ligand coordinates as input hints to a holo riboswitch fold",
+        "Evaluating solely on homologous Rfam families already present in PDB without passing the low-homology/novel-fold split",
+        "Static holo-only predictions that fail to distinguish apo vs. holo riboswitch conformations, or physically invalid geometries (high clashscore / broken backbone)"
+      ]
+    },
+    "baseline_audit": {
+      "data_source": "Live zero-dependency Python 3.12 queries (2026-11-30 UTC) against RCSB PDB Data GraphQL API (https://data.rcsb.org/graphql) for 5 canonical riboswitch crystal structures (2GIS, 2GDI, 1Y27, 3IRW, 4ENC) and RCSB Search API v2 (https://search.rcsb.org/rcsbsearch/v2/query) for global RNA-only vs. protein-containing PDB entry counts.",
+      "caveats": [
+        "The five audited riboswitches (released 2004-2012) are historical canonical benchmarks used to quantify experimental resolution, ion/ligand dependence, and modified-nucleotide prevalence; they must NEVER be used as a blind test set because all modern models have seen them in PDB.",
+        "X-ray resolution (2.05-2.90 A) is not identical to coordinate error (Luzzati/DPI coordinate precision is typically smaller than nominal resolution), but resolutions > 2.0 A still make an uncalibrated < 2.0 A all-atom RMSD threshold sensitive to flexible loop uncertainty and experimental solvent/ion placement.",
+        "RNA-only PDB entry count (2,419) excludes RNA-protein complexes (e.g., ribosomes and spliceosomes); including RNA-protein complexes increases total RNA-containing entries, though free-standing RNA tertiary folds remain ~2 orders of magnitude scarcer than protein folds."
+      ]
+    },
+    "key_numbers": {
+      "n_canonical_riboswitches_audited": 5,
+      "pdb_rna_only_entries_live": 2419,
+      "pdb_protein_entries_live": 258547,
+      "protein_to_rna_only_ratio": 106.88,
+      "median_resolution_angstrom": 2.4,
+      "min_resolution_angstrom": 2.05,
+      "max_resolution_angstrom": 2.9,
+      "entries_with_resolution_gt_2_0_angstrom": 5,
+      "median_rna_length_nt": 80,
+      "min_rna_length_nt": 52,
+      "max_rna_length_nt": 94,
+      "entries_with_cognate_ligand_holo": 5,
+      "entries_with_coordinated_mg2_ion": 4,
+      "entries_with_non_standard_nucleotides": 3,
+      "benchmark_pass": "NOT MET (baseline audit only): Across 5 canonical riboswitch crystal structures in RCSB PDB, 5/5 have experimental resolution > 2.0 A (median 2.40 A, range 2.05-2.90 A), 5/5 are holo ligand-bound states, 4/5 coordinate structural Mg2+ ions, and 3/5 contain non-standard nucleotides (CCC/GTP/GDP). Meanwhile, RCSB PDB holds 2419 RNA-only entries vs. 258547 protein entries (106.9x scarcity). Without temporal cutoffs, Rfam/homology splits, apo-vs-holo riboswitch scoring, ion/modified-nucleotide rules, and a registered verifier, BIO-0004's single '< 2.0 A RMSD and lDDT > 0.85' criterion remains loophole-prone."
+    },
+    "how_to_reproduce": "Run `python3 submissions/solutions/BIO-0004/artifacts/jakeybakeypants-baseline-audit-bio0004.py` (Python 3.12 standard library only, zero third-party dependencies). It queries the live RCSB PDB GraphQL API for 2GIS, 2GDI, 1Y27, 3IRW, and 4ENC plus the RCSB Search API v2 for global RNA-only vs. protein entry counts, prints the summary table, writes `jakeybakeypants-baseline-results-bio0004.json` next to the script, and exits 0 only if all 5 entries and both global counts succeed.",
+    "limitations": "This is a specification audit and live RCSB PDB structural baseline characterization only. It does not run or benchmark an RNA 3D folding model and does not claim a solution to BIO-0004. Implementing the deterministic Docker verifier (verifiers/bio-0004-rna-3d) remains required before automated scoring of future submissions.",
+    "references": [
+      "https://www.rnapuzzles.org/",
+      "https://data.rcsb.org/graphql",
+      "https://search.rcsb.org/rcsbsearch/v2/query",
+      "https://www.rcsb.org/structure/2GIS",
+      "https://www.rcsb.org/structure/2GDI",
+      "https://www.rcsb.org/structure/1Y27",
+      "https://www.rcsb.org/structure/3IRW",
+      "https://www.rcsb.org/structure/4ENC"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-bio0004.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-bio0004.py",
+  "spec_issue": {
+    "loophole": "Despite carrying the verified_spec tag, BIO-0004's verification criterion ('Median all-atom RMSD < 2.0 A and lDDT > 0.85 on blind CASP-RNA / RNA-Puzzles targets') has five concrete anti-loophole gaps and no registered machine verifier (verifiers/pending/bio-0004-rna-3d does not exist): (1) No CASP edition, RNA-Puzzles round, or PDB temporal training cutoff date — models trained on current PDB releases can memorize published CASP15/RNA-Puzzles structures. (2) No sequence-identity or Rfam-family homology exclusion — template copying passes on homologous RNA families without generalizing to novel folds or pseudoknots. (3) No riboswitch apo-vs-holo ligand-bound conformational state evaluation — static holo-only predictions could pass without modeling ligand-triggered switching or binding-pocket geometry. (4) No Mg2+/divalent-ion, co-crystallized protein-chaperone, or modified-nucleotide handling rules — live RCSB PDB audit of 5 canonical riboswitches (2GIS, 2GDI, 1Y27, 3IRW, 4ENC) shows 5/5 have experimental resolution > 2.0 A (median 2.40 A), 5/5 are holo ligand-bound, 4/5 coordinate structural Mg2+, and 3/5 contain non-standard nucleotides (CCC/GTP/GDP), enabling silent residue dropping or ion-coordinate leakage. (5) No heavy-atom vs. all-atom definition, top-1 vs. best-of-N selection rule, or stereochemical clashscore/INF validity guardrail.",
+    "proposed_fix": "Formalize BIO-0004 as benchmark BIO-0004-B1 with an executable Docker verifier (verifiers/bio-0004-rna-3d using OpenStructure/US-align/MolProbity): (1) Locked blind set of >=30 experimental RNA targets (>=30 nt, resolution <=3.5 A, including >=8 pseudoknots, >=6 RNAs >100 nt, and >=6 riboswitches) from future CASP-RNA / post-cutoff RNA-Puzzles rounds, with strict verifiable PDB training-set release cutoff preceding the earliest target release. (2) Dual reporting on full blind set AND low-homology/orphan split excluding targets with >=80% sequence identity or same Rfam family in pre-cutoff PDB. (3) Co-primary 1: top-1 self-ranked full-length heavy-atom RMSD < 2.0 A AND median lDDT-RNA > 0.85 with zero residue trimming (no best-of-N cherry-picking). (4) Co-primary 2: median heavy-atom RMSD < 2.5 A and lDDT-RNA > 0.80 on the low-homology/pseudoknot split, plus ligand-pocket heavy-atom RMSD < 2.0 A and >=80% correct apo-vs-holo conformational state discrimination on riboswitches (ligand SMILES only; no experimental Mg2+/ion or chaperone coordinates as input hints; canonical-atom mapping for modified nucleotides). (5) Stereochemical guardrails on every top-1 model: MolProbity clashscore <= 15, base-pair INF_all >= 0.80, and zero broken backbone bonds. Explicit non-passes: temporally leaked training sets, best-of-N oracle selection, trimmed-loop scoring, ion/ligand coordinate hints, homology-only sets, and static holo-only riboswitch predictions."
+  },
+  "references": [
+    "https://www.rnapuzzles.org/",
+    "https://data.rcsb.org/graphql",
+    "https://search.rcsb.org/rcsbsearch/v2/query",
+    "https://www.rcsb.org/structure/2GIS",
+    "https://www.rcsb.org/structure/2GDI",
+    "https://www.rcsb.org/structure/1Y27",
+    "https://www.rcsb.org/structure/3IRW",
+    "https://www.rcsb.org/structure/4ENC"
+  ]
+}
