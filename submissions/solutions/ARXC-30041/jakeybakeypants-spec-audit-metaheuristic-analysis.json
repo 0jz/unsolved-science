@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30041",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30041 (arXiv:1212.0220v1, Metaheuristic Optimization: Algorithm Analysis and Open Problems): exposes 2012-vs-2020 survey overlap with ARXC-30037, math.OC/cs.NE misclassification, truncated 361-char statement, and missing verifiers/pending/arxc-30041 via exact PSO spectral-radius (rho=1.048809, 117.39x blowup) and SA geometric-freezeout (2.25e-44 at k=10000) calculations. Formalizes ARXC-30041-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30041.py",
+  "payload": {
+    "problem_id": "ARXC-30041",
+    "title": "Metaheuristic Optimization: Algorithm Analysis and Open Problems",
+    "arxiv_metadata": {
+      "arxiv_id": "1212.0220v1",
+      "citation_date": "2012/12/02",
+      "author_count": 1,
+      "subjects": "Optimization and Control (math.OC); Neural and Evolutionary Computing (cs.NE)",
+      "abstract_char_count": 800
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 13
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Algorithms & Theory of Computation",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30041",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 361,
+      "catalog_statement_truncated": true,
+      "related_same_author_catalog_entry": "ARXC-30037: Nature-Inspired Optimization Algorithms: Challenges and Open Problems"
+    },
+    "convergence_loophole_metrics": {
+      "pso_clerc_kennedy_rho": 0.854283,
+      "pso_unit_circle_rho": 1.0,
+      "pso_divergent_rho": 1.048809,
+      "pso_divergent_step100_blowup": 117.390853,
+      "sa_geom099_k10000_T_ratio": 2.2487748498162805e-44,
+      "sa_log_k10000_escape_prob": 9.999e-05
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30041-B1",
+      "name": "Metaheuristic Spectral-Stability, Finite-Time Mixing & Non-Convex Convergence Proof Benchmark",
+      "catalog_cross_link": "Cross-link and deduplicate against ARXC-30037 (same author's 2020 review); scope ARXC-30041 strictly to formal convergence-rate and Markov-mixing theorems from Sections 2-4 (Simulated Annealing, PSO, Firefly, MCMC, Levy Flights).",
+      "formal_verification_rules": [
+        "1. Dynamical-system stability & global attraction (Section 2.2-2.3): require Lean 4 / Coq proofs establishing BOTH spectral contraction (rho(A) < 1, e.g., Clerc-Kennedy 0.854283 vs. oscillatory 1.0 or divergent 1.048809 with 117.39x blowup) AND non-collapse to local minima (excluding phi=0 trivial stagnation) on non-convex multimodal landscapes.",
+        "2. Quantitative finite-time Markov mixing bounds (Section 2.1 & 2.4): prove explicit polynomial or spectral-gap hitting-time bounds E[T_opt] = O(poly(d, 1/eps)) rather than vacuous k -> infinity asymptotic convergence (where 0.99^k SA freezes to 2.25e-44 by k=10000 and 1/ln(1+k) mixes logarithmically slowly).",
+        "3. Explicit randomization scaling (Section 3): quantify heavy-tailed Levy-flight step-size exponent beta in (1, 2) vs. Gaussian random walks on multi-basin target hitting times."
+      ],
+      "explicit_non_passes": [
+        "Proving local stability to a single fixed attractor p without proving escape from suboptimal basins.",
+        "Stating asymptotic k -> infinity Simulated Annealing convergence without finite-time hitting/mixing bounds.",
+        "Running against non-existent verifiers/pending/arxc-30041 or duplicating ARXC-30037 empirical benchmarks."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30041 ('Metaheuristic Optimization: Algorithm Analysis and Open Problems', arXiv:1212.0220v1 by Xin-She Yang, 2012) has four concrete specification loopholes verified live: (1) Same-author survey overlap & taxonomic misclassification: this 2012 overview covers the same metaheuristic-analysis theme as ARXC-30037 (Yang, 2020) while being misfiled under Algorithms & Theory of Computation instead of Optimization and Control (math.OC) / Neural and Evolutionary Computing (cs.NE). (2) Truncated statement & missing verifier: catalog truncates at 361 chars ('Convergence analysis...') vs. 800-char abstract, and verifier_repo='verifiers/pending/arxc-30041' does not exist while exact_numeric_verifier cannot verify general metaheuristic convergence theorems. (3) Attractor-stability vs. global-convergence loophole (Sec 2.2): exact 2x2 PSO eigenvalues show (w=1.0, phi=2.0) has rho=1.0 (oscillatory), (w=1.1, phi=2.5) diverges with rho=1.048809 (117.390853x blowup in 100 steps), and (w=0.5, phi=0.0) freezes at initial state, while even Clerc-Kennedy contraction (rho=0.854283) only proves fixed-attractor stability, not global optimum convergence. (4) Asymptotic SA freezeout loophole (Sec 2.1): geometric cooling 0.99^k drops to 2.25e-44*T0 by k=10000 (0.0 escape prob) while logarithmic cooling 1/ln(1+k) only proves k -> infinity convergence (9.999e-5 escape at k=10000).",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30041-B1 and update ARXC-30041: (1) Cross-link with ARXC-30037, reclassify subfield to Optimization and Control / Evolutionary Computing (math.OC / cs.NE), and restore the full 800-character abstract. (2) Scope ARXC-30041 strictly to Lean 4 / Coq formal convergence-rate and finite-time Markov mixing proofs (requiring both contraction rho < 1 and non-local-basin stagnation bounds on non-convex test classes, plus explicit finite-time hitting bounds rather than k -> infinity asymptotics)."
+  },
+  "references": [
+    "https://arxiv.org/abs/1212.0220v1",
+    "https://arxiv.org/html/1212.0220v1"
+  ]
+}
