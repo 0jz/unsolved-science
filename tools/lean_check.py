@@ -290,10 +290,14 @@ def build_docker_sandbox_cmd(
     return cmd
 
 
-def _clean_host_env(lean_path: str) -> dict[str, str]:
+def _clean_host_env(lean_path: str, toolchain_dir: pathlib.Path | None = None) -> dict[str, str]:
     """Minimal environment for host-side Lean steps (strips CI tokens and secrets)."""
     keep = ("PATH", "HOME", "USERPROFILE", "SYSTEMROOT", "TEMP", "TMP", "ELAN_HOME", "LANG", "LC_ALL")
     env = {k: v for k, v in os.environ.items() if k in keep}
+    if toolchain_dir is not None:
+        tc_bin = str(toolchain_dir / "bin")
+        env["PATH"] = f"{tc_bin}{os.pathsep}{env.get('PATH', '')}" if env.get("PATH") else tc_bin
+        env["LEAN_SYSROOT"] = str(toolchain_dir)
     if lean_path:
         env["LEAN_PATH"] = lean_path
     else:
@@ -365,7 +369,7 @@ def compile_and_audit(
             res.sandboxed = True
         else:
             cmd = [lean_exe, *compile_args]
-            run_env = _clean_host_env(base_lean_path)
+            run_env = _clean_host_env(base_lean_path, tc_dir)
 
         try:
             proc = subprocess.run(cmd, cwd=td_path, env=run_env, capture_output=True, text=True, timeout=COMPILE_TIMEOUT_S, check=False)
@@ -389,7 +393,7 @@ def compile_and_audit(
 
         # Step 2: Independent inert-export kernel recheck (`leanchecker`).
         export_lean_path = _join_lean_path(str(td_path), base_lean_path)
-        audit_env = _clean_host_env(export_lean_path)
+        audit_env = _clean_host_env(export_lean_path, tc_dir)
         if checker_exe is not None and checker_exe.is_file():
             try:
                 chk = subprocess.run(
