@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20335",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PHYS-20335 mislabels an un-peer-reviewed 2026 Zenodo preprint (records/18237090, 0 citations, 57 'Mageed' self-mentions in its 1,850-char abstract) as a 'Peer-reviewed open frontier' with zero concrete problem statement and a pending docker_benchmark verifier; formalized into PHYS-20335-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20335.py",
+  "payload": {
+    "problem_id": "PHYS-20335",
+    "title": "Ismail A Mageed's Phenomenal Octo Fundamenta (Part 1): Next Generation Industrial, Structural, and Civil Engineering – Open Problems and Future Outlooks",
+    "benchmark_id": "PHYS-20335-B1",
+    "audit_findings": {
+      "preprint_misrepresented_as_peer_reviewed": "Catalog statement claims 'Peer-reviewed open frontier (2026, 0 citations)', whereas both Zenodo API (records/18237090, resource_type.subtype='preprint') and OpenAlex API (W7123616375, type='preprint') confirm it is an un-peer-reviewed single-author preprint (2026-01-13).",
+      "boilerplate_statement_and_self_citation_abstract": "Catalog statement contains zero technical content—only generic boilerplate ('Peer-reviewed open frontier... Ready for anti-loophole formalization...'), while the 1,850-character Zenodo description consists of 57 self-mentions of 'Mageed' with no specific falsifiable structural/civil engineering target or public baseline for docker_benchmark.",
+      "zenodo_and_openalex_metadata": {
+        "zenodo_record_id": 18237090,
+        "zenodo_subtype": "preprint",
+        "zenodo_publication_date": "2026-01-13",
+        "zenodo_description_chars": 1850,
+        "zenodo_mageed_self_mentions": 57,
+        "openalex_id": "https://openalex.org/W7123616375",
+        "openalex_type": "preprint",
+        "openalex_cited_by_count": 0
+      },
+      "structural_lrfd_buckling_baseline_A992": {
+        "KL_r_20_Fcr_MPa": 335.05,
+        "KL_r_60_Fcr_MPa": 265.12,
+        "KL_r_100_Fcr_MPa": 166.0,
+        "KL_r_140_Fcr_MPa": 88.32,
+        "hasofer_lind_reliability_beta": 2.756
+      },
+      "verification_gap": "Assigned tier2_simulation / docker_benchmark ('objectively beating the public baseline') with unimplemented verifiers/pending/phys-20335 and no baseline container or structural FEM dataset."
+    },
+    "formalized_benchmark": {
+      "id": "PHYS-20335-B1",
+      "name": "Nonlinear Buckling, Seismic Fragility & Reliability-Based Structural Surrogate Benchmark",
+      "track_a_nonlinear_fem_and_reliability_surrogate": {
+        "requirement": "Containerized reproducible solver (docker_benchmark, fixed seed) predicting full-range nonlinear elastoplastic buckling load P_cr, post-buckling load-displacement curve, and Hasofer-Lind reliability index beta across a >= 200-structure benchmark suite (steel/composite frames, slender columns KL/r = 20–160, and seismic RC shear walls with material/geometric imperfections).",
+        "pass_criteria": "Beat classical linear-eigenvalue / AISC 360 baseline (F_cr = 88.32–335.05 MPa, beta = 2.756) against verified nonlinear shell-element Abaqus/OpenSees reference solutions with <= 2.5% peak-load RMSE, <= 0.05 reliability-index beta MAE, and >= 20x runtime speedup over full-order nonlinear FEM."
+      },
+      "track_b_physical_shake_table_or_lab_calibration": {
+        "requirement": "Validate predictions out-of-sample against >= 10 public experimental steel/concrete structural test specimens (e.g., PEER/NEEShub cyclic column & wall databases).",
+        "pass_criteria": "Predict experimental ultimate load and drift capacity within <= 8% MAPE without post-hoc per-specimen parameter fitting."
+      },
+      "explicit_non_passes": [
+        "Philosophical or interdisciplinary commentary referencing 'Phenomenal Octo Fundamenta (POF)' without executable structural simulation code or experimental data",
+        "Catalog entries claiming 'Peer-reviewed open frontier' for un-peer-reviewed Zenodo preprints",
+        "Purely linear Euler buckling fits ignoring inelastic tangent-modulus degradation (KL/r <= 113.4) and geometric imperfection sensitivity"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20335/artifacts/jakeybakeypants-audit-phys-20335.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20335 has three specification loopholes: (1) False peer-review provenance: the catalog statement calls it a 'Peer-reviewed open frontier (2026, 0 citations)', whereas both Zenodo API (records/18237090, subtype='preprint', 2026-01-13) and OpenAlex (W7123616375, type='preprint') prove it is an un-peer-reviewed preprint (not indexed in Crossref, HTTP 404); (2) Zero-content boilerplate & self-citation survey: the catalog statement is generic 164-char boilerplate with no concrete problem, and the 1,850-char Zenodo abstract contains 57 self-mentions of 'Mageed' and zero falsifiable equations or datasets; (3) Missing docker_benchmark baseline & verifier: verifiers/pending/phys-20335 is unimplemented with no public simulation container or structural dataset.",
+    "proposed_fix": "Correct catalog provenance from 'Peer-reviewed open frontier' to 'Un-peer-reviewed Zenodo preprint (survey)' and replace the empty boilerplate with concrete benchmark PHYS-20335-B1: require a containerized nonlinear structural FEM/reliability solver beating the AISC 360 / Hasofer-Lind baseline (F_cr = 88.32–335.05 MPa, beta = 2.756) across >= 200 imperfect frames/columns/walls (<= 2.5% peak-load RMSE, <= 0.05 beta MAE, >= 20x speedup) plus <= 8% MAPE out-of-sample on >= 10 PEER/NEEShub experimental tests."
+  },
+  "references": [
+    "https://doi.org/10.5281/zenodo.18237090",
+    "https://zenodo.org/api/records/18237090",
+    "https://api.openalex.org/works/https://doi.org/10.5281/zenodo.18237090"
+  ]
+}
