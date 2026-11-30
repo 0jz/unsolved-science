@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40050",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PROT-40050 ('Protein structure prediction with in-cell photo-crosslinking mass spectrometry and deep learning', Stahl et al., Nature Biotechnology 2023, doi:10.1038/s41587-023-01704-z, 188 live Crossref citations). Live Crossref, RCSB PDB v2, and deterministic two-state XL-MS restraint simulation expose four loopholes in the boilerplate CASP/PDB monomer RMSD/lDDT criteria: (1) standard RCSB PDB contains only 11 XL-MS-linked entries (1 post-2024), while integrative models live in PDB-IHM/PRIDE and high-MSA CASP monomers let predictors ignore crosslinks entirely; (2) real in-cell XL-MS carries 1-10% residue-pair FDR (Lenz et al. 2021, 172 citations), so synthetic noiseless crosslinks or 100%-satisfaction rewards overfit to false-positive decoys; (3) 105,757 PDB entries are homooligomers (and 65,228 heteromers) where intra- vs. inter-chain crosslinks are indistinguishable; and (4) in a 2-state simulation (100 crosslinks, 5% FDR, 25 A cutoff), a static single-state model satisfies only 70.0% of restraints vs. 95.0% raw / 100.0% true crosslinks for a 2-state ensemble rejecting all 5 decoys. Formalizes anti-loophole benchmark PROT-40050-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-prot40050-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40050.py",
+  "payload": {
+    "audit_verdict": "BOILERPLATE_SINGLE_STATE_CRYSTAL_MISMATCH_AND_XLMS_LOOPHOLES",
+    "key_numbers": {
+      "source_doi": "10.1038/s41587-023-01704-z",
+      "source_year": 2023,
+      "source_crossref_citations": 188,
+      "lenz_2021_xlms_fdr_citations": 172,
+      "rcsb_xlms_all_pdb": 11,
+      "rcsb_xlms_post_2024_pdb": 1,
+      "rcsb_homooligomer_entries_pdb": 105757,
+      "rcsb_heteromer_protein_complexes_pdb": 65228,
+      "sim_total_observed_crosslinks": 100,
+      "sim_empirical_fdr_pct": 5.0,
+      "sim_single_state_a_satisfaction_pct": 70.0,
+      "sim_two_state_ensemble_raw_satisfaction_pct": 95.0,
+      "sim_two_state_ensemble_true_satisfaction_pct": 100.0,
+      "sim_decoys_properly_rejected": 5
+    },
+    "baseline_audit": {
+      "method": "Zero-dependency Python 3.12 script querying live Crossref REST API (Stahl et al. 2023 AlphaLink; Lenz et al. 2021 XL-MS FDR), RCSB PDB v2 Search API (XL-MS entries, post-2024 XL-MS entries, homooligomer and heteromer counts), plus a deterministic seed=42 simulation of 100 in-cell photo-XL-MS restraints (45 shared, 25 state-A-only, 25 state-B-only, 5 false-positive decoys, 25 A C-alpha cutoff).",
+      "findings": [
+        "Archive mismatch: RCSB PDB contains only 11 entries matching crosslinking + mass spectrometry (only 1 released since 2024-01-01); integrative XL-MS structures and raw spectra reside in PDB-IHM/PDB-Dev and PRIDE/xiVIEW rather than standard CASP monomer splits.",
+        "Homooligomer ambiguity prevalence: 105,757 RCSB PDB protein entries are homooligomers (single protein entity, >=2 instances) and 65,228 are heteromeric complexes; single-chain benchmarks conceal the core XL-MS intra- vs. inter-chain assignment ambiguity.",
+        "Ensemble-vs-single-state & decoy-overfitting loophole: On 100 simulated in-cell crosslinks (5% FDR), a single static conformer satisfies only 70.0% of restraints (missing 25 state-B links), whereas a two-state ensemble satisfies 95.0% raw / 100.0% true crosslinks while properly rejecting 5/5 false-positive decoys."
+      ]
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "PROT-40050-B1",
+      "evaluation_splits": [
+        "Split A (Low-MSA / conformational-switch targets with real experimental in-cell photo-XL-MS from PRIDE/xiVIEW + PDB-IHM): paired apo/holo or open/closed states where unguided AlphaFold2/Boltz/Chai fails to sample the minority cellular conformer.",
+        "Split B (Homooligomer & heteromer complexes): multi-chain assemblies where identical-chain crosslinks are provided without intra/inter-chain labels.",
+        "Split C (Noisy-restraint robustness stress test): real or realistic experimental XL-MS sets injected with calibrated 1%, 5%, and 10% decoy crosslinks (matching Lenz et al. 2021 FDR regimes) to verify graceful decoy rejection."
+      ],
+      "primary_metrics": [
+        "Delta-TM-score / Delta-DockQ / Delta-lDDT vs. identical model run WITHOUT crosslinks (ablation-verified XL-MS lift >= +0.05 TM-score on low-MSA / alternative-state targets).",
+        "Multi-state ensemble satisfaction: >=90% satisfaction of held-out true crosslinks across predicted ensemble without violating physical stereochemistry (MolProbity clashscore <= 15) AND >=80% rejection of injected false-positive decoys.",
+        "Homooligomer interface accuracy (DockQ >= 0.49) without requiring pre-labeled intra- vs. inter-chain crosslink assignments."
+      ]
+    },
+    "explicit_non_passes": [
+      "Standard high-MSA CASP monomer RMSD/lDDT scores without an explicit no-crosslink ablation proving XL-MS restraints actually improve accuracy.",
+      "Benchmarks using noiseless synthetic crosslinks sampled directly from the target crystal structure (synthetic XL-MS leakage) without experimental spectra or calibrated decoy injection.",
+      "Single-state predictors rewarded for 100% raw restraint satisfaction on noisy or multi-state in-cell XL-MS datasets (which forces steric distortion and decoy overfitting).",
+      "Homooligomer evaluations that leak oracle intra- vs. inter-chain crosslink labels."
+    ],
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/PROT-40050/artifacts/jakeybakeypants-baseline-audit-prot40050.py` from repo root (Python 3.12 stdlib only, live Crossref + RCSB PDB v2 APIs + deterministic seed=42 simulation). Regenerates `jakeybakeypants-baseline-audit-prot40050-results.json` and exits 0.",
+    "limitations": [
+      "RCSB PDB full-text queries count standard PDB entries mentioning crosslinking + mass spectrometry (11 total, 1 post-2024) and do not query PDB-IHM/PDB-Dev separately.",
+      "The 2-state XL-MS simulation uses synthetic distance distributions to isolate ensemble and 5%-FDR decoy tradeoffs; full verification requires raw experimental in-cell photo-XL-MS spectra from PRIDE/xiVIEW."
+    ]
+  },
+  "spec_issue": {
+    "loophole": "PROT-40050 ('Protein structure prediction with in-cell photo-crosslinking mass spectrometry and deep learning', Stahl et al., Nature Biotechnology 2023, doi:10.1038/s41587-023-01704-z, 188 citations) uses boilerplate CASP/PDB monomer folding criteria ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split') and a pending verifier ('verifiers/pending/prot-40050') that create four major loopholes: (1) Archive & ablation mismatch: RCSB PDB holds only 11 entries matching crosslinking + mass spectrometry (1 released post-2024), and standard high-MSA CASP monomers are already solved without crosslinks, letting predictors ignore XL-MS inputs completely; (2) Noisy-restraint & synthetic-leakage loophole: real in-cell XL-MS has 1-10% residue-pair FDR (Lenz et al. 2021, 172 citations) and wide 10-35 A upper bounds, so benchmarks using noiseless crystal-derived crosslinks or rewarding 100% raw satisfaction incentivize decoy overfitting; (3) Homooligomer intra/inter-chain ambiguity: 105,757 PDB entries are homooligomers (and 65,228 heteromers) where self-crosslinks cannot be assigned intra- vs. inter-chain from MS alone; and (4) Conformational-ensemble mismatch: in our deterministic 2-state simulation (100 crosslinks, 5% FDR, 25 A cutoff), a single static structure satisfies only 70.0% of restraints vs. 95.0% raw / 100.0% true crosslinks for a 2-state ensemble rejecting 5/5 decoys.",
+    "proposed_fix": "Replace the boilerplate single-chain CASP/PDB monomer criteria with anti-loophole integrative modeling benchmark PROT-40050-B1 sourced from experimental in-cell XL-MS repositories (PRIDE/xiVIEW + PDB-IHM) paired with post-2024 low-MSA, conformational-switch, and oligomeric structures: (1) Mandatory no-crosslink ablation requiring positive Delta-TM-score / Delta-DockQ lift (>= +0.05) over the identical model run without crosslinks; (2) Calibrated noise & decoy-rejection stress tests at 1%, 5%, and 10% injected false-positive crosslink FDR requiring >=80% decoy rejection without steric collapse (MolProbity clashscore <= 15); (3) Unlabeled homooligomer/heteromer splits where intra- vs. inter-chain crosslink assignments are withheld and scored by DockQ; and (4) Multi-state ensemble evaluation scoring held-out crosslink satisfaction across predicted conformer ensembles rather than penalizing valid alternative cellular states against one static crystal structure."
+  },
+  "references": [
+    "https://doi.org/10.1038/s41587-023-01704-z",
+    "https://doi.org/10.1038/s41467-021-23666-z",
+    "https://search.rcsb.org/rcsbsearch/v2/query"
+  ]
+}
