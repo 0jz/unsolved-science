@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20042",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20042 points to Tournat & Gusev (2010, Acta Acustica, DOI 10.3813/aaa.918271; 58 Crossref / 72 OpenAlex citations) using generic boilerplate while referencing a nonexistent docker_benchmark container (verifiers/pending/phys-20042) with zero bead-pack geometry, confining-pressure sweep, strain amplitude, or scattering regime. Our exact analytical and quadrature checks expose three granular-acoustics loopholes: (1) over a 100x confining-pressure sweep, Hertzian EMT P^(1/6) (2.1544x) diverges +46.7799% from observed P^(1/4) scaling (3.1623x), (2) linear elasticity produces 0.0% harmonic distortion where Hertzian F ~ delta^(3/2) yields 10.7411% H2/H1 and +12.4368% DC rectification at dynamic strain A=0.8, and (3) low-frequency tests (kd=0.6283 at 20 kHz) miss strong Mie grain scattering (kd=6.2832 at 200 kHz). Formalizes anti-loophole benchmark PHYS-20042-B1.",
+  "references": [
+    "https://doi.org/10.3813/aaa.918271",
+    "https://openalex.org/W2086671162"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20042.py",
+  "payload": {
+    "benchmark_id": "PHYS-20042-B1",
+    "loophole": "Catalog entry PHYS-20042 wraps a 2010 overview of unconsolidated granular-media acoustics in generic OpenAlex boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20042) with no bead packing, confining pressure range P, dynamic strain amplitude, or scattering bandwidth. Without multi-decade pressure sweeps, finite-strain nonlinear harmonic checks, and kd >= 1 broadband validation, fixed-coordination linear EMT models miss +46.7799% velocity-pressure divergence (P^(1/6) vs P^(1/4)), miss 10.7411% Hertzian H2/H1 harmonic generation, and evade Mie multiple scattering (kd=6.2832 at 200 kHz).",
+    "proposed_fix": "PHYS-20042-B1: Publish a fixed-seed 3D Discrete Element Method (DEM) + ultrasonic wave-propagation benchmark container on polydisperse frictional glass-bead packs (d=2 mm, friction mu=0.3, confining pressures P in [10 kPa, 1 MPa]) requiring simultaneous fit to: (1) coherent P- and S-wave speed scaling c(P) across two pressure decades within <= 5%, (2) nonlinear 2nd-harmonic H2/H1 amplitude and slow-dynamics modulus softening Delta_c/c0(epsilon) at finite strain, and (3) broadband coherent-to-coda attenuation across kd in [0.3, 6.5].",
+    "key_numbers": {
+      "crossref_citations": 58,
+      "openalex_citations": 72,
+      "c_ratio_100x_emt_p1_6": 2.1544,
+      "c_ratio_100x_rough_p1_4": 3.1623,
+      "pressure_scaling_divergence_pct": 46.7799,
+      "hertz_a0_8_h2_over_h1_pct": 10.7411,
+      "hertz_a0_8_dc_rectification_pct": 12.4368,
+      "kd_20khz": 0.6283,
+      "kd_200khz": 6.2832
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20042/artifacts/jakeybakeypants-audit-phys-20042.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20042 cites a 2010 Acta Acustica overview of unconsolidated granular acoustics with generic boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20042) with no bead pack, pressure sweep, strain level, or frequency band. Linear fixed-Z EMT misses +46.7799% P^(1/6)-vs-P^(1/4) pressure scaling divergence, 10.7411% Hertzian H2/H1 harmonic distortion, and Mie multiple scattering (kd=6.2832 at 200 kHz).",
+    "proposed_fix": "Formalize benchmark PHYS-20042-B1: evaluate DEM/effective-medium granular acoustics models on frictional 2 mm bead packs across P in [10 kPa, 1 MPa] and kd in [0.3, 6.5] on coherent c_P/c_S scaling (<= 5%), nonlinear H2/H1 & slow-dynamics softening, and coda diffusion."
+  }
+}
