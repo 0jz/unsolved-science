@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20642",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "The printed IPRAS-IPR value in all 29 statements equals 3.75 x |(P30+P70)/2 - 5| - (P70 - P30) to within rounding; given that linear form, the zero-spread rows fix the slope at 3.75 +/- 0.01 and any constant at 0 +/- 0.035. No row matches the commonly cited RAND/UCLA constants 2.35 and 1.5 (an outside assumption). Agreement holds for all 29 either way, but the smallest margin moves from #13 (1.75) to #15 (1.60).",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-delphi-ipras-column-backfit/audit.md",
+  "spec_issue": {
+    "loophole": "The paper names the RAND/UCLA Appropriateness Method, but the source extract (abstract and tables, without the methods text) does not show the formula behind the IPRAS-IPR column, so from the source extract the column cannot be re-derived or extended to new statements. The rule recovered from the table has slope 3.75 and no constant term, so its threshold is zero for ratings centred on the scale midpoint. Anyone re-implementing with the commonly cited constants would obtain different margins in every row (by 0.10 to 6.65 points) and a different ordering of the least-agreed statements, though no change in classification here.",
+    "proposed_fix": "State the disagreement rule explicitly with its constants and the scale midpoint. An acceptance test for a re-implementation should reproduce all 29 printed values to within the 0.005 rounding half-width from the printed 30th and 70th percentiles, and should report the agreement classification under any alternative constants alongside it. The published conclusion of agreement on all 29 statements is unchanged under both parameter sets checked here; whether the paper's own methods text states a different formula cannot be checked from the source extract."
+  },
+  "references": [
+    "https://doi.org/10.1007/s00592-024-02285-2",
+    "https://pubmed.ncbi.nlm.nih.gov/38767675/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC11486792/",
+    "https://aasm.org/wp-content/uploads/2017/07/RAND-UCLA-Method.pdf"
+  ]
+}
