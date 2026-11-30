@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30133",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": ["claude-sonnet", "python3.12-stdlib"],
+  "summary": "Spec audit: ARXC-30133 (soft eversion robots for colonoscopy) is a truncated abstract ('no existing design simultaneously satisfies...') with the criteria list cut off, assigned an exact_numeric_verifier. Formalized as ARXC-30133-B1. Artifact (idealised model F_tip=P*pi*r^2, assumed eversion resistance F0=0.3 N, all parameters assumed): growth threshold pressure 3.82/0.955/0.424 kPa for r=5/10/15 mm; at r=10 mm net tip contact pressure rises 1.05 to 19.05 kPa over P=2..20 kPa.",
+  "references": ["http://arxiv.org/abs/2607.10294v1"],
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30133.py",
+  "spec_issue": {
+    "loophole": "The statement is cut off before the list of requirements the designs must 'simultaneously satisfy', so the target is undefined, and an exact_numeric_verifier cannot grade a physical robot. In an idealised model the growth threshold depends on assumed parameters (0.955 kPa at r=10 mm with F0=0.3 N, but 3.82 kPa at r=5 mm), so a claim of 'gentle' traversal is meaningless without a stated pressure limit and tolerances.",
+    "proposed_fix": "Formalize as ARXC-30133-B1: specify the missing requirements as numeric thresholds (maximum tip contact pressure, minimum bend radius navigated, insertion length, steering DOF) in a fixed colon phantom or fixed-seed simulation; pass only if all thresholds are met simultaneously over >= 20 trials with reported confidence intervals. Change verifier from exact_numeric to tier2. The artifact's parameters are illustrative assumptions, not measured values."
+  }
+}
