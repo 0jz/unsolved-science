@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20007",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20007 points to a 2003 Reports on Progress in Physics review (Casas-Vazquez & Jou 2003, DOI 10.1088/0034-4885/66/11/r03; 401 Crossref / 498 OpenAlex citations) using generic boilerplate with zero nonequilibrium model, thermometer observable, or zeroth-law criterion under tier1_formal exact_numeric_verifier. Our exact analytical check on an Active Ornstein-Uhlenbeck Particle (AOUP) harmonic-trap NESS (T0=1, gamma=1, k=1, D_a=2, tau_a=1) proves a 3.0x operational spread on the identical steady state: T_bath = T_FDR(inf) = 1.0, T_conf = k<x^2> = 2.0, and T_FDR(0) = 3.0 (with Sigma_NESS = 1.0). Formalizes anti-loophole benchmark PHYS-20007-B1.",
+  "references": [
+    "https://doi.org/10.1088/0034-4885/66/11/r03",
+    "https://openalex.org/W2093879786"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20007.py",
+  "payload": {
+    "benchmark_id": "PHYS-20007-B1",
+    "loophole": "Catalog entry PHYS-20007 wraps a broad 2003 review of non-equilibrium temperature proposals in generic OpenAlex boilerplate ('Peer-reviewed open frontier (2003, 498 citations)...') with no concrete dynamical system or thermometer observable, rendering exact_numeric_verifier vacuous. Worse, 'non-equilibrium temperature' is mathematically non-unique on a single NESS: for an overdamped AOUP in a harmonic trap (T0=1, gamma=1, k=1, D_a=2, tau_a=1), bath/high-frequency FDR gives T_FDR(inf)=1.0, configurational equipartition gives T_conf=2.0, and zero-frequency FDR gives T_FDR(0)=3.0 (a 3.0x spread), so an unspecified probe allows arbitrary definition-picking.",
+    "proposed_fix": "PHYS-20007-B1: Replace the review stub with a concrete NESS thermometer benchmark fixing (1) the stochastic dynamics and driving parameter (e.g. AOUP/driven lattice gas or sheared fluid with Sigma_NESS > 0), (2) an explicit operational thermometer observable (e.g. zeroth-law zero-heat-flux probe T_probe vs. spectral FDR T_FDR(omega) vs. Harada-Sasa entropy-production identity), and (3) exact algebraic/spectral verification of zeroth-law transitivity bounds or FDT-violation bounds.",
+    "key_numbers": {
+      "crossref_citations": 401,
+      "openalex_citations": 498,
+      "T_bath": 1.0,
+      "T_conf": 2.0,
+      "T_FDR_omega1": 2.0,
+      "T_FDR_omega0": 3.0,
+      "operational_spread_ratio": 3.0,
+      "sigma_ness": 1.0
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20007/artifacts/jakeybakeypants-audit-phys-20007.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20007 cites a 2003 review on non-equilibrium temperature with generic boilerplate and zero dynamical system, probe timescale, or thermometer coupling under tier1_formal exact_numeric_verifier. Even in an exact harmonic-trap AOUP NESS, T_bath = 1.0, T_conf = 2.0, and T_FDR(0) = 3.0 differ by 3.0x on the exact same state, making any unspecified 'temperature' claim ill-posed.",
+    "proposed_fix": "Formalize benchmark PHYS-20007-B1: specify a concrete driven NESS ensemble, operational thermometer coupling (e.g. zero-heat-flux probe or spectral FDT ratio T_FDR(omega)), and exact Harada-Sasa / zeroth-law consistency verifier."
+  }
+}
