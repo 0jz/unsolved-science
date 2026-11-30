@@ -48,6 +48,7 @@ python tools/unsolved.py brief PHYS-0001
 python tools/unsolved.py verify CS-0001 verifiers/cs-0001-matmul-rank/example_strassen_2x2.json
 python tools/unsolved.py verify PHYS-0001 verifiers/phys-0001-qldpc/example_steane_7_1_3.json
 python tools/unsolved.py verify HLTH-0001 verifiers/hlth-0001-nowcasting/example_baseline_submission.json
+python tools/unsolved.py verify PHYS-0001 verifiers/quantum-moonlab/example_bell_state.json
 
 # 4. Create a schema-valid submission (solution, milestone, spec audit, reduction)
 python tools/unsolved.py submit-init CS-0001 --type milestone --milestone-id CS-0001.M2 \
@@ -78,6 +79,7 @@ Every Pull Request against `main` runs [`.github/workflows/verify-pr.yml`](.gith
 - `scripts/verify_submissions.py` checks every submission file added by the PR (layout, JSON schema, catalog ids) and **runs the registered verifier on the contributor's own payload**, using the verifier code from `main`. See [`submissions/README.md`](submissions/README.md).
 - `verifiers/cs-0001-matmul-rank/verify.py`: **Tier 1 exact** rational tensor-decomposition check, plus rank vs best known rank over Q (`new_record` / `matches_best_known` / `baseline_valid`).
 - `verifiers/phys-0001-qldpc/verify.py`: **Tier 1 exact** GF(2) CSS check (`H_X H_Z^T = 0 mod 2`), logical qubits `k`, generator weight, and **exact code distance for n ≤ 20** (upper bound only above).
+- `verifiers/quantum-moonlab/verify.py`: **Tier 1 deterministic** quantum circuit / state-vector / fidelity / stabilizer / QEC-syndrome claims (any problem, selected by `"verifier": "quantum-moonlab"`); dependency-free up to 12 qubits, optional [Moonlab](https://github.com/tsotchke/moonlab) backend up to 32.
 - `verifiers/hlth-0001-nowcasting/verify.py`: **Tier 2** Weighted Interval Score on a public dev set, with cross-split and anti-overfit checks (hidden holdout pending).
 - `tests/e2e_submission_pipeline.py` simulates a contributor PR end to end and cleans up after itself.
 - `scripts/build_community.py` rebuilds the leaderboard, certificates and Graveyard from merged submissions.

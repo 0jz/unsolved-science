@@ -23,6 +23,10 @@ In-silico chemistry / biology checks (RDKit, BioPython; pip install -r tools/req
   python tools/unsolved.py verify BIO-0001 ./bundle/repro.json   reproducibility manifest (never executed)
   python tools/unsolved.py submit PHARM-0001 --code ./candidates.smi --summary "..." --author alice --open-pr
 
+Quantum circuits / states / stabilizers / QEC syndromes (any problem; optional Moonlab backend, pip install moonlab):
+  python tools/unsolved.py verify PHYS-0001 verifiers/quantum-moonlab/example_bell_state.json
+  (routed by "verifier": "quantum-moonlab" in the JSON; pure-Python reference for <= 12 qubits, moonlab above)
+
 One-command autonomous submission (writes the file, runs the verifier, then branch + commit + push + PR):
   python tools/unsolved.py submit CS-0001 --payload ./solution.json --summary "..." --author alice --open-pr
   python tools/unsolved.py submit PHYS-0005 --dead-end --method "..." --why-failed "..." --author alice --open-pr
@@ -71,6 +75,26 @@ VERIFIER_MAP = {
     "PHYS-0001": ROOT / "verifiers" / "phys-0001-qldpc" / "verify.py",
     "HLTH-0001": ROOT / "verifiers" / "hlth-0001-nowcasting" / "verify.py",
 }
+
+# Problem-independent verifiers, selected by the payload's "verifier" field (any problem id).
+# quantum-moonlab: deterministic quantum circuit / state / fidelity / stabilizer / QEC syndrome claims;
+# the Moonlab simulator (https://github.com/tsotchke/moonlab) is an optional accelerator, never required.
+GENERIC_VERIFIERS = {
+    "quantum-moonlab": ROOT / "verifiers" / "quantum-moonlab" / "verify.py",
+}
+
+
+def generic_verifier_for_file(path: pathlib.Path) -> pathlib.Path | None:
+    """Return the generic verifier named by a JSON payload's "verifier" field, if any."""
+    if path.suffix.lower() != ".json" or not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    name = data.get("verifier") if isinstance(data, dict) else None
+    script = GENERIC_VERIFIERS.get(name) if isinstance(name, str) else None
+    return script if script and script.exists() else None
 
 
 def load_all_problems() -> list[dict[str, Any]]:
@@ -259,6 +283,10 @@ def cmd_verify(args: argparse.Namespace) -> int:
     if args.submission.endswith(".lean"):
         return cmd_verify_lean(pid, args.submission)
     sub_path = pathlib.Path(args.submission)
+    generic = generic_verifier_for_file(sub_path)
+    if generic:
+        print(f"Generic verifier {generic.parent.name} for {pid}: {args.submission}")
+        return subprocess.run([sys.executable, str(generic), args.submission], check=False).returncode
     if sci_check.is_artifact(sub_path.name) or (pid not in VERIFIER_MAP and sci_check.kind_of(sub_path) == "chem"):
         return cmd_verify_sci(pid, args.submission)
     vscript = VERIFIER_MAP.get(pid)

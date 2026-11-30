@@ -1,0 +1,52 @@
+name: Quantum Moonlab verification (optional backend)
+
+# Dependency-free tests already run in verify-pr.yml. This job additionally installs
+# the optional moonlab package and requires it, so a missing or broken backend fails
+# only this path-filtered workflow, never the core submission CI.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "verifiers/quantum-moonlab/**"
+      - "tests/test_quantum_moonlab_verifier.py"
+      - "tools/unsolved.py"
+      - ".github/workflows/quantum-moonlab-verify.yml"
+  push:
+    branches: [main]
+    paths:
+      - "verifiers/quantum-moonlab/**"
+      - "tests/test_quantum_moonlab_verifier.py"
+      - "tools/unsolved.py"
+      - ".github/workflows/quantum-moonlab-verify.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quantum-moonlab-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      UNSOLVED_REQUIRE_MOONLAB: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install optional Moonlab backend
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "moonlab==1.2.1"
+          python -c "from moonlab import QuantumState; print('moonlab', __import__('moonlab').__version__)"
+
+      - name: Reference examples + real Moonlab cross-check
+        run: python tests/test_quantum_moonlab_verifier.py
