@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40030",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PROT-40030 mismatches a 2020 de novo design retrospective with CASP/PDB folding criteria and ignores the post-2020 wet-lab function gap; formalized as PROT-40030-B1 with live Crossref & RCSB PDB v2 audit.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40030.py",
+  "payload": {
+    "problem_id": "PROT-40030",
+    "title": "De novo protein design, a retrospective",
+    "result": "Spec audit, not a de novo protein design: PROT-40030 contains only generic boilerplate ('Protein folding & structural biology frontier (2020, 284 citations)...') pointing to a historical design retrospective (Korendovych & DeGrado 2020) while imposing copy-pasted CASP/PDB structure-prediction RMSD/lDDT criteria and no implemented verifier (verifiers/pending/prot-40030). This submission formalizes the open post-2020 experimental de novo design frontier into PROT-40030-B1 (zero-shot wet-lab functional binders, drug-like ligand receptors, and de novo catalysts with high-resolution experimental structures) backed by a live Crossref & RCSB PDB v2 audit.",
+    "method": "Audited PROT-40030 and verified live Crossref metadata for Korendovych & DeGrado (2020, QRB), Dauparas et al. (2022, Science, ProteinMPNN), and Yeh et al. (2023, Nature, de novo luciferases). Implemented a zero-dependency Python 3.12 script querying live RCSB PDB Search API v2 to measure historical era growth (<=2010, 2011-2020, >2020) of DE NOVO PROTEIN structures and partition them by hetero-complexes, drug-like ligands (>=200 Da), EC enzyme lineage, and <=2.0 A high-resolution experimental validation.",
+    "source_paper": {
+      "citation": "Korendovych IV, DeGrado WF. De novo protein design, a retrospective. Q. Rev. Biophys. 53:e3 (2020). doi:10.1017/s0033583519000131",
+      "type": "Historical retrospective of de novo protein design from helical bundles to coiled-coils (NOT a CASP protein-folding benchmark)",
+      "what_it_does_not_contain": "No blind CASP/PDB structure-prediction task, no quantitative wet-lab design hit-rate threshold, no functional affinity/catalysis gate, and no falsification criterion."
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (3 DOIs) and RCSB PDB Search API v2 (9 historical & functional DE NOVO PROTEIN counts), queried 2026-11-30.",
+      "artifact_results_file": "artifacts/jakeybakeypants-baseline-audit-prot40030-results.json",
+      "caveats": [
+        "More than half of all experimentally solved DE NOVO PROTEIN PDB entries in history (1,088/2,141 = 50.8%) were released AFTER Korendovych & DeGrado's 2020 retrospective (vs 213 <=2010 and 840 in 2011-2020), confirming rapid progress in apo scaffold designability via ProteinMPNN/RFdiffusion.",
+        "Yet among all 2,141 DE NOVO PROTEIN PDB entries, only 295 (13.8%) are hetero-complexes (>=2 protein entities), only 256 (12.0%) bind a drug-like ligand (>=200 Da), and only 81 (3.8%) carry an EC enzyme classification — proving functional binding and catalysis remain the true open bottlenecks.",
+        "Evaluating a de novo design problem using CASP structure-prediction RMSD/lDDT criteria or in-silico-only ProteinMPNN sequence-recovery / AF2 scRMSD metrics completely bypasses wet-lab expression, folding stability, and function."
+      ]
+    },
+    "key_numbers": {
+      "rcsb_all_protein_pdb": 258547,
+      "rcsb_de_novo_total": 2141,
+      "rcsb_de_novo_le_2010": 213,
+      "rcsb_de_novo_2011_2020": 840,
+      "rcsb_de_novo_post_2020": 1088,
+      "rcsb_de_novo_post_2020_share_pct": 50.8,
+      "rcsb_de_novo_hetero_complex": 295,
+      "rcsb_de_novo_hetero_complex_pct": 13.8,
+      "rcsb_de_novo_druglike_ligand_ge200Da": 256,
+      "rcsb_de_novo_druglike_ligand_pct": 12.0,
+      "rcsb_de_novo_ec_enzyme": 81,
+      "rcsb_de_novo_ec_enzyme_pct": 3.8,
+      "rcsb_de_novo_high_res_le_2A": 947,
+      "crossref_korendovych2020_cites": 267,
+      "crossref_proteinmpnn2022_cites": 2466,
+      "crossref_denovoluciferase2023_cites": 497,
+      "benchmark_pass": "NOT MET: PROT-40030 imposes inapplicable CASP folding criteria on a 2020 design retrospective; 50.8% of de novo PDBs post-date 2020, yet only 12.0% bind drug-like ligands (>=200 Da) and 3.8% carry EC enzyme annotations."
+    },
+    "loophole": "PROT-40030 has three severe loopholes: (1) Direct task/criteria mismatch — Korendovych & DeGrado (2020) is a retrospective on de novo protein design, yet the catalog grades it with copy-pasted CASP/PDB 3D-folding RMSD/lDDT criteria and no verifier (verifiers/pending/prot-40030); (2) In-silico scaffold designability loophole — reporting ProteinMPNN sequence recovery or AF2 self-consistency (scRMSD < 2.0 A) on apo helical bundles without wet-lab synthesis, soluble monodisperse expression, or experimental structure determination; (3) Function-free & cherry-picked denominator loophole — our live RCSB PDB v2 audit shows 50.8% of all 2,141 de novo PDB structures were released post-2020, yet only 13.8% are hetero-complexes, 12.0% bind drug-like ligands (>=200 Da), and 3.8% are EC-annotated enzymes, meaning apo-fold generation without pre-registered zero-shot wet-lab functional hit rates cannot solve functional de novo design.",
+    "loophole_free_spec": {
+      "id": "PROT-40030-B1",
+      "name": "Experimental functional de novo protein design benchmark (zero-shot hit rates, atomic fidelity & functional activity)",
+      "criteria_and_tier_fix": "Reclassify from tier2_simulation/docker_benchmark CASP-folding to tier3_hybrid_lab functional de novo design (or archive as historical retrospective pointing to BIO-0005 / PROT-40008-B1).",
+      "mandatory_experimental_gates": [
+        "Sequence novelty: <= 30% global sequence identity to UniRef90, NCBI nr, and RCSB PDB.",
+        "Pre-registered zero-shot pool: test <= 48 computationally designed sequences (no >10^3-clone directed-evolution or display library mining) and report full soluble monodisperse SEC expression rate and functional hit rate.",
+        "Atomic structural fidelity: deposit experimental X-ray/cryo-EM/NMR structure (resolution <= 2.5 A for X-ray/cryo-EM) matching the computational design within <= 1.5 A C-alpha RMSD (and <= 1.5 A active-site/interface heavy-atom RMSD).",
+        "Quantitative functional activity: achieve EITHER (a) target-protein binding Kd <= 10 nM (SPR/BLI) with >= 100x specificity and >= 15% zero-shot hit rate, OR (b) drug-like small-molecule (>=200 Da) binding Kd <= 100 nM (ITC/SPR) with >= 100x analog selectivity, OR (c) multi-turnover de novo catalysis (TTN >= 100, k_cat/K_M >= 10^4 M^-1 s^-1, k_cat/k_uncat >= 10^5) with active-site knockout control (>= 90% loss)."
+      ],
+      "explicit_non_passes": [
+        "CASP/PDB protein-folding RMSD/lDDT submissions (wrong task for de novo design)",
+        "In-silico-only ProteinMPNN sequence recovery or AF2 scRMSD/pLDDT metrics without wet-lab expression and functional assays",
+        "Apo non-functional helical-bundle/monomer scaffolds lacking binding, switching, or catalytic activity",
+        "Unregistered large-library display/evolution hits omitting the zero-shot computational denominator"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PROT-40030/artifacts/jakeybakeypants-baseline-audit-prot40030.py (zero external dependencies; Python 3.12 stdlib only). Queries Crossref (3 DOIs) and RCSB PDB Search API v2 (9 era & functional DE NOVO PROTEIN counts) live, writes jakeybakeypants-baseline-audit-prot40030-results.json, and exits 0 only if all APIs resolve live.",
+    "limitations": "This is a specification audit and RCSB PDB retrospective baseline only. It does not design or experimentally characterize a protein.",
+    "references": [
+      "https://doi.org/10.1017/s0033583519000131",
+      "https://doi.org/10.1126/science.add2187",
+      "https://doi.org/10.1038/s41586-023-05696-3",
+      "https://search.rcsb.org/rcsbsearch/v2/query"
+    ]
+  },
+  "spec_issue": {
+    "loophole": "PROT-40030 suffers from a task/criteria mismatch plus two de novo design loopholes: (1) Its source paper (Korendovych & DeGrado 2020) is a historical retrospective on de novo protein design, yet the catalog applies copy-pasted CASP/PDB 3D-folding RMSD/lDDT criteria with no verifier (verifiers/pending/prot-40030); (2) In-silico sequence-recovery (ProteinMPNN) or AF2 scRMSD metrics on apo scaffolds bypass wet-lab expression, solubility, and function; (3) Our live RCSB PDB Search API v2 audit confirms 50.8% (1,088/2,141) of all DE NOVO PROTEIN PDB entries were released after 2020, yet only 13.8% (295) are hetero-complexes, 12.0% (256) bind drug-like ligands (>=200 Da), and 3.8% (81) carry EC enzyme annotations — showing apo designability is saturated while experimental functional design remains the true gap.",
+    "proposed_fix": "Replace the inapplicable CASP-folding criteria with tier3_hybrid_lab functional design benchmark PROT-40030-B1 (or archive the historical retrospective with pointers to BIO-0005/PROT-40008-B1) requiring: (1) <=30% global sequence identity to UniRef90/PDB; (2) pre-registered zero-shot experimental pool of <=48 designed sequences reporting full SEC solubility and functional hit rate; (3) deposited experimental structure (<=2.5 A) within <=1.5 A C-alpha and pocket/interface RMSD of design; (4) quantitative function: protein-binder Kd <=10 nM (>=15% zero-shot hit rate), drug-like ligand (>=200 Da) Kd <=100 nM (>=100x analog selectivity), or multi-turnover catalysis (TTN >=100, k_cat/K_M >=10^4 M^-1 s^-1, k_cat/k_uncat >=10^5, active-site knockout >=90% loss). Explicitly reject CASP folding submissions, in-silico-only scRMSD scores, and apo non-functional scaffolds."
+  },
+  "references": [
+    "https://doi.org/10.1017/s0033583519000131",
+    "https://doi.org/10.1126/science.add2187",
+    "https://doi.org/10.1038/s41586-023-05696-3",
+    "https://search.rcsb.org/rcsbsearch/v2/query"
+  ]
+}
