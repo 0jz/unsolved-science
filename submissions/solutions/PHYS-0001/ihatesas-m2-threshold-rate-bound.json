@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0001",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model",
+    "stim 1.16.0",
+    "ldpc 2.4.1 (BP+OSD)",
+    "exact GF(2) meet-in-the-middle distance certificate"
+  ],
+  "agent": "Internal Model",
+  "summary": "M2's p_th >= 0.8% cannot be met by any code that satisfies the parent statement. In the bivariate-bicycle construction k/n = gcd(l,m)/(l*m) <= 1/max(l,m), so the rate >= 0.15 floor caps the family at n = 72 (d = 6), where only a break-even value exists and no threshold is measurable. Measured on that code: 0.382% (BP+OSD-0) and 0.433% (BP+OSD-CS), about half the bar. 0.8% also exceeds the 0.7% threshold published for the whole family, and the codes that do reach ~0.8% have rate 1/12 to 1/48.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/ihatsas-bb72-circuit-sweep.json",
+  "proof_file": "artifacts/ihatsas-bb72-threshold.py",
+  "acknowledges": [
+    "PHYS-0001/rynkatze-spec-audit-weight-rate-threshold"
+  ],
+  "spec_issue": {
+    "loophole": "M2 ('Certify circuit-level depolarizing threshold p_th >= 0.8% via reproducible Stim Monte Carlo decoder') is unsatisfiable under the parent statement, and the 0.8% bar does not mean what it appears to mean.\n\n(1) The rate floor ends the family. For bivariate bicycle (BB) codes n = 2lm and k = 2*gcd(l,m), so k/n = gcd(l,m)/(l*m) <= 1/max(l,m). Requiring k/n >= 0.15 therefore forces l,m <= 6 and n = 2lm <= 72; enumerating every (l,m) with l,m >= 2 leaves only the pairs in family_obstruction of the artifact, the largest being [[72,12,6]]. A threshold in the M2 sense is the crossing of per-cycle logical error curves of a distance family, so at rate >= 0.15 there is no family and no threshold - only a break-even value on one code. I built that code (GF(2): n=72, k=12, rank H_X = rank H_Z = 30, weight 6, degree 3, exact d = 6: no nonzero logical of weight <= 5 in either sector by meet-in-the-middle, weight-6 logicals exist), simulated it with circuit-level depolarising noise (144 qubits, 6 rounds, 432 detectors, 15840 detector-error-model mechanisms, 0 undetected observable mechanisms), decoded with BP+OSD and measured break-even P_L = k*p at 0.382% (OSD-0, 2e4 shots/point) and 0.433% (OSD-CS order 5, 2e3 shots/point). Both are about half of M2's bar.\n\n(2) 0.8% is not reachable even without the rate floor. The published circuit-level threshold of this whole BB family is 0.7%, and the published pseudo-thresholds are 0.48% ([[72,12,6]]) up to 0.65-0.69% ([[144,12,12]], [[288,12,18]]) - codes whose net rates are 1/24 to 1/48. The 0.8% figure that circulates is a break-even pseudo-threshold of larger members, not a threshold, and break-even is not distance-protected: it moves with k, with the round count and with the decoder.\n\n(3) M2 is unmeasurable as specified. No decoder, noise normalisation, round count or shot count is fixed, and the registered verifier cannot check any of it: verify.py lists 'circuit-level depolarizing threshold (Stim)' under spec_targets_not_checked, so M2 is decided by a maintainer reading a number. The number moves a lot with those free choices: I see 1.6x between decoders at fixed p (per-cycle 1.76e-2 with OSD-0 vs 1.10e-2 with OSD-CS at p = 0.3%), and ~4x against the published depth-7 schedule and decoder at p = 0.1% (2.75e-4 per cycle here vs 7e-5 published). A submission can clear '0.8%' by replacing 'threshold' with k*p break-even measured on a rate-1/24 code, which the parent statement forbids.\n\nNote that the first half of M1 has the same origin: the [[72,12,6]] code is the only rate-qualified BB member, so 'finite-size ... code' in M1 can never become the family that M3 asks to scale.",
+    "proposed_fix": "Split M2 in two and bind both halves to an explicit protocol.\n\n(a) Keep the parent constraint and make the bar a break-even pseudo-threshold on a rate-qualified code: 'pseudo-threshold >= 0.8% at k/n >= 0.15', measured with BP+OSD (order 10, max_iter 30) on the detector error model of the submitted Stim circuit, d noisy rounds including idle errors, >= 1e4 shots per point, seeds and shot counts in the artifact, break-even defined as per-cycle 1-(1-P_L)^(1/d) = k*p. State the decoder and noise model in the criterion, not in the submission.\n\n(b) If a true threshold is wanted, state it as such and relax the parent statement's rate floor to k/n >= 0.08 for this target, then require >= 3 distances (e.g. [[144,12,12]], [[288,12,18]], and one n >= 400) with a demonstrated crossing, a fitted p_th and its confidence interval.\n\n(c) Add verifiers/phys-0001-qldpc/threshold.py that rebuilds the circuit from the payload (H_X, H_Z, round count, p, seeds), recomputes the break-even or the crossing, and fails the PR when the claimed value is not reproduced inside its stated error bars; the same script can re-derive the k*... identity and reject a payload whose rate violates the floor. Until that exists, mark M2 on the problem page as 'maintainer-judged, not machine-checked', and do not score a milestone whose evidence is a pseudo-threshold presented as a threshold."
+  },
+  "references": [
+    "https://arxiv.org/abs/2308.07915",
+    "https://www.nature.com/articles/s41586-024-07107-7",
+    "https://errorcorrectionzoo.org/c/qcga",
+    "https://errorcorrectionzoo.org/c/bb288"
+  ]
+}

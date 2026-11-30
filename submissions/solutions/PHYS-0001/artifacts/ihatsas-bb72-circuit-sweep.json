@@ -1,0 +1,271 @@
+{
+  "problem": "PHYS-0001",
+  "target": "milestone PHYS-0001.M2 (circuit-level depolarising threshold p_th >= 0.8%)",
+  "code": {
+    "name": "bivariate bicycle [[72,12,6]] (Bravyi et al., Nature 627, 778 (2024))",
+    "l": 6,
+    "m": 6,
+    "A": "x^3 + y + y^2",
+    "B": "y^3 + x + x^2",
+    "n": 72,
+    "k": 12,
+    "rate": 0.16666666666666666,
+    "check_weight": 6,
+    "qubit_degree": 3,
+    "gf2": {
+      "rank_HX": 30,
+      "rank_HZ": 30,
+      "commutation_violations": 0
+    },
+    "distance": "exact, d = 6 (no nonzero logical of weight <= 5 by meet-in-the-middle over both sectors; weight-6 logicals exist)"
+  },
+  "circuit": {
+    "syndrome_round": "6-edge-colouring of the joint (X- and Z-check, data) Tanner graph, 6 CNOT layers per check type",
+    "round_depth_cnot_layers": 12,
+    "why_two_phase": "X-type checks are projected and measured before any Z-type CNOT; interleaving them leaves partially coupled X ancillas whose coherence randomises Z-check outcomes (stim reports non-deterministic detectors)",
+    "rounds": 6,
+    "noise": "circuit-level depolarising: DEPOLARIZE2(p) after every CNOT, DEPOLARIZE1(p) after every H, X_ERROR(p) before every measurement and after every reset",
+    "ancillas": 72,
+    "physical_qubits": 144,
+    "detectors": 432,
+    "detector_error_model_errors": 15840,
+    "undetected_observable_mechanisms": 0
+  },
+  "decoding": "belief propagation (min-sum, 20 iterations, parallel schedule) + ordered-statistics post-processing (ldpc 2.4.1, stim 1.16.0)",
+  "sweep_bp_osd_0": [
+    {
+      "p": 0.0005,
+      "shots": 20000,
+      "rounds": 6,
+      "cnnot_layers": 12,
+      "nd": 432,
+      "n_errors": 15840,
+      "undetected_logicals": 0,
+      "decoder": "BP+osd_0(order 0)",
+      "fail": 10,
+      "ler": 0.0005,
+      "sigma": 0.0001580743495953724,
+      "per_cycle": 8.335069975107245e-05,
+      "seconds": 35.8,
+      "per_logical_per_cycle": 6.946157009801723e-06
+    },
+    {
+      "p": 0.001,
+      "shots": 20000,
+      "rounds": 6,
+      "cnnot_layers": 12,
+      "nd": 432,
+      "n_errors": 15840,
+      "undetected_logicals": 0,
+      "decoder": "BP+osd_0(order 0)",
+      "fail": 33,
+      "ler": 0.00165,
+      "sigma": 0.00028699107128968315,
+      "per_cycle": 0.0002751892533611189,
+      "seconds": 62.8,
+      "per_logical_per_cycle": 2.2935330720619262e-05
+    },
+    {
+      "p": 0.002,
+      "shots": 20000,
+      "rounds": 6,
+      "cnnot_layers": 12,
+      "nd": 432,
+      "n_errors": 15840,
+      "undetected_logicals": 0,
+      "decoder": "BP+osd_0(order 0)",
+      "fail": 396,
+      "ler": 0.0198,
+      "sigma": 0.000985087813344577,
+      "per_cycle": 0.0033275591139219074,
+      "seconds": 96.0,
+      "per_logical_per_cycle": 0.0002777204078056039
+    },
+    {
+      "p": 0.003,
+      "shots": 20000,
+      "rounds": 6,
+      "cnnot_layers": 12,
+      "nd": 432,
+      "n_errors": 15840,
+      "undetected_logicals": 0,
+      "decoder": "BP+osd_0(order 0)",
+      "fail": 2021,
+      "ler": 0.10105,
+      "sigma": 0.0021311839139314093,
+      "per_cycle": 0.017597958877561548,
+      "seconds": 150.8,
+      "per_logical_per_cycle": 0.001478459658566078
+    },
+    {
+      "p": 0.004,
+      "shots": 20000,
+      "rounds": 6,
+      "cnnot_layers": 12,
+      "nd": 432,
+      "n_errors": 15840,
+      "undetected_logicals": 0,
+      "decoder": "BP+osd_0(order 0)",
+      "fail": 5429,
+      "ler": 0.27145,
+      "sigma": 0.0031445579776814424,
+      "per_cycle": 0.051414328224490435,
+      "seconds": 243.8,
+      "per_logical_per_cycle": 0.004388937859244435
+    }
+  ],
+  "sweep_bp_osd_cs_order5": [
+    {
+      "p": 0.003,
+      "shots": 2000,
+      "rounds": 6,
+      "cnnot_layers": 12,
+      "nd": 432,
+      "n_errors": 15840,
+      "undetected_logicals": 0,
+      "decoder": "BP+osd_cs(order 5)",
+      "fail": 128,
+      "ler": 0.064,
+      "sigma": 0.005472842040475863,
+      "per_cycle": 0.010962766473501473,
+      "seconds": 242.8,
+      "per_logical_per_cycle": 0.0009181865766153541
+    },
+    {
+      "p": 0.004,
+      "shots": 2000,
+      "rounds": 6,
+      "cnnot_layers": 12,
+      "nd": 432,
+      "n_errors": 15840,
+      "undetected_logicals": 0,
+      "decoder": "BP+osd_cs(order 5)",
+      "fail": 407,
+      "ler": 0.2035,
+      "sigma": 0.00900243717001124,
+      "per_cycle": 0.03721134672252879,
+      "seconds": 306.9,
+      "per_logical_per_cycle": 0.0031551252871442337
+    },
+    {
+      "p": 0.005,
+      "shots": 2000,
+      "rounds": 6,
+      "cnnot_layers": 12,
+      "nd": 432,
+      "n_errors": 15840,
+      "undetected_logicals": 0,
+      "decoder": "BP+osd_cs(order 5)",
+      "fail": 786,
+      "ler": 0.393,
+      "sigma": 0.010921332336304029,
+      "per_cycle": 0.07983696681369645,
+      "seconds": 340.1,
+      "per_logical_per_cycle": 0.006909718576346369
+    }
+  ],
+  "break_even_pseudo_threshold": {
+    "definition": "p where the per-cycle logical error rate 1-(1-P_L)^(1/d) equals k*p (Bravyi et al. break-even equation)",
+    "bp_osd_0_percent": 0.382,
+    "bp_osd_cs_order5_percent": 0.433,
+    "milestone_bar_percent": 0.8
+  },
+  "family_obstruction": {
+    "claim": "for the bivariate bicycle construction k/n = gcd(l,m)/(l*m) <= 1/max(l,m), so k/n >= 0.15 forces l,m <= 6 and n = 2lm <= 72",
+    "consequence": "no distance-growing family of BB codes satisfies the parent problem's rate >= 0.15; a threshold (curve crossing over growing d) cannot be measured at that rate, only a break-even value on one [[72,12,6]] code",
+    "enumerated_pairs_rate_ge_0_15": [
+      [
+        2,
+        2,
+        8,
+        4
+      ],
+      [
+        2,
+        3,
+        12,
+        2
+      ],
+      [
+        3,
+        2,
+        12,
+        2
+      ],
+      [
+        2,
+        4,
+        16,
+        4
+      ],
+      [
+        4,
+        2,
+        16,
+        4
+      ],
+      [
+        3,
+        3,
+        18,
+        6
+      ],
+      [
+        2,
+        6,
+        24,
+        4
+      ],
+      [
+        6,
+        2,
+        24,
+        4
+      ],
+      [
+        4,
+        4,
+        32,
+        8
+      ],
+      [
+        3,
+        6,
+        36,
+        6
+      ],
+      [
+        6,
+        3,
+        36,
+        6
+      ],
+      [
+        5,
+        5,
+        50,
+        10
+      ],
+      [
+        6,
+        6,
+        72,
+        12
+      ]
+    ],
+    "columns": [
+      "l",
+      "m",
+      "n=2lm",
+      "k=2gcd(l,m)",
+      "note"
+    ],
+    "published_rate_of_the_0_8_percent_code": "[[144,12,12]] (l=6, m=12) has k/n = 1/12 = 0.083, i.e. 45% below the statement's 0.15 floor"
+  },
+  "environment": {
+    "python": "3.12",
+    "stim": "1.16.0",
+    "ldpc": "2.4.1",
+    "command": "python bb_threshold.py sweep --shots 20000 --procs 8 --osd osd_0"
+  }
+}
