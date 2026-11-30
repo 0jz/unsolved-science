@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10030",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live Crossref + OpenAlex baseline audit of ASTR-10030 ('How does stellar multiplicity affect the life and death of stars?'): exposes unbounded mass/period/triple-system scope, common-envelope alpha_CE degeneracy (varying alpha_CE from 0.3 to 3.0 widens post-CE separation 9.55x from 1.741 to 16.627 R_sun and swings BNS GW merger time 8,321.6x from 251.4 Myr to 2.09 Tyr, crossing the Hubble time), missing multi-messenger observables (stripped-envelope SN fractions, post-CE binaries, LVK compact-merger rates), overlap with ASTR-10023/ASTR-10024, and missing verifiers/pending/astr-10030 under tier1_formal, formalized into benchmark ASTR-10030-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "acknowledges": [
+    "ASTR-10023/jakeybakeypants-spec-audit-stellar-imf",
+    "ASTR-10024/jakeybakeypants-spec-audit-supernova-mechanism-progenitors"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10030.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10030.py",
+  "payload": {
+    "problem_id": "ASTR-10030",
+    "title": "How does stellar multiplicity affect the life and death of stars?",
+    "method": "Audited ASTR-10030 against sibling entries ASTR-10023 and ASTR-10024 in web/data/shards/physical-sciences.json and local verifier paths, then ran a zero-dependency Python 3.12 script querying live Crossref REST API and OpenAlex REST API metadata for 5 canonical stellar-multiplicity and common-envelope papers (Sana et al. 2012, Duchêne & Kraus 2013, Ivanova et al. 2013, De Marco & Izzard 2017, Moe & Di Stefano 2017), and computing Webbink post-CE separation and Peters GW merger times across alpha_CE = 0.3, 1.0, and 3.0.",
+    "result": "Spec audit and live empirical baseline only (not a binary-population synthesis run). Confirms verifiers/pending/astr-10030 does not exist and demonstrates that for a 15 M_sun (5 M_sun core, 500 R_sun) + 1.4 M_sun NS binary at a_i = 1,000 R_sun (lambda = 0.5), tuning alpha_CE from 0.3 to 3.0 widens post-CE separation 9.55x (1.741 to 16.627 R_sun) and swings the resulting circular 1.4+1.4 M_sun BNS GW merger time 8,321.6x (from 251.354 Myr, merging within cosmic time, to 29.56 Gyr at alpha_CE=1.0 and 2.092 Tyr at alpha_CE=3.0). Formalized into benchmark ASTR-10030-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "OpenAlex REST API (https://api.openalex.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "Crossref and OpenAlex citation counts reflect live snapshots as of 2026-11-30.",
+        "Peters circular GW merger times evaluate post-SN 1.4+1.4 M_sun circular orbits at a_f (ignoring SN natal kicks and orbital eccentricity, which further broaden merger-time variance).",
+        "This submission formalizes an anti-loophole binary/multiple-evolution benchmark (ASTR-10030-B1)."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "alpha_0_3_a_f_rsun": 1.741,
+      "alpha_0_3_gw_merger_myr": 251.354,
+      "alpha_1_0_a_f_rsun": 5.733,
+      "alpha_1_0_gw_merger_myr": 29563.694,
+      "alpha_3_0_a_f_rsun": 16.627,
+      "alpha_3_0_gw_merger_myr": 2091669.066,
+      "a_f_ratio_alpha3_to_alpha0_3": 9.55,
+      "gw_merger_time_ratio_alpha3_to_alpha0_3": 8321.6,
+      "sana_2012_crossref_cites": 2013,
+      "duchene_kraus_2013_crossref_cites": 1292,
+      "ivanova_2013_crossref_cites": 983,
+      "de_marco_izzard_2017_crossref_cites": 175,
+      "moe_di_stefano_2017_crossref_cites": 1294
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10030-B1",
+      "required_observables": [
+        "Initialize binary/triple populations from empirical correlated joint distributions p(M_1, P, q, e, Z) (Moe & Di Stefano 2017) rather than independent separable priors.",
+        "Freeze mass-transfer stability q_crit, Roche-lobe overflow accretion efficiency beta_RLOF, and common-envelope efficiency alpha_CE*lambda across all evolutionary channels simultaneously—forbidding channel-by-channel tuning that exploits the 8,321.6x GW-merger-time swing across alpha_CE in [0.3, 3.0].",
+        "Require joint multi-messenger validation across stripped-envelope SN fractions (Ib/Ic/IIb vs II-P), blue-straggler and symbiotic-star counts, post-CE white-dwarf/M-dwarf binary orbital-period distributions, Galactic double-NS pulsar counts, and LVK BBH/BNS/NSBH volumetric merger rates.",
+        "De-duplicate scope against ASTR-10023-B1 (system vs individual-star IMF) and ASTR-10024-B1 (Type Ia and CCSN progenitors)."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10030/artifacts/jakeybakeypants-audit-astr-10030.py",
+    "limitations": "Specification and live literature/common-envelope sensitivity audit only; does not run full binary-population synthesis (e.g. COMPAS, BPASS, POSYDON) or 3D hydrodynamical CE simulations."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10030 exhibits five specification loopholes: (1) Unbounded stellar-mass & hierarchy scope: multiplicity varies from ~26% (M-dwarfs) to >70-90% (O-stars, where 71% interact; Sana et al. 2012), plus hierarchical Kozai-Lidov triples, yet no primary-mass or period regime is specified. (2) Common-envelope alpha_CE degeneracy: tuning alpha_CE across [0.3, 3.0] widens post-CE separation 9.55x (1.741 to 16.627 R_sun) and shifts circular BNS GW merger times 8,321.6x (251.4 Myr to 2.09 Tyr), letting BPS codes hit any single merger rate post-hoc. (3) Missing multi-channel observables: omits stripped-envelope SN fractions, post-CE WD binary periods, Type Ia rates, and LVK compact-merger rates. (4) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10030 demands a Lean 4 / Coq proof for 3D common-envelope and binary-population hydrodynamics. (5) Sibling overlap: overlaps ASTR-10023 (binary IMF corrections) and ASTR-10024 (SN progenitors).",
+    "proposed_fix": "Adopt benchmark ASTR-10030-B1: (1) Replace tier1_formal with frozen-parameter binary/triple population synthesis initialized from correlated Moe & Di Stefano (2017) priors and calibrated jointly against stripped-envelope SNe, post-CE WD+MS binaries, blue stragglers, Galactic BNS systems, and LVK volumetric merger rates. (2) Anchor boundaries to ASTR-10023-B1 and ASTR-10024-B1."
+  },
+  "references": [
+    "https://doi.org/10.1126/science.1223344",
+    "https://doi.org/10.1146/annurev-astro-081710-102602",
+    "https://doi.org/10.1007/s00159-013-0059-2",
+    "https://doi.org/10.1017/pasa.2016.52",
+    "https://doi.org/10.3847/1538-4365/aa6fb6"
+  ]
+}
