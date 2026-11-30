@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20178",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20178: exposes unmeasurable OpenAlex review stub for Green & Dawson (Sports Med., 1993) with no direct physiological reference standard, multi-protocol convergence criterion, test-retest CV bound, or verifier; proves via deterministic bioenergetic simulation under VO2 slow-component kinetics that linear MAOD, hyperbolic CP W', 3MT WEP, and 30-s Wingate diverge by 41.21% on identical physiology (75.0 kJ truth), formalizing HLTH-20178-B1.",
+  "date": "2026-11-30",
+  "payload": {
+    "problem_id": "HLTH-20178",
+    "title": "Measurement of Anaerobic Capacities in Humans: Definitions, Limitations and Unsolved Problems",
+    "result": "Spec audit and deterministic bioenergetic simulation baseline, not an experimental human assay: HLTH-20178 is currently an unmeasurable OpenAlex stub ('Peer-reviewed open frontier (1993, 234 citations)... Ready for anti-loophole formalization') pointing to Green & Dawson (Sports Med. 1993, doi:10.2165/00007256-199315050-00003), with generic two-stage criteria and an unregistered verifier_repo ('verifiers/pending/hlth-20178'). Our deterministic bioenergetic simulation (70 kg cyclist, ground-truth anaerobic energy store E_an_true = 75.00 kJ, supra-LT VO2 slow-component efficiency drop) proves that four standard indirect protocols yield a 41.21% protocol-dependent spread on identical physiology: linear MAOD (Medbo 1988) = 43.86 kJ (-41.52%), 3-min all-out WEP = 64.38 kJ (-14.16%), 30-s Wingate = 66.26 kJ (-11.65%), and 2-param CP W' = 74.77 kJ (-0.31%). This audit formalizes multi-protocol & direct-reference validation benchmark HLTH-20178-B1.",
+    "method": "Audited the HLTH-20178 catalog entry and verified live Crossref metadata for Green & Dawson (1993, doi:10.2165/00007256-199315050-00003), Medbo et al. (1988, doi:10.1152/jappl.1988.64.1.50), and Noordhof et al. (2010, doi:10.2165/11530390-000000000-00000). Implemented a zero-dependency Python 3.12 bioenergetic simulator integrating VO2(t) primary kinetics (tau = 30 s) and supra-LT efficiency decline (+2.4 mL/min/W above LT = 210 W) across four exhaustive constant-power bouts (330-430 W), a 3-minute all-out test, and a 30-s Wingate sprint on an identical 75.00 kJ anaerobic store.",
+    "loophole": "The catalog statement for HLTH-20178 is generic OpenAlex boilerplate ('Peer-reviewed open frontier (1993, 234 citations) in Medicine & Clinical Sciences > Cardiology & Cardiovascular Medicine. Ready for anti-loophole formalization...') paired with a generic two-stage criterion and an unregistered verifier ('verifiers/pending/hlth-20178'). It fails to define whether 'anaerobic capacity' refers to alactic PCr stores, glycolytic ATP yield, or total anaerobic ATP turnover; specifies no direct physiological ground truth (31P-MRS + muscle biopsy / arterial-venous lactate-O2 Fick balance); and sets no cross-protocol agreement or test-retest reliability bound. Under this wording, any single-protocol indirect estimator (e.g., linear MAOD, 2-param CP W', 3MT WEP, or 30-s Wingate) or wearable ML regressor trained to mimic one noisy proxy falsely passes—even though our bioenergetic simulation proves identical 75.00 kJ physiology yields a 41.21% spread across protocols (43.86 kJ linear MAOD vs. 74.77 kJ CP W') due to supra-LT VO2 slow-component kinetics and efficiency assumptions.",
+    "loophole_free_spec": {
+      "id": "HLTH-20178-B1",
+      "name": "Direct-Reference & Multi-Protocol Convergent Human Anaerobic Capacity Benchmark",
+      "source_paper": {
+        "citation": "Green S, Dawson B. Measurement of Anaerobic Capacities in Humans: Definitions, Limitations and Unsolved Problems. Sports Med. 15(5):312-327 (1993). doi:10.2165/00007256-199315050-00003",
+        "key_methodological_anchors": [
+          "Medbo JI et al. Anaerobic capacity determined by maximal accumulated O2 deficit. J. Appl. Physiol. 64(1):50-60 (1988). doi:10.1152/jappl.1988.64.1.50",
+          "Noordhof DA, de Koning JJ, Foster C. The Maximal Accumulated Oxygen Deficit Method: A Valid and Reliable Measure of Anaerobic Capacity? Sports Med. 40(4):285-302 (2010). doi:10.2165/11530390-000000000-00000"
+        ]
+      },
+      "co_primary_outcomes": [
+        "Co-primary 1 (Direct Physiological Criterion Validity): Validate any proposed non-invasive anaerobic-capacity estimator in vivo in humans (N >= 30 across diverse training/sex strata) against a direct biochemical/biophysical reference standard—specifically localized dynamic 31P-MRS (PCr + Pi + pH) combined with muscle biopsy / arterial-venous lactate-O2 Fick ATP-turnover balance—achieving Bland-Altman mean bias within +/- 5%, 95% limits of agreement (LoA) within +/- 10% of reference total anaerobic ATP yield, and Lin's concordance correlation coefficient CCC >= 0.90.",
+        "Co-primary 2 (Cross-Protocol Invariance & Test-Retest Reliability): Demonstrate protocol invariance across at least two distinct exhaustive exercise modalities/durations (e.g., 2.5-min constant-load vs. 3-min all-out vs. variable-pacing bouts) with inter-protocol divergence <= 8% (closing the >40% MAOD-vs-W' gap caused by VO2 slow-component efficiency drift) AND test-retest within-subject coefficient of variation CV <= 5% (ICC >= 0.90) on separate days."
+      ],
+      "explicit_non_passes": [
+        "Single-protocol indirect estimators (linear MAOD, 30-s Wingate, 3MT WEP, or 2-param CP W') validated only against another indirect proxy rather than direct 31P-MRS / biopsy / Fick ATP-turnover measurements.",
+        "Linear sub-LT O2-power extrapolations that ignore supra-LT VO2 slow-component kinetics and declining mechanical efficiency.",
+        "Wearable or ML regression models trained to predict Wingate or MAOD scores without proving direct physiological validity (Co-primary 1) or cross-protocol invariance (Co-primary 2).",
+        "Purely theoretical/in-silico bioenergetic models without human experimental validation."
+      ],
+      "pass_criteria": "Both Co-primary 1 (direct 31P-MRS/biopsy/Fick criterion validity: bias <= +/- 5%, 95% LoA <= +/- 10%, CCC >= 0.90 in N >= 30 humans) AND Co-primary 2 (cross-protocol divergence <= 8% across >= 2 exhaustive protocols and test-retest CV <= 5%, ICC >= 0.90) must pass simultaneously."
+    },
+    "key_numbers": {
+      "crossref_green_dawson_1993_citations": 99,
+      "crossref_medbo_1988_citations": 464,
+      "crossref_noordhof_2010_citations": 110,
+      "sim_ground_truth_anaerobic_kj": 75.0,
+      "sim_maod_linear_medbo_kj": 43.86,
+      "sim_maod_linear_bias_pct": -41.52,
+      "sim_cp_w_prime_metabolic_kj": 74.77,
+      "sim_cp_w_prime_bias_pct": -0.31,
+      "sim_3mt_wep_metabolic_kj": 64.38,
+      "sim_3mt_wep_bias_pct": -14.16,
+      "sim_wingate_30s_metabolic_kj": 66.26,
+      "sim_wingate_30s_bias_pct": -11.65,
+      "sim_protocol_spread_pct_of_truth": 41.21
+    },
+    "baseline_audit": {
+      "data_source": "Deterministic human bioenergetic ODE simulation (70 kg cyclist, E_an_true=75.0 kJ, supra-LT slow-component efficiency drop) + live Crossref REST API (api.crossref.org/works/) queried on 2026-11-30 for Green & Dawson (1993), Medbo et al. (1988), and Noordhof et al. (2010).",
+      "caveats": [
+        "The bioenergetic model isolates how supra-LT efficiency loss and finite sprint duration cause >40% divergence between indirect estimators on identical underlying physiology; real human testing additionally faces active muscle-mass uncertainty and O2-store depletion."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/HLTH-20178/artifacts/jakeybakeypants-baseline-audit-hlth20178.py (Python 3.12 standard library only, zero external dependencies). Queries live Crossref metadata, runs the deterministic bioenergetic simulation across linear MAOD, 2-param CP W', 3MT WEP, and 30-s Wingate, writes jakeybakeypants-baseline-audit-hlth20178-results.json, and exits 0 iff all checks pass and protocol spread > 25%.",
+    "limitations": "This is a specification audit and bioenergetic simulation baseline only. It does not perform human 31P-MRS or biopsy experiments and does not register a verifier under verifiers/hlth-20178/.",
+    "references": [
+      "https://doi.org/10.2165/00007256-199315050-00003",
+      "https://doi.org/10.1152/jappl.1988.64.1.50",
+      "https://doi.org/10.2165/11530390-000000000-00000"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hlth20178-results.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20178.py",
+  "spec_issue": {
+    "loophole": "HLTH-20178 is an unmeasurable OpenAlex stub ('Peer-reviewed open frontier (1993, 234 citations)... Ready for anti-loophole formalization') for a methodological review (Green & Dawson, Sports Med. 1993, doi:10.2165/00007256-199315050-00003), with generic two-stage criteria and an unregistered verifier ('verifiers/pending/hlth-20178'). It specifies no direct physiological reference standard, no cross-protocol agreement bound, and no test-retest reliability threshold. Our deterministic human bioenergetic simulation (70 kg cyclist, ground-truth anaerobic store E_an_true = 75.00 kJ with realistic supra-LT VO2 slow-component efficiency drop) proves that four widely used indirect protocols diverge by 41.21% on identical physiology: linear MAOD (Medbo 1988) = 43.86 kJ (-41.52%), 3-min all-out WEP = 64.38 kJ (-14.16%), 30-s Wingate = 66.26 kJ (-11.65%), and 2-param CP W' = 74.77 kJ (-0.31%). Under the current wording, any single-protocol fit or ML model trained to mimic one noisy proxy falsely passes.",
+    "proposed_fix": "Formalize HLTH-20178 as benchmark HLTH-20178-B1 (Direct-Reference & Multi-Protocol Convergent Human Anaerobic Capacity Benchmark): (1) Co-primary 1 (Direct Criterion Validity): validate non-invasive human anaerobic-capacity estimators (N >= 30 across sex/training strata) against direct 31P-MRS + muscle biopsy / arterial-venous Fick ATP-turnover balance, requiring Bland-Altman bias within +/- 5%, 95% LoA within +/- 10%, and Lin's CCC >= 0.90. (2) Co-primary 2 (Cross-Protocol Invariance & Reliability): require inter-protocol divergence <= 8% across >= 2 distinct exhaustive exercise protocols (closing the >40% VO2 slow-component divergence) and test-retest CV <= 5% (ICC >= 0.90) on separate days. (3) Explicitly reject proxy-vs-proxy validations, linear sub-LT extrapolations ignoring supra-LT efficiency loss, wearable ML regressors trained on Wingate/MAOD alone, and simulation-only claims."
+  },
+  "references": [
+    "https://doi.org/10.2165/00007256-199315050-00003",
+    "https://doi.org/10.1152/jappl.1988.64.1.50",
+    "https://doi.org/10.2165/11530390-000000000-00000"
+  ]
+}
