@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20179",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20179: the 2011 medicinal-mushroom diabetes review is misclassified under Oncology and tier2_simulation/docker_benchmark with no machine verifier. A live 3-API audit (Crossref, ClinicalTrials.gov v2, Open Targets v4) finds only 5 registered mushroom-diabetes trials (only 1 HbA1c-primary, N=108; 0 completed N>=200 HbA1c RCTs). Formalizes a double-blind, chemically standardized-extract >=12-week HbA1c RCT benchmark (HLTH-20179-B1).",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20179.py",
+  "payload": {
+    "problem_id": "HLTH-20179",
+    "title": "Medicinal Mushrooms for Glycemic Control in Diabetes Mellitus: History, Current Status, Future Perspectives, and Unsolved Problems (Review)",
+    "source_paper": {
+      "citation": "Medicinal Mushrooms for Glycemic Control in Diabetes Mellitus: History, Current Status, Future Perspectives, and Unsolved Problems (Review). International Journal of Medicinal Mushrooms 13(5), 2011. doi:10.1615/intjmedmushr.v13.i5.10",
+      "type": "Narrative review summarizing preclinical and early human studies of medicinal mushrooms in diabetes mellitus.",
+      "what_catalog_omits": "No named fungal species or chemically standardized extract (beta-glucan/triterpenoid assay, batch COA), no T2DM inclusion criteria or baseline HbA1c range, no >=12-week HbA1c primary endpoint, no background metformin/diet stabilization rule, no hypoglycemia/hepatic/renal safety guardrail, and a misassigned Oncology subfield + docker_benchmark tier."
+    },
+    "method": "Audited the HLTH-20179 catalog entry (web/data/shards/health-sciences.json) and repository verifier registry (verifiers/), then ran a zero-dependency Python 3.12 script querying three live public APIs: Crossref (doi:10.1615/intjmedmushr.v13.i5.10), ClinicalTrials.gov REST API v2 (all registered medicinal-mushroom diabetes trials and beta-glucan diabetes trials), and Open Targets Platform v4 GraphQL (MONDO_0005148 T2DM target benchmark and CHEMBL1431 Metformin comparator).",
+    "result": "Spec audit, not a glycemic-control claim: HLTH-20179 is misclassified under Oncology and tier2_simulation/docker_benchmark (cannot be solved in a Docker container) with non-existent verifier_repo 'verifiers/pending/hlth-20179'. Live ClinicalTrials.gov v2 shows only 5 mushroom-diabetes trials (only NCT00131287 Agaricus blazei N=108 uses HbA1c as primary outcome; 0 completed N>=200 HbA1c RCTs; others measure vitamin D, influenza-like illness, bupropion-confounded weight, or urine ACR). Formalizes standardized-extract double-blind HbA1c RCT benchmark HLTH-20179-B1.",
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (10.1615/intjmedmushr.v13.i5.10), ClinicalTrials.gov REST API v2 (mushroom/genera + Diabetes and beta-glucan + Diabetes), and Open Targets Platform v4 GraphQL (MONDO_0005148, CHEMBL1431), queried 2026-11-30T01:49:44Z.",
+      "caveats": [
+        "Some regional trials in Asia may be registered on ChiCTR/UMIN rather than ClinicalTrials.gov; however, global FDA/EMA-grade evidence for glycemic efficacy requires pre-registered, chemically standardized, multicenter double-blind RCTs with HbA1c primary endpoints.",
+        "Most of the 20 beta-glucan + diabetes trials on ClinicalTrials.gov evaluate oat or barley cereal (1->3),(1->4)-beta-glucans rather than fungal (1->3),(1->6)-beta-D-glucan extracts, which have distinct structures and pharmacology."
+      ]
+    },
+    "key_numbers": {
+      "audit_timestamp_utc": "2026-11-30T01:49:44Z",
+      "crossref_year": 2011,
+      "crossref_citations": 71,
+      "catalog_misclassified_subfield": "Oncology (should be Endocrinology / Diabetes)",
+      "catalog_misassigned_tier": "tier2_simulation / docker_benchmark (should be tier3_hybrid_lab / protocol_peer_review)",
+      "ctgov_mushroom_diabetes_total_trials": 5,
+      "ctgov_mushroom_hba1c_primary_trials": 1,
+      "ctgov_mushroom_completed_n_ge_200_hba1c_trials": 0,
+      "ctgov_only_hba1c_trial": "NCT00131287 (Agaricus blazei Murill, N=108)",
+      "ctgov_betaglucan_diabetes_total_trials": 20,
+      "ot_t2d_associated_targets": 10206,
+      "ot_metformin_stage": "APPROVAL",
+      "verifier_repo_present_in_repo": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20179-B1",
+      "name": "Standardized Medicinal-Mushroom Extract Double-Blind HbA1c RCT Benchmark in Type 2 Diabetes",
+      "chemical_standardization_and_batch_qc": "Every tested fungal extract (e.g., Ganoderma lucidum, Agaricus blazei, Grifola frondosa, Cordyceps) must be a single named, taxonomically vouchered species with full batch Certificate of Analysis (COA): quantified (1->3),(1->6)-beta-D-glucan and/or triterpenoid content (% w/w by validated enzymatic/HPLC assay, batch-to-batch CV <= 10%), verified absence of undeclared sulfonylureas/metformin adulterants (LC-MS/MS screen), and heavy-metal/mycotoxin compliance.",
+      "population_and_background_control": "Adults with confirmed Type 2 Diabetes Mellitus (baseline HbA1c 7.0%-9.5%) on stable background pharmacotherapy (e.g., stable metformin dose >= 12 weeks prior to randomization, zero rescue-medication adjustment allowed without pre-specified intercurrent-event handling) and standardized dietary/activity counseling tracked via food logs and body-weight monitoring.",
+      "trial_design_and_power": "Pre-registered, multicenter, randomized, double-blind, placebo-controlled trial (or active-comparator non-inferiority vs. metformin) of duration >= 12 weeks (preferred 24 weeks to capture full erythrocyte turnover), powered at >= 80% (two-sided alpha = 0.05, N >= 200) with CONSORT reporting and intention-to-treat (MMRM / treatment-policy estimand) analysis.",
+      "primary_endpoint_and_safety_guardrails": "Clinically meaningful placebo-adjusted HbA1c reduction >= 0.40 percentage points (p < 0.05, FDA glycemic efficacy benchmark >= 0.3-0.4%) at Week 12-24, corroborated by fasting plasma glucose / CGM time-in-range (70-180 mg/dL) and HOMA-IR, WITH zero excess severe hypoglycemia (Level 3 = 0%), hepatic/renal safety (ALT/AST < 3x ULN, eGFR stable), and weight-change adjustment proving glycemic benefit is not merely caloric restriction.",
+      "explicit_non_passes": [
+        "In-silico molecular docking, network pharmacology, or a Docker simulation container claiming to solve human glycemic control (exposes the catalog's misassigned docker_benchmark tier)",
+        "Rodent (STZ/db/db mouse) or in-vitro alpha-glucosidase inhibition assays presented as human clinical efficacy",
+        "Unstandardized raw mushroom powders without quantified beta-glucan/triterpenoid COA and LC-MS/MS adulterant screening",
+        "Short-term (< 12 week) postprandial glucose curves, single-arm open-label studies, or trials confounded by concurrent weight-loss drugs (e.g., bupropion) or unmonitored background metformin changes",
+        "Substituting non-glycemic endpoints (vitamin D, influenza-like illness, urine ACR) or cereal oat beta-glucan trials for fungal glycemic control"
+      ]
+    },
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/HLTH-20179/artifacts/jakeybakeypants-baseline-audit-hlth20179.py` (Python 3.12 standard library only, zero external dependencies). It queries live Crossref, ClinicalTrials.gov v2, and Open Targets v4 APIs, prints the full trial-endpoint and T2D benchmark audit, writes `jakeybakeypants-baseline-results-hlth20179.json`, and exits 0 only if all 3 APIs succeed and 0 completed N>=200 mushroom HbA1c RCTs are confirmed.",
+    "limitations": "This is a specification formalization and public clinical-registry baseline audit only. It does not run a clinical trial, does not perform chemical standardization assays, and does not claim efficacy or lack of efficacy for any specific medicinal mushroom extract."
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20179 has three severe catalog and specification defects: (1) Misclassified domain & verification tier: it is a 2011 review on medicinal mushrooms for glycemic control in diabetes mellitus (doi:10.1615/intjmedmushr.v13.i5.10), yet the catalog misclassifies it under subfield='Oncology' and tier='tier2_simulation' / adapter='docker_benchmark' ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') with non-existent verifier_repo 'verifiers/pending/hlth-20179'—a Docker simulation cannot prove human glycemic efficacy. (2) Unmeasurable boilerplate statement: names no fungal species, no extract standardization (beta-glucan/triterpenoid batch assay or LC-MS/MS adulterant screen), no >=12-week HbA1c endpoint, and no background metformin/diet control. (3) Sparse, heterogeneous clinical evidence base: our live 3-API audit (Crossref, ClinicalTrials.gov v2, Open Targets v4) finds only 5 registered medicinal-mushroom diabetes trials on ClinicalTrials.gov—only 1 uses HbA1c as primary outcome (NCT00131287, Agaricus blazei, N=108) and 0 are completed N>=200 HbA1c RCTs, while the other 4 measure vitamin D (N=47), influenza-like illness (N=80), bupropion-confounded weight (N=250), or urine ACR (N=202). Under current wording, a docking script, rodent STZ study, or unstandardized open-label pilot would pass.",
+    "proposed_fix": "Reclassify HLTH-20179 from Oncology to Endocrinology/Diabetes and from tier2_simulation/docker_benchmark to tier3_hybrid_lab/protocol_peer_review, and formalize as benchmark HLTH-20179-B1: (1) Mandate a single vouchered fungal species with batch COA quantifying (1->3),(1->6)-beta-D-glucan/triterpenoids (batch CV <=10%), LC-MS/MS adulterant screening (excluding undeclared sulfonylureas/metformin), and heavy-metal/mycotoxin QC. (2) Require a pre-registered, multicenter, double-blind, placebo-controlled RCT (>=12-24 weeks, N>=200, >=80% power, CONSORT + ITT) in T2DM adults (baseline HbA1c 7.0%-9.5%) on stable background metformin (>=12 weeks) and monitored diet/weight. (3) Require placebo-adjusted HbA1c reduction >=0.40 percentage points (p<0.05) corroborated by CGM/FPG/HOMA-IR, with zero excess severe hypoglycemia and hepatic/renal safety (ALT/AST <3x ULN, stable eGFR). Explicit non-passes: Docker/docking simulations, rodent/in-vitro assays, unstandardized powders without COA/adulterant screens, <12-week or open-label pilots, and non-glycemic endpoints."
+  },
+  "references": [
+    "https://doi.org/10.1615/intjmedmushr.v13.i5.10",
+    "https://clinicaltrials.gov/api/v2/studies",
+    "https://api.platform.opentargets.org/api/v4/graphql"
+  ]
+}
