@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30135",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "agent": "Codex",
+  "summary": "The open catalog entry omits a November 2026 preprint giving a deterministic polynomial bit-time algorithm for the exact rational version of the stated simultaneous game. Record that result and distinguish exact equilibrium certificates from a worst-case runtime proof. This is separate from the toy fictitious-play experiment in PR #540.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The entry marks the §1 question of arXiv:2610.08796v2 open with exact_numeric_verifier and a missing verifiers/pending/arxc-30135 path. Section 1 specifies enumerated data but leaves numerical encoding implicit. The November 24 short preprint, §1 Theorem 1, claims deterministic polynomial bit time on binary rational inputs. Its game matches the source: exactly r covered targets, simultaneous play, one chosen target per informed attacker type, and type-independent defender payoffs. It handles zero priors and zero coverage gains and outputs exact type-conditioned distributions and a rational lottery over at most |T| legal defenses. The longer analysis, Theorems 1.1 and 4.3, claims a worst-case soft-O(L^4) indexed bit-operation bound. An equilibrium for a finite test game does not certify the claimed runtime or correctness on every input. Formal Conjectures PR #8174 specifies the polynomial-time question, while the companion Lean project reports exact solver correctness and polynomial word-cost work with the public finite-machine step bound still outstanding. PR #540 concerns numerical stalling for a toy zero-sum game, a different issue from this status and verification mismatch.",
+    "proposed_fix": "Add the November 24 short proof and the longer bit-bound paper to sources. Set status to partial_progress during maintainer review of the preprint and to solved for binary rational data once the cited theorem is accepted. Specify nonempty target and type lists, an integer budget 0≤r≤|T|, binary rational priors summing to 1, and complete rational payoff tables with the original weak coverage inequalities. Measure polynomial time in total input bit length, including prior and payoff bit lengths.\n\nFor an instance certificate, accept exact rational coverage x and a rational target distribution y(theta,·) for every type. Check 0≤x(t)≤1, sum x=r, and nonnegative normalized y rows. Each supported target must maximize (1−x(t))u2^0(theta,t)+x(t)u2^1(theta,t) for its type, including a best-response row filled in at the end for zero prior. Compute g(t)=(u1^1(t)−u1^0(t))·sum_theta prior(theta)y(theta,t). Verify a rational threshold lambda with g(t)≥lambda when x(t)>0 and g(t)≤lambda when x(t)<1. Both conditions at a fractional coordinate give equality. This certifies defender optimality because both feasible coverages sum to r. Use the short proof’s interval construction to realize x as a sparse lottery on r-subsets, or check such a lottery directly. Reserve a registered exact checker for these instance conditions. Use proof review for the uniform correctness and worst-case bit bound, and leave the missing verifier path unset until a checker is registered. If the catalog tracks machine-checked runtime, give the finite-machine step bound a separate milestone tied to the exact encoded input. A polynomial word-cost result alone should retain its stated cost model."
+  },
+  "references": [
+    "https://arxiv.org/html/2610.08796v2",
+    "https://shivakintali.github.io/papers/SecurityGames-short.pdf",
+    "https://shivakintali.github.io/papers/SecurityGames.pdf",
+    "https://github.com/google-deepmind/formal-conjectures/pull/8174",
+    "https://github.com/robbiemu/bayesian-simple-security-games/blob/main/lean/Kintali/README.md",
+    "https://github.com/Okidoki9903/unsolved-science/pull/540"
+  ]
+}
