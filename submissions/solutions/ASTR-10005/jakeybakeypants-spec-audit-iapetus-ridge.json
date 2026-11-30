@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10005",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live NASA JPL Horizons + Crossref baseline audit of ASTR-10005: exposes Particle & High-Energy Physics subfield misclassification, missing verifiers/pending/astr-10005, tier1_formal category error, catalog fragmentation with ASTR-10006/ASTR-10007, and missing Cassini fossil-bulge (34.7 km vs 2.54 m synchronous) and ridge-morphology constraints, formalized into benchmark ASTR-10005-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10005.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10005.py",
+  "payload": {
+    "problem_id": "ASTR-10005",
+    "title": "What is the origin of the chain of high mountains that closely follows the equator of Saturn's moon, Iapetus?",
+    "method": "Audited the ASTR-10005 catalog entry in web/data/shards/physical-sciences.json and repository verifier paths, then executed a zero-dependency Python 3.12 script querying NASA JPL Horizons (body 608: Iapetus) and Crossref REST API (5 canonical Cassini/geophysics/ring-infall/subsatellite papers) and computing exact hydrostatic flattening and orbital velocity constraints.",
+    "result": "Spec audit and live baseline only (not a formation proof). Confirms verifiers/pending/astr-10005 is absent, ASTR-10005 is misclassified under Particle & High-Energy Physics, ASTR-10006 and ASTR-10007 duplicate sub-hypotheses of ASTR-10005 under Optics & Photonics, and synchronous hydrostatic equilibrium yields only 2.54 m equatorial bulge vs 34.7 km observed fossil bulge (implied 16.28 hr uniform-density fossil spin) and 20 km ridge height (7,884.1x synchronous bulge). Formalized into benchmark ASTR-10005-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "NASA JPL Horizons API (https://ssd.jpl.nasa.gov/api/horizons.api, body 608 Iapetus), queried live 2026-11-30",
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "Crossref citation counts reflect live snapshots as of 2026-11-30 and grow over time.",
+        "Uniform-density Maclaurin flattening is an analytic baseline; real differentiated icy-rocky interior models (e.g. Castillo-Rogez et al. 2007) modestly shift the inferred fossil spin period around ~16 hr.",
+        "This submission formalizes an anti-loophole evaluation protocol (ASTR-10005-B1) rather than claiming a definitive planetary origin."
+      ]
+    },
+    "key_numbers": {
+      "subfield_in_catalog": "Particle & High-Energy Physics",
+      "verifier_exists": false,
+      "iapetus_mean_radius_km": 734.5,
+      "iapetus_gm_km3_s2": 120.52,
+      "iapetus_density_g_cm3": 1.088,
+      "iapetus_orbital_period_days": 79.33,
+      "surface_gravity_m_s2": 0.2234,
+      "surface_circular_velocity_km_s": 0.4051,
+      "escape_velocity_km_s": 0.5729,
+      "synchronous_equatorial_bulge_m": 2.54,
+      "observed_fossil_bulge_km": 34.7,
+      "implied_uniform_fossil_spin_hr": 16.28,
+      "ridge_peak_20km_pct_of_radius": 2.72,
+      "ridge_to_sync_bulge_ratio": 7884.1,
+      "porco_2005_citations": 172,
+      "castillo_rogez_2007_citations": 136,
+      "ip_2006_citations": 44,
+      "levison_2011_citations": 31,
+      "dombard_2012_citations": 21
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10005-B1",
+      "required_observables": [
+        "Reproduce Iapetus global triaxial/oblate fossil bulge (a - c ~ 34.7 km vs 2.54 m synchronous equilibrium) alongside >1,600 km equatorial ridge spanning +/-5 deg latitude with 13-20 km peak height and 70-200 km basal width.",
+        "Match triangular ridge cross-section, ~20-30 deg flank slopes, and ancient (>3.9-4.4 Gyr) cratered stratigraphic superposition relative to Cassini Regio and major impact basins.",
+        "Account for grazing exogenic infall speed (~0.405 km/s circular / >=0.573 km/s escape) or endogenic despinning/convective lithospheric stress without overproducing global ridges on Rhea, Dione, or Tethys (negative control).",
+        "Cross-resolve sibling catalog entries ASTR-10006 (endogenic fast-spin remnant) and ASTR-10007 (exogenic ring/subsatellite infall) within a single unified hypothesis-discrimination schema."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10005/artifacts/jakeybakeypants-audit-astr-10005.py",
+    "limitations": "Specification and live baseline audit only; does not run full 3D viscoelastic despinning or smoothed-particle hydrodynamics (SPH) ring-infall simulations."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10005 exhibits five specification loopholes: (1) Subfield misclassification: the catalog tags Iapetus's equatorial ridge under 'Particle & High-Energy Physics' (physics-astronomy__particle-high-energy-physics) instead of Planetary Science / Astrophysics. (2) Tier & phantom verifier mismatch: verification specifies tier1_formal (Lean 4 / Coq zero-approximation proof) and exact_numeric_verifier at non-existent verifiers/pending/astr-10005, which is physically impossible for an empirical planetary-formation inverse problem. (3) Sibling catalog fragmentation: ASTR-10006 (fast-rotating young Iapetus) and ASTR-10007 (ring-material infall) split competing sub-hypotheses from the same Wikipedia source into separate open problems (both misclassified under 'Optics & Photonics') without cross-linking or mutual-exclusivity rules. (4) Missing quantitative Cassini observables: the bare question sets no target ridge height (13-20 km, 2.72% of R = 734.5 km), width (70-200 km), equatorial confinement, or compatibility with the 34.7 km fossil bulge (13,661x the 2.54 m synchronous hydrostatic bulge). (5) Absent negative-control discrimination: naive 1D scaling arguments can claim ridge formation without explaining ridge absence on other synchronously locked Saturnian moons (Rhea, Dione, Tethys) or grazing-infall velocity constraints (v_circ = 0.4051 km/s).",
+    "proposed_fix": "Adopt benchmark ASTR-10005-B1: (1) Reclassify ASTR-10005 (and sibling entries ASTR-10006/ASTR-10007) to Planetary Science / Astrophysics and link ASTR-10006 and ASTR-10007 as sub-hypotheses of ASTR-10005. (2) Downgrade verification from tier1_formal to empirical_simulation_and_observational_fit using Cassini ISS topography, gravity/shape (34.7 km fossil bulge), and crater-chronology constraints. (3) Require any candidate model to simultaneously match ridge geometry (13-20 km height, <=5 deg latitude), fossil-bulge despinning timing, grazing-infall vs tectonic energy budgets, and negative-control absence on Rhea/Dione/Tethys."
+  },
+  "references": [
+    "https://doi.org/10.1126/science.1107981",
+    "https://doi.org/10.1016/j.icarus.2007.02.018",
+    "https://doi.org/10.1029/2005gl025386",
+    "https://doi.org/10.1016/j.icarus.2011.05.031",
+    "https://doi.org/10.1029/2011je004010",
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27608%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27NO%27"
+  ]
+}
