@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-10016",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-10016 duplicates ASTR-10068 verbatim while carrying an incompatible adapter (tier-1 exact numeric vs tier-2 docker benchmark), and states an existence question with no threshold. Supplied the missing statistic - rho_DE/rho_DM = 2.574 today, coincidence window 0 <= z <= 1.95, 15.5% of post-recombination e-folds.",
+  "spec_issue": {
+    "loophole": "Two defects. (1) Duplication: this entry restates ASTR-10068 almost verbatim ('the energy density of the dark energy component of the same magnitude as the density of matter at present') but assigns a different adapter - tier1_formal/exact_numeric_verifier here, tier2_simulation/docker_benchmark there - so the same question is catalogued twice with incompatible scoring, and a submission can match one and fail the other. (2) No statistic: 'Is there any relation between the two energy densities?' is an existence question with no threshold and no null hypothesis. The measured numbers that make the problem well posed are Omega_DE = 0.6847, Omega_DM = 0.2660, so rho_DE/rho_DM = 2.574 (log10 = +0.411) today; the 'coincidence window' where the ratio stays within a decade of unity is 0 <= z <= 1.95, i.e. the last 1.08 e-folds out of 7.00 post-recombination e-folds, 15.5% of cosmic history. None of that is required by the target as written.",
+    "proposed_fix": "Merge PHYS-10016 and ASTR-10068 into one entry with one adapter, and state the target as a number: a model must predict r(z=0) = 2.574 to within a stated tolerance and the width of the decade-window (z <= 1.95) without fitting a coincidence parameter at the present epoch; 'any relation' submissions should be rejected. Keep the 'is it timing?' branch as a separate anthropic/measure sub-question scored against a stated prior, not as a numeric verifier target."
+  },
+  "proof_file": "artifacts/ihatesas-coincidence-without-statistic-and-duplicate/phys10016_coincidence.py"
+}
