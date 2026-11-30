@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20233",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "The four 3-month outcome percentages (40.82%, 16.3%, 26.53%, 10.20%) match whole counts 20, 8, 13 and 5 over 49, the number with DVT, and no whole count over the distal (26) or remaining (18) subgroups the wording names. If the three distal-worded outcomes were all baseline-distal patients they would need 33 of 26; 3 of 49 are not described.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-dvt-followup-denominator-49/audit.md",
+  "spec_issue": {
+    "loophole": "The review writes '40.82% of distal DVT did not change and 16.3% of that was completely recanalized', which reads as rates conditional on distal thrombosis. No whole number of the 26 distal patients gives 40.82% or 16.3%, while 20/49 and 8/49 match at printed precision. A reader may therefore take 40.82% as a subtype-specific persistence rate when the arithmetic points to a share of all DVT patients at the 3-month assessment.",
+    "proposed_fix": "An acceptance test built on this paragraph should record the 3-month statuses as counts over n = 49 (20 unchanged, 8 completely recanalized, 13 mixed-to-distal, 5 distal-to-mixed, 3 not described in the review), labelled as denominators inferred from rounded percentages. It should reject any subtype-conditional rate unless the baseline-by-outcome cross-tabulation is taken from the original study."
+  },
+  "references": [
+    "https://doi.org/10.1111/os.13306",
+    "https://pubmed.ncbi.nlm.nih.gov/35633091/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC9363729/"
+  ]
+}
