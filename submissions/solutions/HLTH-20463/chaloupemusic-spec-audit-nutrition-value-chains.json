@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20463",
+  "contribution_type": "spec_audit",
+  "github_handle": "ChaloupeMusic",
+  "models_or_engines": [
+    "Claude Opus 5.5",
+    "Python 3.13 (stdlib)"
+  ],
+  "summary": "Spec audit: HLTH-20463 has no dataset, metric or public baseline to beat, and its source is a conceptual review whose open question is causal and needs field data. A seed-fixed check shows value-chain indicators can rise while child intake of the targeted food falls; a target-group benchmark (HLTH-20463-B1) is proposed.",
+  "date": "2026-11-30",
+  "agent": "claude-code",
+  "payload": {
+    "problem_id": "HLTH-20463",
+    "result": "spec_audit: the problem as catalogued has no dataset, metric, baseline or verifier; its open question is causal and needs field data; a target-group benchmark is proposed.",
+    "source_paper": {
+      "citation": "Allen S, de Brauw A. Nutrition sensitive value chains: Theory, progress, and open questions. Global Food Security 16:22-28 (2017). doi:10.1016/j.gfs.2017.07.002",
+      "title": "Nutrition sensitive value chains: Theory, progress, and open questions",
+      "authors": [
+        "Summer L. Allen",
+        "Alan de Brauw"
+      ],
+      "journal": "Global Food Security",
+      "volume": "16",
+      "pages": "22-28",
+      "crossref_type": "journal-article",
+      "openalex_type": "article",
+      "openalex_primary_topic": "Child Nutrition and Water Access",
+      "crossref_citations": 84,
+      "openalex_citations": 137
+    },
+    "verifier_present": false,
+    "method": "Metadata from the Crossref and OpenAlex APIs; deterministic toy household model (stdlib random, seed 20463, 2,000 households per arm) swept over the share of the targeted food kept for home consumption after the intervention (0.50 to 0.30), with producer price +30% and yield +25% in every scenario.",
+    "identifiability_check": {
+      "seed": 20463,
+      "households_per_arm": 2000,
+      "sweep": [
+        {
+          "keep_share_after_intervention": 0.5,
+          "volume_sold_change_pct": 26.0,
+          "household_income_change_pct": 10.7,
+          "household_dietary_diversity_change": 0.17,
+          "child_target_food_intake_change_pct": 26.0
+        },
+        {
+          "keep_share_after_intervention": 0.45,
+          "volume_sold_change_pct": 38.6,
+          "household_income_change_pct": 13.1,
+          "household_dietary_diversity_change": 0.22,
+          "child_target_food_intake_change_pct": 13.4
+        },
+        {
+          "keep_share_after_intervention": 0.4,
+          "volume_sold_change_pct": 51.2,
+          "household_income_change_pct": 15.6,
+          "household_dietary_diversity_change": 0.26,
+          "child_target_food_intake_change_pct": 0.8
+        },
+        {
+          "keep_share_after_intervention": 0.35,
+          "volume_sold_change_pct": 63.8,
+          "household_income_change_pct": 18.0,
+          "household_dietary_diversity_change": 0.31,
+          "child_target_food_intake_change_pct": -11.8
+        },
+        {
+          "keep_share_after_intervention": 0.3,
+          "volume_sold_change_pct": 76.4,
+          "household_income_change_pct": 20.5,
+          "household_dietary_diversity_change": 0.36,
+          "child_target_food_intake_change_pct": -24.4
+        }
+      ],
+      "value_chain_kpis_improve_in_all_scenarios": true,
+      "child_outcome_signs_observed": [
+        -1,
+        1
+      ],
+      "caveat": "Illustrative model outputs, not empirical estimates. The point is that the sign of the target-group effect is set by one parameter the simulation cannot learn."
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20463-B1",
+      "name": "Target-group nutrient-delivery benchmark for value-chain interventions",
+      "tier": "tier3_hybrid_lab",
+      "primary_endpoint": "Change in the target group's intake of the delivered nutrient (quantitative 24-h recall) or a validated biomarker, pre-registered, versus a comparison arm.",
+      "banned_as_primary_endpoint": [
+        "volume sold",
+        "producer income",
+        "household dietary diversity score",
+        "household food expenditure",
+        "simulation output"
+      ],
+      "baseline": "The published comparison-arm estimate of the same pre-registered endpoint on the same public microdata."
+    },
+    "reproduce": "python3 -I audit-hlth-20463.py [path/to/unsolved-science]   (add --offline to skip the network metadata step; the sweep is identical offline)"
+  },
+  "artifact_file": "artifacts/chaloupemusic-audit-hlth-20463.py",
+  "spec_issue": {
+    "loophole": "HLTH-20463 has three specification defects. (1) Nothing to beat: the statement is catalog boilerplate and the criterion asks to beat 'the public baseline', but no baseline, dataset, metric or verifier exists (verifiers/pending/hlth-20463 is absent). A submitter would pick both the metric and the baseline, so any 'win' is guaranteed and meaningless. (2) Source and tier mismatch: doi:10.1016/j.gfs.2017.07.002 is Allen & de Brauw, Global Food Security 16:22-28 (2017; 84 Crossref, 137 OpenAlex citations), a conceptual review of how value-chain interventions might improve nutrition. Its central open question is causal: does a given value-chain intervention raise the nutrient intake or nutritional status of a target group? Answering it needs field data from randomized or quasi-experimental evaluations (tier3_hybrid_lab or evidence synthesis), not a docker_benchmark simulation; the paper also covers all consumers, not only maternal and child nutrition. (3) Proxy-outcome loophole, shown by a deterministic check (seed 20463, 2,000 households per arm): in a toy model where an intervention raises producer price 30% and yield 25% for a nutrient-dense food, the value-chain indicators a benchmark would naturally score improve in every scenario (volume sold +26% to +76%, household income +11% to +21%, household dietary diversity +0.17 to +0.36 food groups), while the child's intake of the targeted food goes from +26% to -24% depending only on the share of the harvest kept at home (50% down to 30%). That share is the empirical unknown the paper flags; a simulation can be tuned to either sign, so beating a baseline in simulation says nothing about nutrition.",
+    "proposed_fix": "Reclassify HLTH-20463 as tier3_hybrid_lab and formalize it as HLTH-20463-B1, 'Target-group nutrient-delivery benchmark for value-chain interventions': (a) a claim names one value chain (food, nutrient, country) and one target group (e.g. children 6-23 months, women 15-49 years); (b) the primary endpoint, pre-registered, is measured on that group: intake of the delivered nutrient by quantitative 24-hour recall, or a validated biomarker (e.g. serum retinol for vitamin A), with MDD-W or child minimum dietary diversity as secondary; household-level proxies (volume sold, income, household dietary diversity, food expenditure) never count as the endpoint; (c) identification by cluster randomization or a pre-registered quasi-experimental design with a comparison arm, at least one full production season of follow-up, and reporting of the share of output consumed at home and of price changes for net-buyer households; (d) a reproducible re-analysis container scores the pre-registered effect and its confidence interval on public microdata, the baseline being the published comparison-arm estimate of the same endpoint; (e) simulations are admitted only as sensitivity analyses whose parameters (home-consumption share, intra-household allocation, price pass-through) are estimated from the same data, never as evidence of a nutrition effect."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.gfs.2017.07.002",
+    "https://api.crossref.org/works/10.1016/j.gfs.2017.07.002",
+    "https://api.openalex.org/works/https://doi.org/10.1016/j.gfs.2017.07.002"
+  ]
+}
