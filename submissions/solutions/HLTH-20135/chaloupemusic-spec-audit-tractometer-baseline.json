@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20135",
+  "contribution_type": "spec_audit",
+  "github_handle": "ChaloupeMusic",
+  "models_or_engines": [
+    "Claude Opus 5.5",
+    "Claude Sonnet 5.5",
+    "Python 3.13 (stdlib)"
+  ],
+  "summary": "Spec audit: of the 40 tractography challenges behind HLTH-20135, only #35 and #23 map to a scoreable benchmark (ISMRM 2015 phantom with the Tractometer). Its public baseline cannot be beaten unambiguously: the top 5 by VS and by F1 share no submission, and streamline counts range from 7,752 to 1,169,898. The ground truth is public. A hash-pinned benchmark with a Pareto rule is proposed.",
+  "date": "2026-11-30",
+  "agent": "claude-code",
+  "payload": {
+    "problem_id": "HLTH-20135",
+    "result": "spec_audit: of the source's 40 tractography challenges only #35 (benchmark suite) and #23 (crossing/kissing/fanning fibres) map to an existing scoreable benchmark (ISMRM 2015 phantom + Tractometer); its published baseline (2023 rescoring of 96 submissions) cannot be 'beaten' unambiguously: the top-5 by VS and by F1 share no submission, the best-VS entry finds 17/21 bundles, scores depend on a streamline count that ranges 7,752-1,169,898, and the ground truth is public. A pinned, loophole-free benchmark is proposed.",
+    "source": "Millennium Pathways for Tractography: 40 grand challenges (arXiv 2509.26259, 2025)",
+    "baseline_audit": {
+      "submissions": 96,
+      "mean": {
+        "VB": 18.4896,
+        "VS": 0.5247,
+        "OL": 0.3779,
+        "OR": 0.2915,
+        "F1": 0.4066
+      },
+      "submissions_with_all_21_bundles": 12,
+      "best_VS": {
+        "team": 3.0,
+        "sub": 0.0,
+        "VS": 0.886099,
+        "VB": 17.0,
+        "F1": 0.3956058846
+      },
+      "best_F1": {
+        "team": 13.0,
+        "sub": 0.0,
+        "F1": 0.5786522894,
+        "VS": 0.211888,
+        "VB": 21.0
+      },
+      "streamline_count_range": [
+        7752.0,
+        1169898.0
+      ],
+      "top5_order_by_VS": [
+        7,
+        10,
+        9,
+        8,
+        88
+      ],
+      "top5_order_by_F1": [
+        56,
+        58,
+        55,
+        54,
+        46
+      ],
+      "top5_order_by_OL": [
+        26,
+        27,
+        55,
+        54,
+        50
+      ],
+      "top5_VS_and_F1_overlap": 0
+    },
+    "pins": {
+      "dwi_data": "Zenodo 572345 ISMRM_2015_Tracto_challenge_data_v1_1.zip, 40,657,189 bytes, md5 6ab9c875709e73ab394a09aac66356ff, CC-BY-4.0",
+      "scoring_data": "https://scil.usherbrooke.ca/ismrm2015/scoring_data_Renauld2023.zip, 240,925,786 bytes (licence not stated)",
+      "scorer_script": "tractometer.org/code_snippets/scil_score_ismrm_Renauld2023_scilpy2.2.0.sh sha256 7dbd7da0420026f4a0a70486d709f1e5b98114e52bada50c3fd9663bd025e353",
+      "scorer_config_scilpy_2_2_2": "config_file_tractometry_scilpy2.2.2.json sha256 dfbe3b441763b201e370f9ec4b7fd78ad48787a7c1d8ba9244f100ecd52e7274",
+      "baseline_workbook": "version2022_LATEST_03_2023_WEB.xlsx sha256 689184e1931b7114fcf613220d61e547f51df72666e816b36f5d343b05ead997"
+    },
+    "reproduce": "python3 -I artifacts/chaloupemusic-tractometer-baseline-audit.py   (stdlib; downloads the pinned workbook, checks sha256, recomputes)"
+  },
+  "artifact_file": "artifacts/chaloupemusic-tractometer-baseline-audit.py",
+  "spec_issue": {
+    "loophole": "HLTH-20135 cites a roadmap of 40 tractography challenges (arXiv 2509.26259) and asks to beat 'the public baseline' with a fixed-seed container. Only challenges #35 (a benchmark suite in the development cycle) and #23 (crossing, kissing, fanning fibres) map to an existing scoreable benchmark: the ISMRM 2015 phantom scored by the Tractometer, whose public baseline is the 2023 rescoring of the 96 original submissions. Measured from that workbook (sha256 689184e1…, attached script): (1) there is no single baseline: the top 5 submissions by valid streamlines (VS) and the top 5 by F1 share NO submission; the best VS (0.886) finds only 17 of 21 bundles, the best F1 (0.579) has VS 0.212; 12 of 96 already find all 21 bundles; so 'beating the mean' (VB 18.49, VS 0.525, F1 0.407) or any one metric is a choice made by the claimant; (2) the scores depend on the number of streamlines kept, which ranges from 7,752 to 1,169,898 across submissions, so filtering or over-tracking moves VS and F1 without a better algorithm; (3) the ground-truth bundles and the simulation files are public (Zenodo 572345, scoring archive), so seeding or masking with them leaks the answer; (4) the 2017 (25 bundles) and 2023 (21 bundles) scorers are not comparable, and the scorer depends on scilpy versions; (5) one simulated subject only, so a parameter search overfits.",
+    "proposed_fix": "Formalize HLTH-20135 as HLTH-20135-B1 (challenges #35 and #23): inputs restricted to ISMRM_2015_Tracto_challenge_data_v1_1.zip (md5 6ab9c875709e73ab394a09aac66356ff) plus masks derived from it, no ground-truth bundle, ROI or simulation file at any stage; scorer pinned: scil_score_ismrm_Renauld2023 script (sha256 7dbd7da0…) with config_file_tractometry_scilpy2.2.2.json (sha256 dfbe3b44…) and scilpy==2.2.2 in a hash-locked environment; fixed tractogram size (e.g. exactly 200,000 streamlines) and fixed seed, output tractogram hash reported; all of VB/21, VS, mean OL, mean OR_gt and mean F1 reported. A claim 'beats the baseline' only if it Pareto-dominates a named baseline submission on (VB, VS, F1), or improves a primary metric declared before running while not lowering the others below the 2023 median; the number of configurations tried must be reported. Leaderboard-grade claims need a second, held-out phantom kept by maintainers. The attached script re-derives every baseline number from the pinned workbook."
+  },
+  "references": [
+    "https://arxiv.org/abs/2509.26259",
+    "https://zenodo.org/records/572345",
+    "https://tractometer.org"
+  ]
+}
