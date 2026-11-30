@@ -1,0 +1,7 @@
+# Dating three changes in the Croatian-Slavonian Military Frontier
+
+The Croatian History Museum exhibition catalogue *Vojna krajina u Hrvatskoj* links three records that distinguish the stages of the transition. Its historical account on printed p. 74 associates the disappearance of the old military municipalities with demilitarization in 1873. Plate 28 reproduces the royal manifesto dated 15 July 1881. Its opening recalls the earlier manifesto of 8 August 1873 and indicates that civil administration was already in place when union was announced. Catalogue entries 400 and 401 describe the July manifesto and its accompanying orders. Entry 402 records the ban’s proclamation of 1 August taking over the frontier administration and identifies the archival series and box.
+
+A record created on 20 July 1881 thus falls after the royal announcement and before the ban’s proclamation. Tagging it simply as “before abolition” or “after abolition” loses which authority is being tracked. Histories of particular districts may require their own transfer dates.
+
+[Croatian and Slavonian military border in recent historiography: two decades of research and open questions](https://openalex.org/W2743563794) · [Croatian History Museum, exhibition catalogue and facsimile (nos. 400–402, plate 28)](https://www.hismus.hr/media/documents/izdavastvo/ID-2-1981_Vojna_krajina_u_Hrvatskoj.pdf) · [Croatian Research Information System, chapter record](https://www.croris.hr/crosbi/publikacija/prilog-knjiga/44660)
