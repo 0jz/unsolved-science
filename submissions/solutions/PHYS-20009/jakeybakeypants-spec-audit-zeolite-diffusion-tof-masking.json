@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20009",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20009 points to Martinez & Corma (2011/2012, Catalysis Today, DOI 10.1016/j.cattod.2011.10.006; 308 Crossref / 355 OpenAlex citations) using generic boilerplate while referencing a nonexistent protocol_peer_review verifier (verifiers/pending/phys-20009) with no target reaction, zeolite framework, or kinetic metric. Our deterministic reaction-diffusion check (k_int=1.0 s^-1, D_eff=1e-12 m^2/s) shows that failing to enforce Weisz-Prater criteria (C_WP < 1) and differential conversion allows crystal-size diffusion masking to distort apparent TOF by 6.9033x (eta = 0.983720 at R=0.5 um vs. 0.142500 at R=20 um) and collapses a 2x intrinsic rate gap from 0.086107 (tau=0.2 s) to 0.006693 (tau=10 s). Formalizes anti-loophole benchmark PHYS-20009-B1.",
+  "references": [
+    "https://doi.org/10.1016/j.cattod.2011.10.006",
+    "https://openalex.org/W2950497048"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20009.py",
+  "payload": {
+    "benchmark_id": "PHYS-20009-B1",
+    "loophole": "Catalog entry PHYS-20009 wraps a broad 2011/2012 perspective article on zeolite catalysis in generic OpenAlex boilerplate and references a nonexistent tier3_hybrid_lab verifier (verifiers/pending/phys-20009) with zero reaction stoichiometry, framework topology, or kinetic pass criteria. Without explicit Weisz-Prater diffusion bounds (C_WP < 1), active-site titration, and differential-regime testing, bulk conversion or apparent activity can be inflated by 6.9033x via crystal-size reduction alone (eta=0.98372 at R=0.5 um vs. 0.1425 at R=20 um) or masked by high contact time (tau=10 s shrinks a 2x intrinsic rate difference to 0.006693).",
+    "proposed_fix": "PHYS-20009-B1: Specify a concrete zeolite catalytic benchmark (fixed probe reaction such as MFI/FAU biomass-oxygenate or alkane cracking/upgrading at defined T, P, and feed composition) requiring: (1) Bronsted/Lewis acid-site density normalization via NH3-TPD and pyridine-FTIR, (2) Weisz-Prater transport check (C_WP < 1) or explicit hierarchical diffusivity separation, (3) differential-conversion TOF measurements (X <= 15%) alongside >= 95% carbon balance, and (4) time-on-stream deactivation half-life over >= 24 h.",
+    "key_numbers": {
+      "crossref_citations": 308,
+      "openalex_citations": 355,
+      "eta_0_5um": 0.98372,
+      "weisz_prater_0_5um": 0.2459,
+      "eta_5_0um": 0.480054,
+      "weisz_prater_5_0um": 12.0014,
+      "eta_20_0um": 0.1425,
+      "weisz_prater_20_0um": 57.0,
+      "apparent_tof_distortion_0_5_vs_20um": 6.9033,
+      "pfr_differential_gap": 0.086107,
+      "pfr_saturated_gap": 0.006693
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20009/artifacts/jakeybakeypants-audit-phys-20009.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20009 cites a 2011/2012 Catalysis Today perspective paper on zeolite catalysis with generic boilerplate and references a nonexistent protocol_peer_review verifier (verifiers/pending/phys-20009) with no target reaction, site normalization, or diffusion criterion. Unconstrained conversion reporting permits 6.9033x apparent TOF distortion via Thiele-modulus diffusion masking (eta=0.1425 vs. 0.98372) and masks 2x intrinsic rate differences at high contact time.",
+    "proposed_fix": "Formalize benchmark PHYS-20009-B1: pin a concrete catalytic probe reaction, require acid-site titration (NH3-TPD/pyridine-FTIR) for intrinsic TOF, enforce differential-conversion (X <= 15%) and Weisz-Prater (C_WP < 1) checks, and require >= 95% carbon balance plus time-on-stream coking stability."
+  }
+}
