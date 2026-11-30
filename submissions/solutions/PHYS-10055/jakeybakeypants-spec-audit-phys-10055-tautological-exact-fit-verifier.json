@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-10055",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "summary": "Spec audit of PHYS-10055 (Galaxy rotation problem): the empirical, disjunctive question is bound to a tier1_formal exact_numeric_verifier demanding zero-approximation proof. Such a check is satisfied tautologically by any fitted model, so the verifier cannot discriminate hypotheses. The statement also contains a wiki-markup artifact and refers to a figure that is not present.",
+  "date": "2026-06-01",
+  "spec_issue": {
+    "loophole": "PHYS-10055 asks an empirical, disjunctive question ('dark matter, or something else?') but is assigned tier1_formal / exact_numeric_verifier, with the criterion 'exact algebraic/numeric verification with zero approximation'. This is a reward-hacking vector: for any rotation curve v_obs(R) and any baryonic v_bar(R), one can define M_DM(<R) = R(v_obs^2 - v_bar^2)/G, or alternatively a modified-gravity factor nu = v_obs^2/v_bar^2, and obtain a residual of exactly 0 in rational arithmetic. The stdlib-only repro script (verify_phys_10055.py, under submissions/solutions/PHYS-10055/artifacts/) verifies this with Fractions. On a synthetic baryonic curve and on 200 random noise curves, the dark-matter and modified-gravity constructions both give residual exactly 0 at every radius. Two mutually exclusive answers therefore 'verify' equally, and so does pure noise; the DM mass profile can even be negative at some radii and still pass. The spec also lacks: (a) an actual dataset (e.g. SPARC) with uncertainties, so 'zero approximation' is meaningless for measured data; (b) physical constraints on the proposed model (non-negative, monotone enclosed mass, a halo profile family, a fixed number of free parameters, independent predictions such as the baryonic Tully-Fisher relation, lensing or cluster data); (c) a definition of what counts as 'responsible' or 'something else'. In addition, the statement carries a wiki-markup artifact ('frame|right|Rotation curve...') and refers to a predicted (A) vs observed (B) figure that is not included, so the 'discrepancy' is not defined.",
+    "proposed_fix": "Reclassify the problem as empirical/non-formal, with no tier1 exact verifier. If a verifier is kept, specify a fixed public dataset (e.g. SPARC, with uncertainties) and a held-out set of galaxies. Fix a parametrized model family with a bounded parameter count and physical priors (non-negative monotone halo mass, universal parameters). Score by a statistical goodness-of-fit (chi^2 or Bayesian evidence) on held-out galaxies plus independent constraints (lensing, cluster dynamics, CMB), instead of zero-residual equality. Remove the wiki markup and embed or define the figure's curves."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-phys-10055-tautological-exact-fit-verifier/verify_phys_10055.py",
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_physics#Astronomy_and_astrophysics"
+  ]
+}
