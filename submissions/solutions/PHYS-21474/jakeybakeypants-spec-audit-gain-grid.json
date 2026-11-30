@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21474",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "summary": "Extracts a linear-sector validation check from Bragin et al.'s nonlinear hidden-oscillation study. For any fixed finite rational gain grid on [0,1], a rank-one affine cubic family passes every sampled Routh–Hurwitz test while an entire unsampled gain interval has two right-half-plane poles.",
+  "spec_issue": {
+    "loophole": "In Aizerman- or Kalman-type counterexample searches, checking stability of the linear comparison systems over the stated gain sector is a distinct hypothesis from establishing the nonlinear oscillation. The catalog's generic verification criterion does not specify how to certify the continuous gain sector. An endpoint test or any fixed grid of gains can falsely certify this prerequisite. Let c be the center of a gap between sampled gains and let r be one quarter of its width. The companion matrix with last row (-b,-a,-a) has polynomial s^3+a*s^2+a*s+b for a=2+k and b=4-c^2+r^2+(4+2*c)*k. Its gain dependence is rank one because only the last row varies. All coefficients are positive on [0,1], and its cubic Routh margin a^2-b=(k-c)^2-r^2 is positive on the grid and negative for |k-c|<r. The family is a control for sector verification.",
+    "proposed_fix": "For a claimed hidden oscillation under an Aizerman- or Kalman-type sector condition, state the feedback and gain convention and certify the linear prerequisite for every gain in the interval with exact inequalities or a certified root-counting argument. Record separately the evidence for a nonlinear periodic orbit or attractor and, when hiddenness is claimed, its relation to equilibrium neighborhoods. Include the rank-one cubic family as a regression control. A test should locate the unstable interval despite all sampled gains being Hurwitz. The continuous-sector certificate should reject this family before nonlinear analysis."
+  },
+  "references": [
+    "https://doi.org/10.1134/S106423071104006X",
+    "https://courses.physics.illinois.edu/ece486/sp2025/documentation/handbook/lec07.html"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-21474.py"
+}
