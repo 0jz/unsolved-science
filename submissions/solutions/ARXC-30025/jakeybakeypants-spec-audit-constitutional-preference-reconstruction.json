@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30025",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30025 (arXiv:2606.30116v1, Open Problems in Constitutional Preference Reconstruction): exposes Software Engineering misclassification (vs. cs.AI), truncated 357-char raw-LaTeX statement, missing verifiers/pending/arxc-30025, and tier1_formal mismatch via exact executor-ambiguity (25.0%-30.77% disagreement) and coverage-cherry-picking (36.0 pp inflation) calculations. Formalizes ARXC-30025-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30025.py",
+  "payload": {
+    "problem_id": "ARXC-30025",
+    "title": "Open Problems in Constitutional Preference Reconstruction",
+    "arxiv_metadata": {
+      "arxiv_id": "2606.30116v1",
+      "citation_date": "2026/06/29",
+      "author_count": 5,
+      "subjects": "Artificial Intelligence (cs.AI)",
+      "abstract_char_count": 1441
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 50,
+      "open_problem_sections": [
+        "3.1 Problem 1: Measuring Principle Quality",
+        "3.2 Problem 2: Ambiguity in Principle Composition",
+        "3.3 Problem 3: Cross-LLM Transferability"
+      ]
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Software Engineering",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30025",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 357,
+      "catalog_statement_truncated": true,
+      "catalog_statement_has_raw_latex": true
+    },
+    "icai_loophole_metrics": {
+      "binary_3p_majority_vs_lex_disagreement_pct": 25.0,
+      "ternary_3p_majority_vs_lex_disagreement_pct": 30.77,
+      "cov020_covered95_end_to_end_acc_pct": 59.0,
+      "cov020_inflation_gap_pct_pts": 36.0
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30025-B1",
+      "name": "Constitution-Executor System Preference Reconstruction & Cross-Model Transfer Benchmark",
+      "system_level_unit": "Evaluate pairs (C, E) — a natural-language constitution C AND an explicit executable composition rule E (never a flat list of principles alone) — across PRISM, AlpacaEval, and Chatbot Arena held-out test splits.",
+      "co_primary_evaluation": [
+        "1. End-to-end reconstruction accuracy (Problem 1): score over ALL held-out preference pairs (including abstentions/ties as 50% coin-flip) rather than covered-only accuracy, beating the ICAI+ transparent-executor baseline (66%-67%) with >= 75% end-to-end accuracy and zero coverage cherry-picking (blocking 36.0 pp inflation at 20% coverage).",
+        "2. Inter-executor agreement & determinism (Problem 2): require explicit composition rule E (weighted vote, decision list, or regularized linear/tree aggregator) to achieve >= 90% agreement against a reference LLM-judge executor (improving on the paper's 73% ICAI / 78% ICAI+ baseline and closing the 25.0%-30.77% majority-vs-lexicographic ambiguity gap).",
+        "3. Cross-LLM vote transferability (Problem 3): evaluate generated constitutions across >= 3 distinct LLM annotators, requiring cross-model vote agreement >= 81% (matching or exceeding the paper's 81% intra-model ceiling vs. 73% cross-model baseline)."
+      ],
+      "explicit_non_passes": [
+        "Submitting flat principle lists without an explicit executable composition function E.",
+        "Reporting covered-only accuracy without penalizing high abstention rates on full test splits.",
+        "Claiming tier1_formal / exact_numeric_verifier proofs for an empirical LLM-as-a-Judge / RLHF benchmark."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30025 ('Open Problems in Constitutional Preference Reconstruction', arXiv:2606.30116v1 by Clifford et al., 2026) has four concrete specification loopholes verified live: (1) Taxonomic misclassification: catalog files ARXC-30025 under Computer Science / Software Engineering (computer-science__software-engineering), whereas arXiv primary subject is Artificial Intelligence (cs.AI). (2) Empirical LLM benchmark / tier1_formal mismatch: live HTML inspection shows 50 headings across 3 empirical open problems (3.1 Principle Quality, 3.2 Composition Ambiguity, 3.3 Cross-LLM Transferability) evaluated on PRISM, AlpacaEval, and Chatbot Arena, yet the catalog tags it tier1_formal / exact_numeric_verifier with missing verifier_repo='verifiers/pending/arxc-30025'. (3) Truncated raw-LaTeX statement: statement cuts off at 357 chars ('We argue this...') vs. the 1,441-char abstract, leaves raw '\\emph{choice}' / '``constitutions''' LaTeX, and hides all three open problems and empirical baselines (73%-81% agreement, 66%-67% accuracy). (4) Flat-constitution & coverage loopholes: our deterministic analysis over 3 principles shows majority vs. lexicographic executors disagree on 25.0% of binary (8 configs) and 30.77% of ternary (26 configs) vote vectors, while reporting 95.0% accuracy on 20% coverage inflates true end-to-end accuracy (59.0%) by 36.0 percentage points.",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30025-B1 and update ARXC-30025: (1) Reclassify subfield from Software Engineering to Artificial Intelligence (cs.AI), restore the clean 1,441-character abstract, and reclassify verification from tier1_formal / exact_numeric_verifier to docker_benchmark over held-out PRISM/AlpacaEval/Chatbot Arena splits. (2) Require evaluating (constitution, executor) pairs in verifiers/pending/arxc-30025 on: full end-to-end reconstruction accuracy (>= 75% including abstentions), inter-executor agreement (>= 90%), and cross-LLM vote transferability (>= 81% across >= 3 annotator models)."
+  },
+  "references": [
+    "https://arxiv.org/abs/2606.30116v1",
+    "https://arxiv.org/html/2606.30116v1"
+  ]
+}
