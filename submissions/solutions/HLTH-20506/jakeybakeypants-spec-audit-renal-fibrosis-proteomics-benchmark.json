@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20506",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20506 cites a 2011 Journal of Proteomics review tagged tier2_simulation/docker_benchmark with a boilerplate statement and missing verifier. Live ClinicalTrials.gov v2 (2 fibrosis-proteomics trials, 1/49 CKD-proteomics with posted results), GTEx v8 (9-788x extrarenal ECM spillover), and proteinuria confounding checks formalize HLTH-20506-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20506 has three specification defects: (1) Review-article & verification-tier mismatch: Crossref and OpenAlex confirm doi:10.1016/j.jprot.2011.05.031 (Prunotto et al., J. Proteomics 74(10):1855-1870, Sep 2011; 29 Crossref / 37 OpenAlex citations) is an OpenAlex 'review' requiring wet-lab LC-MS/MS proteomics and human renal biopsy scoring (tier3_hybrid_lab), not docker_benchmark (verifiers/pending/hlth-20506 does not exist). (2) Clinical validation vacuum: ClinicalTrials.gov v2 lists only 2 studies matching renal/kidney fibrosis + proteomics (0 interventional, 0 with posted results) and only 1/49 CKD + proteomics studies with posted results. (3) Non-renal ECM spillover, proteinuria confounding & rodent-UUO loopholes: in GTEx v8, COL1A1 (22.985 vs 420.675 Artery_Aorta / 3663.98 fibroblasts TPM), COL3A1 (30.369 vs 690.641 / 1931.32), FN1 (26.503 vs 3725.96 / 20887.1), and TGFB1 (32.472 vs 306.449 Whole_Blood) show 9.4x-788.1x higher extrarenal expression than Kidney_Cortex; additionally, a pure proteinuria-proxy peptide score reaches 0.8289 unadjusted AUROC for IFTA (n=400) before dropping to 0.6385 within proteinuria-matched strata (n=158).",
+    "proposed_fix": "Reclassify verification tier to tier3_hybrid_lab and formalize HLTH-20506 as HLTH-20506-B1 (Biopsy-Anchored, Proteinuria-Adjusted Renal Fibrosis Proteomics Benchmark): require human CKD cohorts with paired quantitative biopsy interstitial fibrosis/tubular atrophy (IFTA % / Banff ci+ct) plus urine/tissue LC-MS/MS proteomics; ban mouse-UUO-only or unadjusted healthy-vs-ESRD case-control claims; require incremental delta-AUROC and calibration/NRI over baseline eGFR + UACR (and within eGFR/UACR-matched strata) alongside urine-creatinine/osmolality normalization and longitudinal >= 30% eGFR decline or ESKD outcomes."
+  },
+  "payload": {
+    "problem_id": "HLTH-20506",
+    "title": "Renal fibrosis and proteomics: Current knowledge and still key open questions for proteomic investigation",
+    "source_paper": {
+      "citation": "Prunotto M, Ghiggeri GM, Bruschi M, Gabbiani G, Lescuyer P, Hocher B, Chaykovska L, Berrera M, Moll S. Renal fibrosis and proteomics: Current knowledge and still key open questions for proteomic investigation. J. Proteomics 74(10):1855-1870 (2011). doi:10.1016/j.jprot.2011.05.031",
+      "openalex_type": "review",
+      "openalex_primary_topic": "T10408 (Chronic Kidney Disease and Diabetes, Nephrology)",
+      "crossref_citations": 29,
+      "openalex_citations": 37
+    },
+    "clinicaltrials_v2_audit": {
+      "renal_fibrosis_proteomics": {
+        "total_count": 2,
+        "interventional_count": 0,
+        "studies_with_posted_results": 0
+      },
+      "ckd_proteomics": {
+        "total_count": 49,
+        "interventional_count": 19,
+        "completed_count": 14,
+        "studies_with_posted_results": 1
+      }
+    },
+    "gtex_v8_ecm_spillover_tpm": {
+      "COL1A1": {
+        "kidney_cortex": 22.985,
+        "artery_aorta": 420.675,
+        "fibroblasts": 3663.98
+      },
+      "COL3A1": {
+        "kidney_cortex": 30.369,
+        "artery_aorta": 690.641,
+        "fibroblasts": 1931.32
+      },
+      "FN1": {
+        "kidney_cortex": 26.503,
+        "artery_aorta": 3725.96,
+        "fibroblasts": 20887.1
+      },
+      "TGFB1": {
+        "kidney_cortex": 32.472,
+        "whole_blood": 306.449,
+        "artery_aorta": 192.604
+      },
+      "HAVCR1": {
+        "kidney_cortex": 2.004,
+        "kidney_medulla": 2.18,
+        "whole_blood": 0.253
+      }
+    },
+    "loophole_simulation_n400": {
+      "seed": 20506,
+      "unadjusted_auroc_ifta": 0.8289,
+      "proteinuria_matched_stratum_n": 158,
+      "proteinuria_matched_auroc_ifta": 0.6385
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20506-B1",
+      "name": "Biopsy-Anchored, Proteinuria-Adjusted Renal Fibrosis Proteomics Benchmark",
+      "gold_standard_anchoring": "Paired human kidney biopsy morphometry (% IFTA / Banff ci+ct) and longitudinal renal endpoints (>= 30-40% eGFR decline or ESKD) across multi-center etiology-diverse CKD cohorts.",
+      "anti_loophole_constraints": [
+        "Ban unadjusted CKD-vs-healthy or proteinuria-confounded urinary classifier claims without incremental delta-AUROC over baseline eGFR + UACR.",
+        "Ban plasma-only extrarenal ECM protein claims without paired kidney-tissue or tubular-injury compartment verification.",
+        "Ban rodent unilateral ureteral obstruction (UUO) claims lacking human biopsy IFTA correlation and external validation."
+      ]
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20506.py",
+  "references": [
+    "https://doi.org/10.1016/j.jprot.2011.05.031",
+    "https://api.crossref.org/works/10.1016%2Fj.jprot.2011.05.031",
+    "https://api.openalex.org/works/https://doi.org/10.1016/j.jprot.2011.05.031",
+    "https://clinicaltrials.gov/api/v2/studies",
+    "https://gtexportal.org/api/v2/expression/medianGeneExpression"
+  ]
+}
