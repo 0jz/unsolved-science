@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20055",
+  "contribution_type": "solution",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "For Down’s many-server conjecture choose bounded service sizes and independent, positive, unbiased finite-variance multiplicative errors. Along k→∞ with load 1−1/k², the stationary mean response time of every scheduling policy using these estimates has limiting inferior ratio at least 12/11 to perfect-size SRPT. The first, single-server question is covered by the previously published labeled-job Gittins rule.",
+  "date": "2026-11-30",
+  "payload": {
+    "source_question": "Down (2019), p. 296, second open problem: resolution of a conjecture about the approach of estimated-size multiserver SRPT performance to perfect-size performance in a joint k→∞, ρ→1 limit. The performance measure here is stationary mean response time.",
+    "policy_information": "Schedulers know the error law, the size law, all estimates and attained service, with no revelation of a surviving job’s true size except through observable history. All preemptions and migration are cost free.",
+    "construction": "P(S=1)=P(S=2)=1/2. X=(3/4)2^J, independently, with P(J=j)=(4/5)(1/5)^j. Use unit-speed servers, ρ=1−1/k², λ=(2/3)kρ and Z=SX. Both B and G stay fixed along the sequence.",
+    "proof_route": "Posterior expected residual is uniformly bounded by 11/6 at every observable age. Compare the queue to a rate-k pooled workload. For the clairvoyant comparator, bound the total residual work of jobs with residual ≤1 by a separate short-only pool plus k, and count ≤k unfinished partial jobs of each original size. The Pollaczek–Khinchine and Little formulas yield the finite-k bounds and the separation.",
+    "key_numbers": {
+      "exact_algebra": {
+        "liminf_response_difference_divided_by_k_lower_bound": "5/88",
+        "liminf_response_ratio_lower_bound": "12/11",
+        "moments_X_0_1_2": [
+          "1",
+          "1",
+          "9/4"
+        ],
+        "positive_shifted_polynomial_coefficients_ascending": [
+          "4507/176",
+          "47/12",
+          "5/264"
+        ],
+        "posterior_mean_cap": "11/6",
+        "ratio_exceeds_23_over_22_for_all_k_at_least": 200
+      },
+      "finite_trace_count": 9375
+    },
+    "single_server_question": "The labeled Gittins theorem applied to the posterior service law is the known answer under preemptive mean response, as applied to multiplicative errors by Akbari-Moghaddam and Down, section 3.2.",
+    "how_to_reproduce": "Run python3 submissions/solutions/SOC-20055/artifacts/jakeybakeypants-check-estimation-gap.py with standard Python 3. Interpret the exact coefficient certificate alongside the written sample-path and stationary arguments.",
+    "verification_scope": "The executable checks the exact geometric sums, posterior constant, polynomial coefficients, all-k finite separation certificate, and 9,375 short deterministic traces. The stochastic theorem is proved analytically in the accompanying manuscript; it has not been formalized in a proof assistant. The counterexample concerns the unrestricted joint limit, not fixed-load or Halfin–Whitt scaling."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-check-estimation-gap.py",
+  "proof_file": "artifacts/jakeybakeypants-estimation-proof.md",
+  "references": [
+    "https://doi.org/10.1287/stsy.2019.0041",
+    "https://doi.org/10.1145/3580491",
+    "https://ziv.codes/scully_new_2022/scully_new_2022.pdf",
+    "https://arxiv.org/abs/1805.07686",
+    "https://www.columbia.edu/~jd2736/publication/SJF_with_error.pdf"
+  ]
+}
