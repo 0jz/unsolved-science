@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "INFO-10002",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": [
+    "Claude",
+    "Python 3.12 stdlib"
+  ],
+  "summary": "INFO-10002 names no channel, so 'known' vs 'unknown' is undecidable, and its answer is a region, not a number. Computed for the degraded BSC broadcast channel (p1=0.1, p2=0.2): C1=0.531004, C2=0.278072; the superposition boundary (1001 points) has 1001 distinct sum-rates ranging 0.278072 to 0.531004, and beats time sharing by up to 0.005835 bits. So no single exact scalar defines the answer and exact_numeric_verifier cannot apply; the entry must fix a channel class and ask for a region or bound. (Formalizing INFO-10002-B1.)",
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_information_theory#Channel_coding",
+    "https://en.wikipedia.org/wiki/Broadcast_channel"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-info-10002.py",
+  "spec_issue": {
+    "loophole": "The statement names no channel class, receiver count or constraints, so 'unknown in general, known for several cases' cannot be checked; and the answer is a capacity region (a curve), not a scalar. Artifact computation for the degraded BSC(0.1)->BSC(0.2) broadcast channel gives 1001 boundary points with sum-rates 0.278072..0.531004, so exact_numeric_verifier has no single number to compare.",
+    "proposed_fix": "Fix the channel class (e.g. two-receiver discrete memoryless BC with stated transition law), ask for a single-letter region characterisation or a strict improvement over the best known inner bound, and replace exact_numeric_verifier with a proof-checking path or a scalar (e.g. sum capacity at fixed parameters) that a verifier can recompute."
+  },
+  "acknowledges": [
+    "INFO-10002/ihatesas-spec-audit-broadcast-capacity-unmodelled"
+  ]
+}
