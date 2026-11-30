@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10038",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live Crossref baseline audit of ASTR-10038 ('The infrared/TeV crisis'): exposes outdated 'Lack of attenuation' premise (directly refuted by H.E.S.S. 2006, Franceschini 2008, Dominguez 2011, and Fermi-LAT 2012 EBL imprint detections), F_int(E)*exp(-tau) intrinsic-spectrum vs EBL-uncertainty degeneracy (+/-20% EBL error at tau=4 swings transmitted flux by 4.95x across 2.374-42.73 um targets), absent multi-redshift Fermi-LAT + IACT joint-likelihood constraints, and missing verifiers/pending/astr-10038 under tier1_formal, formalized into benchmark ASTR-10038-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10038.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10038.py",
+  "payload": {
+    "problem_id": "ASTR-10038",
+    "title": "The infrared/TeV crisis",
+    "method": "Audited the ASTR-10038 catalog entry and local verifier path, then ran a zero-dependency Python 3.12 script querying live Crossref REST API metadata for 6 canonical EBL, TeV-blazar, and axion-like-particle papers (Aharonian et al. 2006, De Angelis et al. 2007, MAGIC 2008, Franceschini et al. 2008, Dominguez et al. 2011, Fermi-LAT 2012), and computing Breit-Wheeler pair-production peak EBL wavelengths, optical depths at z=0.034 and z=0.536, and flux amplification from +/-20% EBL uncertainty.",
+    "result": "Spec audit and live empirical baseline only (not an EBL/ALP global fit). Confirms verifiers/pending/astr-10038 does not exist and shows that EBL attenuation is well-established (Fermi-LAT 2012, H.E.S.S. 2006), refuting the generic 'lack of attenuation' wording; meanwhile 1, 10, and 18 TeV gamma rays probe 2.374, 23.74, and 42.73 um EBL bands (sigma_peak = 1.703e-25 cm^2), where +/-20% mid-IR EBL uncertainty at tau = 4 produces a 4.95x transmitted-flux swing—making single-source high-energy detections degenerate with hard intrinsic blazar spectra unless constrained via multi-redshift GeV-to-TeV joint likelihoods. Formalized into benchmark ASTR-10038-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "Crossref citation counts reflect live snapshots as of 2026-11-30.",
+        "Analytic tau estimates (0.12 at z=0.034, 1.51 at z=0.536) use a flat 10 nW/m^2/sr EBL reference at 1.5 um; real cosmological integration folds evolving galaxy-SED EBL spectra over z in [0, z_src].",
+        "This submission formalizes an anti-loophole gamma-ray transparency benchmark (ASTR-10038-B1)."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "outdated_lack_of_attenuation_premise": true,
+      "peak_ebl_wavelength_1tev_um": 2.374,
+      "peak_ebl_wavelength_10tev_um": 23.74,
+      "peak_ebl_wavelength_18tev_um": 42.73,
+      "sigma_gg_peak_cm2": 1.703e-25,
+      "n_ebl_at_10nw_1_5um_cm3": 0.0032,
+      "tau_est_mrk501_z0_034": 0.12,
+      "tau_est_3c279_z0_536": 1.51,
+      "attenuation_exp_minus_tau_3c279": 0.2219,
+      "flux_swing_from_20pct_ebl_uncert_at_tau4": 4.95,
+      "aharonian_2006_crossref_cites": 438,
+      "de_angelis_2007_crossref_cites": 212,
+      "magic_2008_crossref_cites": 348,
+      "franceschini_2008_crossref_cites": 784,
+      "dominguez_2011_crossref_cites": 717,
+      "fermi_lat_2012_crossref_cites": 225
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10038-B1",
+      "required_observables": [
+        "Correct the outdated 'Lack of attenuation' statement to specify the genuine open residual question: testing whether high-opacity regimes (tau_gg >= 3-5 at 10-18+ TeV, probing 23.74-42.73 um mid-IR EBL) exhibit an anomalous transparency excess beyond galaxy-count EBL models (Franceschini 2008, Dominguez 2011).",
+        "Break the F_int(E)*exp(-tau) intrinsic-spectrum degeneracy by anchoring intrinsic blazar/GRB power-law/log-parabola indices to optically thin Fermi-LAT GeV spectra (tau < 0.1) and requiring simultaneous multi-redshift joint-likelihood fitting across z = 0.03 to z > 0.6.",
+        "Propagate +/- 10-20% IACT energy-scale systematics and +/- 20% mid-IR EBL uncertainties (4.95x flux swing at tau = 4) before claiming new-physics (ALP conversion or Lorentz invariance violation) transparency excesses.",
+        "Cross-check candidate ALP/UHECR-cascade explanations against laboratory/astrophysical ALP coupling limits (g_a_gamma_gamma) and IceCube/Fermi secondary cascade bounds."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10038/artifacts/jakeybakeypants-audit-astr-10038.py",
+    "limitations": "Specification and live literature/QED-opacity baseline audit only; does not perform multi-blazar Fermi-LAT + H.E.S.S./MAGIC/VERITAS/LHAASO joint likelihood stacking."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10038 exhibits five specification loopholes: (1) Outdated historical framing: 'Lack of attenuation' reflects pre-2006 early-EBL overestimates and ignores Fermi-LAT's 2012 and H.E.S.S./MAGIC/VERITAS measurements proving EBL attenuation exists. (2) Intrinsic-spectrum vs EBL-opacity degeneracy: observed flux F_int * exp(-tau) allows any single-source 'excess' to be absorbed by varying intrinsic blazar hardness Gamma_int or mid-IR EBL uncertainty (+/-20% EBL at tau=4 yields a 4.95x flux swing across 23.74-42.73 um targets). (3) Absent GeV anchoring & multi-redshift stacking: omits Fermi-LAT GeV spectral anchors and multi-z joint-likelihood tests separating EBL systematics from ALP/LIV physics. (4) Unpropagated IACT energy-scale systematics (~15% calibration shift alters steep exponential-cutoff fluxes dramatically). (5) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10038 demands a Lean 4 / Coq proof for observational gamma-ray cosmology.",
+    "proposed_fix": "Adopt benchmark ASTR-10038-B1: (1) Update the statement from 'lack of attenuation' to testing residual high-tau (>= 3-5) transparency anomalies beyond Franceschini/Dominguez EBL baselines. (2) Replace tier1_formal with multi-redshift Fermi-LAT + IACT/LHAASO joint-likelihood verification anchoring intrinsic spectra at GeV energies and propagating EBL and IACT energy-scale systematics."
+  },
+  "references": [
+    "https://doi.org/10.1038/nature04680",
+    "https://doi.org/10.1103/physrevd.76.121301",
+    "https://doi.org/10.1126/science.1157087",
+    "https://doi.org/10.1051/0004-6361:200809691",
+    "https://doi.org/10.1111/j.1365-2966.2010.17631.x",
+    "https://doi.org/10.1126/science.1227160"
+  ]
+}
