@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ECON-10002",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "A one-identity check passes 122 exact fixed-wage fixtures for which no common price scale can satisfy both aggregate identities.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": "Construct positive rational two-good simultaneous inputs with wages advanced in a fixed physical bundle. The matrices have an exactly known positive left Perron vector and rate by construction. Tilt gross output away from the right eigenvector and require positive net surplus. Calculate the exact embodied labor vector and the common price-scale compatibility test with Fraction. The comparison suite uses proportional labor as a positive control and a fixed seed for exact fixtures; it is a mathematical diagnostic.",
+    "loophole_free_spec": {
+      "id": "ECON-10002-B1",
+      "scope": "A conditional exact check of two aggregate identities in a simultaneous, circulating-capital two-good model with wages advanced. Other interpretations of the transformation problem require separate stated assumptions.",
+      "model": "For positive material coefficients A_ij, labor row l, physical wage bundle b per labor unit, and positive gross output x, let B=A+b*l and s=x−Bx. Admit only B>0, spectral radius ρ(B)<1, and s>0 componentwise. Embodied labor v satisfies v(I−A)=l. Relative competitive prices p and gross profit factor g satisfy p=g*pB with p>0 and g=1/ρ(B). For the test fixtures, spectral radius and prices are rational. Calculate gross labor value V=vx, labor surplus S=vs, unscaled gross price P=px, and unscaled profit Π=ps=(g−1)pBx. All values are in declared commodity and labor units.",
+      "certificate": "The candidate reports g, v, relative p with p_1=1, V/S/P/Π, and the exact cross-product VΠ−SP. If this cross-product is zero, provide λ=V/P=S/Π and verify both identities for λp. If nonzero, report incompatibility and both exact residuals of the one-identity normalizations. The evaluator obtains the positive price vector and unique rate independently using exact rational arithmetic and proves the single-scale test by cross multiplication.",
+      "splits": "Use the supplied seed 10002 as development. After freezing candidate code, the evaluator draws a new committed seed and generates 128 varying-labor and 128 proportional-labor cases with the same generator; add 64 balances with x a positive right Perron vector so compatibility can hold despite nonproportional labor. Report each stratum separately. Also provide independently generated exact fixtures from a precommitted alternative admissible rational coefficient range and known-price construction. The verifier controls seeds and fixture labels.",
+      "co_primary_pass_criteria": [
+        "Exactly zero residual in v(I−A)=l and p=g*pB, and both vectors strictly positive, on every admissible fixture. All reported aggregates must equal their exact independently derived values.",
+        "100% correct joint-compatibility decisions across every stratum, with zero residual in both aggregate identities for every compatible fixture and a verified exact nonzero cross-product and single-normalization residuals for every incompatible fixture."
+      ],
+      "guards": "Run with rational arithmetic and support both positive and negative cases. Rerun after a common positive price rescaling before canonical normalization and a positive physical quantity-unit transformation of one commodity with corresponding coefficients adjusted. Recompute the same economic totals and compatibility class. Exact unsupported or nonproductive inputs must be rejected rather than receiving a compatibility classification. Require reviewers to check any proof of extension beyond this model."
+    },
+    "explicit_non_passes": [
+      "Checking only total gross price against gross labor value or only profit against the labor surplus.",
+      "Using different numeraires or monetary expressions of labor for the two checks, or switching gross to net aggregate value after inspection.",
+      "Calling a floating-point near match exact or using arbitrary precision rounded to a common-looking value.",
+      "Passing only favorable production mixes or applying the conclusion to temporal, fixed-capital or joint-production theories without their own specification."
+    ],
+    "limitations": "The fixtures are exact constructed economies, not observed input-output or labor data. The audit establishes that a single-identity check is insufficient under one stated simultaneous interpretation. The fixture proportion is not a real-world frequency and does not resolve other interpretations.",
+    "key_numbers": {
+      "varying_labor_composition": {
+        "fixtures": 128,
+        "gross_only_test_passes": 128,
+        "surplus_only_test_passes": 128,
+        "both_identities_one_scale": 6,
+        "single_identity_false_passes": 122,
+        "largest_abs_relative_surplus_error_after_gross_normalization": "2604/40183",
+        "largest_abs_relative_surplus_error_after_gross_normalization_pct": 6.48035239
+      },
+      "proportional_labor_positive_control": {
+        "fixtures": 128,
+        "gross_only_test_passes": 128,
+        "surplus_only_test_passes": 128,
+        "both_identities_one_scale": 128,
+        "single_identity_false_passes": 0,
+        "largest_abs_relative_surplus_error_after_gross_normalization": "0",
+        "largest_abs_relative_surplus_error_after_gross_normalization_pct": 0.0
+      }
+    },
+    "how_to_reproduce": "Run python3 submissions/solutions/ECON-10002/artifacts/jakeybakeypants-baseline-audit-econ-10002.py from the repository root with Python 3.10 or newer. The standard-library script writes the adjacent JSON."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-econ-10002.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-econ-10002.py",
+  "spec_issue": {
+    "loophole": "Without a stated economic system, numeraire, and invariance requirements, an implementation that rescales the price vector until one chosen identity holds can be submitted as a simultaneous transformation. In 122 of 128 seeded heterogeneous two-good fixtures, either identity can be achieved in isolation but no common positive scalar satisfies both. A verifier that accepts two independently normalized price vectors would accept incompatible outputs.",
+    "proposed_fix": "State the two-good simultaneous model explicitly, verify the uniform profit condition and labor-value equations in exact arithmetic, and use a compatibility certificate and a single common price scale for both aggregate identities."
+  },
+  "references": [
+    "https://courses.umass.edu/econ708/TransfProb.pdf",
+    "https://ri.conicet.gov.ar/server/api/core/bitstreams/f9609556-2fdd-4fcb-b2f9-510f1fb75955/content"
+  ]
+}
