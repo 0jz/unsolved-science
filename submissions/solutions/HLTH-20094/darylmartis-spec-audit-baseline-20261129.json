@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20094",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: HLTH-20094 is unmeasurable as written; formalized as premature NCD-mortality benchmark B1 (SDG 3.4) with a live 2019 baseline showing mortality down only 1.03%, far short of one third.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "Premature NCD mortality is a population outcome, not a drug-development outcome: it says nothing about whether a new cardiovascular drug exists or works, so drug development is a required intervention criterion in B1, not a population series.",
+        "The World Bank NCD-mortality series ends in 2021 in the API response, and 2020-2021 are pandemic-distorted, so the baseline is 2019, the last clean pre-pandemic year, rather than the paper year 2022; this lag is stated, not hidden.",
+        "The NCD-mortality indicator aggregates cardiovascular disease with cancer, diabetes and chronic respiratory disease, so it is a broad proxy for the paper's cardiovascular argument, not a heart-failure-specific series; no World Bank heart-failure series exists, and B1 says so.",
+        "World Bank mortality values are modelled estimates, not headcounts, and are revised retrospectively; the B1 threshold (one-third relative reduction) is set well above year-to-year revision noise.",
+        "Life expectancy fell in 2020-2021 (72.18, then 71.22 years) before recovering to 73.33 in 2023, so single-year comparisons around the pandemic can mislead.",
+        "Global trends do not attribute causation to any single drug or policy; B1 therefore separates the benchmark (is premature NCD mortality falling?) from an intervention claim (did X cause it?)."
+      ],
+      "data_source": "World Bank Open Data API, country=WLD, 2015-2023, indicators SH.DYN.NCOM.ZS, SP.DYN.LE00.IN; last updated 2026-11-11 in the API response. NCD-mortality series ends 2021."
+    },
+    "how_to_reproduce": "python3 baseline_audit_hlth20094.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_hlth20094.json, and exits 0 only if the NCD-mortality series has 2019 and 2021 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions.",
+    "key_numbers": {
+      "benchmark_pass": "NOT MET: premature NCD mortality fell only 1.03% relative (18.48% in 2019 to 18.29% in 2021), far short of the SDG 3.4 one-third reduction to 12.32%, and the series ends in 2021 so a sustained two-year pass cannot yet be assessed.",
+      "life_expectancy_2019": 72.87,
+      "life_expectancy_2023": 73.33,
+      "ncd_change_2019_to_2021": -0.19,
+      "ncd_change_pct_rel_2015_to_2021": -3.02,
+      "ncd_change_pct_rel_2019_to_2021": -1.03,
+      "ncd_mortality_2015": 18.86,
+      "ncd_mortality_2019": 18.48,
+      "ncd_mortality_2021": 18.29,
+      "sdg34_target_pct": 12.32
+    },
+    "limitations": "This is a formalization and baseline audit only. It does not test any drug, target or mechanism, does not run a trial, and does not claim a breakthrough in cardiovascular drug discovery, heart failure, or any other cardiovascular disease. Lab confirmation / expert review is still required for any future intervention claim under tier3_hybrid_lab.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2022, 22 citations) in Medicine & Clinical Sciences > Cardiology & Cardiovascular Medicine. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no drug, target, population, outcome, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a drug candidate with only in-vitro activity and no clinical endpoint, a single-mouse-model result, a repositioning claim based on a literature search, a trial powered only for a biomarker, a cost model with no drug, or a narrative review. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "loophole_free_spec": {
+      "baseline_year": 2019,
+      "explicit_non_passes": [
+        "A drug candidate with only in-vitro activity and no pre-specified clinical endpoint",
+        "A single animal-model result with no human data",
+        "A repositioning claim based on a literature search with no trial",
+        "A trial powered only for a biomarker with no clinical outcome",
+        "A cost or pipeline model with no drug and no data",
+        "A modelling paper or review with no new data or pre-registered test"
+      ],
+      "guardrail": "Life expectancy at birth (World Bank SP.DYN.LE00.IN) must not fall below its 2019 level of 72.87 years in the pass years.",
+      "id": "HLTH-20094-B1",
+      "integration_track": "New cardiovascular drug development is a separate narrow track with its own pre-registered protocol, named molecular target and mechanism, named disease subtype, named primary clinical endpoint and lab confirmation, not a substitute for the mortality benchmark (see pass_criteria_intervention).",
+      "name": "Premature NCD mortality benchmark (SDG 3.4)",
+      "paper_year": 2022,
+      "pass_criteria_benchmark_only": "Mortality from CVD, cancer, diabetes or chronic respiratory disease between ages 30 and 70 (World Bank SH.DYN.NCOM.ZS) down at least one third relative to 2019 (to 12.32% or below, the SDG 3.4 target), sustained for two consecutive years, with the life-expectancy guardrail met. A one-year dip does not pass.",
+      "pass_criteria_intervention": "A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named cardiovascular drug, target and mechanism, in a named disease subtype and population, showing a pre-specified effect on a hard clinical endpoint (cardiovascular death, heart-failure hospitalisation, or a pre-specified composite of hard endpoints), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. In-vitro-only results, biomarker-only trials, post-hoc subgroups and unregistered analyses do not pass.",
+      "population": "World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world",
+      "primary_outcome": "Mortality from cardiovascular disease, cancer, diabetes or chronic respiratory disease between exact ages 30 and 70 (%), World Bank SH.DYN.NCOM.ZS"
+    },
+    "method": "Read the source paper 'The grand challenge of discovering new cardiovascular drugs', Front. Drug Discov. 2:1027401 (2022), doi:10.3389/fddsv.2022.1027401, in full. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the premature NCD-mortality indicator the paper's argument is about, with life expectancy as guardrail. No drug, target or mechanism was tested and none is claimed.",
+    "problem_id": "HLTH-20094",
+    "references": [
+      "https://doi.org/10.3389/fddsv.2022.1027401",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.DYN.NCOM.ZS?format=json&date=2015:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SP.DYN.LE00.IN?format=json&date=2015:2023"
+    ],
+    "result": "Spec audit, not a clinical solution: the catalog entry for HLTH-20094 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free premature NCD-mortality benchmark (HLTH-20094-B1) anchored to the SDG 3.4 target, and computes its 2019 baseline from public data. Premature NCD mortality fell only from 18.48% to 18.29% (2019 to 2021, -1.03%), far short of the one-third reduction to 12.32% required, and the series ends in 2021 - so the problem remains open.",
+    "source_paper": {
+      "citation": "The grand challenge of discovering new cardiovascular drugs. Front. Drug Discov. 2:1027401 (2022). doi:10.3389/fddsv.2022.1027401",
+      "headline_challenges": [
+        "Heart disease is the #1 killer worldwide, greater than all cancers combined; heart failure afflicts 26 million people worldwide",
+        "Heart-failure mortality rose 20.7% from 2011 to 2017 while ischemic heart disease mortality fell 14.9% in the same period",
+        "Only 5-10% of candidate new molecular entities are eventually approved, at often over $3 billion per launched drug",
+        "The number of new cardiovascular drugs under development declined steadily between 1990 and 2012, with most targeting previously proven mechanisms",
+        "Heart failure pathophysiology is incompletely understood, with only one therapeutic approach from several compendia translated into a new therapy; serendipity, not mechanism, drove the major advances"
+      ],
+      "type": "Specialty grand-challenge editorial, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no drug, target or mechanism, no population, no intervention, no outcome measure, no baseline, no effect-size threshold, no time horizon, and no falsification criterion."
+    },
+    "title": "The grand challenge of discovering new cardiovascular drugs"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_hlth20094.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2022, 22 citations) in Medicine & Clinical Sciences > Cardiology & Cardiovascular Medicine. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no drug, target, population, outcome, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a drug candidate with only in-vitro activity and no clinical endpoint, a single-mouse-model result, a repositioning claim based on a literature search, a trial powered only for a biomarker, a cost model with no drug, or a narrative review. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "proposed_fix": "Formalize the problem as benchmark HLTH-20094-B1 (Premature NCD mortality benchmark (SDG 3.4)): population World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world; baseline year 2019; primary outcome(s) Mortality from cardiovascular disease, cancer, diabetes or chronic respiratory disease between exact ages 30 and 70 (%), World Bank SH.DYN.NCOM.ZS; pass criteria: Mortality from CVD, cancer, diabetes or chronic respiratory disease between ages 30 and 70 (World Bank SH.DYN.NCOM.ZS) down at least one third relative to 2019 (to 12.32% or below, the SDG 3.4 target), sustained for two consecutive years, with the life-expectancy guardrail met. A one-year dip does not pass. Intervention claims must meet: A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named cardiovascular drug, target and mechanism, in a named disease subtype and population, showing a pre-specified effect on a hard clinical endpoint (cardiovascular death, heart-failure hospitalisation, or a pre-specified composite of hard endpoints), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. In-vitro-only results, biomarker-only trials, post-hoc subgroups and unregistered analyses do not pass. Explicit non-passes: A drug candidate with only in-vitro activity and no pre-specified clinical endpoint; A single animal-model result with no human data; A repositioning claim based on a literature search with no trial; A trial powered only for a biomarker with no clinical outcome; A cost or pipeline model with no drug and no data; A modelling paper or review with no new data or pre-registered test"
+  },
+  "references": [
+    "https://doi.org/10.3389/fddsv.2022.1027401"
+  ]
+}
