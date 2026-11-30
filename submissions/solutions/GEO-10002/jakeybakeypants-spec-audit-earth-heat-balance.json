@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "GEO-10002",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": ["claude-sonnet", "python3.12-stdlib"],
+  "summary": "Spec audit: GEO-10002 bundles four unrelated questions (thermal history, radiogenic abundance, faint young Sun, snowball Earth) with a tier2 'beat public baseline' verifier that has no baseline. Formalized as GEO-10002-B1: thermal-history model must match present Urey ratio and Archean heat flow within stated bounds. Offline decay calc: 20 TW today implies 94.8 TW at 4.5 Ga (4.74x); Urey ratio 0.41-0.46 for 44-49 TW surface flux, 0.30-0.55 over a 14-26 TW budget; Gough Sun is 0.83 L0 at 2.3 Ga.",
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_geoscience#Early_Earth_and_the_Solar_System",
+    "https://doi.org/10.1086/162808"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-geo-10002.py",
+  "spec_issue": {
+    "loophole": "Statement is four independent questions; 'beat the public baseline' names no baseline, metric, or data, so any toy cooling curve can claim a pass. Radiogenic budget alone is uncertain by roughly +-30% (Urey 0.30-0.55), so an unconstrained fit is trivially satisfiable.",
+    "proposed_fix": "Split into sub-problems. B1: a parameterized mantle thermal-evolution model with radiogenic budget fixed by decay of U238/U235/Th232/K40 must simultaneously reproduce present surface heat flow 44-49 TW, Urey ratio within stated range, and Archean mantle potential temperature from petrological data, with out-of-sample held-out constraints and a reported sensitivity range."
+  }
+}
