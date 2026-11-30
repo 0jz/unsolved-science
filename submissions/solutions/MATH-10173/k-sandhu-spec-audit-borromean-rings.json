@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10173",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-geometry-verification"
+  ],
+  "agent": "auditor",
+  "summary": "Spec audit of MATH-10173 (Borromean rings from unknotted space curves): the catalog entry is misfiled under Number Theory (with PrimeNumberTheoremAnd Lean tooling!) instead of Geometry & Topology, ends with broken raw MediaWiki markup ('{{citation'), and critically omits the equivalence relation on 'arranging' space curves (rigid Euclidean motions SE(3) vs ambient isotopy — under ambient isotopy, ANY three unknotted curves can form Borromean rings, making the literal statement trivially FALSE). Backed by a reproducible Python script verifying rigid 3-ellipse Borromean rings (disjointness, pairwise Gauss linking numbers = 0, and exact cyclic disk-piercing for both a=2,b=1 and near-circular a=1.01,b=1.00) alongside the circular collision obstruction at a=b=1 (Freedman-Skora 1987 DOI 10.4310/jdg/1214440725; Lindstrom-Zetterstrom 1991 DOI 10.2307/2323803).",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Four catalog defects make MATH-10173 invalid as stated: (1) Absurd taxonomy misfiling: MATH-10173 is filed under 'Formal Sciences > Mathematics > Number Theory' (even recommending PrimeNumberTheoremAnd in its brief!) instead of 'Geometry & Topology' (knot theory / 3-manifold geometry). (2) Broken raw MediaWiki markup: the statement ends with truncated wikitext '{{citation' and has verifier='verifiers/pending/math-10173'. (3) Critical missing equivalence relation ('arranged' = rigid Euclidean congruence SE(3) vs ambient isotopy): the statement asks whether there are three unknotted space curves, not all three circles, that cannot be 'arranged' to form the Borromean rings, without defining 'arranged'. Under topological ambient isotopy, EVERY triple of unknotted simple closed curves can be deformed into the Borromean rings (rendering the answer trivially 'no'); the actual open problem (Matthew Cook / Hugh Nelson Howards, motivated by the impossibility of circular Borromean rings proved by M. H. Freedman & R. K. Skora, J. Differential Geom. 25(1):75-98, 1987, DOI 10.4310/jdg/1214440725, and B. Lindstrom & H.-O. Zetterstrom, Amer. Math. Monthly 98(4):340-341, 1991, DOI 10.2307/2323803) requires arranging the three curves by RIGID Euclidean motions (translations and rotations, and possibly specifying whether uniform scaling/similarity is allowed and whether the curves are required to be planar). Our companion Python script verifies explicit rigid 3-ellipse Borromean rings in R^3 for both (a=2, b=1) and near-circular (a=1.01, b=1.00) (strict disjointness, pairwise Gauss linking numbers < 1e-10, and exact cyclic disk-piercing realizing 6^3_2) and demonstrates the circular collision at a = b = 1.",
+    "proposed_fix": "Re-file MATH-10173 under Geometry & Topology, strip the broken '{{citation' markup, and state the problem formally with explicit geometric constraints: whether there exist three unknotted simple closed curves in R^3 (specifying planar vs arbitrary space curves), not all three geometric circles, that cannot be positioned by rigid Euclidean isometries (and specifying whether scaling is permitted) to form a link ambient-isotopic to the Borromean rings 6^3_2, citing Freedman & Skora (1987, DOI 10.4310/jdg/1214440725) and Lindstrom & Zetterstrom (1991, DOI 10.2307/2323803)."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-borromean-rings/verify_borromean_rings_audit.py",
+  "references": [
+    "https://doi.org/10.2307/2323803",
+    "https://doi.org/10.4310/jdg/1214440725"
+  ]
+}
