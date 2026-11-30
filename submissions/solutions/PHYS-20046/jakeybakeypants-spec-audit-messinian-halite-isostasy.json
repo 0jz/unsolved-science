@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20046",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20046 points to Roveri et al. (2016, Petroleum Geoscience, DOI 10.1144/petgeo2015-089; 58 Crossref / 67 OpenAlex citations) using generic boilerplate while referencing a nonexistent docker_benchmark container (verifiers/pending/phys-20046) with zero Mediterranean sub-basin stratigraphy, evaporite thickness, drawdown scenario, or thermal-maturation target. Our exact Fourier and Airy-isostasy checks expose two basin-modeling loopholes: (1) replacing 2000 m Messinian halite (k=5.5 W/(m*K)) with uniform shale (k=1.5 W/(m*K)) overpredicts pre-Messinian source temperature by +58.1818 C (133.0 C mature vs. 74.8182 C immature), and (2) omitting 1500 m drawdown vs. deep-brine boundaries misses 468.1818 m Airy rebound and a 15.1565 MPa hydrostatic stress drop. Formalizes anti-loophole benchmark PHYS-20046-B1.",
+  "references": [
+    "https://doi.org/10.1144/petgeo2015-089",
+    "https://openalex.org/W2461989003"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20046.py",
+  "payload": {
+    "benchmark_id": "PHYS-20046-B1",
+    "loophole": "Catalog entry PHYS-20046 wraps Roveri et al. (2016) on Messinian Salinity Crisis petroleum implications in generic OpenAlex boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20046) with zero sub-basin geometry, halite conductivity contrast, drawdown scenario, or vitrinite-reflectance/overpressure target. Clastic-proxy thermal models overpredict pre-Messinian source-rock temperature by +58.1818 C beneath 2000 m halite (133.0 C vs. 74.8182 C), while omitting drawdown vs. deep-brine boundary conditions misses 468.1818 m Airy rebound and 15.1565 MPa overburden shift.",
+    "proposed_fix": "PHYS-20046-B1: Publish a concrete 2D/3D Mediterranean basin-modeling benchmark container (explicit Western Mediterranean / Levantine seismic horizons, 1.5-2.5 km halite/gypsum thermal conductivity k(T) = 5.5 W/(m*K), and parameterized 5.97-5.33 Ma drawdown vs. deep-brine histories) scored against blind deep-well BHT temperatures (+/-5 C), Easy%Ro vitrinite reflectance (+/-0.08% Ro), and sub-salt disequilibrium-compaction pore pressure (+/-3 MPa).",
+    "key_numbers": {
+      "crossref_citations": 58,
+      "openalex_citations": 67,
+      "t_base_shale_only_c": 133.0,
+      "t_base_with_halite_c": 74.8182,
+      "halite_cooling_offset_c": 58.1818,
+      "airy_rebound_1500m_drawdown_m": 468.1818,
+      "hydrostatic_load_drop_mpa": 15.1565
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20046/artifacts/jakeybakeypants-audit-phys-20046.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20046 cites Roveri et al. (2016) on Messinian petroleum systems with generic boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20046) with zero sub-basin stratigraphy, evaporite conductivity, drawdown scenario, or well calibration metric. Uniform clastic thermal proxies mispredict pre-Messinian temperature by +58.1818 C (133.0 vs. 74.8182 C) and unpinned drawdown omits 468.1818 m Airy rebound.",
+    "proposed_fix": "Formalize benchmark PHYS-20046-B1: run coupled 2D/3D thermal-compaction basin models on Levantine/Western Mediterranean seismic horizons with k_halite=5.5 W/(m*K) and parameterized 5.97-5.33 Ma sea-level scenarios validated against blind well BHT (+/-5 C), %Ro (+/-0.08), and pore pressure (+/-3 MPa)."
+  }
+}
