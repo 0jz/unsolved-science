@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "LIFE-20001",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Specification audit of LIFE-20001 ('Ontological analysis of gene expression data: current tools, limitations, and open problems', Bioinformatics 2005, DOI 10.1093/bioinformatics/bti565; 653 Crossref / 982 OpenAlex citations). The catalog assigns tier3_hybrid_lab / protocol_peer_review ('experimental lab confirmation or expert review') with a non-existent verifier_repo (verifiers/pending/life-20001) and zero statistical criteria, despite LIFE-20001 being a pure computational/statistical Gene Ontology (GO) enrichment problem. Our live EMBL-EBI QuickGO audit and exact hypergeometric proof expose three major loopholes: (1) Annotation-quality & IEA loophole—53.04% (811,047 / 1,529,065) of live human GO annotations are uncurated electronic predictions (IEA, ECO:0000501) vs. 27.71% (423,739) direct experimental assays (IDA, ECO:0000314); (2) Background-universe inflation loophole—holding a 200-gene DEG list and 100-gene GO term with k=10 hits fixed, inflating the background N from 10,000 expressed genes (p=2.962e-05) to 20,000 protein-coding genes (p=6.328e-08, 468.2x) or 60,000 total Ensembl genes (p=1.801e-12, 16,450,038.1x) fabricates >7 orders of magnitude of false significance without changing a single gene; and (3) DAG-dependence & gene-correlation loophole—39,975 active GO terms are tightly coupled via is_a/part_of hierarchies, violating Fisher/BH independence assumptions. We propose reclassifying LIFE-20001 to tier2_simulation under benchmark LIFE-20001-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-life20001.py",
+  "spec_issue": {
+    "loophole": "1. Tier mismatch & missing verifier: LIFE-20001 concerns statistical Gene Ontology (GO) enrichment analysis of transcriptomic data, yet the catalog assigns tier3_hybrid_lab / protocol_peer_review with a non-existent verifiers/pending/life-20001 repo and no quantitative statistical criteria. 2. Background-universe inflation loophole (exact proof): Standard Over-Representation Analysis (ORA / Fisher's exact test) can fabricate arbitrary statistical significance solely by inflating the background gene universe N. Holding a 200-gene DEG list, 100-gene GO term, and k=10 overlap hits fixed, our exact hypergeometric proof yields p=2.962e-05 against an expressed tissue background (N=10,000), p=6.328e-08 (468.2x inflation) against all protein-coding genes (N=20,000), and p=1.801e-12 (16,450,038.1x inflation) against all 60,000 Ensembl genes. 3. Uncurated IEA dominance & GO DAG / gene-correlation false positives: Live EMBL-EBI QuickGO audit (release 2026-11-21) shows 53.04% (811,047 / 1,529,065) of human GO annotations are uncurated electronic predictions (IEA, ECO:0000501) across 39,975 active DAG-coupled GO terms (is_a/part_of). Ignoring gene-gene co-expression correlation and parent-child DAG redundancy causes severe Type I error (FPR >> 0.05) under sample-label permutation nulls, while arbitrary DEG logFC/p-value cutoffs enable p-hacking.",
+    "proposed_fix": "Reclassify LIFE-20001 from tier3_hybrid_lab to tier2_simulation (docker_benchmark) and replace the generic peer-review criterion with benchmark LIFE-20001-B1: (1) Mandatory Assay-Matched Background & Versioned GO Snapshot: Lock all methods to the exact expressed/assayed gene universe (no genome-wide N inflation), pin a versioned GO OBO + GAF release, and report separate results with and without IEA (ECO:0000501) electronic annotations. (2) Sample-Label Permutation Null Calibration (Type I Error Gate): Evaluate on >=20 real bulk and single-cell RNA-seq datasets with randomized sample-label permutations (preserving true gene-gene co-expression covariance and GO DAG structure); require empirical False Positive Rate <= 0.05 at nominal alpha = 0.05 (and empirical FDR <= 0.05 at q = 0.05), blocking gene-permutation/Fisher ORA methods that fail under correlated expression. (3) Perturbation Ground-Truth Sensitivity & DAG Specificity Gate: Evaluate on >=30 blinded CRISPR/knockout and drug-perturbation transcriptomic datasets (e.g., Perturb-seq / GEO / L1000) with known target pathways, requiring statistically significant gains (bootstrapped 95% CI) in target-pathway rank / AUROC and DAG-decorrelated specificity (penalizing redundant ancestor/descendant inflation via topGO-elim/weight01 or semantic-similarity clustering) over classical Fisher ORA, fgsea/GSEA, and CAMERA baselines without tuning DEG cutoffs per dataset."
+  },
+  "payload": {
+    "source_paper": {
+      "doi": "10.1093/bioinformatics/bti565",
+      "title": "Ontological analysis of gene expression data: current tools, limitations, and open problems",
+      "journal": "Bioinformatics",
+      "year": 2005,
+      "crossref_citations": 653,
+      "openalex_citations_in_catalog": 982
+    },
+    "baseline_audit": {
+      "script": "artifacts/jakeybakeypants-baseline-audit-life20001.py",
+      "results_json": "artifacts/jakeybakeypants-baseline-results-life20001.json",
+      "apis_queried": [
+        "Crossref REST API (https://api.crossref.org/works/10.1093/bioinformatics/bti565)",
+        "EMBL-EBI QuickGO REST API (human taxonId=9606 total/IEA/IDA annotations & GO DAG descendant counts)"
+      ]
+    },
+    "key_numbers": {
+      "crossref_citations": 653,
+      "quickgo_release": "2026-11-21",
+      "quickgo_human_annotations_total": 1529065,
+      "quickgo_human_iea_eco0000501": 811047,
+      "quickgo_human_iea_share_pct": 53.04,
+      "quickgo_human_ida_eco0000314": 423739,
+      "quickgo_human_ida_share_pct": 27.71,
+      "go_dag_total_terms_3_roots": 39975,
+      "bg_inflation_N10000_p": 2.962e-05,
+      "bg_inflation_N20000_p": 6.328e-08,
+      "bg_inflation_N20000_factor": 468.2,
+      "bg_inflation_N60000_p": 1.801e-12,
+      "bg_inflation_N60000_factor": 16450038.1
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "LIFE-20001-B1",
+      "recommended_tier": "tier2_simulation",
+      "background_and_annotation_lock": "Fixed assay-expressed background universe (zero genome-wide N inflation), pinned GO OBO/GAF release, and stratified evaluation with and without IEA (ECO:0000501) annotations.",
+      "type_1_error_gate": "Empirical FPR <= 0.05 (alpha=0.05) and empirical FDR <= 0.05 (q=0.05) across >=20 real bulk/scRNA-seq datasets under sample-label permutations preserving true gene-gene correlation and GO DAG overlap.",
+      "perturbation_sensitivity_and_dag_specificity": "Outperform Fisher ORA, GSEA/fgsea, and CAMERA (bootstrapped 95% CI) on >=30 blinded CRISPR/drug-perturbation datasets for target-pathway prioritization and DAG-decorrelated specificity without dataset-specific DEG cutoff tuning."
+    },
+    "explicit_non_passes": [
+      "Using a genome-wide or Ensembl-wide background universe (N=20,000-60,000) instead of the assayed/expressed transcriptome background.",
+      "Evaluating false-positive control only under gene-label permutations (which destroy gene-gene co-expression correlation) instead of sample-label permutations.",
+      "Reporting inflated pathway hit counts by double-counting redundant parent/child GO DAG terms without hierarchical decorrelation.",
+      "Cherry-picking DEG logFC/p-value thresholds per dataset or silently mixing uncurated IEA annotations with experimental annotations."
+    ],
+    "how_to_reproduce": "python3.12 submissions/solutions/LIFE-20001/artifacts/jakeybakeypants-baseline-audit-life20001.py",
+    "limitations": "Live Crossref citations and QuickGO human annotation/DAG counts evolve with each GO release; exact counts reflect the UTC timestamp and GO release recorded in jakeybakeypants-baseline-results-life20001.json."
+  }
+}
