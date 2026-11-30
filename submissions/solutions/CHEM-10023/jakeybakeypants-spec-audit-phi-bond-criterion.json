@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10023",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10023 ('Are there any molecules that certainly contain a phi bond?') defines no effective bond-order (EBO_phi), orbital-interaction energy, or experimental isolation threshold, leaving U2 contested between quintuple (2005) and quadruple (2018) bonding while 5f_phi overlap collapses from 0.0285 at 2.43 A to 0.0036 at 3.20 A; formalized into CHEM-10023-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10023.py",
+  "payload": {
+    "problem_id": "CHEM-10023",
+    "title": "Are there any molecules that certainly contain a phi bond?",
+    "benchmark_id": "CHEM-10023-B1",
+    "audit_findings": {
+      "undefined_certainty_and_bond_order_threshold": "The statement omits any quantitative criterion for what constitutes a 'certain' phi bond: natural orbital effective bond order EBO_phi = (n_phi - n_phi*)/2, ETS-NOCV orbital interaction energy dE_orb(phi), QTAIM/ELF topology, or whether transient gas-phase/matrix diatomics (U2) vs isolable crystalline molecules are required.",
+      "crossref_u2_bond_order_dispute": [
+        {
+          "doi": "10.1038/nature03249",
+          "title": "Quantum chemical calculations show that the uranium molecule U2 has a quintuple bond",
+          "journal": "Nature",
+          "year": 2005,
+          "citations": 340
+        },
+        {
+          "doi": "10.1038/s41557-018-0158-9",
+          "title": "Relativistic quantum chemical calculations show that the uranium molecule U2 has a quadruple bond",
+          "journal": "Nature Chemistry",
+          "year": 2018,
+          "citations": 105
+        }
+      ],
+      "pubchem_species_audited": [
+        {
+          "label": "uranium",
+          "cid": 23989,
+          "formula": "U",
+          "molecular_weight": 238.0289
+        },
+        {
+          "label": "thorium",
+          "cid": 23960,
+          "formula": "Th",
+          "molecular_weight": 232.038
+        },
+        {
+          "label": "cyclooctatetraene",
+          "cid": 637866,
+          "formula": "C8H8",
+          "molecular_weight": 104.15
+        }
+      ],
+      "slater_5f_overlap_decay_zeta_2.4": {
+        "R_2.10A": {
+          "sigma": 0.134597,
+          "phi": 0.063096,
+          "phi_over_sigma": 0.4688
+        },
+        "R_2.43A_U2_eq": {
+          "sigma": 0.136795,
+          "pi": 0.206724,
+          "delta": 0.145989,
+          "phi": 0.028474,
+          "phi_over_sigma": 0.2082
+        },
+        "R_2.80A": {
+          "sigma": 0.120442,
+          "phi": 0.010854,
+          "phi_over_sigma": 0.0901
+        },
+        "R_3.20A": {
+          "sigma": 0.084671,
+          "phi": 0.003557,
+          "phi_over_sigma": 0.042
+        }
+      },
+      "verification_gap": "Assigned tier3_hybrid_lab / protocol_peer_review with unimplemented verifiers/pending/chem-10023."
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10023-B1",
+      "name": "4-Component Relativistic Multireference EBO_phi & Experimental Orbital-Symmetry Benchmark for f-Block Phi Bonds",
+      "track_a_four_component_relativistic_certification": {
+        "requirement": "Perform 4-component Dirac-Coulomb-Breit CASSCF/CASPT2 or multireference coupled-cluster (MR-CC) with explicit spin-orbit coupling and large uncontracted basis sets (QZ+) on candidate f-block dimers or metal-ligand sandwich complexes (e.g., U2, U2(C8H8)2, Ce2, Pa2, Th2).",
+        "pass_criteria": "Certify a persistent net phi-symmetry (|m|=3 or Omega-projected f_phi) effective bond order EBO_phi >= 0.50 (corresponding to >= 1.0 net bonding electron in phi orbitals) AND ETS-NOCV / energy-decomposition stabilization dE_orb(phi) <= -15 kcal/mol invariant across basis-set extrapolation and active-space enlargement."
+      },
+      "track_b_experimental_isolation_and_spectroscopy": {
+        "requirement": "Experimental characterization of a candidate molecule (either cryogenic matrix / molecular-beam anion photoelectron + resonance Raman or isolable single-crystal complex).",
+        "pass_criteria": "Measure vibrational frequency, bond length R, and valence photoelectron/RIXS/XANES orbital symmetry assignment matching the 4-component relativistic prediction within +/- 0.03 A, +/- 15 cm^-1, and +/- 0.15 eV, directly resolving the f_phi manifold occupation."
+      },
+      "explicit_non_passes": [
+        "Binary 'Yes' or 'No' answers citing Gagliardi & Roos (2005, DOI:10.1038/nature03249) vs Knecht et al. (2018, DOI:10.1038/s41557-018-0158-9) without an explicit EBO_phi and dE_orb(phi) threshold",
+        "Scalar-relativistic or non-relativistic DFT orbital plots claiming phi bonding where spin-orbit coupling quenches net phi occupation below 0.50 electrons",
+        "Metal-ligand delta/phi backbonding overlap with negligible covalent energy contribution (< 5 kcal/mol) relabeled as a genuine M-M or M-L phi bond"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10023/artifacts/jakeybakeypants-audit-chem-10023.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10023 has three specification loopholes: (1) Undefined 'certainly contain a phi bond' threshold: the statement omits effective bond order (EBO_phi), orbital interaction energy dE_orb(phi), and whether transient gas-phase/matrix diatomics (U2) vs isolable condensed-phase complexes count; (2) Active theoretical contradiction on the flagship candidate U2: Crossref confirms Gagliardi & Roos (2005, DOI:10.1038/nature03249, 340 citations) reported a quintuple bond in U2 whereas Knecht, Jensen & Saue (2018, DOI:10.1038/s41557-018-0158-9, 105 citations) used 4-component relativistic calculations to reassign U2 as a quadruple bond due to spin-orbit and correlation quenching of weak 5f_phi overlap; (3) Steep overlap decay & missing verifier: verifiers/pending/chem-10023 is unimplemented, and our live Slater 5f overlap integration (zeta=2.4) shows S_5f_phi is only 0.028474 at U2 equilibrium (2.43 A, phi/sigma=0.2082) and plunges to 0.003557 at 3.20 A (phi/sigma=0.042), making binary 'Yes/No' verdicts completely method-dependent.",
+    "proposed_fix": "Formalize CHEM-10023 into anti-loophole benchmark CHEM-10023-B1: require 4-component Dirac-Coulomb-Breit multireference calculations (CASSCF/CASPT2 or MR-CC with QZ+ basis) proving EBO_phi >= 0.50 and dE_orb(phi) <= -15 kcal/mol invariant to active-space expansion, paired with experimental molecular-beam PES/RIXS or single-crystal XRD validation matching R (+/- 0.03 A), vibrational frequency (+/- 15 cm^-1), and valence binding energies (+/- 0.15 eV), explicitly rejecting scalar-only DFT plots and unquantified U2 citations."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Inorganic_chemistry_problems",
+    "https://doi.org/10.1038/nature03249",
+    "https://doi.org/10.1038/s41557-018-0158-9",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/23989"
+  ]
+}
