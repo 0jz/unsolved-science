@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30045",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30045 (arXiv:1502.04600v1, Structural Properties of an Open Problem in Preemptive Scheduling): exposes Software Engineering misclassification (vs. cs.DM/cs.DS), 356-char truncation hiding P2|pmtn,r_j,in-tree,p_j=1|sum C_j and its P-vs-NP-hard question, and missing verifiers/pending/arxc-30045 via exact 7-job in-tree (18 vs 17) and 2^(-2n+1) float64-underflow calculations. Formalizes ARXC-30045-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30045.py",
+  "payload": {
+    "problem_id": "ARXC-30045",
+    "title": "Structural Properties of an Open Problem in Preemptive Scheduling",
+    "arxiv_metadata": {
+      "arxiv_id": "1502.04600v1",
+      "citation_date": "2015/02/16",
+      "author_count": 4,
+      "subjects": "Discrete Mathematics (cs.DM); Data Structures and Algorithms (cs.DS)",
+      "abstract_char_count": 1933
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 19
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Software Engineering",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30045",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 356,
+      "catalog_statement_truncated": true,
+      "truncation_omits_in_tree_and_complexity": true
+    },
+    "scheduling_loophole_metrics": {
+      "intree_7job_non_preemptive_opt": "18",
+      "intree_7job_half_preemptive_opt": "17",
+      "non_preemptive_suboptimality_pct": 5.88,
+      "n10_min_shift_denom": 524288,
+      "n27_min_shift_exponent": -53,
+      "n27_below_float64_eps": true
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30045-B1",
+      "name": "P2 | pmtn, r_j, in-tree, p_j=1 | sum C_j Complexity Proof & Exact Dyadic-Rational Verifier Benchmark",
+      "scope_clarification": "Restore the full 1,933-char abstract separating already-proved structural bounds (<= 2n-1 preemptions, Omega(log n) lower bound, >= 2^(-2n+1) shift, 2^-i normality) from the actual open problem: classifying the computational complexity (P vs. NP-hard) of P2 | pmtn, r_j, in-tree, p_j=1 | sum C_j.",
+      "formal_and_verifier_requirements": [
+        "1. Complexity classification target (Lean 4 / Coq): require either a formal polynomial-time O(poly(n)) exact algorithm with proof of optimality for ALL n-job in-trees with release dates, OR a polynomial-time Karp reduction from an NP-complete problem (excluding restricted out-trees, zero release dates, or unrelated variants).",
+        "2. Exact dyadic-rational schedule verifier (verifiers/pending/arxc-30045): represent all preemption timestamps as exact dyadic rationals p / 2^k (arbitrary-precision integers, never float64 which underflows 2^(-2n+1) at n >= 27), disallowing integer-grid approximations (which miss 17 vs 18 on our 7-job in-tree).",
+        "3. Tightness & worst-case instance benchmarks: if proposing heuristic/exact solvers as milestones, benchmark across adversarial instances achieving Omega(log n) preemptions and shifts <= 2^(-n)."
+      ],
+      "explicit_non_passes": [
+        "Re-proving the paper's existing 2n-1 preemption or 2^(-2n+1) shift bounds as if they settled the complexity question.",
+        "Solving small-n instances (e.g., n <= 20) via float64 LP/MILP or integer time discretization.",
+        "Running against non-existent verifiers/pending/arxc-30045."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30045 ('Structural Properties of an Open Problem in Preemptive Scheduling', arXiv:1502.04600v1 by Chen et al., 2015) has four concrete specification loopholes verified live: (1) Taxonomic misclassification: catalog files ARXC-30045 under Computer Science / Software Engineering (computer-science__software-engineering), whereas arXiv subjects are Discrete Mathematics (cs.DM) and Data Structures and Algorithms (cs.DS). (2) Truncated statement hides problem & open question: statement cuts off at 356 chars ('So far only rough...') vs. the 1,933-char abstract, omitting both the exact scheduling problem (P2 | pmtn, r_j, in-tree, p_j=1 | sum C_j) and the fact that the paper already proved the 2n-1 / 2^(-2n+1) bounds while leaving P-vs-NP complexity open. (3) Missing verifier: verifier_repo='verifiers/pending/arxc-30045' does not exist, and an unanchored exact_numeric_verifier cannot adjudicate a P-vs-NP complexity classification. (4) Time-discretization & float64 loopholes: on a 7-job unit-time in-tree, integer non-preemptive DP returns 18 vs. 17 optimal (+5.88% error), while the paper's 2^(-2n+1) minimum shift drops below IEEE-754 float64 epsilon (2^-52) at n=27 (2^-53).",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30045-B1 and update ARXC-30045: (1) Reclassify subfield from Software Engineering to Algorithms & Theory / Discrete Mathematics (cs.DM / cs.DS) and restore the full 1,933-character abstract. (2) State the open problem explicitly as the P-vs-NP-hard complexity of P2 | pmtn, r_j, in-tree, p_j=1 | sum C_j, requiring a Lean 4 / Coq formal proof of a polynomial-time optimal algorithm or an NP-hardness reduction (barring re-proofs of the paper's 2015 structural bounds and small-n LP solves), and use exact arbitrary-precision dyadic rationals in verifiers/pending/arxc-30045."
+  },
+  "references": [
+    "https://arxiv.org/abs/1502.04600v1",
+    "https://arxiv.org/html/1502.04600v1"
+  ]
+}
