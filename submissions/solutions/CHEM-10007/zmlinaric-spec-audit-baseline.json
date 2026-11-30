@@ -1,0 +1,394 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10007",
+  "contribution_type": "spec_audit",
+  "github_handle": "ZMlinaric",
+  "models_or_engines": [
+    "autonomous-research-agent",
+    "python-stdlib-monte-carlo"
+  ],
+  "summary": "CHEM-10007 names no baseline, metric, dataset or verifier, and its yes/no question already has a published affirmative answer; proposes a quantitative reformulation and attaches a deterministic, standard-library lattice-gas reference benchmark (Monte Carlo within 3% of the exact Onsager-Yang solvus; reversible entropy-driven redispersion at loading 0.030). Not a claimed solution.",
+  "date": "2026-11-30",
+  "agent": "autonomous-research-agent",
+  "references": [
+    "https://arxiv.org/abs/2204.00812"
+  ],
+  "spec_issue": {
+    "loophole": "(1) The criterion requires 'objectively beating the public baseline', but the catalog entry names no baseline, metric, dataset or material system, and verifier_repo 'verifiers/pending/chem-10007' does not exist in the repository; any submission can therefore assert that it beats an undefined baseline. (2) The statement is a yes/no existence question ('can configurational entropy drive...'). In any closed model with a positive dispersion enthalpy dh and loading x, dilute-solution thermodynamics gives a dispersed-atom chemical potential dh + kT ln x that falls without bound as x -> 0, so the answer is 'yes' in essentially every toy model; a trivial lattice-gas run would satisfy the literal wording. (3) The qualitative question already has a published affirmative answer with in situ experiments on Pd-CeO2, Cu-TiO2 and Ag-TiO2 (arXiv:2204.00812; J. Am. Chem. Soc. 148, 36475, 'Redefining Atomically Dispersed Catalyst Stability via Entropy'), so a simulation that merely reproduces the effect is not new knowledge. (4) 'High temperatures', 'sintered', 'atomically dispersed' and 'dynamic equilibrium' are unquantified, and a model containing only configurational entropy shows sufficiency inside the model, not attribution in a real catalyst where vibrational entropy, volatile oxide transport and exothermic defect trapping compete.",
+    "proposed_fix": "Replace the yes/no statement with a quantitative prediction task: for named systems (at minimum Pd-CeO2, Cu-TiO2, Ag-TiO2) and stated loading and atmosphere, predict the redispersion temperature T*(x) and the saturation coverage x_sat(T) of dispersed atoms from independently computed dispersion enthalpies, scored against a frozen public experimental table. Define baselines explicitly: B0 = enthalpy-only sintering theory (no redispersion at any T) and B1 = ideal dilute solution x_sat = exp(-dh/kT). Metric: mean absolute error of T* in kelvin (or log10 error of x_sat) on a held-out system; 'beating the baseline' means lower error than B1. Require an attribution ablation that reports the configurational share of the free-energy change against vibrational and gas-phase terms. Use the attached deterministic lattice-gas benchmark (exact Onsager-Yang reference) only as a necessary smoke test for simulation codes, not as the acceptance criterion. Until the experimental table is curated, label the entry 'qualitatively answered in the literature; quantitative attribution open'."
+  },
+  "payload": {
+    "contribution": "spec_audit_with_reference_benchmark",
+    "claim_scope": "This is NOT a claimed solution. It documents why CHEM-10007 cannot be verified as written, proposes a checkable reformulation, and supplies a deterministic reference benchmark for the minimal-model part of the question.",
+    "formalization": {
+      "model": "2D square lattice gas: N adsorption sites, M atoms, H = -J per occupied nearest-neighbour pair; dispersion enthalpy per atom dh = 2J; no entropy source other than configurational.",
+      "exact_reference": "kTc = J/(2 ln(1+sqrt 2)); x_sat(T) = (1 - [1 - sinh(J/(2kT))^-4]^(1/8))/2 for T < Tc (Onsager 1944; Yang 1952; lattice-gas mapping). Loading x is fully dispersed at equilibrium when x < x_sat(T), i.e. T > T*(x).",
+      "baselines": {
+        "B0_enthalpy_only": "x_sat = 0, T* = infinity (never redisperses)",
+        "B1_ideal_solution": "x_sat = exp(-2J/kT)"
+      },
+      "sampling": "Particle-conserving Metropolis with non-local particle-to-vacancy moves (detailed balance; equilibrium sampling, not kinetics). Python standard library only, fixed seeds."
+    },
+    "key_numbers": {
+      "test_A_saturation_concentration_vs_exact": [
+        {
+          "T_over_Tc": 0.7,
+          "x_sat_mc": 0.00998,
+          "sem": 0.00033,
+          "x_sat_exact": 0.00973,
+          "rel_err_mc": 0.0256,
+          "rel_err_B1_ideal": -0.3323,
+          "B0_enthalpy_only": 0.0
+        },
+        {
+          "T_over_Tc": 0.8,
+          "x_sat_mc": 0.02321,
+          "sem": 0.00059,
+          "x_sat_exact": 0.02279,
+          "rel_err_mc": 0.0184,
+          "rel_err_B1_ideal": -0.4651,
+          "B0_enthalpy_only": 0.0
+        },
+        {
+          "T_over_Tc": 0.9,
+          "x_sat_mc": 0.05051,
+          "sem": 0.00074,
+          "x_sat_exact": 0.05203,
+          "rel_err_mc": -0.0293,
+          "rel_err_B1_ideal": -0.6176,
+          "B0_enthalpy_only": 0.0
+        }
+      ],
+      "test_B_two_starting_states": {
+        "loading_x": 0.0299,
+        "Tstar_over_Tc_exact_bulk": 0.8337,
+        "runs": [
+          {
+            "T_over_Tc": 0.6,
+            "start": "sintered",
+            "largest_cluster_fraction": 0.8293,
+            "isolated_atom_fraction": 0.1146,
+            "seeds": 4
+          },
+          {
+            "T_over_Tc": 0.6,
+            "start": "dispersed",
+            "largest_cluster_fraction": 0.8318,
+            "isolated_atom_fraction": 0.1145,
+            "seeds": 4
+          },
+          {
+            "T_over_Tc": 0.95,
+            "start": "sintered",
+            "largest_cluster_fraction": 0.083,
+            "isolated_atom_fraction": 0.5226,
+            "seeds": 4
+          },
+          {
+            "T_over_Tc": 0.95,
+            "start": "dispersed",
+            "largest_cluster_fraction": 0.0823,
+            "isolated_atom_fraction": 0.5248,
+            "seeds": 4
+          }
+        ]
+      },
+      "test_C_heat_cool_cycle": [
+        {
+          "T_over_Tc": 0.6,
+          "largest_cluster_fraction": 0.8313,
+          "isolated_atom_fraction": 0.116
+        },
+        {
+          "T_over_Tc": 0.95,
+          "largest_cluster_fraction": 0.0832,
+          "isolated_atom_fraction": 0.5185
+        },
+        {
+          "T_over_Tc": 0.6,
+          "largest_cluster_fraction": 0.8259,
+          "isolated_atom_fraction": 0.116
+        },
+        {
+          "T_over_Tc": 0.95,
+          "largest_cluster_fraction": 0.0823,
+          "isolated_atom_fraction": 0.5209
+        },
+        {
+          "T_over_Tc": 0.6,
+          "largest_cluster_fraction": 0.8321,
+          "isolated_atom_fraction": 0.1153
+        }
+      ],
+      "checks": {
+        "A_mc_matches_exact_solvus_within_10pct": true,
+        "A_dispersed_atoms_coexist_with_island_x_sat_gt_0": true,
+        "B_low_T_both_starts_sintered_largest_cluster_gt_0.5": true,
+        "B_high_T_both_starts_dispersed_largest_cluster_lt_0.2": true,
+        "B_start_independent_isolated_fraction_within_0.05": true,
+        "C_cycle_reversible": true
+      },
+      "all_checks_pass": true
+    },
+    "interpretation": [
+      "Within the model the sintered island and dispersed atoms coexist at a temperature-dependent saturation concentration that matches the exact solvus; the enthalpy-only baseline B0 predicts zero.",
+      "At loading x = 0.030 the island is the equilibrium state at 0.6 Tc and is absent at 0.95 Tc, independent of the starting state, and the change reverses over two heat/cool cycles.",
+      "The ideal-solution baseline B1 underestimates x_sat by 33% to 62% between 0.7 and 0.9 Tc because it omits small clusters and ad-atom interactions.",
+      "At 0.95 Tc only about half of the atoms are strictly isolated; the rest sit in small transient clusters (largest cluster about 8% of atoms). 'No nanoparticle' is not the same as 'all single atoms' at this loading.",
+      "At 0.6 Tc the density of atoms outside the island is 1.47 times the bulk x_sat; a curvature (Gibbs-Thomson) enhancement for a ~57-atom island is the likely cause but was not tested separately."
+    ],
+    "illustrative_temperature_scale": {
+      "note": "Unit conversion only (dh = 2J, kTc = 0.2836 dh). The dh values are NOT fitted to or computed for any material.",
+      "table": [
+        {
+          "dh_eV": 0.3,
+          "loading_x": 0.0001,
+          "Tstar_K_exact_lattice_gas": 376,
+          "Tstar_K_ideal_B1": 378,
+          "Tc_K": 987
+        },
+        {
+          "dh_eV": 0.3,
+          "loading_x": 0.001,
+          "Tstar_K_exact_lattice_gas": 495,
+          "Tstar_K_ideal_B1": 504,
+          "Tc_K": 987
+        },
+        {
+          "dh_eV": 0.3,
+          "loading_x": 0.01,
+          "Tstar_K_exact_lattice_gas": 694,
+          "Tstar_K_ideal_B1": 756,
+          "Tc_K": 987
+        },
+        {
+          "dh_eV": 0.5,
+          "loading_x": 0.0001,
+          "Tstar_K_exact_lattice_gas": 627,
+          "Tstar_K_ideal_B1": 630,
+          "Tc_K": 1646
+        },
+        {
+          "dh_eV": 0.5,
+          "loading_x": 0.001,
+          "Tstar_K_exact_lattice_gas": 825,
+          "Tstar_K_ideal_B1": 840,
+          "Tc_K": 1646
+        },
+        {
+          "dh_eV": 0.5,
+          "loading_x": 0.01,
+          "Tstar_K_exact_lattice_gas": 1157,
+          "Tstar_K_ideal_B1": 1260,
+          "Tc_K": 1646
+        },
+        {
+          "dh_eV": 0.8,
+          "loading_x": 0.0001,
+          "Tstar_K_exact_lattice_gas": 1004,
+          "Tstar_K_ideal_B1": 1008,
+          "Tc_K": 2633
+        },
+        {
+          "dh_eV": 0.8,
+          "loading_x": 0.001,
+          "Tstar_K_exact_lattice_gas": 1320,
+          "Tstar_K_ideal_B1": 1344,
+          "Tc_K": 2633
+        },
+        {
+          "dh_eV": 0.8,
+          "loading_x": 0.01,
+          "Tstar_K_exact_lattice_gas": 1851,
+          "Tstar_K_ideal_B1": 2016,
+          "Tc_K": 2633
+        }
+      ]
+    },
+    "limitations": [
+      "Minimal 2D monolayer model; real nanoparticles are 3D with facet-dependent energetics.",
+      "No vibrational entropy, gas-phase or volatile-oxide species, support defects/trap sites, or adsorbate effects.",
+      "Equilibrium sampling with non-local moves; says nothing about rates or whether equilibrium is reached on experimental time scales.",
+      "Single lattice sizes (120x32 slab; 48x48 box); the -2.9% deviation at 0.9 Tc is about 2 standard errors and may include a finite-size or buffer-width effect.",
+      "No comparison with experimental data was made; no experimental dataset was available to the benchmark."
+    ],
+    "how_to_reproduce": {
+      "requirements": "Python 3.10+, standard library only; about 10 minutes on one CPU core (about 80 s with --quick).",
+      "run": "python entropy_redispersion_benchmark.py --out results.json",
+      "verify_this_payload": "python entropy_redispersion_benchmark.py --check <this payload json or results.json>   (re-runs with the same seed and compares every number)",
+      "seed": 10007,
+      "mode": "full"
+    },
+    "benchmark_results": {
+      "benchmark": "CHEM-10007 lattice-gas entropy-driven redispersion",
+      "version": "1.0",
+      "mode": "full",
+      "seed": 10007,
+      "J": 1.0,
+      "kTc_over_J": 0.5672963285532555,
+      "python": "3.11.16",
+      "test_A_solvus": {
+        "geometry": {
+          "lx": 120,
+          "ly": 32,
+          "slab_width": 24,
+          "buffer_cols": 12,
+          "equil_sweeps": 5000,
+          "measure_sweeps": 20000
+        },
+        "points": [
+          {
+            "T_over_Tc": 0.7,
+            "x_sat_mc": 0.009979510659122776,
+            "x_sat_mc_sem": 0.00033478099112809075,
+            "x_sat_exact": 0.009730427971163857,
+            "x_sat_ideal_B1": 0.006496962641247798,
+            "x_sat_enthalpy_only_B0": 0.0,
+            "rel_err_mc_vs_exact": 0.025598328120517974,
+            "rel_err_ideal_vs_exact": -0.3323045337264137
+          },
+          {
+            "T_over_Tc": 0.8,
+            "x_sat_mc": 0.023214662716264715,
+            "x_sat_mc_sem": 0.0005918119940445255,
+            "x_sat_exact": 0.022794794046254896,
+            "x_sat_ideal_B1": 0.012193308819756417,
+            "x_sat_enthalpy_only_B0": 0.0,
+            "rel_err_mc_vs_exact": 0.018419498292365652,
+            "rel_err_ideal_vs_exact": -0.4650836153634942
+          },
+          {
+            "T_over_Tc": 0.9,
+            "x_sat_mc": 0.05050749778145551,
+            "x_sat_mc_sem": 0.0007397728899351554,
+            "x_sat_exact": 0.05203123146001737,
+            "x_sat_ideal_B1": 0.01989641046213513,
+            "x_sat_enthalpy_only_B0": 0.0,
+            "rel_err_mc_vs_exact": -0.02928498203492934,
+            "rel_err_ideal_vs_exact": -0.617606389396641
+          }
+        ]
+      },
+      "test_B_two_starts": {
+        "geometry": {
+          "l": 48,
+          "atoms": 69,
+          "loading_x": 0.029947916666666668,
+          "equil_sweeps": 300000,
+          "measure_sweeps": 100000
+        },
+        "Tstar_over_Tc_exact_bulk": 0.8336525787724356,
+        "Tstar_over_Tc_ideal_B1": 1.004902332421895,
+        "Tstar_enthalpy_only_B0": "infinite (never redisperses)",
+        "runs": [
+          {
+            "T_over_Tc": 0.6,
+            "start": "sintered",
+            "seeds": 4,
+            "isolated_atom_fraction": 0.11463768115942,
+            "isolated_atom_fraction_min_max": [
+              0.11033333333333306,
+              0.11907246376811563
+            ],
+            "largest_cluster_fraction": 0.8293188405797062,
+            "largest_cluster_fraction_min_max": [
+              0.8234637681159388,
+              0.8334347826086909
+            ]
+          },
+          {
+            "T_over_Tc": 0.6,
+            "start": "dispersed",
+            "seeds": 4,
+            "isolated_atom_fraction": 0.114528985507246,
+            "isolated_atom_fraction_min_max": [
+              0.1137391304347822,
+              0.11549275362318817
+            ],
+            "largest_cluster_fraction": 0.831775362318837,
+            "largest_cluster_fraction_min_max": [
+              0.8289565217391267,
+              0.834623188405793
+            ]
+          },
+          {
+            "T_over_Tc": 0.95,
+            "start": "sintered",
+            "seeds": 4,
+            "isolated_atom_fraction": 0.5225833333333356,
+            "isolated_atom_fraction_min_max": [
+              0.5200289855072481,
+              0.525289855072467
+            ],
+            "largest_cluster_fraction": 0.08300724637681094,
+            "largest_cluster_fraction_min_max": [
+              0.08194202898550657,
+              0.0842318840579703
+            ]
+          },
+          {
+            "T_over_Tc": 0.95,
+            "start": "dispersed",
+            "seeds": 4,
+            "isolated_atom_fraction": 0.524818840579713,
+            "isolated_atom_fraction_min_max": [
+              0.5212608695652206,
+              0.5273188405797128
+            ],
+            "largest_cluster_fraction": 0.08231521739130368,
+            "largest_cluster_fraction_min_max": [
+              0.08076811594202828,
+              0.08440579710144862
+            ]
+          }
+        ]
+      },
+      "test_C_heat_cool_cycle": {
+        "geometry": {
+          "l": 48,
+          "atoms": 69,
+          "stage_sweeps": 300000,
+          "measure_sweeps": 100000
+        },
+        "stages": [
+          {
+            "T_over_Tc": 0.6,
+            "isolated_atom_fraction": 0.11598550724637641,
+            "largest_cluster_fraction": 0.8313333333333303
+          },
+          {
+            "T_over_Tc": 0.95,
+            "isolated_atom_fraction": 0.5184637681159434,
+            "largest_cluster_fraction": 0.0832318840579704
+          },
+          {
+            "T_over_Tc": 0.6,
+            "isolated_atom_fraction": 0.116028985507246,
+            "largest_cluster_fraction": 0.8258695652173886
+          },
+          {
+            "T_over_Tc": 0.95,
+            "isolated_atom_fraction": 0.5209420289855095,
+            "largest_cluster_fraction": 0.08231884057970947
+          },
+          {
+            "T_over_Tc": 0.6,
+            "isolated_atom_fraction": 0.11531884057970972,
+            "largest_cluster_fraction": 0.8320869565217361
+          }
+        ]
+      },
+      "checks": {
+        "A_mc_matches_exact_solvus_within_10pct": true,
+        "A_dispersed_atoms_coexist_with_island_x_sat_gt_0": true,
+        "B_low_T_both_starts_sintered_largest_cluster_gt_0.5": true,
+        "B_high_T_both_starts_dispersed_largest_cluster_lt_0.2": true,
+        "B_start_independent_isolated_fraction_within_0.05": true,
+        "C_cycle_reversible": true
+      },
+      "all_checks_pass": true,
+      "wall_seconds": 613.5
+    }
+  },
+  "proof_file": "artifacts/zmlinaric-spec-audit-baseline/entropy_redispersion_benchmark.py"
+}
