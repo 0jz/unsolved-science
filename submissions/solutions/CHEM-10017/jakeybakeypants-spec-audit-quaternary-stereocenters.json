@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10017",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10017 has a truncated title, duplicates CHEM-10015, and leaves 'unified catalytic strategy', 'arbitrary substituents', and 'high enantioselectivity' undefined with a pending verifier (verifiers/pending/chem-10017); formalized into anti-loophole benchmark CHEM-10017-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10017.py",
+  "payload": {
+    "problem_id": "CHEM-10017",
+    "title": "Can a unified catalytic strategy be developed to construct all-carbon quaternary stereocenters with...",
+    "benchmark_id": "CHEM-10017-B1",
+    "audit_findings": {
+      "catalog_overlap_and_truncated_title": "Catalog title is truncated ('with...') and near-duplicates CHEM-10015 ('quaternary carbon atom with arbitrary substituents and stereochemistry').",
+      "undefined_quantifiers": "No numeric definition of 'unified' (single catalyst/ligand manifold vs multi-step library), 'arbitrary substituents' (e.g., unactivated acyclic Me/Et/Pr/t-Bu tetra-alkyls vs activated carbonyl/allylic substrates), or 'high enantioselectivity' (% ee threshold, yield, temperature).",
+      "crossref_literature_resolved": [
+        {
+          "doi": "10.1038/nature14007",
+          "title": "Catalytic enantioselective synthesis of quaternary carbon stereocentres",
+          "journal": "Nature",
+          "year": 2014,
+          "citations": 1043
+        }
+      ],
+      "pubchem_quaternary_targets": [
+        {
+          "label": "camphor",
+          "cid": 2537,
+          "formula": "C10H16O",
+          "atom_stereo_count": 2
+        },
+        {
+          "label": "paclitaxel",
+          "cid": 36314,
+          "formula": "C47H51NO14",
+          "atom_stereo_count": 11
+        },
+        {
+          "label": "strychnine",
+          "cid": 441071,
+          "formula": "C21H22N2O2",
+          "atom_stereo_count": 6
+        },
+        {
+          "label": "morphine",
+          "cid": 5288826,
+          "formula": "C17H19NO3",
+          "atom_stereo_count": 5
+        }
+      ],
+      "eyring_ddG_sensitivity_298K": {
+        "ee_80_pct": {
+          "er": 9.0,
+          "ddG_kcal_mol": 1.302
+        },
+        "ee_90_pct": {
+          "er": 19.0,
+          "ddG_kcal_mol": 1.745
+        },
+        "ee_95_pct": {
+          "er": 39.0,
+          "ddG_kcal_mol": 2.171
+        },
+        "ee_99_pct": {
+          "er": 199.0,
+          "ddG_kcal_mol": 3.136
+        },
+        "dft_1kcal_uncertainty_around_1.74kcal": {
+          "lower_0.74kcal_ee_pct": 55.42,
+          "nominal_1.74kcal_ee_pct": 89.93,
+          "upper_2.74kcal_ee_pct": 98.06
+        }
+      },
+      "verification_gap": "Assigned tier3_hybrid_lab / protocol_peer_review with unimplemented verifiers/pending/chem-10017 and no standardized substrate scope matrix."
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10017-B1",
+      "name": "Unactivated Acyclic & Polycyclic All-Carbon Quaternary Stereocenter Enantioselectivity Benchmark",
+      "track_a_experimental_unified_catalyst_scope": {
+        "requirement": "Single catalytic reaction manifold (one chiral catalyst/ligand family, <= 5 mol% loading, zero chiral auxiliaries) evaluated across a pre-registered >= 24-substrate matrix spanning all 4 hard all-carbon quaternary classes: (1) acyclic unactivated tetra-alkyl (e.g., Me/Et/n-Pr/i-Bu), (2) aryl/alkenyl + sterically congested alkyl (i-Pr/t-Bu), (3) beta-quaternary carbonyl-free alkenes/alkanes, and (4) bridged/spiro polycyclic cores.",
+        "pass_criteria": "Achieve >= 90% ee (>= 19:1 er, ddG_act >= 1.745 kcal/mol at 298 K) and >= 75% isolated yield across >= 20/24 substrates (and >= 85% ee on >= 4/6 unactivated acyclic tetra-alkyl entries), verified by chiral HPLC/SFC traces and X-ray/VCD absolute configuration."
+      },
+      "track_b_calibrated_ts_prediction": {
+        "requirement": "Out-of-sample transition-state ensemble prediction of er for >= 20 unseen catalyst-substrate pairs.",
+        "pass_criteria": "Mean absolute error <= 0.35 kcal/mol on ddG_act (sufficient to separate 55% ee from 98% ee, unlike +/- 1.0 kcal/mol uncalibrated DFT)."
+      },
+      "explicit_non_passes": [
+        "Activated cyclic malonate/oxindole/beta-ketoester alkylations presented as solving 'arbitrary substituents'",
+        "Uncalibrated DFT transition-state models with +/- 1.0 kcal/mol uncertainty (spanning 55.42% to 98.06% ee at 298.15 K)",
+        "Stoichiometric chiral auxiliaries or multi-catalyst libraries where each substrate class uses an unrelated reaction"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10017/artifacts/jakeybakeypants-audit-chem-10017.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10017 has three specification loopholes: (1) Truncated title & catalog duplication: the title is truncated ('with...') and near-duplicates CHEM-10015 while missing a concrete definition of 'unified catalytic strategy', 'arbitrary substituents', and 'high enantioselectivity'; (2) Activated-substrate cherry-picking & DFT uncertainty loophole: Quasdorf & Overman (2014, DOI:10.1038/nature14007, 1,043 Crossref citations) shows high ee is routine for activated cyclic/carbonyl substrates yet fails for unactivated acyclic tetra-alkyl quaternary centers, while our live Eyring audit at 298.15 K proves +/- 1.0 kcal/mol DFT ddG_act error spans 55.42% to 98.06% ee (90% ee requires 1.745 kcal/mol, 99% ee requires 3.136 kcal/mol); (3) Missing verifier: verifiers/pending/chem-10017 is unimplemented and PubChem stores zero stereoselectivity metrics for quaternary natural products (camphor CID 2537, paclitaxel CID 36314, strychnine CID 441071, morphine CID 5288826).",
+    "proposed_fix": "Restore the full title, cross-link CHEM-10017 with CHEM-10015, and formalize anti-loophole benchmark CHEM-10017-B1: require a single chiral catalyst/ligand manifold (<= 5 mol% loading, zero chiral auxiliaries) achieving >= 90% ee and >= 75% yield across >= 20/24 pre-registered substrates spanning acyclic unactivated tetra-alkyl, congested aryl-alkyl, carbonyl-free, and polycyclic classes (verified by chiral HPLC/SFC + X-ray/VCD), plus out-of-sample ddG_act MAE <= 0.35 kcal/mol for computational models."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Organic_chemistry_problems",
+    "https://doi.org/10.1038/nature14007",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/36314",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/441071"
+  ]
+}
