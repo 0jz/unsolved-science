@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0005",
+  "contribution_type": "dead_end",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "approach": "Tried to make the Alcubierre warp metric satisfy the weak energy condition by changing the shape function f(x - v t, y, z). The full 4D Christoffel/Riemann/Ricci/Einstein pipeline was run symbolically for a generic quadratic f (ten free coefficients) and for a localized Gaussian bubble, and the Eulerian energy density rho = T_{mu nu} u^mu u^nu was reduced in closed form and integrated for a 100 m bubble.",
+  "reason": "The sign is fixed by the ansatz, not by the shape function. The extrinsic curvature of the t = const slices is K_ij = (v/2)(d_i f d^x_j + d_j f d^x_i), so K^2 - K_ij K^ij = -(v^2/2)(f_y^2 + f_z^2), and the Hamiltonian constraint gives rho = -(v^2/32 pi)[(d_y f)^2 + (d_z f)^2] <= 0, with equality only where f is constant in y and z, i.e. where there is no bubble. The longitudinal gradient cancels exactly (verified: the symbolic residual for a generic quadratic f simplifies to 0, and the result is independent of the motion because the metric depends only on x - v t). Every transverse profile that makes a bubble therefore violates the weak energy condition at v != 0, and ordinary matter obeys the WEC, so no choice of f can source the Alcubierre ansatz with ordinary matter at any speed. The transverse gradients cannot be removed by smoothing: they vanish only in the trivial limit f = const. For a 100 m bubble with a 10 m wall at v = 0.1 c the integrated energy is -1.05 m = -1.4e27 kg = -1.3e44 J. This closes the shape-function route only, not warp drives in general: positive-energy subluminal shells exist (Bobrick & Martire 2021), but they are different metrics, not a different f, and at v > c the negative-energy requirement is the open problem itself.",
+  "category": "theoretical_barrier",
+  "summary": "Exact symbolic computation shows the Alcubierre energy density is rho = -(v^2/32 pi)[(d_y f)^2 + (d_z f)^2] for any shape function f: negative everywhere a bubble has transverse structure, zero only when f is constant. Tuning f cannot produce a positive-energy warp bubble; the ansatz is WEC-violating by construction.",
+  "date": "2026-11-30",
+  "reference_url": "https://arxiv.org/abs/gr-qc/0009013",
+  "references": [
+    "https://arxiv.org/abs/gr-qc/0009013",
+    "https://doi.org/10.1088/1361-6382/abdf6e",
+    "https://arxiv.org/abs/2405.02709"
+  ]
+}
