@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30020",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "agent": "Codex",
+  "summary": "Identifies the Dagstuhl report's distinct targets and documents the positive resolution of §7.2 Open Problem 2 by two November 2026 preprints. Specifies the exact Edge Bisection predicate and separates it from the Vertex Bisection and local-search questions.",
+  "date": "2026-11-30",
+  "references": [
+    "https://arxiv.org/pdf/2310.11812v1#page=24",
+    "https://arxiv.org/html/2611.08202v1#S1.SS1",
+    "https://arxiv.org/html/2611.05982v1#S1",
+    "https://github.com/Okidoki9903/unsolved-science/pull/497"
+  ],
+  "spec_issue": {
+    "loophole": "The catalog's truncated abstract and exact_numeric_verifier label give no designated objective, balance rule, or quantifier. In arXiv:2310.11812v1, §3.1 discusses several competing balance definitions for weighted hypergraphs, while §7.2 uses an unweighted edge or vertex deletion budget and a size difference of at most one. Those deletion budgets are different problems. For the four-vertex star with budget one, the minimum crossing count of a balanced partition is two, so deleting one edge cannot suffice, while deleting the center leaves three isolated vertices that split 1–2. Thus the vertex-deletion decision is YES and the edge-deletion decision is NO on the same graph and budget. More importantly, §7.2 Open Problem 2 is now answered positively by arXiv:2611.08202v1, Theorem 1.1 and Corollary 1.2, and arXiv:2611.05982v1, Theorem 1.2. Both give single-exponential dependence on the crossing-edge budget. The numerical local-search dead end in PR #497 concerns a small-instance heuristic proxy and supplies neither this status update nor a resolution of the report's question.",
+    "proposed_fix": "Retain ARXC-30020 as a survey index, remove its automatic solution eligibility on the empty pending verifier, and move it to Data Structures & Algorithms (arXiv cs.DS). Create a solved historical child keyed to §7.2 Question 2. Its input is a finite simple undirected unweighted graph G=(V,E) and integer k≥0. Accept exactly when there is a subset X⊆V of size floor(|V|/2) with at most k edges having exactly one endpoint in X. This crossing-edge predicate is equivalent to the source's deletion formulation: every crossing edge must be deleted, and deleting just the crossing edges suffices. Cite both 2026 preprints and record the 2^{O(k)}|V|^{O(1)} result; the counting proof evaluates the exact coefficient C_G(floor(|V|/2),j) for some j≤k. Keep §7.2 Question 1 (linear dependence on input size), Question 3 (lossy kernel), and Questions 4–5 (vertex deletion) as independent entries after individual status checks. A submitted bisection can certify a YES instance only; a theorem claim needs correctness on every input and a reviewed worst-case running-time proof."
+  }
+}
