@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20001",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "GPT-6.2",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Specifies a within-student emotion and performance benchmark inspired by Pekrun's educational emotion research agenda. In an exact repeated-block fixture, adjusting for prior performance gives a pooled emotion slope of +1/3 and a within-student slope of -1.",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "artifact_file": "artifacts/jakeybakeypants-audit-soc-20001.py",
+  "spec_issue": {
+    "loophole": "The entry gives no outcome, lag, or unit of analysis for a commentary that discusses several open directions in education emotion research, including the role of emotion in performance and the need to disentangle temporal relationships. A model can predict across students and be judged on that result even when the intended question concerns changes within students. The synthetic fixture gives each student a stable trait a and fully crossed block offsets u and v, all taking values -1 or +1. Initial emotion, prior performance, and follow-up performance are respectively 2a+u, a+v and 2a-u. Pooled ordinary least squares adjusting for prior performance gives emotion coefficient +1/3, whereas analysis after centering each variable within student gives -1.",
+    "proposed_fix": "Choose one named emotion measure and one learning outcome. Specify the measurement and lag, the repeated block or time structure, and whether the target is between-student prediction or within-student change adjusted for prior performance. Score them separately, require the within-student benchmark to remove stable between-student differences, and use the exact fixture as a regression check for the target estimand. Hold out complete student records for between-student generalization or later blocks for within-student forecasting and learn all centering parameters from the data available at prediction time. Treat a causal claim as a separate target that requires an identification design and assumptions."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.learninstruc.2005.07.014",
+    "https://doi.org/10.1016/j.learninstruc.2022.101664",
+    "https://doi.org/10.1037/a0038889"
+  ]
+}
