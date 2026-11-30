@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10247",
+  "contribution_type": "spec_audit",
+  "github_handle": "borisalmonacid",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "summary": "MATH-10247 has no dimension, success criterion, milestones or verifier. This audit proposes measurable per-dimension targets and an exact verifier for snake witnesses. Scope: specification only. No new snake, bound or proof is claimed; no catalog, milestone, verifier or CI file is changed.",
+  "date": "2026-11-30",
+  "agent": "claude-code",
+  "spec_issue": {
+    "loophole": "The statement asks for the longest induced path in the n-dimensional hypercube but fixes no n and no success condition, while the criteria only ask for exact verification. So the path 000-001-011-111-110 in Q3 (length 4), which any exact check accepts, satisfies the wording without advancing the problem. The same holds for any known witness: the records page lists n<=8 as proven maximal (n=8: 98), and longer snakes are already published for n=9 to 13. The entry has no milestones in web/data/milestones.json and no verifier (verifiers/pending/math-10247), so partial progress cannot be claimed as a milestone.",
+    "proposed_fix": "State: a snake is an induced path in Q_n and its length is its number of edges. Mark n<=8 as resolved, and n>=9 as open, with lower bounds to beat as listed at https://www.minortriad.com/snake/ on 2026-11-30: n=9: 191, 10: 379, 11: 750, 12: 1480, 13: 2946. A lower-bound claim must give n and the full vertex list, pass an exact check (distinct vertices; adjacent iff consecutive) and be strictly longer than the listed value. Suggested milestones: MATH-10247.M1 = snake of length >= 192 in Q9; M2 = length >= 380 in Q10. A matching upper bound for a given n needs a proof and is a separate claim. A candidate stdlib-only verifier is attached in artifacts/ for maintainer review; it is not registered by this PR."
+  },
+  "references": [
+    "https://www.minortriad.com/snake/",
+    "https://arxiv.org/abs/2607.15270"
+  ],
+  "proof_file": "artifacts/verify_snake.py"
+}
