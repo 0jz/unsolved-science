@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30054",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30054.py",
+  "summary": "Spec audit of ARXC-30054 (Hamdi et al. 2021, arXiv:2103.17128v1, 'Spatiotemporal Data Mining: A Survey on Challenges and Open Problems'). Live inspection reveals four critical specification defects: (1) taxonomic misclassification under 'Cybersecurity & Cryptography' despite arXiv subjects 'Machine Learning (cs.LG); Databases (cs.DB)'; (2) statement truncation at 356 chars mid-sentence ('We attempt to fill this gap by...') out of a 1,310-char abstract; (3) non-executable verifier metadata ('tier1_formal' / 'exact_numeric_verifier' with missing 'verifiers/pending/arxc-30054') on a 46-heading literature survey; and (4) missing anti-loophole evaluation rules for non-IID spatiotemporal split leakage (Sec 3.1.3) and Modifiable Areal Unit Problem grid discretization (Sec 3.3). A deterministic Python 3.12 audit demonstrates random-CV leakage suppressing RMSE from 0.54438 to 0.39303 (1.385086x ratio) and grid aggregation reversing Pearson correlation from +0.884659 (8x8) to -1.0 (4x4/2x2), motivating anti-loophole benchmark ARXC-30054-B1.",
+  "spec_issue": {
+    "loophole": "ARXC-30054 exhibits four specification loopholes: (1) Domain misclassification tags an ML/databases STDM survey ('cs.LG; cs.DB') under 'Cybersecurity & Cryptography'. (2) The catalog statement is truncated mid-sentence at 356 chars ('...We attempt to fill this gap by...'), omitting the survey's actual 3-part taxonomy across 46 HTML headings (22 subsections in Sec 3 General STDM Challenges, 7 in Sec 4 Task Challenges, 6 in Sec 5 Application Challenges). (3) Verification claims 'tier1_formal' and 'exact_numeric_verifier' while 'verifiers/pending/arxc-30054' does not exist on disk and a taxonomy survey has no formal theorem or exact numerical target. (4) Without canonical task formalization, an STDM submission can game evaluation via two failure modes highlighted in Sec 3: (a) Non-IID split leakage (Sec 3.1.3)—evaluating on a random K-fold split lets predictors interpolate from adjacent t-1/t+1 or neighboring cells, cutting RMSE from 0.54438 (chronological+spatial block holdout) to 0.39303 (1.385086x error inflation); and (b) MAUP/Region Discretization cherry-picking (Sec 3.3)—re-binning an 8x8 grid to 4x4 or 2x2 flips Pearson r from +0.884659 to -1.0 (1.884659 sign-reversal spread).",
+    "proposed_fix": "Replace the unsolvable survey prompt with concrete, anti-loophole benchmark ARXC-30054-B1 and update catalog metadata: (1) Reclassify subfield from 'Cybersecurity & Cryptography' to 'Data Mining & Machine Learning' matching arXiv 'cs.LG; cs.DB'; (2) Replace the 356-char truncated snippet with the full 1,310-char abstract; (3) Change verification tier/adapter from 'tier1_formal' / 'exact_numeric_verifier' to a reproducible 'tier2_empirical' STDM evaluation harness; (4) Lock ARXC-30054-B1 to (a) fixed spatiotemporal discretization granularity (Delta_x, Delta_y, Delta_t) declared a priori so solvers cannot exploit MAUP aggregation bias (Sec 3.3), (b) mandatory chronological + spatial-block holdout splits with buffer margins (Sec 3.1.3) prohibiting random K-fold interpolation from co-located or future timestamps, and (c) multi-scale stability and concept-drift metrics across non-stationary horizons, verified deterministically via artifacts/jakeybakeypants-audit-arxc-30054.py."
+  },
+  "payload": {
+    "audit_scope": "Catalog record, live arXiv:2103.17128v1 metadata/HTML taxonomy, and deterministic STDM loophole simulations",
+    "catalog_audit": {
+      "problem_id": "ARXC-30054",
+      "catalog_field": "Computer Science",
+      "catalog_subfield": "Cybersecurity & Cryptography",
+      "scinet_subfield_id": "computer-science__cybersecurity-cryptography",
+      "statement_chars": 356,
+      "statement_truncated_ellipsis": true,
+      "verification_tier": "tier1_formal",
+      "verification_adapter": "exact_numeric_verifier",
+      "verifier_repo": "verifiers/pending/arxc-30054",
+      "verifier_repo_exists": false
+    },
+    "arxiv_live_audit": {
+      "arxiv_id": "2103.17128v1",
+      "title": "Spatiotemporal Data Mining: A Survey on Challenges and Open Problems",
+      "author_count": 6,
+      "citation_date": "2021/03/31",
+      "subjects": "Machine Learning (cs.LG); Databases (cs.DB)",
+      "abstract_chars": 1310,
+      "html_heading_count": 46,
+      "sec3_subsections": 22,
+      "sec4_subsections": 7,
+      "sec5_subsections": 6
+    },
+    "loophole_demonstrations": {
+      "non_iid_split_leakage": {
+        "grid_shape": "40x8x8",
+        "random_split_test_points": 486,
+        "random_split_leak_rmse": 0.39303,
+        "blocked_holdout_test_points": 160,
+        "blocked_holdout_rmse": 0.54438,
+        "error_inflation_ratio": 1.385086
+      },
+      "maup_discretization": {
+        "pearson_r_8x8_fine": 0.884659,
+        "pearson_r_4x4_medium": -1.0,
+        "pearson_r_2x2_coarse": -1.0,
+        "sign_reversal_spread": 1.884659
+      }
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "ARXC-30054-B1",
+      "recommended_subfield": "Machine Learning / Spatiotemporal Data Mining (cs.LG; cs.DB)",
+      "recommended_tier": "tier2_empirical",
+      "required_controls": [
+        "Strict chronological cutoff t < T_split and spatial-block quarantine (no random K-fold splitting across coupled cells)",
+        "Pre-registered fixed spatial/temporal discretization (Delta_x, Delta_y, Delta_t) with mandatory multi-scale MAUP sensitivity reporting",
+        "Exact baseline comparison on standardized blocked holdout RMSE and multi-resolution rank preservation"
+      ]
+    }
+  },
+  "references": [
+    "https://arxiv.org/abs/2103.17128v1",
+    "https://arxiv.org/html/2103.17128v1"
+  ]
+}
