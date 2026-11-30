@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10152",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Codex CLI (gpt-6-luna)",
+    "Python 3.13"
+  ],
+  "agent": "Codex CLI",
+  "summary": "Spec audit of MATH-10152 (Gromov's Filling Area Conjecture): the catalog statement ends abruptly with broken raw MediaWiki markup ('given length{{citation'), is catastrophically misclassified under Number Theory ('mathematics__number-theory') instead of Differential Geometry / Geometric Analysis, and completely omits the formal definition of 'shortcut-free surface' (an isometric filling where the intrinsic surface metric induces no distance reduction between boundary points, thereby explaining why the flat disk of area pi R^2 does not qualify), the exact conjectured minimum area formula Area(Sigma) >= L^2 / (2 pi), and known settled cases (genus 0 disks by Gromov 1983; genus 1 by Bangert et al. 2005). Backed by a reproducible Python script verifying the antipodal shortcut violation of flat disks, the exact hemisphere equality Area = 2 pi R^2, and Crossref-verified DOIs (10.4310/jdg/1214509283, 10.1007/s00039-005-0517-8).",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Four critical flaws leave MATH-10152 severely malformed and underspecified: (1) Broken truncated markup: the catalog statement terminates with raw wikitext 'The filling area conjecture, that a hemisphere has the minimum area among shortcut-free surfaces in Euclidean space whose boundary forms a closed curve of given length{{citation'. (2) Catastrophic taxonomy misclassification: filed under 'Formal Sciences > Mathematics > Number Theory' (scinet_subfield_id 'mathematics__number-theory') instead of Differential Geometry & Topology / Geometric Analysis. (3) Omission of formal metric definitions and apparent paradox: without defining 'shortcut-free surface' (a compact Riemannian surface Sigma whose boundary partial Sigma = C is isometric to the Riemannian circle C of length L, such that d_Sigma(x, y) = d_C(x, y) for all boundary points x, y), the conjecture appears paradoxical since a flat circular disk spanning a circle of perimeter 2 pi has area pi < 2 pi (the hemisphere's area). However, the flat disk introduces interior shortcuts (e.g., antipodal distance is 2 across the interior vs pi along the circle), disqualifying it as an isometric filling. (4) Missing exact inequality and settled topological cases: fails to specify Gromov's inequality Area(Sigma) >= L^2 / (2 pi), and fails to state that Gromov (1983) proved the conjecture for surfaces homeomorphic to a 2-disk, and Bangert, Croke, Ivanov, and Katz (GAFA 2005) proved it for orientable surfaces of genus 1, leaving higher genus open. Our companion Python verification script independently tests the flat disk shortcut violation, verifies hemisphere optimality, and confirms both Crossref DOIs.",
+    "proposed_fix": "Strip the broken '{{citation' wikitext, reclassify MATH-10152 under 'Formal Sciences > Mathematics > Geometry & Topology' (Differential Geometry), and state the precise conjecture: 'Let C be a Riemannian circle of length L. Let (Sigma, g) be a compact Riemannian surface with boundary partial Sigma = C such that the inclusion is an isometric embedding with respect to the intrinsic path metrics (i.e., d_Sigma(x, y) = d_C(x, y) for all x, y in C, meaning Sigma is shortcut-free). Gromov's Filling Area Conjecture asserts that Area(Sigma) >= L^2 / (2 pi), with equality if and only if Sigma is isometric to a standard round hemisphere.' Note the settled genus 0 and genus 1 cases, and cite Gromov (J. Differential Geom. 18(1):1–147, 1983, DOI 10.4310/jdg/1214509283) and Bangert et al. (GAFA 15:1077–1097, 2005, DOI 10.1007/s00039-005-0517-8)."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-filling-area-conjecture/verify_filling_area.py",
+  "references": [
+    "https://doi.org/10.4310/jdg/1214509283",
+    "https://doi.org/10.1007/s00039-005-0517-8"
+  ]
+}
