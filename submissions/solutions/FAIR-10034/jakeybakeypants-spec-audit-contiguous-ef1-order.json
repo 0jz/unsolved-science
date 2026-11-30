@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FAIR-10034",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "GPT-6.2",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Separates fixed-order decisions from flexible-order search for contiguous binary EF1, updates the complexity references, and verifies a six-item instance where imposing the agent order destroys all fair solutions.",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "artifact_file": "artifacts/jakeybakeypants-audit-fair-10034.py",
+  "spec_issue": {
+    "loophole": "The catalog jumps from continuous cake-cutting query complexity to a discrete enumeration baseline without specifying valuation encoding, agent order, or which input parameters can vary. An implementation that enumerates boundaries but fixes the left-to-right agent order can reject instances for which flexible-order contiguous EF1 exists. The exact binary fixture has three agents and six goods, from left to right valued solely by agents (2,2,1,1,0,0). The fixed order (0,2,1) has no EF1 allocation over all 28 cut pairs, including repeated cuts, while order (2,1,0) with cuts (2,4) gives every agent both of its valued goods.",
+    "proposed_fix": "State that the input is an explicit binary additive valuation matrix and a path. For the flexible-order search variant, return nondecreasing cuts from 0 to m and a permutation assigning all n blocks, possibly empty, to agents. Accept exactly when each evaluator values every other block at most one unit above its own. With m goods and n agents, a simple complete baseline enumerates n! times binom(m+n-1,n-1) encoded candidates. This baseline is polynomial in m for constant n. With n as part of the input, mark flexible-order existence as guaranteed by Igarashi (AAAI 2023) and cite Kawase, Roy and Sanpui (arXiv v2, November 2026, Theorem 2) for the PPAD-completeness of flexible-order search, even for balanced disjoint binary values. Keep fixed-order, whose existence decision is NP-hard according to AAMAS 2024 Theorem 3.7, as a separate benchmark. Attribute the flexible-order classification to the preprint."
+  },
+  "references": [
+    "https://doi.org/10.1609/aaai.v37i5.25705",
+    "https://ifaamas.csc.liv.ac.uk/Proceedings/aamas2024/pdfs/p2327.pdf",
+    "https://arxiv.org/abs/2610.19690v2"
+  ]
+}
