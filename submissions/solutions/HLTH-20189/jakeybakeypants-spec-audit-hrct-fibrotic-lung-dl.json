@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20189",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20189: the 2020 Lancet Respiratory Medicine review is an unmeasurable OpenAlex placeholder with no machine verifier. A live 4-API audit (Crossref, Ensembl REST, Open Targets v4, ClinicalTrials.gov v2) shows 97 IPF HRCT/qCT/DL trials yet only 2 pairing deep learning with FVC and 3 with survival/transplant, while a deterministic CT kernel/inspiration-shift simulation induces +11.31 pp spurious HAA fibrosis progression on unchanged lung parenchyma. Formalizes HLTH-20189-B1.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20189.py",
+  "payload": {
+    "problem_id": "HLTH-20189",
+    "title": "Imaging research in fibrotic lung disease; applying deep learning to unsolved problems",
+    "source_paper": {
+      "citation": "Walsh, S. L. F., et al. Imaging research in fibrotic lung disease; applying deep learning to unsolved problems. The Lancet Respiratory Medicine (2020). doi:10.1016/s2213-2600(20)30003-5",
+      "type": "Review/viewpoint outlining unsolved deep-learning HRCT problems in fibrotic ILD (UIP classification, quantitative progression, scanner/kernel harmonization, and clinical-trial endpoint validation).",
+      "what_catalog_omits": "No multi-vendor CT scanner/reconstruction-kernel invariance requirement, no inspiratory lung-volume / slice-thickness QC, no distinction between cross-sectional UIP pattern classification vs. longitudinal FVC/mortality progression prediction, no antifibrotic (nintedanib/pirfenidone) or genetic (MUC5B/TERT) confounder adjustment, and no registered verifier."
+    },
+    "method": "Audited the HLTH-20189 catalog entry (web/data/shards/health-sciences.json) and repository verifier registry (verifiers/), then ran a zero-dependency Python 3.12 script querying four live public APIs—Crossref (doi:10.1016/s2213-2600(20)30003-5), Ensembl REST (MUC5B, TERT, SFTPC, DSP, TGFB1), Open Targets Platform v4 GraphQL (IPF EFO_0000768), and ClinicalTrials.gov REST API v2 (IPF/ILD HRCT/DL/FVC/survival trials)—plus a deterministic CT reconstruction-kernel Hounsfield-Unit shift simulation.",
+    "result": "Spec audit, not a deep-learning imaging claim: HLTH-20189 is an unmeasurable OpenAlex placeholder with non-existent verifier_repo 'verifiers/pending/hlth-20189'. Live ClinicalTrials.gov v2 shows 97 IPF HRCT/qCT/DL trials and 36 ILD AI/DL trials, yet only 2 pairing deep learning with FVC and 3 with mortality/transplant; meanwhile, a sharp-vs-soft kernel + inspiration offset alone produces +11.31 percentage points of spurious high-attenuation-area (HAA > -700 HU) progression on unchanged lung parenchyma. Formalizes multi-vendor longitudinal HRCT benchmark HLTH-20189-B1.",
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (10.1016/s2213-2600(20)30003-5), Ensembl REST API (GRCh38), Open Targets Platform v4 GraphQL (EFO_0000768), ClinicalTrials.gov REST API v2, and deterministic HU kernel-shift simulation (seed 20261130), queried 2026-11-30T02:13:01Z.",
+      "caveats": [
+        "The HU kernel-shift simulation illustrates the physical sensitivity of uncalibrated attenuation/texture metrics to CT reconstruction kernel and inspiratory depth; real 3D CNN/ViT models can also learn vendor-specific noise textures as shortcuts unless evaluated on unseen scanner vendors.",
+        "ClinicalTrials.gov counts capture registered prospective studies; retrospective OSIC / single-center HRCT studies are not always registered and frequently lack external multi-vendor validation."
+      ]
+    },
+    "key_numbers": {
+      "audit_timestamp_utc": "2026-11-30T02:13:01Z",
+      "crossref_year": 2020,
+      "crossref_citations": 73,
+      "ipf_genes_audited": 5,
+      "tert_ipf_ot_score": 0.7319,
+      "muc5b_ipf_ot_score": 0.5389,
+      "dsp_ipf_ot_score": 0.4663,
+      "sftpc_ipf_ot_score": 0.3849,
+      "tgfb1_ipf_ot_score": 0.0727,
+      "ctgov_ipf_qct_hrct_dl_trials": 97,
+      "ctgov_ild_dl_ml_ai_trials": 36,
+      "ctgov_ipf_dl_fvc_trials": 2,
+      "ctgov_ipf_dl_survival_transplant_trials": 3,
+      "soft_kernel_haa_pct": 0.39,
+      "sharp_kernel_shifted_haa_pct": 11.7,
+      "spurious_haa_increase_pp": 11.31,
+      "verifier_repo_present_in_repo": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20189-B1",
+      "name": "Multi-Vendor, Kernel-Invariant Longitudinal HRCT Progression & Survival Benchmark in Fibrotic ILD",
+      "external_multi_vendor_and_kernel_invariance": "Mandate strict patient-disjoint AND hospital/scanner-vendor-disjoint external validation spanning >= 3 CT scanner vendors (Siemens, GE, Philips, Canon) and both sharp (lung/bone) and soft (standard) reconstruction kernels with slice thickness <= 1.5 mm. Require a paired same-patient kernel-invariance test (same raw projection reconstructed with soft vs. sharp kernel) achieving intraclass correlation ICC >= 0.90 and mean absolute fibrosis-extent shift <= 2.0 percentage points, plus inspiratory lung-volume normalization.",
+      "clinical_progression_and_survival_endpoints": "Evaluate on a pre-registered external cohort (N >= 300 fibrotic ILD patients across >= 3 centers, >= 52-week longitudinal follow-up) with two co-primary clinical endpoints: (1) 52-week progression prediction (FVC decline >= 10% predicted or composite progressive pulmonary fibrosis criteria) achieving AUROC >= 0.80 and outperforming baseline clinical GAP index + baseline FVC + visual radiologist score by >= +0.06 AUROC (DeLong p < 0.01); AND (2) transplant-free survival prediction achieving Harrell's C-index >= 0.75 with significant added prognostic value (likelihood-ratio p < 0.01) after multivariable adjustment for baseline FVC, DLCO, age, sex, antifibrotic therapy (nintedanib/pirfenidone), and genetic risk strata (MUC5B/telomere/TERT where available).",
+      "uip_diagnostic_subtrack": "For ATS/ERS/JRS/ALAT UIP pattern classification claims, require multi-reader consensus (weighted kappa >= 0.70 against >= 3 thoracic radiologists + multidisciplinary discussion/histopathology gold standard) with cross-vendor AUROC drop <= 0.03.",
+      "explicit_non_passes": [
+        "Single-center or single-vendor HRCT cross-validation without unseen-vendor external testing and same-patient soft-vs-sharp kernel invariance (ICC >= 0.90)",
+        "Slice-level random train/test splitting where CT slices from the same patient appear in both train and test",
+        "Predicting concurrent FVC from the same-day CT or reporting HAA/texture progression without inspiratory lung-volume QC (vulnerable to +11.3 pp spurious kernel/inspiration shift)",
+        "Evaluating only cross-sectional UIP classification against a single radiologist without longitudinal FVC decline or transplant-free survival validation",
+        "Unadjusted prognostic claims ignoring baseline FVC/DLCO, GAP index, or concurrent nintedanib/pirfenidone antifibrotic treatment"
+      ]
+    },
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/HLTH-20189/artifacts/jakeybakeypants-baseline-audit-hlth20189.py` (Python 3.12 standard library only, zero external dependencies). It queries live Crossref, Ensembl REST, Open Targets v4 GraphQL (IPF EFO_0000768), and ClinicalTrials.gov v2 APIs plus runs the deterministic CT kernel-shift HU simulation, writes `jakeybakeypants-baseline-results-hlth20189.json`, and exits 0 only if all 4 APIs succeed and kernel-shift spurious HAA increase >= 5 pp.",
+    "limitations": "This is a specification formalization, public multi-API registry audit, and synthetic HU kernel-shift demonstration only. It does not train a deep-learning CT model, does not access patient DICOM scans, and does not claim progress toward solving HLTH-20189."
+  },
+  "spec_issue": {
+    "loophole": "The catalog statement for HLTH-20189 is only an unmeasurable OpenAlex boilerplate ('Peer-reviewed open frontier (2020, 93 citations) in Medicine & Clinical Sciences > Pulmonary & Critical Care. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.') referencing a 2020 Lancet Respiratory Medicine review (doi:10.1016/s2213-2600(20)30003-5) with non-existent verifier_repo 'verifiers/pending/hlth-20189'. It specifies no CT scanner/kernel invariance rule, no inspiratory lung-volume QC, no longitudinal clinical progression endpoint, and no antifibrotic/baseline-FVC confounder adjustment. Our live 4-API audit (Crossref, Ensembl, Open Targets v4 across TERT/MUC5B/DSP/SFTPC/TGFB1, ClinicalTrials.gov v2) + deterministic HU simulation exposes three concrete loopholes: (1) Clinical validation gap: across 97 IPF HRCT/qCT/DL trials and 36 ILD AI/DL trials on ClinicalTrials.gov, only 2 pair deep learning with FVC and only 3 with survival/transplant; (2) Scanner/kernel & inspiration-shift confounding: on identical unchanged lung parenchyma, switching from a soft kernel to a sharp kernel with a +20 HU inspiration/calibration offset inflates high-attenuation-area (HAA > -700 HU) fibrosis extent from 0.39% to 11.70% (+11.31 pp spurious progression); (3) Unconstrained shortcut evaluation: slice-level patient leakage, single-vendor cross-validation, or predicting same-day FVC without incremental value over GAP/baseline FVC would pass.",
+    "proposed_fix": "Formalize HLTH-20189 as benchmark HLTH-20189-B1: (1) Require strict patient-disjoint and scanner-vendor-disjoint external validation across >=3 CT vendors (Siemens/GE/Philips/Canon) and both soft and sharp kernels (slice <=1.5 mm), with paired same-patient kernel-invariance ICC >=0.90 (mean absolute fibrosis shift <=2.0 pp) and inspiratory lung-volume normalization. (2) Require prospective/external longitudinal validation (N>=300 fibrotic ILD patients, >=3 centers, >=52 weeks) achieving BOTH 52-week FVC>=10% progression AUROC >=0.80 (beating GAP + baseline FVC + visual score by >=+0.06 AUROC, DeLong p<0.01) AND transplant-free survival C-index >=0.75 with significant added value (LR p<0.01) adjusted for baseline FVC, DLCO, age, sex, antifibrotic therapy (nintedanib/pirfenidone), and genetic risk strata. (3) For UIP classification sub-track, require weighted kappa >=0.70 against >=3 thoracic radiologists + MDD/histopathology with cross-vendor AUROC drop <=0.03. Explicit non-passes: single-vendor CV, slice-level patient leakage, uncalibrated kernel/inspiration HAA shifts, same-day FVC prediction, and unadjusted prognostic claims."
+  },
+  "references": [
+    "https://doi.org/10.1016/s2213-2600(20)30003-5",
+    "https://rest.ensembl.org/",
+    "https://api.platform.opentargets.org/api/v4/graphql",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
