@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20014",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: HLTH-20014 wraps a 2024 Cureus narrative review on VR healthcare education in an inapplicable docker_benchmark stub; live Crossref/ClinicalTrials.gov v2 audit shows only 4.7% of 129 VR education trials post results, 15.5% test OSCE/clinical transfer, 3.9% test longitudinal retention, and 7.8% track cybersickness, formalizing HLTH-20014-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20014.py",
+  "spec_issue": {
+    "loophole": "HLTH-20014 points to a 2024 narrative review ('Immersive Virtual Learning Environments for Healthcare Education: State-of-Art and Open Problems', Cureus 2024, doi:10.7759/cureus.68483, 3 Crossref citations) while attaching generic boilerplate ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') and a pending verifier stub (verifiers/pending/hlth-20014), creating four major loopholes: (1) Human-pedagogy vs docker_benchmark mismatch: Evaluating whether immersive virtual learning improves clinical competence requires human-subject educational trials and real procedural skill transfer — not a fixed-seed container simulation. Without a defined cohort or clinical-transfer metric, a solver can invent a synthetic learner model or 3D rendering benchmark and claim victory. (2) Kirkpatrick Level 1-2 proxy gaming: As documented in Kyaw et al. (JMIR 2019 meta-analysis, doi:10.2196/12959, 792 Crossref cites), VR education studies overwhelmingly rely on self-reported satisfaction or immediate multiple-choice post-tests (Kirkpatrick Levels 1-2) rather than blinded clinical performance or patient outcomes (Levels 3-4). (3) Severe clinical-trial transparency and transfer gaps confirmed live: Our ClinicalTrials.gov v2 audit of 129 interventional VR healthcare-education trials (77 completed) reveals that only 6 (4.7%) have posted results, only 20 (15.5%) evaluate OSCE/operating-room/skill-transfer endpoints, and only 5 (3.9%) measure 3-to-6-month longitudinal retention. (4) Cybersickness & novelty-bias attrition loophole: Only 10 of 129 trials (7.8%) explicitly track cybersickness/simulator sickness, allowing unblinded single-session studies to inflate efficacy by dropping nauseated learners without intention-to-treat accounting.",
+    "proposed_fix": "Retire the inapplicable docker_benchmark simulation boilerplate and adopt benchmark specification HLTH-20014-B1, establishing a rigorous human-subject clinical-transfer & automated procedural-assessment standard across two anti-loophole tracks: (1) Track A (Blinded Clinical-Transfer & Longitudinal Retention RCT Protocol — Kirkpatrick Levels 3-4): Require multi-institution randomized controlled trials (>= 3 teaching hospitals/schools, >= 150 learners randomized 1:1 against time-matched active physical-manikin / standard-simulation controls — never no-intervention controls) with assessor-blinded objective OSCE / procedural rubrics (e.g., OSATS / GOALS) evaluated on physical/cadaveric/standardized-patient transfer tasks at both immediate post-training AND >= 3-month longitudinal follow-up. Require intention-to-treat (ITT) analysis including all cybersickness dropouts (mandatory Simulator Sickness Questionnaire SSQ reporting, dropout <= 10%), achieving non-inferiority or superiority (standardized mean difference >= 0.40, 95% CI > 0) on blinded procedural transfer and >= 80% 3-month retention with mandatory ClinicalTrials.gov results posting. (2) Track B (Automated Computational Assessment of VR Procedural Telemetry — Reproducible ML Benchmark): Where computational docker benchmarking IS applicable, evaluate multimodal VR kinematic/eye-tracking/haptic-force assessment models on public multi-center surgical/clinical telemetry datasets (e.g., JIGSAWS / VR-OSATS cohorts) using strict leave-trainee-out & leave-institution-out splits, requiring Spearman rho >= 0.85 against blinded expert OSATS scores and critical-error detection sensitivity >= 90% at <= 10% false-alarm rate."
+  },
+  "references": [
+    "https://doi.org/10.7759/cureus.68483",
+    "https://doi.org/10.2196/12959",
+    "https://clinicaltrials.gov/api/v2/studies?query.term=%22virtual+reality%22+AND+%22medical+education%22&countTotal=true"
+  ],
+  "payload": {
+    "benchmark_id": "HLTH-20014-B1",
+    "audit_status": "redefined_from_pedagogy_review_docker_mismatch",
+    "live_api_audit_artifact": "artifacts/jakeybakeypants-baseline-audit-hlth20014-results.json",
+    "audit_utc_timestamp": "2026-11-30T04:10:18Z",
+    "baseline_findings": {
+      "source_doi": "10.7759/cureus.68483",
+      "source_journal": "Cureus",
+      "source_year": 2024,
+      "source_citations_crossref": 3,
+      "kyaw_2019_jmir_meta_analysis_citations": 792,
+      "ctgov_interventional_vr_ed_trials": 129,
+      "ctgov_vr_ed_completed": 77,
+      "ctgov_vr_ed_posted_results": 6,
+      "posted_results_share_pct": 4.7,
+      "ctgov_vr_ed_osce_or_transfer": 20,
+      "osce_transfer_share_pct": 15.5,
+      "ctgov_vr_ed_longitudinal_retention": 5,
+      "ctgov_vr_ed_cybersickness_tracked": 10,
+      "cybersickness_tracking_share_pct": 7.8
+    },
+    "proposed_tracks": {
+      "track_a_clinical_transfer_and_retention_rct": {
+        "design": "Multi-center RCT (>= 3 sites, >= 150 learners) vs time-matched active physical-simulation control; assessor-blinded OSATS/GOALS transfer",
+        "anti_loophole": "Intention-to-treat accounting for all cybersickness dropouts (mandatory SSQ), >= 3-month retention follow-up, and public results reporting",
+        "thresholds": "Blinded physical/OSCE transfer SMD >= 0.40 (95% CI > 0), >= 80% 3-month retention, cybersickness dropout <= 10%"
+      },
+      "track_b_automated_vr_procedural_telemetry_assessment": {
+        "scope": "Reproducible computational benchmark on kinematic/haptic/eye-tracking procedural datasets with leave-trainee-out & leave-site-out splits",
+        "thresholds": "Spearman rho >= 0.85 vs blinded expert OSATS ratings and critical-error detection sensitivity >= 90% at FPR <= 10%"
+      }
+    }
+  }
+}
