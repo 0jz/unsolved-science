@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FAIR-10017",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "FAIR-10017 is not a sentence: 'There are 2 or more agents with piecewise-constant valuations, with or without free disposal (and without additional requirements such as connectivity or non-wastefulness).' It sets a scenario and states no question, no claim and no target, and is filed under Labor Economics with a docker_benchmark tier.",
+  "date": "2026-11-30",
+  "payload": {
+    "statement_words": 23,
+    "has_predicate_beyond_setting": false,
+    "question_marks": 0,
+    "subfield": "Labor Economics",
+    "tier": "tier2_simulation",
+    "adapter": "docker_benchmark",
+    "verifier_path": null,
+    "social_science_declarative_or_fragmentary": "796 of 851"
+  },
+  "spec_issue": {
+    "loophole": "The statement is a truncated premise. It says there are at least two agents whose valuations are piecewise constant, that free disposal may or may not be allowed, and that connectivity and non-wastefulness are not required - then stops. The verb that would say what must be found, proved or computed has been cut, along with any complexity, approximation or existence claim. A solver cannot tell whether the target is the existence of an envy-free allocation, an efficient algorithm, a query lower bound, or a fixed-parameter tractability result, and each of those is a different problem with a different literature. Because the premise alone is satisfiable by construction, a submission can assert any of those results and the entry cannot say it answered a different question. The metadata is also misplaced: piecewise-constant cake cutting is a computational social choice problem, not Labor Economics, and docker_benchmark with tier2_simulation asserts a container that does not exist and would have nothing specified to run. The entry is one of 796 of 851 Social Sciences entries that are declarative or fragmentary rather than interrogative, so it is a class defect and the missing predicate is the clearest instance of it.",
+    "proposed_fix": "Supply the missing predicate and, with it, the target. For example: 'For n >= 2 agents with piecewise-constant valuations, with or without free disposal, determine the complexity of finding an envy-free allocation: give an algorithm whose running time is polynomial in n and in the number of valuation pieces, or prove that the problem is hard under a stated reduction.' Alternatively, if the intended target is fairness quality: 'Determine the best achievable envy-free-until-one-good (EF1) approximation for n agents with piecewise-constant valuations and give matching upper and lower bounds.' Either version is falsifiable and names the object being computed. Then move the subfield to Computational Social Choice, replace the docker_benchmark tier with a proof path or a benchmark that names an input generator and a timeout, and add an ingestion rule requiring each statement to contain at least one interrogative or imperative clause, which would have caught this fragment and the other declarative entries in the same batch."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Envy-free_cake-cutting",
+    "https://en.wikipedia.org/wiki/Computational_social_choice",
+    "https://en.wikipedia.org/wiki/Fair_division"
+  ]
+}
