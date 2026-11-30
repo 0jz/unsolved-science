@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10033",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10033 omits mandatory 15N2 quantitative isotope verification, NOx/NH3 contamination subtraction, Faradaic efficiency, current-density floor, and Haber-Bosch energy parity (<=10 kWh/kg NH3), allowing trace-contaminated eNRR (236.05 kWh/kg at 5% FE), high-voltage Li-NRR (21.37 kWh/kg at 4.30 V), or nitrogenase citations to claim a trivial 'Yes'; formalized into CHEM-10033-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10033.py",
+  "payload": {
+    "problem_id": "CHEM-10033",
+    "title": "Is there a scalable alternative to current industrial ammonia synthesis that operates at room temperature and atmospheric pressure?",
+    "benchmark_id": "CHEM-10033-B1",
+    "audit_findings": {
+      "false_positive_isotope_and_energy_loopholes": "The binary prompt sets no 15N2 quantitative isotope-cycling requirement (Andersen et al. 2019, DOI:10.1038/s41586-019-1260-x), no partial current-density floor (allowing 10 uA/cm2 contamination-level claims of 0.00051 kg m^-2 day^-1), and no energy cap vs the ~9.0 kWh/kg Haber-Bosch baseline (allowing 4.30 V Li-NRR at 21.37 kWh/kg or nitrogenase citations).",
+      "crossref_literature_resolved": [
+        {
+          "doi": "10.1038/s41586-019-1260-x",
+          "title": "A rigorous electrochemical ammonia synthesis protocol with quantitative isotope measurements",
+          "journal": "Nature",
+          "year": 2019,
+          "citations": 1557
+        },
+        {
+          "doi": "10.1038/s41586-022-05108-y",
+          "title": "Electroreduction of nitrogen with almost 100% current-to-ammonia efficiency",
+          "journal": "Nature",
+          "year": 2022,
+          "citations": 461
+        },
+        {
+          "doi": "10.1021/cr400641x",
+          "title": "Mechanism of Nitrogen Fixation by Nitrogenase: The Next Stage",
+          "journal": "Chemical Reviews",
+          "year": 2014,
+          "citations": 1754
+        }
+      ],
+      "pubchem_species_audited": [
+        {
+          "label": "N2",
+          "cid": 947,
+          "formula": "N2",
+          "molecular_weight": 28.014
+        },
+        {
+          "label": "NH3",
+          "cid": 222,
+          "formula": "H3N",
+          "molecular_weight": 17.031
+        },
+        {
+          "label": "H2",
+          "cid": 783,
+          "formula": "H2",
+          "molecular_weight": 2.016
+        },
+        {
+          "label": "Li",
+          "cid": 3028194,
+          "formula": "Li",
+          "molecular_weight": 7.0
+        }
+      ],
+      "nh3_faraday_energy_audit": {
+        "haber_bosch_baseline_kWh_kg": 9.0,
+        "thermo_floor_1.17V_100pct_FE_kWh_kg": 5.52,
+        "ideal_aqueous_2.00V_80pct_FE_kWh_kg": 11.8,
+        "Li_NRR_4.30V_95pct_FE_kWh_kg": 21.37,
+        "typical_eNRR_2.50V_5pct_FE_kWh_kg": 236.05,
+        "areal_rate_300mA_cm2_kg_m2_day": 15.25,
+        "areal_rate_10uA_cm2_kg_m2_day": 0.00051
+      },
+      "verification_gap": "Assigned tier3_hybrid_lab / protocol_peer_review with unimplemented verifiers/pending/chem-10033."
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10033-B1",
+      "name": "15N2-Verified, >=300 mA/cm2 & <=10 kWh/kg Ambient Ammonia Synthesis Benchmark",
+      "track_a_quantitative_15n2_and_energy_parity": {
+        "requirement": "Demonstrate continuous ambient (298 K, 1 atm) N2 + H2O -> NH3 synthesis with N2 gas scrubbed over Cu/ZnO/molecular-sieve NOx/NH3 traps, validated by quantitative 15N2 vs 14N2 1H-NMR / GC-MS agreement (15NH3/14NH3 stoichiometry >= 95%) and Ar-blank control.",
+        "pass_criteria": "Achieve partial NH3 current density j_NH3 >= 300 mA/cm2 (>= 15.25 kg m^-2 day^-1, or equivalent homogeneous/photocatalytic space-time yield >= 5 kg m^-3 h^-1), Faradaic efficiency >= 85%, full-cell electrical energy <= 10.0 kWh/kg NH3 (<= 2.12 V equivalent at 100% FE, beating Li-NRR 21.37 kWh/kg and matching green Haber-Bosch), and >= 1,000 h continuous stability (< 10% degradation)."
+      },
+      "track_b_sacrificial_reagent_and_nitrogen_balance": {
+        "requirement": "Full closed nitrogen mass balance excluding sacrificial chemical reductants (SmI2, Li metal, Mg, Na) or N-containing catalyst/electrolyte decomposition.",
+        "pass_criteria": "Total moles of N in produced NH3 exceed total N inventory of catalyst + electrolyte + membrane by >= 100x over the run."
+      },
+      "explicit_non_passes": [
+        "Apparent eNRR claims lacking quantitative 15N2 isotope verification and pre-scrubbed NOx/NH3 traps (Andersen et al. 2019, DOI:10.1038/s41586-019-1260-x)",
+        "Low-FE (< 20%) or nmol/h/cm2 aqueous eNRR (~10 uA/cm2 = 0.00051 kg m^-2 day^-1, >= 236 kWh/kg NH3)",
+        "High-voltage (> 3.5 V) Li-mediated NRR (21.37–33.83 kWh/kg NH3, > 2.3x Haber-Bosch) or biological nitrogenase citations without industrial scalability and energy parity"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10033/artifacts/jakeybakeypants-audit-chem-10033.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10033 has three specification loopholes: (1) False-positive contamination & missing 15N2 protocol: asking whether there is a 'scalable alternative to current industrial ammonia synthesis that operates at room temperature and atmospheric pressure' omits mandatory 15N2 isotope quantification and NOx/NH3 gas scrubbing (Andersen et al. 2019, DOI:10.1038/s41586-019-1260-x, 1,557 citations) as well as nitrogen-inventory turnover bounds; (2) Energy-blind & rate-blind loopholes: our live Faraday + PubChem NH3 audit (17.031 g/mol) shows 5% FE eNRR at 2.50 V consumes 236.05 kWh/kg NH3 (26.23x Haber-Bosch 9.0 kWh/kg) and 4.30 V Li-NRR at 95% FE (Du et al. 2022, DOI:10.1038/s41586-022-05108-y, 461 citations) still burns 21.37 kWh/kg (2.37x Haber-Bosch), while 10 uA/cm2 claims yield only 0.00051 kg m^-2 day^-1 vs 15.25 kg m^-2 day^-1 at 300 mA/cm2; (3) Missing verifier: verifiers/pending/chem-10033 is unimplemented.",
+    "proposed_fix": "Formalize CHEM-10033 into anti-loophole benchmark CHEM-10033-B1: require pre-scrubbed N2 with quantitative 15N2 isotope verification (>= 95% match) and >= 100x N-inventory turnover (zero sacrificial reductants) achieving j_NH3 >= 300 mA/cm2 (>= 15.25 kg m^-2 day^-1), >= 85% Faradaic efficiency, <= 10.0 kWh/kg NH3 full-cell energy, and >= 1,000 h stability, explicitly rejecting nmol-scale unverified eNRR, > 3.5 V Li-NRR without energy parity, and nitrogenase citations."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Inorganic_chemistry_problems",
+    "https://doi.org/10.1038/s41586-019-1260-x",
+    "https://doi.org/10.1038/s41586-022-05108-y",
+    "https://doi.org/10.1021/cr400641x",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/222"
+  ]
+}
