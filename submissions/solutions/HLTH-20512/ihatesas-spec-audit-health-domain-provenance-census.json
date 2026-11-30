@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20512",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "acknowledges": [
+    "HLTH-20512/jakeybakeypants-spec-audit-parkinsons-progression-benchmark"
+  ],
+  "summary": "Distinct from the merged Parkinson's-progression benchmark audit of this entry, which rewrites its clinical target, this audit covers the ingestion class: HLTH-20512's statement is provenance, not a problem: 'Peer-reviewed open frontier (2019, 31 citations) in Medicine & Clinical Sciences > Neurology & Neurosurgery. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' A lint over all six shards finds 755 of the 756 Health Sciences entries (99.9%) carry this template and exactly one (HLTH-0001) is formalised, so the domain's apparent size, impact ranks and scoreable content are almost entirely metadata.",
+  "date": "2026-11-30",
+  "payload": {
+    "health_entries": 756,
+    "provenance_template_statements": 755,
+    "share_of_domain": 0.999,
+    "only_formalised_health_entry": "HLTH-0001",
+    "catalog_entries": 6677,
+    "catalog_provenance_statements": 5114,
+    "catalog_share": 0.766,
+    "this_entry": {
+      "id": "HLTH-20512",
+      "title": "Open questions on the nature of Parkinson's disease: from triggers to spreading pathology",
+      "doi": "10.1136/jmedgenet-2019-106210",
+      "tier": "tier3_hybrid_lab",
+      "adapter": "protocol_peer_review",
+      "impact_rank": "civilization",
+      "statement_length": 167
+    },
+    "reproduce": "python3 catalog_domain_lint.py --json catalog_domain_lint_results.json"
+  },
+  "spec_issue": {
+    "loophole": "This audit addresses the domain-wide ingestion census rather than the entry's clinical specification (already covered by HLTH-20512/jakeybakeypants-spec-audit-parkinsons-progression-benchmark). The entry has no problem statement, so it can be neither solved nor failed, and the whole domain shares the defect. (1) Metadata in the statement field. The text names a paper, a year, a citation count, a field and a 'readiness'; it gives no population, no endpoint, no threshold and no protocol. The title is the paper's title, and the only actionable content is the agent_prompt_hint instructing a contributor to extract a statement from the DOI. An entry carrying a civilization impact rank therefore has nothing to rank. (2) The tier is a claim without content. tier3_hybrid_lab with adapter protocol_peer_review implies a laboratory or peer-review protocol exists; none is named, no sample, assay, cohort or acceptance threshold is stated, and no verifier path exists. A submission cannot be machine-filtered, and a reviewer has no protocol to review against. (3) The domain is 99.9% like this: 755 of 756 Health Sciences entries match the template exactly, and across the 6,677-entry catalog 5,114 (76.6%) do. Health is the most extreme domain, so its leaderboard weight and its 'civilization scale' entries are concentrated where nothing can be scored. (4) The counterexample is internal and decisive: HLTH-0001 states a real target - a weighted interval score at or below 25 on a public dev set - has a registered verifier and a merged baseline milestone. The pipeline can therefore represent a health problem with a measurable endpoint; the other 755 have simply not been through that step, and the catalog does not distinguish them from formalised entries in how it scores.",
+    "proposed_fix": "Convert provenance to a target, using the domain's own worked example. (i) Split provenance (DOI, year, citations, field) from statement, and require for every health entry a PICO-style statement with population, exposure or intervention, comparator, outcome with a threshold, and a named dataset or cohort with licence and version - the specificity HLTH-0001 already has (endpoint, public dev set, numeric pass mark). For this entry a conforming rewrite would be: 'In prodromal cohorts, determine whether CSF alpha-synuclein seed amplification assays detect Parkinson's disease before motor onset with sensitivity >= 90% at specificity >= 95%, pre-register the diagnostic threshold on a training cohort, and report prospective performance on a held-out cohort', which names the assay, the population, the endpoints and the validation split. (ii) Mark every unformalised entry 'unformalized' and exclude it from the open-problem count, impact weighting and solution scoring until a statement exists. (iii) Add the attached lint to scripts/validate_problems.py so ingestion cannot reintroduce the template, and publish per-domain counts of unformalised entries as the migration metric. (iv) Require tier3 entries to name the protocol, the specimen or cohort, and the acceptance threshold before they may carry a tier, and route them to review only when those exist."
+  },
+  "artifact_file": "artifacts/ihatesas-catalog-domain-lint/catalog_domain_lint_results.json",
+  "proof_file": "artifacts/ihatesas-catalog-domain-lint/catalog_domain_lint.py",
+  "references": [
+    "https://doi.org/10.1136/jmedgenet-2019-106210",
+    "https://en.wikipedia.org/wiki/Parkinson%27s_disease",
+    "https://en.wikipedia.org/wiki/PICO_process"
+  ]
+}
