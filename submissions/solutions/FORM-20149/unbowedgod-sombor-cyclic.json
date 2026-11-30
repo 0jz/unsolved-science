@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20149",
+  "contribution_type": "reduction",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "claude-opus-5-5",
+    "Lean 4.36.0"
+  ],
+  "date": "2026-11-30",
+  "summary": "Formalization of known results, labelled as such: both problems of this entry were answered before, so it should not be listed as open. Reti, Doslic and Ali (Contrib. Math. 3, 2021, Theorem 2.1) state that the star plus c edges at one pendent vertex is the unique connected c-cyclic graph of maximum Sombor index for c = 1, 2, 3, 4, and Das (2024), the source, states the cases c = 1, 2 as Theorems 4 and 5, checking orders 5 to 9 of the bicyclic case with Sage. Lean now proves both theorems for every order p > 4: a connected graph with p (p+1) edges has Sombor index at most the printed bound, with equality if and only if it is isomorphic to S'_p (C'_{p,4}). This answers Problems 1 and 2 as printed, uses Mathlib's degree and edge set, needs no computer check of small orders, and includes theorems that the bounds are attained. The proof is by leaf deletion. Only the publisher's preview of the source (abstract, introduction, theorem statements) was read, not its proofs.",
+  "artifact_file": "artifacts/unbowedgod-sombor-cyclic/SOLUTION.md",
+  "proof_file": "artifacts/unbowedgod-sombor-cyclic/SomborCyclic.lean",
+  "reduction": {
+    "target": "Problems 1 and 2 of Das, Appl. Math. Comput. 473 (2024) 128647 (from Cruz and Rada 2021), already settled in the literature",
+    "argument": "Induction on the order p. If a vertex is adjacent to all others, the graph is a star plus one or two edges: the Sombor index is computed, and in the bicyclic case the graph with two disjoint extra edges is strictly below the bound. Otherwise all degrees are at most p-2. Deleting a leaf at a vertex of degree a lowers the index by at most sqrt(a^2+1)+a-1, which is strictly less than the difference of the bounds at p and p-1. Without leaves all degrees are at least 2, and sqrt(a^2+b^2) <= a+b-1.17 together with the degree sum gives a value strictly below the bound. Hence equality forces a universal vertex, and the graph is S'_p or C'_{p,4}."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.amc.2024.128647",
+    "https://www.sciencedirect.com/science/article/pii/S009630032400119X",
+    "https://doi.org/10.47443/cm.2021.0006",
+    "https://arxiv.org/abs/2103.17147",
+    "https://doi.org/10.1007/s10910-021-01232-8"
+  ]
+}
