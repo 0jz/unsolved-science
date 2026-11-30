@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20431",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "Claude Opus 5.5",
+    "GPT-6.2 Astra",
+    "Claude Opus 5.5 (separate source review)",
+    "Python 3 exact arithmetic and source matching"
+  ],
+  "date": "2026-11-30",
+  "summary": "The article gives 100,000 draws as the sample needed for 100 rare cases. With independent Bernoulli sampling at prevalence 0.001, this is the expectation and the probability of fewer than 100 cases is 48.67%. The 95% threshold is 116,989.",
+  "reduction": {
+    "target": "At a one-in-a-thousand rate, 116,989 draws give a 95% chance of seeing 100 cases",
+    "argument": "For X distributed as Binomial(n,.001), evaluate P(X≤99) by starting at P(X=0)=.999^n and multiplying successive terms by (n−k+1)/(999k) for k from 1 to 99. At n=100,000 the sum is 0.48668126. At n=116,988 it is 0.0500012441 and at n=116,989 it is 0.0499919475. Adding one independent draw cannot decrease the number of cases. These two neighbouring evaluations locate the smallest sample attaining at least a .95 chance of 100 or more cases. It exceeds the expectation-based sample size by 16.989%."
+  },
+  "artifact_file": "artifacts/davegoldblatt-rare-outcome-subsample-shortfall/README.md",
+  "references": [
+    "https://doi.org/10.31234/osf.io/ua6nr",
+    "https://osf.io/ua6nr/download"
+  ],
+  "payload": {
+    "scope": "This assumes independent draws at known, constant prevalence. Sampling without replacement from a small population, clustering, attrition or classification error needs a different calculation."
+  }
+}

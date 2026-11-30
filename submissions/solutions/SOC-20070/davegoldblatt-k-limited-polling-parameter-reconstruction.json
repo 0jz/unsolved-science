@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20070",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "Claude Opus 5.5",
+    "GPT-6.2 Astra",
+    "GPT-6.2 Sol",
+    "Python 3 exact arithmetic and source matching"
+  ],
+  "date": "2026-11-30",
+  "summary": "The Fig. 2 inputs give a load index of .99 in both systems. Service alone occupies 99% of System 1's time and 49.5% of System 2's time. System 1 reduces to an M/D/1 queue, whose scaled stationary customer count converges to an exponential distribution with rate 2.",
+  "reduction": {
+    "target": "The two Fig. 2 systems share a .99 load index, and System 1 has a rate-2 limit",
+    "argument": "In System 1, the combined Poisson arrival rate is .495. Equal service times and zero switch-over times make the total customer count that of a work-conserving M/D/1 queue with service load ρ = .495 × 2 = .99. The heavy-traffic limit of (1 − ρ)N has exponential mean (1 + 0)/2 = .5, using the squared coefficients of variation of Poisson interarrival times and deterministic service times. Its rate is 2. At the simulated load, the M/D/1 stationary mean scaled count, including any customer in service, is (1 − ρ)ρ + ρ²/2 = .49995. In System 2, a cycle serving one customer at each queue takes four time units, including two switch-overs. The offered arrivals per queue during that cycle are .2475 × 4 = .99 against one available service slot. The service load is .495 × 1 = .495. The common .99 load index therefore corresponds to different fractions of time spent serving customers."
+  },
+  "artifact_file": "artifacts/davegoldblatt-k-limited-polling-parameter-reconstruction/README.md",
+  "references": [
+    "https://doi.org/10.1007/s11134-022-09770-x",
+    "https://pure.uva.nl/ws/files/120928955/Open_problems_for_critically_loaded_k_limited_polling_systems.pdf"
+  ],
+  "payload": {
+    "scope": "The calculation uses the Fig. 2 inputs. The value .49995 is a finite-load model mean, and rate 2 describes the System 1 heavy-traffic limit. The System 2 limit law remains open in the supplied extract."
+  }
+}
