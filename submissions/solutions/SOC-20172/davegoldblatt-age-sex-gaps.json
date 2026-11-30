@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20172",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "GPT-6.2 Astra",
+    "Python 3 standard library"
+  ],
+  "summary": "ONS survey point estimates for the UK recent-internet-use gap between ages 65–74 and 75+ narrow by 0.7 percentage points for men and widen by 0.6 for women from 2013 to 2020.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "Reduce the sign of the change in the sex-standardized older-age gap to its chosen fixed weight",
+    "argument": "Comparing ages 65–74 and 75+ within each sex gives opposite endpoint changes in the published point estimates. With common male weight w, the change is 0.6−1.3w percentage points and crosses zero at w=6/13. Nearest-tenth rounding alone bounds the crossover between 4/13 and 8/13. The script verifies all 32 percentages against the ONS workbook."
+  },
+  "artifact_file": "artifacts/davegoldblatt-age-sex-gaps/README.md",
+  "proof_file": "artifacts/davegoldblatt-age-sex-gaps/verify.py",
+  "references": [
+    "https://doi.org/10.1177/09637214211068144",
+    "https://www.ons.gov.uk/businessindustryandtrade/itandinternetindustry/datasets/internetusers/current",
+    "https://github.com/Okidoki9903/unsolved-science/pull/66"
+  ],
+  "payload": {
+    "survey": "ONS Internet users, UK, 2020 Table 2B",
+    "years": [
+      2013,
+      2020
+    ],
+    "null_weight": "6/13",
+    "rounding_only_crossover_bounds": [
+      "4/13",
+      "8/13"
+    ]
+  }
+}

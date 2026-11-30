@@ -1,0 +1,11 @@
+# Published UK internet-use point estimates give opposite gap changes for men and women
+
+The UK Office for National Statistics surveyed internet use over the preceding three months. Take the percentage-point gap between ages 65–74 and 75+ in Q1 2013 and Q1 2020. The estimated gap for men went from 27.9 to 27.2 points (−0.7). The estimated gap for women went from 34.0 to 34.6 (+0.6). The estimate of recent use increased in all four subgroups. Rounding the four percentages entering each change to the nearest tenth can change that difference by at most 0.2 points.
+
+For a common male weight w in both age groups and years, the standardized change is 0.6−1.3w. The gap grows for w below 6/13 and shrinks above 6/13 using the published point estimates. Choosing a sex distribution is therefore consequential even with exactly the same age groups and dates. This calculation concerns recent use, one of the adoption measures relevant to Charness and Boot. Repeated cross-sections cannot identify individual learning, causal effects, or a skill change.
+
+**How rounding affects the crossover.** Let a denote the positive change for women and b the magnitude of the decline for men. The male weight at zero change is a/(a+b). Nearest-tenth rounding permits a between 0.4 and 0.8 and b between 0.5 and 0.9. The crossover is therefore between 0.4/(0.4+0.9) = 4/13 and 0.8/(0.8+0.5) = 8/13 (30.8% to 61.5%). This range bounds rounding error alone. A population confidence interval would also require sampling uncertainty.
+
+The accompanying CSV contains 32 one-decimal estimates from ONS *Internet users, UK: 2020*, Table 2B, cells C24:J25 and C27:J28. Run `python3 verify.py` for the calculation. To compare every observation with the original workbook, download the latest 2020 edition below and run `python3 verify.py /path/to/internetusers2020.xlsx`. The repository's earlier audit proposed age stratification; this calculation isolates the sign change among older groups under a fixed standard.
+
+[ONS release and workbook](https://www.ons.gov.uk/businessindustryandtrade/itandinternetindustry/datasets/internetusers/current) · [Charness and Boot](https://doi.org/10.1177/09637214211068144) · [Prior catalog audit](https://github.com/Okidoki9903/unsolved-science/pull/66)
