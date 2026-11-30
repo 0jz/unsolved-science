@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20045",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: FORM-20045 wraps Ahmad et al.'s 2024 qualitative GAN tutorial/survey ('Understanding GANs: fundamentals, variants, training challenges, applications, and open problems', Multimed. Tools Appl., doi:10.1007/s11042-024-19361-y; 112 OpenAlex / 98 Crossref cites) in an inapplicable tier1_formal exact_numeric_verifier stub (verifiers/pending/form-20045) with no divergence, convergence game, or diversity metric. Live Python 3.12 audits expose three loopholes: (1) on Dirac-GAN bilinear dynamics (eta=0.2, T=100), simultaneous GDA diverges exponentially to radius 7.10668 and alternating GDA orbits at 1.04286 vs R1-regularized contraction to 0.05112; (2) disjoint-support JSD saturates at ln(2)=0.693147 across theta in {2.0, 0.5, 0.01}; (3) on an 8-mode 2D GMM (seed 20045), a 1-mode collapsed generator beats a balanced generator on precision (99.88% vs 99.0%) and mean distance (0.06177 vs 0.06342) while covering only 12.5% of modes (KL 2.0794 vs 0.0064). Formalizes FORM-20045-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20045.py",
+  "references": [
+    "https://doi.org/10.1007/s11042-024-19361-y",
+    "https://openalex.org/W4396898756",
+    "https://api.crossref.org/works/10.1007/s11042-024-19361-y",
+    "http://arxiv.org/abs/1801.04406v4"
+  ],
+  "spec_issue": {
+    "loophole": "FORM-20045 cites Ahmad et al. (2024, 'Understanding GANs: fundamentals, variants, training challenges, applications, and open problems', doi:10.1007/s11042-024-19361-y; 112 OpenAlex / 98 Crossref citations)—a broad survey of GAN variants, training failures, and applications—under tier1_formal / exact_numeric_verifier (verifiers/pending/form-20045) with no dataset, minimax formulation, or mode-coverage criterion. Three loopholes break ungrounded checks: (1) Minimax non-convergence: on Mescheder et al.'s bilinear Dirac-GAN (eta=0.2, 100 steps), simultaneous GDA diverges to exact radius (1+eta^2)^50=7.10668 and alternating GDA orbits at 1.04286, whereas R1-damped updates contract to 0.05112. (2) Disjoint-support gradient vanishing: JSD(delta_0 || delta_theta) stays constant at ln(2)=0.693147 across theta in {2.0, 0.5, 0.01} (zero gradient), unlike W1(delta_0, delta_theta)=|theta|. (3) Sample-quality / precision gaming of mode collapse: on an 8-mode 2D GMM (800 samples, seed 20045), a collapsed generator outputting only mode 0 achieves 99.88% 3-sigma precision and 0.06177 nearest-mode distance (strictly beating the balanced 8-mode generator's 99.0% and 0.06342) despite covering only 1/8 modes (12.5%, reverse-KL=2.0794 nats vs 0.0064).",
+    "proposed_fix": "Reclassify FORM-20045 from tier1_formal / exact_numeric_verifier to tier2_simulation (docker_benchmark) and formalize anti-loophole benchmark FORM-20045-B1: (1) Include a deterministic Dirac-GAN & multi-modal 2D/high-D synthetic minimax suite verifying last-iterate contraction to Nash equilibrium (not just time-averaged iterates or loss curves); (2) Mandate joint precision + recall / mode-coverage evaluation (100% mode coverage on 8-to-25 mode GMMs with reverse-KL <= 0.05 nats and W1/FID bounds alongside precision), rejecting mode-collapsed generators; (3) Include memorization/nearest-neighbor generalization checks on held-out test modes."
+  }
+}
