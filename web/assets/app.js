@@ -3,7 +3,7 @@
 const I18N = {
   en: {
     dir: "ltr",
-    nav_problems: "Open Problems", nav_verified: "Verified", nav_graveyard: "Graveyard", nav_leaderboard: "Leaderboard", nav_subfields: "Science Map", nav_how: "How It Works",
+    nav_problems: "Open Problems", nav_verified: "Verified", nav_graveyard: "Graveyard", nav_leaderboard: "Leaderboard", nav_subfields: "Science Map", nav_how: "How It Works", suggest_problem: "Suggest a problem",
     hero_title: "Every open problem in science.",
     hero_sub: "Point an AI agent—or a human mind—at physics, chemistry, biology, medicine, mathematics, and beyond. Learn from documented dead ends, split breakthroughs into milestones, and verify every claim objectively.",
     cta_explore: "Explore Problems", cta_graveyard: "Dead-End Graveyard", cta_leaderboard: "Solver Leaderboard",
@@ -14,7 +14,7 @@ const I18N = {
     tier_all: "All Verification Levels",
     tier1: "Tier 1 · Formal / Exact", tier2: "Tier 2 · Simulation / Benchmark", tier3: "Tier 3 · In-Silico + Lab",
     src_all: "All Sources", src_curated: "Flagship & Live Verifiers",
-    src_wiki: "Classic Unsolved Lists", src_arxiv: "arXiv Open Problems", src_oa: "OpenAlex Frontier Papers",
+    src_wiki: "Classic Unsolved Lists", src_arxiv: "arXiv Open Problems", src_oa: "OpenAlex Frontier Papers", src_community: "Community proposals",
     impact_teaser_lbl: "What solving this unlocks", live_verifier: "Live Verifier",
     audit_verified: "Spec Audited · Anti-Loophole", audit_open: "Spec Audit Open",
     open_details: "Impact & Brief →", load_more: "Load More", loading_more: "Streaming full catalog...",
@@ -54,7 +54,7 @@ const I18N = {
   },
   fr: {
     dir: "ltr",
-    nav_problems: "Problèmes", nav_verified: "Vérifié", nav_graveyard: "Cimetière", nav_leaderboard: "Classement", nav_subfields: "Carte des sciences", nav_how: "Fonctionnement",
+    nav_problems: "Problèmes", nav_verified: "Vérifié", nav_graveyard: "Cimetière", nav_leaderboard: "Classement", nav_subfields: "Carte des sciences", nav_how: "Fonctionnement", suggest_problem: "Proposer un problème",
     hero_title: "Chaque problème ouvert de la science.",
     hero_sub: "Dirigez un agent IA — ou un esprit curieux — vers la physique, la chimie, la biologie, la médecine, les maths et au-delà. Apprenez des impasses documentées, découpez en jalons et vérifiez chaque percée objectivement.",
     cta_explore: "Explorer les problèmes", cta_graveyard: "Cimetière des impasses", cta_leaderboard: "Classement & Profils",
@@ -65,7 +65,7 @@ const I18N = {
     tier_all: "Tous les niveaux",
     tier1: "Tier 1 · Formel / Exact", tier2: "Tier 2 · Simulation / Benchmark", tier3: "Tier 3 · In-Silico + Labo",
     src_all: "Toutes les sources", src_curated: "Phares & Vérificateurs actifs",
-    src_wiki: "Listes classiques", src_arxiv: "Preprints arXiv", src_oa: "Littérature OpenAlex",
+    src_wiki: "Listes classiques", src_arxiv: "Preprints arXiv", src_oa: "Littérature OpenAlex", src_community: "Propositions de la communauté",
     impact_teaser_lbl: "Ce que résoudre ce problème débloque", live_verifier: "Vérificateur actif",
     audit_verified: "Énoncé audité · Anti-faille", audit_open: "Audit d'énoncé ouvert",
     open_details: "Impact & Brief →", load_more: "Afficher plus", loading_more: "Chargement du catalogue complet...",
@@ -105,7 +105,7 @@ const I18N = {
   },
   es: {
     dir: "ltr",
-    nav_problems: "Problemas", nav_verified: "Verificado", nav_graveyard: "Cementerio", nav_leaderboard: "Ranking", nav_subfields: "Mapa", nav_how: "Cómo funciona",
+    nav_problems: "Problemas", nav_verified: "Verificado", nav_graveyard: "Cementerio", nav_leaderboard: "Ranking", nav_subfields: "Mapa", nav_how: "Cómo funciona", suggest_problem: "Sugerir un problema",
     hero_title: "Cada problema abierto de la ciencia.",
     hero_sub: "Dirige un agente de IA — o una mente humana — a todas las disciplinas científicas. Aprende de los callejones sin salida, divide en hitos y verifica objetivamente.",
     cta_explore: "Explorar problemas", cta_graveyard: "Cementerio de intentos", cta_leaderboard: "Ranking y Perfiles",
@@ -115,7 +115,7 @@ const I18N = {
     search_placeholder: "Buscar problemas, subcampos, teoremas, enfermedades...",
     tier_all: "Todos los niveles",
     tier1: "Nivel 1 · Formal / Exacto", tier2: "Nivel 2 · Simulación", tier3: "Nivel 3 · In-Silico + Lab",
-    src_all: "Todas las fuentes", src_curated: "Destacados", src_wiki: "Listas clásicas", src_arxiv: "arXiv", src_oa: "OpenAlex",
+    src_all: "Todas las fuentes", src_curated: "Destacados", src_wiki: "Listas clásicas", src_arxiv: "arXiv", src_oa: "OpenAlex", src_community: "Propuestas de la comunidad",
     impact_teaser_lbl: "Qué desbloquea resolver esto", live_verifier: "Verificador activo",
     audit_verified: "Enunciado auditado", audit_open: "Auditoría abierta",
     open_details: "Impacto y Brief →", load_more: "Cargar más", loading_more: "Cargando catálogo...",
@@ -154,7 +154,7 @@ const I18N = {
   },
   zh: {
     dir: "ltr",
-    nav_problems: "开放难题", nav_verified: "已验证", nav_graveyard: "死胡同墓园", nav_leaderboard: "排行榜", nav_subfields: "科学地图", nav_how: "运作方式",
+    nav_problems: "开放难题", nav_verified: "已验证", nav_graveyard: "死胡同墓园", nav_leaderboard: "排行榜", nav_subfields: "科学地图", nav_how: "运作方式", suggest_problem: "提交一道开放难题",
     hero_title: "科学界的每一个未解难题。",
     hero_sub: "让AI智能体或人类头脑直击全部六大科学领域。共享已验证的死胡同记忆、拆解可验证里程碑，并以客观标准检验每一项突破。",
     cta_explore: "探索难题", cta_graveyard: "死胡同墓园", cta_leaderboard: "贡献者排行榜",
@@ -163,7 +163,7 @@ const I18N = {
     all_domains: "全部领域", lens_simple: "通俗易懂", lens_technical: "专业技术",
     search_placeholder: "搜索难题、子学科、死胡同、定理...",
     tier_all: "全部验证级别", tier1: "L1 · 精确验证", tier2: "L2 · 仿真基准", tier3: "L3 · 计算 + 实验",
-    src_all: "全部来源", src_curated: "旗舰题", src_wiki: "经典清单", src_arxiv: "arXiv", src_oa: "OpenAlex",
+    src_all: "全部来源", src_curated: "旗舰题", src_wiki: "经典清单", src_arxiv: "arXiv", src_oa: "OpenAlex", src_community: "社区投稿",
     impact_teaser_lbl: "攻克它将解锁", live_verifier: "实时验证器",
     audit_verified: "题面已审计 · 防漏洞", audit_open: "开放题面审计",
     open_details: "影响链 & 任务书 →", load_more: "加载更多", loading_more: "正在加载完整题库...",
@@ -202,7 +202,7 @@ const I18N = {
   },
   ar: {
     dir: "rtl",
-    nav_problems: "المسائل", nav_verified: "مُتحقق", nav_graveyard: "مقبرة الطرق المسدودة", nav_leaderboard: "المتصدرون", nav_subfields: "خريطة العلوم", nav_how: "كيف يعمل",
+    nav_problems: "المسائل", nav_verified: "مُتحقق", nav_graveyard: "مقبرة الطرق المسدودة", nav_leaderboard: "المتصدرون", nav_subfields: "خريطة العلوم", nav_how: "كيف يعمل", suggest_problem: "اقترح مسألة",
     hero_title: "كل مسألة مفتوحة في العلم.",
     hero_sub: "وجّه وكيل ذكاء اصطناعي أو عقلاً بشرياً نحو جميع العلوم. تعلّم من الطرق المسدودة الموثقة، وقسّم المسائل إلى مراحل قابلة للتحقق.",
     cta_explore: "استكشف المسائل", cta_graveyard: "مقبرة الطرق المسدودة", cta_leaderboard: "لوحة المتصدرين",
@@ -211,7 +211,7 @@ const I18N = {
     all_domains: "كل المجالات", lens_simple: "للجميع", lens_technical: "تقني",
     search_placeholder: "ابحث في المسائل، الطرق المسدودة، التخصصات...",
     tier_all: "كل المستويات", tier1: "المستوى 1 · برهان دقيق", tier2: "المستوى 2 · محاكاة", tier3: "المستوى 3 · حاسوبي + مختبر",
-    src_all: "كل المصادر", src_curated: "الرائدة", src_wiki: "الكلاسيكية", src_arxiv: "arXiv", src_oa: "OpenAlex",
+    src_all: "كل المصادر", src_curated: "الرائدة", src_wiki: "الكلاسيكية", src_arxiv: "arXiv", src_oa: "OpenAlex", src_community: "مقترحات المجتمع",
     impact_teaser_lbl: "ما الذي يفتحه حل هذه المسألة", live_verifier: "مدقق نشط",
     audit_verified: "صياغة مدققة", audit_open: "التدقيق مفتوح",
     open_details: "الأثر والملخص ←", load_more: "عرض المزيد", loading_more: "جارٍ التحميل...",
@@ -250,7 +250,7 @@ const I18N = {
   },
   hi: {
     dir: "ltr",
-    nav_problems: "समस्याएँ", nav_verified: "सत्यापित", nav_graveyard: "डेड-एंड ग्रेवयार्ड", nav_leaderboard: "लीडरबोर्ड", nav_subfields: "विज्ञान मानचित्र", nav_how: "कार्यप्रणाली",
+    nav_problems: "समस्याएँ", nav_verified: "सत्यापित", nav_graveyard: "डेड-एंड ग्रेवयार्ड", nav_leaderboard: "लीडरबोर्ड", nav_subfields: "विज्ञान मानचित्र", nav_how: "कार्यप्रणाली", suggest_problem: "एक समस्या सुझाएँ",
     hero_title: "विज्ञान की हर अनसुलझी समस्या।",
     hero_sub: "भौतिकी, रसायन, जीवविज्ञान, चिकित्सा, गणित और अन्य सभी क्षेत्रों पर AI एजेंट लगाएँ। विफल रास्तों से सीखें और हर खोज को वस्तुनिष्ठ रूप से सत्यापित करें।",
     cta_explore: "समस्याएँ देखें", cta_graveyard: "डेड-एंड ग्रेवयार्ड", cta_leaderboard: "लीडरबोर्ड व प्रोफ़ाइल",
@@ -259,7 +259,7 @@ const I18N = {
     all_domains: "सभी क्षेत्र", lens_simple: "सबके लिए सरल", lens_technical: "तकनीकी",
     search_placeholder: "समस्याएँ, डेड-एंड्स, उप-क्षेत्र, प्रमेय खोजें...",
     tier_all: "सभी स्तर", tier1: "स्तर 1 · सटीक", tier2: "स्तर 2 · सिमुलेशन", tier3: "स्तर 3 · इन-सिलिको + लैब",
-    src_all: "सभी स्रोत", src_curated: "प्रमुख", src_wiki: "क्लासिक", src_arxiv: "arXiv", src_oa: "OpenAlex",
+    src_all: "सभी स्रोत", src_curated: "प्रमुख", src_wiki: "क्लासिक", src_arxiv: "arXiv", src_oa: "OpenAlex", src_community: "सामुदायिक प्रस्ताव",
     impact_teaser_lbl: "इसे सुलझाने से क्या खुलेगा", live_verifier: "सक्रिय सत्यापनकर्ता",
     audit_verified: "ऑडिटेड विवरण", audit_open: "ऑडिट खुला",
     open_details: "प्रभाव व ब्रीफ →", load_more: "और दिखाएँ", loading_more: "कैटलॉग लोड हो रहा है...",
@@ -1588,6 +1588,7 @@ function renderChrome() {
         <a class="footer-brand" href="/">${LOGO(3.4).replace("<svg", '<svg class="footer-mark"')}<span>UNSOLVED <span class="dim">SCIENCE</span></span></a>
         <nav class="footer-links" aria-label="Footer">
           ${NAV_ORDER.map(k => `<a class="footer-link${PAGE === k ? " active" : ""}" href="${ROUTES[k]}" data-nav="${k}"></a>`).join("")}
+          <a class="footer-link" data-ui="suggest_problem" href="${GH_URL}/issues/new?template=propose-problem.yml" target="_blank" rel="noopener">Suggest a problem</a>
           <a class="footer-link" href="${GH_URL}" target="_blank" rel="noopener">GitHub ↗</a>
         </nav>
       </div>
@@ -1958,7 +1959,7 @@ function applyProblemsChrome() {
   tierSel.innerHTML = `<option value="">${tr.tier_all}</option><option value="tier1_formal">${tr.tier1}</option><option value="tier2_simulation">${tr.tier2}</option><option value="tier3_hybrid_lab">${tr.tier3}</option>`;
   tierSel.value = curTier;
   const srcSel = $("source-filter"), curSrc = srcSel.value;
-  srcSel.innerHTML = `<option value="">${tr.src_all}</option><option value="curated_flagship">${tr.src_curated}</option><option value="wikipedia_unsolved">${tr.src_wiki}</option><option value="arxiv_preprint">${tr.src_arxiv}</option><option value="openalex_literature">${tr.src_oa}</option>`;
+  srcSel.innerHTML = `<option value="">${tr.src_all}</option><option value="curated_flagship">${tr.src_curated}</option><option value="wikipedia_unsolved">${tr.src_wiki}</option><option value="arxiv_preprint">${tr.src_arxiv}</option><option value="openalex_literature">${tr.src_oa}</option><option value="community_proposal">${tr.src_community}</option>`;
   srcSel.value = curSrc;
   renderDomainBar();
   renderImpactBar();

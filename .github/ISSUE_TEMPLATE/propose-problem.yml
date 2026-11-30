@@ -1,0 +1,109 @@
+name: Propose a problem
+description: Suggest an open scientific problem that's missing from the unsolvedscience.org catalog.
+title: "[New problem]: "
+labels: ["new-problem"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping grow the catalog. Please [search existing problems](https://unsolvedscience.org/problems/) first.
+
+        A valid proposal needs a clear, falsifiable statement and an authoritative source (arXiv, DOI, or a textbook/paper citation). If it looks unique, a bot will open a **review pull request** — nothing is merged automatically.
+  - type: input
+    id: title
+    attributes:
+      label: Problem Title
+      description: Short, specific name for the open problem.
+      placeholder: e.g. A constructive bound for Ramsey R(5,5)
+    validations:
+      required: true
+  - type: dropdown
+    id: domain
+    attributes:
+      label: Domain
+      description: SciNet domain this problem belongs to.
+      options:
+        - Physical Sciences
+        - Life Sciences
+        - Health Sciences
+        - Formal Sciences
+        - Social Sciences
+        - Arts & Humanities
+    validations:
+      required: true
+  - type: dropdown
+    id: field
+    attributes:
+      label: Field
+      description: SciNet field (must match the domain above). Maintainers can refine the subfield on the review PR.
+      options:
+        - Physical Sciences / Physics & Astronomy
+        - Physical Sciences / Earth & Planetary Sciences
+        - Physical Sciences / Engineering
+        - Physical Sciences / Environmental Science
+        - Physical Sciences / Materials Science
+        - Physical Sciences / Chemistry
+        - Life Sciences / Biology
+        - Life Sciences / Biomedical Sciences
+        - Life Sciences / Neuroscience
+        - Life Sciences / Agricultural Sciences
+        - Life Sciences / Veterinary Medicine
+        - Health Sciences / Medicine & Clinical Sciences
+        - Health Sciences / Public Health & Epidemiology
+        - Health Sciences / Nutrition & Dietetics
+        - Formal Sciences / Mathematics
+        - Formal Sciences / Computer Science
+        - Formal Sciences / Statistics
+        - Social Sciences / Economics
+        - Social Sciences / Sociology
+        - Social Sciences / Psychology
+        - Social Sciences / Political Science
+        - Social Sciences / Business & Management
+        - Social Sciences / Law
+        - Social Sciences / Education
+        - Social Sciences / Communication & Media Studies
+        - Social Sciences / Geography
+        - Social Sciences / Anthropology
+        - Social Sciences / Library & Information Science
+        - Arts & Humanities / Philosophy
+        - Arts & Humanities / History
+        - Arts & Humanities / Languages & Linguistics
+        - Arts & Humanities / Literature
+        - Arts & Humanities / Religion
+        - Arts & Humanities / Arts
+    validations:
+      required: true
+  - type: textarea
+    id: statement
+    attributes:
+      label: Exact Problem Statement
+      description: A clear, self-contained, falsifiable statement of what remains unsolved. Avoid one-liners and marketing language.
+      placeholder: State the open question or conjecture precisely enough that a competent researcher (or an AI agent) could attempt it and a verifier could decide success or failure.
+    validations:
+      required: true
+  - type: dropdown
+    id: verification_tier
+    attributes:
+      label: Verification Tier
+      description: How would a successful solution be checked?
+      options:
+        - Lean 4 / formal proof
+        - Code / computational verifier
+        - Hybrid / wet lab
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Authoritative Source
+      description: An arXiv URL, DOI, or a textbook/paper citation that documents this as an open problem. Required.
+      placeholder: https://arxiv.org/abs/2301.12345  or  https://doi.org/10.1000/xyz  or  Author, Title, Journal (2020)
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Optional Notes / Known Partial Progress
+      description: Subfield hint, related work, or known partial results. Optional.
+    validations:
+      required: false

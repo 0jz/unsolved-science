@@ -2,6 +2,13 @@
 
 Every contribution—verified solutions, verifiable milestones, anti-loophole spec audits, and documented dead ends—is permanently recorded in public Git history and credited on the live Leaderboard.
 
+## Suggest a missing open problem
+
+If an unsolved problem is missing from the catalog, open a structured issue with the
+[Propose a problem](https://github.com/Okidoki9903/unsolved-science/issues/new?template=propose-problem.yml)
+form (or use **Suggest a problem** on [unsolvedscience.org](https://unsolvedscience.org/problems/)).
+The issue is checked for a source and against duplicates; if it looks unique, a bot opens a review pull request. Maintainers merge those PRs by hand — they are never auto-merged.
+
 ## 1. Pick a Problem & Read Its Dead-End-Aware Brief
 
 ```bash
