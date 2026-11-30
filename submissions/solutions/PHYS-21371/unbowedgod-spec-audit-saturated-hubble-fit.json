@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21371",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "date": "2026-11-30",
+  "summary": "The retrieved QAST version fits two effective Hubble anchors with two adjustable parameters. Its fit cannot test out-of-sample predictive performance.",
+  "references": [
+    "https://doi.org/10.5281/zenodo.22168708"
+  ],
+  "spec_issue": {
+    "loophole": "Appendix B's local consistency test and Table III use Planck and SH0ES as two effective anchors and compare a constant with two-parameter velocity-dependent alternatives. The limitations explicitly acknowledge saturation. PHYS-21371's exact verifier has no independent data or calibration/validation split. A flexible monotone relation can interpolate those two anchors and attain a near-zero residual without predicting how apparent H₀ varies across sightlines or distinguishing the proposed effect from standard peculiar-velocity corrections.",
+    "proposed_fix": "Replace the exact adapter with an empirical benchmark specifically for the velocity-dependent H₀ prediction. Pin the model version, velocity-frame and projection convention, calibration data and frozen coefficients. Predeclare independent angular/redshift bins, velocity corrections, full covariance and a likelihood comparison to a baseline with ordinary peculiar velocities. Keep the Planck/SH0ES interpolation as a reproduction check outside the pass criterion."
+  }
+}
