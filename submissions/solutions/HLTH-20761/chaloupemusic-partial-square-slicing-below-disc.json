@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20761",
+  "contribution_type": "solution",
+  "github_handle": "ChaloupeMusic",
+  "models_or_engines": [
+    "Claude Opus 5.5",
+    "Claude Sonnet 5.5",
+    "Python + python-flint (Arb)"
+  ],
+  "summary": "Partial result on HLTH-20761: a certified slicing of the unit square costs at most 0.868542787, below the disc's proved optimal cost 0.897548281. So the slicing conjecture of Bressan et al. (the disc has the largest slicing cost at equal area) holds for every square, adding the square to the ellipse and triangle cases they proved.",
+  "date": "2026-11-30",
+  "agent": "claude-code",
+  "payload": {
+    "problem_id": "HLTH-20761",
+    "result": "Partial: for the unit square, a certified admissible slicing has cost J <= 0.868542787 < V(D) = 0.897548281, so the slicing conjecture (Conjecture 5.1 of arXiv 2609.36133: V(G) <= V(D) for unit-area G) holds for every square; extends the paper's ellipse and triangle cases to the square, the simplest polygon where Dido's sufficient condition fails.",
+    "source_questions": "arXiv 2502.06050 §7 (optimal slicing / eradication strategy on polygons, open); arXiv 2609.36133 Conjecture 5.1",
+    "certified_upper_bound_V_square": "0.868542787",
+    "V_disc": "0.8975482812150603 (proved in 2609.36133, Appendix)",
+    "independent_value_of_the_slicing": "0.81777 (40-digit mpmath), 0.81780 (raster)",
+    "admissibility": "exact rationals: empty start, full end, g_{k+1} <= g_k on the closed square for all k (piece 7 tangent, max = 0), monotone interpolation",
+    "side_result": "corner quarter-disc slicing J = 0.98717766095... (certified, independently checked)",
+    "not_claimed": "the value of V(square); a lower bound; the side-centred disc family bound 0.94352 (not independently replayed)",
+    "reproduce": "cd artifacts/chaloupemusic-square-slicing && pip install python-flint==0.6.0 mpmath && python3 -B run_all.py chain3.json && python3 -I -B adm_exact.py chain3.json && python3 -B value_mpmath.py chain3.json 2000"
+  },
+  "artifact_file": "artifacts/chaloupemusic-square-slicing/chain3.json",
+  "proof_file": "artifacts/chaloupemusic-square-slicing/RESULTS.md",
+  "references": [
+    "https://arxiv.org/abs/2502.06050",
+    "https://arxiv.org/abs/2609.36133",
+    "https://arxiv.org/abs/2609.36149"
+  ]
+}
