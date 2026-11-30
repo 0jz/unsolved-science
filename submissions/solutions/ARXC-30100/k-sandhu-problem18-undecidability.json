@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30100",
+  "contribution_type": "solution",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Codex CLI (gpt-6.1-sol, gpt-6.1-terra)",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0",
+    "Python 3"
+  ],
+  "agent": "Codex CLI",
+  "summary": "Resolves Problem 18(1) of Assaf Kfoury's 2026 survey (arXiv:2608.19397v2, Section 5.13, 'Confluence of Length-Reducing Rules with Commutation') in the negative: it is UNDECIDABLE whether a finite, strictly length-reducing, CONFLUENT string-rewriting system R remains confluent modulo a single commutation rule C = {ab <-> ba} (equivalently, whether R union {ab -> ba, ba -> ab} is confluent). We formalize a complete, self-contained, zero-sorry Lean 4.36.0 + Mathlib proof (theorem ARXC30100.problem18_main, 639 declarations, standard axioms only) constructing for every finite deterministic two-way single-tape micro-step Turing machine M and input word x a finite strictly length-reducing confluent SRS R_{M,x} such that R_{M,x} is confluent modulo {dB <-> Bd} if and only if M does not halt on x. The proof strengthens and fully mechanizes the confluent-base reduction structure of Narendran & Otto (IPL 29:125-130, 1988, Lemmas 3.2-3.4), establishes the exact boundary condition (no nonzero LHS starting with d or $, with an explicit $c counterexample when omitted), and is backed by an independent Python verification script checking 6 explicit machine instances (1,794 critical pairs), the $c counterexample, and all 55,987 words through length 6 on a finite quotient audit.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/k-sandhu-problem18-undecidability/ConfluenceCommutationUndecidable.lean",
+  "artifact_file": "artifacts/k-sandhu-problem18-undecidability/verify_p18.py",
+  "payload": {
+    "target_problem": "Problem 18(1) in Section 5.13 ('Confluence of Length-Reducing Rules with Commutation') of arXiv:2608.19397v2 (2026-06-29._Kfoury._String-Rewriting_Systems.tex, lines 1789-1802; Open Problem 42 in HTML)",
+    "answer": "NO (Undecidable; co-RE-hard via explicit many-one reduction from the complement of the deterministic single-tape Turing machine Halting Problem)",
+    "main_lean_theorem": "ARXC30100.problem18_main",
+    "supporting_lean_theorems": [
+      "ARXC30100.confluent_union_iff_confluentModC",
+      "ARXC30100.R_y_strictlyLengthReducing",
+      "ARXC30100.R_y_confluent",
+      "ARXC30100.R_y_confluentModC_iff",
+      "ARXC30100.U_M_overlap_eq",
+      "ARXC30100.T_M_confluent",
+      "ARXC30100.tm_nonhalting_iff"
+    ],
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "python_audit_summary": {
+      "machine_instances_tested": 6,
+      "nonzero_overlaps": 0,
+      "critical_pairs_verified": 1794,
+      "halting_first_witness_budgets": [
+        54,
+        16,
+        8
+      ],
+      "nonhalting_zero_reduction_checked_up_to_n": 160,
+      "dollar_head_counterexample_normal_forms": [
+        "Bc",
+        "z"
+      ],
+      "bounded_all_word_quotient_audit_words": 55987
+    }
+  },
+  "references": [
+    "https://arxiv.org/abs/2608.19397v2",
+    "https://doi.org/10.1016/0020-0190(88)90049-X"
+  ]
+}
