@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXP-30004",
+  "contribution_type": "dead_end",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": ["Claude", "Python 3.12 stdlib"],
+  "agent": "Claude",
+  "category": "failed_attempt",
+  "date": "2026-11-30",
+  "approach": "Tried to make 'confronting biological hypotheses with data' exactly checkable by quantifying parameter identifiability of the simplest multi-rate model, y = A1 exp(-k1 t) + A2 exp(-k2 t) (A1=1, k1=1, A2=0.5, k2=0.3, 41 points on t in [0,10]): eigenvalues of J^T J for log-parameters via finite-difference Jacobian and a Jacobi eigensolver. Illustrative parameters, not a real dataset. Script: submissions/graveyard/ARXP-30004/artifacts/jakeybakeypants-sloppy-exponential-fit/arxp30004.py",
+  "reason": "Eigenvalues are 4.45e-3, 2.56e-1, 1.00, 4.85, condition number 1.09e3. With measurement noise sd 0.01 the weakest parameter combination has 1-sigma uncertainty 0.15 in log space (factor 1.2); at sd 0.05 it is 0.75 (factor 2.1). Even a four-parameter, noise-free-structure model is already sloppy, so a good fit does not certify the mechanism, and models with more parameters get worse. An exact numeric verifier can check an algebraic identity but not whether a biological hypothesis is supported; that needs identifiability analysis plus new experiments for each concrete model.",
+  "summary": "A two-exponential model has Fisher-information condition number 1.1e3, giving a factor 2.1 uncertainty in the weakest parameter direction at 5% noise; data-fit agreement alone cannot certify biological hypotheses."
+}
