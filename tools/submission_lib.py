@@ -760,11 +760,23 @@ def check_submission(
                 if report.get("suspected_overfit") or report.get("claimed_distance_unverified"):
                     res.human_review.append("verifier raised a flag (see report)")
             elif ctype == "solution":
+                unchecked = report.get("spec_targets_not_checked")
+                if isinstance(unchecked, list) and unchecked:
+                    res.fail(
+                        "solution claim rejected: verifier does not check required specification target(s): "
+                        + ", ".join(str(x) for x in unchecked)
+                        + "; submit as a milestone instead"
+                    )
+                elif report.get("claim_type") == "dev_set_benchmark" or report.get("benchmark_mode") == "public_dev_set":
+                    res.fail(
+                        "solution claim rejected: verifier only checks a public dev-set benchmark "
+                        "(holdout pending); submit as a milestone instead"
+                    )
                 status = report.get("record_status")
                 if status is not None and status != "new_record":
                     res.fail(f"solution claims must beat the best known result (verifier says record_status='{status}'); "
                              "submit it as a milestone or keep improving")
-                elif status is None:
+                elif status is None and res.ok:
                     res.human_review.append("verifier checks validity only: maintainer must confirm it solves the open problem")
                 for flag in ("suspected_overfit", "claimed_distance_unverified"):
                     if report.get(flag):

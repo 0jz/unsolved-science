@@ -223,6 +223,7 @@ def verify_css_code(payload: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
     report = {
         "problem_id": "PHYS-0001",
         "adapter": "exact_numeric_verifier",
+        "claim_type": "single_code_instance",
         "code_name": payload.get("name", "unnamed"),
         "n_physical_qubits": n,
         "k_logical_qubits": k,

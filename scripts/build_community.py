@@ -297,6 +297,16 @@ def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
             entry["record_status"] = rec
         if data.get("milestone_id"):
             entry["milestone_id"] = data["milestone_id"]
+        triage = data.get("triage") if isinstance(data.get("triage"), dict) else None
+        claim_type = (report or {}).get("claim_type") or (triage or {}).get("status")
+        if not claim_type and pid.upper() == "HLTH-0001":
+            claim_type = "dev_set_benchmark"
+        if claim_type:
+            entry["claim_type"] = claim_type
+        if claim_type == "dev_set_benchmark":
+            entry["claim_label"] = (triage or {}).get("label") or "Dev-set benchmark (holdout pending)"
+        elif triage and triage.get("label"):
+            entry["claim_label"] = triage["label"]
         entries.append(entry)
 
     dois.attach_dois_to_entries(entries, dois.load_doi_registry(ROOT))

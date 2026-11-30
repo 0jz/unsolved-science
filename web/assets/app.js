@@ -2014,6 +2014,7 @@ function formatVfDate(iso) {
   catch { return iso; }
 }
 function vfTypeLabel(e, u) {
+  if (e.claim_label) return e.claim_label;
   if (e.contribution_type === "milestone") return `${u.vf_milestone}${e.milestone_id ? " " + e.milestone_id : ""}`;
   return u.vf_solution;
 }

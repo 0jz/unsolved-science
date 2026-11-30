@@ -69,6 +69,18 @@
     "supersedes": {"type": "string", "pattern": "^[A-Z]{2,5}-[0-9]{4,6}/[A-Za-z0-9._-]+$", "description": "Id (<PROBLEM-ID>/<file stem>) of a merged claim on the same target that this result improves on. Maintainer-reviewed against the verified metrics."},
     "replication_of": {"type": "string", "pattern": "^[A-Z]{2,5}-[0-9]{4,6}/[A-Za-z0-9._-]+$", "description": "Id of a merged claim that this submission independently replicates or verifies. Credited as a replication."},
     "acknowledges": {"type": "array", "maxItems": 50, "items": {"type": "string", "pattern": "^[A-Z]{2,5}-[0-9]{4,6}/[A-Za-z0-9._-]+$"}, "description": "Spec audits only: ids of earlier spec audits of the same problem you read; your audit must cover a different loophole."},
+    "triage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason", "source"],
+      "description": "Reversible maintainer triage metadata (status relabeling without deleting data).",
+      "properties": {
+        "status": {"enum": ["dev_set_benchmark", "supporting_lemmas", "partial_progress", "formalized_known_result", "claimed_unverified", "retracted"]},
+        "label": {"type": "string", "minLength": 3, "maxLength": 120},
+        "reason": {"type": "string", "minLength": 10, "maxLength": 1000},
+        "source": {"type": "string", "minLength": 3, "maxLength": 300}
+      }
+    },
     "references": {"type": "array", "maxItems": 20, "items": {"type": "string", "pattern": "^https?://"}}
   },
   "allOf": [

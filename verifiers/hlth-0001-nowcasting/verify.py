@@ -102,8 +102,13 @@ def verify_nowcast(payload: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
     report = {
         "problem_id": "HLTH-0001",
         "adapter": "python_simulator",
+        "claim_type": "dev_set_benchmark",
         "benchmark_mode": "public_dev_set",
         "benchmark_note": "Ground truth is public: a pass is a calibrated baseline check, not proof of a breakthrough. Hidden holdout pending.",
+        "spec_targets_not_checked": [
+            "hidden holdout evaluation",
+            "strictly causal prospective reporting-delay test",
+        ],
         "model_name": payload.get("model_name", "unnamed"),
         "weeks_evaluated": len(GROUND_TRUTH),
         "mean_wis": mean_wis,
