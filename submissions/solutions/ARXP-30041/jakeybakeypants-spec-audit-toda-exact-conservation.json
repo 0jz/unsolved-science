@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXP-30041",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": [
+    "Claude",
+    "python3.12 stdlib"
+  ],
+  "summary": "ARXP-30041 (five open problems on infinitely many symmetries of integrable systems) has a truncated statement that never lists the five problems, and the exact_numeric_verifier has no claim to check. Formalized as ARXP-30041-B1: an exact-arithmetic conservation-law verifier for a named integrable flow, with a non-integrable control. Script artifacts/jakeybakeypants-audit-arxp-30041.py (periodic Toda, N=5, Fractions, seed 30041) finds d/dt tr(L^k) = 0 exactly in 1200/1200 random rational states (k=1,2,3,4,6,8), while the perturbed flow with eps=1/100 breaks it in 1200/1200.",
+  "references": [
+    "http://arxiv.org/abs/2406.00208v2"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxp-30041.py",
+  "spec_issue": {
+    "loophole": "The five problems are not stated in the catalog text, and no system, symmetry hierarchy, or conservation-law claim is fixed, so checking an arbitrary integrable example (or a floating-point check with tolerance) could be passed off as progress; no non-integrable control separates a true conservation law from a numerical coincidence.",
+    "proposed_fix": "ARXP-30041-B1: require a named flow, an explicit family of claimed conserved quantities, exact rational arithmetic, and a perturbed non-integrable control that must fail. Reference: periodic Toda N=5, tr(L^k) conserved exactly for k=1..8 (0 nonzero of 200 states per k) and violated by the eps=1/100 perturbation (200 of 200 per k). Retag subfield to mathematical physics / integrable systems."
+  }
+}
