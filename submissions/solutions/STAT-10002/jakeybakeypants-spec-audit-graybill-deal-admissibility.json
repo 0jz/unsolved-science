@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "STAT-10002",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": ["claude-sonnet", "python3.12-stdlib"],
+  "summary": "Spec audit: STAT-10002 never fixes a loss function, parameter space, or sample-size regime for 'admissibility' of the Graybill-Deal estimator; formalized as STAT-10002-B1 with a seeded Monte Carlo baseline (40000 reps x 4 settings, bias ~0, MSE below either sample mean in 3 of 4 settings, 0.2518 vs 0.2467 for xbar1 in the n=(4,10), sigma=(1,10) setting).",
+  "references": ["https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_statistics#Inference_and_testing"],
+  "artifact_file": "artifacts/jakeybakeypants-audit-stat-10002.py",
+  "spec_issue": {
+    "loophole": "Admissibility is undefined without a loss function, parameter space (mu, sigma1^2, sigma2^2) and sample sizes n1,n2 (GD needs n_i>=2 and finite risk needs n_i>=5 or so). Showing admissibility under a weak loss or restricted parameter set, or only unbiasedness/simulation, would not settle the problem. Simulation cannot prove admissibility.",
+    "proposed_fix": "B1: for squared-error loss, parameter space R x (0,inf)^2, fixed integers n1,n2>=2, either give a proof (Lean/Coq) that no estimator has risk <= GD's for all parameters with strict inequality somewhere, or exhibit an explicit dominating estimator with exactly verified risk inequality."
+  }
+}
