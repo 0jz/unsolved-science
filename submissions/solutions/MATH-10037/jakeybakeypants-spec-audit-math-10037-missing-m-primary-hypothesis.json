@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10037",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "summary": "Spec audit of MATH-10037 (Serre's positivity conjecture): the catalog statement omits the essential hypothesis that R/P \\otimes_R R/Q has finite length (equivalently, P + Q is m-primary) and leaves \\chi(R/P, R/Q) undefined, causing \\chi to be an undefined \\infty - \\infty form (or 0 after localizing at a minimal prime of P + Q) for explicit prime ideals satisfying dim(R/P) + dim(R/Q) = dim(R).",
+  "date": "2026-04-06",
+  "spec_issue": {
+    "loophole": "MATH-10037 states Serre's positivity conjecture as: 'if R is a commutative regular local ring, and P, Q are prime ideals of R, then dim(R/P) + dim(R/Q) = dim(R) implies \\chi(R/P, R/Q) > 0.' This omits two critical parts of the actual mathematical statement: (1) \\chi is never defined in the spec (it must be Serre's intersection multiplicity \\chi^R(R/P, R/Q) = \\sum_{i=0}^{\\dim R} (-1)^i \\ell_R(\\operatorname{Tor}_i^R(R/P, R/Q))), and (2) the required finite-length / m-primary hypothesis (that \\ell_R(R/(P+Q)) < \\infty, i.e. \\sqrt{P+Q} = \\mathfrak{m}) is completely missing. Without \\sqrt{P+Q} = \\mathfrak{m}, the dimension hypothesis dim(R/P) + dim(R/Q) = dim(R) is easily satisfied while Tor_i^R(R/P, R/Q) have infinite length for both i=0 and i=1, rendering \\chi = \\infty - \\infty undefined (and yielding \\chi = 0 if one localizes at a minimal prime of P+Q). For example, in R = Q[[x,y,z,w]] (dim 4) with distinct primes P = (x,y) and Q = (x,z), dim(R/P) + dim(R/Q) = 2 + 2 = 4 = dim(R), yet P+Q = (x,y,z) is not m-primary and both \\ell(Tor_0 / m^N) = N and \\ell(Tor_1 / m^N) = N - 1 diverge linearly; even simpler, in R = Q[[x,y]] (dim 2) with P = Q = (x), dim(R/P) + dim(R/Q) = 1 + 1 = 2 = dim(R) and \\ell(Tor_0/m^N) = \\ell(Tor_1/m^N) = N -> \\infty (and \\chi^{R_P} = 0). Additionally, the problem is tagged with adapter 'exact_numeric_verifier' for an open general-ring universal conjecture.",
+    "proposed_fix": "Rewrite the statement to explicitly require that R is a regular local ring with maximal ideal \\mathfrak{m}, that P, Q \\subset R are prime ideals such that \\ell_R(R/(P+Q)) < \\infty (equivalently, \\sqrt{P+Q} = \\mathfrak{m}, so R/P \\otimes_R R/Q has finite length), and define \\chi^R(R/P, R/Q) = \\sum_{i=0}^{\\dim R} (-1)^i \\ell_R(\\operatorname{Tor}_i^R(R/P, R/Q)) explicitly (note that Serre's vanishing/nonnegativity theorem already ensures dim(R/P) + dim(R/Q) <= dim(R) under finite length, and positivity asserts \\chi > 0 when equality holds). Update the verification adapter from 'exact_numeric_verifier' to a formal proof verifier (Lean 4 / Coq) since a universal claim over all regular local rings cannot be solved by finite numeric evaluation."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Algebra"
+  ]
+}
