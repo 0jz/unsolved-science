@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20069",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: HLTH-20069 is unmeasurable as written; formalized as mental-illness burden benchmark.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "The source paper is focused on the United States (NIMH, US appropriation, US research agenda), while B1 benchmarks the world (WLD aggregate) like the other audits in this series; a US-only result is an explicit non-pass as a world result, and a US benchmark would be a separate track.",
+        "There is no World Bank WLD series for mental-illness prevalence, psychological distress, or psychosocial treatment coverage, so suicide mortality is used as the measurable burden outcome; B1 states this gap and does not present suicide mortality as a complete measure of mental-illness burden.",
+        "The suicide series ends in 2021, so a sustained two-year pass cannot yet be assessed; the 2020 dip (9.06 total, 5.66 female) followed by a 2021 rise (9.13, 5.91) is noted, not smoothed away.",
+        "Global trends do not attribute causation to any single intervention or policy; B1 therefore separates the benchmark (has suicide mortality fallen?) from an intervention claim (did X cause the fall?)."
+      ],
+      "data_source": "World Bank Open Data API, country=WLD, 2015-2023, indicators SH.STA.SUIC.P5, SH.STA.SUIC.FE.P5, SP.DYN.LE00.IN; last updated 2026-11-11 in the API response.",
+      "key_numbers": {
+        "benchmark_pass": "NOT MET: suicide mortality fell only 3.08% relative (9.42 per 100,000 in 2019 to 9.13 in 2021, target 7.06) and female suicide mortality rose 0.68% (5.87 to 5.91, target 4.40), so neither co-primary meets its threshold and no sustained two-year pass can be assessed.",
+        "life_expectancy_2019": 72.87,
+        "life_expectancy_2023": 73.33,
+        "suicide_female_2015": 6.25,
+        "suicide_female_2019": 5.87,
+        "suicide_female_2021": 5.91,
+        "suicide_female_change_2019_to_2021": 0.04,
+        "suicide_female_change_pct_rel_2019_to_2021": 0.68,
+        "suicide_female_target_per_100k": 4.4,
+        "suicide_total_2015": 9.74,
+        "suicide_total_2019": 9.42,
+        "suicide_total_2021": 9.13,
+        "suicide_total_change_2019_to_2021": -0.29,
+        "suicide_total_change_pct_rel_2019_to_2021": -3.08,
+        "suicide_total_target_per_100k": 7.06
+      }
+    },
+    "how_to_reproduce": "python3 baseline_audit_hlth20069.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_hlth20069.json, and exits 0 only if suicide mortality (total) has 2019 and 2021 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions.",
+    "limitations": "This is a formalization and baseline audit only. It does not test any psychosocial or biomedical intervention, does not run a trial, and does not claim a breakthrough in mental illness, suicide prevention, or any health outcome. Lab confirmation / expert review is still required for any future intervention claim under tier3_hybrid_lab.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2019, 44 citations) in Medicine & Clinical Sciences › Internal Medicine & General Practice. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a funding shift with no health outcome measured, a publication count, a new assessment tool with no clinical effect, a biomedical-only drug trial with no psychosocial component presented as meeting the psychosocial challenge, a service-utilisation count with no outcome, a single-clinic pilot with no control group, a narrative review, or a US-only result presented as a world result. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "loophole_free_spec": {
+      "baseline_year": 2019,
+      "co_primary_outcomes": [
+        "Suicide mortality rate, total (per 100,000 population), World Bank SH.STA.SUIC.P5",
+        "Suicide mortality rate, female (per 100,000 population), World Bank SH.STA.SUIC.FE.P5"
+      ],
+      "explicit_non_passes": [
+        "A funding shift or publication count with no measured health outcome",
+        "A new assessment tool with no clinical effect",
+        "A biomedical-only drug trial with no psychosocial component, presented as meeting the psychosocial benchmark",
+        "Service utilisation, referral or engagement counts with no validated mental-health outcome",
+        "A single-clinic pilot with no control group",
+        "A narrative review with no new data or pre-registered test",
+        "A US-only result presented as a world result",
+        "A fall in total suicide mortality achieved while female suicide mortality rises"
+      ],
+      "guardrail": "Life expectancy at birth (World Bank SP.DYN.LE00.IN) must not fall below its 2019 level of 72.87 years in the pass years; it was 73.33 in 2023.",
+      "id": "HLTH-20069-B1",
+      "integration_track": "Biomedical-only interventions are a separate track with their own pre-registered protocol, not substitutes for the psychosocial benchmark (see pass_criteria_intervention); the paper's point is integration of psychosocial and biomedical approaches, so an intervention claim must include a named psychosocial component.",
+      "name": "Mental-illness burden benchmark",
+      "paper_year": 2019,
+      "pass_criteria_benchmark_only": "Suicide mortality rate, total, at or below 7.06 per 100,000 (25% below the 2019 level of 9.42) AND suicide mortality rate, female, at or below 4.40 per 100,000 (25% below the 2019 level of 5.87), both sustained for two consecutive years, with the life-expectancy guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass.",
+      "pass_criteria_intervention": "A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named psychosocial intervention (with any biomedical component stated), in a named population, showing a pre-specified effect on a validated mental-health outcome (symptom scale, functioning, or a suicide-related outcome), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Funding, publication, assessment-only, service-count and post-hoc analyses do not pass.",
+      "population": "World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world",
+      "primary_outcome": "Suicide mortality rate, total (per 100,000 population), World Bank SH.STA.SUIC.P5"
+    },
+    "method": "Read the source paper Teachman et al., Am. Psychol. 74(4):415-431 (2019), doi:10.1037/amp0000361 (abstract and citation record; the full text is paywalled), in full as far as publicly available. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the suicide-mortality indicators the paper's burden argument is about, with life expectancy as guardrail. No intervention was tested and none is claimed.",
+    "problem_id": "HLTH-20069",
+    "references": [
+      "https://doi.org/10.1037/amp0000361",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.STA.SUIC.P5?format=json&date=2015:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.STA.SUIC.FE.P5?format=json&date=2015:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SP.DYN.LE00.IN?format=json&date=2015:2023"
+    ],
+    "result": "Spec audit, not a mental-health solution: the catalog entry for HLTH-20069 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free mental-illness burden benchmark (HLTH-20069-B1) and computes its 2019 baseline from public data. Suicide mortality fell only 3.08% relative (9.42 to 9.13 per 100,000, 2019 to 2021, target 7.06) and female suicide mortality rose 0.68% (5.87 to 5.91, target 4.40) - so the problem remains open.",
+    "source_paper": {
+      "citation": "Teachman, B. A., McKay, D., Barch, D. M., Prinstein, M. J., Hollon, S. D., & Chambless, D. L. (2019). How psychosocial research can help the National Institute of Mental Health achieve its grand challenge to reduce the burden of mental illnesses and psychological disorders. American Psychologist, 74(4), 415-431. doi:10.1037/amp0000361",
+      "headline_challenges": [
+        "NIMH's grand challenge is to reduce the burden of mental illnesses and psychological disorders; its 2016 appropriation was nearly $1.5 billion",
+        "Funding trends over 18 years have shifted toward biomedical research, away from psychosocial research",
+        "Psychosocial research must be integrated with biomedical approaches to efficiently relieve suffering",
+        "Key gaps remain in understanding the burden of mental illness that psychosocial research could fill"
+      ],
+      "type": "Argument / review paper about research strategy, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no named intervention, no population beyond the United States in general, no outcome measure, no baseline, no effect-size threshold, no time horizon, and no falsification criterion."
+    },
+    "title": "How psychosocial research can help the National Institute of Mental Health achieve its grand challenge to reduce the burden of mental illnesses and psychological disorders"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_hlth20069.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2019, 44 citations) in Medicine & Clinical Sciences › Internal Medicine & General Practice. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a funding shift with no health outcome measured, a publication count, a new assessment tool with no clinical effect, a biomedical-only drug trial with no psychosocial component presented as meeting the psychosocial challenge, a service-utilisation count with no outcome, a single-clinic pilot with no control group, a narrative review, or a US-only result presented as a world result. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "proposed_fix": "Formalize the problem as benchmark HLTH-20069-B1 (Mental-illness burden benchmark): population World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world; baseline year 2019; primary outcome(s) Suicide mortality rate, total (per 100,000 population), World Bank SH.STA.SUIC.P5; Suicide mortality rate, female (per 100,000 population), World Bank SH.STA.SUIC.FE.P5; pass criteria: Suicide mortality rate, total, at or below 7.06 per 100,000 (25% below the 2019 level of 9.42) AND suicide mortality rate, female, at or below 4.40 per 100,000 (25% below the 2019 level of 5.87), both sustained for two consecutive years, with the life-expectancy guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass. Intervention claims must meet: A pre-registered randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) for a named psychosocial intervention (with any biomedical component stated), in a named population, showing a pre-specified effect on a validated mental-health outcome (symptom scale, functioning, or a suicide-related outcome), powered at 80% for the stated effect, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Funding, publication, assessment-only, service-count and post-hoc analyses do not pass. Explicit non-passes: A funding shift or publication count with no measured health outcome; A new assessment tool with no clinical effect; A biomedical-only drug trial with no psychosocial component, presented as meeting the psychosocial benchmark; Service utilisation, referral or engagement counts with no validated mental-health outcome; A single-clinic pilot with no control group; A narrative review with no new data or pre-registered test; A US-only result presented as a world result; A fall in total suicide mortality achieved while female suicide mortality rises"
+  },
+  "references": [
+    "https://doi.org/10.1037/amp0000361"
+  ]
+}
