@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10039",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "date": "2026-11-30",
+  "summary": "Spec audit: CHEM-10039 merges structure prediction with inverse folding, then says the inverse half is already achieved. With 20^100 = 1.3e130 sequences for ~1e4 folds, the two are non-equivalent problems needing separate benchmarks. It is also filed under Polymer Chemistry and its protocol verifier does not exist. Proposed splitting and naming CASP / sequence-recovery benchmarks.",
+  "spec_issue": {
+    "loophole": "The entry bundles two different problems - predicting structure from sequence and designing a sequence for a structure - and reports the second as already achieved ('This has been achieved for several small globular proteins in recent years') while listing the first as open. The numbers make them non-equivalent: a 100-residue chain has 20^100 = 1.3e130 sequences mapping onto roughly 1e4 known folds (SCOP/CATH superfamilies), so structure prediction searches a small target set while inverse folding must hit a specific preimage; they need different baselines and different metrics. The entry is also filed under Polymer Chemistry (it is structural biology), is graded tier3 protocol_peer_review, and points at verifiers/pending/chem-10039, which does not exist, so no protocol or metric is defined.",
+    "proposed_fix": "Split into two entries: (a) structure prediction, scored on a named blind benchmark - CASP free-modelling targets with GDT_TS and lDDT against a stated baseline - and (b) inverse folding/design, scored on a named benchmark (sequence recovery on a fixed PDB split) with a required success rate. Retag to Structural Biology/Biochemistry, and delete the 'achieved' sentence, which declares half the entry closed while the entry itself is listed as open."
+  },
+  "proof_file": "artifacts/ihatesas-folding-and-inverse-folding-are-two-problems/chem10039_folding.py"
+}
