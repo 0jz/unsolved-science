@@ -719,7 +719,7 @@ def progress_summary(valid: list[sl.Result], graveyard: list[dict[str, Any]]) ->
         "wet_lab_predictions": sum(1 for r in valid if r.contribution_type == "wet_lab_prediction"),
         "lab_confirmations": sum(1 for r in valid if r.contribution_type == "lab_confirmation"),
         "definitions": {
-            "solved": "A merged solution backed by a passing machine check (compiled Lean 4 proof or passing registered verifier). Unverified .md/.py/.cpp claims are excluded and tracked separately under claimed_unverified. Reference baselines, wet-lab predictions and lab confirmations never count.",
+            "solved": "A merged solution backed by a passing machine check (compiled Lean 4 proof or passing registered verifier). Unverified .md/.py/.cpp claims are excluded and tracked separately under claimed_unverified. Reference baselines never count. Wet-lab predictions and experimental lab confirmations never count as formally solved.",
             "claimed_unverified": "Unsolved problems with a merged solution submission that has no passing machine check (.md, .py, .cpp or no proof file). Earns 0 points until verified.",
             "in_progress": "Unsolved problems with a verified milestone, an unverified solution claim, a merged reduction, spec audit, testable wet-lab prediction or lab confirmation, or at least one documented dead end.",
             "solved_externally": "Catalogue problems resolved outside Unsolved (resolution.type = external). Shown with credit to the external authors; never counted as platform solves or leaderboard points.",
