@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20031",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20031 points to Tsiotras & Doumtchenko (2000, J. Astronaut. Sci., DOI 10.1007/bf03546283; 80 Crossref / 101 OpenAlex citations) using generic boilerplate with zero inertia tensor, failure count (1-vs-2 failed wheels), momentum-storage saturation, or admissible feedback class under tier1_formal exact_numeric_verifier. Our exact algebraic check on a tetrahedral 4-wheel pyramid shows 1 failure preserves rank 3 (Gram det 2.370370 -> 0.592593) whereas 2 failures drop rank to 2 (Gram det = 0.0, Kalman rank = 4/6) and trigger Brockett's topological obstruction (omega3_dot = 0.0 whenever omega1=omega2=0), proving continuous time-invariant rest stabilization is impossible—and any stabilization is impossible if J1=J2 and omega3(0) != 0. Formalizes anti-loophole benchmark PHYS-20031-B1.",
+  "references": [
+    "https://doi.org/10.1007/bf03546283",
+    "https://openalex.org/W3080117843"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20031.py",
+  "payload": {
+    "benchmark_id": "PHYS-20031-B1",
+    "loophole": "Catalog entry PHYS-20031 wraps a 2000 state-of-the-art review on spacecraft actuator-failure control in generic OpenAlex boilerplate with zero inertia matrix J, wheel/thruster failure topology, or controller-class specification under tier1_formal exact_numeric_verifier. Without separating rank-preserving 1-wheel failure (Gram det 0.592593, rank 3) from underactuated 2-wheel failure (Gram det 0.0, rank 2; linearized Kalman rank 4/6) and specifying inertia asymmetry J1 != J2 plus discontinuous/time-varying feedback, continuous time-invariant rest stabilization violates Brockett's necessary condition (omega3_dot=0 at omega1=omega2=0) and axisymmetric J1=J2 cases with omega3(0) != 0 are mathematically uncontrollable.",
+    "proposed_fix": "PHYS-20031-B1: Replace the review stub with a concrete underactuated fault-tolerant attitude benchmark fixing: (1) asymmetric rigid-body inertia J = diag(J1, J2, J3) with |J1 - J2|/J3 >= 0.1 and exact 2-torque actuation (zero torque along axis 3), (2) explicit reaction-wheel torque/momentum saturation |tau_i| <= tau_max and |h_i| <= h_max plus fault-isolation latency, (3) admissible discontinuous or time-varying feedback laws (explicitly ruling out impossible smooth time-invariant rest stabilization), and (4) certified Lyapunov/LaSalle asymptotic convergence of quaternion error and angular velocity from nonzero omega3(0).",
+    "key_numbers": {
+      "crossref_citations": 80,
+      "openalex_citations": 101,
+      "gram_det_4_wheels": 2.37037,
+      "gram_det_3_wheels": 0.592593,
+      "gram_det_2_wheels": 0.0,
+      "kalman_rank_2act_over_6": 4,
+      "asymmetric_lie_bracket_coeff": -0.133333,
+      "brockett_w3dot_at_w1_w2_zero": 0.0
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20031/artifacts/jakeybakeypants-audit-phys-20031.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20031 cites a 2000 review on spacecraft actuator failures with generic boilerplate and zero inertia tensor, failure count, or feedback-class specification under tier1_formal exact_numeric_verifier. Under 2-wheel failure (Gram det 0.0, Kalman rank 4/6), continuous time-invariant rest stabilization is impossible by Brockett's theorem (omega3_dot=0 at omega1=omega2=0), and axisymmetric J1=J2 makes omega3(0) != 0 uncontrollable.",
+    "proposed_fix": "Formalize benchmark PHYS-20031-B1: specify an asymmetric rigid spacecraft (J1 != J2) under 2-axis bounded-torque actuation with nonzero omega3(0), allow time-varying/discontinuous feedback, and require formal Lyapunov/trajectory verification of 3-axis attitude rest stabilization."
+  }
+}
