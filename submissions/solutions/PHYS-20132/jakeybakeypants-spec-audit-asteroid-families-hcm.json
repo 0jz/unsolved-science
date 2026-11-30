@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20132",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20132 (Cellino, Dell'Oro & Zappalà, Planet. Space Sci. 2004): exposes 22-year-old paywalled review boilerplate with missing abstract, tier1_formal verifier mismatch (verifiers/pending/phys-20132), and HCM chaining/osculating-smearing loopholes (24.19x dispersion blow-up), formalizing PHYS-20132-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20132.py",
+  "payload": {
+    "problem_id": "PHYS-20132",
+    "title": "Asteroid families: open problems",
+    "formalized_benchmark_id": "PHYS-20132-B1",
+    "source_paper": {
+      "doi": "10.1016/j.pss.2004.07.004",
+      "authors": [
+        "A. Cellino",
+        "A. Dell'Oro",
+        "V. Zappalà"
+      ],
+      "journal": "Planetary and Space Science",
+      "volume": "52",
+      "issue": "12",
+      "pages": "1075-1086",
+      "published": "2004-10",
+      "openalex_id": "https://openalex.org/W1964498240",
+      "crossref_cited_by_count": 10,
+      "openalex_cited_by_count": 11,
+      "openalex_oa_status": "closed",
+      "has_openalex_abstract": false
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20132-B1",
+      "target_task": "Reproducible asteroid-family taxonomy, interloper-rejection, and Yarkovsky V-shape age-dating benchmark on modern AstDyS/MPC + Gaia DR3 reflectance/albedo catalogs.",
+      "required_guarantees": [
+        "Synthetic proper elements & physical taxonomy: cluster in analytical/synthetic proper-element space (a_p, e_p, sin i_p) coupled with WISE geometric albedo and Gaia/SDSS spectral colors rather than uncalibrated single-linkage HCM alone.",
+        "Anti-chaining validation: benchmark F1/ARI against planted ground-truth overlapping families and sparse background interlopers without tuning v_cut post-hoc to trigger percolation merges.",
+        "Yarkovsky V-shape age consistency: jointly fit family boundary slopes (a_p - a_c vs 10^(0.2*H_V)) and estimate collisional age uncertainty including secular/mean-motion resonance diffusion."
+      ],
+      "explicit_non_passes": [
+        "Single-linkage HCM without interloper/taxonomy filtering (chaining merges distinct families at v_cut >= 45 m/s with 14.3-18.9% interloper contamination)",
+        "Osculating-element clustering (secular perturbations smear RMS Zappalà dispersion 24.19x from 21.1 m/s to 510.39 m/s)",
+        "Pre-WISE/pre-Gaia 2004 qualitative review summaries lacking quantitative membership F1 and V-shape age error bounds"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20132-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20132/artifacts/jakeybakeypants-audit-phys-20132.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20132 has four specification loopholes: (1) Its 160-character catalog statement is generic boilerplate for a paywalled 2004 review by Cellino, Dell'Oro & Zappalà (Planetary and Space Science 52(12):1075-1086, DOI 10.1016/j.pss.2004.07.004, oa_status='closed') with NO abstract in OpenAlex or Crossref and no named sub-problem among HCM chaining, interloper removal, Yarkovsky age-dating, and taxonomy; (2) Catalog verification assigns tier1_formal / exact_numeric_verifier ('Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation') to unimplemented verifiers/pending/phys-20132 for an empirical/N-body planetary-dynamics clustering task; (3) Our live Zappalà HCM single-linkage check on a 260-asteroid synthetic main belt (seed=42) exposes severe threshold sensitivity: at v_cut=35 m/s background interloper contamination reaches 18.92%, and at v_cut=45 m/s chaining percolation falsely merges two distinct 60-member families into a single 140-object cluster; (4) Replacing synthetic proper elements with osculating elements inflates intra-family RMS velocity dispersion 24.19x from 21.1 m/s to 510.39 m/s.",
+    "proposed_fix": "Reclassify PHYS-20132 verification from tier1_formal/exact_numeric_verifier to tier2_simulation/docker_benchmark and formalize PHYS-20132-B1: evaluate proper-element + albedo/spectral asteroid-family clustering and Yarkovsky V-shape age-dating on standardized AstDyS/WISE/Gaia + planted overlapping-family benchmarks, enforcing anti-chaining F1/ARI metrics and explicit V-shape age uncertainty bounds."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.pss.2004.07.004",
+    "https://api.crossref.org/works/10.1016/j.pss.2004.07.004",
+    "https://api.openalex.org/works/https://doi.org/10.1016/j.pss.2004.07.004"
+  ]
+}
