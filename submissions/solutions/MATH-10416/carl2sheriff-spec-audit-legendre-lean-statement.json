@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10416",
+  "contribution_type": "spec_audit",
+  "github_handle": "carl2sheriff",
+  "models_or_engines": [
+    "claude-code"
+  ],
+  "summary": "Spec audit of MATH-10416 (Legendre's conjecture): the entry's criterion accepts finite numeric checks and its informal statement hides a false edge case. Adds a Lean 4 statement (LegendreConjecture) with proved guard-rails: the n = 0 variant is false, the interval type is immaterial, and finite checks only certify instances.",
+  "date": "2026-11-30",
+  "agent": "claude-code",
+  "payload": {
+    "problem_id": "MATH-10416",
+    "title": "Legendre's conjecture",
+    "result": "spec audit + Lean 4 statement",
+    "lean_statement_file": "artifacts/carl2sheriff-spec-audit-legendre-lean-statement/Legendre.lean",
+    "lean_check": "Lean file compiles with Mathlib (checked locally with Mathlib for Lean v4.33.1; uses only propext, Classical.choice, Quot.sound; no sorry). Only the main Prop is open; every theorem in the file is a proved guard-rail.",
+    "loophole": "(1) the catalogue criterion 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation' lets a finite computation pass as a solution: computations of maximal prime gaps below 4·10^18 already settle every n up to about 2·10^9, yet no finite range proves the statement for all n. (2) The quantifier domain matters: the variant without n >= 1 is FALSE at n = 0 (no prime in (0, 1)), proved in Lean (without_positivity_is_false), so a 'disproof' of a careless formalisation is not a disproof of Legendre. (3) Results for larger intervals (Ingham: a prime between n^3 and (n+1)^3 for large n) or conditional on RH (gap O(sqrt(p) log p)) are not solutions.",
+    "proposed_fix": "Statement: LegendreConjecture := ∀ n ≥ 1, ∃ p, p.Prime ∧ n^2 < p ∧ p < (n+1)^2 (attached Lean file; same content as formal-conjectures LegendreConjecture.legendre_conjecture). Pass: a Lean 4 proof of the statement, or an explicit counterexample n >= 1 together with an exact certificate that every integer in (n^2, (n+1)^2) is composite. Non-passes: finite verification ranges, asymptotic-only or conditional results, variants that drop n >= 1. Replace adapter exact_numeric_verifier by lean4 (proof) + exact composite-certificate check (counterexample).",
+    "how_to_reproduce": "lake env lean artifacts/carl2sheriff-spec-audit-legendre-lean-statement/Legendre.lean inside a Mathlib project (or tools/lean_check.py); #print axioms on each theorem lists only standard axioms.",
+    "references": [
+      "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Prime_numbers",
+      "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/LegendreConjecture.lean",
+      "https://oeis.org/A014085"
+    ]
+  },
+  "proof_file": "artifacts/carl2sheriff-spec-audit-legendre-lean-statement/Legendre.lean",
+  "spec_issue": {
+    "loophole": "(1) the catalogue criterion 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation' lets a finite computation pass as a solution: computations of maximal prime gaps below 4·10^18 already settle every n up to about 2·10^9, yet no finite range proves the statement for all n. (2) The quantifier domain matters: the variant without n >= 1 is FALSE at n = 0 (no prime in (0, 1)), proved in Lean (without_positivity_is_false), so a 'disproof' of a careless formalisation is not a disproof of Legendre. (3) Results for larger intervals (Ingham: a prime between n^3 and (n+1)^3 for large n) or conditional on RH (gap O(sqrt(p) log p)) are not solutions.",
+    "proposed_fix": "Statement: LegendreConjecture := ∀ n ≥ 1, ∃ p, p.Prime ∧ n^2 < p ∧ p < (n+1)^2 (attached Lean file; same content as formal-conjectures LegendreConjecture.legendre_conjecture). Pass: a Lean 4 proof of the statement, or an explicit counterexample n >= 1 together with an exact certificate that every integer in (n^2, (n+1)^2) is composite. Non-passes: finite verification ranges, asymptotic-only or conditional results, variants that drop n >= 1. Replace adapter exact_numeric_verifier by lean4 (proof) + exact composite-certificate check (counterexample)."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Prime_numbers",
+    "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/LegendreConjecture.lean",
+    "https://oeis.org/A014085"
+  ]
+}
