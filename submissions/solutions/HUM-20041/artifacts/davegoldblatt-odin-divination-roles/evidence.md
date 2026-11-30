@@ -1,0 +1,13 @@
+# Whose prophecy? Three controls for the Odin comparison
+
+Francesco Sangriso compares the treatment of cult and magic in Saxo’s *Gesta Danorum* and Snorri’s *Heimskringla*. One opening comparison joins Saxo’s adviser to Hadingus and Snorri’s explanation of Óðinn’s northern migration. Another passage finds Saxo’s Othinus turning to experts in prediction. These passages can support distinct arguments even if a search engine gives all three the same motif label. [Sangriso, especially notes 7–10 and 18](https://journals.openedition.org/sourcesarche/925)
+
+| Primary locus | Who knows or asks? | Is he represented as giving a prediction to someone? | Evidence anchor |
+|---|---|---|---|
+| *Gesta Danorum* I.6.7 | The aged one-eyed figure whom Sangriso identifies as Othinus gives Hadingus advice and predicts renewed bodily strength. | Yes. The adviser gives the forecast to Hadingus. | The Latin verb *predixit* and the old man’s physical description, in Sangriso notes 7 and 9. Keep the identification distinct from a literal proper-name hit. |
+| *Gesta Danorum* III.4.1 | Othinus seeks out diviners for help in avenging his son. | No. In this clause he is the inquirer. | *Othinus* is the subject of *sollicitat*, with the diviners among its objects. Sangriso note 18 prints the Latin. |
+| *Ynglinga saga* 5 | The narrator credits Óðinn with foreknowledge of where his descendants would dwell. | No. The narrator states what he knew. No addressee receives a forecast in that sentence. | The predicate *vissi hann* governs the report of knowledge. [University of Oslo parallel texts](https://www2.hf.uio.no/polyglotta/index.php?cid=607700&level=2&mid=&page=fulltext&vid=720&view=fulltext) · [Finnur Jónsson edition](https://heimskringla.no/wiki/Ynglinga_saga_%28FJ_1900%29) |
+
+For these three chosen passages, a motif tag finds three instances of prophetic knowledge or inquiry. Treating every tag as a delivered prediction yields one true and two false positives for that narrower question. The order of the three gold answers is yes, no, no. This is a deliberately constructed contrast, so its one-third precision makes no claim about a whole chronicle.
+
+The Oslo edition displays both a diplomatic form such as *Oþinn* and a normalized *Óðinn* for the third passage. Searching those two representations may improve retrieval. Treating them as independent narrative attestations doubles that single occurrence. Sangriso also invokes *Gylfaginning* 15 in discussing the single eye, and *Baldrs draumar* 5–14 in discussing the dead seeress. Both have their own work and locus. Neither is a second occurrence of the cited *Ynglinga saga* sentence. Keep the source identification and the interpretation of Christian or pagan values as separate review judgments.
