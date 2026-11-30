@@ -4,7 +4,7 @@ Checks, symbolically and exactly (integer polynomial arithmetic, no floats, no d
 computes C = A*B for generic 2x2 A, B over any commutative ring. Then it reads the bilinear tensor (U, V, W)
 off the program and writes it in the verifier's payload format, so the payload and the circuit are the same object.
 
-usage: python rynkatze-winograd-slp.py [out.json]
+usage: python 0jz-winograd-slp.py [out.json]
 """
 import json, sys
 from collections import defaultdict
