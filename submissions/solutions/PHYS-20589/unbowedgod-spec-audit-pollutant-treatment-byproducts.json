@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20589",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "date": "2026-11-30",
+  "summary": "This Specialty Grand Challenge evaluates wastewater-treatment trade-offs such as disinfection byproducts, the energy burden of ozonation, and sludge and pH limits in the Fenton process.",
+  "references": [
+    "https://www.frontiersin.org/journals/environmental-chemistry/articles/10.3389/fenvc.2021.792814/full"
+  ],
+  "spec_issue": {
+    "loophole": "The introduction notes that transformation byproducts can be more toxic than their parent compounds. The challenges section also describes secondary waste and poor catalyst recovery. The tier2_simulation entry advertises a docker_benchmark without naming a wastewater matrix, a treatment baseline, or endpoints for transformation products or secondary waste. Apparent improvement in parent-compound disappearance alone could conceal a worse effluent or transfer of contamination into sludge.",
+    "proposed_fix": "Move the editorial to reference status. If creating a simulation benchmark for degradation of a defined model organic contaminant, pin the influent matrix and flow, a baseline treatment, the reaction and fate model, and the evaluation scenarios. Rank treatments by energy and reagent use per cubic meter subject to fixed parent and byproduct limits, a residual-waste cap and an acceptable mass-balance residual. Require mass-balance outputs for both the liquid and solid streams."
+  }
+}
