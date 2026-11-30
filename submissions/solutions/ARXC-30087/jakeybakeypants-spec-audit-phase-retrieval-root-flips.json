@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30087",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": [
+    "claude-sonnet",
+    "python3.12"
+  ],
+  "summary": "Spec audit: ARXC-30087 is the survey \"Phasebook: A Survey of Selected Open Problems in Phase Retrieval\" (arXiv:2505.15351, primary cs.IT), a collection of many open problems rather than one falsifiable target; its catalog statement is a truncated abstract. Formalizing ARXC-30087-B1 (script artifacts/jakeybakeypants-audit-arxc-30087.py): pick one named sub-problem and fix the measurement model. Script (stdlib, seed 7) shows 1D Fourier phase retrieval non-uniqueness concretely: for random complex signals of length n=3..7, all 2^(n-1) = 4,8,16,32,64 root-reflection variants have identical autocorrelation (max error <= 6.6e-15) and are all distinct up to global phase, so any 1D Fourier-magnitude-only verifier cannot certify uniqueness.",
+  "references": [
+    "https://arxiv.org/abs/2505.15351v1"
+  ],
+  "spec_issue": {
+    "loophole": "The statement is a survey abstract covering many problems (different measurement models and dimensions); solving any one, or recovering a signal from 1D Fourier magnitudes (provably ambiguous: 2^(n-1) variants measured), could be claimed as a solution.",
+    "proposed_fix": "ARXC-30087-B1: require a single named problem from the survey with a fixed measurement model (e.g. 2D Fourier magnitudes with support constraints, or specified coded diffraction patterns), an explicit signal class, and a verifier testing exact recovery up to global phase on held-out signals."
+  }
+}
