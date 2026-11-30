@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40043",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: PROT-40043 applies generic CASP protein-folding criteria to a static surface-pocket web server (CASTpFold, Ye et al. NAR 2024) and ignores apo-to-holo cryptic pocket formation and experimental druggability/affinity validation; formalized as PROT-40043-B1 with a live Crossref/RCSB PDB/AlphaFold DB audit.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40043.py",
+  "spec_issue": {
+    "loophole": "PROT-40043 points to Ye, Tian & Liang (Nucleic Acids Res. 2024, doi:10.1093/nar/gkae415, 210 Crossref citations), a web-server database (CASTpFold) that runs static Delaunay-triangulation / alpha-shape surface-pocket geometry on precomputed PDB and AlphaFold DB structures. Yet the catalog entry attaches copy-pasted protein-folding criteria ('Reproducible structural accuracy or ensemble benchmark (RMSD/lDDT/NMR) outperforming baseline on blind PDB/CASP split') and a pending verifier stub (verifiers/pending/prot-40043), creating four concrete specification loopholes: (1) Domain/metric mismatch: RMSD/lDDT on a CASP folding split evaluates backbone coordinate prediction, not surface-pocket detection, allosteric site discovery, or druggability ranking; a solver could submit an unrelated monomer folding model and satisfy the literal wording without detecting a single binding pocket. (2) Static apo-vs-holo cryptic-pocket blindness: Alpha-shape geometry on static apo structures cannot see ligand-induced or transiently open cryptic pockets. Our live AlphaFold DB + RCSB PDB audit confirms that four canonical cryptic-pocket targets have high static AlphaFold DB confidence (mean pLDDT = 87.94: KRAS P01116 = 91.50, TEM1 P62593 = 94.88, IL2 P60568 = 84.12, PTP1B P18031 = 81.25), yet their druggable pockets are occluded in apo crystals (4OBE, 1JWP, 1M47, 2HNP) and only open upon holo binding (6OIM sotorasib Switch-II pocket 0.56 kDa, 1PZO allosteric 0.33 kDa, 1PY2 PPI pocket 0.66 kDa, 1T49 alpha-7 helix pocket 0.66 kDa). (3) Holo-structure leakage: Evaluating pocket finders on holo PDB structures (where the ligand already carved the cavity) yields trivially inflated recall and masks failure on unbound targets. (4) Cavity-volume vs druggability conflation: Static geometric volume/surface area correlates poorly with actual ligandability, binding free energy (Kd/Ki), or experimental fragment-screening hit rates, allowing trivial ranking of large hydrophobic artifacts or crystal-packing crevices as 'druggable pockets'.",
+    "proposed_fix": "Retire the inapplicable CASP RMSD/lDDT folding boilerplate and adopt benchmark specification PROT-40043-B1, which reframes PROT-40043 around the actual open scientific problem behind surface-topography atlases: predicting conformationally dynamic, cryptic, and experimentally druggable pockets from unbound (apo) structures or sequences alone. PROT-40043-B1 enforces two mandatory, anti-loophole tracks: (1) Track A (Blind Apo-Only Cryptic-Pocket Prediction): Evaluate strictly on unbound apo experimental structures and apo AlphaFold models across a sequence-clustered (<=30% sequence identity to training sets, e.g., CryptoSite/PocketMiner/post-2024 PDB apo-holo pairs) blind test set with zero holo coordinate or ligand leakage. Require residue-level PR-AUC >= 0.65 (outperforming static geometric baselines CASTp/fpocket and static GNN baselines by >= 0.10 PR-AUC with 95% bootstrap CI) and top-3 predicted pocket center recall >= 75% (DCC <= 4.0 A to the true holo ligand heavy-atom centroid) across >= 50 diverse apo-holo cryptic transitions (backbone/sidechain pocket-opening RMSD >= 1.5 A or apo-to-holo SASA/volume expansion >= 100 A^3). (2) Track B (Experimental Druggability & Affinity Validation): Prevent cavity-volume gaming by requiring calibrated druggability scoring validated against experimental binding data (e.g., orthogonal fragment-screening hit rates, BindingDB/ChEMBL Kd <= 10 uM, or prospective SPR/ITC/NMR validation) on >= 10 newly predicted cryptic or allosteric sites, achieving >= 50% true-positive hit enrichment over volume-ranked CASTp/fpocket decoys, plus explicit negative controls (non-druggable surface cavities and crystal-packing artifacts with false-positive rate <= 15%). Require containerized execution with fixed seeds, full apo-vs-holo split manifests, and exclusion of any holo-derived templates."
+  },
+  "references": [
+    "https://doi.org/10.1093/nar/gkae415",
+    "https://doi.org/10.1038/s41467-023-36699-3",
+    "https://doi.org/10.1016/j.jmb.2016.01.029",
+    "https://alphafold.ebi.ac.uk/api/prediction/P01116",
+    "https://alphafold.ebi.ac.uk/api/prediction/P62593",
+    "https://alphafold.ebi.ac.uk/api/prediction/P60568",
+    "https://alphafold.ebi.ac.uk/api/prediction/P18031",
+    "https://data.rcsb.org/rest/v1/core/entry/4OBE",
+    "https://data.rcsb.org/rest/v1/core/entry/6OIM",
+    "https://data.rcsb.org/rest/v1/core/entry/1JWP",
+    "https://data.rcsb.org/rest/v1/core/entry/1PZO",
+    "https://data.rcsb.org/rest/v1/core/entry/1M47",
+    "https://data.rcsb.org/rest/v1/core/entry/1PY2",
+    "https://data.rcsb.org/rest/v1/core/entry/2HNP",
+    "https://data.rcsb.org/rest/v1/core/entry/1T49"
+  ],
+  "payload": {
+    "benchmark_id": "PROT-40043-B1",
+    "audit_status": "redefined_from_static_pocket_server_stub",
+    "live_api_audit_artifact": "artifacts/jakeybakeypants-baseline-audit-prot40043-results.json",
+    "audit_utc_timestamp": "2026-11-30T03:27:59Z",
+    "baseline_findings": {
+      "source_paper_doi": "10.1093/nar/gkae415",
+      "source_paper_citations_crossref": 210,
+      "source_paper_type": "web_server_database_static_surface_topography",
+      "pocketminer_citations_crossref": 220,
+      "cryptosite_citations_crossref": 292,
+      "canonical_cryptic_targets_verified": 4,
+      "mean_alphafold_db_static_plddt": 87.94,
+      "verified_apo_holo_pairs": [
+        {
+          "target": "KRAS",
+          "uniprot": "P01116",
+          "afdb_plddt": 91.5,
+          "apo_pdb": "4OBE",
+          "apo_max_lig_kDa": 0.44,
+          "holo_pdb": "6OIM",
+          "holo_max_lig_kDa": 0.56,
+          "cryptic_mechanism": "Switch-II covalent/allosteric pocket (sotorasib)"
+        },
+        {
+          "target": "TEM1",
+          "uniprot": "P62593",
+          "afdb_plddt": 94.88,
+          "apo_pdb": "1JWP",
+          "apo_max_lig_kDa": 0.09,
+          "holo_pdb": "1PZO",
+          "holo_max_lig_kDa": 0.33,
+          "cryptic_mechanism": "Allosteric helix H11/H12 separation pocket"
+        },
+        {
+          "target": "IL2",
+          "uniprot": "P60568",
+          "afdb_plddt": 84.12,
+          "apo_pdb": "1M47",
+          "apo_max_lig_kDa": 0.1,
+          "holo_pdb": "1PY2",
+          "holo_max_lig_kDa": 0.66,
+          "cryptic_mechanism": "Small-molecule protein-protein interaction groove"
+        },
+        {
+          "target": "PTP1B",
+          "uniprot": "P18031",
+          "afdb_plddt": 81.25,
+          "apo_pdb": "2HNP",
+          "apo_max_lig_kDa": null,
+          "holo_pdb": "1T49",
+          "holo_max_lig_kDa": 0.66,
+          "cryptic_mechanism": "Allosteric alpha-7 helix conformational pocket"
+        }
+      ]
+    },
+    "proposed_tracks": {
+      "track_a_apo_cryptic_pocket_prediction": {
+        "input_constraint": "Unbound apo crystal or apo AlphaFold structure only; zero holo coordinate, ligand, or holo-template leakage",
+        "split_protocol": "<=30% sequence identity clustering against training sets plus temporal holdout (post-2024 PDB apo-holo pairs)",
+        "minimum_test_set_size": 50,
+        "cryptic_transition_definition": "Pocket-lining RMSD >= 1.5 A or apo-to-holo pocket volume/SASA expansion >= 100 A^3",
+        "metrics_and_thresholds": {
+          "residue_level_pr_auc": ">= 0.65 and >= +0.10 over CASTp/fpocket & static GNN baselines (95% bootstrap CI)",
+          "top3_pocket_center_recall_dcc_4A": ">= 75%"
+        }
+      },
+      "track_b_experimental_druggability_validation": {
+        "objective": "Decouple static geometric cavity volume from true ligandability and binding free energy",
+        "minimum_targets": 10,
+        "experimental_readouts": [
+          "SPR / ITC / NMR fragment-screening Kd <= 10 uM",
+          "Orthogonal BindingDB/ChEMBL affinity & hit-rate calibration"
+        ],
+        "metrics_and_thresholds": {
+          "hit_enrichment_vs_volume_decoys": ">= 50% true-positive enrichment over CASTp/fpocket volume ranking",
+          "negative_control_false_positive_rate": "<= 15% on non-druggable surface cavities and crystal-packing artifacts"
+        }
+      }
+    }
+  }
+}
