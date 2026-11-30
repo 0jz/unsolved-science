@@ -15,6 +15,7 @@ import copy
 import importlib.util
 import json
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -78,6 +79,13 @@ def cleanup(before_files: set[pathlib.Path], before_dirs: set[pathlib.Path]) -> 
 
 def main() -> int:
     backups = {p: p.read_bytes() for p in TRACKED}
+    # Real contributor submissions may already exist (merged, or added by the PR under test):
+    # measure the baseline first so the checks below only count the temporary e2e files.
+    base_run = run("scripts/verify_submissions.py")
+    m = re.search(r"Summary: (\d+) passed, (\d+) failed", base_run.stdout)
+    base_passed, base_failed = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+    run("scripts/build_community.py")
+    baseline_built = {p: p.read_bytes() for p in TRACKED}
     before_files = {p for p in SUB.rglob("*") if p.is_file()}
     before_dirs = {p for p in SUB.rglob("*") if p.is_dir()}
     strassen = json.loads((ROOT / "verifiers/cs-0001-matmul-rank/example_strassen_2x2.json").read_text())
@@ -110,7 +118,7 @@ def main() -> int:
         ok_run = run("scripts/verify_submissions.py")
         print(ok_run.stdout)
         check(ok_run.returncode == 0, "verify_submissions.py passes on 5 valid submissions")
-        check("Summary: 5 passed, 0 failed" in ok_run.stdout, "all 5 valid submissions counted")
+        check(f"Summary: {base_passed + 5} passed, {base_failed} failed" in ok_run.stdout, "all 5 valid submissions counted")
         check('"code_parameters": "[[18,2,3]]"' in ok_run.stdout and '"distance_status": "exact"' in ok_run.stdout,
               "PHYS-0001 verifier ran on the contributor payload and computed the exact distance")
         check('"record_status": "matches_best_known"' in ok_run.stdout, "CS-0001 verifier ran on the payload and compared to best known rank")
@@ -218,6 +226,10 @@ def main() -> int:
         cleanup(before_files, before_dirs)
         run("scripts/build_community.py")
     check({p for p in SUB.rglob("*") if p.is_file()} == before_files, "temporary submission files removed")
+    check(all(p.read_bytes() == baseline_built[p] for p in TRACKED),
+          "rebuild after cleanup is byte-identical to the pre-test build (no e2e residue)")
+    for p, data in backups.items():
+        p.write_bytes(data)
     check(all(p.read_bytes() == backups[p] for p in TRACKED), "leaderboard.json and graveyard.json restored byte-identical")
     print(f"\n{len(PASSED)} passed, {len(FAILED)} failed")
     return 1 if FAILED else 0

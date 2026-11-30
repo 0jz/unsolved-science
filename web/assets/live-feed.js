@@ -14,6 +14,7 @@
   var CACHE_MS = 60 * 1000;
   var REFRESH_MS = 90 * 1000;
   var LOW_REMAINING = 8;
+  var PULLS_PER_PAGE = 50;
   var ID_RE = /\b([A-Z]{2,12}-\d{3,6})\b/;
   var VERIFY_RUN = /lean|chem|bio|verify|insilico|rdkit|catalog|submission/i;
 
@@ -54,7 +55,12 @@
       ago_h: "h ago",
       ago_d: "d ago",
       stale: "Showing the last known GitHub snapshot",
-      offline: "GitHub is momentarily unreachable — verifiers below still run on every PR."
+      offline: "GitHub is momentarily unreachable — verifiers below still run on every PR.",
+      active_badge: "Live · Active PR",
+      active_badge_n: " active PRs",
+      active_title: "Someone is working on this problem right now",
+      active_sub: "Open pull request(s) in the verification queue. Check them before you start, to avoid duplicate work, or build on them.",
+      active_by: "by"
     },
     fr: {
       live: "Live",
@@ -92,7 +98,12 @@
       ago_h: " h",
       ago_d: " j",
       stale: "Dernier instantané GitHub connu",
-      offline: "GitHub est momentanément injoignable — les vérificateurs ci-dessous tournent toujours sur chaque PR."
+      offline: "GitHub est momentanément injoignable — les vérificateurs ci-dessous tournent toujours sur chaque PR.",
+      active_badge: "Live · PR en cours",
+      active_badge_n: " PR en cours",
+      active_title: "Quelqu'un travaille sur ce problème en ce moment",
+      active_sub: "Pull request(s) ouverte(s) dans la file de vérification. Consultez-les avant de commencer pour éviter le travail en double, ou appuyez-vous dessus.",
+      active_by: "par"
     }
   };
 
@@ -291,7 +302,7 @@
     try {
       var results = await Promise.all([
         ghGet("", etags),
-        ghGet("/pulls?state=all&sort=updated&direction=desc&per_page=10", etags),
+        ghGet("/pulls?state=all&sort=updated&direction=desc&per_page=" + PULLS_PER_PAGE, etags),
         ghGet("/actions/runs?per_page=8", etags)
       ]);
       storageSet(ETAG_KEY, etags);
@@ -355,7 +366,7 @@
     var open = (data.pulls || []).filter(function (p) { return p.state === "open" && !p.merged_at; });
     var checking = open.filter(function (p) { return prStatus(p, data.runs) === "checking"; }).length;
     var openN = data.source === "static" && !data.repo ? null : open.length;
-    var openLabel = openN === null ? "—" : String(openN) + (openN === 10 ? "+" : "");
+    var openLabel = openN === null ? "—" : String(openN) + (openN >= PULLS_PER_PAGE ? "+" : "");
     var stars = data.repo ? String(data.repo.stars) : "—";
     var forks = data.repo ? String(data.repo.forks) : "—";
     var verifyHint = checking ? checking + " " + pack.status_checking.toLowerCase() : pack.verifying;
@@ -458,6 +469,120 @@
   function paint() {
     if (!snapshot) snapshot = emptySnapshot("static");
     mounts.forEach(function (el) { renderInto(el, snapshot); });
+    decorateAll();
+  }
+
+  /* ---------- Per-problem "Live · Active PR" badges ----------
+     Reuses the same snapshot (same 60s sessionStorage cache, no extra API calls).
+     Decorates any problem card ([data-id]) and the open problem modal. */
+  function activeByProblem(data) {
+    var map = {};
+    ((data || snapshot || {}).pulls || []).forEach(function (p) {
+      if (p.state !== "open" || p.merged_at) return;
+      var ids = problemIds(p.title, p.branch);
+      ids.forEach(function (id) {
+        (map[id] = map[id] || []).push(p);
+      });
+    });
+    return map;
+  }
+  function problemIds(title, branch) {
+    var out = [];
+    var re = /\b([A-Z]{2,12}-\d{3,6})\b/g;
+    [String(title || ""), String(branch || "")].forEach(function (src) {
+      var m, up = src.toUpperCase();
+      re.lastIndex = 0;
+      while ((m = re.exec(up))) { if (out.indexOf(m[1]) === -1) out.push(m[1]); }
+    });
+    return out;
+  }
+  function activeFor(id) {
+    return activeByProblem()[String(id || "").toUpperCase()] || [];
+  }
+
+  var decorating = false;
+  function decorateCard(card, map, pack) {
+    var id = (card.getAttribute("data-id") || "").toUpperCase();
+    var prs = map[id] || [];
+    var key = prs.map(function (p) { return p.number; }).join(",") + "|" + lang();
+    if (card.getAttribute("data-live-prs") === key) return;
+    card.setAttribute("data-live-prs", key);
+    var old = card.querySelector(".pr-live-badge");
+    if (old) old.remove();
+    card.classList.toggle("has-live-pr", prs.length > 0);
+    if (!prs.length) return;
+    var host = card.querySelector(".card-badges") || card.querySelector(".card-header") || card;
+    var label = prs.length > 1 ? pack.live + " · " + prs.length + pack.active_badge_n : pack.active_badge;
+    var a = document.createElement("a");
+    a.className = "pr-live-badge";
+    a.href = prs[0].html_url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.title = prs.map(function (p) { return "#" + p.number + " · @" + p.user + " · " + p.title; }).join("\n");
+    a.setAttribute("aria-label", label + " (#" + prs.map(function (p) { return p.number; }).join(", #") + ")");
+    a.innerHTML = '<span class="pr-live-dot" aria-hidden="true"></span><span>' + esc(label) + "</span>";
+    a.addEventListener("click", function (e) { e.stopPropagation(); });
+    a.addEventListener("keydown", function (e) { e.stopPropagation(); });
+    host.insertBefore(a, host.firstChild);
+  }
+  function decorateModal(map, pack) {
+    var body = document.getElementById("modal-body");
+    if (!body) return;
+    var kicker = body.querySelector(".card-kicker");
+    var m = kicker ? String(kicker.textContent || "").toUpperCase().match(ID_RE) : null;
+    var id = m ? m[1] : "";
+    var prs = id ? (map[id] || []) : [];
+    var key = id + "|" + prs.map(function (p) { return p.number; }).join(",") + "|" + lang();
+    var existing = body.querySelector(".pr-live-banner");
+    if (existing && body.getAttribute("data-live-prs") === key) return;
+    body.setAttribute("data-live-prs", key);
+    if (existing) existing.remove();
+    if (!prs.length) return;
+    var title = body.querySelector(".modal-title");
+    if (!title) return;
+    var div = document.createElement("div");
+    div.className = "pr-live-banner";
+    div.setAttribute("role", "status");
+    div.innerHTML =
+      '<div class="pr-live-banner-head"><span class="pr-live-dot" aria-hidden="true"></span>' +
+        '<strong>' + esc(pack.active_badge) + "</strong><span class=\"pr-live-banner-title\">" + esc(pack.active_title) + "</span></div>" +
+      '<p class="pr-live-banner-sub">' + esc(pack.active_sub) + "</p>" +
+      '<ul class="pr-live-list">' + prs.slice(0, 6).map(function (p) {
+        var when = timeAgo(p.updated_at, pack);
+        return '<li><a href="' + esc(p.html_url) + '" target="_blank" rel="noopener noreferrer">' +
+          '<span class="pr-live-num">#' + esc(p.number) + "</span>" +
+          '<span class="pr-live-ttl">' + esc(p.title) + "</span>" +
+          '<span class="pr-live-meta">' + esc(pack.active_by) + " @" + esc(p.user) + (when ? " · " + esc(when) : "") + "</span>" +
+        "</a></li>";
+      }).join("") + "</ul>";
+    title.parentNode.insertBefore(div, title.nextSibling);
+  }
+  function decorateAll() {
+    if (decorating || !snapshot) return;
+    decorating = true;
+    try {
+      var map = activeByProblem(snapshot);
+      var pack = t();
+      var cards = document.querySelectorAll("article.card[data-id]");
+      for (var i = 0; i < cards.length; i++) decorateCard(cards[i], map, pack);
+      decorateModal(map, pack);
+    } catch (e) { /* never break the page */ }
+    decorating = false;
+  }
+  var decorateQueued = false;
+  function queueDecorate() {
+    if (decorateQueued) return;
+    decorateQueued = true;
+    (global.requestAnimationFrame || setTimeout)(function () { decorateQueued = false; decorateAll(); });
+  }
+  function watchProblems() {
+    if (!global.MutationObserver) return;
+    ["view-problems", "modal-body", "featured-grid", "view-home"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el || el.getAttribute("data-live-watch") === "1") return;
+      el.setAttribute("data-live-watch", "1");
+      new MutationObserver(function () { if (!decorating) queueDecorate(); }).observe(el, { childList: true, subtree: true });
+    });
   }
 
   function copyCurl(btn) {
@@ -546,6 +671,16 @@
     var board = document.getElementById("live-feed-leaderboard");
     if (home) mount(home, "home");
     if (board) mount(board, "leaderboard");
+    if (document.getElementById("view-problems") || document.getElementById("featured-grid") || document.querySelector("article.card[data-id]")) {
+      watchProblems();
+      if (!snapshot) {
+        var cached = storageGet(CACHE_KEY);
+        if (cached) snapshot = cached;
+      }
+      decorateAll();
+      tick(false);
+      startTimer();
+    }
   }
 
   document.addEventListener("unsolved:lang", function () { if (snapshot) paint(); });
@@ -559,6 +694,9 @@
     prStatus: prStatus,
     timeAgo: timeAgo,
     normalizePulls: normalizePulls,
+    activeByProblem: activeByProblem,
+    activeFor: activeFor,
+    problemIds: problemIds,
     pickLatestCi: pickLatestCi,
     CURL: CURL
   };
