@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20166",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20166 (Smarandache et al., arXiv:math/0609238): exposes false 'Peer-reviewed open frontier' claim on an unreviewed math.GM preprint (OpenAlex type='preprint', Crossref HTTP 404), misfiling under Applied Physics & Instrumentation / docker_benchmark (verifiers/pending/phys-20166), and a 4-discipline essay-book umbrella with no single falsifiable problem, formalizing PHYS-20166-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20166.py",
+  "payload": {
+    "problem_id": "PHYS-20166",
+    "title": "Unfolding the Labyrinth: Open Problems in Mathematics, Physics, Astrophysics, and Other Areas of Science",
+    "formalized_benchmark_id": "PHYS-20166-B1",
+    "source_paper": {
+      "doi": "10.48550/arxiv.math/0609238",
+      "arxiv_id": "math/0609238",
+      "authors": [
+        "Florentín Smarandache",
+        "Victor Christianto",
+        "Fu Yuhua",
+        "Radi I. Khrapko",
+        "J. Hutchison"
+      ],
+      "publication_year": 2006,
+      "openalex_id": "https://openalex.org/W1617304428",
+      "openalex_work_type": "preprint",
+      "crossref_http_status": 404,
+      "datacite_http_status": 200,
+      "datacite_subjects": [
+        "General Mathematics (math.GM)",
+        "FOS: Mathematics"
+      ],
+      "openalex_cited_by_count": 6
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20166-B1",
+      "target_task": "Retire/archive PHYS-20166 as a non-peer-reviewed multi-chapter math.GM preprint book umbrella, OR split into single-chapter formal/empirical sub-problems each paired with an explicit theorem/observable and falsifiable acceptance threshold.",
+      "required_guarantees": [
+        "De-bundle anthology: require a 1-to-1 mapping from any claimed solution to a single named chapter/question in arXiv:math/0609238 rather than the whole book.",
+        "Correct provenance flags: remove 'Peer-reviewed open frontier' (OpenAlex type='preprint', DataCite math.GM) and reclassify out of Applied Physics & Instrumentation.",
+        "Specify concrete formal proof target (Lean 4 / Coq) or reproducible quantitative experiment/simulation before enabling verification."
+      ],
+      "explicit_non_passes": [
+        "Claiming PHYS-20166 is a 'Peer-reviewed open frontier' when OpenAlex classifies it as type='preprint' and DataCite classifies it as General Mathematics (math.GM)",
+        "Solving a single arbitrary puzzle or writing a literature essay from a 4-discipline book ('mathematics, theoretical physics, astro-physics, geophysics etc.') and claiming the entire entry PHYS-20166",
+        "Running docker_benchmark verification against an unimplemented verifiers/pending/phys-20166 with zero physics equations or datasets"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20166-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20166/artifacts/jakeybakeypants-audit-phys-20166.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20166 has four severe catalog and specification loopholes: (1) False peer-review claim: the catalog statement asserts 'Peer-reviewed open frontier (2006, 6 citations)', whereas live OpenAlex (W1617304428) records type='preprint' (arXiv:math/0609238, Smarandache et al., 2006) and Crossref returns HTTP 404; (2) Subfield & verifier mismatch: DataCite (HTTP 200) classifies the work under 'General Mathematics (math.GM)' / 'FOS: Mathematics', yet the catalog files it under Physics & Astronomy > Applied Physics & Instrumentation with tier2_simulation / docker_benchmark and unimplemented verifiers/pending/phys-20166; (3) Multi-discipline book anthology: the 110-word abstract explicitly describes it as an introductory book ('Throughout this book, we discuss some open problems in various branches of science, including mathematics, theoretical physics, astro-physics, geophysics etc. ... intended for young physics and mathematics fellows... to keep the fun of readers in discovering the answers by themselves'); (4) Total non-falsifiability: there is no single target problem, equation, dataset, or quantitative pass/fail criterion, allowing any trivial essay or single-chapter note to claim the entire catalog entry.",
+    "proposed_fix": "Correct PHYS-20166 provenance (remove 'Peer-reviewed', mark as unreviewed arXiv math.GM preprint book) and either retire/split this multi-discipline anthology or enforce PHYS-20166-B1: require any derivative submission to isolate one specific named question from arXiv:math/0609238, reclassify it to its true subfield (e.g., General Mathematics / Foundations), and attach an explicit formal statement or numerical/experimental benchmark before verification."
+  },
+  "references": [
+    "https://doi.org/10.48550/arxiv.math/0609238",
+    "https://arxiv.org/abs/math/0609238",
+    "https://api.openalex.org/works/https://doi.org/10.48550/arxiv.math/0609238",
+    "https://api.datacite.org/dois/10.48550/arxiv.math/0609238"
+  ]
+}
