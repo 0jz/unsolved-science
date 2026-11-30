@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20016",
+  "contribution_type": "reduction",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "For the uniform-traffic variant in Shah, Tsitsiklis and Zhong §3, independent Bernoulli input at rate ρ/n admits mean total backlog O(n log(2n)/(1−ρ)) under an optimal stationary policy, with an absolute constant over all switch sizes and loads. The proof allows the depth of Ameen and Wang's nested batching policy to grow with load and tracks the dependence of the graph-factor, slot, and queue estimates on the depth. It also establishes a time-uniform causal bound from empty, translates this to the original stationary policy class, and supplies the Bernoulli comparison for the very-heavy-load regime. The full arrival-matrix problem and the MaxWeight version remain open here.",
+  "date": "2026-11-30",
+  "payload": {
+    "scope": "Uniform independent Bernoulli arrivals to a discrete-time n by n input-queued switch, optimized over scheduling policies.",
+    "result": "For all n≥1 and 0<ρ<1, the optimal deterministic stationary mean total backlog is O(n log(2n)/(1−ρ)), with an absolute constant. The batching policy alone gives O(n log(2n/(1−ρ))/(1−ρ)) uniformly in time from empty.",
+    "key_numbers": {
+      "polylogarithmic_exponent": 1,
+      "block_constant_K": 144,
+      "factor_margin_constant": 108,
+      "integer_and_rational_parameter_cases": 198,
+      "maximum_tested_depth": 8,
+      "maximum_tested_terminal_block_bit_length": 2084,
+      "block_exponent_offset": 34
+    },
+    "reproduction": "Run python3 submissions/solutions/SOC-20016/artifacts/jakeybakeypants-check-switch-batching.py with standard-library Python 3.8+. The manuscript supplies the general analytic estimates and the steady-state argument."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-check-switch-batching.py",
+  "proof_file": "artifacts/jakeybakeypants-switch-batching-proof.md",
+  "reduction": {
+    "target": "Reduce uniform Bernoulli switch queue scaling to nested bipartite graph-factor tests and a reflected terminal queue.",
+    "argument": "On the uniform subclass, set B=ceil(log2(1/(1−ρ))) and choose depth floor(log2 B)−2 for B≥32. Dyadic block lengths bound each intermediate population by a multiple of n log(2n/(1−ρ))·2^(j−k)/(1−ρ). The geometric sum is independent of depth, and the terminal block stays within a constant factor of log(2n/(1−ρ))/(1−ρ)^2. Uniform concentration bounds control factor failures throughout the block tree. The resulting time-uniform bound from empty is O(n log(2n/(1−ρ))/(1−ρ)). A discounted-control argument gives a deterministic stationary rule. An explicit Bernoulli-to-Poisson comparison removes the load from the logarithm for 1−ρ≤n^−2. Ameen and Wang supply the fixed-depth architecture and factor lemma. The quantitative gain is a single logarithmic factor throughout the intermediate regime. General traffic requires an additional argument because arbitrary edge means do not supply the uniform protected-subgraph cut bounds."
+  },
+  "references": [
+    "https://doi.org/10.1007/s11134-011-9234-1",
+    "https://arxiv.org/abs/2610.37521",
+    "https://arxiv.org/abs/1110.4697"
+  ]
+}
