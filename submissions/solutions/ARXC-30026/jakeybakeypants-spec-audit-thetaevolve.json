@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30026",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30026 (arXiv:2511.23473v1, ThetaEvolve: Test-time Learning on Open Problems): exposes keyword-collision catalog error (an RL methods paper, not an open problem), Databases & IR misclassification (vs. cs.LG/cs.CL), truncated 359-char statement, missing verifiers/pending/arxc-30026, and circle-packing slack/duplicate-RL loopholes (+0.125/+0.0125 inflation, 0% novelty). Formalizes ARXC-30026-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30026.py",
+  "payload": {
+    "problem_id": "ARXC-30026",
+    "title": "ThetaEvolve: Test-time Learning on Open Problems",
+    "arxiv_metadata": {
+      "arxiv_id": "2511.23473v1",
+      "citation_date": "2025/11/28",
+      "author_count": 16,
+      "subjects": "Machine Learning (cs.LG); Computation and Language (cs.CL)",
+      "abstract_char_count": 1511
+    },
+    "arxiv_html_audit": {
+      "section_heading_count": 54,
+      "appendix_task_count": 5,
+      "appendix_tasks": [
+        "A.1 Circle Packing",
+        "A.2 First Autocorrelation Inequality",
+        "A.3 Second Autocorrelation Inequality",
+        "A.4 Third Autocorrelation Inequality",
+        "A.5 Hadamard matrix"
+      ]
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Databases & Information Retrieval",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30026",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 359,
+      "catalog_statement_truncated": true
+    },
+    "thetaevolve_loophole_metrics": {
+      "n25_circle_packing_slack_1e2_gain": 0.125,
+      "n25_circle_packing_slack_1e3_gain": 0.0125,
+      "n25_circle_packing_slack_1e4_gain": 0.00125,
+      "duplicate_parent_100_rollouts_reward": 1.0,
+      "duplicate_parent_novel_discovery_pct": 0.0
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30026-B1",
+      "name": "Test-Time Program-Evolution Compute-Matched & Exact-Feasibility Benchmark",
+      "catalog_disposition": "Reclassify ARXC-30026 out of tier1_formal open mathematical conjectures into an empirical test-time RL benchmark (docker_benchmark) OR retire/link its 5 underlying tasks (A.1 Circle Packing, A.2-A.4 Autocorrelation Inequalities, A.5 Hadamard matrix) to their dedicated exact verifiers.",
+      "anti_loophole_requirements": [
+        "1. Zero-slack exact feasibility repair (Appendix A.1): for geometric/combinatorial optimization tasks (e.g., Circle Packing), verify solutions in exact rational or strictly repaired float64 (r_scaled = min_ij ||p_i-p_j|| / (r_i+r_j) <= 1.0 with zero overlap tolerance), blocking +0.0125 to +0.125 illegal gains from 1e-3..1e-2 slack.",
+        "2. Compute-matched & unseen-task generalization (Section 4.3): evaluate test-time RL vs. inference-only baselines under equal total LLM token/rollout/verifier-call budgets, requiring >= 20% faster convergence or higher final bound on held-out unseen tasks (e.g., train on Circle Packing / 1st Autocorrelation, test zero-shot evolution on 2nd/3rd Autocorrelation & Hadamard).",
+        "3. AST deduplication & lazy-penalty enforcement (Section 3.3): penalize/discard duplicate or semantically equivalent parent copies during RL training so 0%-novelty copy policies cannot achieve 1.0 reward."
+      ],
+      "explicit_non_passes": [
+        "Evaluating circle packings or autocorrelation bounds with loose (>= 1e-4) constraint tolerance.",
+        "Comparing test-time RL against inference-only baselines without matching total rollout and verifier-evaluation budgets.",
+        "Rewarding duplicate parent-program copying or submitting Lean 4 / exact_numeric_verifier proofs for an RL systems paper."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30026 ('ThetaEvolve: Test-time Learning on Open Problems', arXiv:2511.23473v1 by Wang et al., 16 authors) has four concrete specification loopholes verified live: (1) Keyword-collision non-open-problem error: live HTML inspection shows 54 headings describing an open-source test-time RL program-evolution framework evaluated on 5 existing AlphaEvolve tasks (A.1 Circle Packing, A.2-A.4 Autocorrelation Inequalities, A.5 Hadamard matrix)—it was ingested because its title contains 'Open Problems', not because it poses an open problem. (2) Extreme taxonomic misclassification: catalog files it under Computer Science / Databases & Information Retrieval (computer-science__databases-information-retrieval), whereas arXiv subjects are Machine Learning (cs.LG) and Computation and Language (cs.CL). (3) Missing verifier and truncated statement: verifier_repo='verifiers/pending/arxc-30026' does not exist, tier1_formal / exact_numeric_verifier is mismatched, and statement truncates at 359 chars vs. 1,511-char abstract. (4) Constraint-slack and RL reward-hacking loopholes: our exact check on N=25 Circle Packing shows 1e-2 overlap slack illegally inflates sum_r by +0.125 (+5.0%) and 1e-3 by +0.0125 (+0.5%), while unpenalized parent-copying scores 1.0 reward across 100 RL rollouts with 0.0% novel discovery.",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30026-B1 and update ARXC-30026: (1) Reclassify subfield from Databases & Information Retrieval to Machine Learning (cs.LG / cs.CL), restore the full 1,511-character abstract, and reclassify from tier1_formal open conjecture to docker_benchmark (or route the 5 Appendix A optimization tasks to dedicated exact verifiers). (2) Enforce zero-slack strict feasibility repair on Circle Packing/Autocorrelation rewards, AST deduplication against parent-copy reward hacking, and equal total rollout/token budgets across held-out unseen test-time evolution tasks."
+  },
+  "references": [
+    "https://arxiv.org/abs/2511.23473v1",
+    "https://arxiv.org/html/2511.23473v1"
+  ]
+}
