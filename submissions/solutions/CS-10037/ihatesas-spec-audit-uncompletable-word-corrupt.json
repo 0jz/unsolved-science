@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10037",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "CS-10037's statement is corrupted and its notation undefined: the quantifier clause ends 'u_i = v_i for all 0 .', M is never defined as a code, l(M) and sl(M) appear without definition, and the ask is a weakening of a conjecture the entry says is already disproven. It is still routed to exact_numeric_verifier for a polynomial-bound question.",
+  "date": "2026-11-30",
+  "payload": {
+    "statement_words": 74,
+    "undefined_symbols": [
+      "M",
+      "l(M)",
+      "sl(M)"
+    ],
+    "truncated_clause": "u_1...u_n = v_1...v_m implies n = m and u_i = v_i for all 0 .",
+    "tier": "tier1_formal",
+    "adapter": "exact_numeric_verifier",
+    "verifier_path": null,
+    "posed_as": "weakening of the Restivo conjecture, which the entry states is already disproven in general"
+  },
+  "spec_issue": {
+    "loophole": "The entry cannot be read as a mathematical problem. (1) Notation: M is used as if it were a finite set of words, but that is never said; l(M) and sl(M) are the quantities whose polynomial growth is at stake and neither is defined anywhere in the entry, so 'polynomial in l(M)' could mean the length of the longest word, the cardinality, or the length of the shortest uncompletable word. (2) Corruption: the definition of a variable-length code is cut off mid-quantifier, 'implies n = m and u_i = v_i for all 0 .', so the clause that would state the uniqueness condition has an index where a bound should be and a full stop where the condition should be. A reader cannot reconstruct whether the intended condition was i = 1..n, injectivity of the factorisation, or something else. (3) Logical status: the text says the Restivo conjecture is 'already disproven in general, though upper bounds remain unknown', and then asks only for a weakening. That may be a legitimate question, but the entry gives no separation between the disproven statement and the weakened one, no statement of what is known about the weakened form, and no acceptance criterion other than 'determine whether', so a proof, a disproof and a conditional result all satisfy it equally. (4) Verification: polynomial-versus-superpolynomial growth is an asymptotic decision problem, and exact_numeric_verifier is the wrong instrument; no verifier path is provided.",
+    "proposed_fix": "Rewrite the statement in standard notation and define every symbol. Concretely: 'Let M be a finite set of words over a finite alphabet, and let l(M) be the maximum length of a word in M and sl(M) the sum of the lengths of the words in M. A word w is uncompletable for M if w can be extended in at least two distinct ways to a word in M*; let u(M) be the length of a shortest uncompletable word. Question: is u(M) bounded by a polynomial in l(M), and if not, is it bounded by a polynomial in sl(M)? Prove either a polynomial upper bound with explicit degree, or an infinite family (M_k) with u(M_k) superpolynomial in l(M_k) and in sl(M_k).' Restore the variable-length-code definition in full, state precisely which form of the Restivo conjecture was disproven and by whom, and say what the weakened form is not known to follow from. Replace exact_numeric_verifier with a proof-checking path, and require the submitted family or bound to be accompanied by a machine-checkable statement of the theorem so the claim can be verified independently of the prose."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Variable-length_code",
+    "https://en.wikipedia.org/wiki/Kraft%27s_inequality",
+    "https://en.wikipedia.org/wiki/Asymptotic_complexity"
+  ]
+}
