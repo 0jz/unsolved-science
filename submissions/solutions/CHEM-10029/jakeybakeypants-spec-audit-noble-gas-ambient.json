@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10029",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10029 is misfiled under Organic Chemistry and omits target element ('beyond xenon' ambiguously covers Rn/Kr/Ar/Ne/He), ambient shelf-life threshold, and exclusion of cryogenic-matrix/GPa-anvil species despite 12.46 eV He-vs-Xe ionization gap and sub-nanosecond 298 K matrix-compound decay; formalized into CHEM-10029-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10029.py",
+  "payload": {
+    "problem_id": "CHEM-10029",
+    "title": "Can the synthesis and stabilization of noble gas compounds (beyond xenon) under ambient conditions become routine?",
+    "benchmark_id": "CHEM-10029-B1",
+    "audit_findings": {
+      "taxonomy_misfiling": "Catalog files CHEM-10029 under subfield 'Organic Chemistry' (chemistry__organic-chemistry) even though Wikipedia classifies it under Inorganic Chemistry and noble-gas bonding (Kr, Ar, Ne, He, Rn) is Inorganic / Physical Chemistry.",
+      "beyond_xenon_and_routine_ambiguity": "Fails to specify (1) element target (heavier Rn has lower IE 10.745 eV than Xe 12.13 eV, whereas lighter Kr/Ar/Ne/He jump to 14.00–24.587 eV), (2) 'ambient conditions' (298.15 K, 1 atm, excluding 20 K matrices and >100 GPa diamond anvil cells), and (3) 'routine' half-life, yield, and gram/milligram isolation scale.",
+      "crossref_literature_resolved": [
+        {
+          "doi": "10.1038/35022551",
+          "title": "A stable argon compound",
+          "journal": "Nature",
+          "year": 2000,
+          "citations": 571
+        },
+        {
+          "doi": "10.1038/nchem.2716",
+          "title": "A stable compound of helium and sodium at high pressure",
+          "journal": "Nature Chemistry",
+          "year": 2017,
+          "citations": 375
+        }
+      ],
+      "pubchem_group18_ionization_wall": {
+        "Xe_54_eV": 12.13,
+        "Rn_86_eV": 10.745,
+        "Kr_36_eV": 14.0,
+        "Ar_18_eV": 15.76,
+        "Ne_10_eV": 21.565,
+        "He_2_eV": 24.587,
+        "He_delta_vs_Xe_kJ_mol": 1201.9,
+        "Ne_delta_vs_Xe_kJ_mol": 910.3
+      },
+      "eyring_20K_vs_298K_decomposition_lifetimes": {
+        "dG_20kJ_20K_s": 2.848e40,
+        "dG_20kJ_298K_s": 3.56e-10,
+        "dG_75kJ_298K_s": 1.538,
+        "dG_100kJ_298K_hours": 10.24479
+      },
+      "verification_gap": "Assigned tier3_hybrid_lab / protocol_peer_review with unimplemented verifiers/pending/chem-10029."
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10029-B1",
+      "name": "Ambient (298 K, 1 atm) Isolable Covalent/Coordination Lighter-Noble-Gas (Kr, Ar, Ne, He) Synthesis Benchmark",
+      "track_a_isolable_ambient_synthesis": {
+        "requirement": "Synthesize and isolate in bulk condensed phase (>= 50 mg) a chemically bonded Kr, Ar, Ne, or He compound (true covalent, donor-acceptor, or ionic-lattice compound, excluding physical clathrate/zeolite/fullerene van der Waals encapsulation) stable at 298.15 K and 1 atm.",
+        "pass_criteria": "Demonstrate >= 7-day ambient shelf half-life (dG_decomp >= 115 kJ/mol, < 10% decomposition by quantitative NMR/Raman/XRD over 7 days at 298 K, 1 atm) with single-crystal X-ray bond-length confirmation and >= 40% isolated yield across >= 3 distinct substrate/ligand derivatives (for Kr or Ar, or >= 1 isolable compound for Ne/He)."
+      },
+      "track_b_ab_initio_kinetic_stability_screening": {
+        "requirement": "CCSD(T)/CASPT2 + harmonic/anharmonic transition-state barrier mapping of candidate ambient Kr/Ar/Ne/He compounds against all dissociation and hydrolysis/disproportionation channels.",
+        "pass_criteria": "Predict unimolecular decomposition barrier dG_decomp >= 115 kJ/mol (298 K) and exothermic/thermoneutral reaction pathway from accessible precursors within <= 10 kJ/mol benchmark accuracy."
+      },
+      "explicit_non_passes": [
+        "Cryogenic matrix-isolated species such as HArF (DOI:10.1038/35022551) stable only at <= 40 K",
+        "High-pressure diamond-anvil-cell phases such as Na2He (DOI:10.1038/nchem.2716) requiring > 100 GPa",
+        "Radon compounds (RnF2, IE 10.745 eV < Xe) or physical van der Waals endohedral fullerenes (He@C60, Ar@clathrate) without chemical bond formation"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10029/artifacts/jakeybakeypants-audit-chem-10029.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10029 has three specification loopholes: (1) Taxonomy misfiling: catalog files it under Organic Chemistry (chemistry__organic-chemistry) despite Wikipedia classifying it under Inorganic Chemistry; (2) Ambiguous 'beyond xenon', 'ambient conditions', and 'routine' criteria: heavier radon has a lower IE (10.745 eV) than xenon (12.13 eV) while lighter noble gases jump to 14.00 eV (Kr), 15.76 eV (Ar), 21.565 eV (Ne, +910.3 kJ/mol), and 24.587 eV (He, +1,201.9 kJ/mol), and existing 'stable' Ar/He compounds are strictly cryogenic-matrix (Khriachtchev et al. 2000, DOI:10.1038/35022551, 571 citations) or >100 GPa anvil phases (Dong et al. 2017, DOI:10.1038/nchem.2716, 375 citations); (3) Cryogenic-vs-ambient lifetime gap & missing verifier: verifiers/pending/chem-10029 is unimplemented, and our Eyring audit shows dG_decomp = 20 kJ/mol lives 2.85e40 s at 20 K yet decays in 3.56e-10 s at 298.15 K (even 100 kJ/mol lasts only 10.24 h).",
+    "proposed_fix": "Reclassify CHEM-10029 to Inorganic Chemistry and formalize anti-loophole benchmark CHEM-10029-B1: restrict 'beyond xenon' to chemically bonded Kr/Ar/Ne/He compounds (excluding Rn, clathrates, and endohedral fullerenes) isolated at >= 50 mg scale, 298.15 K, and 1 atm with >= 7-day shelf half-life (dG_decomp >= 115 kJ/mol), single-crystal XRD, and >= 40% yield across >= 3 derivatives (Kr/Ar) or >= 1 compound (Ne/He), explicitly rejecting <= 40 K matrix and GPa anvil species."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Inorganic_chemistry_problems",
+    "https://doi.org/10.1038/35022551",
+    "https://doi.org/10.1038/nchem.2716",
+    "https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/JSON"
+  ]
+}
