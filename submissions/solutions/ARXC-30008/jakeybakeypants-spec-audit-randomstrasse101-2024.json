@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30008",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of ARXC-30008 (arXiv:2504.20539v1, Randomstrasse101: Open Problems of 2024): exposes 7-entry anthology conflation (Entries 1-7 plus an Updates section), truncated 342-char statement, missing verifiers/pending/arxc-30008, math.PR-to-CS subfield misclassification, and small-n verification loopholes on Matrix Spencer, Kuramoto cycle synchronization (n>=5 spurious local minima), and ellipsoid fitting. Formalizes ARXC-30008-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30008.py",
+  "payload": {
+    "problem_id": "ARXC-30008",
+    "title": "Randomstrasse101: Open Problems of 2024",
+    "arxiv_metadata": {
+      "arxiv_id": "2504.20539",
+      "published": "2025-04-29T08:32:59Z",
+      "author_count": 4,
+      "primary_category": "math.PR",
+      "categories": [
+        "math.PR",
+        "cs.IT",
+        "math.CO",
+        "math.OC",
+        "math.ST"
+      ],
+      "abstract_char_count": 381
+    },
+    "arxiv_html_audit": {
+      "anthology_entry_count": 7,
+      "anthology_entries": [
+        "Entry 1 Welcome & Matrix Discrepancy (ASB)",
+        "Entry 2 Global Synchronization (ASB)",
+        "Entry 3 Fitting ellipsoids to random points (AM)",
+        "Entry 4 Detection in Multi-Frequency synchronization (AK)",
+        "Entry 5 Tensor PCA and the Kikuchi algorithm (ASB)",
+        "Entry 6 Did just a couple of deviations suffice all along? (ASB)",
+        "Entry 7 Sampling from the Sherrington-Kirkpatrick Model (AR)"
+      ],
+      "has_updates_section": true
+    },
+    "catalog_audit": {
+      "catalog_subfield": "Algorithms & Theory of Computation",
+      "catalog_tier": "tier1_formal",
+      "catalog_adapter": "exact_numeric_verifier",
+      "catalog_verifier_repo": "verifiers/pending/arxc-30008",
+      "verifier_repo_exists": false,
+      "catalog_statement_char_count": 342,
+      "catalog_statement_truncated": true
+    },
+    "loophole_metrics": {
+      "entry1_matrix_spencer_d2_n12_min_op_norm": 0.0,
+      "entry2_kuramoto_c4_min_nonzero_hess_eig": 0.0,
+      "entry2_kuramoto_c5_min_nonzero_hess_eig": 0.427051,
+      "entry2_kuramoto_c6_min_nonzero_hess_eig": 0.5,
+      "entry3_ellipsoid_d64_linear_dof_ratio": 0.507812,
+      "entry3_ellipsoid_conjectured_psd_ratio": 0.25
+    },
+    "loophole_free_spec": {
+      "id": "ARXC-30008-B1",
+      "name": "Randomstrasse101 (2024) Entry-Scoped Formal & Algorithmic Benchmark",
+      "entry_decomposition": "Decompose ARXC-30008 into 7 explicit entry-scoped targets (Entries 1-7) with status tracking against the manuscript's Updates section, prohibiting single-entry or small-n numeric checks from claiming resolution of the entire collection.",
+      "verification_tracks": [
+        "1. Formal asymptotic proofs (Entries 1, 3, 5, 6, 7): require Lean 4 / Coq machine-checked proofs for universal matrix/tensor/probability statements (e.g., Matrix Spencer C*sqrt(n) bound for all n >= d, or ellipsoid-fitting high-probability threshold p* = 1/4 vs. linear DoF ratio 1/2), rejecting small-(d,n) sign searches.",
+        "2. Synchronization landscape certification (Entries 2, 4): require explicit graph-connectivity conditions (e.g., algebraic connectivity / minimum degree bounds) or formal non-existence of spurious local minima across general graphs, explicitly guarding against n <= 4 cycle / K_n blindspots (since C_n exhibits strictly stable 1-twist local minima for all n >= 5, starting at C_5 with Hessian eig 0.427051).",
+        "3. Algorithmic sampling & statistical-computational gap benchmarks (Entries 5, 7): evaluate polynomial-time Kikuchi / stochastic-localization algorithms against planted-signal and replica-symmetry-breaking thresholds on held-out seeded high-dimensional instances."
+      ],
+      "explicit_non_passes": [
+        "Solving small-n fixed-dimension Matrix Spencer instances (e.g. d=2, n<=12) in place of a general theorem.",
+        "Testing synchronization landscapes only on complete graphs or cycles n <= 4 where 1-twist spurious minima do not yet stabilize.",
+        "Claiming resolution of ARXC-30008 without naming which of Entries 1-7 (and post-2024 Updates) is targeted."
+      ]
+    }
+  },
+  "spec_issue": {
+    "loophole": "ARXC-30008 ('Randomstrasse101: Open Problems of 2024', arXiv:2504.20539v1 by Bandeira et al.) has four concrete specification loopholes verified live: (1) 7-entry anthology conflation and unindexed updates: live arXiv HTML inspection shows 7 distinct open problems (Entries 1-7: Matrix Discrepancy, Global Synchronization, Fitting Ellipsoids, Multi-Frequency Synchronization, Tensor PCA & Kikuchi, Deviation Sums, and SK Model Sampling) plus an Updates section tracking subsequent progress, whereas the catalog groups all 7 into one undifferentiated entry. (2) Missing verifier and truncated statement: verifier_repo='verifiers/pending/arxc-30008' does not exist in the repository, and the statement truncates mid-sentence at 342 characters ('...accessed at...'). (3) Small-instance and toy-graph loopholes: our deterministic script shows Matrix Spencer brute-force at d=2, n<=12 trivially hits 0.0 (n=4,8,12) or 1.414214 (n=6,10) without addressing general n>=d; Kuramoto 1-twist on C_n transitions from non-minimum (Hessian eig <= 0 for n<=4) to strictly stable spurious local minimum at n>=5 (0.427051 at C_5, 0.5 at C_6); and ellipsoid linear DoF ratio d(d+1)/(2d^2) -> 0.5 (0.507812 at d=64) masks the 0.25 PSD threshold. (4) Domain misclassification: arXiv primary_category is math.PR (with cs.IT, math.CO, math.OC, math.ST), not Computer Science / Algorithms & Theory of Computation.",
+    "proposed_fix": "Adopt anti-loophole benchmark ARXC-30008-B1: (1) Decompose ARXC-30008 into 7 entry-scoped milestones (Entries 1-7) reconciled with the paper's Updates section, and restore the full abstract and entry list. (2) Enforce Lean 4 / Coq asymptotic proofs for universal claims (Matrix Spencer for all n >= d, ellipsoid PSD threshold p* = 1/4, SK sampling thresholds, and graph-synchronization conditions barring n <= 4 cycle / K_n blindspots where C_5+ spurious local minima occur). (3) Reclassify primary domain/subfield to Probability / Combinatorics (matching arXiv math.PR and math.CO), and require explicit entry IDs plus an implemented verifier before leaving community_audit_needed."
+  },
+  "references": [
+    "http://arxiv.org/abs/2504.20539v1",
+    "https://arxiv.org/html/2504.20539v1",
+    "https://export.arxiv.org/api/query?id_list=2504.20539"
+  ]
+}
