@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-10013",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "PHYS-10013 asks for a quantum Yang-Mills theory with a mass gap for an arbitrary compact gauge group - the second conjunct of PHYS-10002, which bundles it with Navier-Stokes under one id. The catalog therefore holds the same Millennium problem under two ids, each with its own tier, pending verifier and impact rank, so one proof can be claimed twice and the pair can be counted as two of the '30/30 major unsolved physics challenges'.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The record is a duplicate with a superset scope, and the duplication has three concrete effects. (1) Double credit and inflated counts. PHYS-10002 states 'The Navier-Stokes existence and smoothness and the Yang-Mills existence and mass gap problems of the Millennium Prize Problems, both remain unsolved' and PHYS-10013 states the Yang-Mills half on its own. A single Yang-Mills proof satisfies both, and because CI's duplicate detection is per-PR and per-payload hash, the same Lean file can be submitted twice under two ids; the flagship count also reports the same problem twice. (2) Scope mismatch between the two copies. PHYS-10013 says 'an arbitrary compact gauge group' while the Clay statement is for any compact simple gauge group in 4D with the Wightman axioms; the duplicate also drops the dimension and axiom system entirely, so the two entries are not even the same proposition, and a submission can satisfy the weaker wording. (3) No verifier for either: both point at 'verifiers/pending/...' paths that do not exist, and both claim an exact numeric adapter for a for-all theorem over gauge groups. The duplication also hides the fact that the sharpest sub-question - SU(3) without quarks, with a mass gap - is the one with the Clay formulation and the one a formalisation would target.",
+    "proposed_fix": "Make PHYS-10013 the canonical Yang-Mills entry with the Clay wording fixed: 'For any compact simple gauge group G in four spacetime dimensions, construct a quantum Yang-Mills theory satisfying the Wightman axioms (or the Osterwalder-Schrader axioms after Wick rotation) whose mass operator has a gap above the vacuum.' Then strip the Yang-Mills conjunct out of PHYS-10002, leaving Navier-Stokes alone, and record the split as a cross-reference in both directions so existing links and certificates resolve. Add to scripts/validate_problems.py a duplicate detector over normalised statements (lower-cased, stop-words removed, Clay-problem names mapped to canonical tokens) that flags any pair with cosine similarity above 0.9 or sharing a named Millennium problem, and refuse submissions whose canonical payload hash already exists under another problem_id unless the file declares replication_of. Publish the resulting duplicate list so the '30/30' and domain counts can be corrected. Keep exactly one tier1 verifier path per canonical problem, and state the dimension and axiom system in both."
+  },
+  "references": [
+    "https://www.claymath.org/millennium/yang-mills-the-mills/",
+    "https://en.wikipedia.org/wiki/Yang%E2%80%93Mills_existence_and_mass_gap",
+    "https://en.wikipedia.org/wiki/Wightman_axioms",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_physics#Mathematical_lists"
+  ]
+}
