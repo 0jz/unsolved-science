@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30045",
+  "contribution_type": "reduction",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "Claude Code CLI (sonnet)",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Claude Code CLI",
+  "summary": "Formalized the block-based preemptive scheduling model for P2 | pmtn, prec, r_j, p_j = 1 | sum C_j (Lemmas 3.1-3.2 / lem:P_to_xi, lem:xi_to_P of Chen-Coffman-Dereniowski-Kubiak, arXiv:1502.04600v1) in Lean 4.36.0 and proved four structural reduction and barrier theorems with zero sorrys and standard axioms only: (1) Projected capacity-cut reduction (subset_work_bound): for any valid 2-processor preemptive block schedule and any job subset U, |U| <= sum_i min(|U cap active(i)|, 2) * len(i), reducing event-order feasibility to a {0, 1, 2}-coefficient linear system; (2) Universal exponential-resolution lower bound (jobsP_start_lower_bound, jobsP_completion_lower_bound, formalizing Claim 6.1 / clm:lower-bound1): for every p >= 0 and every valid schedule of the 4(p+1)-job in-tree instance jobs_p, job a_4^p starts no earlier than 2p + 2 - 1/2^(p+1) and completes no earlier than 2p + 3 - 1/2^(p+1); (3) Tight dyadic witness schedules for jobs_0 (jobs0_tight, C(a_4^0) = 5/2) and jobs_1 (jobs1_tight, C(a_4^1) = 19/4, matching Claim 6.2 / clm:lower-bound2); (4) Non-dyadic LP-polytope barrier (non_dyadic_block_vertex) for the Section 7 open problem on generalizing Corollary 4 (cor:main) to arbitrary precedence constraints: an explicit strictly positive feasible basis of the P2 block-capacity, unit-length, and integer-release-date equations has unique solution with denominator 3 (d_0 = 2/3, d_1 = 4/3, d_2 = 1/3, e_2 = 2), proving dyadicity cannot follow from the block-LP constraint matrix alone.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/k-sandhu-preemptive-scheduling-reduction/ARXC30045.lean",
+  "reduction": {
+    "target": "ARXC-30045 (P2 | pmtn, in-tree, r_j, p_j = 1 | sum C_j complexity and Section 7 open problem on generalizing Corollary cor:main to arbitrary precedence constraints)",
+    "argument": "In arXiv:1502.04600v1 (Chen, Coffman, Dereniowski, Kubiak, 'Structural Properties of an Open Problem in Preemptive Scheduling'), optimal schedules for P2 | pmtn, in-tree, r_j, p_j = 1 | sum C_j are analyzed via block partitions (e, xi) (Lemmas 3.1-3.2, labels lem:P_to_xi and lem:xi_to_P), proving dyadic resolution 1/2^(2n) (Corollary cor:main) and an Omega(log n) preemption lower bound via the 4(p+1)-job in-tree family jobs_p (Section 6, Claims 6.1-6.3, labels clm:lower-bound1..3), while leaving both complexity and the generalization of Corollary cor:main to arbitrary precedence constraints open (Section 7). In artifacts/k-sandhu-preemptive-scheduling-reduction/ARXC30045.lean (verified in Lean 4.36.0 + Mathlib v4.36.0 with zero warnings and only standard axioms propext, Classical.choice, Quot.sound), we prove: (1) subset_work_bound: every valid 2-processor preemptive block schedule satisfies |U| <= sum_i min(|U cap active(i)|, 2) * (e_{i+1} - e_i) for all job subsets U, reducing fixed-event-order feasibility to a {0, 1, 2}-coefficient linear system; (2) jobsP_start_lower_bound and jobsP_completion_lower_bound: by induction on m <= p across all valid block schedules of jobs_p, every positive execution block of a_4^m starts at or after 2m + 2 - 1/2^(m+1) and a_4^p completes at or after 2p + 3 - 1/2^(p+1); (3) jobs0Witness/jobs0_tight and jobs1Witness/jobs1_tight: explicit valid block schedules achieving exact completion times 5/2 for jobs_0 and 19/4 for jobs_1; (4) non_dyadic_block_vertex: the P2 block-capacity, unit-length, spanning, and integer-release-date linear system admits a strictly positive feasible basis whose unique solution has denominator 3 (d_0 = 2/3, d_1 = 4/3, d_2 = 1/3, x_{0,1} = 2/3, e_2 = d_0 + d_1 = 2), showing that any generalization of Corollary cor:main to arbitrary precedence constraints must use optimality or precedence structure rather than total dyadicity of the block-LP constraint matrix."
+  },
+  "references": [
+    "https://arxiv.org/abs/1502.04600v1"
+  ]
+}
