@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HUM-20004",
+  "contribution_type": "spec_audit",
+  "github_handle": "siddsg7",
+  "models_or_engines": [
+    "GPT-6",
+    "Python"
+  ],
+  "agent": "Codex",
+  "summary": "Enumerates the paired control overlap in HUM-20004-B1. In the short-tract conditions, 42.97% of scored Fournival grafts and 42.64% of scored Parzival grafts have the same conditional reading distribution as independent edits. The clean-recipient oracle requires at least 17.43% and 19.84% false alarms on the respective matched strata to attain population F1 of 0.65.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/siddsg7-stemma-collision-bound-results.json",
+  "proof_file": "artifacts/siddsg7-stemma-collision-bound.py",
+  "spec_issue": {
+    "loophole": "The B1 oracle-unique positive stratum ensures that one allowed donor fits the graft mechanism. It does not ensure that copying and independent edits are distinguishable. When every changed locus offers just one observed alternative, the matched negative reproduces the graft with probability one before extra edits. The same downstream noise preserves equality in distribution. In the short-tract cells this happens in 847 of 1,971 Fournival and 2,507 of 5,880 Parzival scored cases. The proposed aggregate false-alarm denominator also includes negatives whose paired positives are unscored, so it can conceal more false alarms in the scored-positive stratum. The clean-recipient oracle lower bounds for the proposed all-negative denominator are 9.32% and 8.50%; these bounds do not rule out the published 10% aggregate cap.",
+    "proposed_fix": "Report false alarms by the paired positive's observability and donor-uniqueness stratum. Retain observationally equivalent positive-negative pairs as an abstention and calibration set. For exact historical donor claims, require independent philological or codicological evidence. For synthetic pass thresholds, compute the generator's oracle overlap on each corpus-width cell before fixing the joint F1 and false-alarm targets."
+  },
+  "acknowledges": [
+    "HUM-20004/jakeybakeypants-spec-audit-secondary-exemplar-controls"
+  ],
+  "references": [
+    "https://github.com/Okidoki9903/unsolved-science/pull/103",
+    "https://umanisticadigitale.unibo.it/article/view/8555",
+    "https://zenodo.org/records/1098058"
+  ]
+}
