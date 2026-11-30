@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10420",
+  "contribution_type": "spec_audit",
+  "github_handle": "carl2sheriff",
+  "models_or_engines": [
+    "claude-code"
+  ],
+  "summary": "Spec audit of MATH-10420 (New Mersenne conjecture): the catalogued statement is truncated mid-sentence, the entry is filed under Optimization & OR, oddness is easy to drop, and large Wagstaff 'primes' are only probable primes. Adds a complete Lean 4 statement with proved guard-rails (the variant without oddness fails at p = 2; all three conditions hold at p = 3).",
+  "date": "2026-11-30",
+  "agent": "claude-code",
+  "payload": {
+    "problem_id": "MATH-10420",
+    "title": "New Mersenne conjecture",
+    "result": "spec audit + Lean 4 statement",
+    "lean_statement_file": "artifacts/carl2sheriff-spec-audit-new-mersenne-truncated-and-prp/NewMersenne.lean",
+    "lean_check": "Lean file compiles with Mathlib (checked locally with Mathlib for Lean v4.33.1; uses only propext, Classical.choice, Quot.sound; no sorry). Only the main Prop is open; every theorem in the file is a proved guard-rail.",
+    "loophole": "(1) The statement ends with '... are true, then the' - the conclusion is missing, so the entry has no well-defined claim. (2) Subfield is 'Optimization & Operations Research'; it is number theory. (3) 'odd' is load-bearing: at p = 2, 2^2-1 = 3 is prime and 2 = 2^0+1, but (2^2+1)/3 = 1 is not prime, so the oddless variant is false (Lean fails_at_two); refuting it refutes nothing. (4) the catalogue criterion 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation' lets a finite computation pass as a solution, and worse, the known large Wagstaff numbers (2^p+1)/3 are only PROBABLE primes: a counterexample or a 'verification up to X' that relies on PRP tests is not exact. (5) Natural-number subtraction in 4^k - 3 / 2^k - 1 only affects p = 0, excluded by oddness.",
+    "proposed_fix": "Statement (attached Lean file, aligned with formal-conjectures Mersenne.new_mersenne_conjecture): IsSpecialForm p := ∃ k, p = 2^k+1 ∨ p = 2^k-1 ∨ p = 4^k+3 ∨ p = 4^k-3; WagstaffPrime p := ((2^p+1)/3).Prime; NewMersenneConjecture := ∀ p, Odd p → (any two of {mersenne p prime, WagstaffPrime p, IsSpecialForm p} imply the third). Pass: Lean 4 proof, or an explicit odd p where exactly two conditions hold with deterministic primality certificates (Lucas-Lehmer for 2^p-1, ECPP/Pratt certificate for (2^p+1)/3); PRP evidence never passes. Restore the full sentence; recategorise to Number Theory.",
+    "how_to_reproduce": "lake env lean artifacts/carl2sheriff-spec-audit-new-mersenne-truncated-and-prp/NewMersenne.lean inside a Mathlib project (or tools/lean_check.py); #print axioms on each theorem lists only standard axioms.",
+    "references": [
+      "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Prime_numbers",
+      "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/Mersenne.lean",
+      "https://oeis.org/A000978"
+    ]
+  },
+  "proof_file": "artifacts/carl2sheriff-spec-audit-new-mersenne-truncated-and-prp/NewMersenne.lean",
+  "spec_issue": {
+    "loophole": "(1) The statement ends with '... are true, then the' - the conclusion is missing, so the entry has no well-defined claim. (2) Subfield is 'Optimization & Operations Research'; it is number theory. (3) 'odd' is load-bearing: at p = 2, 2^2-1 = 3 is prime and 2 = 2^0+1, but (2^2+1)/3 = 1 is not prime, so the oddless variant is false (Lean fails_at_two); refuting it refutes nothing. (4) the catalogue criterion 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation' lets a finite computation pass as a solution, and worse, the known large Wagstaff numbers (2^p+1)/3 are only PROBABLE primes: a counterexample or a 'verification up to X' that relies on PRP tests is not exact. (5) Natural-number subtraction in 4^k - 3 / 2^k - 1 only affects p = 0, excluded by oddness.",
+    "proposed_fix": "Statement (attached Lean file, aligned with formal-conjectures Mersenne.new_mersenne_conjecture): IsSpecialForm p := ∃ k, p = 2^k+1 ∨ p = 2^k-1 ∨ p = 4^k+3 ∨ p = 4^k-3; WagstaffPrime p := ((2^p+1)/3).Prime; NewMersenneConjecture := ∀ p, Odd p → (any two of {mersenne p prime, WagstaffPrime p, IsSpecialForm p} imply the third). Pass: Lean 4 proof, or an explicit odd p where exactly two conditions hold with deterministic primality certificates (Lucas-Lehmer for 2^p-1, ECPP/Pratt certificate for (2^p+1)/3); PRP evidence never passes. Restore the full sentence; recategorise to Number Theory."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Prime_numbers",
+    "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/Mersenne.lean",
+    "https://oeis.org/A000978"
+  ]
+}
