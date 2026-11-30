@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-0004",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "date": "2026-11-30",
+  "summary": "Spec audit: the PHYS-0004 target is stated as a binary metastability verdict in a quantity (lambda) that is scheme-dependent, with lifetimes that are all far below the de Sitter recurrence time 10^9.8e121 yr and exponentially sensitive to m_t inside its 1-sigma band. Proposed scheme/scale fixing, an operational Gamma > H0 definition, and mandatory input vectors and uncertainty bands. Differs from the acknowledged PHYS-0004/rynkatze-spec-audit-criteria, which concerns the criteria accepting a reproduction of already-published NNLO work: this audit concerns the target quantity itself (scheme and scale dependence of lambda, and lifetimes below the de Sitter recurrence time), so the fix concerns the definition of the verdict, not what the verifier runs.",
+  "spec_issue": {
+    "loophole": "The target is stated as a binary verdict - 'whether lambda(mu) turning negative implies true metastability' - plus 'exact bounce-action decay lifetimes', but three things are unspecified and each one makes the verdict unfalsifiable. (1) lambda(mu) is scheme- and scale-dependent, so 'lambda < 0 at high energy' is not a scheme-independent statement at fixed loop order and 'lambda(M_Pl)' differs between MS-bar and on-shell. (2) Any lifetime in the quoted SM window (about 10^100 to 10^800 yr for m_t within 1 sigma) is smaller than the de Sitter recurrence time t_rec = H0^-1 exp(S_dS) = 10^(9.8e121) yr, so 'metastable' and 'absolutely stable' give identical physics for every conceivable observation; 'exact lifetime' therefore has no operational content beyond a log10. (3) The lifetime is exponentially sensitive to the inputs through S = 8*pi^2/(3|lambda(mu_b)|): |lambda| = 3e-2 gives 10^391 yr, 1e-1 gives 10^124 yr, 1e-3 gives 10^11440 yr, so inside the 1-sigma band of m_t (172.69 +/- 0.30 GeV) and alpha_s the verdict flips. As written, a 'yes' and a 'no' submission can both be defensible and neither can be checked.",
+    "proposed_fix": "Replace the binary verdict with three checkable targets. (i) Fix the scheme and scale: report lambda at MS-bar mu = M_Z (and at M_Pl) at 2- or 3-loop with the explicit (m_t, alpha_s, m_h) vector used and a 1-sigma band; a submission without the input vector is rejected. (ii) Define metastability operationally as Gamma_decay > H0 (decay within one Hubble time) and require the comparison to t_rec = H0^-1 exp(S_dS), not to 'infinity'; if tau > t_rec the problem must return 'undecidable by observation' rather than 'metastable'. (iii) Require the rate to be computed in the actual background (Coleman-De Luccia for Lambda > 0, with the Hawking-Moss channel reported separately), and require the 1-sigma and 2-sigma ranges of tau, since a central value alone is meaningless at this sensitivity. With those three additions each claim is a finite check on stated numbers."
+  },
+  "references": [
+    "https://arxiv.org/abs/1205.6497"
+  ],
+  "proof_file": "artifacts/ihatesas-metastability-verdict-not-observable/phys0004_recurrence.py",
+  "acknowledges": [
+    "PHYS-0004/rynkatze-spec-audit-criteria"
+  ]
+}
