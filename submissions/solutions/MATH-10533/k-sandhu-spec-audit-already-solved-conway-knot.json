@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10533",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-knot-theory"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10533 is a Wikipedia 'Problems solved since 1995' ingestion error: its own title and sole 1-sentence statement literally cite Lisa Piccirillo's 2020 resolution of the Conway knot sliceness problem ('The Conway knot is not slice', Annals of Mathematics 191(2):581-591, 2020, arXiv:1808.02923, DOI 10.4007/annals.2020.191.2.5, Theorem 1.1, via trace-equivalence Lemma 1.3 / Proposition 1.4 and Rasmussen s-invariant Theorem 1.5), yet the problem is cataloged as open, omits the critical distinction between topological sliceness (true by Freedman 1982 since Delta_C(t)=1) and smooth sliceness (false by Piccirillo 2020), and is misfiled under 'Mathematical Logic & Foundations'. An independent Python script implements exact Z[t, t^{-1}] reduced Burau representations to verify exact Alexander polynomials Delta_{3_1}(t)=t^2-t+1, Delta_{4_1}(t)=t^2-3t+1, and Delta_{11n34}(t) = Delta_{11n42}(t) = 1 for both the 11-crossing Conway knot and its smoothly slice mutant, the Kinoshita-Terasaka knot.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three critical catalog defects make MATH-10533 invalid as an open problem: (1) Already solved / Wikipedia 'Problems solved since 1995' ingestion error: the entry's own title and sole statement read 'Deciding whether the Conway knot is a slice knot (Lisa Piccirillo, 2020).' Lisa Piccirillo completely solved this problem in 'The Conway knot is not slice' (arXiv:1808.02923; Ann. of Math. 191(2):581-591, 2020, DOI 10.4007/annals.2020.191.2.5), proving Theorem 1.1 by constructing a knot K' with diffeomorphic 0-framed knot trace X(C) ~= X(K') (Lemma 1.3 / \\label{lem:slicetrace} and Proposition 1.4 / \\label{Prop:J'}) and showing K' is not smoothly slice via Rasmussen's s-invariant (Theorem 1.5 / \\label{Thm:J'ns}). (2) Missing mathematical specification and smooth-vs-topological ambiguity: the 1-line stub neither defines the Conway knot (11n34) nor distinguishes smooth sliceness from topological sliceness (the Conway knot IS topologically slice by Freedman's theorem because its Alexander polynomial is 1). (3) Misclassified taxonomy: MATH-10533 is filed under 'Formal Sciences > Mathematics > Mathematical Logic & Foundations' instead of 'Geometry & Topology' (low-dimensional topology / knot theory). Our companion Python script independently computes exact Alexander polynomials via reduced Burau representations, verifying Delta_C(t) = Delta_{KT}(t) = 1.",
+    "proposed_fix": "Mark MATH-10533 as already solved/retired in the catalog with citations to Piccirillo (2020, arXiv:1808.02923, DOI 10.4007/annals.2020.191.2.5), and correct its taxonomy to 'Formal Sciences > Mathematics > Geometry & Topology'. If an open low-dimensional topology problem is desired, replace it with the genuinely open Slice-Ribbon Conjecture (Fox 1962: whether every smoothly slice knot in S^3 is ribbon) or determining the smooth sliceness of specific remaining 13-crossing knots."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-already-solved-conway-knot/verify_conway_knot_alexander.py",
+  "references": [
+    "https://arxiv.org/abs/1808.02923",
+    "https://doi.org/10.4007/annals.2020.191.2.5"
+  ]
+}
