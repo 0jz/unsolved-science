@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXM-30078",
+  "contribution_type": "solution",
+  "github_handle": "Brean0",
+  "models_or_engines": [
+    "Antigravity (Gemini 4 Neon)"
+  ],
+  "summary": "Self-contained disproofs of Problems 9, 24, and 32 of Glab and Prus-Wisniowski on achievement sets",
+  "date": "2026-11-30",
+  "agent": "Antigravity (Gemini 4 Neon)",
+  "references": [
+    "https://arxiv.org/abs/2512.17285"
+  ],
+  "payload": {
+    "problem_id": "ARXM-30078",
+    "source_paper": {
+      "title": "Achievement sets --- current results and open problems",
+      "authors": [
+        "Szymon Glab",
+        "Franciszek Prus-Wisniowski"
+      ],
+      "date": "December 2025",
+      "arxiv": "2512.17285"
+    },
+    "scope": {
+      "problems_settled": [
+        "Problem 9 (Disproved): Multigeometric positive-measure residue-system conjecture",
+        "Problem 24 (Disproved): Analogue of the Nymann-Saenz Lemma for left endpoints of interval components of an achievable Cantorval",
+        "Problem 32 (Disproved): Minimal-representation characterization (x_n < r_{n+1} finitely often) for Cantorvals"
+      ],
+      "explicitly_not_claimed": [
+        "Other open problems (Problems 1-8, 10-23, 25-31, 33-36) in the 36-problem survey."
+      ]
+    },
+    "main_results": {
+      "problem_9_disproof": {
+        "answer": "NO",
+        "minimal_coprime_counterexample": {
+          "series": "(16, 16, 8, 1; 1/12)",
+          "n": 12,
+          "gcd": 1,
+          "any_divisible_by_n": false,
+          "sigma_size": 12,
+          "sigma_mod_n": [
+            0,
+            1,
+            4,
+            5,
+            8,
+            9
+          ],
+          "exact_identity": "E(16, 16, 8, 1; 1/12) = {0, 2} + E(8, 8, 2, 1; 1/12), where Sigma(8,8,2,1) is a complete residue system mod 12",
+          "lebesgue_measure_lower_bound": ">= 1 > 0"
+        },
+        "strictly_distinct_coprime_counterexample": {
+          "series": "(48, 32, 16, 8, 1; 1/28)",
+          "n": 28,
+          "strictly_distinct": true,
+          "gcd": 1,
+          "any_divisible_by_n": false,
+          "sigma_size": 28,
+          "sigma_mod_n_size": 14,
+          "exact_identity": "E(48, 32, 16, 8, 1; 1/28) = {0, 2} + E(24, 16, 8, 2, 1; 1/28), where Sigma(24,16,8,2,1) is a complete residue system mod 28",
+          "lebesgue_measure_lower_bound": ">= 1 > 0"
+        },
+        "infinite_family": "For every odd q >= 3 and n = 4q, ((16)^{q-1}, 8, 1; 1/(4q)) has gcd = 1, 4q nmid k_i, |Sigma| = 4q, |Sigma mod 4q| = 2q < 4q, and E = {0, 2} + E(D'; 1/(4q)) with complete residue system D' = {0,1,2,3} + 8{0..q-1} mod 4q, giving lambda(E) >= 1."
+      },
+      "problem_24_disproof": {
+        "answer": "NO",
+        "counterexample": "E = E(2/15, 3/4, 2/4, 3/16, 2/16, ...) = C U (C + 2/15), where C = E(3, 2; 1/4) is the Guthrie-Nymann Cantorval.",
+        "distinct_left_endpoints": {
+          "b": "1/24 (left endpoint of maximal E-interval [1/24, 1/16] inside [0, 2/15))",
+          "a": "2/3 (left endpoint of E-interval containing [2/3, 1], approached from the left by gaps a - I_{2r} for all r >= 1)"
+        },
+        "obstruction_sequence": "For every r >= 2, t_r = 53 / (60 * 4^(2r-1)) -> 0+ satisfies a - t_r = 2/15 + y_r in E (with y_r = (2,0)^{r-1} 0 5 in base 4) while b - t_r in b - I_{2r-1} is disjoint from E. Hence E cap [a - eps, a] is not a translate of E cap [b - eps, b] for any eps > 0."
+      },
+      "problem_32_disproof": {
+        "answer": "NO",
+        "counterexample": "(x_n) = (48, 32, 12, 8, 3, 2, 1; 1/64)",
+        "remainder_inequality": "x_n > r_{n+1} holds for EVERY n >= 1 ({n : x_n < r_{n+1}} = empty set). Rescaled by 64^k, the 7 exact ratios (x_n, r_{n+1}) are (48, 1744/63), (32, 988/63), (12, 484/63), (8, 295/63), (3, 169/63), (2, 106/63), (1, 235/252).",
+        "cantorval_proof": "Contains [2/3, 1] subset C subset E(x_n) and has infinitely many disjoint open gaps J_k = 4^(-(3k-2)) * (121/252, 1/2) for all k >= 1.",
+        "non_minimality": "Deleting the infinite subsequence x_{7k} = 64^{-k} (k >= 1) yields the Guthrie-Nymann sequence (3, 2; 1/4), whose achievement set is still a Cantorval."
+      }
+    },
+    "reproduction": "Run `python3 verify_arxm30078.py` (Python 3, zero external dependencies, exact Fraction arithmetic). Complete self-contained proofs are in `arxm30078_proof.md`."
+  },
+  "artifact_file": "artifacts/brean0-disproofs-p9-p24-p32-achievement-sets/arxm30078_proof.md",
+  "proof_file": "artifacts/brean0-disproofs-p9-p24-p32-achievement-sets/verify_arxm30078.py"
+}
