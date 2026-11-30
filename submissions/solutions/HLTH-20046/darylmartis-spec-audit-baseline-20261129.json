@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20046",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: HLTH-20046 is unmeasurable as written; formalized as integrated HIV and mental-health benchmark B1 with a live 2013 baseline showing ART coverage up but prevalence flat.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "baseline_audit": {
+      "caveats": [
+        "There is no global World Bank series for the mental-health half of this challenge (depression screening or treatment coverage in HIV care), so integration cannot be audited from this API at all; ART coverage alone must not be presented as evidence of integration.",
+        "HIV prevalence (ages 15-49) is a lagging population indicator: a decline can reflect mortality as well as prevention, so the B1 spec requires AIDS-related deaths (UNAIDS) to be reported alongside it and not to have risen.",
+        "World Bank values are rounded (ART coverage to whole percent, prevalence to one decimal), so small changes are not resolvable from this series; the B1 thresholds are set well above that rounding noise.",
+        "Global trends do not attribute causation to any single intervention; B1 therefore separates the benchmark (is the world improving?) from an intervention claim (did X cause it?)."
+      ],
+      "data_source": "World Bank Open Data API, country=WLD, 2013-2023, indicators SH.HIV.ARTC.ZS, SH.DYN.AIDS.ZS, SP.POP.TOTL; last updated 2026-11-11 in the API response"
+    },
+    "how_to_reproduce": "python3 baseline_audit_hlth20046.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_hlth20046.json, and exits 0 only if both headline series have 2013 and 2023 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions.",
+    "key_numbers": {
+      "art_coverage_change_pct_relative_2013_to_2023": 97.37,
+      "art_coverage_change_pp_2013_to_2023": 37.0,
+      "art_coverage_pct_2013": 38.0,
+      "art_coverage_pct_2023": 75.0,
+      "benchmark_pass_thresholds_not_met": "Under the B1 thresholds, 2013-2023 is a fail: ART coverage 75% is below the 95% UNAIDS target, and HIV prevalence 0.7% is unchanged from 2013 (no 25% relative decline).",
+      "hiv_prevalence_change_pct_relative_2013_to_2023": 0.0,
+      "hiv_prevalence_change_pp_2013_to_2023": 0.0,
+      "hiv_prevalence_pct_2013": 0.7,
+      "hiv_prevalence_pct_2023": 0.7,
+      "hiv_prevalence_pct_max_2013_to_2023": 0.8,
+      "unaids_art_target_pct": 95,
+      "world_population_2013": 7265404737,
+      "world_population_2023": 8062923417
+    },
+    "limitations": "This is a formalization and baseline audit only. It does not test any HIV or mental-health intervention, does not run a trial, and does not claim a breakthrough in depression, alcohol use, neurocognitive disorders, adherence or viral suppression. Lab confirmation / expert review is still required for any future intervention claim under tier3_hybrid_lab.",
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2013, 126 citations) in Medicine & Clinical Sciences > Infectious Disease. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no outcome, population, baseline, threshold or deadline. Under that wording, any of these would pass as a 'solution': a depression-only study with no HIV outcome, an alcohol-only study, a single-country or single-clinic result, a short-term symptom change with no adherence or viral-suppression outcome, an ART-coverage improvement with no mental-health integration at all (or vice versa), or a narrative review. The tier is tier3_hybrid_lab / protocol_peer_review with no machine verifier and no registered milestone for this problem, so there is no check that would catch any of those substitutions.",
+    "loophole_free_spec": {
+      "baseline_year": 2013,
+      "co_primary_outcomes": [
+        "Antiretroviral therapy coverage (% of people living with HIV on ART), World Bank SH.HIV.ARTC.ZS",
+        "Prevalence of HIV (% of population ages 15-49), World Bank SH.DYN.AIDS.ZS, reported alongside UNAIDS AIDS-related deaths"
+      ],
+      "explicit_non_passes": [
+        "A mental-health-only improvement (e.g. lower depression scores) with no HIV outcome (adherence or viral suppression)",
+        "An ART-coverage improvement with no mental-health integration or outcome",
+        "A single-country or single-clinic result presented as a world result",
+        "A short-term (<12 month) symptom change with no sustained follow-up",
+        "A review, editorial or narrative summary with no new data or pre-registered test"
+      ],
+      "id": "HLTH-20046-B1",
+      "integration_track": "The mental-health half has no global tracking series, so it is a required intervention criterion, not a population series: an intervention claim must integrate screening and treatment for at least one MNS disorder named in the paper (depression, alcohol use, HIV-associated neurocognitive disorders) into HIV primary care, delivered by trained non-specialist or lay providers with supervision, and report both a validated mental-health outcome and an HIV outcome (see pass_criteria_intervention). HAND mechanism studies, PMTCT integration and neurocognitive rehabilitation are separate narrow tracks with their own pre-registered protocol, named mechanism and primary endpoint, not substitutes for B1.",
+      "name": "Integrated HIV and mental-health benchmark",
+      "pass_criteria_benchmark_only": "Both co-primary outcomes meet their targets from the 2013 baseline: ART coverage at or above 95% (the UNAIDS 95-95-95 second target) and HIV prevalence down by at least 25% relative, each sustained for two consecutive years, with AIDS-related deaths not having risen over the same period. Meeting one outcome alone does not pass. An ecological trend alone does not attribute causation to any intervention.",
+      "pass_criteria_intervention": "A pre-registered randomised or cluster-randomised trial (or a pre-registered quasi-experiment with a stated identification strategy) of integrated mental-health screening and treatment in HIV primary care, showing a pre-specified effect on BOTH a validated mental-health outcome (depression, alcohol use or cognition, measured with a validated instrument) and an HIV outcome (antiretroviral adherence by a validated measure, or viral suppression), powered at 80% for the stated effects, with CONSORT reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Single-outcome claims, surrogate endpoints, post-hoc subgroups and unregistered analyses do not pass.",
+      "population": "World (WLD aggregate), with emphasis on low- and middle-income countries with generalized epidemics as in the paper; country-level claims must pre-specify the country and may not be generalised to the world"
+    },
+    "method": "Read the source paper Kaaya et al. (2013) PLoS Med 10(5): e1001447, doi:10.1371/journal.pmed.1001447, in full. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the two headline HIV indicators the challenge is about: ART coverage and HIV prevalence. No intervention was tested and none is claimed; the absence of any global series for the mental-health half is recorded as a data gap, not papered over.",
+    "problem_id": "HLTH-20046",
+    "references": [
+      "https://doi.org/10.1371/journal.pmed.1001447",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.HIV.ARTC.ZS?format=json&date=2013:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/SH.DYN.AIDS.ZS?format=json&date=2013:2023"
+    ],
+    "result": "Spec audit, not a clinical solution: the catalog entry for HLTH-20046 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free integrated benchmark (HLTH-20046-B1) and computes its 2013 baseline from public data. ART coverage rose from 38% to 75% but is still below the 95% target, HIV prevalence is flat at 0.7%, and mental-health integration has no global tracking series at all, so the problem remains open.",
+    "source_paper": {
+      "citation": "Kaaya S, Eustache E, Lapidos-Salaiz I, Musisi S, Psaros C, Wissow L (2013) Grand Challenges: Improving HIV Treatment Outcomes by Integrating Interventions for Co-Morbid Mental Illness. PLoS Med 10(5): e1001447. doi:10.1371/journal.pmed.1001447",
+      "headline_challenges": [
+        "Depression is twice as common in people living with HIV as in uninfected people, and worsens antiretroviral adherence and quality of life",
+        "Alcohol use is frequent in people receiving HIV treatment (27% current and 3.0% hazardous use in one sub-Saharan African study) and impairs adherence",
+        "HIV-associated neurocognitive disorders (HAND) affect 20% to 56% worldwide, especially in older patients and those with advanced immunosuppression",
+        "Effective interventions exist (collaborative depression care: standardized mean difference 0.34, adherence odds ratio 2.22; alcohol screening and brief intervention: 10-19% more drinking at moderate or safe levels) and can be delivered by trained non-specialist or lay providers (task-sharing)",
+        "Integration requires supportive supervision, monitoring and feedback, and multidisciplinary collaboration in HIV primary care"
+      ],
+      "type": "Field grand-challenge review, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no population, no intervention, no outcome measure, no baseline, no effect-size threshold, no time horizon, and no falsification criterion."
+    },
+    "title": "Grand Challenges: Improving HIV Treatment Outcomes by Integrating Interventions for Co-Morbid Mental Illness"
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_hlth20046.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only: 'Peer-reviewed open frontier (2013, 126 citations) in Medicine & Clinical Sciences > Infectious Disease. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no outcome, population, baseline, threshold, deadline or intervention. The source paper is a grand-challenge review (Kaaya et al. 2013), not a hypothesis-testing study: depression twice as common in people living with HIV, frequent alcohol use, HAND prevalence 20-56%, with no single testable claim. Under the catalog wording, any of these would pass as a 'solution': a depression-only study with no HIV outcome, an alcohol-only study, a single-country or single-clinic result, a short-term symptom change with no adherence or viral-suppression outcome, an ART-coverage improvement with no mental-health integration at all (or vice versa), or a narrative review. Tier is tier3_hybrid_lab / protocol_peer_review, there is no machine verifier and no registered milestone for HLTH-20046, so no check catches those substitutions. Separately, the one-command submit --type spec_audit does not set spec_issue, so it writes a schema-invalid file unless opened as --draft; spec audits must currently be made with submit-init.",
+    "proposed_fix": "Replace the statement with the integrated benchmark HLTH-20046-B1 in the payload: world population with emphasis on low- and middle-income countries, baseline 2013, two co-primary outcomes - ART coverage (World Bank SH.HIV.ARTC.ZS) and HIV prevalence ages 15-49 (SH.DYN.AIDS.ZS, reported alongside UNAIDS AIDS-related deaths). Benchmark pass requires BOTH: ART coverage at or above 95% (UNAIDS 95-95-95) and prevalence down at least 25% relative from 2013, each sustained for two consecutive years, with AIDS-related deaths not risen; one outcome alone does not pass. An intervention pass requires a pre-registered randomised or cluster-randomised trial, or a pre-registered quasi-experiment with a stated identification strategy, of integrated mental-health screening and treatment in HIV primary care, showing a pre-specified effect on BOTH a validated mental-health outcome and an HIV outcome (adherence or viral suppression), 80% powered, CONSORT reporting, intention-to-treat, and independent replication or hidden-holdout re-analysis; single-outcome claims, surrogate endpoints, post-hoc subgroups and unregistered analyses do not pass. There is no global series for mental-health integration, so that half is a required intervention criterion, not a population series. Fix the CLI so submit --type spec_audit sets spec_issue from --loophole/--fix like submit-init does, and refuses a spec audit without them. Baseline computed live 2026-11-29: ART coverage 38% (2013) to 75% (2023), HIV prevalence 0.7% to 0.7%; B1 is not met."
+  },
+  "references": [
+    "https://doi.org/10.1371/journal.pmed.1001447"
+  ]
+}
