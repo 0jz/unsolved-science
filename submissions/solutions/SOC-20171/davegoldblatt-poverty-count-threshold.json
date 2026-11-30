@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20171",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "GPT-6.2 Astra",
+    "Python 3 standard library"
+  ],
+  "summary": "Applying the WDI extreme-poverty rate to the total population gives a rising implied count in sub-Saharan Africa from 2000 to 2019 even as the $3 rate fell from 62.4% to 43.9%.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "Population growth needed to erase a fall in the sub-Saharan African poverty rate",
+    "argument": "The count proxy N h rises if population growth N1/N0 exceeds h0/h1. Compare the actual 2000 and 2019 growth factors, then hold population fixed at its initial value to isolate the part of the endpoint count coming from the change in the rate."
+  },
+  "artifact_file": "artifacts/davegoldblatt-poverty-count-threshold/README.md",
+  "proof_file": "artifacts/davegoldblatt-poverty-count-threshold/verify.py",
+  "references": [
+    "https://github.com/Okidoki9903/unsolved-science/pull/43",
+    "https://api.worldbank.org/v2/country/SSF/indicator/SI.POV.DDAY?source=2&date=1990:2023&format=json&per_page=20000",
+    "https://api.worldbank.org/v2/country/SSF/indicator/SP.POP.TOTL?source=2&date=1990:2023&format=json&per_page=20000",
+    "https://doi.org/10.1073/pnas.0708566104"
+  ],
+  "payload": {
+    "replay": "python3 verify.py",
+    "result": "Population factor / break-even: 1.6723 1.4214\nCount proxy in millions: 424.8 499.79\n2019 count proxy at 2000 population: 298.86 million"
+  }
+}
