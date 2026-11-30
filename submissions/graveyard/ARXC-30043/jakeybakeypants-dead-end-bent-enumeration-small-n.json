@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30043",
+  "contribution_type": "dead_end",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": ["Claude", "Python 3.12 stdlib"],
+  "agent": "Claude",
+  "category": "failed_attempt",
+  "date": "2026-11-30",
+  "approach": "Tried to settle bentness of f_{a,b}(x)=Tr_1^n(a x^(2^m-1)) + Tr_1^2(b x^((2^n-1)/3)) by brute force: GF(2^n) log tables (primitive polynomials checked by cycle length), full truth tables and fast Walsh-Hadamard transforms, bent iff every Walsh coefficient has absolute value 2^m. Exhaustive for n=4 and n=8, a random sample of 200 pairs (seed 10043) for n=12. Script: submissions/graveyard/ARXC-30043/artifacts/jakeybakeypants-bent-enumeration-small-n/arxc30043.py",
+  "reason": "Measured: n=4 (m=2): 15 of 45 pairs (a,b) bent (33.3%); n=8 (m=4): 204 of 765 bent (26.7%); n=12 (m=6): 22 of 200 sampled bent (11.0%, sampling error about 2 points). The bent fraction falls with m, and a sample of three field sizes says nothing about which (a,b) are bent for all even m or how that relates to Kloosterman-sum conditions. Cost per pair grows like n*2^n and the number of pairs like 2^n, so exhaustive search stops at roughly n=16 in pure Python. Enumeration can find counterexamples to a claimed characterization but can never prove one; an exact verifier here must be a proof of the characterization for all m.",
+  "summary": "Brute-force Walsh-transform check: 15/45 (n=4) and 204/765 (n=8) pairs are bent, 22/200 sampled at n=12; finite enumeration cannot establish the all-m characterization the open problem asks for."
+}
