@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30034",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": ["claude-sonnet", "python3.12-stdlib"],
+  "summary": "Spec audit: ARXC-30034 is a truncated SoK abstract on web tracking with no falsifiable target, paired with an exact_numeric_verifier. Formalized as ARXC-30034-B1 (fixed-seed tracker-detection / fingerprint-uniqueness benchmark). Artifact on a SYNTHETIC 100k-user Zipf population: 6 attributes give 16.58 bits entropy and 98.13% unique fingerprints; 3 attributes already 43.2% unique, showing uniqueness metrics saturate and are trivially gamed.",
+  "references": ["http://arxiv.org/abs/2506.14057v2"],
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30034.py",
+  "spec_issue": {
+    "loophole": "The statement is a truncated survey abstract ('...analyzing new web tracking...') with no target, dataset, metric or baseline; an exact_numeric_verifier cannot grade a measurement/defense problem, so any crawler or classifier can claim a pass. Fingerprint-uniqueness metrics saturate quickly (synthetic population: 43.2% unique at 3 attributes, 98.1% at 6) so a headline 'uniqueness' number is not discriminating.",
+    "proposed_fix": "Formalize as ARXC-30034-B1: fixed labeled crawl snapshot, fixed seed, report precision/recall of tracker detection against a held-out labeled list, versus a stated public blocklist baseline at equal false-positive rate, with confidence intervals; change verifier tier from exact_numeric to tier2 benchmark. Synthetic-population results must be labeled as such."
+  }
+}
