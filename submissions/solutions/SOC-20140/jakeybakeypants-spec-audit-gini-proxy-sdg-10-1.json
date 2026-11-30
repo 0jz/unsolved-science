@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20140",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "agent": "ChatGPT",
+  "models_or_engines": [
+    "GPT-6.2",
+    "Python 3.12 (stdlib)"
+  ],
+  "date": "2026-11-30",
+  "summary": "George et al. (2016), Table 1, pairs its example of SDG Target 10.1 with country Gini figures in the empirical-examples column. UN indicator 10.1.1 instead measures bottom-40% and population-wide growth in per-capita welfare. This audit supplies a new synthetic counterexample for the SOC-20140 acceptance specification. Across two equally weighted five-person income distributions the Gini falls from 3/7 to 13/40 while bottom-40% income growth is zero and population mean income grows by 1/7 over the same interval. A Gini-only screen marks improvement while the target's strict relative-growth test fails.",
+  "spec_issue": {
+    "loophole": "The catalog's two-stage process specifies analytical screening plus lab confirmation or expert review without binding either stage to a target-specific endpoint. For a submission claiming progress on the Table 1 Goal 10 example, both a lower-Gini screen and a bottom-40%-growth screen are plausible readings of the generic criterion. They give opposite verdicts on identical data. The paper gives Gini as empirical context. The conflicting verdict is a property of the repository's underspecified acceptance criteria.",
+    "proposed_fix": "Require proposals to register one target and its decision rule before screening. For Target 10.1, register the population, comparable real per-capita welfare measure, survey weights, and evaluation windows. At each endpoint compute the weighted means B for the lowest 40% by welfare (prorating weight at the cutoff) and M for the entire population. For positive means over a common window require B_end * M_start > M_end * B_start, equivalent to the annualized relative-growth comparison. Report Gini separately as descriptive context. Include the synthetic pair as a required rejection case for the endpoint gate. Require the second-stage reviewer to verify survey comparability, the endpoint calculation, and evidence linking the management intervention to the outcome. A single window checks the relative-growth condition for that window. For a claim of sustained growth, predefine multiple consecutive windows and require the same condition in each."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-soc-20140.py",
+  "references": [
+    "https://doi.org/10.5465/amj.2016.4007",
+    "https://www.repository.cam.ac.uk/items/b52dbd73-9792-4ef1-81e5-e60100006906",
+    "https://unstats.un.org/sdgs/metadata/files/Metadata-10-01-01.pdf"
+  ]
+}
