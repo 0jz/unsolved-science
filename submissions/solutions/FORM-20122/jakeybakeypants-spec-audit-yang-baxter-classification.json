@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20122",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit of FORM-20122: catalog ingests Florin Nichita's 5-page introductory survey ('Introduction to the Yang-Baxter Equation with Open Problems', Axioms 1(1):33-37, 2012; doi:10.3390/axioms1010033) as a tier1_formal exact_numeric_verifier stub, without specifying which problem in the paper is targeted, whether the equation is set-theoretic vs. linear/quantum, finite set size |X| or vector space dimension, or bijectivity/non-degeneracy/involutivity guards; formalized as FORM-20122-B1 with live Crossref/OpenAlex checks (24/36 citations, gold OA) and exhaustive |X|=2 and dim V=2 Yang-Baxter enumeration checks.",
+  "references": [
+    "https://doi.org/10.3390/axioms1010033",
+    "https://api.crossref.org/works/10.3390/axioms1010033",
+    "https://api.openalex.org/works/W2073669412"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20122.py",
+  "spec_issue": {
+    "loophole": "FORM-20122 is an OpenAlex stub for Florin Nichita's 5-page survey (Axioms 1(1):33-37, 2012, doi:10.3390/axioms1010033) with adapter='exact_numeric_verifier' (verifiers/pending/form-20122), exhibiting four specification loopholes: (1) Open-ended introductory survey umbrella: the abstract states 'the full classification of its solutions remains an open problem. In this paper, we present the (set-theoretical) Yang-Baxter equation, we sketch the proof of a new theorem, we state some problems, and discuss about directions for future research', leaving both the target sub-problem and the infinite classification scope undefined; (2) Missing set-theoretic vs. linear/braid variant: omitting whether R acts on X x X or End(V otimes V) (and base field/dimension) mixes completely different classification theories; (3) Missing bijectivity, non-degeneracy, and involutivity guards: our exhaustive enumeration over |X|=2 finds 43/256 set-theoretic YBE maps (including degenerate projections like r(x,y)=(x,x) with bijective=False), only 5 bijective, 4 bijective+nondegenerate, and 2 involutive+nondegenerate; similarly on dim V=2 all 16/16 {0,1}-diagonal matrices solve the linear braid equation trivially; (4) Verifier mismatch: structural classification theorems (braces, skew braces, or finite-size exact counts) require Lean 4 / Coq proofs or an explicit canonical-equivalence counter rather than an unregistered exact_numeric_verifier.",
+    "proposed_fix": "Formalize FORM-20122-B1 by extracting one concrete, bounded, loophole-free problem from Nichita (2012) rather than 'full classification of YBE': either (a) a Lean 4 / Coq formal proof of a specific structural theorem/conjecture on skew braces or non-degenerate set-theoretic YBE solutions, or (b) exact enumeration up to isomorphism (S_n conjugation) of bijective, non-degenerate (involutive or non-involutive) set-theoretic YBE solutions at a fixed open size n >= 11 (since n <= 10 involutive nondegenerate counts are already published), excluding degenerate/projection maps and specifying an explicit canonical-representative exact_numeric_verifier."
+  }
+}
