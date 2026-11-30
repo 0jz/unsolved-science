@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20806",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "date": "2026-11-30",
+  "summary": "The review distinguishes structural payment guarantees from client conventions. Its catalog entry gives no state transition or ledger invariant to verify.",
+  "references": [
+    "https://www.preprints.org/manuscript/202611.2539"
+  ],
+  "spec_issue": {
+    "loophole": "Section 11 identifies structural transaction integrity as one of several open directions and discusses idempotency, deduplication, and finality. FORM-20806 never says which property is the target. A demonstration with one successful request can agree with an expected total while providing no evidence that duplicate approved requests yield a single committed debit.",
+    "proposed_fix": "Record the source as an unrefereed survey. Extract structural idempotency as a separate defensive verification task only after specifying a synthetic ledger, an immutable operation identifier and its binding to an approved request, permitted retry and recovery transitions, and the commit point. Require a proof or exhaustive check over the stated bounded model that any number of allowed repeats commits at most one debit and that a completed approved operation reports the same outcome on replay."
+  }
+}
