@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20532",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Specification audit of HLTH-20532 (DOI 10.3390/medicina59010143, PMC9863809, PMID 36676767, Medicina Jan 2023 narrative review) exposing missing verifier_repo (verifiers/pending/hlth-20532), 1/25 trial results reporting on ClinicalTrials.gov, a 21.78-pp immediate-vs-72h barrier-sloughing dropout gap, monotherapy vs adjunctive/rescue pooling inflation, and a 77.67-pp treatment reversal between Forrest Ia PUD (-35.67 pp vs CHEP) and malignancy-related NVUGIB (+42.00 pp vs CHEP), formalized in HLTH-20532-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20532 references a non-existent verifier_repo (verifiers/pending/hlth-20532) and wraps a January 2023 Medicina narrative review (OpenAlex type=review) without an executable protocol_peer_review specification. ClinicalTrials.gov returns 25 hemostatic-powder GI bleeding trials (16 randomized, 14 completed, 5 started since Feb 2023), yet only 1/25 has posted results. Evaluating hemostatic powder (HP) protocols on unstratified pooled cohorts creates four severe loopholes: (1) Surrogate immediate-hemostasis bias: scoring index-endoscopy bleeding cessation hides early mechanical-barrier sloughing, producing a 21.78-pp dropout between pooled immediate (86.44%) and 72h sustained (64.67%) hemostasis in our seed-20532 simulation; (2) Qualitative etiology/Forrest reversal: in Forrest Ia arterial spurting PUD, HP monotherapy trails conventional endoscopic hemostasis (CHEP) by -35.67 pp at 72h (44.00% vs 79.67%), whereas in friable malignancy-related MR-NVUGIB HP monotherapy beats CHEP by +42.00 pp (73.33% vs 31.33%)—pooling them cancels opposite treatment effects; (3) Indication mixing & crossover: combining HP monotherapy with adjunctive HP+CHEP or post-CHEP rescue inflates Forrest Ia 72h rates from 44.00% to 61.67%; and (4) Formulation conflation across inorganic bentonite (TC-325), starch/polysaccharide (EndoClot), herbal (ABS), and mucoadhesive hydrogel (UI-EWD/CEGP-003) agents with distinct 12-72h residence times.",
+    "proposed_fix": "Adopt benchmark specification HLTH-20532-B1 before enabling tier3_hybrid_lab / protocol_peer_review grading: (1) stratify cohorts strictly by lesion type and bleeding activity—Forrest Ia spurting PUD, Forrest Ib oozing PUD, and malignancy-related MR-NVUGIB—prohibiting pooled cross-indication efficacy scores; (2) demote immediate intraprocedural hemostasis to a secondary safety metric and mandate co-primary sustained hemostasis at 72 hours and 30 days (freedom from clinical rebleeding, repeat endoscopy, transfusion, or embolization/surgery); (3) separate first-line monotherapy from CHEP+HP combination and CHEP-failure rescue arms with strict intention-to-treat accounting prior to crossover; and (4) distinguish short-residence mineral/polysaccharide powders (TC-325, EndoClot) from cross-linked mucoadhesive hydrogels (UI-EWD/Nexpowder, CEGP-003)."
+  },
+  "payload": {
+    "benchmark_id": "HLTH-20532-B1",
+    "catalog_and_bibliographic_audit": {
+      "missing_verifier_repo": "verifiers/pending/hlth-20532",
+      "doi": "10.3390/medicina59010143",
+      "pmid": "36676767",
+      "pmcid": "PMC9863809",
+      "journal": "Medicina",
+      "volume": "59",
+      "issue": "1",
+      "page": "143",
+      "published_year": 2023,
+      "openalex_type": "review",
+      "openalex_primary_topic": "Gastrointestinal Bleeding Diagnosis and Treatment",
+      "openalex_subfield": "Gastroenterology",
+      "crossref_is_referenced_by_count": 15,
+      "openalex_cited_by_count": 20
+    },
+    "clinicaltrials_evidence": {
+      "total_count": 25,
+      "randomized_count": 16,
+      "results_posted": 1,
+      "malignancy_mentioned": 13,
+      "rebleeding_endpoint_mentioned": 22,
+      "post_2023_02_started": 5
+    },
+    "simulation_summary": {
+      "seed": 20532,
+      "n_per_stratum_arm": 300,
+      "pooled_hp_mono_immediate_hemostasis": 0.8644,
+      "pooled_hp_mono_sustained_72h_hemostasis": 0.6467,
+      "immediate_to_72h_dropout_gap": 0.2178,
+      "forrest_ia_hp_mono_72h": 0.44,
+      "forrest_ia_chep_72h": 0.7967,
+      "forrest_ia_hp_mono_minus_chep_72h": -0.3567,
+      "forrest_ia_pooled_mono_plus_adjunctive_72h": 0.6167,
+      "malignancy_hp_mono_72h": 0.7333,
+      "malignancy_chep_72h": 0.3133,
+      "malignancy_hp_mono_minus_chep_72h": 0.42
+    },
+    "benchmark_requirements_hlth_20532_b1": [
+      "Mutually exclusive stratification across Forrest Ia PUD, Forrest Ib PUD, and MR-NVUGIB",
+      "Co-primary 72-hour and 30-day sustained hemostasis endpoints replacing immediate cessation",
+      "Separation of first-line HP monotherapy, adjunctive HP+CHEP, and rescue arms pre-crossover",
+      "Agent-class stratification separating mineral/starch powders from mucoadhesive hydrogels"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20532.py",
+  "references": [
+    "https://doi.org/10.3390/medicina59010143",
+    "https://api.crossref.org/works/10.3390/medicina59010143",
+    "https://api.openalex.org/works/https://doi.org/10.3390/medicina59010143",
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=9863809&retmode=xml",
+    "https://clinicaltrials.gov/api/v2/studies?query.term=(%22hemostatic+powder%22+OR+%22TC-325%22+OR+%22Hemospray%22)+AND+(%22gastrointestinal+bleeding%22+OR+%22UGIB%22)"
+  ]
+}
