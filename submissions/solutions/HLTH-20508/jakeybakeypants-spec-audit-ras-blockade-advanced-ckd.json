@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20508",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20508 cites a 2021 Journal of Human Hypertension review tagged tier2_simulation/docker_benchmark with a boilerplate statement and missing verifier. Live ClinicalTrials.gov v2 (202 CKD-RASi vs 28 Stage 4-5/discontinuation studies) and a hemodynamic-rebound check formalize HLTH-20508-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20508 has three specification defects: (1) Review-article & verification-tier mismatch: Crossref and OpenAlex confirm doi:10.1038/s41371-021-00504-9 (Loutradis, Price, Ferro & Sarafidis, J. Hum. Hypertens. 35(6):499-509, Jun 2021; 28 Crossref / 35 OpenAlex citations) is an OpenAlex 'review' requiring randomized human clinical trials or target-trial emulations (tier3_hybrid_lab), not docker_benchmark (verifiers/pending/hlth-20508 does not exist). (2) Advanced-CKD evidence gap: ClinicalTrials.gov v2 lists 202 CKD RAS-blockade studies (10/100 with posted results), yet only 28 address Stage 4-5 / eGFR <30 / discontinuation (5 terminated/withdrawn; 4 with posted results). (3) Short-term hemodynamic eGFR rebound & confounding-by-indication loopholes: our deterministic check (seed 20508, n=200/arm, baseline eGFR ~18) demonstrates how stopping ACEi/ARB yields a spurious +2.68 mL/min/1.73 m2 6-month eGFR advantage (+1.69 vs -0.99) while increasing 3-year ESKD/KRT incidence by +10.0 percentage points (43.5% vs 33.5%); observational stopping cohorts also suffer hyperkalemia/AKI confounding by indication and competing mortality.",
+    "proposed_fix": "Reclassify verification tier to tier3_hybrid_lab and formalize HLTH-20508 as HLTH-20508-B1 (Randomized Stage 4-5 CKD RAS-Blockade Continuation vs Discontinuation Benchmark): require adults with eGFR <30 mL/min/1.73 m2 randomized (or target-trial emulated with marginal structural / inverse-probability weighting for time-varying potassium, AKI, and blood pressure) to continuation vs discontinuation; ban short-term (<12 month) single-point eGFR rebound endpoints; mandate >= 3-year follow-up with hard KRT/ESKD initiation, >= 50% sustained eGFR decline, hyperkalemia/SGLT2i-potassium-binder co-therapy tracking, and competing-risk cardiovascular/all-cause mortality."
+  },
+  "payload": {
+    "problem_id": "HLTH-20508",
+    "title": "Renin-angiotensin system blockade in patients with chronic kidney disease: benefits, problems in everyday clinical use, and open questions for advanced renal dysfunction",
+    "source_paper": {
+      "citation": "Loutradis C, Price A, Ferro CJ, Sarafidis P. Renin-angiotensin system blockade in patients with chronic kidney disease: benefits, problems in everyday clinical use, and open questions for advanced renal dysfunction. J. Hum. Hypertens. 35(6):499-509 (2021). doi:10.1038/s41371-021-00504-9",
+      "openalex_type": "review",
+      "openalex_primary_topic": "T10408 (Chronic Kidney Disease and Diabetes, Nephrology)",
+      "crossref_citations": 28,
+      "openalex_citations": 35
+    },
+    "clinicaltrials_v2_audit": {
+      "ckd_rasi_all": {
+        "total_count": 202,
+        "fetched": 100,
+        "studies_with_posted_results_in_page": 10
+      },
+      "ckd_rasi_stage4_5_or_discontinuation": {
+        "total_count": 28,
+        "interventional_count": 22,
+        "observational_count": 6,
+        "terminated_or_withdrawn_count": 5,
+        "studies_with_posted_results": 4
+      }
+    },
+    "loophole_simulation_n400": {
+      "seed": 20508,
+      "continue_rasi": {
+        "n": 200,
+        "mean_6m_egfr_change": -0.99,
+        "eskd_3yr_rate": 0.335
+      },
+      "discontinue_rasi": {
+        "n": 200,
+        "mean_6m_egfr_change": 1.69,
+        "eskd_3yr_rate": 0.435
+      },
+      "apparent_6m_egfr_advantage_of_stopping": 2.68,
+      "actual_3yr_eskd_risk_diff_stop_minus_cont": 0.1
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20508-B1",
+      "name": "Randomized Stage 4-5 CKD RAS-Blockade Continuation vs Discontinuation Benchmark",
+      "population_and_design": "Adults with Stage 4-5 CKD (eGFR < 30 mL/min/1.73 m2) on stable ACEi/ARB randomized to continuation vs discontinuation (or strict target-trial emulation adjusting for time-varying serum K+, AKI, SBP, and SGLT2i/potassium-binder co-therapy).",
+      "anti_loophole_constraints": [
+        "Ban short-term (<12 month) eGFR rebound endpoints that conflate reversible efferent-arteriolar hemodynamic shifts with true nephron preservation.",
+        "Ban unadjusted observational stopping vs continuation comparisons confounded by hyperkalemia/AKI indication bias.",
+        "Mandate >= 3-year competing-risk follow-up tracking KRT/ESKD initiation, chronic post-6-month eGFR slope, cardiovascular events, and all-cause mortality."
+      ]
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20508.py",
+  "references": [
+    "https://doi.org/10.1038/s41371-021-00504-9",
+    "https://api.crossref.org/works/10.1038%2Fs41371-021-00504-9",
+    "https://api.openalex.org/works/https://doi.org/10.1038/s41371-021-00504-9",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
