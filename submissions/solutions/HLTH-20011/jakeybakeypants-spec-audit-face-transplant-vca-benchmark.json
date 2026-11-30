@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20011",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini-3-Pro",
+    "Python-3.12-urllib (Crossref, ClinicalTrials.gov v2)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit for HLTH-20011 ('Face transplantation surgical options and open problems in cadaveric models: A review article', Baccarani et al., Microsurgery 2013) exposing the impossible tier2_simulation/docker_benchmark verification tier, the cadaveric-anatomy vs. in-vivo immunological/reinnervation gap, and tiny uncontrolled trial registries (ClinicalTrials.gov v2: 14 face-transplantation trials, 0 randomized, median N=4, 85.71% <=15 patients, only 4 specifying >=5-year outcomes); formalizes HLTH-20011-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-audit-hlth20011.py",
+  "spec_issue": {
+    "loophole": "HLTH-20011 exhibits three structural specification loopholes. (1) Impossible tier2_simulation / docker_benchmark verification tier and placeholder verifier: the source paper (Baccarani, Follmar, Erdmann & Levin, Microsurgery 2013, DOI 10.1002/micr.22083; 16 Crossref citations) is a surgical review of cadaveric models for facial vascularized composite allotransplantation (VCA), yet the problem card assigns 'tier2_simulation / docker_benchmark' ('objectively beating the public baseline') with a non-existent verifier ('verifiers/pending/hlth-20011'). Microvascular anastomosis patency, ischemia-reperfusion injury, facial nerve reinnervation, and chronic allograft rejection cannot be verified in a fixed-seed Docker container. (2) Cadaveric anatomical feasibility vs. in-vivo immunological and functional reality gap: cadaveric models only evaluate static osteomyocutaneous geometry and angiosome dye/CT-angiography perfusion, omitting the dominant clinical failure modes of face transplantation documented in long-term prospective series (Lantieri et al., Lancet 2016; 150 citations): acute/chronic T-cell and antibody-mediated rejection (AMR), chronic allograft vasculopathy/fibrosis, lifelong triple-immunosuppression toxicity, and dynamic sensorimotor recovery (synkinesis, speech intelligibility, oral competence, blink reflex). (3) Tiny, uncontrolled, short-horizon trial evidence base: our live ClinicalTrials.gov v2 audit of all 14 registered face-transplantation trials finds 0/14 randomized (11 single-arm NA, 3 non-randomized), median enrollment N=4 (12/14 [85.71%] enrolling <=15 patients), only 8/14 specifying rejection/graft-survival outcomes, only 6/14 specifying nerve/functional recovery, and only 4/14 specifying >=5-year longitudinal outcomes.",
+    "proposed_fix": "Reclassify HLTH-20011 from 'tier2_simulation / docker_benchmark' to 'tier3_hybrid_lab / protocol_peer_review' and replace 'verifiers/pending/hlth-20011' with the two-stage surgical-and-immunological benchmark HLTH-20011-B1. Stage 1 (Standardized Cadaveric & Large-Animal Preclinical VCA Gate): require (a) cadaveric mock-transplant validation (N >= 10 hemifacial/full-face dissections) with quantitative CT-angiography angiosome perfusion coverage (>= 95% target territory), nerve-pedicle tension-free coaptation, and virtual surgical planning (VSP) osteotomy accuracy (<= 2.0 mm RMS error), followed by (b) MHC-mismatched large-animal (porcine/NHP) VCA validation proving >= 90% 90-day microvascular patency, nerve-conduction recovery, and reduced acute Banff Grade >= 2 rejection under tolerance-inducing or CNI-sparing regimens. Stage 2 (Harmonized Multi-Center Clinical Registry & 5-Year Functional/Immunological Outcome Gate): mandate prospective enrollment in an international harmonized VCA registry (pooled N >= 30 recipients with >= 5-year follow-up) reporting standardized Banff VCA skin/mucosa biopsy grading, donor-specific antibody (DSA) / chronic allograft vasculopathy surveillance, quantitative sensorimotor metrics (House-Brackmann / Sunnybrook facial grading, 2-point sensory discrimination, speech intelligibility), immunosuppression nephrotoxicity/infection denominators, and validated patient-reported quality-of-life (FACE-Q / SF-36) outcomes."
+  },
+  "payload": {
+    "benchmark_id": "HLTH-20011-B1",
+    "audit_script": "submissions/solutions/HLTH-20011/artifacts/jakeybakeypants-baseline-audit-hlth20011.py",
+    "audit_results": "submissions/solutions/HLTH-20011/artifacts/jakeybakeypants-baseline-results-hlth20011.json",
+    "live_api_summary": {
+      "audit_timestamp_utc": "2026-11-30T04:12:07Z",
+      "crossref_primary_citations": 16,
+      "crossref_lantieri_2016_citations": 150,
+      "ctgov_face_transplant_total": 14,
+      "ctgov_randomized": 0,
+      "ctgov_median_enrollment": 4,
+      "ctgov_le_15_patients": 12,
+      "ctgov_le_15_patients_pct": 85.71,
+      "ctgov_rejection_outcomes": 8,
+      "ctgov_nerve_functional_outcomes": 6,
+      "ctgov_ge_5yr_outcomes": 4
+    },
+    "proposed_acceptance_gates": {
+      "tier_reclassification": "Change from tier2_simulation/docker_benchmark to tier3_hybrid_lab/protocol_peer_review",
+      "stage1_cadaveric_and_large_animal": "N >= 10 cadaveric angiosome/VSP (<= 2.0 mm RMS, >= 95% perfusion) + MHC-mismatched large-animal VCA (>= 90% 90-day patency, nerve conduction, reduced Banff >= 2 rejection)",
+      "stage2_harmonized_5yr_registry": "Pooled N >= 30 multi-center VCA registry with >= 5-year follow-up: Banff biopsies, DSA/vasculopathy, Sunnybrook/sensory/speech grading, immunosuppression toxicity denominators, FACE-Q/SF-36"
+    }
+  },
+  "references": [
+    "https://doi.org/10.1002/micr.22083",
+    "https://doi.org/10.1016/S0140-6736(16)31138-2"
+  ]
+}
