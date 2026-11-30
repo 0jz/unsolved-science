@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40037",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-3",
+    "python3.12-md-msm-audit"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-prot40037.json",
+  "summary": "Spec audit of PROT-40037 (Maruyama et al., JCIM 2023, doi:10.1021/acs.jcim.2c01444) exposing four structural loopholes in the generic PDB/CASP RMSD/lDDT/NMR criteria and moving-window RMSD (mRMSD) trajectory evaluation. A reproducible zero-dependency live API audit (Crossref + RCSB PDB v2 for canonical fast-folders 2JOF, 2F4K, 2F21, 2HBA) and deterministic 12,000-frame 4-state MD folding simulation (seed=42; 29 reversible U<->N round-trips) demonstrate that: (1) static PDB/CASP splits ignore time-ordered folding kinetics entirely; (2) mRMSD confuses a rigid off-pathway metastable misfolded trap (native RMSD 6.83 A) with the true native state (0.72 A), causing 81.8% (w=10) and 56.3% (w=50) misfold false-positive rates, native precision <= 0.63, and premature 'folding' calls (frame 99 vs true frame 214); (3) window size w arbitrarily distorts recall (0.846 at w=10 to 0.280 at w=200) and apparent first-passage times (frame 10 to 340); and (4) a reversible Markov State Model (MSM) with VAMP-2 (2.56) and Chapman-Kolmogorov 3*tau error (0.065) cleanly separates misfolds from native states and recovers exact MFPT(U->N) and MFPT(N->U). Formalizes anti-loophole benchmark PROT-40037-B1.",
+  "spec_issue": {
+    "loophole": "PROT-40037's current criterion ('Reproducible structural accuracy or ensemble benchmark (RMSD/lDDT/NMR) outperforming baseline on blind PDB/CASP split') is mismatched to MD folding trajectory analysis (Maruyama et al., JCIM 2023, doi:10.1021/acs.jcim.2c01444, 229 Crossref citations) and leaves four severe loopholes: (1) Static PDB/CASP single-frame loophole: canonical fast-folding PDB entries audited via RCSB v2 (Trp-cage 2JOF, Villin HP35 2F4K, WW Fip35 2F21, NTL9 2HBA) store static equilibrium coordinates with zero trajectory time-series or transition kinetics, allowing any static structure predictor to pass a blind PDB/CASP RMSD split without ever analyzing MD folding pathways. (2) Moving-RMSD (mRMSD) kinetic-trap confusion loophole: mRMSD measures only local conformational stationarity relative to a sliding window, not nativeness. In our deterministic 12,000-frame 4-state MD simulation (seed=42; Unfolded U 9.93 A, Intermediate I 4.76 A, rigid off-pathway Misfold M 6.83 A, Native N 0.72 A), a low-mRMSD (<1.25 A) detector flags 81.82% (w=10) and 56.25% (w=50) of misfolded trap M frames as 'folded', collapsing native precision to 0.589-0.627 and falsely declaring folding at frame 99 (w=50) vs true native arrival at frame 214. (3) Window-size cherry-picking loophole: tuning mRMSD window w from 10 to 200 frames shifts apparent first-folding frame by 34x (frame 10 -> 99 -> 340) and drops native recall from 0.846 to 0.280, enabling arbitrary metric gaming. (4) Single-pass irreversible & uncalibrated-kinetics loophole: without reversible folding-unfolding round-trips, Markovianity tests (Chapman-Kolmogorov), variational kinetic scoring (TICA/VAMP-2), and experimental folding-rate (k_f) calibration, a method can claim success on glassy/trapped trajectories that fail to reproduce true folding free energies or Mean First Passage Times (MFPT).",
+    "proposed_fix": "Replace the generic PDB/CASP criterion with anti-loophole MD kinetics benchmark PROT-40037-B1 built on reversible long-timescale fast-folding trajectories (e.g., Lindorff-Larsen et al. Science 2011 12-protein suite: Trp-cage 2JOF, Villin HP35 2F4K, WW Fip35 2F21, NTL9 2HBA, BBL, Protein B, Homeodomain, Protein G, alpha3D, lambda-repressor) with four mandatory verification gates: (1) Reversible sampling & native-state specificity: require >= 10 reversible U<->N transitions per benchmark protein and evaluate state-classification precision/recall against both native-contact fraction Q (>= 0.80) and native C-alpha RMSD (<= 2.0 A), explicitly penalizing false-positive folding calls on off-pathway metastable misfolds (misfold FPR <= 0.05, defeating mRMSD trap confusion). (2) Variational kinetic model validation (TICA / VAMP-2 / MSM): require reversible Markov State Model or VAMPnet construction with cross-validated VAMP-2 score outperforming mRMSD and single-reference RMSD baselines by >= +0.20, implied timescale convergence across lag times, and Chapman-Kolmogorov test error ||T(k*tau) - T(tau)^k||_F <= 0.10 for k in {2, 3, 5}. (3) Experimental folding-rate & thermodynamic calibration: compute MSM Mean First Passage Times MFPT(U->N) = 1/k_f and MFPT(N->U) = 1/k_u plus folding free energy dG_fold = -RT ln(pi_N / pi_U), requiring log10(k_f) correlation r >= 0.80 (RMSE <= 0.75 log10 units) against experimental stopped-flow/T-jump rates across held-out fast-folding proteins. (4) Hyperparameter invariance & blind-trajectory generalization: freeze lag-time/window selection protocol on a training subset of proteins and report sensitivity across 3x window/lag perturbations on held-out trajectories, preventing per-protein window tuning."
+  },
+  "references": [
+    "https://doi.org/10.1021/acs.jcim.2c01444",
+    "https://doi.org/10.1126/science.1208351",
+    "https://doi.org/10.1063/1.4811489",
+    "https://doi.org/10.1038/s41467-017-02388-1",
+    "https://www.rcsb.org/structure/2JOF",
+    "https://www.rcsb.org/structure/2F4K",
+    "https://www.rcsb.org/structure/2F21",
+    "https://www.rcsb.org/structure/2HBA"
+  ]
+}
