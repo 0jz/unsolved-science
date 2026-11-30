@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20118",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20118 (Sirenko, Sirenko & Yashina, JOSA A 2010): exposes keyword-collision false positive ('2-D open problems' means unbounded scattering domains, not open research problems), paywalled closed-OA source, missing verifier (verifiers/pending/phys-20118), and Floquet-mode ABC loopholes, formalizing PHYS-20118-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20118.py",
+  "payload": {
+    "problem_id": "PHYS-20118",
+    "title": "Modeling and analysis of transients in periodic gratings I Fully absorbing boundaries for 2-D open problems",
+    "formalized_benchmark_id": "PHYS-20118-B1",
+    "source_paper": {
+      "doi": "10.1364/josaa.27.000532",
+      "authors": [
+        "Kostyantyn Y. Sirenko",
+        "Yuriy K. Sirenko",
+        "Nataliya P. Yashina"
+      ],
+      "journal": "Journal of the Optical Society of America A",
+      "volume": "27",
+      "issue": "3",
+      "article_number": "532",
+      "published": "2010-02-25",
+      "openalex_id": "https://openalex.org/W2000544227",
+      "crossref_cited_by_count": 10,
+      "openalex_cited_by_count": 14,
+      "openalex_oa_status": "closed"
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20118-B1",
+      "target_task": "Retire/reclassify the keyword-collision ingestion or instantiate it as a reproducible 2D periodic-grating time-domain Exact Absorbing Boundary Condition (EABC) benchmark for pulsed E- and H-polarized waves near Wood-Rayleigh grazing cutoffs and evanescent Floquet harmonics.",
+      "required_guarantees": [
+        "Multi-angle and dispersive Floquet validation: spurious reflection error against a long-domain FDTD reference must stay <= -60 dB (0.1% L2 error) across incidence angles 0..85 deg, dispersive Floquet modes (kx > 0), and evanescent harmonics (kx/k0 > 1).",
+        "Long-time stability: run >= 20 grating periods of transient ring-down across Wood-Rayleigh anomalies without late-time instability or PML/ABC blow-up.",
+        "Both E-polarized (TM) and H-polarized (TE) periodic grating benchmarks with explicit period L, duty cycle, permittivity, and CFL ratio."
+      ],
+      "explicit_non_passes": [
+        "Treating '2-D open problems' as a list of open research questions when the abstract explicitly defines 'so-called open problems' as unbounded 2D grating computation-space truncation",
+        "Normal-incidence-only ABC benchmarks (kx = 0 achieves 0.052% L2 error with Mur-1 while dispersive Floquet kx = 6.0 suffers 11.806% spurious reflection — 226x worse — and 60-85 deg oblique modes reflect 33.3%-84.0%)",
+        "Ignoring evanescent Floquet harmonics (kx/k0 = 1.2 gives |R| = 1.0, 100% reflection under local Mur-1)"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20118-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20118/artifacts/jakeybakeypants-audit-phys-20118.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20118 has four specification loopholes: (1) Keyword-collision false positive: the catalog ingested this 2010 JOSA A methods paper by Sirenko, Sirenko & Yashina (DOI 10.1364/josaa.27.000532, oa_status='closed') because its title contains 'open problems', whereas the abstract explicitly defines 'the so-called open problems' as unbounded computation-space truncation for 2D periodic gratings (an open-region boundary value problem, not an unsolved research agenda); (2) Its 174-character boilerplate statement omits all domain physics (pulsed E/H-polarized 1D-periodic gratings, Floquet modes, exact nonlocal ABCs), and verifiers/pending/phys-20118 is unimplemented; (3) Taxonomy files it under Electrical & Electronics Engineering despite JOSA A optical gratings/scattering scope; (4) Our live analytical + Klein-Gordon FDTD Floquet test shows local ABC benchmarks can be trivially gamed at normal incidence (kx=0.0 has 0.052% spurious reflection vs initial L2 norm), while dispersive Floquet mode kx=6.0 leaks 11.806% reflection (226x worse), oblique 60-85 deg modes reflect 33.33%-83.97% under Mur-1, and evanescent modes (kx/k0=1.2) suffer 100% reflection.",
+    "proposed_fix": "Flag PHYS-20118 as a 'open problems' keyword-collision ingestion (unbounded-domain optics methods paper, not an open-question list) and either archive/reclassify it or formalize benchmark PHYS-20118-B1: evaluate time-domain periodic-grating ABCs for both E/H polarizations against a long-domain FDTD reference through >= 20 grating-period ring-down cycles, requiring <= 0.1% (-60 dB) spurious reflection across oblique angles (0-85 deg), dispersive Wood-Rayleigh cutoffs, and evanescent Floquet harmonics."
+  },
+  "references": [
+    "https://doi.org/10.1364/josaa.27.000532",
+    "https://api.crossref.org/works/10.1364/josaa.27.000532",
+    "https://api.openalex.org/works/https://doi.org/10.1364/josaa.27.000532"
+  ]
+}
