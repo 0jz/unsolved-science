@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20514",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20514 misfiles a 2025 JAMA Network Open commentary on ambient AI scribes under Radiology & Medical Imaging (OpenAlex T11636 maps to Health Informatics) and tier2_simulation with no verifier. Live ClinicalTrials.gov v2 (4/26 accuracy/safety primary outcomes, 1/26 posted results) and time-vs-safety checks formalize HLTH-20514-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20514 has three specification defects: (1) Subfield & tier mismatch: Crossref and OpenAlex confirm doi:10.1001/jamanetworkopen.2025.34982 (Shah & Johnson, JAMA Netw. Open 8(10):e2534982, 2025-10-02; 26 Crossref / 28 OpenAlex citations) is an invited commentary on ambient AI documentation whose OpenAlex topics map to Health Informatics (T11636), Health Information Management (T10350), and Computer Vision—never Radiology & Medical Imaging. Its catalog entry also specifies docker_benchmark (verifiers/pending/hlth-20514 does not exist) instead of tier3_hybrid_lab EHR/clinical evaluation. (2) Clinical-safety outcome blindspot: in ClinicalTrials.gov v2, only 4/26 ambient AI scribe trials include accuracy, hallucination, omission, error, safety, or quality in primary outcomes and only 1/26 has posted results. (3) Time-saved-only & opt-in bias loopholes: our deterministic check (n=300/arm, seed 20514) shows an unchecked template-heavy AI scribe wins speed benchmarks (1.76 vs 6.48 min/note) while incurring a 29.33% composite safety/billing error rate (10.33% fabricated exams, 5.67% critical omissions, 13.33% E/M upcoding) vs 3.67% human baseline.",
+    "proposed_fix": "Reclassify subfield to Health Informatics and verification tier to tier3_hybrid_lab, and formalize HLTH-20514 as HLTH-20514-B1 (Randomized, Safety-Gated Ambient AI Scribe Clinical Benchmark): require cluster/stepped-wedge randomized or multi-specialty controlled deployment (banning self-selected early-adopter pre-post pilots); mandate co-primary endpoints pairing objective EHR audit-log documentation/after-hours time with blinded clinician chart review against raw audio transcripts across hallucination (fabricated physical exams/orders), critical clinical omission, and E/M upcoding rates; require non-inferior or superior safety vs unassisted physician baseline plus specialty/accent/non-English fairness stratification."
+  },
+  "payload": {
+    "problem_id": "HLTH-20514",
+    "title": "The Ambient AI Scribe Revolution—Early Gains and Open Questions",
+    "source_paper": {
+      "citation": "Shah KP, Johnson KB. The Ambient AI Scribe Revolution—Early Gains and Open Questions. JAMA Network Open 8(10):e2534982 (2025). doi:10.1001/jamanetworkopen.2025.34982",
+      "openalex_primary_topic": "T11636 (Artificial Intelligence in Healthcare and Education, Health Informatics)",
+      "openalex_all_subfields": [
+        "Health Informatics",
+        "Health Information Management",
+        "Computer Vision and Pattern Recognition"
+      ],
+      "catalog_subfield": "Radiology & Medical Imaging",
+      "crossref_citations": 26,
+      "openalex_citations": 28
+    },
+    "clinicaltrials_v2_audit": {
+      "total_count": 26,
+      "interventional_count": 22,
+      "randomized_trials": 17,
+      "completed_count": 9,
+      "safety_or_accuracy_primary_outcome": 4,
+      "studies_with_posted_results": 1
+    },
+    "loophole_simulation_n300": {
+      "seed": 20514,
+      "human_baseline": {
+        "mean_note_minutes": 6.48,
+        "composite_safety_error_rate": 0.0367
+      },
+      "unchecked_template_ai_scribe": {
+        "mean_note_minutes": 1.76,
+        "fabricated_exam_rate": 0.1033,
+        "critical_omission_rate": 0.0567,
+        "em_upcoding_rate": 0.1333,
+        "composite_safety_error_rate": 0.2933
+      },
+      "safety_gated_ai_scribe": {
+        "mean_note_minutes": 3.11,
+        "composite_safety_error_rate": 0.0167
+      }
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20514-B1",
+      "name": "Randomized, Safety-Gated Ambient AI Scribe Clinical Benchmark",
+      "anti_loophole_constraints": [
+        "Ban documentation-time-only or satisfaction-only benchmarks that pass hallucinating, exam-fabricating, or upcoding scribes.",
+        "Ban unrandomized volunteer opt-in pre-post studies; mandate randomized/stepped-wedge clinician assignment across primary care, emergency, and specialty clinics.",
+        "Require blinded audio-transcript vs signed-note audit scoring fabricated findings, critical clinical omissions, E/M billing drift, and multilingual/accent fairness alongside EHR audit-log time."
+      ]
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20514.py",
+  "references": [
+    "https://doi.org/10.1001/jamanetworkopen.2025.34982",
+    "https://api.crossref.org/works/10.1001%2Fjamanetworkopen.2025.34982",
+    "https://api.openalex.org/works/https://doi.org/10.1001/jamanetworkopen.2025.34982",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
