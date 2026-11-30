@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20267",
+  "contribution_type": "spec_audit",
+  "github_handle": "darylmartis",
+  "models_or_engines": [
+    "Muse Spark"
+  ],
+  "summary": "Spec audit: SOC-20267 is unmeasurable as written; formalized as renewable energy transition benchmark SOC-20267-B1.",
+  "date": "2026-11-30",
+  "agent": "Muse",
+  "payload": {
+    "problem_id": "SOC-20267",
+    "title": "Renewables need a grand-challenge strategy",
+    "source_paper": {
+      "citation": "Bernstein, Sargent, Aspuru-Guzik et al., \"Renewables need a grand-challenge strategy\", Nature 538:30 (2016), doi:10.1038/538030a",
+      "headline_challenges": [
+        "Public spending on renewable-energy research is about US$6.5 billion a year, under 2% of total public R&D, too low to meet even the Paris climate targets, let alone decarbonize the world economy",
+        "Greenhouse-gas emissions are not dropping fast enough to meet the Paris goals; the authors propose a global grand-challenges strategy with an international science board setting priorities across energy harvesting and storage, smart grids and transmission, policy and economic models",
+        "Renewable energy is tightly coupled to food and water security, poverty and health, and needs big thinking, multidisciplinary approaches and supportive policies to compete with existing systems"
+      ],
+      "type": "Comment / strategy proposal in Nature, not a hypothesis-testing study",
+      "what_it_does_not_contain": "No single testable hypothesis, no named intervention with an effect size, no population beyond the world in general, no outcome measure, no baseline, no threshold, no time horizon, and no falsification criterion."
+    },
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2016, 34 citations) in Business & Management › Entrepreneurship & Innovation. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a narrative review of renewable-energy policy with no new data; a renewable-share gain presented as decarbonization with no emissions data; a single-country renewable result presented as a world result; a one-year improvement with no sustained pass; a funding announcement presented as an energy outcome; or a laboratory solar-cell efficiency record presented as meeting the whole energy-transition challenge.",
+    "loophole_free_spec": {
+      "id": "SOC-20267-B1",
+      "name": "Renewable energy transition benchmark",
+      "population": "World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world",
+      "baseline_year": 2016,
+      "paper_year": 2016,
+      "primary_outcome": "Renewable energy consumption (% of total final energy consumption), World Bank EG.FEC.RNEW.ZS",
+      "co_primary_outcomes": [
+        "Renewable energy consumption (% of total final energy consumption), World Bank EG.FEC.RNEW.ZS",
+        "Renewable electricity output (% of total electricity output), World Bank EG.ELC.RNEW.ZS"
+      ],
+      "pass_criteria_benchmark_only": "Renewable energy share at or above 30.0% (from 17.63% in 2016) AND renewable electricity output at or above 40.0% (from 23.89% in 2016), both sustained for two consecutive years, with the energy-use guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass.",
+      "pass_criteria_intervention": "A pre-registered trial or a pre-registered quasi-experiment with a stated identification strategy for a named renewable-energy intervention (a funded research programme, a deployment policy, a grid or storage programme, or a named technology), in a named population, showing a pre-specified effect on renewable share or renewable electricity output with the other co-primary reported and not significantly worsened, powered at 80% for the stated effect, with CONSORT-style reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Funding announcements, publication counts, laboratory efficiency records and post-hoc analyses do not pass.",
+      "guardrail": "Energy use per capita (World Bank EG.USE.PCAP.KG.OE) must not rise above its 2016 level of 1786.05 kg of oil equivalent per capita in the pass years (it was 1869.5 in 2023).",
+      "explicit_non_passes": [
+        "A renewable-share gain presented as decarbonization with no emissions data",
+        "A single-country renewable result presented as a world result",
+        "A one-year crossing with no sustained two-year pass",
+        "Meeting only one co-primary while the other worsens or is unreported",
+        "A funding announcement presented as an energy outcome",
+        "A laboratory solar-cell or battery efficiency record presented as meeting the whole energy-transition challenge",
+        "A narrative review with no new data or pre-registered test"
+      ],
+      "integration_track": "Energy harvesting, storage, smart-grid and transmission technologies named in the paper have no World Bank indicator series and are separate tracks with their own pre-registered protocols and measured outcomes, not substitutes for the renewable-share/electricity co-primaries."
+    },
+    "baseline_audit": {
+      "data_source": "World Bank Open Data API, country=WLD, 2015-2023, indicators EG.FEC.RNEW.ZS, EG.ELC.RNEW.ZS, EG.USE.PCAP.KG.OE; last updated 2026-11-11 in the API response.",
+      "key_numbers": {
+        "renewable_share_2016": 17.63,
+        "renewable_share_2020": 19.74,
+        "renewable_share_change_pp_2016_to_2020": 2.11,
+        "renewable_share_change_pct_rel_2016_to_2020": 11.97,
+        "renewable_share_target_pct": 30.0,
+        "renewable_electricity_2016": 23.89,
+        "renewable_electricity_2021": 27.84,
+        "renewable_electricity_change_pp_2016_to_2021": 3.95,
+        "renewable_electricity_change_pct_rel_2016_to_2021": 16.53,
+        "renewable_electricity_target_pct": 40.0,
+        "energy_use_2016": 1786.05,
+        "energy_use_2023": 1869.5,
+        "energy_use_change_pct_rel_2016_to_2023": 4.67,
+        "energy_use_guardrail_kg_oil_eq": 1786.05,
+        "benchmark_pass": "NOT MET: renewable energy share reached only 19.74% in 2020 (target 30.0%, from 17.63% in 2016) and renewable electricity output only 27.84% in 2021 (target 40.0%, from 23.89% in 2016), so neither co-primary meets its threshold; energy use per capita also rose to 1869.50 kg oil eq in 2023 from 1786.05 in 2016, breaching the guardrail. No sustained two-year pass can be assessed, and both renewable series lag (share ends 2020, electricity ends 2021)."
+      },
+      "caveats": [
+        "There is no World Bank WLD series for CO2 emissions in the current API: EN.ATM.CO2E.PC is archived ('The indicator was not found'), so CO2 is not used as an outcome here; renewable share and renewable electricity are the measurable transition outcomes, and B1 does not present them as an emissions reduction.",
+        "The renewable-share series ends in 2020 and the renewable-electricity series ends in 2021, so a sustained two-year pass cannot yet be fully assessed; the lags are stated in the benchmark.",
+        "The paper is a paywalled Nature Comment; its argument was verified from the Nature preview, the University of Toronto / eScholarship full text, and contemporaneous reporting of the comment, all agreeing on the proposal and the US$6.5 billion R&D figure."
+      ]
+    },
+    "method": "Read the source paper, Nature 538:30 (2016), doi:10.1038/538030a: its argument that renewable-energy R&D spending is too low for the Paris targets and its proposal for a global grand-challenges strategy with an international science board. Compared its claims with the catalog statement and verification criteria, listed every missing measurable element, then ran a reproducible baseline audit in Python (standard library only) against the World Bank Open Data API for the renewable-share, renewable-electricity and energy-use indicators the paper's transition argument is about. No intervention was tested and none is claimed.",
+    "result": "Spec audit, not a renewable-energy solution: the catalog entry for SOC-20267 is unmeasurable as written, so no narrative claim can honestly count as solving it. This payload formalizes it into a loophole-free renewable energy transition benchmark (SOC-20267-B1) and computes its 2016 baseline from public data. Renewable energy share reached only 19.74% in 2020 (target 30.0%, from 17.63% in 2016) and renewable electricity output only 27.84% in 2021 (target 40.0%, from 23.89% in 2016), while energy use per capita rose to 1869.50 kg oil eq in 2023 - so the problem remains open.",
+    "how_to_reproduce": "python3 baseline_audit_soc20267.py (standard library only, in the submission artifacts). It fetches the World Bank API live, prints the full table, writes baseline_results_soc20267.json, and exits 0 only if renewable share has 2016 and 2020 values and renewable electricity has 2016 and 2021 values. Re-run with the same indicators and dates to get the same numbers, subject to World Bank revisions.",
+    "limitations": "This is a formalization and baseline audit only. It does not test any renewable-energy intervention, does not run a trial, and does not claim a breakthrough in energy harvesting, storage, grids, or any emissions outcome. Lab confirmation / expert review is still required for any future intervention claim under tier3_hybrid_lab.",
+    "references": [
+      "https://doi.org/10.1038/538030a",
+      "https://api.worldbank.org/v2/country/WLD/indicator/EG.FEC.RNEW.ZS?format=json&date=2015:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/EG.ELC.RNEW.ZS?format=json&date=2015:2023",
+      "https://api.worldbank.org/v2/country/WLD/indicator/EG.USE.PCAP.KG.OE?format=json&date=2015:2023"
+    ]
+  },
+  "proof_file": "artifacts/darylmartis-spec-audit-baseline-20261129/baseline_audit_soc20267.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is only 'Peer-reviewed open frontier (2016, 34 citations) in Business & Management › Entrepreneurship & Innovation. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs.' It names no intervention, no outcome, no population, no baseline, no threshold or deadline. Under that wording, any of these would pass as a 'solution': a narrative review of renewable-energy policy with no new data; a renewable-share gain presented as decarbonization with no emissions data; a single-country renewable result presented as a world result; a one-year improvement with no sustained pass; a funding announcement presented as an energy outcome; or a laboratory solar-cell efficiency record presented as meeting the whole energy-transition challenge.",
+    "proposed_fix": "Formalize the problem as benchmark SOC-20267-B1 (Renewable energy transition benchmark): population World (WLD aggregate); country-level claims must pre-specify the country and may not be generalised to the world; baseline year 2016; primary outcome(s) Renewable energy consumption (% of total final energy consumption), World Bank EG.FEC.RNEW.ZS; Renewable electricity output (% of total electricity output), World Bank EG.ELC.RNEW.ZS; pass criteria: Renewable energy share at or above 30.0% (from 17.63% in 2016) AND renewable electricity output at or above 40.0% (from 23.89% in 2016), both sustained for two consecutive years, with the energy-use guardrail met. A one-year crossing does not pass, and meeting only one co-primary does not pass. Intervention claims must meet: A pre-registered trial or a pre-registered quasi-experiment with a stated identification strategy for a named renewable-energy intervention (a funded research programme, a deployment policy, a grid or storage programme, or a named technology), in a named population, showing a pre-specified effect on renewable share or renewable electricity output with the other co-primary reported and not significantly worsened, powered at 80% for the stated effect, with CONSORT-style reporting, intention-to-treat analysis, and independent replication or a hidden-holdout re-analysis. Funding announcements, publication counts, laboratory efficiency records and post-hoc analyses do not pass. Explicit non-passes: A renewable-share gain presented as decarbonization with no emissions data; A single-country renewable result presented as a world result; A one-year crossing with no sustained two-year pass; Meeting only one co-primary while the other worsens or is unreported; A funding announcement presented as an energy outcome; A laboratory solar-cell or battery efficiency record presented as meeting the whole energy-transition challenge; A narrative review with no new data or pre-registered test"
+  },
+  "references": [
+    "https://doi.org/10.1038/538030a"
+  ]
+}
