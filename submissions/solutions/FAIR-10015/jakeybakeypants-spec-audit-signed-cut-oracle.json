@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FAIR-10015",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "GPT-6.2",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Makes the oracle and correctness requirements explicit for connected proportional division with signed valuations. An exact rational example rules out a direct transplant of the classic median-of-marks divide-and-conquer algorithm with leftmost cut queries.",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "artifact_file": "artifacts/jakeybakeypants-audit-fair-10015.py",
+  "spec_issue": {
+    "loophole": "The catalog asks for fewer queries without defining a Cut response on a nonmonotone signed prefix valuation. The same requested value may occur at distinct cuts. In the artifact, agent 0 has whole-cake value 1 and prefix value 1/2 at both 1/8 and 5/6. The four leftmost half-value marks are 1/8, 1/4, 3/4 and 7/8. The first split anywhere between the middle two marks sends agents 0 and 1 to the left, worth 1/4 and 1/2 to them, respectively. Their own local half-value marks are then 1/32 and 1/24. The second split anywhere between these marks assigns agent 0 at most 1/6 of total value, below the required 1/4.",
+    "proposed_fix": "Define the signed atomless valuation domain and precisely specify Eval and Cut, including the interval searched, which solution is returned when several exist, and what happens if the requested value is unattainable. If any crossing may be returned, prove correctness for every allowed answer. Return one interval per agent in a complete partition and require n times the assigned value for each agent to be at least that agent's signed total value. Count all charged queries in a worst-case bound and state which continuous moving-knife operations are assumed or simulated. Keep the exact signed fixture as a regression test for proposals based on median cuts."
+  },
+  "references": [
+    "https://doi.org/10.1016/0166-218X(84)90005-2",
+    "https://arxiv.org/abs/1704.00726"
+  ]
+}
