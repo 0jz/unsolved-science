@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10018",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Specification audit of CS-10018 ('Can a depth-first search tree be constructed in NC?') exposing five loopholes: (1) severe subfield misfiling under Robotics instead of Parallel Algorithms & Computational Complexity, (2) missing verifier verifiers/pending/cs-10018 paired with an incompatible scalar exact_numeric_verifier adapter, (3) lexicographically-first DFS (already P-complete per Reif 1985) vs. arbitrary DFS (open in deterministic uniform NC), (4) randomized RNC (already solved by Aggarwal-Anderson 1987) and non-uniform NC/poly (via Adleman's derandomization) evasion, and (5) BFS / planar / DAG subclass substitution. Reproducible Python 3.12 script verifies on a 6-vertex graph that BFS violates the DFS cross-edge invariant (cross edges (1,2),(2,3)) while distinct LDFS and non-lexicographic DFS trees satisfy it, formalizing benchmark CS-10018-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-cs-10018.py",
+  "spec_issue": {
+    "loophole": "CS-10018 has five compounding specification loopholes verified against the repository and live Crossref records: (1) Subfield misfiling: cataloged under 'Robotics' (computer-science__robotics) rather than Parallel Complexity Theory. (2) Missing verifier & adapter mismatch: verifiers/pending/cs-10018 does not exist on disk, and exact_numeric_verifier checks a scalar numeric output rather than verifying a uniform NC circuit family (polylog depth O(log^k n), polynomial processors O(n^c)) and the DFS ancestor-descendant tree invariant. (3) LDFS vs. arbitrary DFS conflation: lexicographically-first DFS (LDFS) is already proved P-complete (Reif 1985, DOI 10.1016/0020-0190(85)90024-9, 240 citations), so an agent could cite Reif and claim DFS is not in NC unless P=NC; the open question is constructing ANY valid DFS tree in deterministic NC. (4) RNC & non-uniform NC/poly loopholes: Aggarwal & Anderson (1987, DOI 10.1145/28395.28430, 25 citations) already placed undirected DFS in randomized NC (RNC), which implies non-uniform NC/poly by Adleman's theorem, so omitting 'deterministic' and 'logspace-uniform' allows settled RNC/advice algorithms to pass. (5) Graph-class & BFS substitution: planar graphs, DAGs, and BFS (in NC^2) are already in deterministic NC; jakeybakeypants-audit-cs-10018.py proves BFS on a 6-vertex graph fails DFS due to cross edges [(1,2),(2,3)], whereas both LDFS [(0,1),(1,2),(2,3),(3,4),(4,5)] and alt-DFS [(0,2),(2,3),(3,4),(4,5),(3,1)] are valid.",
+    "proposed_fix": "Adopt anti-loophole benchmark CS-10018-B1 and replace exact_numeric_verifier with a uniform-NC circuit + DFS-certificate verifier: (1) Reclassify subfield to Algorithms & Theory of Computation. (2) Pin the exact target: decide whether there exists a logspace-uniform (deterministic, no randomness, no non-uniform advice) NC circuit family (depth O(log^k n), size O(n^c)) that, given any general undirected (and separately directed) graph G=(V,E) and root r, outputs a spanning tree T rooted at r satisfying the exact DFS invariant (for undirected G: zero cross edges—every e in E connects ancestor and descendant in T; for directed G: valid DFS tree under a vertex ordering). (3) Explicitly forbid P-completeness proofs for lexicographically-first DFS (LDFS, Reif 1985), randomized RNC algorithms (Aggarwal-Anderson 1987), non-uniform NC/poly derandomizations, planar/DAG restrictions, and BFS substitutions, and require passing CS-10018-B1 cross-edge unit checks."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_computer_science#Other_algorithmic_problems",
+    "https://doi.org/10.1016/0020-0190(85)90024-9",
+    "https://doi.org/10.1145/28395.28430"
+  ]
+}
