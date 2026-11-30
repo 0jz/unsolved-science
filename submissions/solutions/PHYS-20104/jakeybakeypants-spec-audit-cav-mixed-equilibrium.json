@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20104",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20104 (Di Febbraro & Sacco, Transportation Research Procedia 2016): exposes generic boilerplate, plural open-problem ambiguity, tier1_formal mismatch (verifiers/pending/phys-20104), and Braess/string-stability loopholes in mixed-CAV kinematic equilibrium models, formalizing PHYS-20104-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20104.py",
+  "payload": {
+    "problem_id": "PHYS-20104",
+    "title": "Open Problems in Transportation Engineering with Connected and Autonomous Vehicles",
+    "formalized_benchmark_id": "PHYS-20104-B1",
+    "source_paper": {
+      "doi": "10.1016/j.trpro.2016.05.241",
+      "authors": [
+        "Angela Di Febbraro",
+        "Nicola Sacco"
+      ],
+      "journal": "Transportation Research Procedia",
+      "volume": "14",
+      "pages": "2255-2264",
+      "published_year": 2016,
+      "openalex_id": "https://openalex.org/W2468054887",
+      "crossref_cited_by_count": 12,
+      "openalex_cited_by_count": 16,
+      "openalex_oa_status": "diamond"
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20104-B1",
+      "target_task": "Reproducible mixed-CAV/HDV network traffic equilibrium and stability benchmark across penetration rates alpha in [0, 1] on standardized multi-OD road networks (e.g. Braess-Wheatstone, Sioux Falls), jointly certifying Wardrop User Equilibrium (UE) vs System Optimum (SO) travel time and microscopic car-following string stability.",
+      "required_guarantees": [
+        "Network-level routing soundness: compute exact mixed-class Wardrop UE and SO travel times across alpha in {0.0, 0.25, 0.50, 0.75, 1.0}, explicitly reporting Braess paradox regimes and Price of Anarchy (TSTT_UE / TSTT_SO).",
+        "Microscopic stability coupling: pair any macroscopic link-cost/kinematic supply model with car-following string-stability checks (2*tau_eff(alpha)*v' < 1 or discrete-time wave-growth <= 1) across heterogeneous CAV/HDV platoons.",
+        "Empirical calibration: validate link capacity and travel-time predictions against microscopic traffic simulation (e.g. SUMO / IDM-ACC) rather than unvalidated single-link headway multipliers."
+      ],
+      "explicit_non_passes": [
+        "Single-link kinematic capacity multipliers claiming network-wide congestion reduction without solving Wardrop UE (misses Braess penalty jumping from 11.61% at alpha=0 to 23.01% at alpha=0.75, PoA=1.2377)",
+        "Macroscopic monotonic supply curves ignoring microscopic string instability below critical CAV penetration (alpha_crit=0.6389 in mixed OVM test, where alpha=0.50 has 2*tau_eff*v'=1.20 > 1)",
+        "Generic summaries of the paper's introductory CAV open-problems list without a concrete traffic network and equilibrium computation"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20104-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20104/artifacts/jakeybakeypants-audit-phys-20104.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20104 has four specification loopholes: (1) Its catalog statement is 162 characters of generic boilerplate ('Peer-reviewed open frontier (2016, 16 citations)...') for Di Febbraro & Sacco (Transportation Research Procedia 14:2255-2264, 2016; DOI 10.1016/j.trpro.2016.05.241) that omits the authors, mixed CAV/HDV kinematic equilibrium task, and plural 'open problems' ambiguity; (2) Catalog verification assigns tier1_formal / exact_numeric_verifier ('Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation') to unimplemented verifiers/pending/phys-20104, despite the paper posing an empirical/simulation-based transportation network equilibrium problem; (3) Live 4-node 5-link Braess-Wheatstone Wardrop check across CAV penetration alpha in {0.0, 0.25, 0.50, 0.75, 1.0} with 2x CAV headway capacity scaling shows that selfish User Equilibrium routing causes the Braess penalty to worsen from +11.61% (PoA=1.1161) at alpha=0.0 to +23.01% (PoA=1.2377) at alpha=0.75 (5-link UE avg time 86.875 remains worse than 4-link 0%-CAV UE 83.0); (4) Static kinematic supply curves predict smooth congestion reduction for all alpha > 0 even while mixed OVM/delay car-following (tau_HDV=1.2s, tau_CAV=0.3s, v'=0.8/s) remains string-unstable (2*tau_eff*v' > 1) for all alpha < 0.6389 (1.92, 1.56, 1.20 at alpha=0.0, 0.25, 0.50).",
+    "proposed_fix": "Reclassify PHYS-20104 verification from tier1_formal/exact_numeric_verifier to tier2_simulation/docker_benchmark and formalize PHYS-20104-B1: require mixed-CAV/HDV equilibrium benchmarks on standardized multi-OD networks (Braess-Wheatstone + Sioux Falls) to report exact mixed Wardrop UE vs SO Price of Anarchy across alpha in [0, 1], verify microscopic string stability (2*tau_eff*v' < 1 or microsimulation shockwave decay), and validate macroscopic link-cost curves against calibrated IDM/ACC microsimulation."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.trpro.2016.05.241",
+    "https://api.crossref.org/works/10.1016/j.trpro.2016.05.241",
+    "https://api.openalex.org/works/https://doi.org/10.1016/j.trpro.2016.05.241"
+  ]
+}
