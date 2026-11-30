@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "INFO-10008",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "summary": "INFO-10008 asks for 'the best way to compress correlated information sources using encoders that do not communicate with each other' without giving sources, distortion metrics or rates. The distributed source-coding problem is defined by a rate-distortion tuple, and with none of it the entry admits any answer; it is filed under Software Engineering and routed to exact_numeric_verifier.",
+  "date": "2026-11-30",
+  "payload": {
+    "statement_words": 28,
+    "sources_specified": null,
+    "distortion_metric_specified": null,
+    "rate_tuple_specified": null,
+    "quantified_objective": null,
+    "subfield": "Software Engineering",
+    "tier": "tier1_formal",
+    "adapter": "exact_numeric_verifier",
+    "verifier_path": null
+  },
+  "spec_issue": {
+    "loophole": "The entry is a definition without parameters. Distributed source coding is specified by the joint distribution of the sources, the distortion measure for each source, whether the encoders share randomness, and whether the decoder has side information; the answer is a rate region, not a method. The statement supplies none of these, so 'the best way' has no meaning: without a distortion metric every scheme is optimal for some metric, and without a rate constraint the trivial scheme that sends everything is admissible. The phrase 'preserving each source to within its distortion metric' presupposes a metric the entry never names. The known landscape is thereby lost: Slepian-Wolf gives the lossless rate region for two correlated sources with separate encoders and a joint decoder, Wyner-Ziv gives the rate-distortion function with decoder side information for the quadratic Gaussian case, and the CEO problem is solved only in particular regimes - all of which are the facts that would let a contributor see what is open. The metadata is also wrong twice: the subfield is Software Engineering for an information-theory problem, and exact_numeric_verifier is attached to a question whose answer is a region in rate space, with no verifier path provided.",
+    "proposed_fix": "State the tuple and ask for the region. For example: 'For two jointly Gaussian sources (X, Y) with correlation coefficient rho, separate encoders at rates (R1, R2), a joint decoder and mean-squared error distortion D per source, determine the rate-distortion region and give an explicit test channel achieving it; compare against the Slepian-Wolf bound at D = 0 and the Wyner-Ziv bound when Y is available to the decoder only.' That is checkable: the region, the test channel and the two limiting cases are all specified. Add, as separate ids if wanted, the lossless case (Slepian-Wolf) and the CEO problem with its regime stated, and name those results in the entry as context so they are not re-derived. Move the subfield to Information Theory, replace exact_numeric_verifier with a proof-checking path or a numeric check at stated (rho, R, D) points, and add a verifier that evaluates the submitted region at a grid of points and confirms achievability by the proposed scheme."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Distributed_source_coding",
+    "https://en.wikipedia.org/wiki/Slepian%E2%80%93Wolf_coding",
+    "https://en.wikipedia.org/wiki/Wyner%E2%80%93Ziv_theory"
+  ]
+}
