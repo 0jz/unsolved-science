@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40045",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Specification audit of PROT-40045 ('Role of the ERO1-PDI interaction in oxidative protein folding and disease', Pharmacology & Therapeutics 2020, DOI 10.1016/j.pharmthera.2020.107525; 188 Crossref / 214 OpenAlex citations). The catalog misclassifies this ER oxidative-folding and translational pharmacology review as a static CASP protein folding benchmark ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split', tier2_simulation, non-existent verifiers/pending/prot-40045). Live Ensembl, Open Targets Platform v4, and RCSB PDB v2 audits expose three major defects: (1) static monomer RMSD/lDDT cannot capture covalent thiol-disulfide relay kinetics, regulatory disulfide gating (Cys94-Cys131 / Cys99-Cys104), or stoichiometric H2O2 oxidative-stress generation; (2) human ERO1A (Q96HE7, 2 PDB entries) and P4HB/PDI (P07237, 14 PDB entries) have 0 solved human ERO1A-P4HB or ERO1B-P4HB co-complex structures in RCSB PDB (and ERO1B Q86YB8 has 0 experimental human PDB structures); and (3) Open Targets documents 170 (ERO1A), 108 (ERO1B), and 432 (P4HB) disease associations—710 combined—with 0 approved small-molecule drugs across all three targets. We propose reclassifying PROT-40045 to tier3_experimental under benchmark PROT-40045-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40045.py",
+  "spec_issue": {
+    "loophole": "1. Severe category error & missing verifier: PROT-40045 cites a 2020 Pharmacology & Therapeutics review of the endoplasmic reticulum (ER) ERO1-PDI oxidative folding pathway (flavin-dependent disulfide relay and stoichiometric H2O2 generation in cancer, diabetes, thrombosis, and neurodegeneration), yet the catalog assigns generic static CASP structure-prediction criteria ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split') under tier2_simulation with a non-existent verifier_repo (verifiers/pending/prot-40045). 2. Static monomer vs. transient covalent redox-complex loophole: Live RCSB PDB v2 audit shows that while isolated human ERO1A (Q96HE7, 2 entries) and P4HB/PDI (P07237, 14 entries) structures already exist, there are 0 experimentally solved human ERO1A-P4HB or ERO1B-P4HB co-complexes (and 0 human ERO1B Q86YB8 PDB entries). Static monomer RMSD/lDDT cannot verify mixed-disulfide intermediate formation, regulatory disulfide gating (ERO1A Cys94-Cys131), oxygen consumption, or H2O2 flux. 3. Translational pharmacology & non-specific redox-scavenger loophole: Live Ensembl + Open Targets v4 audit shows 170 (ERO1A), 108 (ERO1B), and 432 (P4HB) disease associations with 0 approved small-molecule drugs for any of the three targets. Without biochemical selectivity, thiol-reactivity/PAINS counter-screens, and cellular ER redox-homeostasis assays, pan-assay electrophiles or generic antioxidants trivially fake ERO1-PDI inhibition.",
+    "proposed_fix": "Reclassify PROT-40045 from tier2_simulation to tier3_experimental (with an optional tier2_simulation QM/MM & transient-complex pre-screen) and replace the generic CASP RMSD/lDDT criterion with benchmark PROT-40045-B1 across two verifiable tracks: Track 1 (Mechanistic Redox-Complex & Kinetics Verification): Experimentally resolve (Cryo-EM/X-ray <= 3.0 A) a trapped human ERO1A-P4HB or ERO1B-P4HB mixed-disulfide intermediate complex and validate a quantitative kinetic model reproducing both O2-consumption / H2O2-production rates (Amplex Red / Clark electrode) and RNase A / proinsulin oxidative refolding rates across wild-type and regulatory-disulfide mutants (e.g., ERO1A C104A/C131A hyperactive vs. C94A/C99A inactive controls) within 2-fold across physiological GSH:GSSG ratios (1:1 to 10:1). Track 2 (Selective ERO1-PDI Modulator Discovery): Identify a small-molecule or peptidomimetic modulator of ERO1A, ERO1B, or the ERO1-PDI interface achieving biochemical IC50 <= 1 uM in coupled ERO1-PDI O2/H2O2 assays, >= 20-fold selectivity over off-target ER thiol oxidoreductases (PDIA3/ERp57, PDIA4, PRDX4, QSOX1), negative PAINS / non-specific GSH-adduct counter-screens, direct target engagement (CETSA/SPR/BLI), and significant reduction of ER H2O2 / unfolded-protein-response (UPR) pathology in a disease-relevant cellular model without inducing lethal general ER collapse."
+  },
+  "payload": {
+    "source_paper": {
+      "doi": "10.1016/j.pharmthera.2020.107525",
+      "title": "Role of the ERO1-PDI interaction in oxidative protein folding and disease",
+      "journal": "Pharmacology & Therapeutics",
+      "year": 2020,
+      "crossref_citations": 188,
+      "openalex_citations_in_catalog": 214
+    },
+    "baseline_audit": {
+      "script": "artifacts/jakeybakeypants-baseline-audit-prot40045.py",
+      "results_json": "artifacts/jakeybakeypants-baseline-results-prot40045.json",
+      "apis_queried": [
+        "Crossref REST API (https://api.crossref.org/works/10.1016/j.pharmthera.2020.107525)",
+        "Ensembl REST API (ERO1A, ERO1B, P4HB symbol lookup)",
+        "Open Targets Platform GraphQL v4 (disease associations & small-molecule tractability)",
+        "RCSB PDB Search API v2 (Q96HE7, Q86YB8, P07237 monomer & co-complex counts)"
+      ]
+    },
+    "key_numbers": {
+      "crossref_citations": 188,
+      "ero1a_ensembl_id": "ENSG00000197930",
+      "ero1a_pdb_entries": 2,
+      "ero1a_ot_disease_associations": 170,
+      "ero1a_approved_sm_drug": false,
+      "ero1b_ensembl_id": "ENSG00000086619",
+      "ero1b_pdb_entries": 0,
+      "ero1b_ot_disease_associations": 108,
+      "ero1b_approved_sm_drug": false,
+      "p4hb_ensembl_id": "ENSG00000185624",
+      "p4hb_pdb_entries": 14,
+      "p4hb_ot_disease_associations": 432,
+      "p4hb_approved_sm_drug": false,
+      "human_ero1a_p4hb_cocomplex_pdb_count": 0,
+      "human_ero1b_p4hb_cocomplex_pdb_count": 0
+    },
+    "loophole_free_spec": {
+      "benchmark_id": "PROT-40045-B1",
+      "recommended_tier": "tier3_experimental",
+      "track_1_redox_structure_and_kinetics": "Experimental <=3.0 A trapped human ERO1A/ERO1B-P4HB mixed-disulfide co-complex plus kinetic model predicting O2/H2O2 flux and substrate oxidative refolding within 2x across WT, hyperactive (C104A/C131A), and inactive mutants over physiological GSH:GSSG ratios.",
+      "track_2_selective_pharmacology": "Small-molecule/peptidomimetic ERO1-PDI modulator with coupled-assay IC50 <= 1 uM, >=20x selectivity over PDIA3/PDIA4/PRDX4/QSOX1, clean PAINS/GSH-reactivity counter-screens, SPR/CETSA target engagement, and cellular ER H2O2/UPR efficacy without cytotoxic ER collapse."
+    },
+    "explicit_non_passes": [
+      "Predicting static monomer structures of ERO1A or P4HB on CASP/PDB RMSD/lDDT splits without modeling covalent disulfide-transfer intermediates or redox kinetics.",
+      "Reporting generic ROS/H2O2 quenching in cell culture using pan-assay electrophiles, thiol-reactive PAINS compounds, or non-specific antioxidants (e.g., NAC) without direct ERO1/PDI target engagement and oxidoreductase selectivity panels.",
+      "In-silico docking to static ERO1A/P4HB crystal structures without experimental O2-consumption / Amplex Red H2O2 kinetics and substrate oxidative refolding assays."
+    ],
+    "how_to_reproduce": "python3.12 submissions/solutions/PROT-40045/artifacts/jakeybakeypants-baseline-audit-prot40045.py",
+    "limitations": "Live Crossref citations, Open Targets disease-association counts, and RCSB PDB entry totals evolve over time; exact values reflect the UTC timestamp recorded in jakeybakeypants-baseline-results-prot40045.json. Experimental redox kinetics and pharmacological selectivity require wet-lab execution."
+  }
+}
