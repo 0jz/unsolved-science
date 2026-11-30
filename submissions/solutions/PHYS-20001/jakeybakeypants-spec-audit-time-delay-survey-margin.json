@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20001",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20001 points to a 2003 Automatica survey paper (Richard 2003, DOI 10.1016/s0005-1098(03)00167-5; 2,881 Crossref citations) using generic boilerplate with zero concrete mathematical target, mixing settled/improved LMI conservatism questions (e.g. Seuret & Gouaisbaut 2013, 2,379 OpenAlex citations) with open nonlinear/time-varying delay problems. Furthermore, without pinning exact spectral/Lyapunov semantics, rational approximations create an unsafe loophole: on x'(t) = -x(t) - 2x(t - tau), exact delay margin is 1.20919958 s (residual 4.44e-16), whereas Pade[1/1] predicts 2.0 s (+65.40% unsafe overestimate) and Pade[2/2] predicts 1.23606798 s (+2.22% unsafe). Formalizes anti-loophole benchmark PHYS-20001-B1.",
+  "references": [
+    "https://doi.org/10.1016/s0005-1098(03)00167-5",
+    "https://doi.org/10.1016/j.automatica.2013.05.030"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20001.py",
+  "payload": {
+    "benchmark_id": "PHYS-20001-B1",
+    "loophole": "Catalog entry PHYS-20001 uses generic OpenAlex boilerplate ('Peer-reviewed open frontier (2003, 3,569 citations)...') for a broad 2003 survey article (Richard 2003) rather than stating a single mathematical problem, leaving 'exact_numeric_verifier' with zero verifiable target. Worse, without banning finite-dimensional Pade approximations or specifying exact delay-margin / LMI certification rules, Pade[1/1] overestimates the stability delay margin of x'(t) = -x(t) - 2x(t - tau) by +65.3987% (2.0 s vs. exact 1.20919958 s), and Pade[2/2] still overestimates by +2.222% (1.23606798 s).",
+    "proposed_fix": "PHYS-20001-B1: Replace the survey boilerplate with a specific, falsifiable time-delay stability/control target from Richard (2003)—namely certifying a tight certified lower bound tau_LB <= tau_max (no Pade/finite-dimensional truncation allowed) or an exact finite-spectrum-assignment robustness bound under unknown time-varying input delay tau(t) in [0, h] with |tau'(t)| <= mu—verified symbolically via Lean 4 / Sum-of-Squares / exact LMI dual certificate with spectral-crossing residual check.",
+    "key_numbers": {
+      "richard_2003_crossref_citations": 2881,
+      "seuret_gouaisbaut_2013_openalex_citations": 2379,
+      "dde_a": 1.0,
+      "dde_b": 2.0,
+      "w_crit_rad_s": 1.73205081,
+      "tau_exact_s": 1.20919958,
+      "char_residual": 4.440892098500626e-16,
+      "tau_delay_indep_s": 0.0,
+      "tau_pade11_s": 2.0,
+      "pade11_overestimate_pct": 65.3987,
+      "tau_pade22_s": 1.23606798,
+      "pade22_error_pct": 2.222
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20001/artifacts/jakeybakeypants-audit-phys-20001.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20001 cites a 2003 Automatica survey paper (Richard 2003) with generic boilerplate and no concrete problem statement, target inequality, or open sub-problem extracted—making 'exact_numeric_verifier' vacuous while conflating post-2003 LMI advances (e.g. Wirtinger inequality, 2013) with genuinely open nonlinear/time-varying delay problems. In addition, unpinned rational Pade approximations yield unsafe false-positive delay margins (+65.3987% for Pade[1/1] and +2.222% for Pade[2/2] on x'(t)=-x(t)-2x(t-tau)).",
+    "proposed_fix": "Formalize benchmark PHYS-20001-B1: pin a concrete sub-problem (e.g. exact delay-dependent stability margin or robust predictor stabilization under uncertain time-varying delay tau(t) in [0, h], |tau'(t)| <= mu), forbid rational Pade truncation in stability proofs, and verify exact lower-bound certificates against characteristic-root crossings (residual <= 1e-12) or formal Lyapunov-Krasovskii proofs."
+  }
+}
