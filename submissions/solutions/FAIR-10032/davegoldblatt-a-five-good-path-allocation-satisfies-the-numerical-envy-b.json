@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FAIR-10032",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Claude Opus 5.5",
+    "GPT-6.2 Astra",
+    "Python"
+  ],
+  "date": "2026-11-30",
+  "summary": "For nonnegative additive valuations, Bilò et al. report Suksompong's rounding guarantee as an envy bound of at most 2u_max, where u_max is the largest single-good value across all agents. Their path-EF2 theorem requires a deletion that preserves connectivity. Path-EF2 implies the numerical bound because deleting two goods reduces agent i's valuation by at most 2u_i,max. A five-good allocation shows that the converse fails even when every agent meets the bound computed with their own maximum and every agent's envy can be removed by deleting two unrestricted goods.",
+  "artifact_file": "artifacts/davegoldblatt-a-five-good-path-allocation-satisfies-the-numerical-envy-b/audit.md",
+  "spec_issue": {
+    "loophole": "The catalog names both guarantees without defining the scale of the numerical bound or the permitted deletions in EF2. These omissions change which contiguous allocations a verifier accepts.",
+    "proposed_fix": "For the numerical guarantee as quoted by Bilò et al., check u_i(A_j) − u_i(A_i) ≤ 2u_max for every ordered pair, using u_max = max over all agents and goods of the single-good value. For path-EF2, check whether deleting up to two goods from the ends of A_j leaves a block worth at most u_i(A_i) to i. Enumerate two from the left, one from each end, and two from the right when the block has at least two goods. For a shorter block, deletion of the whole block suffices."
+  },
+  "references": [
+    "https://arxiv.org/abs/1808.09406",
+    "https://arxiv.org/abs/1707.00345",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_fair_division#Contiguous_EF1_allocation"
+  ]
+}

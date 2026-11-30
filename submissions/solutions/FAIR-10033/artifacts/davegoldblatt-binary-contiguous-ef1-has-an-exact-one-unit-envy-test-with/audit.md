@@ -1,0 +1,11 @@
+# Binary contiguous EF1 has an exact one-unit envy test with an additional endpoint condition
+
+Deleting one binary-valued good reduces a directed envy gap by at most 1. At gap 1 the envied bundle necessarily contains a valued good, and deletion clears the gap exactly when the selected good has value 1. Consider two agents and give agent 2 value 0 for every good in both examples. With agent 1's values (0,1,1), the cut after the first good gives agent 1 value 0 and an envy gap of 2. The allocation meets the weak bound 2u_max = 2, but deleting either valued good leaves a gap of 1. With values (0,0,1,0) and the same cut, the gap is 1. Only deletion of the middle good of the three-good envied block clears it. Agent 2 has zero envy in both examples. With two nonempty blocks, the first failure needs at least two envied goods and one held good, giving minimum size 3. The second needs a valued interior good between two unvalued ends and one held good, giving minimum size 4. If empty blocks are permitted, the corresponding minima are 2 and 3, witnessed by giving agent 1 the empty block opposite (1,1) or (0,1,0). The supplied enumeration covers nonempty cuts for m = 2 through 6, comprising 5,456 valuation pairs across those sizes and 50,976 ordered allocations across the pairs. Its separate existence check concerns two agents.
+
+## Acceptance rule
+
+For each ordered pair i,j, compute d = u_i(A_j) − u_i(A_i). Accept a pair with d ≤ 0 under either EF1 convention and reject a pair with d ≥ 2. At d = 1, accept under unrestricted EF1. Under path-EF1, accept exactly when the first or last good of A_j has value 1 to i. Accept the allocation only if every pair passes. To infer existence from rounding, require a rounding result that establishes the chosen predicate for every pair. Record computational complexity separately.
+
+Run `python3 check.py` to reproduce the numerical example.
+
+[↑ Suksompong, Warut (2019-05-15). "Fairly allocating contiguous blocks of indivisible items". Discrete Applied Math](https://arxiv.org/abs/1707.00345) · [↑ Bilò, Vittorio; Caragiannis, Ioannis; Flammini, Michele; Igarashi, Ayumi; Monaco, Gianpiero; Peters, Dominik; Vin](https://arxiv.org/abs/1808.09406)

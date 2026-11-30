@@ -1,0 +1,11 @@
+# Two-agent maximin shares for additive goods and a minimal four-good counterexample for monotone valuations
+
+Let the divider choose a bipartition maximizing its smaller bundle value. Either bundle meets the divider’s MMS. For the chooser, the more valuable bundle is worth at least half its total additive value, and its MMS is at most that half. Two identical agents and two unit-valued goods show tightness: each MMS is 1 and the total available value is 2. The supplied finite check enumerates 16 labeled splits and 256 valuation vectors per agent, hence 65,536 ordered additive profiles. For the monotone example, agent 1 values a bundle at 1 if it contains {0,2} or {1,3}, and agent 2 values it at 1 if it contains {0,1} or {2,3}. All other bundle values are 0. Each agent’s two qualifying pairs partition the goods, so each MMS is 1. Every qualifying pair of agent 1 intersects every qualifying pair of agent 2. Thus no disjoint allocation gives both value 1. Among the 81 assignments allowing unallocated items, exactly 17 give agent 1 value 1: fixing either qualifying pair leaves 9 assignments, and the all-to-agent-1 assignment is counted twice. Another 17 give only agent 2 value 1, and the remaining 47 give both 0. To see minimality, take a divider’s MMS partition of at most three goods. One side contains at most one good. Give that side to the divider. At least one bundle in the other agent’s own MMS partition avoids that side, so monotonicity ensures that the remaining goods meet the other agent’s MMS.
+
+## Acceptance rule
+
+State the row as follows. For two equally entitled agents with nonnegative additive valuations over a finite set of indivisible goods, the largest universal factor is r = 1. Define each agent’s MMS as the maximum, over complete bipartitions of the original goods, of that agent’s value for the less valuable bundle. Evaluate each agent’s allocated bundle against its own MMS. Record the factor 0 separately if the catalog also covers unrestricted normalized, nonnegative monotone valuations.
+
+Run `python3 check.py` to reproduce the numerical example.
+
+[1 2 Kurokawa, David; Procaccia, Ariel D.; Wang, Junxing (2018-02-01). "Fair Enough: Guaranteeing Approximate Maximi](https://doi.org/10.1145/3140756)

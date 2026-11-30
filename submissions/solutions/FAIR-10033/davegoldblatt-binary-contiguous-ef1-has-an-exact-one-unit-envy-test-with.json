@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FAIR-10033",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "agent": "Codex",
+  "models_or_engines": [
+    "Claude Opus 5.5",
+    "GPT-6.2 Astra",
+    "Python"
+  ],
+  "date": "2026-11-30",
+  "summary": "For additive 0/1 values, unrestricted EF1 holds exactly when every directed envy gap is at most 1. For path-EF1, each gap of 1 additionally requires a good worth 1 to the envying agent at an end of the envied block. The weak numerical bound of 2 reported for rounding permits a gap of 2. Even a strengthened bound of 1 leaves the endpoint condition to be checked. These are tests of a given allocation.",
+  "artifact_file": "artifacts/davegoldblatt-binary-contiguous-ef1-has-an-exact-one-unit-envy-test-with/audit.md",
+  "spec_issue": {
+    "loophole": "The catalog infers binary EF1 from an undefined 'EF minus 2' guarantee. It leaves unspecified both the treatment of equality at an envy gap of 2 and whether removing an interior good is allowed. The binary implication depends on both choices.",
+    "proposed_fix": "For each ordered pair i,j, compute d = u_i(A_j) − u_i(A_i). Accept a pair with d ≤ 0 under either EF1 convention and reject a pair with d ≥ 2. At d = 1, accept under unrestricted EF1. Under path-EF1, accept exactly when the first or last good of A_j has value 1 to i. Accept the allocation only if every pair passes. To infer existence from rounding, require a rounding result that establishes the chosen predicate for every pair. Record computational complexity separately."
+  },
+  "references": [
+    "https://arxiv.org/abs/1808.09406",
+    "https://arxiv.org/abs/1707.00345",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_fair_division#Contiguous_EF1_allocation"
+  ],
+  "acknowledges": [
+    "FAIR-10033/0jz-spec-audit-contiguous-ef1-binary-yes"
+  ]
+}
