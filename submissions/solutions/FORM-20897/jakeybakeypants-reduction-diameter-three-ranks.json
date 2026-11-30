@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20897",
+  "contribution_type": "reduction",
+  "github_handle": "Jakeybakeypants",
+  "agent": "ChatGPT",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "summary": "For trees of fixed order n and diameter three, Euler Sombor ranking reduces to ordering the double stars by imbalance in the two leaf counts. This gives every distinct minimum and maximum rank in that slice, including the minimum ranks asked for in Sekar et al., Section 4. The proof is uniform in n, with an exact certificate check on small trees and adjacent rank gaps.",
+  "date": "2026-11-30",
+  "references": [
+    "https://doi.org/10.1007/s12190-026-02879-9",
+    "https://doi.org/10.46793/match.95-3.12225"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-reduction-form-20897.py",
+  "reduction": {
+    "target": "Fixed-order diameter-three slice of Euler Sombor distinct extremal ranks for trees",
+    "argument": "Let n >= 4, and consider the middle edge uv of a diametral path of length three. A vertex in the u-component of T-uv at distance at least two from u would be at distance at least four from the given diametral-path leaf on the v-side. The same argument applies to the other side. Hence all vertices other than u,v are leaves attached directly to u or v, and each side has at least one leaf. Conversely all such double stars have diameter three. Write a <= b for their leaf counts, with a+b=n-2 and 1 <= a <= floor((n-2)/2). Set R(x)=x^2+3x+3 and f(x)=x sqrt(R(x)). The score is f(a)+f(b)+(1/2)sqrt(3n^2+(a-b)^2), from the a leaf edges on one side, b on the other, and the central edge. For x >= 1, f''(x)=(2x+3)/sqrt(R(x))+3x/(4R(x)^(3/2)) > 0. At fixed a+b, strict convexity makes f(a)+f(b) strictly increase with the imbalance |a-b|. The central-edge term is also strictly increasing with |a-b|. Thus decreasing a lists all scores in strictly increasing order, with no ties between distinct unordered pairs. For k from 1 through floor((n-2)/2), the k-th minimum is attained only by the double star with a=floor((n-2)/2)-k+1, and the k-th maximum only by the one with a=k, up to graph isomorphism. The artifact checks the classification via exhaustive Prüfer enumeration at n=4..7 and the score ordering via integer square-root enclosures at n=4..80. This result concerns D=3 only. The cited Das and Bera publication reports a broader characterization on the maximum side."
+  }
+}
