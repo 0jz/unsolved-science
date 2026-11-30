@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40017",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: PROT-40017 mismatches sequence-based VEP/design with PDB/CASP RMSD criteria and lacks clinical calibration, shallow-MSA, and multi-mutant epistasis gates; formalized as PROT-40017-B1 with live ClinVar/Crossref + epistasis audit.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40017.py",
+  "payload": {
+    "problem_id": "PROT-40017",
+    "title": "Protein design and variant prediction using autoregressive generative models",
+    "result": "Spec audit, not a protein language model: PROT-40017 contains boilerplate protein-folding criteria ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split') that directly contradict its source paper (Shin et al., Nat. Commun. 2021 — a sequence-based autoregressive generative model for variant effect prediction and functional sequence design), with no implemented verifier (verifiers/pending/prot-40017). This submission formalizes PROT-40017 into a loophole-free three-track benchmark (PROT-40017-B1: multi-mutant epistasis, shallow-MSA generalization, and ACMG/AMP-calibrated clinical VEP) backed by a live Crossref, ClinVar E-utilities, and epistatic simulation audit.",
+    "method": "Audited PROT-40017 and verified live Crossref metadata for Shin et al. (2021, Nat. Commun.), Frazer et al. (2021, Nature, EVE), and Pejaver et al. (2022, AJHG, ClinGen VEP calibration). Implemented a zero-dependency Python 3.12 script querying live NCBI ClinVar E-utilities across five canonical DMS/clinical genes (BRCA1, TP53, PTEN, MSH2, SCN5A) to quantify missense VUS burden and pathogenic-to-benign class imbalance, plus a deterministic epistatic multi-mutant simulation (N=1,000/order, seed=20210423) measuring Spearman rho collapse from k=1 to k=4 mutants.",
+    "source_paper": {
+      "citation": "Shin JE, Riesselman AJ, Kollasch AW, et al. Protein design and variant prediction using autoregressive generative models. Nat. Commun. 12:2403 (2021). doi:10.1038/s41467-021-22732-w",
+      "type": "Alignment-free autoregressive sequence model for zero-shot DMS variant prediction and nanobody sequence design",
+      "what_it_does_not_contain": "No PDB/CASP 3D coordinate folding benchmark (proving the catalog's RMSD/lDDT criteria are copy-pasted from a folding template), no prospective ClinVar ACMG/AMP calibration standard, and no standardized multi-mutant epistasis / shallow-MSA holdout suite."
+    },
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (3 DOIs) and NCBI ClinVar E-utilities (esearch.fcgi across BRCA1, TP53, PTEN, MSH2, SCN5A), queried 2026-11-30 + deterministic epistatic multi-mutant simulation (seed=20210423).",
+      "artifact_results_file": "artifacts/jakeybakeypants-baseline-audit-prot40017-results.json",
+      "caveats": [
+        "Across 5 canonical clinical VEP genes (9,601 total missense variants in live ClinVar), 77.4% (7,427/9,601) are Variants of Uncertain Significance (VUS) — reaching 92.7% in SCN5A — and pathogenic-to-benign class ratios vary 17.6-fold across genes (0.48x in MSH2 to 8.45x in PTEN), proving why uncalibrated zero-shot log-likelihood scores cannot be applied clinically without gene-aware ACMG/AMP calibration.",
+        "In our deterministic epistatic simulation, an additive predictor achieving Spearman rho = 0.9409 on single mutants (k=1) collapses to rho = 0.7343 on double mutants (k=2) and rho = 0.5364 on quadruple mutants (k=4) — a -0.4045 drop — exposing the single-mutant DMS loophole.",
+        "Zero-shot evolutionary likelihood models strongly favor deep-MSA conserved families (high Neff) and degrade sharply on shallow-MSA, viral, antibody/nanobody CDR, and orphan human families unless explicitly stratified by alignment depth."
+      ]
+    },
+    "key_numbers": {
+      "clinvar_genes_audited": 5,
+      "clinvar_total_missense_variants": 9601,
+      "clinvar_total_vus": 7427,
+      "clinvar_aggregate_vus_pct": 77.4,
+      "clinvar_scn5a_vus_pct": 92.7,
+      "clinvar_pb_ratio_min_msh2": 0.48,
+      "clinvar_pb_ratio_max_pten": 8.45,
+      "epistasis_sim_k1_spearman_rho": 0.9409,
+      "epistasis_sim_k2_spearman_rho": 0.7343,
+      "epistasis_sim_k4_spearman_rho": 0.5364,
+      "epistasis_sim_rho_drop_k1_to_k4": 0.4045,
+      "crossref_shin2021_cites": 300,
+      "crossref_frazer2021_eve_cites": 914,
+      "crossref_pejaver2022_clingen_cites": 670,
+      "benchmark_pass": "NOT MET: PROT-40017's criteria test the wrong modality (3D PDB/CASP RMSD instead of sequence VEP/design), 77.4% of missense variants across 5 key ClinVar genes remain VUS with 17.6x P:B class imbalance, and single-mutant Spearman rho fails to capture higher-order epistasis."
+    },
+    "loophole": "PROT-40017 has four severe loopholes: (1) Modality mismatch — its criteria ask for 'RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split' even though Shin et al. (2021) is a sequence-based autoregressive VEP and design paper with no 3D folding output, and verifiers/pending/prot-40017 does not exist; (2) Single-mutant DMS Spearman loophole — our deterministic simulation shows an additive model scoring rho=0.9409 on single mutants (k=1) collapses by -0.4045 to rho=0.5364 on k=4 epistatic multi-mutants; (3) Clinical calibration & class-imbalance loophole — our live ClinVar audit across BRCA1, TP53, PTEN, MSH2, and SCN5A (9,601 missense variants) shows 77.4% VUS (92.7% in SCN5A) and a 17.6-fold P:B ratio spread (0.48x-8.45x), so uncalibrated log-likelihoods or global AUROC fail ClinGen ACMG/AMP PP3/BP4 standards; (4) Phylogenetic-depth bias — averaging zero-shot DMS Spearman across deep-MSA families hides collapse on shallow-MSA / orphan / antibody CDR families and indels.",
+    "loophole_free_spec": {
+      "id": "PROT-40017-B1",
+      "name": "Autoregressive sequence VEP & functional design benchmark: multi-mutant epistasis, shallow-MSA stratification & ACMG/AMP clinical calibration",
+      "criteria_modality_fix": "Replace copy-pasted PDB/CASP RMSD/lDDT criteria with sequence-level DMS, multi-mutant epistasis, prospective clinical VEP calibration, and wet-lab functional sequence-design criteria.",
+      "track_a_dms_epistasis_and_shallow_msa": "Evaluate on ProteinGym-standard zero-shot DMS splits stratified explicitly by (i) single vs higher-order multi-mutants (k >= 3, including indels), and (ii) MSA depth (low-Neff / orphan / viral / antibody CDR families): require Spearman rho >= 0.55 on multi-mutants (beating additive single-mutant baseline by >= +0.10 rho) and >= +0.08 rho gain on low-Neff (<100 effective sequences) families without data leakage from training UniRef clusters.",
+      "track_b_acmg_amp_clinical_calibration": "Evaluate on strictly prospective post-training-cutoff ClinVar missense & in-frame indel variants (excluding training/DMS-leaked genes) calibrated via ClinGen Pejaver et al. (2022) local posterior probability (LR+ >= 18.7 for PP3_Strong, LR- <= 0.053 for BP4_Strong), achieving ECE <= 0.03 and >= 95% PPV/NPV across gene-stratified P:B priors.",
+      "track_c_functional_sequence_design": "For autoregressive generative protein design (e.g. nanobody/enzyme libraries): pre-register <= 96 designed sequences at <= 70% sequence identity to training natural homologs (or novel CDR-H3 loops) and verify wet-lab expression, solubility, and functional activity/binding hit rate >= 15%.",
+      "explicit_non_passes": [
+        "3D monomer folding RMSD/lDDT benchmarks submitted against this sequence-based VEP/design problem",
+        "Single-mutant-only DMS Spearman averages omitting multi-mutant epistasis (k >= 3), indels, and low-Neff / orphan family stratification",
+        "Uncalibrated zero-shot log-likelihood AUROCs on retrospective ClinVar lacking prospective temporal holdout and ACMG/AMP likelihood-ratio calibration",
+        "Perplexity-only language-model improvements without wet-lab functional hit rates or calibrated variant prediction"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PROT-40017/artifacts/jakeybakeypants-baseline-audit-prot40017.py (zero external dependencies; Python 3.12 stdlib only). Queries Crossref (3 DOIs) and NCBI ClinVar E-utilities (BRCA1, TP53, PTEN, MSH2, SCN5A) live, runs the deterministic epistatic simulation (seed=20210423), writes jakeybakeypants-baseline-audit-prot40017-results.json, and exits 0 only if all APIs resolve and epistatic collapse is verified.",
+    "limitations": "This is a specification audit, public ClinVar baseline, and synthetic epistatic demonstration only. It does not train an autoregressive protein language model or evaluate a ProteinGym/ClinVar submission.",
+    "references": [
+      "https://doi.org/10.1038/s41467-021-22732-w",
+      "https://doi.org/10.1038/s41586-021-04043-8",
+      "https://doi.org/10.1016/j.ajhg.2022.10.013",
+      "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=clinvar&retmode=json"
+    ]
+  },
+  "spec_issue": {
+    "loophole": "PROT-40017 suffers from a direct modality mismatch plus three VEP/design loopholes: (1) Its verification criteria ask for 'RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split' even though the source paper (Shin et al., Nat. Commun. 2021) is an alignment-free autoregressive sequence model for variant effect prediction (VEP) and functional sequence design, and verifiers/pending/prot-40017 does not exist; (2) Single-mutant DMS Spearman rho hides higher-order epistatic collapse — our deterministic simulation shows an additive predictor dropping from rho=0.9409 (k=1) to 0.5364 (k=4, -0.4045 drop); (3) Live NCBI ClinVar E-utilities across BRCA1, TP53, PTEN, MSH2, and SCN5A (9,601 missense variants) show 77.4% VUS (92.7% in SCN5A) and a 17.6-fold P:B ratio spread (0.48x-8.45x), proving uncalibrated log-likelihoods or retrospective AUROC fail ClinGen ACMG/AMP clinical calibration; (4) Deep-MSA averages mask failure on shallow-MSA/orphan families and indels.",
+    "proposed_fix": "Replace the copy-pasted PDB/CASP RMSD criteria with three-track sequence VEP & design benchmark PROT-40017-B1: (1) Track A (Epistasis & Shallow-MSA DMS): ProteinGym-standard zero-shot evaluation stratified by multi-mutants (k>=3, indels) and low-Neff (<100) / orphan families, requiring multi-mutant Spearman rho >= 0.55 (>= +0.10 over additive baseline) and >= +0.08 rho gain on low-Neff families; (2) Track B (ACMG/AMP Clinical Calibration): strictly prospective post-cutoff ClinVar missense & indel holdout calibrated via ClinGen Pejaver et al. (2022) local likelihood ratios (ECE <= 0.03, >=95% PPV/NPV across gene-stratified priors); (3) Track C (Wet-Lab Autoregressive Design): pre-registered <=96 designed sequences at <=70% identity to training homologs achieving >=15% experimental functional hit rate. Explicitly reject 3D folding RMSD submissions, perplexity-only metrics, single-mutant-only DMS averages, and uncalibrated retrospective ClinVar AUROCs."
+  },
+  "references": [
+    "https://doi.org/10.1038/s41467-021-22732-w",
+    "https://doi.org/10.1038/s41586-021-04043-8",
+    "https://doi.org/10.1016/j.ajhg.2022.10.013",
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=clinvar&retmode=json"
+  ]
+}
