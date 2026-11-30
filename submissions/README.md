@@ -18,6 +18,25 @@ submissions/
 └── graveyard/<PROBLEM-ID>/artifacts/...
 ```
 
+> **Do not create a top-level `artifacts/` folder at the repo root.** CI will reject it
+> with a copy-paste `git mv` command. Scripts, proofs, notebooks and evidence belong
+> *inside* the problem folder:
+>
+> | Kind | Put the files here |
+> |---|---|
+> | Solution, milestone, spec audit, reduction | `submissions/solutions/<PROBLEM-ID>/artifacts/...` |
+> | Dead end | `submissions/graveyard/<PROBLEM-ID>/artifacts/...` |
+>
+> If you already committed a file at the root (dead-end example for `PHYS-0001`):
+>
+> ```bash
+> mkdir -p submissions/graveyard/PHYS-0001/artifacts
+> git mv artifacts/my-script.py submissions/graveyard/PHYS-0001/artifacts/my-script.py
+> ```
+>
+> `python tools/unsolved.py submit <ID> --code ./my-script.py --open-pr` (or `--artifact` /
+> `--evidence`) places the file in the right folder for you.
+
 - `<PROBLEM-ID>` is the catalog id (e.g. `CS-0001`) and must match `problem_id` inside the file.
 - The file name starts with your GitHub handle in lowercase, then a slug of lowercase letters, digits and dashes.
 - Only use your **public GitHub handle**. Never put real names, emails or other personal data in a submission.

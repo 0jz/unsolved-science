@@ -64,6 +64,11 @@ python tools/unsolved.py graveyard-add PHYS-0001 \
 python tools/unsolved.py check
 ```
 
+Scripts, proofs and evidence belong in `submissions/solutions/<ID>/artifacts/` or
+`submissions/graveyard/<ID>/artifacts/`. A top-level `artifacts/` folder at the repo
+root is rejected by CI (the error includes a copy-paste `git mv`). The `submit`
+command with `--code`, `--artifact` or `--evidence` places files correctly for you.
+
 ---
 
 ## Live Verifiers (Automated CI on Every PR)

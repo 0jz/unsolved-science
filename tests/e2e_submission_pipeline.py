@@ -20,6 +20,8 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import submission_lib as sl  # noqa: E402
 PY = sys.executable
 SUB = ROOT / "submissions"
 DATA = ROOT / "web" / "data"
@@ -204,6 +206,29 @@ def main() -> int:
         check(strict.returncode == 1, "build_community.py --strict refuses to build with invalid submissions")
         for relpath, _, _ in list(bogus.values())[:3]:
             (ROOT / relpath).unlink()
+
+        # ---------------- root artifacts/ must fail with a git mv hint --------------
+        gy_rel = "submissions/graveyard/PHYS-0001/e2e-mallory-root-art.json"
+        art_rel = "artifacts/e2e-mallory-script.py"
+        put(gy_rel, {k: v for k, v in base("PHYS-0001", "dead_end", "e2e-mallory",
+                                           category="failed_attempt", **dead).items() if k != "summary"})
+        art_path = put(art_rel, "print('temporary e2e artifact')\n")
+        try:
+            layout = sl.check_artifact_layout([art_rel, gy_rel])
+            check(len(layout) == 1 and not layout[0].ok, "layout check flags a repo-root artifacts/ file")
+            dest = "submissions/graveyard/PHYS-0001/artifacts/e2e-mallory-script.py"
+            err = layout[0].errors[0]
+            check(dest in err and f"git mv {art_rel} {dest}" in err,
+                  "layout error names the exact destination and a copy-paste git mv command")
+            full = run("scripts/verify_submissions.py")
+            check(full.returncode == 1 and art_rel in full.stdout and "git mv" in full.stdout,
+                  "full-repo verify rejects a leftover root artifacts/ folder")
+        finally:
+            art_path.unlink(missing_ok=True)
+            art_dir = ROOT / "artifacts"
+            if art_dir.is_dir() and not any(art_dir.iterdir()):
+                art_dir.rmdir()
+            (ROOT / gy_rel).unlink(missing_ok=True)
 
         # ---------------- PR mode uses verifier from base ref -----------------------
         spec = importlib.util.spec_from_file_location("vs", ROOT / "scripts/verify_submissions.py")

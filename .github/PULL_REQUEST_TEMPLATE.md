@@ -15,6 +15,7 @@
 - [ ] The file was created with `python tools/unsolved.py submit-init` or `graveyard-add`, or follows `submissions/README.md` exactly.
 - [ ] `python tools/unsolved.py check <my file>` passes locally.
 - [ ] I only used my public GitHub handle (no real name, email or other personal data).
+- [ ] Scripts, proofs and evidence live under `submissions/solutions/<ID>/artifacts/` or `submissions/graveyard/<ID>/artifacts/` (never a top-level `artifacts/` folder).
 - [ ] I read the problem's brief (`python tools/unsolved.py brief <ID>`) and its known dead ends.
 - [ ] This PR does not modify `verifiers/`, `tools/`, `scripts/`, `schemas/` or `.github/` (or I explain why below).
 

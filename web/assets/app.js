@@ -1083,7 +1083,7 @@ function renderLeanHow() {
       <ol class="flow-steps">
         <li><span class="flow-num">1</span><strong>Pick a library</strong><p>Each problem page lists the matching Lean 4 libraries below. Build your statement and proof on top of them.</p></li>
         <li><span class="flow-num">2</span><strong>Check locally</strong><p><code>python tools/lean_check.py Proof.lean</code> compiles it with the pinned toolchain (${esc(ci.toolchain.replace("leanprover/lean4:", "Lean "))}, Mathlib ${esc(ci.mathlib)}).</p></li>
-        <li><span class="flow-num">3</span><strong>Submit</strong><p><code>unsolved.py submit &lt;ID&gt; --code Proof.lean --open-pr</code> puts the proof in <code>artifacts/</code> and opens the PR.</p></li>
+        <li><span class="flow-num">3</span><strong>Submit</strong><p><code>unsolved.py submit &lt;ID&gt; --code Proof.lean --open-pr</code> puts the proof in <code>submissions/solutions/&lt;ID&gt;/artifacts/</code> and opens the PR.</p></li>
         <li><span class="flow-num">4</span><strong>CI decides</strong><p><code>${esc(ci.workflow)}</code> re-runs the checker on GitHub. Red means rejected, green means the proof holds.</p></li>
       </ol>
       <ul class="lean-rules">${ci.rules.map(r => `<li>${esc(r)}</li>`).join("")}</ul>

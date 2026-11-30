@@ -597,8 +597,8 @@ def main() -> int:
     p_init.add_argument("--slug", default="")
     p_init.add_argument("--milestone-id", default="")
     p_init.add_argument("--payload-file", default="", help="JSON verifier input to embed as 'payload'")
-    p_init.add_argument("--artifact-file", default="", help="artifacts/... path relative to the problem folder")
-    p_init.add_argument("--proof-file", default="", help="artifacts/... path to a formal proof")
+    p_init.add_argument("--artifact-file", default="", help="Path relative to the problem folder, e.g. artifacts/my-result.json (not a repo-root artifacts/ path)")
+    p_init.add_argument("--proof-file", default="", help="Path relative to the problem folder, e.g. artifacts/my-proof/Proof.lean")
     p_init.add_argument("--loophole", default="")
     p_init.add_argument("--fix", default="")
     p_init.add_argument("--target", default="")
@@ -629,17 +629,18 @@ def main() -> int:
     p_sub.add_argument("--type", default="solution", choices=["solution", "milestone", "spec_audit", "reduction"])
     p_sub.add_argument("--milestone-id", default="")
     p_sub.add_argument("--payload", default="", help="JSON file: verifier input")
-    p_sub.add_argument("--artifact", default="", help="Result file copied into artifacts/ (a .json artifact feeds the verifier)")
-    p_sub.add_argument("--code", default="", help="Reproduction code / notebook / proof copied into artifacts/ "
-                       "(a .lean proof is machine-checked: exit 0, no sorry, standard axioms only; .smi/.sdf/.mol/.fasta/.pdb/.cif/"
-                       "repro.json go through the RDKit/BioPython in-silico checks)")
+    p_sub.add_argument("--artifact", default="", help="Result file copied into submissions/solutions/<ID>/artifacts/ (or graveyard/.../artifacts/ for a dead end). A .json artifact feeds the verifier. Never create a top-level artifacts/ folder.")
+    p_sub.add_argument("--code", default="", help="Reproduction code / notebook / proof copied into "
+                       "submissions/solutions/<ID>/artifacts/ (or submissions/graveyard/<ID>/artifacts/ for a dead end). "
+                       "Never create a top-level artifacts/ folder. A .lean proof is machine-checked: exit 0, no sorry, "
+                       "standard axioms only; .smi/.sdf/.mol/.fasta/.pdb/.cif/repro.json go through the RDKit/BioPython in-silico checks")
     p_sub.add_argument("--summary", default="")
     p_sub.add_argument("--dead-end", action="store_true", help="Log a dead end in the Graveyard instead")
     p_sub.add_argument("--method", default="", help="Dead end: what was tried")
     p_sub.add_argument("--why-failed", default="", help="Dead end: exact reason it fails (30+ characters)")
     p_sub.add_argument("--category", default="failed_attempt",
                        choices=sl.load_schema("graveyard-entry.schema.json")["properties"]["category"]["enum"])
-    p_sub.add_argument("--evidence", default="", help="Dead end: supporting file copied next to the entry")
+    p_sub.add_argument("--evidence", default="", help="Dead end: supporting file copied into submissions/graveyard/<ID>/artifacts/ (never a top-level artifacts/ folder)")
     p_sub.add_argument("--reference", action="append", help="http(s) reference (repeatable)")
     p_sub.add_argument("--notes", default="", help="Notes for the maintainer (PR body)")
     p_sub.add_argument("--slug", default="")

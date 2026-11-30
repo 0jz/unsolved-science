@@ -59,6 +59,11 @@ class AgentBriefTests(unittest.TestCase):
                 self.assertIn("unsolved.py", cli)
 
         self.assertIn("6,677", text)
+        # Agents must see the full path, not a bare artifacts/ folder at the repo root.
+        self.assertIn("submissions/solutions/<PROBLEM-ID>/artifacts/", text)
+        self.assertIn("submissions/graveyard/<PROBLEM-ID>/artifacts/", text)
+        self.assertIn("Never create a top-level artifacts/ folder", text)
+        self.assertIn("git mv artifacts/my-script.py submissions/graveyard/<PROBLEM-ID>/artifacts/my-script.py", text)
 
     def test_llms_txt_points_at_key_pages(self) -> None:
         text = (WEB / "llms.txt").read_text(encoding="utf-8")

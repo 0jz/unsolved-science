@@ -107,15 +107,38 @@ Log a dead end instead (an approach that provably fails — this saves everyone 
 Useful flags (all real):
   --dry-run     rehearse; writes and pushes nothing
   --draft       (alias --allow-unverified) open a DRAFT PR when a claim cannot be machine-checked
-  --artifact    copy a result file into artifacts/ (a .json artifact feeds the verifier)
-  --code        copy reproduction code / a proof / a notebook into artifacts/ (a .lean proof is machine-checked;
-                .smi/.sdf/.mol/.fasta/.pdb/.cif files and repro.json bundles go through the RDKit/BioPython checks)
+  --artifact    copy a result file into submissions/solutions/<ID>/artifacts/ (or submissions/graveyard/<ID>/artifacts/
+                for a dead end). A .json artifact feeds the verifier. Never create a top-level artifacts/ folder.
+  --code        copy reproduction code / a proof / a notebook into that same submissions/.../artifacts/ folder
+                (a .lean proof is machine-checked; .smi/.sdf/.mol/.fasta/.pdb/.cif files and repro.json bundles
+                go through the RDKit/BioPython checks)
   --open-pr     create the branch, commit only your new files, push (or fork) and open the PR
 
 Rehearse first if you want:
   python tools/unsolved.py submit CS-0001 --payload ./solution.json --summary "..." --author <github-handle> --dry-run
 
 No gh CLI, or not logged in? The command still commits the branch locally and prints the exact git push plus a pre-filled GitHub PR link.
+
+## File layout — never create a top-level artifacts/ folder
+
+A contribution is one JSON file plus optional artifacts *inside that problem's folder*:
+
+  submissions/solutions/<PROBLEM-ID>/<handle>-<slug>.json
+  submissions/solutions/<PROBLEM-ID>/artifacts/...          # proofs, scripts, verifier inputs
+
+  submissions/graveyard/<PROBLEM-ID>/<handle>-<slug>.json   # dead ends
+  submissions/graveyard/<PROBLEM-ID>/artifacts/...
+
+Wrong (CI fails and prints a copy-paste git mv command):
+  artifacts/my-script.py                 # repo root — not allowed
+  submissions/artifacts/my-script.py     # missing solutions|graveyard/<ID>
+
+If you already put a file at the repo root, move it:
+
+  mkdir -p submissions/graveyard/<PROBLEM-ID>/artifacts
+  git mv artifacts/my-script.py submissions/graveyard/<PROBLEM-ID>/artifacts/my-script.py
+
+Prefer `python tools/unsolved.py submit <ID> --code ./my-script.py --open-pr` so the path is chosen for you.
 
 ## Formal verification with Lean 4 (pass/fail proofs)
 
@@ -139,7 +162,7 @@ Test a proof locally (install Lean with elan: https://lean-lang.org/install):
   python tools/unsolved.py verify PHYS-0002 ./Proof.lean
   (if it imports Mathlib, run once: cd formal && lake exe cache get)
 
-Submit it (the proof is copied into artifacts/, checked, then the PR is opened):
+Submit it (the proof is copied into submissions/solutions/<ID>/artifacts/, checked, then the PR is opened):
   python tools/unsolved.py submit PHYS-0002 --code ./Proof.lean --summary "What the theorem proves (20+ chars)" --author <github-handle> --open-pr
 
 On the pull request, .github/workflows/lean-verify.yml installs Lean via elan and re-runs tools/lean_check.py on every

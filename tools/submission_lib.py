@@ -7,7 +7,7 @@ scripts/verify_submissions.py (CI) and scripts/build_community.py (leaderboard).
 Layout (see submissions/README.md):
   submissions/solutions/<PROBLEM-ID>/<handle>-<slug>.json   solution | milestone | spec_audit | reduction
   submissions/graveyard/<PROBLEM-ID>/<handle>-<slug>.json   dead_end
-  .../<PROBLEM-ID>/artifacts/...                             optional referenced files
+  submissions/{solutions,graveyard}/<PROBLEM-ID>/artifacts/...  optional proofs/scripts (never a top-level artifacts/ folder)
 """
 from __future__ import annotations
 
@@ -178,6 +178,167 @@ def rel(path: pathlib.Path) -> str:
         return path.resolve().relative_to(ROOT).as_posix()
     except ValueError:
         return str(path)
+
+
+# Repo-root `artifacts/` (and a few nearby mistakes) is the #1 Day-1 CI/review loop:
+# contributors and agents drop scripts there instead of inside the submission folder.
+# Paths are posix and relative to the repository root.
+_STRAY_ARTIFACT_PREFIXES = (
+    "artifacts/",
+    "artifact/",
+    "submissions/artifacts/",
+    "submissions/solutions/artifacts/",
+    "submissions/graveyard/artifacts/",
+)
+_STRAY_ARTIFACT_EXACT = frozenset(p.rstrip("/") for p in _STRAY_ARTIFACT_PREFIXES)
+_PROBLEM_FOLDER_RE = re.compile(r"^submissions/(solutions|graveyard)/([^/]+)/")
+_KEEP_BESIDE_JSON = frozenset({".gitkeep", "README.md"})
+
+
+def _posix(path: str) -> str:
+    relpath = pathlib.PurePath(path).as_posix()
+    while relpath.startswith("./"):
+        relpath = relpath[2:]
+    return relpath
+
+
+def is_disallowed_artifact_path(path: str) -> bool:
+    """True if this repo-relative path is an artifact sitting outside the submission folder."""
+    relpath = _posix(path)
+    if relpath in _STRAY_ARTIFACT_EXACT or any(relpath.startswith(p) for p in _STRAY_ARTIFACT_PREFIXES):
+        return True
+    parts = relpath.split("/")
+    if (
+        len(parts) == 4
+        and parts[0] == "submissions"
+        and parts[1] in ("solutions", "graveyard")
+        and parts[3] not in _KEEP_BESIDE_JSON
+        and not parts[3].endswith(".json")
+    ):
+        return True
+    return False
+
+
+def submission_homes(paths: list[str]) -> list[tuple[str, str]]:
+    """Unique (kind, problem_id) folders touched by a file list, in first-seen order."""
+    homes: list[tuple[str, str]] = []
+    for path in paths:
+        m = _PROBLEM_FOLDER_RE.match(_posix(path))
+        if m:
+            home = (m.group(1), m.group(2))
+            if home not in homes:
+                homes.append(home)
+    return homes
+
+
+def _artifact_suffix(relpath: str) -> str:
+    """The portion of a misplaced path that should be kept under .../artifacts/."""
+    for prefix in _STRAY_ARTIFACT_PREFIXES:
+        if relpath == prefix.rstrip("/"):
+            return ""
+        if relpath.startswith(prefix):
+            return relpath[len(prefix):]
+    parts = relpath.split("/")
+    if len(parts) == 4 and parts[0] == "submissions" and parts[1] in ("solutions", "graveyard"):
+        return parts[3]
+    return pathlib.PurePosixPath(relpath).name
+
+
+def expected_artifact_path(misplaced: str, homes: list[tuple[str, str]]) -> str | None:
+    """Best-effort destination when the PR also touches a submission folder (or the filename contains an id)."""
+    relpath = _posix(misplaced)
+    suffix = _artifact_suffix(relpath) or pathlib.PurePosixPath(relpath).name or "<file>"
+    if len(homes) == 1:
+        kind, pid = homes[0]
+        return f"submissions/{kind}/{pid}/artifacts/{suffix}"
+    upper = relpath.upper()
+    matches = [h for h in homes if h[1].upper() in upper]
+    if len(matches) == 1:
+        kind, pid = matches[0]
+        return f"submissions/{kind}/{pid}/artifacts/{suffix}"
+    ids = list(dict.fromkeys(m.upper() for m in re.findall(r"[A-Za-z]{2,6}-\d{4,}", relpath)))
+    if len(ids) == 1:
+        pid = ids[0]
+        for kind, hpid in homes:
+            if hpid.upper() == pid:
+                return f"submissions/{kind}/{pid}/artifacts/{suffix}"
+    return None
+
+
+def artifact_layout_error(misplaced: str, expected: str | None) -> str:
+    """Unambiguous, copy-pasteable rejection for a file in a disallowed artifacts/ location."""
+    relpath = _posix(misplaced)
+    name = pathlib.PurePosixPath(relpath).name or "<file>"
+    if expected:
+        dest_dir = expected.rsplit("/", 1)[0]
+        return (
+            f"artifact files must live inside the submission folder, not at '{relpath}'. "
+            "A top-level artifacts/ directory is not allowed.\n"
+            "Put it here:\n"
+            f"  {expected}\n"
+            "Fix (copy-paste):\n"
+            f"  mkdir -p {dest_dir} && git mv {relpath} {expected}"
+        )
+    return (
+        f"artifact files must live inside the submission folder, not at '{relpath}'. "
+        "A top-level artifacts/ directory is not allowed.\n"
+        "Solutions, milestones, spec audits and reductions:\n"
+        f"  mkdir -p submissions/solutions/<PROBLEM-ID>/artifacts && git mv {relpath} submissions/solutions/<PROBLEM-ID>/artifacts/{name}\n"
+        "Dead ends:\n"
+        f"  mkdir -p submissions/graveyard/<PROBLEM-ID>/artifacts && git mv {relpath} submissions/graveyard/<PROBLEM-ID>/artifacts/{name}\n"
+        f"Or let the CLI place the file: python tools/unsolved.py submit <ID> --code ./{name} --open-pr"
+    )
+
+
+def check_artifact_layout(paths: list[str]) -> list["Result"]:
+    """Build a failing Result for every disallowed artifact path in `paths` (PR diff or working tree)."""
+    homes = submission_homes(paths)
+    results: list[Result] = []
+    for path in paths:
+        relpath = _posix(path)
+        if not is_disallowed_artifact_path(relpath):
+            continue
+        res = Result(path=relpath)
+        res.data = {"contribution_type": "misplaced_artifact"}
+        res.fail(artifact_layout_error(relpath, expected_artifact_path(relpath, homes)))
+        results.append(res)
+    return results
+
+
+def stray_artifact_paths(root: pathlib.Path | None = None) -> list[str]:
+    """Working-tree scan used in full-repo mode (push to main / local verify)."""
+    root = (root or ROOT).resolve()
+    submissions = root / "submissions"
+    solutions, graveyard = submissions / "solutions", submissions / "graveyard"
+    found: list[str] = []
+
+    def rel_to(p: pathlib.Path) -> str:
+        try:
+            return p.resolve().relative_to(root).as_posix()
+        except ValueError:
+            return str(p)
+
+    def add(p: pathlib.Path) -> None:
+        if p.is_file():
+            found.append(rel_to(p))
+        elif p.is_dir():
+            found.extend(rel_to(q) for q in p.rglob("*") if q.is_file())
+
+    for name in ("artifacts", "artifact"):
+        add(root / name)
+    add(submissions / "artifacts")
+    add(solutions / "artifacts")
+    add(graveyard / "artifacts")
+    for base in (solutions, graveyard):
+        if not base.is_dir():
+            continue
+        for pid_dir in base.iterdir():
+            if not pid_dir.is_dir() or pid_dir.name == "artifacts":
+                continue
+            for child in pid_dir.iterdir():
+                if child.is_file() and child.name not in _KEEP_BESIDE_JSON and not child.name.endswith(".json"):
+                    found.append(rel_to(child))
+    return list(dict.fromkeys(found))
 
 
 # --------------------------------------------------------------------------- result
@@ -364,7 +525,7 @@ def check_submission(
         if key in data:
             target = _resolve_inside(path.parent, data[key])
             if target is None:
-                res.fail(f"{key} must stay inside {pid}/artifacts/")
+                res.fail(f"{key} must stay inside submissions/{area}/{pid}/artifacts/ (use a path relative to the problem folder, e.g. artifacts/my-proof/Proof.lean)")
             elif not target.is_file():
                 res.fail(f"{key} not found: {rel(target)}")
             elif target.stat().st_size > MAX_FILE_BYTES:
