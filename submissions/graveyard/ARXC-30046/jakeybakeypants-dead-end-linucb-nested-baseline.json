@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30046",
+  "contribution_type": "dead_end",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": ["Claude", "Python 3.12 stdlib simulation"],
+  "category": "failed_attempt",
+  "date": "2026-11-30",
+  "approach": "Script artifacts/jakeybakeypants-audit-arxc-30046.py. Tried to make the model-selection question testable with a baseline: nested linear contextual bandits (ambient dimension 12, true reward depends on the first 2 features, 5 arms per round, noise sd 0.1, horizon 1500, 5 seeds), running LinUCB (alpha 0.5, Sherman-Morrison updates) on dimension 1, 2 and 12.",
+  "reason": "Run result (mean cumulative regret, 5 seeds): dim 1 (misspecified) 272.78 (sd 196.89); dim 2 (oracle) 1.21 (sd 0.40); dim 12 (no selection) 5.40 (sd 1.32). So non-adaptation to the true class costs about 4.5x regret here and underfitting is catastrophic. But this is a benchmark of fixed-class learners with iid Gaussian contexts and a benign gap; it says nothing about whether a model-selection algorithm can achieve oracle-class rates in general, and a favorable simulation would not settle the open question, which is a worst-case regret statement. No selection algorithm was implemented or evaluated. Do not treat a simulation like this as a verifier for the problem."
+  ,
+  "summary": "LinUCB baseline on nested linear bandits: oracle dim 2 regret 1.21, full dim 12 regret 5.40, misspecified dim 1 regret 272.78; no adaptive algorithm, cannot settle the worst-case question."
+}
