@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10032",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10032 ('Can metal-organic frameworks (MOFs) achieve long-term hydrolytic stability sufficient for real-world industrial applications?') omits pH, steam temperature, acid-gas contaminant, BET-retention, and cycle-count criteria, allowing UiO-66 (7,409 citations) and CALF-20 (1,083 citations) to claim a trivial 'Yes' despite pH-dependent protonation/OH- breakdown; formalized into CHEM-10032-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10032.py",
+  "payload": {
+    "problem_id": "CHEM-10032",
+    "title": "Can metal-organic frameworks (MOFs) achieve long-term hydrolytic stability sufficient for real-world industrial applications?",
+    "benchmark_id": "CHEM-10032-B1",
+    "audit_findings": {
+      "trivial_yes_and_undefined_industrial_window": "Binary prompt defines no pH range, steam temperature, acid-gas impurity (SOx/NOx/H2S), BET surface-area retention %, or humidity-swing cycle count, letting UiO-66 (Cavka et al. 2008, DOI:10.1021/ja8057953) and CALF-20 (Lin et al. 2021, DOI:10.1126/science.abi7281) claim an unconditioned 'Yes' while omitting which MOF classes fail in acid/base/steam.",
+      "crossref_literature_resolved": [
+        {
+          "doi": "10.1021/ja8057953",
+          "title": "A New Zirconium Inorganic Building Brick Forming Metal Organic Frameworks with Exceptional Stability",
+          "journal": "Journal of the American Chemical Society",
+          "year": 2008,
+          "citations": 7409
+        },
+        {
+          "doi": "10.1021/cr5002589",
+          "title": "Water Stability and Adsorption in Metal–Organic Frameworks",
+          "journal": "Chemical Reviews",
+          "year": 2014,
+          "citations": 2769
+        },
+        {
+          "doi": "10.1126/science.abi7281",
+          "title": "A scalable metal-organic framework as a durable physisorbent for carbon dioxide capture",
+          "journal": "Science",
+          "year": 2021,
+          "citations": 1083
+        }
+      ],
+      "pubchem_linkers_audited": [
+        {
+          "label": "terephthalic_acid_BDC",
+          "cid": 7489,
+          "formula": "C8H6O4",
+          "molecular_weight": 166.13
+        },
+        {
+          "label": "2_methylimidazole_HMeIm",
+          "cid": 12749,
+          "formula": "C4H6N2",
+          "molecular_weight": 82.1
+        },
+        {
+          "label": "1_2_4_triazole_CALF20",
+          "cid": 9257,
+          "formula": "C2H3N3",
+          "molecular_weight": 69.07
+        },
+        {
+          "label": "trimesic_acid_BTC",
+          "cid": 11138,
+          "formula": "C9H6O6",
+          "molecular_weight": 210.14
+        }
+      ],
+      "ph_hydrolysis_driving_force": {
+        "pH_1.0_carb_prot_pct": 99.9369,
+        "pH_3.0_carb_prot_pct": 94.0649,
+        "pH_7.0_im_prot_pct": 99.999994,
+        "pH_13.0_OH_M": 0.1
+      },
+      "verification_gap": "Assigned tier3_hybrid_lab / protocol_peer_review with unimplemented verifiers/pending/chem-10032."
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10032-B1",
+      "name": "Accelerated Multi-pH Steam, Acid-Gas & 10,000-Cycle Pelletized MOF Durability Benchmark",
+      "track_a_harsh_hydrolytic_and_steam_endurance": {
+        "requirement": "Test shaped/pelletized MOFs (binder-formulated extrudates/beads >= 1 mm, not loose powder) across three industrial stress protocols: (1) boiling water / >= 423 K steam (100% RH) for >= 1,000 h, (2) aqueous acid/base immersion across pH 1–13 for >= 30 days, and (3) >= 10,000 temperature-vacuum-humidity swing adsorption cycles in wet flue gas (85% RH, 200 ppm SO2/NOx).",
+        "pass_criteria": "Retain >= 90% N2 BET surface area and >= 90% working gas uptake/catalytic activity, show < 1% metal-ion/linker leaching into leachate by ICP-MS/HPLC, preserve PXRD crystallinity (FWHM broadening < 10%), and keep crush strength >= 85% of initial value."
+      },
+      "track_b_cost_and_scalability_gate": {
+        "requirement": "Demonstrate green, DMF-free aqueous or mechanochemical synthesis at >= 10 kg/batch using earth-abundant metals (Al, Fe, Ti, Zn, Zr) with space-time yield >= 200 kg m^-3 day^-1.",
+        "pass_criteria": "Audited production cost <= $15/kg shaped sorbent with <= 5% batch-to-batch BET variance."
+      },
+      "explicit_non_passes": [
+        "Binary 'Yes' citations to UiO-66 (DOI:10.1021/ja8057953) or CALF-20 (DOI:10.1126/science.abi7281) without specifying target pH/steam/acid-gas regime and cycle count",
+        "Neutral pH=7 room-temperature water soaking (< 7 days) presented as proof of industrial hydrolytic stability (e.g., ZIF-8 dissolving rapidly in acidic condensate)",
+        "Powder-only PXRD retention checks without N2 BET isotherm pore-volume measurement, leachate ICP-MS, and pellet crush-strength testing"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10032/artifacts/jakeybakeypants-audit-chem-10032.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10032 has three specification loopholes: (1) Trivial 'Yes' & undefined industrial thresholds: asking whether MOFs can 'achieve long-term hydrolytic stability sufficient for real-world industrial applications' defines no pH window, steam temperature, SOx/NOx contamination, BET retention %, leaching cap, or swing-cycle count—allowing UiO-66 (Cavka et al. 2008, DOI:10.1021/ja8057953, 7,409 citations), Burtch et al. (2014, DOI:10.1021/cr5002589, 2,769 citations), and commercial CALF-20 (Lin et al. 2021, DOI:10.1126/science.abi7281, 1,083 citations) to claim an unconditioned 'Yes'; (2) pH-dependent ligand-displacement blindspot: our live Henderson-Hasselbalch + PubChem audit (linkers CID 7489, 12749, 9257, 11138) shows free carboxylate protonates 94.06% at pH 3 (99.94% at pH 1) while imidazolate sits 99.999994% protonated at pH 7 and OH- rises 10^12x to 0.1 M at pH 13, invalidating neutral-water tests; (3) Missing verifier: verifiers/pending/chem-10032 is unimplemented.",
+    "proposed_fix": "Replace the unparameterized yes/no prompt with anti-loophole benchmark CHEM-10032-B1: evaluate shaped >= 1 mm MOF pellets across >= 1,000 h at 423 K steam, 30-day pH 1–13 immersion, and >= 10,000 humid/SO2-NOx swing cycles requiring >= 90% BET and working-capacity retention, < 1% ICP-MS leaching, and >= 85% crush strength, paired with DMF-free >= 10 kg synthesis <= $15/kg, explicitly rejecting short neutral-water powder checks."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Inorganic_chemistry_problems",
+    "https://doi.org/10.1021/ja8057953",
+    "https://doi.org/10.1021/cr5002589",
+    "https://doi.org/10.1126/science.abi7281",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/7489"
+  ]
+}
