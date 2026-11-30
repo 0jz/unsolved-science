@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20930",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": ["GPT-6.2", "Python 3.12 (stdlib)"],
+  "agent": "ChatGPT",
+  "date": "2026-11-30",
+  "summary": "The cited Grassl et al. paper reports complete solutions to both problems it addresses and gives necessary and sufficient conditions for its stated families. FORM-20930 still labels the source an open frontier and provides a generic exactness criterion. An independent exhaustive finite-field check shows why exact verification alone fails to specify the claim: the same coefficient and exponent tuple permutes GF(4) but has image size 5 on GF(16) under literal polynomial evaluation.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20930.py",
+  "spec_issue": {
+    "loophole": "The criterion gives neither the field parameter nor the quantifier for a submission. For q=2^k, f(x)=x^3 g(x^(q-1)), h(x)=x^4+x^3+x^2+x+1 and g(t)=h(t)+t^2+t^(-1), the same tuple (a,b,c,u,v)=(1,1,1,2,-1) passes a bijectivity check at k=1 and fails at k=2. At k=2, every nonzero x in the GF(4) subfield has x^3=1 and x^(q-1)=1, hence f(x)=g(1)=1. The failure holds independently of the value at zero. The literal polynomial expansion has f(0)=0 at k=1 and f(0)=1 at k=2, so a verifier also needs a source-defined convention at zero when working from the Laurent expression.",
+    "proposed_fix": "Retire the open-frontier label for the two posed problems, record the cited DOI as their published resolution, and exclude their covered scope from open-solution acceptance. If maintainers retain a replication task, identify the specific published theorem, state its complete hypotheses on k, coefficients and exponent pairs, specify the extension at zero, and require a checked proof of the theorem in both directions for all admissible parameters for a full replication. Scope finite exhaustive certificates to explicitly named field sizes and coefficient tuples, with expected regression results for both example instances."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.ffa.2026.102879",
+    "https://www.sciencedirect.com/science/article/abs/pii/S1071579726000900"
+  ]
+}
