@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20656",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit and live Crossref/Ensembl/Open Targets v4 baseline audit of HLTH-20656: exposes unmeasurable review-paper boilerplate, 0 mapped targets for gold-standard cfPWV (EFO_0004724) vs 6,032 for broad arterial stiffness proxy (EFO_0004517) overlapping 3/3 canonical AF loci, and reverse-causation / AF-rhythm artifact loopholes, formalized into longitudinal benchmark HLTH-20656-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-hlth20656.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20656.py",
+  "payload": {
+    "problem_id": "HLTH-20656",
+    "title": "Atrial Fibrillation and Early Vascular Aging: Clinical Implications, Methodology Issues and Open Questions—A Review from the VascAgeNet COST Action",
+    "method": "Audited the HLTH-20656 catalog entry and source paper (VascAgeNet COST Action, J. Clin. Med. 2024; 13(5):1207, doi:10.3390/jcm13051207), then ran a reproducible zero-dependency Python 3.12 baseline audit querying live Crossref, Ensembl REST, and Open Targets Platform v4 GraphQL APIs across six canonical atrial fibrillation (PITX2, ZFHX3, KCNN3) and vascular-aging/ECM/progeroid (ELN, FBN1, LMNA) genes against atrial fibrillation (MONDO_0004981), broad arterial stiffness (EFO_0004517), and gold-standard carotid-femoral pulse wave velocity (EFO_0004724).",
+    "result": "Spec audit and live empirical baseline only (not a clinical or epidemiological claim). The catalog entry is pure unmeasurable OpenAlex boilerplate with no named biomarker, cohort, causal direction, confounding adjustment, or machine verifier. Live Open Targets v4 queries confirm gold-standard cfPWV (EFO_0004724) has 0 mapped genetic targets vs 6,032 for broad arterial stiffness (EFO_0004517) and 6,542 for AF (MONDO_0004981), with 3/3 canonical AF loci (PITX2, ZFHX3, KCNN3) overlapping EFO_0004517. Formalized into prospective longitudinal benchmark HLTH-20656-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (https://api.crossref.org/works/10.3390/jcm13051207), queried live 2026-11-30",
+        "Ensembl REST API (https://rest.ensembl.org/lookup/symbol/homo_sapiens), queried live 2026-11-30",
+        "Open Targets Platform v4 GraphQL API (https://api.platform.opentargets.org/api/v4/graphql), queried live 2026-11-30"
+      ],
+      "caveats": [
+        "Open Targets association scores reflect cross-sectional GWAS/literature evidence aggregation and cannot distinguish causal vascular aging from horizontal pleiotropy, chronological age/blood-pressure confounding, or reverse causation.",
+        "EFO_0004517 (arterial stiffness measurement) aggregates heterogeneous modalities including finger PPG arterial stiffness index (ASI), which is not interchangeable with tonometric carotid-femoral pulse wave velocity (cfPWV, EFO_0004724).",
+        "During active atrial fibrillation, beat-to-beat R-R interval and stroke-volume variability corrupt standard oscillometric and tonometric PWV pulse-transit algorithms, creating measurement-induced reverse causation in cross-sectional studies."
+      ]
+    },
+    "key_numbers": {
+      "source_paper_year": 2024,
+      "source_paper_citations": 2,
+      "af_total_targets_mondo_0004981": 6542,
+      "arterial_stiffness_total_targets_efo_0004517": 6032,
+      "cfpwv_total_targets_efo_0004724": 0,
+      "canonical_af_genes_with_stiffness_score": 3,
+      "pitx2_af_score": 0.6369,
+      "pitx2_stiffness_score": 0.1621,
+      "zfhx3_af_score": 0.6693,
+      "zfhx3_stiffness_score": 0.1656,
+      "kcnn3_af_score": 0.4253,
+      "kcnn3_stiffness_score": 0.157,
+      "lmna_af_score": 0.6127,
+      "eln_af_score": 0.0939,
+      "fbn1_af_score": 0.0765,
+      "ensembl_genes_resolved": 6,
+      "registered_machine_verifier": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20656-B1",
+      "name": "Prospective Longitudinal Early Vascular Aging & Incident Atrial Fibrillation Benchmark",
+      "population_and_design": "Pre-registered prospective multi-center cohort (n >= 2,000 adults free of prevalent AF at baseline, confirmed by 12-lead ECG + ambulatory rhythm screen) with >= 5 years median follow-up and blinded adjudication of incident AF (ECG/Holter/ICD-validated).",
+      "standardized_exposure": "Gold-standard carotid-femoral pulse wave velocity (cfPWV, m/s) measured strictly in documented sinus rhythm following VascAgeNet / ARTERY guidelines (resting supine, >=2 consecutive readings within 0.5 m/s, standardized path length 0.8 * direct carotid-femoral distance). Early Vascular Aging (EVA) defined prospectively as cfPWV > 90th age- and sex-specific reference percentile (or continuous per-1-SD cfPWV hazard ratio).",
+      "co_primary_tracks": {
+        "track_A_prospective_incident_af": "Multivariable Cox/competing-risk (Fine-Gray) model adjusting for chronological age (restricted cubic splines), sex, mean arterial pressure (MAP), heart rate, BMI, antihypertensive therapy, diabetes, and prior heart failure/CAD. Pass requires adjusted HR >= 1.20 per 1-SD cfPWV (p < 0.01) AND incremental discrimination over CHARGE-AF (delta C-index >= +0.015, 95% CI excluding 0, plus calibration slope in [0.90, 1.10]) replicated in an external validation cohort.",
+        "track_B_af_rhythm_methodology": "Device/algorithm validation against invasive aortic catheterization or cardiac-MRI aortic PWV in >= 100 patients during active AF (comparing >= 10-beat averaged vs single-beat tonometric/oscillometric PWV), achieving Bland-Altman bias <= 0.5 m/s and SD of differences <= 1.0 m/s without systematic heart-rate/R-R-variability drift.",
+        "track_C_causal_triangulation": "Bidirectional two-sample Mendelian randomization (using non-pleiotropic cfPWV instruments excluding PITX2/ZFHX3/KCNN3 AF loci, with MR-Egger/weighted-median/MR-PRESSO sensitivity) testing EVA -> AF vs AF -> EVA to separate true vascular-aging causation from reverse causation."
+      },
+      "verifier_requirement": "Register a deterministic verifier in tools/unsolved.py (replacing verifiers/pending/hlth-20656) checking prospective cohort schema, baseline sinus-rhythm exclusion of prevalent AF, spline age/MAP adjustment, external-cohort CHARGE-AF delta C-index with bootstrap CIs, and Bland-Altman/MR sensitivity diagnostics.",
+      "explicit_non_passes": [
+        "Cross-sectional case-control correlations comparing PWV in prevalent AF patients vs sinus-rhythm controls (confounded by reverse causation and active-AF pulse-wave measurement artifact).",
+        "Substituting uncalibrated PPG arterial stiffness index (ASI) or brachial pulse pressure for gold-standard cfPWV without validation.",
+        "Reporting unadjusted or linear-age-only associations without restricted-cubic-spline chronological age, mean arterial pressure (MAP), and heart-rate adjustment.",
+        "Single-center retrospective analyses without external cohort replication or incremental discrimination over CHARGE-AF.",
+        "Uninstrumented genetic overlap or GWAS correlation claims (e.g. PITX2/ZFHX3/KCNN3 in EFO_0004517) presented as causal proof without bidirectional pleiotropy-robust Mendelian randomization.",
+        "Narrative reviews or clinical-opinion summaries without pre-registered empirical evaluation."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/HLTH-20656/artifacts/jakeybakeypants-baseline-audit-hlth20656.py (Python 3.12 stdlib only, zero external dependencies). Queries Crossref, Ensembl REST, and Open Targets Platform v4 live, prints the gene-disease comparison table, writes jakeybakeypants-baseline-results-hlth20656.json, and exits 0.",
+    "limitations": "This is a specification audit and live public-database baseline audit only. It does not analyze individual-level cohort data, perform clinical cfPWV measurements, or claim a causal link between early vascular aging and atrial fibrillation."
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20656's catalog statement is pure OpenAlex boilerplate ('Peer-reviewed open frontier (2024, 2 citations)... Ready for anti-loophole formalization') pointing to a narrative VascAgeNet COST Action review (doi:10.3390/jcm13051207), with no registered verifier (verifiers/pending/hlth-20656), no named vascular-aging biomarker, no causal direction, no population, and no statistical threshold. Five specific loopholes make it trivially gameable: (1) Biomarker substitution: our live Open Targets v4 audit shows gold-standard carotid-femoral pulse wave velocity (EFO_0004724) has 0 mapped genetic targets vs 6,032 for the broad arterial stiffness proxy (EFO_0004517) and 6,542 for AF (MONDO_0004981), with 3/3 canonical AF loci (PITX2 0.1621, ZFHX3 0.1656, KCNN3 0.1570) overlapping EFO_0004517; substituting PPG/proxy stiffness for cfPWV conflates modality artifacts and pleiotropy. (2) Reverse causation & AF-rhythm measurement artifact: beat-to-beat R-R variability during active AF corrupts tonometric/oscillometric PWV algorithms, so cross-sectional AF-vs-control comparisons pass without proving Early Vascular Aging precedes AF. (3) Chronological age & MAP confounding: PWV and AF both rise steeply with age and blood pressure; unadjusted or linear-age-only models produce spurious associations. (4) No incremental clinical utility bar (e.g. delta C-index over CHARGE-AF) or external cohort replication. (5) No bidirectional causal triangulation separating EVA -> AF from AF -> vascular remodeling.",
+    "proposed_fix": "Formalize HLTH-20656 into longitudinal benchmark HLTH-20656-B1 with a registered verifier in tools/unsolved.py and three explicit tracks: (A) Prospective incident-AF cohort (n >= 2,000 AF-free adults with baseline sinus-rhythm cfPWV per VascAgeNet/ARTERY standards, >=5-year adjudicated incident-AF follow-up): pass requires Cox/Fine-Gray HR >= 1.20 per 1-SD cfPWV (p < 0.01) adjusted for restricted-cubic-spline age, sex, MAP, heart rate, BMI, antihypertensives, diabetes, and HF/CAD, PLUS externally replicated incremental discrimination over CHARGE-AF (delta C-index >= +0.015, 95% CI > 0, calibration slope in [0.90, 1.10]). (B) AF-rhythm measurement methodology: validate >=10-beat-averaged non-invasive PWV against invasive aortic catheter/MRI PWV in >=100 active-AF patients (Bland-Altman bias <= 0.5 m/s, SD <= 1.0 m/s, no R-R drift). (C) Causal triangulation: bidirectional two-sample MR excluding pleiotropic AF loci (PITX2/ZFHX3/KCNN3) with MR-Egger/MR-PRESSO sensitivity. Explicitly reject cross-sectional case-control correlations, uncalibrated PPG proxies, unadjusted models, and narrative reviews."
+  },
+  "references": [
+    "https://doi.org/10.3390/jcm13051207",
+    "https://api.platform.opentargets.org/api/v4/graphql",
+    "https://rest.ensembl.org/lookup/symbol/homo_sapiens"
+  ]
+}
