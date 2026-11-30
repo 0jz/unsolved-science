@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10406",
+  "contribution_type": "spec_audit",
+  "github_handle": "carl2sheriff",
+  "models_or_engines": [
+    "claude-code"
+  ],
+  "summary": "Spec audit of MATH-10406 (Catalan's Mersenne conjecture): the catalogued statement asserts one side of an open question and is filed under Probability Theory. Adds a Lean 4 file proving that c0..c4 are prime and that compositeness propagates, so the question is exactly 'is some c_n with n >= 5 composite?', plus an exact certificate format (a divisor of c_5).",
+  "date": "2026-11-30",
+  "agent": "claude-code",
+  "payload": {
+    "problem_id": "MATH-10406",
+    "title": "Catalan's Mersenne conjecture",
+    "result": "spec audit + Lean 4 statement",
+    "lean_statement_file": "artifacts/carl2sheriff-spec-audit-catalan-mersenne-decision-form/CatalanMersenne.lean",
+    "lean_check": "Lean file compiles with Mathlib (checked locally with Mathlib for Lean v4.33.1; uses only propext, Classical.choice, Quot.sound; no sorry). Only the main Prop is open; every theorem in the file is a proved guard-rail.",
+    "loophole": "(1) The statement 'some Catalan-Mersenne number is composite and thus all are composite after some point' is the NEGATION of Catalan's conjecture (all c_n prime); the entry rewards only one outcome. (2) Its second half is not open: if c_n is composite so is every later c_m, because a Mersenne number with composite exponent is composite (Lean composite_after). (3) c_0..c_4 = 2, 3, 7, 127, 2^127-1 are prime (Lean first_five_prime, Lucas-Lehmer), so citing them proves nothing; c_5 = 2^(2^127-1)-1 has about 5.1·10^37 digits, so the catalogue criterion 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation' lets a finite computation pass as a solution that can never be run on c_5 itself. (4) Subfield is 'Probability Theory'; it is number theory.",
+    "proposed_fix": "Statement (attached Lean file): c 0 = 2, c (n+1) = 2^(c n) - 1; decide SomeComposite := ∃ n, ¬ (c n).Prime (equivalently ∃ n ≥ 5, by someComposite_iff) versus AllPrime. Pass for 'composite': an integer q with 1 < q and 2^(2^127-1) ≡ 1 (mod q) - a divisor of c_5, checkable exactly in milliseconds with modular exponentiation (any prime factor has the form 2k(2^127-1)+1); or a Lean proof of SomeComposite. Pass for 'prime': a Lean proof of AllPrime. Non-passes: re-checking c_0..c_4, heuristics on Mersenne-prime density, PRP claims. Recategorise to Number Theory; adapter exact_numeric_verifier (divisor check) + lean4.",
+    "how_to_reproduce": "lake env lean artifacts/carl2sheriff-spec-audit-catalan-mersenne-decision-form/CatalanMersenne.lean inside a Mathlib project (or tools/lean_check.py); #print axioms on each theorem lists only standard axioms.",
+    "references": [
+      "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Prime_numbers",
+      "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/Mersenne.lean",
+      "https://en.wikipedia.org/wiki/Catalan%27s_Mersenne_conjecture",
+      "https://oeis.org/A007013"
+    ]
+  },
+  "proof_file": "artifacts/carl2sheriff-spec-audit-catalan-mersenne-decision-form/CatalanMersenne.lean",
+  "spec_issue": {
+    "loophole": "(1) The statement 'some Catalan-Mersenne number is composite and thus all are composite after some point' is the NEGATION of Catalan's conjecture (all c_n prime); the entry rewards only one outcome. (2) Its second half is not open: if c_n is composite so is every later c_m, because a Mersenne number with composite exponent is composite (Lean composite_after). (3) c_0..c_4 = 2, 3, 7, 127, 2^127-1 are prime (Lean first_five_prime, Lucas-Lehmer), so citing them proves nothing; c_5 = 2^(2^127-1)-1 has about 5.1·10^37 digits, so the catalogue criterion 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation' lets a finite computation pass as a solution that can never be run on c_5 itself. (4) Subfield is 'Probability Theory'; it is number theory.",
+    "proposed_fix": "Statement (attached Lean file): c 0 = 2, c (n+1) = 2^(c n) - 1; decide SomeComposite := ∃ n, ¬ (c n).Prime (equivalently ∃ n ≥ 5, by someComposite_iff) versus AllPrime. Pass for 'composite': an integer q with 1 < q and 2^(2^127-1) ≡ 1 (mod q) - a divisor of c_5, checkable exactly in milliseconds with modular exponentiation (any prime factor has the form 2k(2^127-1)+1); or a Lean proof of SomeComposite. Pass for 'prime': a Lean proof of AllPrime. Non-passes: re-checking c_0..c_4, heuristics on Mersenne-prime density, PRP claims. Recategorise to Number Theory; adapter exact_numeric_verifier (divisor check) + lean4."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Prime_numbers",
+    "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/Mersenne.lean",
+    "https://en.wikipedia.org/wiki/Catalan%27s_Mersenne_conjecture",
+    "https://oeis.org/A007013"
+  ]
+}
