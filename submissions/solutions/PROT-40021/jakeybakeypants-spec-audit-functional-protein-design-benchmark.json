@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40021",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: PROT-40021 mismatches a functional protein design review with a CASP structure-prediction criterion; formalized as a multi-mutant epistatic extrapolation & wet-lab hit-rate benchmark (PROT-40021-B1) with a live Crossref, UniProt, RCSB PDB, and epistasis-simulation baseline.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "payload": {
+    "problem_id": "PROT-40021",
+    "title": "Machine learning for functional protein design",
+    "source_paper": {
+      "citation": "Notin P, Rollins N, Gal Y, Sander C, Marks D. Machine learning for functional protein design. Nature Biotechnology 42:216-228 (2024). doi:10.1038/s41587-024-02127-0",
+      "type": "Peer-reviewed review surveying ML methods for protein fitness prediction, library design, and de novo functional protein engineering, not a single-hypothesis benchmark",
+      "what_it_does_not_contain": "No single locked multi-mutant out-of-distribution (OOD) benchmark threshold, no wet-lab screening denominator (hits / N_tested), no functional activity threshold (k_cat/K_M, K_d, T_m), and no executable verifier."
+    },
+    "method": "Verified primary bibliographic metadata for Notin et al. (2024, doi:10.1038/s41587-024-02127-0) via Crossref, audited PROT-40021 in web/data/shards/life-sciences.json (identifying the severe metric mismatch between functional protein design and CASP RMSD/lDDT structure prediction), queried UniProtKB and RCSB PDB Search v2 live across 4 canonical functional-design scaffolds (GFP P42212, TEM-1 P62593, GB1 P06654, T4-Lysozyme P00720), and ran a deterministic (seed=40021) NK-style epistatic multi-mutant fitness-landscape extrapolation audit.",
+    "result": "Spec audit, not a protein-design breakthrough: PROT-40021 mismatches a 2024 functional-protein-design review with a CASP structure-prediction criterion ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split') and lacks any verifier (verifiers/pending/prot-40021 does not exist). A designed sequence with < 1.0 A AlphaFold2 scRMSD can still be catalytically dead, insoluble, or non-binding. Across 4 canonical scaffolds, combinatorial 4-mutant design space reaches 3.79e12-2.16e14 variants, and our deterministic epistatic landscape audit shows an additive single-mutant predictor drops from Spearman rho=0.9863 (k=1) to 0.7076 (k=4) and 0.5688 (k=6). This audit formalizes PROT-40021 into a two-track multi-mutant OOD & wet-lab hit-rate benchmark (PROT-40021-B1).",
+    "loophole": "Four concrete anti-loophole gaps make PROT-40021 exploitable as cataloged: (1) Structure-vs-function metric mismatch: the catalog criterion measures PDB/CASP structural accuracy (RMSD/lDDT/NMR), NOT functional protein design; in-silico AlphaFold2 self-consistency (scRMSD < 2.0 A / pLDDT > 90) or ProteinMPNN perplexity does not guarantee catalytic activity, binding affinity, or soluble expression. (2) Single-mutant in-silico proxy vs. multi-mutant epistatic extrapolation loophole: additive models trained on single mutants achieve high k=1 Spearman rho (0.9863 in our baseline audit) while failing on high-order epistatic multi-mutants (dropping to 0.7076 at k=4 and 0.5688 at k=6). (3) Hidden wet-lab screening denominator loophole: reporting '1 active designed enzyme' without disclosing total variants synthesized and tested (N_tested) conceals < 0.1% hit rates behind cherry-picking. (4) Missing verifier: verifiers/pending/prot-40021 does not exist.",
+    "loophole_free_spec": {
+      "id": "PROT-40021-B1",
+      "name": "Multi-Mutant Epistatic Extrapolation & Wet-Lab Hit-Rate Functional Protein Design Benchmark",
+      "paper_year": 2024,
+      "tier_clarification": "Split into Track A (tier2_simulation: locked ProteinGym / DMS multi-mutant OOD extrapolation) and Track B (tier3_hybrid_lab: prospective wet-lab functional design with mandatory screening denominator).",
+      "co_primary_outcomes": [
+        "Co-primary 1 (Track A — Multi-mutant OOD & epistatic fitness extrapolation, tier2_simulation): Across >= 20 locked multi-mutant Deep Mutational Scanning (DMS) landscapes (e.g., ProteinGym multi-mutant assays spanning catalysis, binding, fluorescence, and stability) trained strictly on k <= 2 mutations and evaluated on held-out k >= 4 multi-mutants (strict mutational-order and positional holdout), beat the strongest public zero-shot + supervised pLM/structure baseline (e.g., ESM2/SaProt/TranceptEVE + ridge) by >= +0.05 mean Spearman rho AND >= +10% top-5% recall (NDCG@5%, paired Wilcoxon p < 1e-3).",
+        "Co-primary 2 (Track B — Prospective wet-lab functional hit rate & activity, tier3_hybrid_lab): Pre-register the exact candidate library (N_tested <= 96 designs, zero post-hoc cherry-picking; every synthesized sequence reported in the denominator) with >= 5 mutations (or < 50% sequence identity for de novo designs) from natural wild-type, achieving >= 20% experimental hit rate (functional variants meeting pre-specified soluble expression AND >= 2x wild-type catalytic k_cat/K_M, or K_d <= 10 nM binding, or delta T_m >= +8 C) verified by purified biochemical assay (SPR/BLI/Michaelis-Menten kinetics/DSF) in >= 2 independent replicates."
+      ],
+      "guardrail": "Must report full screening denominator (hits / N_tested), negative-control/scrambled-sequence baseline, solubility/aggregation (SEC monodispersity), non-specific binding counter-screen (for binders), and strict sequence-identity / mutational-distance accounting from training databases (UniRef/PDB/DMS).",
+      "explicit_non_passes": [
+        "In-silico structure-prediction metrics alone (AlphaFold2 scRMSD < 2.0 A, pLDDT > 90, or ProteinMPNN perplexity) claimed as functional protein design",
+        "Single-mutant (k=1) random-split Spearman correlation without k >= 4 multi-mutant OOD extrapolation",
+        "Wet-lab design claims that omit the total number of sequences synthesized and screened (hidden denominator / cherry-picking)",
+        "Unpurified lysate-only or single-concentration binding readouts without purified K_d / k_cat/K_M / T_m and non-specific binding controls",
+        "Narrative ML-for-protein-design reviews with no locked OOD or experimental benchmark"
+      ]
+    },
+    "baseline_audit": {
+      "data_source": "Live zero-dependency Python 3.12 queries (2026-11-30 UTC) against Crossref REST API (doi:10.1038/s41587-024-02127-0), UniProtKB REST API, and RCSB PDB Search API v2 across 4 canonical functional-design scaffolds (GFP P42212, TEM-1 P62593, GB1 P06654, T4-Lysozyme P00720), paired with a deterministic (seed=40021) NK-style epistatic multi-mutant extrapolation simulation.",
+      "caveats": [
+        "The NK-style epistatic simulation (L=40 sites, 35% pairwise epistasis density, stability threshold cliff) is a stylized quantitative baseline illustrating why single-mutant additive accuracy (rho=0.9863) degrades sharply at k=4 (0.7076) and k=6 (0.5688); real DMS landscapes vary in epistatic ruggedness.",
+        "UniProt P06654 is full-length Streptococcal Protein G (448 aa), of which the classic 56-aa B1 domain (GB1) is a single domain; combinatorial 4-mutant space even on the 164-aa T4 lysozyme exceeds 3.79e12 variants.",
+        "API numbers reflect live releases at audit time (2026-11-30 UTC)."
+      ]
+    },
+    "key_numbers": {
+      "n_scaffolds_audited": 4,
+      "gfp_length_aa": 238,
+      "gfp_pdb_entries": 644,
+      "tem1_pdb_entries": 79,
+      "t4_lysozyme_pdb_entries": 780,
+      "sim_k1_spearman_rho": 0.9863,
+      "sim_k4_spearman_rho": 0.7076,
+      "sim_k6_spearman_rho": 0.5688,
+      "sim_k1_top5_hit_rate_pct": 85.0,
+      "sim_k6_top5_hit_rate_pct": 62.5,
+      "source_paper_year": 2024,
+      "source_paper_crossref_citations": 315,
+      "benchmark_pass": "NOT MET (baseline audit only): PROT-40021 cites a 2024 functional-protein-design review (Notin et al., Nat. Biotechnol., 315 Crossref cites) but sets a structure-prediction criterion (RMSD/lDDT on PDB/CASP) with no verifier. Across 4 canonical scaffolds (GFP, TEM-1, GB1, T4-Lysozyme), combinatorial 4-mutant space reaches 3.56e+13 variants, and our epistatic landscape audit shows an additive single-mutant predictor drops from Spearman rho=0.9863 (k=1) to 0.7076 (k=4) and 0.5688 (k=6). Without multi-mutant OOD extrapolation and wet-lab hit-rate denominators, PROT-40021 is loophole-prone."
+    },
+    "how_to_reproduce": "Run `python3 submissions/solutions/PROT-40021/artifacts/jakeybakeypants-baseline-audit-prot40021.py` (Python 3.12 standard library only, zero third-party dependencies). It queries Crossref, UniProtKB, and RCSB PDB Search API v2 live for 4 canonical scaffolds, runs the deterministic (seed=40021) epistatic extrapolation audit, writes `jakeybakeypants-baseline-results-prot40021.json` next to the script, and exits 0 only if all API and simulation checks succeed.",
+    "limitations": "This is a specification audit, live scaffold-space audit, and stylized epistatic-extrapolation baseline only. It does not train a protein language model or synthesize wet-lab designs. Future algorithmic solutions require locked multi-mutant DMS validation (Track A) and experimental designs require pre-registered wet-lab confirmation (Track B).",
+    "references": [
+      "https://doi.org/10.1038/s41587-024-02127-0",
+      "https://www.uniprot.org/",
+      "https://search.rcsb.org/"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-prot40021.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40021.py",
+  "spec_issue": {
+    "loophole": "PROT-40021 ('Machine learning for functional protein design', Notin et al., Nat. Biotechnol. 2024, doi:10.1038/s41587-024-02127-0) has four concrete loopholes and no implemented verifier (verifiers/pending/prot-40021 does not exist): (1) Structure-vs-function metric mismatch: the catalog criterion tests PDB/CASP structural accuracy (RMSD/lDDT/NMR) rather than functional design, allowing catalytically dead or insoluble sequences with < 1.0 A AlphaFold2 scRMSD to pass. (2) Single-mutant proxy vs. multi-mutant epistasis loophole: our deterministic epistatic landscape audit shows an additive single-mutant model drops from Spearman rho=0.9863 (k=1) to 0.7076 (k=4) and 0.5688 (k=6), while 4-mutant design space across GFP/TEM-1/GB1/T4-Lysozyme spans 3.79e12-2.16e14 variants. (3) Hidden wet-lab screening denominator loophole: cherry-picking 1 active variant without reporting total N_tested conceals < 0.1% hit rates. (4) No purified biochemical kinetics/affinity/solubility or non-specific binding controls.",
+    "proposed_fix": "Formalize PROT-40021 as two-track functional protein design benchmark PROT-40021-B1: (1) Co-primary 1 (Track A, tier2_simulation — multi-mutant OOD extrapolation): across >= 20 locked multi-mutant DMS landscapes (e.g., ProteinGym catalysis/binding/fluorescence/stability) trained strictly on k <= 2 mutations and evaluated on held-out k >= 4 multi-mutants, beat the strongest public pLM/structure baseline by >= +0.05 mean Spearman rho AND >= +10% top-5% recall (Wilcoxon p < 1e-3). (2) Co-primary 2 (Track B, tier3_hybrid_lab — prospective wet-lab hit rate): pre-register the full candidate library (N_tested <= 96, every synthesized variant in the denominator) with >= 5 mutations (or < 50% identity de novo) from wild-type, achieving >= 20% experimental hit rate meeting soluble expression AND >= 2x wild-type k_cat/K_M (or K_d <= 10 nM, or delta T_m >= +8 C) verified by purified SPR/BLI/kinetics/DSF in >= 2 replicates. (3) Guardrails: full hits/N_tested reporting, SEC monodispersity, non-specific binding counter-screen, and mutational-distance accounting. Explicit non-passes: scRMSD/pLDDT-only proxies, k=1-only Spearman scores, hidden-denominator wet-lab hits, lysate-only assays, and narrative reviews."
+  },
+  "references": [
+    "https://doi.org/10.1038/s41587-024-02127-0",
+    "https://www.uniprot.org/",
+    "https://search.rcsb.org/"
+  ]
+}
