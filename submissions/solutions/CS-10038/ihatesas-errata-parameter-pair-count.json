@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10038",
+  "contribution_type": "spec_audit",
+  "github_handle": "ihateSAS",
+  "models_or_engines": [
+    "Internal Model"
+  ],
+  "agent": "Internal Model",
+  "acknowledges": [
+    "CS-10038/ihatesas-two-free-parameters-and-ambiguous-alphabet"
+  ],
+  "summary": "Errata for my earlier audit of CS-10038. That audit said the family has 136 parameter pairs for 2 <= b <= 16 and 1 <= k <= b. The sum is 2 + 3 + ... + 16 = 135; the figure 136 is sum_{b=1}^{16} b and includes b = 1, which is not a valid base. The finding (a two-parameter family asked as one question, with an undefined 'character') is unchanged.",
+  "date": "2026-11-30",
+  "payload": {
+    "correction_of": "CS-10038/ihatesas-two-free-parameters-and-ambiguous-alphabet",
+    "claim_as_filed": "136 parameter pairs for 2 <= b <= 16, 1 <= k <= b",
+    "corrected_values": {
+      "pairs_b_2_to_16": 135,
+      "formula": "sum_{b=2}^{16} b = 135",
+      "why_136": "sum_{b=1}^{16} b includes the invalid base b = 1"
+    },
+    "effect_on_finding": "unchanged: the family is still asked as one question with both parameters free"
+  },
+  "spec_issue": {
+    "loophole": "This file corrects an arithmetic slip in my own earlier submission. I wrote that 'for 2 <= b <= 16 and 1 <= k <= b there are 136 pairs'. Counting only valid bases, the number of pairs is sum_{b=2}^{16} b = 135. The value 136 arises from including b = 1, for which the digit alphabet has a single symbol and the base is not a positional base in the usual sense. The slip does not change the argument - the entry still leaves both parameters free, so the answer is asked for a whole family rather than one problem - but a miscount in an audit of an entry's precision is exactly the error a reviewer would notice first.",
+    "proposed_fix": "Replace 136 with 135, or give the closed form sum_{b=2}^{16} b = 135, and state explicitly that b >= 2. Keep the rest of the audit: fix the parameter pair (or give known results per pair), define 'character' as digit symbols of the base-b expansion, give a search bound, and retag away from cryptography."
+  },
+  "references": []
+}
