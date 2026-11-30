@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HUM-20060",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "agent": "ChatGPT",
+  "models_or_engines": [
+    "GPT-6.2",
+    "Python 3.12 (stdlib)"
+  ],
+  "date": "2026-11-30",
+  "summary": "Specify the evidence required for a benchmark of textual affiliations in Greek apostle lists. A mixed witness can share one section's lineage with one pure witness and another section's lineage with a second pure witness. An exact synthetic fixture shows that every nonempty split of those three witnesses shares a textual tradition across the split, even when the physical manuscripts are disjoint.",
+  "spec_issue": {
+    "loophole": "The catalog gives a peer-review placeholder without defining what a textual-affiliation benchmark would hold out. Guignard's 2016 article reports newly identified witnesses and revisits the independence of Anonymus I (BHG 153c) and the complexity of the Hippolytus-associated tradition. In the 2015 companion paper, the appendix describes BHG 152n as combining Anonymus I with an abridged list of disciples from the Pseudo-Dorotheus tradition. A manuscript-level split or a single family label per manuscript can therefore leave closely related material in both sets. The attached script enumerates all candidate whole-witness splits of synthetic A/A, B/B, and A/B witnesses, up to swapping train and test, and checks that each split shares at least one provenance label.",
+    "proposed_fix": "For HUM-20060, define a textual-affiliation task at a named section and folio range. Give each section a shelfmark, text or edition reference, and independently reviewed provenance labels supported by cited variant readings. Allow mixed or uncertain affiliations and document their evidence. When claiming generalization to unseen traditions, require no shared section lineage between training and test. If whole manuscripts must stay together, put all witnesses linked by a shared lineage of any section in the same fold, using transitive closure, and explicitly report when this leaves no eligible holdout. Hold out independent witnesses from known traditions for a separate within-tradition evaluation. Include the synthetic mixed-witness case as a negative control for the split checker."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hum-20060.py",
+  "references": [
+    "https://doi.org/10.1515/zac-2016-0045",
+    "https://doi.org/10.1484/J.APOCRA.5.109949",
+    "https://pinakes.irht.cnrs.fr/notices/bibliographie/NYXKMZN3/",
+    "https://api.crossref.org/works/10.1515/zac-2016-0045"
+  ]
+}
