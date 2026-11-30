@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40005",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: PROT-40005 (trRosetta, 2020) is superseded on single-domain folding by AlphaFold2 and lacks a post-AF2 baseline, temporal PDB cutoff, chirality/clashscore gate, multi-domain orientation metric, and verifier; formalized as PROT-40005-B1 with a live Crossref, RCSB PDB, and geometric baseline.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "payload": {
+    "problem_id": "PROT-40005",
+    "title": "Improved protein structure prediction using predicted interresidue orientations",
+    "source_paper": {
+      "citation": "Yang J, Anishchenko I, Park H, Peng Z, Ovchinnikov S, Baker D. Improved protein structure prediction using predicted interresidue orientations. PNAS 117(3):1496-1503 (2020). doi:10.1073/pnas.1914677117",
+      "type": "Pre-AlphaFold2 deep-learning protein-folding method (trRosetta) predicting 2D inter-residue distances and 3 orientations (omega, theta, phi) followed by Rosetta energy minimization",
+      "superseded_context": "Single-domain monomeric folding from MSA was decisively superseded by end-to-end SE(3)-equivariant 3D frame architectures (AlphaFold2, Jumper et al., Nature 596:583-589, 2021, doi:10.1038/s41586-021-03819-2). Remaining genuinely open structural frontiers are orphan/low-MSA (Neff < 10) proteins, multi-domain relative orientation, and multi-state conformational ensembles / fold-switchers."
+    },
+    "method": "Verified primary bibliographic metadata for Yang et al. (2020, trRosetta) and Jumper et al. (2021, AlphaFold2) live via Crossref, queried RCSB PDB Search API v2 live to quantify temporal PDB protein growth since 2020 (103,208 new protein entries; 44,176 released since 2024-05-01), audited PROT-40005 in web/data/shards/life-sciences.json, and ran exact zero-dependency Python 3.12 geometric audits demonstrating mirror-image chirality blindness of distance-only maps and global RMSD explosion under 90-degree inter-domain hinge rotation.",
+    "result": "Spec audit, not a protein-folding breakthrough: PROT-40005 is loophole-prone as written because it cites a 2020 pre-AlphaFold2 paper (trRosetta) with a vague 'RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split' criterion and no implemented verifier (verifiers/pending/prot-40005 does not exist). Without specifying a post-AF2/AF3 baseline, a strict temporal PDB training cutoff (44,176 protein entries released since 2024-05-01), chirality/stereochemical checks, and multi-domain global orientation scoring (our geometric audit confirms 0.0 A distance error on mirror-image reflections and 0.0 A per-domain RMSD masking 11.287 A global hinge-rotation error), any off-the-shelf AF2 run or leaked-PDB model could trivially 'solve' PROT-40005. This audit formalizes PROT-40005 into a post-AF2/AF3 orphan, multi-domain, and ensemble benchmark (PROT-40005-B1).",
+    "loophole": "Four concrete anti-loophole gaps make PROT-40005 exploitable as cataloged: (1) Historically superseded baseline: trRosetta (Yang et al., PNAS 2020) was already surpassed on single-domain monomeric folding by AlphaFold2 (2021); without naming a post-AF2/AF3 baseline and restricting credit to genuinely open regimes (orphan/low-MSA, multi-domain relative orientation, conformational ensembles), any standard AlphaFold2 run trivially beats the 2020 paper. (2) No temporal PDB cutoff or sequence-identity exclusion: RCSB PDB has added 103,208 protein entries since 2020 (44,176 since 2024-05-01); without a strict pre-target training cutoff and < 30% sequence-identity split, training-set memorization passes. (3) Distance-only chirality & per-domain metric loopholes: 2D distance matrices have 0.0 A error on mirror-image D-amino-acid reflections, and per-domain RMSD/lDDT (0.0 A) masks catastrophic inter-domain orientation errors (11.287 A global RMSD in our 2-domain 90-deg hinge audit). (4) No stereochemical clashscore/Ramachandran guardrail, top-1 vs. best-of-N selection rule, or implemented verifier (verifiers/pending/prot-40005 does not exist).",
+    "loophole_free_spec": {
+      "id": "PROT-40005-B1",
+      "name": "Post-AlphaFold2 Orphan, Multi-Domain Orientation & Conformational-Ensemble Benchmark",
+      "paper_year": 2020,
+      "temporal_cutoff_and_homology": "Locked blind test set of >= 50 post-cutoff experimental protein structures (resolution <= 3.0 A, released strictly after the model's verifiable PDB training cutoff, e.g., post-2024-05-01 / CASP16+ / CAMEO-blind), strictly excluding training templates with >= 30% sequence identity (MMseqs2/HHsearch), evaluated on top-1 self-ranked predictions (no oracle best-of-N cherry-picking).",
+      "co_primary_outcomes": [
+        "Co-primary 1 (Orphan / low-MSA & multi-domain global orientation beyond AF2/AF3): On blind low-MSA/orphan targets (Neff < 10) AND multi-domain proteins (>= 2 domains), beat the locked AlphaFold2 / AlphaFold3 / Boltz public baseline by >= +0.05 median global full-chain TM-score (paired Wilcoxon p < 1e-3) AND reduce inter-domain orientation error (inter-domain DockQ >= 0.70 or global-vs-domain TM-score gap <= 0.05) without degrading single-domain lDDT.",
+        "Co-primary 2 (Multi-state conformational ensemble / fold-switching fidelity): On paired experimentally resolved alternative conformations (apo/holo, active/inactive, or fold-switching proteins released post-cutoff, >= 20 pairs), predict BOTH conformational states (ensemble TM-score >= 0.85 to both states, beating static single-state AF2 baseline by >= +0.10 on the minor/alternate state, p < 1e-3)."
+      ],
+      "guardrail": "Every scored 3D structure must satisfy full SE(3) physical/stereochemical validity: 100% correct L-amino-acid chirality (zero D-chirality inversions), MolProbity clashscore <= 10, Ramachandran favored >= 95% (outliers <= 0.5%), zero broken peptide bonds, and zero coordinate leakage from experimental templates; evaluated by a deterministic verifier container (verifiers/prot-40005) using US-align, OpenStructure, and MolProbity.",
+      "explicit_non_passes": [
+        "Running off-the-shelf AlphaFold2/ESMFold against 2020 trRosetta single-domain CASP13 numbers and claiming a new breakthrough",
+        "Evaluating on PDB structures released before the model's training cutoff or sharing >= 30% sequence identity with training templates",
+        "Reporting per-domain RMSD/lDDT alone while ignoring global full-chain multi-domain orientation error",
+        "Evaluating 2D distance/orientation maps without reconstructing physically valid 3D coordinates passing L-chirality and MolProbity clashscore <= 10",
+        "Best-of-N oracle decoy selection reported as primary accuracy"
+      ]
+    },
+    "baseline_audit": {
+      "data_source": "Live zero-dependency Python 3.12 queries (2026-11-30 UTC) against Crossref REST API (trRosetta 2020 doi:10.1073/pnas.1914677117; AlphaFold2 2021 doi:10.1038/s41586-021-03819-2) and RCSB PDB Search API v2 (protein-containing entries pre-2020, pre-2021-07, post-2024-05, and live total), plus exact geometric chirality and 2-domain hinge-rotation audits.",
+      "caveats": [
+        "The mirror-helix and 2-domain hinge tests are exact mathematical demonstrations of metric invariance (0.0 A distance error under O(3) reflection; 0.0 A per-domain RMSD under 90-deg inter-domain rotation yielding 11.287 A global centered RMSD), not benchmarks of a specific neural network.",
+        "RCSB PDB entry counts include all protein-containing experimental entries (X-ray, cryo-EM, NMR) without sequence-redundancy clustering; non-redundant novel folds are a smaller subset of the 44,176 post-2024-05 entries.",
+        "Crossref and RCSB counts reflect live API values at audit time (2026-11-30 UTC)."
+      ]
+    },
+    "key_numbers": {
+      "trrosetta_2020_crossref_citations": 1471,
+      "alphafold2_2021_crossref_citations": 47853,
+      "pdb_protein_pre_2020": 155339,
+      "pdb_protein_pre_2021_07": 175637,
+      "pdb_protein_post_2024_05": 44176,
+      "pdb_protein_total_live": 258547,
+      "pdb_growth_since_trrosetta_entries": 103208,
+      "mirror_helix_distance_error_angstrom": 0.0,
+      "mirror_helix_dihedral_flip_deg": 100.08,
+      "multidomain_per_domain_rmsd_angstrom": 0.0,
+      "multidomain_global_rmsd_angstrom": 11.287,
+      "benchmark_pass": "NOT MET (baseline audit only): PROT-40005 cites trRosetta (Yang et al. 2020, 1,471 Crossref cites), which was already superseded on single-domain folding by AlphaFold2 (Jumper et al. 2021, 47,853 cites), while RCSB PDB has added 103,208 protein entries since 2020 (44,176 released since 2024-05-01). Geometric audits confirm that distance-only metrics have 0.0 A error on mirror-image reflections and per-domain RMSD (0.0 A) masks 11.287 A global multi-domain orientation errors. Without a post-AF2/AF3 baseline on orphan/low-MSA, multi-domain, and conformational-ensemble blind targets, PROT-40005 is loophole-prone as written."
+    },
+    "how_to_reproduce": "Run `python3 submissions/solutions/PROT-40005/artifacts/jakeybakeypants-baseline-audit-prot40005.py` (Python 3.12 standard library only, zero third-party dependencies). It queries Crossref and RCSB PDB Search API v2 live, runs the exact mirror-helix and 2-domain hinge-rotation geometric audits, writes `jakeybakeypants-baseline-results-prot40005.json` next to the script, and exits 0 only if all API and geometric checks succeed.",
+    "limitations": "This is a specification audit, live PDB temporal-growth audit, and geometric-invariance baseline only. It does not train or evaluate a protein-folding model. Implementing the deterministic Docker verifier (`verifiers/prot-40005`) remains required before automated grading of future submissions.",
+    "references": [
+      "https://doi.org/10.1073/pnas.1914677117",
+      "https://doi.org/10.1038/s41586-021-03819-2",
+      "https://search.rcsb.org/"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-prot40005.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40005.py",
+  "spec_issue": {
+    "loophole": "PROT-40005 ('Improved protein structure prediction using predicted interresidue orientations', Yang et al., PNAS 2020, doi:10.1073/pnas.1914677117 — trRosetta) has four concrete loopholes and no implemented verifier (verifiers/pending/prot-40005 does not exist): (1) Historically superseded baseline: trRosetta's 2D orientation-map single-domain folding was already surpassed by end-to-end SE(3)-equivariant 3D frame models (AlphaFold2, Jumper et al., Nature 2021, 47,853 Crossref cites); without a post-AF2/AF3 baseline, any standard AF2 run trivially 'solves' PROT-40005. (2) No temporal PDB cutoff or sequence-identity exclusion: RCSB PDB has added 103,208 protein entries since 2020 (44,176 released since 2024-05-01), enabling training-set memorization. (3) Distance-only chirality & per-domain metric loopholes: our exact geometric audit shows mirror-image reflections have 0.0 A pairwise distance error while flipping backbone chirality (100.08 deg dihedral flip), and a 90-deg inter-domain hinge rotation has 0.0 A per-domain RMSD while inflating global RMSD to 11.287 A. (4) No L-chirality/MolProbity clashscore guardrail or top-1 vs. best-of-N rule.",
+    "proposed_fix": "Formalize PROT-40005 as post-AlphaFold2 benchmark PROT-40005-B1 with an executable Docker verifier (verifiers/prot-40005 using US-align/OpenStructure/MolProbity): (1) Locked blind test set of >= 50 post-cutoff experimental protein structures (resolution <= 3.0 A, strictly post-training PDB release date, < 30% sequence identity to training templates) scored strictly on top-1 self-ranked predictions. (2) Co-primary 1 (orphan/low-MSA & multi-domain orientation): on blind low-MSA/orphan targets (Neff < 10) AND multi-domain proteins (>= 2 domains), beat locked AlphaFold2/AF3/Boltz baseline by >= +0.05 median global full-chain TM-score (Wilcoxon p < 1e-3) AND achieve inter-domain DockQ >= 0.70 (or global-vs-domain TM gap <= 0.05). (3) Co-primary 2 (conformational ensembles): on >= 20 post-cutoff paired alternative conformations (apo/holo, active/inactive, fold-switchers), predict BOTH states with ensemble TM-score >= 0.85 (+0.10 over static AF2 on minor state, p < 1e-3). (4) Guardrails: 100% L-amino-acid chirality, MolProbity clashscore <= 10, Ramachandran favored >= 95% (outliers <= 0.5%), zero broken bonds. Explicit non-passes: off-the-shelf AF2 vs. 2020 trRosetta, temporally leaked PDB sets, per-domain-only metrics, 2D-map-only scores without 3D stereochemistry, and best-of-N oracle selection."
+  },
+  "references": [
+    "https://doi.org/10.1073/pnas.1914677117",
+    "https://doi.org/10.1038/s41586-021-03819-2",
+    "https://search.rcsb.org/"
+  ]
+}
