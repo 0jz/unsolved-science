@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PROT-40001",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit and live Crossref / AlphaFold DB / RCSB PDB baseline audit of PROT-40001: exposes solved static-monomer redundancy (Lysozyme pLDDT 94.06), missing temporal/sequence-identity cutoff across 49,722 post-2024 PDB entries, and static-backbone vs conformational-ensemble/IDP/orphan/multimer-ligand blind spots (Tau 65.6% very-low pLDDT, FUS 68.1% very-low, Alpha-synuclein helix hallucination), formalized into PROT-40001-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-prot40001.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-prot40001.py",
+  "payload": {
+    "problem_id": "PROT-40001",
+    "title": "Highly accurate protein structure prediction with AlphaFold",
+    "method": "Audited PROT-40001 (Jumper et al., Nature 2021; doi:10.1038/s41586-021-03819-2), then executed a reproducible zero-dependency Python 3.12 baseline audit querying live Crossref, AlphaFold DB API across six canonical structural regimes (rigid Lysozyme P61626, metamorphic XCL1 P47992, multi-state kinase ABL1 P00519, conditional-folding IDP Alpha-synuclein P37840, and IDPs Tau P10636 & FUS P35637), and RCSB PDB Search API v2 across temporal cutoffs (post-2021-09-30 and post-2024-01-01), heteromers, ligand-bound complexes, and Solution NMR ensembles.",
+    "result": "Spec audit and live structural-database baseline only (not a folding model). Confirms PROT-40001 leaves the evaluation split, training cutoff, baseline model, and conformational-ensemble metrics unpinned with no registered verifier (verifiers/pending/prot-40001). Live RCSB PDB holds 49,722 post-2024 blind entries (19,646 heteromers, 37,485 ligand-bound) and 14,778 Solution NMR ensembles, while live AlphaFold DB proves rigid globular monomers are already solved (Lysozyme pLDDT 94.06, 1.4% very-low) whereas IDPs (Tau 65.6% very-low, FUS 68.1% very-low), conditional folders (Alpha-synuclein static-helix hallucination at pLDDT 75.19), and metamorphic fold-switchers (XCL1 single-state lock at pLDDT 78.81) remain open. Formalized into post-cutoff multi-state, orphan, IDP-ensemble, and multimer-ligand benchmark PROT-40001-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (10.1038/s41586-021-03819-2), queried live 2026-11-30",
+        "AlphaFold DB REST API (https://alphafold.ebi.ac.uk/api/prediction/), queried live 2026-11-30",
+        "RCSB PDB Search API v2 (https://search.rcsb.org/rcsbsearch/v2/query), queried live 2026-11-30"
+      ],
+      "caveats": [
+        "AlphaFold DB pLDDT metrics reflect static single-chain predictions (v4/v6) and quantify why static monomer TM-score/lDDT is insufficient for metamorphic proteins, IDPs, and ligand-bound heteromers.",
+        "This submission formalizes a loophole-free post-AlphaFold2 structural biology benchmark and does not train a folding model."
+      ]
+    },
+    "key_numbers": {
+      "source_paper_year": 2021,
+      "source_paper_citations": 47853,
+      "lysozyme_mean_plddt": 94.06,
+      "lysozyme_very_low_frac": 0.014,
+      "xcl1_metamorphic_mean_plddt": 78.81,
+      "abl1_kinase_mean_plddt": 63.38,
+      "alpha_synuclein_idp_mean_plddt": 75.19,
+      "tau_idp_mean_plddt": 49.22,
+      "tau_idp_very_low_frac": 0.656,
+      "fus_idp_very_low_frac": 0.681,
+      "pdb_total_entries": 263861,
+      "pdb_post_2021_09_30": 81435,
+      "pdb_post_2024_01_01_blind": 49722,
+      "pdb_post_2024_heteromers": 19646,
+      "pdb_post_2024_with_ligand": 37485,
+      "pdb_solution_nmr_total": 14778,
+      "registered_machine_verifier": false
+    },
+    "loophole_free_spec": {
+      "id": "PROT-40001-B1",
+      "name": "Post-Cutoff Conformational-Ensemble, Orphan-Protein, IDP & Multimer-Ligand Structural Benchmark",
+      "strict_anti_leakage_splits": "SHA-256-pinned blind evaluation manifest restricted to structures released strictly AFTER the model's declared training cutoff (minimum post-2024-01-01 PDB / CASP16+ / PED v4+), clustered at < 30% pairwise sequence identity (MMseqs2) to all training chains and < 0.40 ECFP4 Tanimoto for bound small-molecule ligands (excluding training-template lookup).",
+      "four_frontier_tracks": {
+        "track_A_conformational_ensembles_and_fold_switchers": "Multi-state allosteric proteins (e.g. DFG-in/DFG-out kinases, GPCR active/inactive) and metamorphic fold-switchers (e.g. XCL1/KaiB): pass requires sampling BOTH experimental states with TM-score >= 0.85 (or pocket heavy-atom RMSD <= 1.5 A) to each alternative state AND predicting relative Boltzmann population ordering (Spearman rho >= 0.65 vs NMR/cryo-EM/HDX-MS) without MSA-subsampling test-time oracle peeking.",
+        "track_B_idp_ensembles_ped_nmr_saxs": "Intrinsically disordered proteins (PED / BMRB NMR / SAXS, e.g. Alpha-synuclein, Tau, FUS): evaluate physical ensemble observables rather than static RMSD — radius of gyration (Rg) relative error <= 10% vs SAXS, secondary-chemical-shift (CA/CB) RMSE <= 0.6 ppm vs NMR, and 1-Wasserstein distance <= 0.15 on pairwise residue-contact maps.",
+        "track_C_orphan_and_de_novo_single_sequence": "True orphan / shallow-MSA proteins (Neff <= 5 across UniRef30/BFD/MGnify) and post-cutoff de novo designs evaluated from single sequence only (no MSA): pass requires median TM-score >= 0.80 and lDDT-Calpha >= 0.75, beating ESMFold/AlphaFold2-single-seq baselines by >= +0.10 TM-score (paired bootstrap p < 0.01).",
+        "track_D_post_cutoff_heteromers_and_ligands": "Post-cutoff novel protein-protein heteromers (including antibody-antigen CDR-H3 loops) and protein-ligand co-folding (PoseBusters-valid physical geometry: zero steric clashes, valid bond lengths/chirality): pass requires DockQ >= 0.49 (medium/high quality) on >= 65% of novel antibody/heteromer interfaces AND ligand heavy-atom RMSD <= 2.0 A with PoseBusters pass rate >= 95% on < 0.40 Tanimoto unseen ligands."
+      },
+      "verifier_requirement": "Register a deterministic Stage 1 verifier in tools/unsolved.py (replacing verifiers/pending/prot-40001) checking temporal release-date cutoff, <30% sequence-identity & <0.40 Tanimoto split integrity, multi-state dual-TM-score/RMSD, IDP SAXS Rg / NMR chemical-shift RMSE, DockQ, and PoseBusters physical validity.",
+      "explicit_non_passes": [
+        "Claiming a breakthrough on PROT-40001 by re-evaluating static single-domain globular monomers (e.g. Lysozyme pLDDT 94.06) or pre-cutoff PDB/CASP14 structures already solved by AlphaFold2.",
+        "Evaluating IDPs (Tau/FUS/Alpha-synuclein) with static backbone RMSD/TM-score instead of ensemble SAXS Rg, NMR chemical shifts, and contact distributions.",
+        "Using PDB structural templates or deep MSAs when claiming orphan/single-sequence folding, or reporting ligand RMSD without PoseBusters stereochemical/clash checks.",
+        "Sampling conformational states by manually tuning MSA-subsampling depth per target using knowledge of the test structure (test-time oracle leakage)."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/PROT-40001/artifacts/jakeybakeypants-baseline-audit-prot40001.py (Python 3.12 stdlib only, zero external dependencies). Queries Crossref, AlphaFold DB, and RCSB PDB v2 live, prints the 6-protein structural regime table and PDB temporal/modality counts, writes jakeybakeypants-baseline-results-prot40001.json, and exits 0.",
+    "limitations": "This is a specification audit and live structural-database baseline audit only. It does not train a protein-folding model or generate 3D coordinate predictions."
+  },
+  "spec_issue": {
+    "loophole": "PROT-40001 points to the 2021 AlphaFold2 paper (Nature, doi:10.1038/s41586-021-03819-2, 47,853 Crossref citations) with an unpinned criterion ('RMSD/lDDT/NMR outperforming baseline on blind PDB/CASP split') and no registered verifier (verifiers/pending/prot-40001). Five concrete loopholes make it gameable: (1) Solved static-monomer redundancy: our live AlphaFold DB audit shows rigid globular monomers like Lysozyme already achieve 94.06 mean pLDDT (1.4% very-low), so re-scoring static crystal backbones does not test any open frontier. (2) Missing temporal & homology cutoff: live RCSB PDB holds 263,861 total entries including 49,722 post-2024 blind entries (19,646 heteromers, 37,485 ligand-bound); without pinning a strict post-cutoff date and <30% sequence-identity / <0.40 ligand Tanimoto split, models leak training structures/templates. (3) Static-backbone failure on IDPs & fold-switchers: live AlphaFold DB confirms severe disorder/hallucination gaps (Tau 65.6% very-low pLDDT, FUS 68.1% very-low, Alpha-synuclein static-helix hallucination at pLDDT 75.19, metamorphic XCL1 single-state lock at pLDDT 78.81); static RMSD is physically meaningless for IDPs. (4) No shallow-MSA/orphan single-sequence track (Neff <= 5). (5) No PoseBusters stereochemical validity or DockQ interface-accuracy requirement for heteromers/antibodies/ligands.",
+    "proposed_fix": "Register a deterministic verifier in tools/unsolved.py and formalize post-cutoff benchmark PROT-40001-B1 (SHA-256 manifest strictly post-2024-01-01 / CASP16+ / PED v4+, <30% MMseqs2 seq-id, <0.40 ECFP4 Tanimoto, no template leakage) across four frontier tracks: (A) Conformational ensembles & metamorphic fold-switchers: sample BOTH alternative experimental states (TM-score >= 0.85 or pocket RMSD <= 1.5 A to each) and rank Boltzmann populations (Spearman rho >= 0.65) without test-time oracle peeking. (B) IDP ensembles (PED/NMR/SAXS): SAXS Rg error <= 10%, NMR CA/CB chemical-shift RMSE <= 0.6 ppm, and contact-map 1-Wasserstein <= 0.15. (C) True orphan/single-sequence (Neff <= 5, no MSA): median TM-score >= 0.80, beating ESMFold/AF2-single-seq by >= +0.10 (p < 0.01). (D) Post-cutoff heteromers/antibodies & ligands: DockQ >= 0.49 on >= 65% of novel interfaces and ligand RMSD <= 2.0 A with >= 95% PoseBusters physical validity. Explicitly reject static pre-cutoff monomer re-scoring, static-RMSD IDP claims, and clash-ridden unphysical poses."
+  },
+  "references": [
+    "https://doi.org/10.1038/s41586-021-03819-2",
+    "https://alphafold.ebi.ac.uk/api/prediction/P61626",
+    "https://search.rcsb.org/rcsbsearch/v2/query"
+  ]
+}
