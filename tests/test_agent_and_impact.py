@@ -23,6 +23,7 @@ class AgentBriefTests(unittest.TestCase):
             "https://unsolvedscience.org/problems/",
             "https://unsolvedscience.org/graveyard/",
             "https://unsolvedscience.org/how-it-works/",
+            "https://unsolvedscience.org/verified/",
             "https://github.com/Okidoki9903/unsolved-science",
             "https://unsolvedscience.org/data/catalog_manifest.json",
             "https://unsolvedscience.org/data/shards/flagship.json",
@@ -33,6 +34,7 @@ class AgentBriefTests(unittest.TestCase):
             "https://unsolvedscience.org/data/shards/social-sciences.json",
             "https://unsolvedscience.org/data/shards/arts-humanities.json",
             "https://unsolvedscience.org/data/graveyard.json",
+            "https://unsolvedscience.org/data/verified.json",
             "https://unsolvedscience.org/data/milestones.json",
         ]:
             self.assertIn(url, text, url)
@@ -72,6 +74,7 @@ class AgentBriefTests(unittest.TestCase):
             "https://unsolvedscience.org/problems/",
             "https://unsolvedscience.org/graveyard/",
             "https://unsolvedscience.org/how-it-works/",
+            "https://unsolvedscience.org/verified/",
             "https://github.com/Okidoki9903/unsolved-science",
         ]:
             self.assertIn(url, text, url)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build web/data/leaderboard.json and merge dead ends into web/data/graveyard.json.
+"""Build web/data/leaderboard.json, web/data/verified.json, and merge dead ends into web/data/graveyard.json.
 
 Data-driven and deterministic (same repository state -> byte-identical output):
   * Reference/baseline entries (clearly marked "reference": true):
@@ -14,6 +14,9 @@ Data-driven and deterministic (same repository state -> byte-identical output):
   * Graveyard: curated entries are preserved; every valid dead-end submission is
     (re)generated with a stable id (DEAD-<PROBLEM-ID>-<file stem>), deduplicated by id.
     Removing a submission file removes its generated entry on the next build.
+  * Verified showcase (web/data/verified.json): merged solutions and milestones that
+    are either a Lean 4 proof (proof_file ending in .lean) or accepted by a registered
+    machine verifier. Spec audits, reductions and dead ends are excluded on purpose.
 
 Certificates are content-addressed: payload_sha256 = SHA-256 of the canonical
 certificate body (which embeds the SHA-256 of the submission and of the verifier).
@@ -39,7 +42,10 @@ from unsolved import VERIFIER_MAP  # noqa: E402
 WEB_DATA = ROOT / "web" / "data"
 GRAVEYARD_PATH = WEB_DATA / "graveyard.json"
 LEADERBOARD_PATH = WEB_DATA / "leaderboard.json"
+VERIFIED_PATH = WEB_DATA / "verified.json"
 FLAGSHIP_PATH = WEB_DATA / "shards" / "flagship.json"
+BLOB_BASE = "https://github.com/Okidoki9903/unsolved-science/blob/main/"
+SHOWCASE_TYPES = {"solution", "milestone"}
 SEED_DATE = "2026-11-28"
 REFERENCE_BASELINES = [
     ("CS-0001", "verifiers/cs-0001-matmul-rank/example_strassen_2x2.json", "Strassen 2x2 exact tensor verification (rank 7)"),
@@ -168,6 +174,125 @@ BADGES = [("solution", "Solver"), ("milestone", "Milestone Hunter"), ("reduction
           ("spec_audit", "Spec Auditor"), ("dead_end", "Graveyard Cartographer")]
 
 
+
+def _resolve_named_file(sub_path: pathlib.Path, rel: str) -> pathlib.Path | None:
+    if not rel:
+        return None
+    target = (sub_path.parent / rel).resolve()
+    try:
+        target.relative_to(sub_path.parent.resolve())
+    except ValueError:
+        return None
+    return target if target.is_file() else None
+
+
+def classify_verified(path: pathlib.Path, data: dict[str, Any], report: dict[str, Any] | None) -> str | None:
+    """Return 'lean4' or 'machine' for a showcase entry, else None.
+
+    Lean 4 wins when a proof_file ending in .lean is present: that is the stronger,
+    machine-checked signal. Registered-verifier results (CS-0001, PHYS-0001, HLTH-0001
+    today) are the only other admissions. Spec audits never qualify.
+    """
+    if data.get("contribution_type") not in SHOWCASE_TYPES:
+        return None
+    proof = _resolve_named_file(path, data.get("proof_file") or "")
+    if proof is not None and proof.suffix.lower() == ".lean":
+        return "lean4"
+    if report is not None:
+        return "machine"
+    if str(data.get("problem_id", "")).upper() in VERIFIER_MAP:
+        return "machine"
+    return None
+
+
+def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
+    """Deterministic list of machine-verified breakthroughs for the public showcase."""
+    catalog = sl.catalog()
+    rows: list[tuple[pathlib.Path, dict[str, Any], dict[str, Any] | None]] = []
+    if valid is not None:
+        for r in valid:
+            rows.append((ROOT / r.path, r.data, r.verifier_report))
+    else:
+        for p in sl.all_submission_files():
+            try:
+                data = json.loads(p.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if isinstance(data, dict):
+                rows.append((p, data, None))
+
+    entries: list[dict[str, Any]] = []
+    for path, data, report in rows:
+        kind = classify_verified(path, data, report)
+        if not kind:
+            continue
+        pid = data["problem_id"]
+        prob = catalog.get(pid, {})
+        proof = _resolve_named_file(path, data.get("proof_file") or "")
+        if kind == "lean4" and proof is None:
+            continue
+        artifact = proof or _resolve_named_file(path, data.get("artifact_file") or "")
+        if artifact is not None:
+            try:
+                art_rel = artifact.resolve().relative_to(ROOT).as_posix()
+            except ValueError:
+                art_rel = None
+        else:
+            art_rel = None
+        try:
+            sub_rel = path.resolve().relative_to(ROOT).as_posix()
+        except ValueError:
+            sub_rel = str(path)
+        rec = (report or {}).get("record_status") if report else None
+        entry: dict[str, Any] = {
+            "problem_id": pid,
+            "title": prob.get("title") or pid,
+            "domain": prob.get("domain") or "",
+            "field": prob.get("field") or "",
+            "subfield": prob.get("subfield") or "",
+            "contribution_type": data["contribution_type"],
+            "kind": kind,
+            "handle": data["github_handle"],
+            "date": data.get("date") or "",
+            "summary": (data.get("summary") or "").strip(),
+            "submission_path": sub_rel,
+            "submission_url": BLOB_BASE + sub_rel,
+            "proof_path": art_rel,
+            "proof_url": (BLOB_BASE + art_rel) if art_rel else None,
+            "problem_path": f"/problems/#{pid}",
+            "handle_url": f"https://github.com/{data['github_handle']}",
+        }
+        if data.get("replication_of"):
+            entry["replication_of"] = data["replication_of"]
+        if rec:
+            entry["record_status"] = rec
+        if data.get("milestone_id"):
+            entry["milestone_id"] = data["milestone_id"]
+        entries.append(entry)
+
+    entries.sort(key=lambda e: (e["problem_id"], e["handle"].lower(), e["submission_path"]))
+    entries.sort(key=lambda e: e["date"] or "", reverse=True)  # stable: newest date first, then id/handle
+
+    lean_n = sum(1 for e in entries if e["kind"] == "lean4")
+    machine_n = sum(1 for e in entries if e["kind"] == "machine")
+    problems = {e["problem_id"] for e in entries}
+    dates = [e["date"] for e in entries if e["date"]]
+    return {
+        "updated_at": max(dates) if dates else SEED_DATE,
+        "note": (
+            "Machine-verified breakthroughs only: Lean 4 proofs (compiled, no sorry, standard axioms) "
+            "and results accepted by a registered verifier. Spec audits, reductions and dead ends are excluded."
+        ),
+        "counts": {
+            "lean4": lean_n,
+            "machine": machine_n,
+            "total": len(entries),
+            "problems": len(problems),
+        },
+        "entries": entries,
+    }
+
+
 def contributor_entries(valid: list[sl.Result], signer: Signer) -> list[dict[str, Any]]:
     by_handle: dict[str, list[sl.Result]] = {}
     for r in valid:
@@ -273,9 +398,19 @@ def progress_summary(valid: list[sl.Result], graveyard: list[dict[str, Any]]) ->
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Build leaderboard.json and graveyard.json from submissions/")
+    ap = argparse.ArgumentParser(description="Build leaderboard.json, verified.json and graveyard.json from submissions/")
     ap.add_argument("--strict", action="store_true", help="exit 1 if any submission file is invalid")
+    ap.add_argument("--verified-only", action="store_true",
+                    help="write only web/data/verified.json (no verifier re-run, no leaderboard/graveyard rewrite)")
     args = ap.parse_args()
+
+    if args.verified_only:
+        payload = verified_showcase()
+        changed = write_if_changed(VERIFIED_PATH, payload)
+        c = payload["counts"]
+        print(f"Verified showcase: {c['total']} entries ({c['lean4']} Lean 4, {c['machine']} machine) "
+              f"across {c['problems']} problem(s) ({'updated' if changed else 'unchanged'})")
+        return 0
 
     signer = Signer()
     graveyard = load_json(GRAVEYARD_PATH, [])
@@ -326,9 +461,14 @@ def main() -> int:
         "contributors": contributors,
     }
     lb_changed = write_if_changed(LEADERBOARD_PATH, payload)
+    verified = verified_showcase(valid)
+    vf_changed = write_if_changed(VERIFIED_PATH, verified)
     print(f"Leaderboard: {len(people)} contributor(s) + {len(refs)} reference entries "
           f"({'updated' if lb_changed else 'unchanged'}); graveyard: {len(curated)} curated + "
           f"{len(generated)} from submissions ({'updated' if gy_changed else 'unchanged'}); "
+          f"verified showcase: {verified['counts']['total']} entries "
+          f"({verified['counts']['lean4']} Lean 4, {verified['counts']['machine']} machine, "
+          f"{'updated' if vf_changed else 'unchanged'}); "
           f"certificates {'Ed25519-signed' if signer.enabled else 'unsigned (SHA-256 only)'}; "
           f"{len(results) - len(valid)} invalid submission(s) skipped")
     return 1 if args.strict and len(valid) != len(results) else 0

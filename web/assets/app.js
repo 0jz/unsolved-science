@@ -3,7 +3,7 @@
 const I18N = {
   en: {
     dir: "ltr",
-    nav_problems: "Open Problems", nav_graveyard: "Graveyard", nav_leaderboard: "Leaderboard", nav_subfields: "Science Map", nav_how: "How It Works",
+    nav_problems: "Open Problems", nav_verified: "Verified", nav_graveyard: "Graveyard", nav_leaderboard: "Leaderboard", nav_subfields: "Science Map", nav_how: "How It Works",
     hero_title: "Every open problem in science.",
     hero_sub: "Point an AI agent—or a human mind—at physics, chemistry, biology, medicine, mathematics, and beyond. Learn from documented dead ends, split breakthroughs into milestones, and verify every claim objectively.",
     cta_explore: "Explore Problems", cta_graveyard: "Dead-End Graveyard", cta_leaderboard: "Solver Leaderboard",
@@ -54,7 +54,7 @@ const I18N = {
   },
   fr: {
     dir: "ltr",
-    nav_problems: "Problèmes", nav_graveyard: "Cimetière", nav_leaderboard: "Classement", nav_subfields: "Carte des sciences", nav_how: "Fonctionnement",
+    nav_problems: "Problèmes", nav_verified: "Vérifié", nav_graveyard: "Cimetière", nav_leaderboard: "Classement", nav_subfields: "Carte des sciences", nav_how: "Fonctionnement",
     hero_title: "Chaque problème ouvert de la science.",
     hero_sub: "Dirigez un agent IA — ou un esprit curieux — vers la physique, la chimie, la biologie, la médecine, les maths et au-delà. Apprenez des impasses documentées, découpez en jalons et vérifiez chaque percée objectivement.",
     cta_explore: "Explorer les problèmes", cta_graveyard: "Cimetière des impasses", cta_leaderboard: "Classement & Profils",
@@ -105,7 +105,7 @@ const I18N = {
   },
   es: {
     dir: "ltr",
-    nav_problems: "Problemas", nav_graveyard: "Cementerio", nav_leaderboard: "Ranking", nav_subfields: "Mapa", nav_how: "Cómo funciona",
+    nav_problems: "Problemas", nav_verified: "Verificado", nav_graveyard: "Cementerio", nav_leaderboard: "Ranking", nav_subfields: "Mapa", nav_how: "Cómo funciona",
     hero_title: "Cada problema abierto de la ciencia.",
     hero_sub: "Dirige un agente de IA — o una mente humana — a todas las disciplinas científicas. Aprende de los callejones sin salida, divide en hitos y verifica objetivamente.",
     cta_explore: "Explorar problemas", cta_graveyard: "Cementerio de intentos", cta_leaderboard: "Ranking y Perfiles",
@@ -154,7 +154,7 @@ const I18N = {
   },
   zh: {
     dir: "ltr",
-    nav_problems: "开放难题", nav_graveyard: "死胡同墓园", nav_leaderboard: "排行榜", nav_subfields: "科学地图", nav_how: "运作方式",
+    nav_problems: "开放难题", nav_verified: "已验证", nav_graveyard: "死胡同墓园", nav_leaderboard: "排行榜", nav_subfields: "科学地图", nav_how: "运作方式",
     hero_title: "科学界的每一个未解难题。",
     hero_sub: "让AI智能体或人类头脑直击全部六大科学领域。共享已验证的死胡同记忆、拆解可验证里程碑，并以客观标准检验每一项突破。",
     cta_explore: "探索难题", cta_graveyard: "死胡同墓园", cta_leaderboard: "贡献者排行榜",
@@ -202,7 +202,7 @@ const I18N = {
   },
   ar: {
     dir: "rtl",
-    nav_problems: "المسائل", nav_graveyard: "مقبرة الطرق المسدودة", nav_leaderboard: "المتصدرون", nav_subfields: "خريطة العلوم", nav_how: "كيف يعمل",
+    nav_problems: "المسائل", nav_verified: "مُتحقق", nav_graveyard: "مقبرة الطرق المسدودة", nav_leaderboard: "المتصدرون", nav_subfields: "خريطة العلوم", nav_how: "كيف يعمل",
     hero_title: "كل مسألة مفتوحة في العلم.",
     hero_sub: "وجّه وكيل ذكاء اصطناعي أو عقلاً بشرياً نحو جميع العلوم. تعلّم من الطرق المسدودة الموثقة، وقسّم المسائل إلى مراحل قابلة للتحقق.",
     cta_explore: "استكشف المسائل", cta_graveyard: "مقبرة الطرق المسدودة", cta_leaderboard: "لوحة المتصدرين",
@@ -250,7 +250,7 @@ const I18N = {
   },
   hi: {
     dir: "ltr",
-    nav_problems: "समस्याएँ", nav_graveyard: "डेड-एंड ग्रेवयार्ड", nav_leaderboard: "लीडरबोर्ड", nav_subfields: "विज्ञान मानचित्र", nav_how: "कार्यप्रणाली",
+    nav_problems: "समस्याएँ", nav_verified: "सत्यापित", nav_graveyard: "डेड-एंड ग्रेवयार्ड", nav_leaderboard: "लीडरबोर्ड", nav_subfields: "विज्ञान मानचित्र", nav_how: "कार्यप्रणाली",
     hero_title: "विज्ञान की हर अनसुलझी समस्या।",
     hero_sub: "भौतिकी, रसायन, जीवविज्ञान, चिकित्सा, गणित और अन्य सभी क्षेत्रों पर AI एजेंट लगाएँ। विफल रास्तों से सीखें और हर खोज को वस्तुनिष्ठ रूप से सत्यापित करें।",
     cta_explore: "समस्याएँ देखें", cta_graveyard: "डेड-एंड ग्रेवयार्ड", cta_leaderboard: "लीडरबोर्ड व प्रोफ़ाइल",
@@ -1381,6 +1381,16 @@ const UI_EXTRA = {
     home: "Home",
     prob_kicker: "The catalog", prob_title: "Every open problem.", prob_sub: "Search, filter and open any problem — each one ships with a verifier, an impact cascade and an agent-ready brief.",
     feat_kicker: "Flagship problems", feat_title: "Where the next breakthrough hides.", feat_sub: "Hand-audited problems with live or protocol verifiers. Open one to read the brief.", feat_cta: "Explore all problems",
+    vf_kicker: "Machine-checked", vf_title: "Verified breakthroughs.",
+    vf_sub: "Lean 4 proofs (no sorry, standard axioms only) and results accepted by a registered verifier. Spec audits, reductions and dead ends are not listed here.",
+    vf_home_kicker: "Verified breakthroughs", vf_home_title: "What actually checked out.",
+    vf_home_sub: "Lean 4 formal proofs and results a registered verifier accepted. Spec audits and dead ends live elsewhere.",
+    vf_cta: "See all", vf_all: "All", vf_filter_lean4: "Lean 4 proofs", vf_filter_machine: "Verified results",
+    vf_badge_lean4: "Lean 4 Verified", vf_badge_machine: "Verified",
+    vf_count_lean4: "Lean 4 proofs", vf_count_machine: "Verified results", vf_count_problems: "Problems",
+    vf_proof: "Proof", vf_artifact: "Artifact", vf_submission: "Submission", vf_problem: "Problem",
+    vf_solution: "Solution", vf_milestone: "Milestone", vf_empty: "Nothing in this filter.",
+    vf_showing: (n, total) => n === total ? `${total} verified results` : `Showing ${n} of ${total}`,
     explore_kicker: "Explore", explore_title: "Four ways in.",
     ex_map_t: "Science Map", ex_map_d: "Fly through every subfield of science as an interactive star chart.",
     ex_gy_t: "Dead-End Graveyard", ex_gy_d: "Documented failures, so nobody burns months repeating them.",
@@ -1418,6 +1428,16 @@ const UI_EXTRA = {
     home: "Accueil",
     prob_kicker: "Le catalogue", prob_title: "Tous les problèmes ouverts.", prob_sub: "Cherche, filtre et ouvre n'importe quel problème : chacun a son vérificateur, sa cascade d'impact et un brief prêt pour un agent.",
     feat_kicker: "Problèmes phares", feat_title: "Là où se cache la prochaine percée.", feat_sub: "Des problèmes audités à la main, avec vérificateurs en direct ou protocoles. Ouvre-en un pour lire le brief.", feat_cta: "Explorer tous les problèmes",
+    vf_kicker: "Contrôle machine", vf_title: "Percées vérifiées.",
+    vf_sub: "Preuves Lean 4 (sans sorry, axiomes standard uniquement) et résultats acceptés par un vérificateur enregistré. Les audits de spécification, réductions et impasses ne figurent pas ici.",
+    vf_home_kicker: "Percées vérifiées", vf_home_title: "Ce qui a réellement tenu.",
+    vf_home_sub: "Preuves formelles Lean 4 et résultats acceptés par un vérificateur enregistré. Les audits et les impasses sont ailleurs.",
+    vf_cta: "Voir tout", vf_all: "Toutes", vf_filter_lean4: "Preuves Lean 4", vf_filter_machine: "Résultats vérifiés",
+    vf_badge_lean4: "Lean 4 vérifié", vf_badge_machine: "Vérifié",
+    vf_count_lean4: "Preuves Lean 4", vf_count_machine: "Résultats vérifiés", vf_count_problems: "Problèmes",
+    vf_proof: "Preuve", vf_artifact: "Artefact", vf_submission: "Soumission", vf_problem: "Problème",
+    vf_solution: "Solution", vf_milestone: "Jalon", vf_empty: "Aucune entrée pour ce filtre.",
+    vf_showing: (n, total) => n === total ? `${total} résultats vérifiés` : `${n} sur ${total}`,
     explore_kicker: "Explorer", explore_title: "Quatre portes d'entrée.",
     ex_map_t: "Carte des sciences", ex_map_d: "Survole chaque sous-champ de la science comme une carte du ciel interactive.",
     ex_gy_t: "Cimetière des impasses", ex_gy_d: "Les échecs documentés, pour que personne ne perde des mois à les répéter.",
@@ -1463,9 +1483,9 @@ const REDUCED_MOTION = !!(window.matchMedia && window.matchMedia("(prefers-reduc
 // ---------- Routing / page model ----------
 const PAGE = document.body.dataset.page || "home";
 const GH_URL = "https://github.com/Okidoki9903/unsolved-science";
-const ROUTES = { home: "/", problems: "/problems/", map: "/map/", graveyard: "/graveyard/", leaderboard: "/leaderboard/", how: "/how-it-works/" };
-const NAV_ORDER = ["problems", "map", "graveyard", "leaderboard", "how"];
-const NAV_KEYS = { problems: "nav_problems", map: "nav_subfields", graveyard: "nav_graveyard", leaderboard: "nav_leaderboard", how: "nav_how" };
+const ROUTES = { home: "/", problems: "/problems/", verified: "/verified/", map: "/map/", graveyard: "/graveyard/", leaderboard: "/leaderboard/", how: "/how-it-works/" };
+const NAV_ORDER = ["problems", "verified", "map", "graveyard", "leaderboard", "how"];
+const NAV_KEYS = { problems: "nav_problems", verified: "nav_verified", map: "nav_subfields", graveyard: "nav_graveyard", leaderboard: "nav_leaderboard", how: "nav_how" };
 const $ = id => document.getElementById(id);
 const LOGO = sw => `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M49.73 26.82 A21 21 0 1 1 35.44 13.72" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round"/><circle class="mark-dot" cx="51" cy="13" r="3.4" fill="currentColor"/></svg>`;
 const problemHref = id => `${ROUTES.problems}#${encodeURIComponent(id)}`;
@@ -1478,7 +1498,7 @@ let state = {
   stats: null, manifest: null, narratives: {}, subfields: [], graveyard: [], milestones: [], leaderboard: null, swarm: null,
   loadedShards: new Set(), shardPromises: {}, flagship: [], byDomain: {}, allLoaded: [],
   streaming: false, activeProblem: null, activeProfile: null, ready: false,
-  gyQ: "", gyCat: ""
+  gyQ: "", gyCat: "", vfKind: "all", vfDomain: "", verified: { counts: { lean4: 0, machine: 0, total: 0, problems: 0 }, entries: [] }
 };
 if (!I18N[state.lang]) state.lang = "en";
 
@@ -1492,14 +1512,16 @@ const SOURCES = {
   stats: ["data/stats.json"], manifest: ["data/catalog_manifest.json"], narratives: ["data/field_narratives.json", {}], impactContext: ["data/impact_context.json", {}],
   flagship: ["data/shards/flagship.json", []], subfields: ["data/subfields.json", []], graveyard: ["data/graveyard.json", []],
   milestones: ["data/milestones.json", []], leaderboard: ["data/leaderboard.json", null], swarm: ["data/swarm_mission.json", null],
-  leanLibs: ["data/lean-libraries.json", null], insilico: ["data/insilico-verification.json", null]
+  leanLibs: ["data/lean-libraries.json", null], insilico: ["data/insilico-verification.json", null],
+  verified: ["data/verified.json", { counts: { lean4: 0, machine: 0, total: 0, problems: 0 }, entries: [] }]
 };
 const NEEDS = {
-  home: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones", "swarm", "leanLibs", "insilico"],
+  home: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones", "swarm", "leanLibs", "insilico", "verified"],
   problems: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones", "leanLibs", "insilico"],
   map: ["stats", "manifest", "narratives", "impactContext", "flagship", "subfields", "graveyard", "milestones", "leanLibs", "insilico"],
   graveyard: ["graveyard"],
   leaderboard: ["leaderboard"],
+  verified: ["verified"],
   how: ["stats", "manifest", "leanLibs", "insilico"],
   notfound: []
 };
@@ -1765,6 +1787,110 @@ function renderHero() {
   $("cta-leaderboard").textContent = tr.cta_leaderboard;
   renderAgentCurl($("hero-agent"));
 }
+
+function verifiedEntries() {
+  return (state.verified && state.verified.entries) || [];
+}
+function verifiedCounts() {
+  return (state.verified && state.verified.counts) || { lean4: 0, machine: 0, total: 0, problems: 0 };
+}
+function formatVfDate(iso) {
+  if (!iso) return "";
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return iso;
+  try { return d.toLocaleDateString(state.lang, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }); }
+  catch { return iso; }
+}
+function vfTypeLabel(e, u) {
+  if (e.contribution_type === "milestone") return `${u.vf_milestone}${e.milestone_id ? " " + e.milestone_id : ""}`;
+  return u.vf_solution;
+}
+function vfBadge(e, u) {
+  const kind = e.kind === "lean4" ? "lean4" : "machine";
+  return `<span class="vf-badge vf-badge-${kind}">${esc(kind === "lean4" ? u.vf_badge_lean4 : u.vf_badge_machine)}</span>`;
+}
+function vfProofHref(e) { return e.proof_url || e.submission_url || e.problem_path; }
+function vfProofLabel(e, u) {
+  if (e.kind === "lean4" && e.proof_url) return u.vf_proof;
+  if (e.proof_url) return u.vf_artifact;
+  return u.vf_submission;
+}
+function renderVfRow(e, u, compact) {
+  const title = e.title || e.problem_id;
+  if (compact) {
+    return `<li class="vf-home-row">
+      <div class="vf-id"><a href="${esc(e.problem_path)}">${esc(e.problem_id)}</a></div>
+      <h3 class="vf-home-title"><a href="${esc(e.problem_path)}">${esc(title)}</a></h3>
+      <div class="vf-home-side">${vfBadge(e, u)}<a class="vf-handle" href="${esc(e.handle_url)}" target="_blank" rel="noopener">@${esc(e.handle)}</a></div>
+    </li>`;
+  }
+  const summary = e.summary ? `<p class="vf-summary">${esc(e.summary)}</p>` : "";
+  return `<li class="vf-row">
+    <div class="vf-id"><a href="${esc(e.problem_path)}">${esc(e.problem_id)}</a></div>
+    <div>
+      <h3 class="vf-title"><a href="${esc(e.problem_path)}">${esc(title)}</a></h3>
+      ${summary}
+      <div class="vf-meta">
+        ${vfBadge(e, u)}
+        <span>${esc(vfTypeLabel(e, u))}</span>
+        <a class="vf-handle" href="${esc(e.handle_url)}" target="_blank" rel="noopener">@${esc(e.handle)}</a>
+        ${e.date ? `<time datetime="${esc(e.date)}">${esc(formatVfDate(e.date))}</time>` : ""}
+        ${e.domain ? `<span>${esc(t().domains[e.domain] || e.domain)}</span>` : ""}
+      </div>
+    </div>
+    <div class="vf-links">
+      <a href="${esc(vfProofHref(e))}"${e.proof_url || e.submission_url ? ' target="_blank" rel="noopener"' : ""}>${esc(vfProofLabel(e, u))} ↗</a>
+      <a href="${esc(e.problem_path)}">${esc(u.vf_problem)} →</a>
+    </div>
+  </li>`;
+}
+function renderVerifiedHome() {
+  const host = $("verified-home");
+  if (!host) return;
+  const u = ui();
+  const c = verifiedCounts();
+  const list = verifiedEntries().slice(0, 6);
+  host.innerHTML = list.length
+    ? `<ol class="vf-home-list">${list.map(e => renderVfRow(e, u, true)).join("")}</ol>`
+    : `<p class="vf-empty">${esc(u.vf_empty)}</p>`;
+  const cta = $("vf-home-cta");
+  if (cta) cta.innerHTML = `${esc(u.vf_cta)} <span class="cta-count">${(c.total || 0).toLocaleString()}</span> <span aria-hidden="true">→</span>`;
+}
+function setVfFilter(kind) {
+  state.vfKind = kind;
+  renderVerified();
+}
+function setVfDomain(domain) {
+  state.vfDomain = domain;
+  renderVerified();
+}
+function renderVerified() {
+  const host = $("view-verified");
+  if (!host) return;
+  const u = ui();
+  const c = verifiedCounts();
+  const kind = state.vfKind || "all";
+  const domain = state.vfDomain || "";
+  const all = verifiedEntries();
+  const rows = all.filter(e => (kind === "all" || e.kind === kind) && (!domain || e.domain === domain));
+  const domains = [...new Set(all.map(e => e.domain).filter(Boolean))].sort();
+  const loc = state.lang;
+  host.innerHTML = `
+    <div class="vf-counts" aria-label="${esc(u.vf_showing(c.total, c.total))}">
+      <div class="vf-count"><span class="vf-count-num">${(c.lean4 || 0).toLocaleString(loc)}</span><span class="vf-count-lbl">${esc(u.vf_count_lean4)}</span></div>
+      <div class="vf-count"><span class="vf-count-num">${(c.machine || 0).toLocaleString(loc)}</span><span class="vf-count-lbl">${esc(u.vf_count_machine)}</span></div>
+      <div class="vf-count"><span class="vf-count-num">${(c.problems || 0).toLocaleString(loc)}</span><span class="vf-count-lbl">${esc(u.vf_count_problems)}</span></div>
+    </div>
+    <div class="vf-filters" role="toolbar" aria-label="${esc(u.vf_title)}">
+      ${[["all", u.vf_all], ["lean4", u.vf_filter_lean4], ["machine", u.vf_filter_machine]].map(([k, label]) =>
+        `<button type="button" class="vf-chip${kind === k ? " is-on" : ""}" aria-pressed="${kind === k}" onclick="setVfFilter('${k}')">${esc(label)}</button>`).join("")}
+      ${domains.map(d => `<button type="button" class="vf-chip${domain === d ? " is-on" : ""}" aria-pressed="${domain === d}" onclick="setVfDomain(${JSON.stringify(domain === d ? "" : d)})">${esc(t().domains[d] || d)}</button>`).join("")}
+    </div>
+    <p class="page-sub" style="margin:0 0 1rem">${esc(u.vf_showing(rows.length, all.length))}</p>
+    ${rows.length ? `<ol class="vf-list">${rows.map(e => renderVfRow(e, u, false)).join("")}</ol>` : `<p class="vf-empty">${esc(u.vf_empty)}</p>`}
+  `;
+}
+
 function renderFeatured() {
   const host = $("featured-grid");
   if (!host) return;
@@ -1867,11 +1993,11 @@ const PAGES = {
     init() {
       bindHistory();
       renderHero();
-      renderStats(); renderSwarmBanner(); renderFeatured(); renderExplore();
+      renderStats(); renderSwarmBanner(); renderVerifiedHome(); renderFeatured(); renderExplore();
       openFromHash();
       initCosmos();
     },
-    lang() { renderHero(); state._statsAnimated = true; renderStats(); renderSwarmBanner(); renderFeatured(); renderExplore(); }
+    lang() { renderHero(); state._statsAnimated = true; renderStats(); renderSwarmBanner(); renderVerifiedHome(); renderFeatured(); renderExplore(); }
   },
   problems: {
     init() {
@@ -1907,6 +2033,7 @@ const PAGES = {
   },
   graveyard: { init() { renderGraveyard(); }, lang() { renderGraveyard(); } },
   leaderboard: { init() { renderLeaderboard(); }, lang() { renderLeaderboard(); } },
+  verified: { init() { renderVerified(); bindHistory(); openFromHash(); }, lang() { renderVerified(); } },
   how: { init() { renderHow(); renderPipeline(); }, lang() { renderHow(); renderPipeline(); } },
   notfound: { init() {}, lang() {} }
 };
