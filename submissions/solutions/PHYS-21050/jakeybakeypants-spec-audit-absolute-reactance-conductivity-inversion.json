@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-21050",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "ChatGPT",
+  "models_or_engines": [
+    "GPT-6.2",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Two local bulk impedance fixtures match absolute surface resistance and two-point differential reactance, yet give different exact complex conductivities.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-21050.py",
+  "spec_issue": {
+    "loophole": "The source reviews microwave surface impedance and complex conductivity in high-Tc crystals. Nefyodov et al. separately determine resistance and reactance in an anisotropic bulk measurement. In an illustrative local isotropic half-space calculation, normalize omega*mu to one and use Z=R+iX and sigma=i/Z^2. With R=1 at both points, reactance pairs (2,3) and (3,4) match the entire two-point difference measurement. The first-point conductivities are (4-3i)/25 and (3-4i)/50. An absolute reactance datum distinguishes the pairs.",
+    "proposed_fix": "For a conductivity-recovery benchmark, specify the electrodynamic relation, sample geometry, timing sign convention and which calibrated impedance components are observed. If reactance is observed only up to an additive offset, require an independently determined absolute reactance anchor or verify that the inferred conductivity is identifiable under declared constraints. Use the exact fixture as an offset-ambiguity control."
+  },
+  "references": [
+    "https://doi.org/10.1007/s10948-006-0212-5",
+    "https://arxiv.org/abs/cond-mat/0302511"
+  ]
+}
