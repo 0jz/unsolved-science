@@ -618,6 +618,11 @@ class GitHubClient:
             extra_headers={"Accept": "application/vnd.github.groot-preview+json"},
         ) or []
 
+    def open_prs_for_head(self, head: str) -> list[dict[str, Any]]:
+        """Open PRs whose head is `owner:branch` (works for fork PRs)."""
+        query = urllib.parse.quote(head, safe=":")
+        return self._request("GET", f"/repos/{self.repo}/pulls?state=open&head={query}") or []
+
     def list_files(self, number: int) -> list[dict[str, Any]]:
         return self._paginate(f"/repos/{self.repo}/pulls/{number}/files")
 
@@ -879,10 +884,19 @@ def process_pr(
     return MergeResult(number, False, last_error, current_sha)
 
 
-def select_prs(client: GitHubClient, *, sha: str | None, numbers: list[int]) -> tuple[list[dict[str, Any]], bool]:
+def select_prs(
+    client: GitHubClient,
+    *,
+    sha: str | None,
+    numbers: list[int],
+    head: str | None = None,
+) -> tuple[list[dict[str, Any]], bool]:
     """Return (prs, targeted).
 
     targeted=True for --pr / --sha (workflow_run): inspect only those PRs.
+    commits/{sha}/pulls returns [] for fork PRs, so when `head`
+    (`owner:branch` from the workflow_run payload) is given, look the PR up
+    by head as well, keeping only PRs whose head is still `sha`.
     If a head SHA has no open PR, return an empty list — do NOT fall back to
     a 1,000+ PR sweep (the scheduled job covers that).
     """
@@ -890,6 +904,12 @@ def select_prs(client: GitHubClient, *, sha: str | None, numbers: list[int]) -> 
         return [client.get_pr(n) for n in numbers], True
     if sha:
         found = [pr for pr in client.prs_for_sha(sha) if pr.get("state") in (None, "open")]
+        if not found and head:
+            found = [
+                pr
+                for pr in client.open_prs_for_head(head)
+                if pr.get("state") in (None, "open") and (pr.get("head") or {}).get("sha") == sha
+            ]
         if found:
             # commits/{sha}/pulls may omit mergeable; process_pr refreshes later.
             return found, True
@@ -992,6 +1012,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Squash-merge eligible submissions/ PRs.")
     parser.add_argument("--repo", default=DEFAULT_REPO, help="owner/name")
     parser.add_argument("--sha", default=os.environ.get("WORKFLOW_HEAD_SHA") or "", help="only PRs whose head is this commit")
+    parser.add_argument(
+        "--head",
+        default=os.environ.get("WORKFLOW_HEAD_REF") or "",
+        help="owner:branch of the --sha PR (finds fork PRs that commits/{sha}/pulls misses)",
+    )
     parser.add_argument("--pr", action="append", type=int, default=[], help="specific PR number (repeatable)")
     parser.add_argument("--dry-run", action="store_true", help="evaluate only; do not merge or comment")
     parser.add_argument("--token", default="", help="override token (default: GITHUB_TOKEN env)")
@@ -1016,7 +1041,7 @@ def main(argv: list[str] | None = None) -> int:
 
     client = GitHubClient(token, args.repo)
     try:
-        prs, targeted = select_prs(client, sha=args.sha or None, numbers=args.pr)
+        prs, targeted = select_prs(client, sha=args.sha or None, numbers=args.pr, head=args.head or None)
     except RateLimitBudgetExhausted as exc:
         print(f"rate-limit guard: {exc}", flush=True)
         print("done: merged=0 skipped=0", flush=True)

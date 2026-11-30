@@ -388,6 +388,8 @@ class _FakeClient:
         self.prs: dict[int, dict] = {}
         self.open_list: list[dict] = []
         self.sha_index: dict[str, list[dict]] = {}
+        self.head_index: dict[str, list[dict]] = {}
+        self.head_calls: list[str] = []
         self.files: dict[int, list[dict]] = {}
         self.checks: dict[str, list[dict]] = {}
         self.blobs: dict[str, str] = {}
@@ -408,6 +410,10 @@ class _FakeClient:
 
     def prs_for_sha(self, sha: str) -> list[dict]:
         return list(self.sha_index.get(sha, []))
+
+    def open_prs_for_head(self, head: str) -> list[dict]:
+        self.head_calls.append(head)
+        return list(self.head_index.get(head, []))
 
     def list_files(self, number: int) -> list[dict]:
         self.file_calls += 1
@@ -485,6 +491,32 @@ class SelectAndBudgetTests(unittest.TestCase):
         prs, targeted = am.select_prs(client, sha="missing", numbers=[])
         self.assertTrue(targeted)
         self.assertEqual(prs, [])
+
+    def test_fork_pr_found_by_head_when_sha_lookup_is_empty(self) -> None:
+        # commits/{sha}/pulls returns [] for fork PRs; the head lookup finds them.
+        client = _FakeClient()
+        _ready_submission(client, 12, "fork-sha")
+        listed = client.sha_index.pop("fork-sha")
+        client.head_index["alice:submit/x"] = listed
+        prs, targeted = am.select_prs(client, sha="fork-sha", numbers=[], head="alice:submit/x")
+        self.assertTrue(targeted)
+        self.assertEqual([p["number"] for p in prs], [12])
+        self.assertEqual(client.head_calls, ["alice:submit/x"])
+
+    def test_head_lookup_ignores_pr_whose_head_moved(self) -> None:
+        client = _FakeClient()
+        _ready_submission(client, 13, "new-sha")
+        client.head_index["alice:submit/y"] = client.sha_index.pop("new-sha")
+        prs, targeted = am.select_prs(client, sha="old-sha", numbers=[], head="alice:submit/y")
+        self.assertTrue(targeted)
+        self.assertEqual(prs, [])
+
+    def test_head_lookup_skipped_when_sha_lookup_finds_pr(self) -> None:
+        client = _FakeClient()
+        _ready_submission(client, 14, "same-repo-sha")
+        prs, _ = am.select_prs(client, sha="same-repo-sha", numbers=[], head="Okidoki9903:feature")
+        self.assertEqual([p["number"] for p in prs], [14])
+        self.assertEqual(client.head_calls, [])
 
     def test_sweep_stops_at_max_merges_and_max_inspect(self) -> None:
         client = _FakeClient()
