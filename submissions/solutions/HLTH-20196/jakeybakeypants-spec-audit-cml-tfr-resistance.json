@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20196",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of HLTH-20196: the 2019 CML therapeutic review is an unmeasurable OpenAlex placeholder misassigned to tier2_simulation/docker_benchmark with no machine verifier. A live 4-API audit (Crossref, Ensembl REST, Open Targets v4, ClinicalTrials.gov v2) maps t(9;22) BCR-ABL1, Ponatinib arterial-occlusive toxicity (53 FAERS AEs, PAOD logLR=201.8), Asciminib STAMP approval, and 41 TFR / 35 T315I / 12 LSC trials. Formalizes MR4.5 & durable TFR benchmark HLTH-20196-B1.",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20196.py",
+  "payload": {
+    "problem_id": "HLTH-20196",
+    "title": "Chronic myelogenous leukemia, a still unsolved problem: pitfalls and new therapeutic possibilities",
+    "source_paper": {
+      "citation": "Chronic myelogenous leukemia, a still unsolved problem: pitfalls and new therapeutic possibilities. Drug Design, Development and Therapy (2019). doi:10.2147/dddt.s191303",
+      "type": "Narrative review of TKI resistance (T315I/compound mutations), quiescent leukemic stem cell (LSC) persistence, and treatment-free remission (TFR) pitfalls in CML.",
+      "what_catalog_omits": "No named clinical subpopulation (chronic-phase TFR vs. T315I/compound-mutant resistant vs. blast-crisis CML), no standardized molecular-response endpoint (IS-calibrated BCR-ABL1 MR4.5 <= 0.0032% or 24-month TFR rate), no arterial-occlusive/cytopenia safety guardrail, no baseline comparator (imatinib/2G-TKI/ponatinib/asciminib), and a misassigned tier2_simulation/docker_benchmark adapter."
+    },
+    "method": "Audited the HLTH-20196 catalog entry (web/data/shards/health-sciences.json) and repository verifier registry (verifiers/), then ran a zero-dependency Python 3.12 script querying four live public APIs: Crossref (doi:10.2147/dddt.s191303), Ensembl REST (GRCh38 BCR & ABL1 coordinates), Open Targets Platform v4 GraphQL (MONDO_0011996 CML targets, ABL1 associations, Ponatinib CHEMBL1171837 FAERS vascular/resistance toxicity, Asciminib CHEMBL4208229 STAMP allosteric mechanism), and ClinicalTrials.gov REST API v2 (CML TFR, T315I, and LSC trials).",
+    "result": "Spec audit, not a CML therapy claim: HLTH-20196 is an unmeasurable OpenAlex placeholder misassigned to tier2_simulation/docker_benchmark with non-existent verifier_repo 'verifiers/pending/hlth-20196'. Live 4-API data confirm that while ATP-competitive and allosteric TKIs (Asciminib APPROVAL) control bulk BCR-ABL1 cells, 41 TFR trials (only 10 completed, 16 referencing MR4.5), 35 T315I trials, and 12 LSC trials plus Ponatinib's 53 FAERS AEs (peripheral arterial occlusive disease logLR 201.8) demonstrate three distinct clinical bottlenecks that cannot be solved in a Docker container. Formalizes HLTH-20196-B1.",
+    "baseline_audit": {
+      "data_source": "Live Crossref REST API (10.2147/dddt.s191303), Ensembl REST API (GRCh38), Open Targets Platform v4 GraphQL (MONDO_0011996, ENSG00000097007, CHEMBL1171837, CHEMBL4208229), and ClinicalTrials.gov REST API v2, queried 2026-11-30T01:54:36Z.",
+      "caveats": [
+        "Since the 2019 review, the allosteric STAMP inhibitor asciminib (CHEMBL4208229) reached FDA approval for CP-CML and T315I-mutant CML; therefore, any modern benchmark must benchmark against current standard-of-care (asciminib / ponatinib / 2G-TKIs) rather than 2019-era imatinib alone.",
+        "ClinicalTrials.gov counts reflect registered studies mentioning TFR, T315I, or LSCs; only a subset are randomized Phase 2/3 trials with standardized International Scale (IS) RT-qPCR MR4.5 endpoints."
+      ]
+    },
+    "key_numbers": {
+      "audit_timestamp_utc": "2026-11-30T01:54:36Z",
+      "crossref_year": 2019,
+      "crossref_citations": 67,
+      "bcr_ensembl_id": "ENSG00000186716 (chr22)",
+      "abl1_ensembl_id": "ENSG00000097007 (chr9)",
+      "cml_ot_associated_targets": 4461,
+      "ponatinib_significant_faers_aes": 53,
+      "ponatinib_paod_faers": "58 reports (logLR 201.8)",
+      "asciminib_stage": "APPROVAL (STAMP allosteric inhibitor)",
+      "ctgov_cml_tfr_trials": 41,
+      "ctgov_cml_tfr_completed_in_first_50": 10,
+      "ctgov_cml_tfr_mr45_outcomes": 16,
+      "ctgov_cml_t315i_trials": 35,
+      "ctgov_cml_lsc_trials": 12,
+      "catalog_misassigned_tier": "tier2_simulation / docker_benchmark (should be tier3_hybrid_lab / protocol_peer_review)",
+      "verifier_repo_present_in_repo": false
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20196-B1",
+      "name": "Durable MR4.5, Treatment-Free Remission (TFR) & T315I/Compound-Mutation CML Benchmark",
+      "track_a_durable_tfr_and_lsc_eradication": "For chronic-phase CML (CP-CML) cure/TFR claims: a pre-registered, multicenter, randomized Phase 2/3 trial (N >= 150, >= 80% power, ELN 2020 molecular monitoring via IS-calibrated RT-qPCR) comparing a novel LSC-targeting regimen + TKI (or allosteric/ATP-site dual inhibition) against standard-of-care TKI alone, achieving BOTH (1) sustained Deep Molecular Response (MR4.5: BCR-ABL1^IS <= 0.0032% for >= 12 months) rate improvement >= +15 percentage points over control AND (2) 24-month Treatment-Free Remission (TFR, maintenance of >= MMR / BCR-ABL1^IS <= 0.1% off all therapy) >= 70% (exceeding historical ~45-55% TFR baseline, p < 0.01), with direct CD34+CD38- leukemic stem cell burden reduction verified by digital PCR / single-cell assay.",
+      "track_b_t315i_and_compound_mutation_resistance": "For TKI-resistant CML claims (T315I or BCR-ABL1 compound mutations such as T315I/E255V or Y253H/T315I, or accelerated/blast phase): pre-registered clinical efficacy demonstrating Major Molecular Response (MMR, BCR-ABL1^IS <= 0.1%) >= 50% at 48 weeks (or >= 15% improvement over ponatinib/asciminib comparator) with NGS-confirmed clonal suppression of compound-mutant subclones AND vascular safety guardrail: Grade >= 3 arterial occlusive event (AOE) rate <= 5% at 24 months (substantially below historical high-dose ponatinib AOE rates) and manageable Grade >= 3 cytopenias.",
+      "stage1_preclinical_milestone_gate": "In-silico/in-vitro submissions (e.g., dual ATP+myristoyl-pocket inhibitors or LSC-selective degraders) may only be credited as milestones, requiring biochemical + cellular IC50 <= 20 nM across a standardized Ba/F3 BCR-ABL1 panel (WT, T315I, and >= 3 compound mutants) plus primary human CML CD34+CD38- colony-forming-unit selectivity >= 10x over healthy cord-blood CD34+ cells, with blinded replication.",
+      "explicit_non_passes": [
+        "In-silico docking, QSAR, or a Docker simulation container claiming to solve CML resistance or cure (exposes the catalog's misassigned docker_benchmark tier)",
+        "Showing cytotoxicity only on K562 cell lines or wild-type BCR-ABL1 without T315I/compound-mutant and primary quiescent CD34+CD38- LSC assays",
+        "Reporting short-term hematologic or cytogenetic response (CHR/CCyR) without IS-calibrated RT-qPCR MR4.5 and >= 24-month off-therapy TFR durability",
+        "Omitting arterial occlusive event (AOE) / cardiovascular safety tracking when claiming superiority over ponatinib",
+        "A narrative review of TKI pitfalls with no new prospective clinical or replicated primary-LSC data"
+      ]
+    },
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/HLTH-20196/artifacts/jakeybakeypants-baseline-audit-hlth20196.py` (Python 3.12 standard library only, zero external dependencies). It queries live Crossref, Ensembl REST, Open Targets v4 GraphQL, and ClinicalTrials.gov v2 APIs, prints the full CML genomic/pharmacovigilance/trial audit, writes `jakeybakeypants-baseline-results-hlth20196.json`, and exits 0 only if all 4 APIs succeed and live TFR/T315I/LSC trial counts are positive.",
+    "limitations": "This is a specification formalization and public multi-API baseline audit only. It does not run a clinical trial, does not assay Ba/F3 mutants or primary CML stem cells, and does not claim progress toward solving HLTH-20196."
+  },
+  "spec_issue": {
+    "loophole": "HLTH-20196 has three concrete specification loopholes: (1) Misassigned verification tier & missing verifier: the catalog entry for this 2019 CML therapeutic review (doi:10.2147/dddt.s191303) is assigned tier2_simulation / docker_benchmark ('Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline') with non-existent verifier_repo 'verifiers/pending/hlth-20196'—a Docker simulation cannot validate clinical TKI resistance, leukemic stem cell (LSC) eradication, or treatment-free remission (TFR). (2) Unmeasurable OpenAlex boilerplate: names no CML clinical subpopulation (CP-CML TFR vs. T315I/compound-mutant resistant vs. blast phase), no IS-calibrated molecular response endpoint (MR4.5 / 24-month TFR), no standard-of-care comparator (post-2019 approved allosteric inhibitor asciminib or ponatinib), and no vascular toxicity guardrail. (3) Unconstrained clinical/safety tradeoffs: our live 4-API audit (Crossref, Ensembl, Open Targets v4, ClinicalTrials.gov v2) maps t(9;22) BCR/ABL1, 41 CML TFR trials (only 10 completed, 16 referencing MR4.5), 35 T315I trials, 12 LSC trials, Asciminib APPROVAL, and Ponatinib's 53 significant FAERS AEs led by peripheral arterial occlusive disease (58 reports, logLR 201.8) and drug resistance (89 reports). Under current wording, a K562 docking script, wild-type ABL1 assay, or narrative review would pass.",
+    "proposed_fix": "Reclassify HLTH-20196 from tier2_simulation/docker_benchmark to tier3_hybrid_lab/protocol_peer_review and formalize as two-track benchmark HLTH-20196-B1: (1) Track A (Durable TFR & LSC Eradication): pre-registered multicenter randomized Phase 2/3 CP-CML trial (N>=150, >=80% power, ELN 2020 IS-calibrated RT-qPCR) achieving >=+15% sustained MR4.5 (BCR-ABL1^IS <=0.0032% for >=12 mo) over standard TKI AND 24-month off-therapy TFR >=70% (p<0.01) with verified CD34+CD38- LSC reduction. (2) Track B (T315I & Compound-Mutation Resistance): pre-registered clinical trial achieving 48-week MMR >=50% (or >=+15% vs. ponatinib/asciminib) with NGS-confirmed suppression of compound-mutant subclones AND Grade >=3 arterial occlusive event (AOE) rate <=5% at 24 months. (3) Restrict in-silico/in-vitro work to milestones requiring IC50 <=20 nM across Ba/F3 WT + T315I + >=3 compound mutants and >=10x selectivity on primary human CML CD34+CD38- LSCs over healthy CD34+ cells. Explicit non-passes: Docker/docking simulations, K562-only assays, short-term CHR/CCyR without 24-month TFR, omitting AOE vascular safety, and narrative reviews."
+  },
+  "references": [
+    "https://doi.org/10.2147/dddt.s191303",
+    "https://rest.ensembl.org/",
+    "https://api.platform.opentargets.org/api/v4/graphql",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
