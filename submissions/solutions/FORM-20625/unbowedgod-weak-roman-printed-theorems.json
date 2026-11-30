@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "claude-opus-5-5",
+    "Lean 4.36.0"
+  ],
+  "date": "2026-11-30",
+  "problem_id": "FORM-20625",
+  "contribution_type": "spec_audit",
+  "summary": "The entry is not open: its source (Amjadi et al., AJC 74(1) 2019) presents both problems as settled, and Cabrera-Martinez and Yero (DAM 284, 2020) state corrected settlements, noting that the 2019 characterizations contain gaps in their proofs. New here is an explicit Lean certificate that the 2019 answers are false as printed: Theorem 3.7 (gamma_r = gamma_r2) and Theorem 4.6 (gamma_r = gamma_R). The printed operation O4/T4 turns P3 into P4, where the equalities fail. The failure is not only a slip about leaves: with O4/T4 removed, operation O2 alone builds P7 (gamma_r <= 3 < 4 <= gamma_r2), and T2, T3 build a ten-vertex tree (gamma_r <= 5 < 6 <= gamma_R), for both readings of Definition 2.6. No solution of either problem is claimed, and the 2020 theorem is not proved here; a brute-force comparison finds its family correct for gamma_r = gamma_r2 on all trees of order 3 to 10.",
+  "artifact_file": "artifacts/unbowedgod-weak-roman-printed-theorems/SOLUTION.md",
+  "proof_file": "artifacts/unbowedgod-weak-roman-printed-theorems/WeakRomanAudit.lean",
+  "spec_issue": {
+    "loophole": "The entry is marked open, but its only source is a paper whose abstract says it answers both of its problems (characterize the trees with gamma_r = gamma_r2, and with gamma_r = gamma_R, p. 63). A submitter could formalize the source's Theorem 3.7 or 4.6 as the answer, but both are false as printed (Lean: theorem_3_7_as_printed_is_false, theorem_4_6_as_printed_is_false). Conversely, a later paper (doi 10.1016/j.dam.2020.03.058, Theorems 12 and 13) states corrected characterizations, so a fresh characterization would not be the first answer. The catalog statement also never says what counts as a characterization, so a restatement of the equality or any decision procedure could be offered.",
+    "proposed_fix": "Mark FORM-20625 as settled in the literature by doi 10.1016/j.dam.2020.03.058 and warn that Theorems 3.7 and 4.6 of the 2019 source are false as printed. If a target is kept, make it a formalization target: prove in Lean Theorem 12 of the 2020 paper (gamma_r(T) = gamma_r2(T) iff T is in the family H built from P3 by the five stated operations, for every tree of order at least 3), with H defined operation by operation, and Theorem 13 as a separate item. Reject submissions that use the 2019 families."
+  },
+  "references": [
+    "https://ajc.maths.uq.edu.au/pdf/74/ajc_v74_p061.pdf",
+    "https://doi.org/10.1016/j.dam.2020.03.058",
+    "https://www.sciencedirect.com/science/article/pii/S0166218X20301578"
+  ]
+}
