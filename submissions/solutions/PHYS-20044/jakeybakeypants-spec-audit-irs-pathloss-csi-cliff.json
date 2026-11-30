@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20044",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20044 points to a 2021 Electronics overview of Intelligent Reflective Surfaces (DOI 10.3390/electronics10192345; 49 Crossref / 68 OpenAlex citations) using generic boilerplate while referencing a nonexistent docker_benchmark container (verifiers/pending/phys-20044) with zero RIS element count N, unit-modulus/quantization constraint, double-hop path-loss scenario, or CSI pilot budget. Our exact link-budget checks (3.5 GHz, d1=50 m, d2=30 m) expose three IRS loopholes: (1) unblocked direct LoS (-89.46 dB) outpowers an N=64 RIS (-110.47 dB) by +21.01 dB, (2) genie-CSI omits pilot overhead (for tau_c=500, N=1024 predicts 12.4962 bps/Hz genie yet collapses to 0.0 bps/Hz net due to 1025 > 500 unstructured pilots), and (3) continuous phase ignores a -3.9224 dB (-59.4715%) 1-bit quantization penalty. Formalizes anti-loophole benchmark PHYS-20044-B1.",
+  "references": [
+    "https://doi.org/10.3390/electronics10192345",
+    "https://openalex.org/W3204838488"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20044.py",
+  "payload": {
+    "benchmark_id": "PHYS-20044-B1",
+    "loophole": "Catalog entry PHYS-20044 wraps a 2021 RIS/IRS survey in generic OpenAlex boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20044) with zero array size N, passivity bound (|theta_n| <= 1), phase-bit resolution b, or coherence-time pilot budget. Benchmarks using unblocked direct links (where direct -89.46 dB beats N=64 RIS -110.47 dB by +21.01 dB), genie CSI (where N=1024 claims 12.4962 bps/Hz despite 0.0 bps/Hz net rate under tau_c=500 unstructured pilots), or continuous phases (-3.9224 dB 1-bit penalty) yield illusory passive-beamforming gains.",
+    "proposed_fix": "PHYS-20044-B1: Publish a concrete fixed-seed NLoS RIS wireless network benchmark container (3.5 GHz / 28 GHz urban canyon with >= 30 dB direct-link blockage, N in [64, 1024], strict per-element passivity |theta_n| <= 1 and b in {1, 2}-bit quantized phases, and coherence block tau_c = 500) scoring net effective spectral efficiency [(tau_c - tau_pilot)/tau_c] * log2(1 + SINR) with mandatory pilot-overhead accounting.",
+    "key_numbers": {
+      "crossref_citations": 49,
+      "openalex_citations": 68,
+      "g_dir_unblocked_db": -89.46,
+      "g_ris_64_cascaded_db": -110.47,
+      "se_genie_n64_bps_hz": 4.5586,
+      "se_net_n64_bps_hz": 3.9659,
+      "se_genie_n256_bps_hz": 8.5,
+      "se_net_n256_bps_hz": 4.131,
+      "se_genie_n1024_bps_hz": 12.4962,
+      "se_net_n1024_bps_hz": 0.0,
+      "one_bit_phase_loss_db": -3.9224,
+      "one_bit_phase_loss_pct": 59.4715
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20044/artifacts/jakeybakeypants-audit-phys-20044.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20044 cites a 2021 Electronics overview of Intelligent Reflective Surfaces with generic boilerplate and references a nonexistent docker_benchmark verifier (verifiers/pending/phys-20044) with zero RIS element budget, passivity/quantization constraint, or pilot-overhead model. Genie-CSI and continuous-phase simplifications mask a collapse to 0.0 bps/Hz net rate at N=1024 (tau_c=500) and a -3.9224 dB (-59.4715%) 1-bit quantization loss.",
+    "proposed_fix": "Formalize benchmark PHYS-20044-B1: evaluate RIS beamforming on >= 30 dB blocked NLoS channels with strict |theta_n| <= 1 passivity, b in {1,2}-bit phase quantization, and pilot-deducted net spectral efficiency [(tau_c - tau_pilot)/tau_c] * R."
+  }
+}
