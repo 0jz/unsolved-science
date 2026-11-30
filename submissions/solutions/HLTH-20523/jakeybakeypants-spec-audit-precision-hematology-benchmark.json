@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20523",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: HLTH-20523 cites a 2021 HemaSphere working-conference terminology review misfiled under Oncology and tier2_simulation with no verifier (OpenAlex T13374/T10309 map to Hematology). Live ClinicalTrials.gov v2 (18/100 randomized, 4/100 Phase 3) and NGS turnaround-time bias checks formalize HLTH-20523-B1.",
+  "spec_issue": {
+    "loophole": "HLTH-20523 has three specification defects: (1) Consensus-terminology review & subfield/tier mismatch: Crossref and OpenAlex confirm doi:10.1097/hs9.0000000000000536 (Valent et al., 26 authors, HemaSphere 5(3):e536, 2021; 20 Crossref / 24 OpenAlex citations) summarizes a September 2019 working conference on definitions, terminologies, and health-economics affordability ('review'), mapping to Hematology (T13374, T10309) rather than Oncology, and tagged docker_benchmark (verifiers/pending/hlth-20523 missing) instead of tier3_hybrid_lab. (2) Randomization deficit in precision hematology: on ClinicalTrials.gov v2 across 183 precision-medicine/master-protocol hematology studies (100 fetched), only 18/100 are randomized, 4/100 are Phase 3, and 21/100 have posted results. (3) NGS turnaround-time (TAT) selection & single-arm enrichment loopholes: our deterministic check (n=500, seed 20523, true precision benefit=0.0) shows excluding rapid-progressing urgent AML (24.41% 1-yr OS) during a 7-14 day NGS/ex-vivo wait inflates 1-yr OS by +9.53 percentage points (52.4% ITT -> 61.93% completers), while single-arm biomarker trials conflate prognostic markers (NPM1 vs TP53) with predictive drug benefit.",
+    "proposed_fix": "Reclassify subfield to Hematology and verification tier to tier3_hybrid_lab, strip non-falsifiable conference terminology commentary, and formalize HLTH-20523 as HLTH-20523-B1 (Intention-to-Treat, Biomarker-Randomized Precision Hematology Benchmark): evaluate a concrete hematologic malignancy (e.g. newly diagnosed AML/MDS) under randomized biomarker-stratified assignment (assigned precision therapy vs standard-of-care within identical biomarker strata); mandate enrollment-to-outcome ITT accounting from Day 0 (including patients needing immediate cytoreduction before NGS/ex-vivo results return); and test formal treatment-by-biomarker interaction on CR/MRD-negativity and OS plus cost-effectiveness per QALY."
+  },
+  "payload": {
+    "problem_id": "HLTH-20523",
+    "title": "Precision Medicine in Hematology 2021: Definitions, Tools, Perspectives, and Open Questions",
+    "source_paper": {
+      "citation": "Valent P, Orfao A, Kubicek S, et al. Precision Medicine in Hematology 2021: Definitions, Tools, Perspectives, and Open Questions. HemaSphere 5(3):e536 (2021). doi:10.1097/hs9.0000000000000536",
+      "genre": "working-conference consensus & terminology review (Sept 2019 workshop)",
+      "openalex_primary_topic": "T13374 (Hematological disorders and diagnostics, Hematology)",
+      "openalex_all_subfields": [
+        "Hematology",
+        "Hematology",
+        "Cancer Research"
+      ],
+      "catalog_subfield": "Oncology",
+      "crossref_citations": 20,
+      "openalex_citations": 24
+    },
+    "clinicaltrials_v2_audit": {
+      "total_count": 183,
+      "fetched": 100,
+      "randomized_trials_in_page": 18,
+      "phase3_in_page": 4,
+      "studies_with_posted_results_in_page": 21
+    },
+    "loophole_simulation_n500": {
+      "seed": 20523,
+      "true_precision_treatment_increment": 0.0,
+      "unselected_itt_1yr_os": 0.524,
+      "ngs_tat_completers_1yr_os": 0.6193,
+      "excluded_urgent_aml_1yr_os": 0.2441,
+      "spurious_tat_os_inflation_pct_pts": 9.53
+    },
+    "loophole_free_spec": {
+      "id": "HLTH-20523-B1",
+      "name": "Intention-to-Treat, Biomarker-Randomized Precision Hematology Benchmark",
+      "anti_loophole_constraints": [
+        "Ban single-arm biomarker-enrichment trials that cannot separate prognostic biology (e.g. NPM1 vs TP53) from predictive treatment-by-biomarker interaction.",
+        "Ban post-NGS-turnaround per-protocol cohorts that exclude hyperleukocytic/urgent patients; enforce Day-0 ITT enrollment accounting.",
+        "Require validated clinical endpoints (CR/CRi, MRD-negative remission, EFS/OS) alongside turnaround-time feasibility and incremental cost-effectiveness."
+      ]
+    }
+  },
+  "artifact_file": "artifacts/jakeybakeypants-audit-hlth-20523.py",
+  "references": [
+    "https://doi.org/10.1097/hs9.0000000000000536",
+    "https://api.crossref.org/works/10.1097%2Fhs9.0000000000000536",
+    "https://api.openalex.org/works/https://doi.org/10.1097/hs9.0000000000000536",
+    "https://clinicaltrials.gov/api/v2/studies"
+  ]
+}
