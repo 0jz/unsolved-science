@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20070",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "Because a 25x25 ROI lies inside a 512x512 image, the image holding the worst ROI has RMSE of at least s2 x 25/512. For the top two teams that floor is 85% of their 100-case mean RMSE s1; for ranks 3 to 5 it is 53%, 53% and 33%. Among the five listed teams only, ordering by s2 puts the fifth-place team third.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-worst-roi-implies-image-rmse-floor/audit.md",
+  "spec_issue": {
+    "loophole": "Table 1 prints s1 (mean image RMSE over 100 cases) and s2 (worst 25x25 ROI RMSE) as separate columns. It does not show what s2 implies for the full-image error of the case containing that ROI. The link gives a necessary condition for checking a reproduced (s1, s2) pair: that case must have RMSE of at least s2 x 25/512. It does not by itself show how concentrated the error is, because the RMSE of that case is not reported and may exceed the mean.",
+    "proposed_fix": "A re-scoring test can check, for each submission, that the image containing the worst ROI has RMSE of at least s2*sqrt(625/512^2) = s2*25/512, and that this floor does not exceed 100*s1 (a loose necessary condition). It can report the floor-to-s1 ratio beside the two scores as a lower bound for one image relative to the mean, together with the dichotomy it implies: that image's RMSE exceeds s1, or at least (floor/s1)^2 of its squared error lies in the one ROI. The s2 ordering 1, 2, 5, 3, 4 (in s1 ranks) should be stated as holding among the five listed teams only."
+  },
+  "references": [
+    "https://doi.org/10.1002/mp.15489",
+    "https://pubmed.ncbi.nlm.nih.gov/35083750/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC9314462/"
+  ]
+}
