@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20041",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: FORM-20041 wraps Kowalczyk et al.'s 2006 3x3 taxonomy paper ('TWO-PARAMETER DISCONTINUITY-INDUCED BIFURCATIONS OF LIMIT CYCLES: CLASSIFICATION AND OPEN PROBLEMS', IJBC, doi:10.1142/s0218127406015015; 118 OpenAlex / 106 Crossref cites) in an ungrounded tier1_formal exact_numeric_verifier stub (verifiers/pending/form-20041) specifying no Poincare map, (mu1, mu2) plane, or basin rule. Live Python 3.12 audits on the two-parameter border-collision map expose two loopholes: (1) sweeping only the continuous 1D slice mu2=0 (mu1 in [0.1, 0.55]) finds only period 1, missing the Farey period-adding cascade (periods [2, 3, 4, 5, 6]: 6->4->3->5->2) at discontinuous jump mu2=-0.8; (2) single-IC tests miss coexisting attractors at (mu1=-0.3, mu2=+0.5), where x0=-0.5 converges to -0.75 while x0=+0.5 converges to 0.33333. Formalizes FORM-20041-B1.",
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20041.py",
+  "references": [
+    "https://doi.org/10.1142/s0218127406015015",
+    "https://openalex.org/W1972735070",
+    "https://api.crossref.org/works/10.1142/s0218127406015015",
+    "http://arxiv.org/abs/2602.22797v1",
+    "http://arxiv.org/abs/2510.16218v1"
+  ],
+  "spec_issue": {
+    "loophole": "FORM-20041 cites Kowalczyk et al. (2006, 'TWO-PARAMETER DISCONTINUITY-INDUCED BIFURCATIONS OF LIMIT CYCLES: CLASSIFICATION AND OPEN PROBLEMS', IJBC, doi:10.1142/s0218127406015015; 118 OpenAlex / 106 Crossref citations)—a classification taxonomy across 3 codimension-2 grazing mechanisms and 3 PWS smoothness classes—under tier1_formal / exact_numeric_verifier (verifiers/pending/form-20041) with no Poincare normal form, 2D parameter grid, or initial-condition basin spec. Two sharp loopholes break naive verifiers on the canonical two-parameter border-collision map (a=0.6): (1) 1D slice & continuous-gap gaming: along continuous slice mu2=0 (b=-0.7, mu1 in {0.1,0.25,0.4,0.55}), every point settles to period 1, hiding the entire 2D period-adding fan at discontinuous jump mu2=-0.8 (b=0.4, mu1 in [0.04, 0.68]), which traverses periods [2,3,4,5,6] (6->4->3->5->2). (2) Single-basin bistability blindness: at (mu1=-0.3, mu2=+0.5), testing a single initial condition misses coexisting distinct attractors (x0=-0.5 converges to fixed point -0.75 while x0=+0.5 converges to +0.33333).",
+    "proposed_fix": "Replace the broad classification stub with concrete two-parameter bifurcation benchmark FORM-20041-B1: (1) Pin explicit codimension-2 Poincare maps across all three smoothness degrees (discontinuous impacting jump mu2 != 0, Filippov grazing-sliding, and continuous nonhyperbolic border-collision); (2) Mandate full 2D (mu1, mu2) parameter-plane continuation/sweeps capturing Arnold/period-adding Farey tongues (periods >= 2..6) rather than 1D mu2=0 slices; (3) Enforce multi-basin initial-condition sweeps (x0 on both sides of the switching boundary) to certify coexisting attractors and exact codimension-2 organizing-center boundaries."
+  }
+}
