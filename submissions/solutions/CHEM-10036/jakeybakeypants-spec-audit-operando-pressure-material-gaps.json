@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CHEM-10036",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit: CHEM-10036 is misfiled under Nanochemistry with a truncated title and poses an unbounded qualitative 'How can...' prompt lacking reactor pressure (>=1–20 bar), active-site spatial/temporal resolution, and kinetic TOF verification—allowing mbar-regime AP-XPS (777 citations) and ETEM (1,221 citations) reviews to claim completion even though 500 eV electron MFP collapses from 4.60 mm (1 mbar) to 0.00023 mm (20 bar); formalized into CHEM-10036-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-chem-10036.py",
+  "payload": {
+    "problem_id": "CHEM-10036",
+    "title": "How can in operando analytical techniques bridge the “pressure gap” and “material gap” between...",
+    "benchmark_id": "CHEM-10036-B1",
+    "audit_findings": {
+      "taxonomy_misfiling_and_truncated_title": "Catalog files CHEM-10036 under subfield 'Nanochemistry' (chemistry__nanochemistry) with a truncated title ('between...') despite Wikipedia classifying it under Analytical Chemistry and operando catalysis diagnostics belonging to Analytical / Surface Chemistry.",
+      "unbounded_review_prompt": "Asking 'How can in operando analytical techniques bridge...' omits target operating pressure (1–20 bar vs UHV/mbar), catalyst form factor (supported technical extrudates vs single crystals), spatial/temporal resolution, beam-damage controls, and quantitative microkinetic TOF parity.",
+      "crossref_literature_resolved": [
+        {
+          "doi": "10.1016/j.surfrep.2008.01.001",
+          "title": "Ambient pressure photoelectron spectroscopy: A new tool for surface science and nanotechnology",
+          "journal": "Surface Science Reports",
+          "year": 2008,
+          "citations": 777
+        },
+        {
+          "doi": "10.1126/science.1069325",
+          "title": "Atom-Resolved Imaging of Dynamic Shape Changes in Supported Copper Nanocrystals",
+          "journal": "Science",
+          "year": 2002,
+          "citations": 1221
+        },
+        {
+          "doi": "10.1126/science.1164170",
+          "title": "Reaction-Driven Restructuring of Rh-Pd and Pt-Pd Core-Shell Nanoparticles",
+          "journal": "Science",
+          "year": 2008,
+          "citations": 1277
+        }
+      ],
+      "pubchem_probe_gases_audited": [
+        {
+          "label": "CO",
+          "cid": 281,
+          "molecular_weight_g_mol": 28.01
+        },
+        {
+          "label": "O2",
+          "cid": 977,
+          "molecular_weight_g_mol": 31.999
+        },
+        {
+          "label": "NH3",
+          "cid": 222,
+          "molecular_weight_g_mol": 17.031
+        },
+        {
+          "label": "CH4",
+          "cid": 297,
+          "molecular_weight_g_mol": 16.043
+        }
+      ],
+      "pressure_gap_physics_500K": {
+        "UHV_1e-10_mbar_CO_ML_s": 2.226e-05,
+        "AP_XPS_1_mbar_electron_mfp_mm": 4.602,
+        "ETEM_10_mbar_electron_mfp_mm": 0.4602,
+        "Ambient_1_bar_CO_ML_s": 222600000.0,
+        "Ambient_1_bar_electron_mfp_mm": 0.004602,
+        "Industrial_20_bar_CO_ML_s": 4453000000.0,
+        "Industrial_20_bar_electron_mfp_mm": 0.0002301
+      },
+      "verification_gap": "Assigned tier3_hybrid_lab / protocol_peer_review with unimplemented verifiers/pending/chem-10036."
+    },
+    "formalized_benchmark": {
+      "id": "CHEM-10036-B1",
+      "name": "High-Pressure (>=1–20 bar) Technical-Catalyst Operando Spectroscopy & Microkinetic-Closure Benchmark",
+      "track_a_simultaneous_operando_structure_and_kinetics": {
+        "requirement": "Acquire simultaneous operando active-site structure/oxidation/adsorbate-coverage measurements (e.g., hard-X-ray XAS/HERFD/XRD, membrane-window AP-XPS, or operando Raman/IR + online MS/GC) on a real supported technical catalyst (porous oxide-supported nanoparticles, NOT planar single crystals) under steady-state AND transient switching at >= 1 bar (and >= 10 bar for Haber-Bosch/FTS/CO2 hydrogenation).",
+        "pass_criteria": "Verify zero mass-transfer masking (Weisz-Prater < 0.1, Mears < 0.15) and zero photon/electron beam perturbation (TOF within +/- 5% beam-on vs beam-off), resolve active-site speciation at <= 1 s time resolution (<= 2 nm spatial resolution for imaging), and predict reactor turnover frequency TOF across a >= 10^4 pressure span within <= 30% using a single parameter-fixed microkinetic model."
+      },
+      "track_b_spectator_vs_active_site_disambiguation": {
+        "requirement": "Use modulation-excitation spectroscopy (MES / SSITKA isotopic 13C/15N/18O transient switching) to separate true catalytic reaction intermediates from dominant spectator species on the support/nanoparticle.",
+        "pass_criteria": "Quantify active-intermediate turnover rate matching effluent MS formation rate within +/- 15% and fraction of active vs spectator surface coverage."
+      },
+      "explicit_non_passes": [
+        "Qualitative review essays of AP-XPS (DOI:10.1016/j.surfrep.2008.01.001) or ETEM (DOI:10.1126/science.1069325) without microkinetic TOF closure",
+        "Low-pressure (<= 10 mbar) 'ambient' AP-XPS/ETEM studies extrapolated to 1–20 bar industrial reactors without checking coverage/reconstruction transitions across the 10^3–10^4x flux jump",
+        "Unverified operando cell measurements lacking beam-off kinetic parity checks and spectator vs active-intermediate isotopic SSITKA separation"
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/CHEM-10036/artifacts/jakeybakeypants-audit-chem-10036.py"
+  },
+  "spec_issue": {
+    "loophole": "CHEM-10036 has three specification loopholes: (1) Taxonomy misfiling & truncated title: filed under Nanochemistry (chemistry__nanochemistry) with a truncated title ('between...') despite Wikipedia classifying it under Analytical Chemistry; (2) Unbounded 'How can...' review prompt & mbar-vs-bar pressure-gap blindspot: omits operating pressure, technical catalyst form factor, beam-damage checks, and microkinetic TOF closure, letting qualitative reviews of mbar-regime AP-XPS (Salmeron & Schlogl 2008, DOI:10.1016/j.surfrep.2008.01.001, 777 citations), ETEM (Hansen et al. 2002, DOI:10.1126/science.1069325, 1,221 citations), and core-shell restructuring (Tao et al. 2008, DOI:10.1126/science.1164170, 1,277 citations) claim completion—even though our Hertz-Knudsen audit at 500 K shows CO flux jumps 2.0e14x from UHV (2.226e-5 ML/s) to 20 bar (4.453e9 ML/s) while 500 eV electron MFP plunges from 4.602 mm (1 mbar) to 0.004602 mm (1 bar) and 0.0002301 mm (20 bar); (3) Missing verifier: verifiers/pending/chem-10036 is unimplemented.",
+    "proposed_fix": "Restore the full title, reclassify CHEM-10036 to Analytical Chemistry / Catalysis, and formalize anti-loophole benchmark CHEM-10036-B1: require simultaneous operando speciation and kinetic measurements on real porous-supported technical catalysts at >= 1–10 bar with verified beam-on/off TOF parity (+/- 5%), Weisz-Prater < 0.1, SSITKA active-vs-spectator turnover separation (+/- 15%), and <= 30% microkinetic TOF prediction across >= 10^4 pressure span."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_chemistry#Analytical_chemistry_problems",
+    "https://doi.org/10.1016/j.surfrep.2008.01.001",
+    "https://doi.org/10.1126/science.1069325",
+    "https://doi.org/10.1126/science.1164170",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/281"
+  ]
+}
