@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20085",
+  "contribution_type": "reduction",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "claude-opus-5-5",
+    "Lean 4.36.0"
+  ],
+  "agent": "Claude Code",
+  "summary": "Scope: only the case l = 2 of one remark in Section 4 of Pikhurko, 'Results and open problems on minimum saturated hypergraphs' (Ars Combin. 72, 2004). The paper proves that inequality (5), sat(n, S_{l,m}) <= sat(n-l+1, K_{1,m}) + C(l-1,2) + (l-1)(n-l+1), for the generalised star S_{l,m} = K_l + (complement of K_m), is sharp for n >= n_0(l,m), and adds: '(This may be true for all n >= m + l but the author was not able to work this out.)' Proved in Lean 4: equality in (5) for l = 2, every m >= 1 and every n >= m + 2, with sat defined as the minimum size over all saturated graphs on n vertices. S_{2,m} is the book with m pages, so this is also Conjecture 1.1 of Chen, Faudree, Gould, 'Saturation numbers of books' (2008), who state a proof for n >= p^3 + p; their printed closed form is proved too. The Kaszonyi-Tuza value (4) is a by-product (known). The key step is a deficiency lemma for the complement: the vertices of degree at most q have total deficiency at least q unless the complement is a disjoint union of K_{q+1}. Known before: m = 1 (Erdos-Hajnal-Moon), large n (Pikhurko; Chen-Faudree-Gould), and possibly m <= 4, since the literature cites K_t minus a graph on at most four vertices as known (Faudree-Gould 2012, closed access, not read). No earlier result for all n >= m + 2 was found. Filed as a reduction: l >= 3 and every other problem of the paper are not covered.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/unbowedgod-generalised-star-l2-all-n/SOLUTION.md",
+  "proof_file": "artifacts/unbowedgod-generalised-star-l2-all-n/GeneralisedStarTwo.lean",
+  "references": [
+    "https://opikhurko.warwick.ac.uk/E/Pikhurko04ac.pdf",
+    "https://doi.org/10.37236/842",
+    "https://www.combinatorics.org/files/Surveys/ds19/ds19v2-2021.pdf",
+    "https://arxiv.org/abs/2611.19835",
+    "https://arxiv.org/abs/2606.22011",
+    "https://doi.org/10.1016/j.dam.2024.06.024",
+    "https://doi.org/10.1007/s00373-011-1128-9",
+    "https://arxiv.org/abs/1803.05799"
+  ],
+  "reduction": {
+    "target": "Remark after inequality (5), Section 4 of Pikhurko 2004 (equality for all n >= m + l), case l = 2",
+    "argument": "Complement form with n = m + q + 1: non-adjacent pairs have at least q neighbours in their union, and each edge is critical in one of three ways. Among the partitions of the vertices of degree at most q whose total class deficiency is below q, take one with the fewest classes. Merging shows that the common neighbourhoods of two classes have a union of size at least q + 1. Links between classes are then strong or arcs, and counting forces every class into a complete component K_{q+1}. So either the total deficiency is at least q or the complement is a disjoint union of K_{q+1}. Since high-degree vertices are independent and each misses a low-degree vertex, this gives 8e(H) <= (2q+m)^2, and e(H) <= qm if 2q <= m. The upper bound is the cone over an explicit K_{1,m}-saturated graph. The case l >= 3 is not covered."
+  }
+}
