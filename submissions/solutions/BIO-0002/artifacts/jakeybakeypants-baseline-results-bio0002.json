@@ -1,0 +1,152 @@
+{
+  "problem_id": "BIO-0002",
+  "audit_utc_date": "2026-11-30",
+  "data_sources": [
+    "https://www.ebi.ac.uk/chembl/api/data/activity.json",
+    "https://search.rcsb.org/rcsbsearch/v2/query"
+  ],
+  "targets": [
+    {
+      "name": "HSP90-alpha",
+      "chembl_id": "CHEMBL3880",
+      "uniprot": "P07900",
+      "chembl_equilibrium_numeric": {
+        "Ki": 163,
+        "IC50": 2010,
+        "Kd": 668,
+        "total": 2841
+      },
+      "chembl_kinetic_k_off": {
+        "raw_by_label": {
+          "k_off": 803,
+          "Koff": 3
+        },
+        "numeric_by_label": {
+          "k_off": 115,
+          "Koff": 3
+        },
+        "raw_total": 806,
+        "numeric_total": 118,
+        "null_value_pct": 85.36
+      },
+      "chembl_kinetic_k_on": {
+        "raw_by_label": {
+          "k_on": 18,
+          "Kon": 788
+        },
+        "numeric_by_label": {
+          "k_on": 18,
+          "Kon": 100
+        },
+        "raw_total": 806,
+        "numeric_total": 118
+      },
+      "chembl_residence_time_numeric": 0,
+      "equilibrium_to_numeric_k_off_ratio": 24.08,
+      "rcsb_pdb": {
+        "total_entries": 451,
+        "entries_with_nonpolymer_ligand": 424,
+        "native_kinetic_rate_fields": 0
+      }
+    },
+    {
+      "name": "EGFR",
+      "chembl_id": "CHEMBL203",
+      "uniprot": "P00533",
+      "chembl_equilibrium_numeric": {
+        "IC50": 25199,
+        "Kd": 1856,
+        "Ki": 1259,
+        "total": 28314
+      },
+      "chembl_kinetic_k_off": {
+        "raw_by_label": {
+          "k_off": 6802,
+          "Koff": 0
+        },
+        "numeric_by_label": {
+          "k_off": 0,
+          "Koff": 0
+        },
+        "raw_total": 6802,
+        "numeric_total": 0,
+        "null_value_pct": 100.0
+      },
+      "chembl_kinetic_k_on": {
+        "raw_by_label": {
+          "k_on": 0,
+          "Kon": 6802
+        },
+        "numeric_by_label": {
+          "k_on": 0,
+          "Kon": 0
+        },
+        "raw_total": 6802,
+        "numeric_total": 0
+      },
+      "chembl_residence_time_numeric": 0,
+      "equilibrium_to_numeric_k_off_ratio": null,
+      "rcsb_pdb": {
+        "total_entries": 394,
+        "entries_with_nonpolymer_ligand": 353,
+        "native_kinetic_rate_fields": 0
+      }
+    },
+    {
+      "name": "HIV-1 protease",
+      "chembl_id": "CHEMBL243",
+      "uniprot": "P04585",
+      "chembl_equilibrium_numeric": {
+        "Kd": 71,
+        "IC50": 3457,
+        "Ki": 3627,
+        "total": 7155
+      },
+      "chembl_kinetic_k_off": {
+        "raw_by_label": {
+          "k_off": 66,
+          "Koff": 0
+        },
+        "numeric_by_label": {
+          "k_off": 66,
+          "Koff": 0
+        },
+        "raw_total": 66,
+        "numeric_total": 66,
+        "null_value_pct": 0.0
+      },
+      "chembl_kinetic_k_on": {
+        "raw_by_label": {
+          "k_on": 67,
+          "Kon": 0
+        },
+        "numeric_by_label": {
+          "k_on": 67,
+          "Kon": 0
+        },
+        "raw_total": 67,
+        "numeric_total": 67
+      },
+      "chembl_residence_time_numeric": 0,
+      "equilibrium_to_numeric_k_off_ratio": 108.41,
+      "rcsb_pdb": {
+        "total_entries": 282,
+        "entries_with_nonpolymer_ligand": 239,
+        "native_kinetic_rate_fields": 0
+      }
+    }
+  ],
+  "aggregate": {
+    "total_equilibrium_numeric": 38310,
+    "total_k_off_raw": 7674,
+    "total_k_off_numeric": 184,
+    "total_k_off_null_pct": 97.6,
+    "total_k_on_raw": 7675,
+    "total_k_on_numeric": 185,
+    "equilibrium_to_numeric_k_off_ratio": 208.21,
+    "numeric_k_off_as_pct_of_equilibrium": 0.48,
+    "total_rcsb_pdb_entries": 1127,
+    "total_rcsb_pdb_with_nonpolymer_ligand": 1016
+  },
+  "audit_verdict": "SPEC_LOOPHOLES_CONFIRMED: Across 3 canonical drug targets, ChEMBL holds 38,310 numeric equilibrium affinity records (IC50/Ki/Kd) vs only 184 numeric k_off records (0.48% of equilibrium; 97.6% of 7,674 raw k_off rows have null standard_value), while RCSB PDB holds 1,016 ligand-bound structures with 0 native kinetic rate fields. Conflating PDBbind/KineticDB with kinetics and omitting k_on, induced-fit pocket RMSD, protein sequence-identity splits, ligand scaffold splits, and temperature/pH standardization leaves BIO-0002 un-evaluable and gameable."
+}

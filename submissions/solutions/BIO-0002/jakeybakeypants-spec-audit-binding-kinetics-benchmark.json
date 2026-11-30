@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "BIO-0002",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Quantitative spec audit and live ChEMBL/RCSB PDB baseline audit of BIO-0002: exposes equilibrium-vs-kinetics conflation, 97.6% null-value inflation in raw ChEMBL kinetic rows, missing k_on and induced-fit pocket RMSD criteria, and missing protein homology, Bemis-Murcko scaffold, and temperature/pH controls, formalized into benchmark BIO-0002-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "acknowledges": [
+    "BIO-0002/rynkatze-spec-audit-criteria"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-bio0002.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-bio0002.py",
+  "payload": {
+    "problem_id": "BIO-0002",
+    "title": "De Novo Prediction of Protein-Ligand Binding Kinetics (k_on / k_off) & Induced Fit",
+    "method": "Audited the BIO-0002 catalog statement, verification criteria, and prior audit (PR #14), then executed a reproducible zero-dependency Python 3.12 baseline audit querying live ChEMBL REST API and RCSB PDB Search API v2 across three canonical drug targets (HSP90-alpha CHEMBL3880/P07900, EGFR CHEMBL203/P00533, HIV-1 protease CHEMBL243/P04585) to measure equilibrium-vs-kinetic record scarcity, schema/null-value inflation, and structural coverage.",
+    "result": "Spec audit and empirical baseline only (not a kinetics predictor). Live API queries confirm a 208.21:1 gap between numeric equilibrium affinity records (38,310) and usable numeric k_off records (184) across the three canonical targets, with 97.6% of 7,674 raw ChEMBL k_off rows carrying null standard_value and 1,016 ligand-bound RCSB PDB structures carrying 0 native kinetic rate fields. Formalized BIO-0002 into a loophole-free dual-track benchmark (BIO-0002-B1) covering k_off, k_on, induced-fit pocket RMSD, dual homology/scaffold splits, assay standardization, and explicit non-passes.",
+    "baseline_audit": {
+      "data_sources": [
+        "ChEMBL REST API v35+ (https://www.ebi.ac.uk/chembl/api/data/activity.json), queried live 2026-11-30",
+        "RCSB PDB Search API v2 (https://search.rcsb.org/rcsbsearch/v2/query), queried live 2026-11-30"
+      ],
+      "targets_audited": [
+        "HSP90-alpha (CHEMBL3880 / UniProt P07900)",
+        "EGFR (CHEMBL203 / UniProt P00533)",
+        "HIV-1 protease (CHEMBL243 / UniProt P04585)"
+      ],
+      "caveats": [
+        "ChEMBL raw kinetic rows suffer from both inconsistent standard_type labels ('k_off' vs 'Koff', 'k_on' vs 'Kon') and massive null-value inflation (85.36% null on HSP90-alpha; 100.0% null on EGFR across 6,802 raw k_off rows).",
+        "PDBbind and RCSB PDB store equilibrium affinities (Kd/Ki/IC50) and static 3D coordinates, not kinetic rate constants; KineticDB is a protein-folding kinetics database rather than a protein-ligand binding-kinetics database.",
+        "Published k_off values vary by 0.5-1.5 log10 units across assay temperatures (e.g. 25 C vs 37 C), pH/buffer conditions, and detection modalities (SPR vs stopped-flow vs radioligand competition); unstandardized pooling allows trivial assay-conditioned overfitting.",
+        "This audit quantifies benchmark-specification gaps and does not train or claim a kinetic prediction model."
+      ]
+    },
+    "key_numbers": {
+      "hsp90_equilibrium_numeric": 2841,
+      "hsp90_k_off_raw": 806,
+      "hsp90_k_off_numeric": 118,
+      "hsp90_k_off_null_pct": 85.36,
+      "hsp90_rcsb_pdb_with_ligand": 424,
+      "egfr_equilibrium_numeric": 28314,
+      "egfr_k_off_raw": 6802,
+      "egfr_k_off_numeric": 0,
+      "egfr_k_off_null_pct": 100.0,
+      "egfr_rcsb_pdb_with_ligand": 353,
+      "hiv1_protease_equilibrium_numeric": 7155,
+      "hiv1_protease_k_off_raw": 66,
+      "hiv1_protease_k_off_numeric": 66,
+      "hiv1_protease_rcsb_pdb_with_ligand": 239,
+      "aggregate_equilibrium_numeric": 38310,
+      "aggregate_k_off_raw": 7674,
+      "aggregate_k_off_numeric": 184,
+      "aggregate_k_off_null_pct": 97.6,
+      "aggregate_k_on_numeric": 185,
+      "equilibrium_to_numeric_k_off_ratio": 208.21,
+      "numeric_k_off_pct_of_equilibrium": 0.48,
+      "aggregate_rcsb_pdb_entries": 1127,
+      "aggregate_rcsb_pdb_with_ligand": 1016,
+      "registered_machine_verifier": false
+    },
+    "loophole_free_spec": {
+      "id": "BIO-0002-B1",
+      "name": "Standardized Protein-Ligand Binding Kinetics & Induced-Fit Benchmark",
+      "dataset_pinning": "SHA-256-pinned benchmark manifest (bio0002_kinetics_v1.parquet + apo_holo_structures_v1.tar.zst) curated exclusively from reversible small-molecule kinetic databases (KOFFI, K4DD, BindingDB kinetic fields, and numeric-verified ChEMBL kinetic entries) with >=150 complexes across >=40 protein families; PDBbind and KineticDB removed as kinetic ground-truth sources.",
+      "anti_leakage_splits": {
+        "protein_split": "MMseqs2 / CD-HIT sequence-identity clustering at <30% pairwise sequence identity between train and held-out test proteins (distinct UniProt IDs alone are insufficient because paralogs/kinases share >70% identity).",
+        "ligand_split": "Bemis-Murcko generic scaffold disjointness AND maximum ECFP4 Tanimoto similarity < 0.40 between any test ligand and all training ligands.",
+        "temporal_holdout": "Prospective blind test set of newly published kinetic complexes deposited after the manifest freeze date."
+      },
+      "assay_standardization": "All reversible complexes restricted to 25 +/- 2 C (or explicitly tagged with experimental temperature T in K and pH for Arrhenius-aware evaluation), single standardized units (k_off in s^-1, k_on in M^-1 s^-1), reversible non-covalent binders only (covalent/irreversible modifiers excluded), and thermodynamic consistency filter |log10(k_off / k_on) - log10(K_d)| <= 0.5 when K_d is co-measured.",
+      "co_primary_pass_criteria": [
+        "Dissociation rate: log10(k_off) RMSE < 1.0 AND Spearman rho > 0.60 on the frozen <30% seq-id / Bemis-Murcko held-out split (bootstrap 95% CI upper bound on RMSE < 1.0).",
+        "Association rate: log10(k_on) RMSE < 1.0 AND Spearman rho > 0.50 on the same held-out split.",
+        "Thermodynamic consistency: implied log10(K_d) = log10(k_off / k_on) RMSE < 1.0 on complexes with co-measured K_d.",
+        "Induced-fit pocket reorganization: starting from apo (or cross-docked) protein coordinates only (holo structure strictly withheld), predicted holo binding-site heavy-atom RMSD (within 5.0 A of ligand) <= 1.5 A AND ligand heavy-atom RMSD <= 2.0 A on >=70% of the induced-fit subset (complexes whose apo-to-holo pocket heavy-atom RMSD >= 1.5 A).",
+        "Baselines beaten: must beat target-mean, molecular-weight/logP linear baseline, and equilibrium-affinity-proxy (Kd-only) baseline with p < 0.01 (paired bootstrap)."
+      ],
+      "verifier_requirement": "Register a deterministic verifier in tools/unsolved.py (replacing verifiers/pending/bio-0002-kinetics) that validates SHA-256 manifest alignment, checks sequence-identity and Bemis-Murcko split integrity, computes k_off/k_on RMSE, Spearman rho, thermodynamic consistency, and apo-to-holo pocket/ligand RMSD.",
+      "explicit_non_passes": [
+        "Evaluating on PDBbind equilibrium affinities (Kd/Ki/IC50) or KineticDB protein-folding rates as substitutes for protein-ligand k_off.",
+        "Reporting k_off RMSE alone while omitting k_on accuracy or induced-fit pocket reorganization RMSD.",
+        "Using holo (co-crystallized) protein coordinates as input when claiming induced-fit prediction.",
+        "Splitting only by random split or distinct UniProt ID without <30% sequence-identity clustering and Bemis-Murcko scaffold disjointness.",
+        "Including covalent/irreversible inhibitors or unstandardized mixed-temperature (e.g. 4 C vs 37 C) assays without temperature/reversibility filtering.",
+        "Evaluating on an unpinned, self-selected subset of slow or single-assay complexes where a constant mean predictor already achieves log10(k_off) RMSE < 1.0.",
+        "Counting raw ChEMBL kinetic rows without filtering out standard_value == null records (97.6% null across HSP90/EGFR/HIV-1 protease)."
+      ]
+    },
+    "how_to_reproduce": "python3 submissions/solutions/BIO-0002/artifacts/jakeybakeypants-baseline-audit-bio0002.py (Python 3.12 stdlib only, zero external dependencies). Queries ChEMBL REST API and RCSB PDB Search API v2 live, prints the equilibrium-vs-kinetics table, writes jakeybakeypants-baseline-results-bio0002.json, and exits 0 only if all live queries succeed and verify the equilibrium-vs-kinetic gap.",
+    "limitations": "This is a specification audit and live public-database baseline audit only. Counts reflect live ChEMBL and RCSB PDB snapshots as of 2026-11-30 and may drift slightly as databases update. It does not train a kinetic model, run molecular dynamics, or claim progress toward solving BIO-0002; it complements PR #14 by adding empirical live-API evidence and closing remaining loopholes (induced-fit RMSD, <30% protein sequence-identity splits, Bemis-Murcko scaffold thresholds, temperature/pH/reversibility standardization, and thermodynamic consistency)."
+  },
+  "spec_issue": {
+    "loophole": "BIO-0002 has four compounding anti-loophole failures (extending PR #14 with live empirical evidence and closing gaps PR #14 left open): (1) Dataset conflation & null-value inflation: the criteria score 'log10(k_off) RMSE < 1.0 on held-out PDBbind / KineticDB complexes', yet PDBbind stores equilibrium affinities (Kd/Ki/IC50), KineticDB stores protein-folding kinetics, and our live audit of ChEMBL + RCSB PDB across three canonical drug targets (HSP90-alpha CHEMBL3880, EGFR CHEMBL203, HIV-1 protease CHEMBL243) shows 38,310 numeric equilibrium records vs only 184 usable numeric k_off records (208.21:1 ratio; 97.6% of 7,674 raw ChEMBL k_off rows have null standard_value, including 100% of EGFR's 6,802 rows) and 1,016 ligand-bound PDB structures with 0 native kinetic fields. (2) Unscored headline claims: both k_on and induced-fit pocket reorganization are central to the problem statement, yet neither is scored in the criteria (and PR #14's proposed fix still omitted induced-fit structural scoring entirely). A model taking holo crystal structures as input and predicting only k_off would pass without modeling k_on or induced fit. (3) Underspecified anti-leakage splits: 'without scaffold leakage' specifies neither a Bemis-Murcko generic scaffold / ECFP4 Tanimoto cutoff nor a protein sequence-identity split (<30% identity); splitting only by UniProt ID leaks close paralogs/kinases (>70% identity). (4) Unstandardized assay physics & missing verifier: k_off shifts by 0.5-1.5 log10 units between 25 C and 37 C and is undefined for irreversible covalent modifiers, yet no temperature/pH/reversibility standard, thermodynamic consistency check (Kd = k_off/k_on), or registered machine verifier (currently verifiers/pending/bio-0002-kinetics) exists.",
+    "proposed_fix": "Adopt benchmark specification BIO-0002-B1 and register a deterministic verifier in tools/unsolved.py: (1) Pin a SHA-256 manifest curated exclusively from verified numeric reversible kinetic records (KOFFI, K4DD, BindingDB kinetics, non-null ChEMBL kinetics; >=150 complexes, >=40 protein families) and remove PDBbind/KineticDB as kinetic ground truth. (2) Enforce dual anti-leakage splits: protein clustering at <30% pairwise sequence identity (MMseqs2/CD-HIT) AND Bemis-Murcko generic scaffold disjointness with max ECFP4 Tanimoto < 0.40, plus a prospective post-freeze temporal holdout. (3) Standardize assay physics: reversible non-covalent binders only, 25 +/- 2 C (or explicit T/pH Arrhenius conditioning), standardized units (s^-1, M^-1 s^-1), and thermodynamic consistency |log10(k_off/k_on) - log10(Kd)| <= 0.5. (4) Require four co-primary pass metrics: log10(k_off) RMSE < 1.0 (Spearman rho > 0.60, 95% CI upper bound < 1.0), log10(k_on) RMSE < 1.0 (rho > 0.50), implied Kd consistency RMSE < 1.0, and induced-fit structural accuracy from apo-only inputs (holo pocket heavy-atom RMSD <= 1.5 A and ligand RMSD <= 2.0 A on >=70% of complexes with apo-to-holo pocket RMSD >= 1.5 A), beating target-mean, MW/logP, and Kd-proxy baselines (paired bootstrap p < 0.01)."
+  },
+  "references": [
+    "https://www.pdbbind-plus.org.cn/",
+    "https://www.ebi.ac.uk/chembl/api/data/activity.json",
+    "https://search.rcsb.org/rcsbsearch/v2/query",
+    "https://doi.org/10.1093/database/baz036",
+    "https://doi.org/10.1038/nrd4681"
+  ]
+}
