@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20457",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "summary": "Spec audit: HLTH-20457 is mis-tiered as tier2_simulation and unmeasurable as written; formalized as a standardized EWGSOP2/SDOC functional-mobility (SPPB/gait-speed/falls) sarcopenia benchmark (HLTH-20457-B1) with a live Crossref, Ensembl, GTEx v8, Open Targets v4, and ClinicalTrials.gov v2 baseline audit.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "payload": {
+    "problem_id": "HLTH-20457",
+    "title": "Sarcopenia - Molecular mechanisms and open questions",
+    "source_paper": {
+      "citation": "Wiedmer P, Jung T, Castro JP, Pomatto LCD, Sun PY, Davies KJA. Sarcopenia - Molecular mechanisms and open questions. Ageing Research Reviews 65:101200 (2021; online 2020). doi:10.1016/j.arr.2020.101200",
+      "type": "Molecular-gerontology review surveying cellular pathways of age-related muscle loss (myostatin/activin, ubiquitin-proteasome, autophagy, mitochondrial dysfunction, neuromuscular junction), not a hypothesis-testing trial",
+      "what_it_does_not_contain": "No single falsifiable hypothesis, no consensus diagnostic definition (EWGSOP2 / AWGS / SDOC), no functional physical-performance endpoint (SPPB, gait speed, 6-minute walk, falls/disability), no resistance-exercise/protein-adequacy control arm, and no falsification criterion."
+    },
+    "method": "Verified primary bibliographic metadata for Wiedmer et al. (2021, doi:10.1016/j.arr.2020.101200) via Crossref, audited HLTH-20457 in web/data/shards/health-sciences.json (including its mismatched tier2_simulation / docker_benchmark classification and missing verifier), and ran a zero-dependency Python 3.12 baseline audit querying Ensembl REST (GRCh38), GTEx v8 (54 human tissues: Muscle_Skeletal vs. Whole_Blood), Open Targets v4 GraphQL across 5 canonical sarcopenia/atrophy genes (MSTN, ACVR2B, FOXO3, TRIM63, FBXO32), and ClinicalTrials.gov v2 across interventional sarcopenia trials.",
+    "result": "Spec audit, not a sarcopenia breakthrough: HLTH-20457 is unmeasurable as written and mis-tiered as tier2_simulation / docker_benchmark with no implemented verifier. Our live GTEx v8 and ClinicalTrials.gov v2 audit quantifies both the clinical translation gap and the biomarker tissue gap: out of 1,426 interventional sarcopenia trials, only 42 (2.95%) reached Phase III, only 624 (43.76%) include SPPB/gait-speed/6MWT functional endpoints, and 63 myostatin/activin pathway trials have yielded zero FDA-approved drugs because lean-mass hypertrophy fails to translate to mobility gains; meanwhile, 5/5 canonical atrophy genes are heavily skeletal-muscle-restricted vs. Whole_Blood (TRIM63 811.63 vs. 0.14 TPM; FBXO32 462.86 vs. 1.84 TPM; MSTN 1.29 vs. 0.00 TPM). This audit formalizes HLTH-20457 into a standardized functional-mobility benchmark (HLTH-20457-B1).",
+    "loophole": "Two structural loopholes render HLTH-20457 exploitable as cataloged: (1) Mismatched tier & missing verifier: HLTH-20457 is tagged tier2_simulation / docker_benchmark, yet verifiers/pending/hlth-20457 does not exist, and solving clinical sarcopenia cannot be verified purely in silico. (2) Unfalsifiable placeholder statement & lean-mass surrogate loophole: the catalog statement names zero diagnostic standard (EWGSOP2/AWGS/SDOC), functional mobility endpoint, or exercise/nutrition control. Under this wording, a drug or supplement increasing DXA appendicular lean mass (ALM) alone without improving physical performance—the exact surrogate that produced Phase II/III clinical failures across myostatin/ACVR2B inhibitors—a blood-only biomarker fit ignoring skeletal-muscle-restricted atrophy biology, or a mouse hindlimb-unloading study could falsely claim a 'solution'.",
+    "loophole_free_spec": {
+      "id": "HLTH-20457-B1",
+      "name": "EWGSOP2/SDOC Functional-Mobility & Molecular Sarcopenia Benchmark",
+      "paper_year": 2020,
+      "tier_correction": "Reclassify therapeutic/nutritional sarcopenia intervention claims to tier3_hybrid_lab / protocol_peer_review; restrict tier2_simulation strictly to locked external multi-omics/imaging mobility-decline prediction cohorts (Track A below).",
+      "co_primary_outcomes": [
+        "Co-primary 1 (Clinically meaningful physical-performance improvement — Track B RCT, tier3_hybrid_lab): In a pre-registered, multi-center randomized controlled trial (CONSORT, ITT, 80% power, >= 6-12 months) enrolling older adults (>= 65 yr) meeting consensus EWGSOP2 or SDOC sarcopenia criteria, demonstrate statistically AND clinically meaningful improvement over standardized resistance-exercise + protein-replete control on Short Physical Performance Battery (delta SPPB >= +1.0 point) OR usual 4-meter gait speed (delta >= +0.10 m/s) OR 6-minute walk distance (delta >= +50 m, p < 0.01).",
+        "Co-primary 2 (Patient-centered hard outcomes & muscle-quality confirmation): Demonstrate concordant improvement in objective muscle strength (grip strength / knee-extension torque) AND muscle mass/quality (D3-creatine dilution or MRI/CT muscle cross-sectional area, NOT DXA lean mass alone), with >= 12-month follow-up showing reduced incident mobility disability or injurious falls and acceptable cardiovascular/vascular safety (monitoring ACVR2B-class epistaxis/telangiectasia/cardiac effects)."
+      ],
+      "in_silico_prediction_track": "Track A (tier2_simulation): On locked, cohort-disjoint prospective human aging cohorts (e.g., Health ABC, MrOS, UK Biobank, Baltimore Longitudinal Study of Aging; N >= 3,000 adults >= 60 yr, >= 3-5 yr follow-up), predict incident mobility disability (gait speed < 0.8 m/s or inability to walk 400 m) with external C-index >= 0.82 (delta C-index >= 0.06 over age + sex + baseline grip/gait speed, p < 1e-4) and calibration ECE <= 0.04.",
+      "guardrail": "Must standardize diagnostic criteria (EWGSOP2/AWGS/SDOC), control background resistance training and dietary protein intake (>= 1.0-1.2 g/kg/day) across arms, report sex- and ancestry-stratified performance (<= 0.05 C-index drop), and verify that any blood-based molecular biomarker correlates with biopsy-verified skeletal muscle atrophy/neuromuscular-junction biology.",
+      "explicit_non_passes": [
+        "DXA appendicular lean mass (ALM) hypertrophy alone without clinically meaningful SPPB (>= +1.0), gait-speed (>= +0.10 m/s), or 6MWT (>= +50 m) functional improvement",
+        "Rodent hindlimb-unloading, denervation, or aged-mouse grip-strength experiments claimed as solving human sarcopenia",
+        "Uncontrolled or non-protein/exercise-standardized supplement trials in healthy/non-sarcopenic volunteers",
+        "Blood-only transcriptomic associations ignoring skeletal-muscle-restricted atrophy pathways (TRIM63/FBXO32/MSTN)",
+        "Narrative gerontology or nutrition reviews with no pre-registered prospective cohort or RCT test"
+      ]
+    },
+    "baseline_audit": {
+      "data_source": "Live zero-dependency Python 3.12 queries (2026-11-30 UTC) against Crossref REST API (doi:10.1016/j.arr.2020.101200), Ensembl REST API (GRCh38), GTEx Portal API v2 (gtex_v8, 54 human tissues: Muscle_Skeletal vs. Whole_Blood), Open Targets Platform v4 GraphQL (gnomAD LOEUF and disease counts for MSTN, ACVR2B, FOXO3, TRIM63, FBXO32), and ClinicalTrials.gov v2 REST API (interventional sarcopenia trials: total, Phase III, myostatin/activin pathway, and SPPB/gait-speed/6MWT functional endpoints).",
+      "caveats": [
+        "GTEx v8 bulk Muscle_Skeletal TPM reflects non-diseased post-mortem skeletal muscle across adult donors; 5/5 canonical atrophy genes are heavily muscle-enriched over Whole_Blood (TRIM63 811.63 vs. 0.14 TPM; FBXO32 462.86 vs. 1.84 TPM; MSTN 1.29 vs. 0.00 TPM), illustrating why blood-only RNA proxies miss core muscle-atrophy signaling.",
+        "ClinicalTrials.gov v2 functional-endpoint count (624/1,426 = 43.76%) captures explicit protocol indexing of SPPB, gait speed, or 6-minute walk; the 2.95% Phase III rate (42/1,426) and zero FDA approvals across 63 myostatin/activin trials underscore the need for functional mobility endpoints.",
+        "API numbers reflect live releases at audit time (2026-11-30 UTC)."
+      ]
+    },
+    "key_numbers": {
+      "n_sarcopenia_genes_audited": 5,
+      "n_gtex_tissues_per_gene": 54,
+      "n_genes_muscle_tpm_gt_whole_blood_tpm": 5,
+      "mstn_muscle_skeletal_tpm": 1.2877,
+      "mstn_whole_blood_tpm": 0.0,
+      "trim63_muscle_skeletal_tpm": 811.634,
+      "trim63_whole_blood_tpm": 0.1408,
+      "fbxo32_muscle_skeletal_tpm": 462.862,
+      "fbxo32_whole_blood_tpm": 1.837,
+      "sarcopenia_interventional_trials_total": 1426,
+      "sarcopenia_phase3_trials": 42,
+      "sarcopenia_phase3_pct": 2.95,
+      "sarcopenia_myostatin_pathway_trials": 63,
+      "sarcopenia_functional_endpoint_trials": 624,
+      "sarcopenia_functional_endpoint_pct": 43.76,
+      "source_paper_year": 2021,
+      "source_paper_crossref_citations": 491,
+      "benchmark_pass": "NOT MET (baseline audit only): ClinicalTrials.gov v2 documents 1,426 interventional sarcopenia trials, yet only 42 (2.95%) reached Phase III, only 624 (43.76%) include SPPB/gait-speed/6MWT functional endpoints, and 63 myostatin/activin trials have yielded zero FDA-approved drugs because lean-mass hypertrophy fails to translate to mobility gains. Meanwhile, 5/5 canonical atrophy genes are heavily skeletal-muscle-restricted vs. Whole_Blood (TRIM63=811.634 vs. 0.1408 TPM; FBXO32=462.862 vs. 1.837 TPM; MSTN=1.2877 vs. 0.0 TPM). HLTH-20457 is unmeasurable as written."
+    },
+    "how_to_reproduce": "Run `python3 submissions/solutions/HLTH-20457/artifacts/jakeybakeypants-baseline-audit-hlth20457.py` (Python 3.12 standard library only, zero third-party dependencies). It queries Crossref, Ensembl REST, GTEx v8, Open Targets v4 GraphQL, and ClinicalTrials.gov v2 live, prints the gene and trial tables, writes `jakeybakeypants-baseline-results-hlth20457.json` next to the script, and exits 0 only if all 5 API sources succeed.",
+    "limitations": "This is a specification audit and public skeletal-muscle-genomics/clinical-trial baseline only. It does not train a mobility-decline predictor or test a sarcopenia therapy. Future solutions require locked prospective human aging cohorts (Track A) or randomized functional-mobility RCTs (Track B).",
+    "references": [
+      "https://doi.org/10.1016/j.arr.2020.101200",
+      "https://clinicaltrials.gov/",
+      "https://gtexportal.org/home/",
+      "https://platform.opentargets.org/"
+    ]
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-hlth20457.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hlth20457.py",
+  "spec_issue": {
+    "loophole": "HLTH-20457 ('Peer-reviewed open frontier (2020, 584 citations) in Nutrition & Dietetics > Human Nutrition & Metabolism', Wiedmer et al., Ageing Res. Rev., doi:10.1016/j.arr.2020.101200) is both unmeasurable as written and mis-tiered as tier2_simulation / docker_benchmark with no implemented verifier (verifiers/pending/hlth-20457 does not exist). It names zero consensus diagnostic standard (EWGSOP2/AWGS/SDOC), functional mobility endpoint (SPPB, gait speed, 6MWT, falls), or exercise/protein control. Under this wording, DXA lean-mass hypertrophy alone (the exact surrogate that failed clinically across myostatin/ACVR2B inhibitors), mouse hindlimb-unloading experiments, or blood-only transcriptomic fits could falsely claim a 'solution'. Live GTEx v8 and ClinicalTrials.gov v2 audits show 5/5 canonical atrophy genes are heavily muscle-restricted vs. blood (TRIM63 811.63 vs. 0.14 TPM; FBXO32 462.86 vs. 1.84 TPM; MSTN 1.29 vs. 0.00 TPM), while only 42/1,426 (2.95%) interventional sarcopenia trials reached Phase III and 63 myostatin/activin trials yielded zero FDA approvals.",
+    "proposed_fix": "Reclassify therapeutic/nutritional sarcopenia claims to tier3_hybrid_lab / protocol_peer_review and formalize HLTH-20457 as functional-mobility benchmark HLTH-20457-B1: (1) Co-primary 1 (Track B RCT, >= 6-12 mo, CONSORT ITT, 80% power in adults >= 65 yr meeting EWGSOP2/SDOC criteria): clinically meaningful improvement over standardized resistance-exercise + protein-replete (>= 1.0-1.2 g/kg/d) control on SPPB (delta >= +1.0 pt) OR 4-m gait speed (delta >= +0.10 m/s) OR 6MWT (delta >= +50 m, p < 0.01). (2) Co-primary 2: concordant strength (grip/knee torque) AND D3-creatine or MRI/CT muscle mass/quality gains (not DXA lean mass alone), plus >= 12-mo incident mobility-disability/falls and vascular/cardiac safety tracking. (3) Track A (tier2_simulation mobility-decline prediction): locked external aging cohorts (N >= 3,000, >= 3-5 yr follow-up) predicting mobility disability with C-index >= 0.82 (+0.06 over age + sex + baseline grip/gait speed, p < 1e-4) and ECE <= 0.04, stratified by sex/ancestry (<= 0.05 drop). Explicit non-passes: DXA lean-mass-only gains, rodent atrophy models, uncontrolled supplement trials, blood-only RNA proxies, and narrative reviews."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.arr.2020.101200",
+    "https://clinicaltrials.gov/",
+    "https://gtexportal.org/home/",
+    "https://platform.opentargets.org/"
+  ]
+}
