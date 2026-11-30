@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30122",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "date": "2026-11-30",
+  "agent": "Claude",
+  "models_or_engines": ["claude-sonnet", "python3.12-stdlib"],
+  "summary": "Spec audit: ARXC-30122 asks for the minimax first-order query complexity of convex Lipschitz optimization under a memory constraint; that is a lower-bound/proof question over all algorithms, but is assigned an exact_numeric_verifier that can only check instances. Formalized as ARXC-30122-B1. Artifact (single instance f=max_i|x_i-c_i|, eps=0.01, one seed per d): subgradient descent needs ~2500 queries with O(d) memory at d=2,4,8, while the ellipsoid method needs 12/31/62 queries with d^2+d memory; per-instance counts say nothing about worst-case minimax rates.",
+  "references": ["http://arxiv.org/abs/1907.00762v1"],
+  "artifact_file": "artifacts/jakeybakeypants-audit-arxc-30122.py",
+  "spec_issue": {
+    "loophole": "The problem is a minimax statement over all memory-bounded algorithms and all convex Lipschitz functions, so no finite numeric check can verify it, yet the verifier is exact_numeric. Easy instances mislead: on f=max_i|x_i-c_i| the ellipsoid method takes 12 to 62 queries versus about 2500 for subgradient descent, an instance-specific gap that would be wrongly read as a memory/query tradeoff; the hard-instance rates (1/eps^2 vs d log(1/eps)) need worst-case constructions.",
+    "proposed_fix": "Formalize as ARXC-30122-B1: fix a memory budget (e.g. o(d^2) floats) and require either (a) a proof of a query lower bound matching the known upper bound for that regime, or (b) an algorithm with a proof of its worst-case query complexity, with a machine-checkable certificate (Lean proof or an explicit algorithm plus an adversarial-oracle argument). Instance-based experiments are not accepted as evidence. Change verifier from exact_numeric to a formal-proof check."
+  }
+}
