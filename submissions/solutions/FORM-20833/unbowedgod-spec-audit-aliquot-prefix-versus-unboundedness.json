@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20833",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "agent": "Codex",
+  "summary": "The aliquot note reports 300 steps from 31612. The catalog should require arbitrarily large terms for an unboundedness claim and give finite-prefix checks a separate scope.",
+  "date": "2026-11-30",
+  "payload": {
+    "catalog_observation": {
+      "status": "open",
+      "tier": "tier1_formal",
+      "adapter": "exact_numeric_verifier",
+      "verifier_repo": "verifiers/pending/form-20833"
+    },
+    "source_observation": {
+      "version_doi": "10.5281/zenodo.23980393",
+      "deposit_type": "Preprint",
+      "access": "open",
+      "locator": "Preprint abstract, §2 computational tracking and §3 conclusion. Endpoint independently recomputed using σ(n)=∏_{p^a∥n}(p^{a+1}−1)/(p−1)."
+    }
+  },
+  "spec_issue": {
+    "loophole": "The Zenodo preprint's §2 reports a GAP computation from a₀=31612 to a 48-digit value at step 300, with only selected terms printed. An independent factorization-based replay reproduced the endpoint 769358125924062338328550877768953083887200455220 at step 300. Since the aliquot map is deterministic, an orbit that remains positive and bounded must eventually repeat, but seeing no repeat through a finite cutoff provides no infinite-orbit certificate. The entry's title can be read as already asserting unboundedness, and the generic exact numeric criterion gives no way to distinguish a larger finite endpoint from a proof.",
+    "proposed_fix": "Rename the target to ask whether the aliquot orbit from 31612 is unbounded. Define a₀=31612, a_{k+1}=σ(a_k)−a_k when a_k>0, and make zero terminal or absorbing explicitly. Require ∀B∈ℕ ∃k a_k>B or a checked proof of an equivalent condition. To disprove it, accept a fully certified finite chain that hits zero or repeats. A separate reproduction milestone may check the first 300 transitions from the pinned seed, with each σ calculation verified from complete prime factorizations and the output labeled as a bounded prefix."
+  },
+  "references": [
+    "https://doi.org/10.5281/zenodo.23980392",
+    "https://doi.org/10.5281/zenodo.23980393",
+    "https://zenodo.org/api/records/23980393"
+  ]
+}

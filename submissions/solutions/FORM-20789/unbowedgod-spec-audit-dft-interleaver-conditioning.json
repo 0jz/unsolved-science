@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20789",
+  "contribution_type": "spec_audit",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "Codex gpt-6.2-sol"
+  ],
+  "agent": "Codex",
+  "summary": "EUSIPCO §4 asks several distinct interleaver and conditioning questions. Specify the same-rate baseline and require a worst-case certificate across burst locations.",
+  "date": "2026-11-30",
+  "payload": {
+    "catalog_observation": {
+      "status": "open",
+      "tier": "tier1_formal",
+      "adapter": "exact_numeric_verifier",
+      "verifier_repo": "verifiers/pending/form-20789"
+    },
+    "source_observation": {
+      "version_doi": "10.5281/zenodo.38488",
+      "deposit_type": "Conference paper",
+      "access": "open",
+      "locator": "EUSIPCO §§2–4, particularly Figure 3 and its accompanying questions."
+    }
+  },
+  "spec_issue": {
+    "loophole": "The DOI redeposits the 2004 EUSIPCO conference paper, pp. 889–892. Section 4 distinguishes best and worst nontrivial permutations, average performance over permutations, and unfavorable non-bursty error patterns for a fixed permutation. Figure 3 samples 100 permutations for contiguous erasures and compares against a one-channel DFT code of the same rate. The catalog leaves the target undetermined. A contributor could optimize one easy burst location or choose a different rate, report a smaller condition number, and leave the worst-case and average questions untouched. Sections 2–3 also distinguish unknown-location error conditioning from known-location erasure conditioning.",
+    "proposed_fix": "Use the EUSIPCO proceedings as the primary source and split the §4 questions. For a bounded minimax milestone, fix block parameters, redundancy, burst length, shared versus per-path erasure masks, the normalized one- and two-channel operators, and spectral condition number (with rank-deficient cases scored as infinite). Have the verifier reconstruct the operators for every permitted cyclic burst start and certify the submitted permutation's worst case against the pinned one-channel baseline. Proving optimality additionally requires covering all allowed permutations or a matching lower bound. A separate average-case milestone needs its permutation law and an explicit aggregation rule."
+  },
+  "references": [
+    "https://doi.org/10.5281/zenodo.38488",
+    "https://zenodo.org/api/records/38488",
+    "https://www.eurasip.org/Proceedings/Eusipco/Eusipco2004/defevent/papers/cr1597.pdf"
+  ]
+}
