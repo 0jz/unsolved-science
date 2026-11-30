@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20011",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit: PHYS-20011 points to Wang et al. (2015/2016, IEEE TASE, DOI 10.1109/tase.2015.2464234; 270 Crossref / 323 OpenAlex citations) using generic boilerplate with zero plant time-series model, alarm-flood definition, or missed-alarm safety cap under tier1_formal exact_numeric_verifier. Our exact Markov-chain Average Run Length (ARL) check on X_t ~ N(mu, 1) with trip point x_tp=1.5 exposes a silence-hacking loophole: inflating an on-delay timer from n=3 to n=15 collapses False Alarm Rate from 2.783e-4 to 2.199e-18 while exploding fault-detection delay ARL1 by 124.559x (from 6.5625 to 817.4182 samples). Formalizes anti-loophole benchmark PHYS-20011-B1.",
+  "references": [
+    "https://doi.org/10.1109/tase.2015.2464234",
+    "https://openalex.org/W2328630450"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20011.py",
+  "payload": {
+    "benchmark_id": "PHYS-20011-B1",
+    "loophole": "Catalog entry PHYS-20011 wraps a broad 2015/2016 overview of industrial alarm systems in generic OpenAlex boilerplate with no process signal model, EEMUA 191 / ISA-18.2 alarm-flood criterion, or safety bound under exact_numeric_verifier. If alarm-reduction targets omit an explicit Missed Alarm Rate (MAR) and Average Alarm Delay (ARL1) ceiling, an exploitative delay-timer or deadband suppressor (e.g. n=15 consecutive samples vs. n=3 on N(0,1)/N(2,1) at x_tp=1.5) drives FAR to 2.199e-18 while delaying real fault alarms by 817.4182 samples (124.559x worse than n=3).",
+    "proposed_fix": "PHYS-20011-B1: Replace the survey stub with a multi-tag multivariate alarm rationalization benchmark (fixed Tennessee Eastman / industrial flood traces) requiring simultaneous enforcement of: (1) false-alarm / chattering reduction to EEMUA 191 targets (<= 1 alarm per 10 min steady-state and chattering index <= 0.05), (2) hard fault-safety constraints (MAR <= 0.01 and detection delay AAD / ARL1 <= 10 samples), and (3) causal online execution (no future lookahead).",
+    "key_numbers": {
+      "crossref_citations": 270,
+      "openalex_citations": 323,
+      "p0_exceedance": 0.066807,
+      "p1_exceedance": 0.691462,
+      "arl0_n3": 3592.7688,
+      "arl1_n3": 6.5625,
+      "arl0_n15": 4.546523554968172e17,
+      "far_n15": 2.1994827210501507e-18,
+      "arl1_n15": 817.4182,
+      "delay_explosion_n15_vs_n3": 124.559
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20011/artifacts/jakeybakeypants-audit-phys-20011.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20011 cites a 2015/2016 IEEE TASE overview of industrial alarm systems with generic boilerplate and zero signal model, flood threshold, or safety constraint under tier1_formal exact_numeric_verifier. Without an explicit Missed Alarm Rate (MAR) and detection-delay (ARL1) cap, alarm suppression ('silence hacking') via large delay timers (n=15) eliminates false alarms (FAR=2.199e-18) while delaying fault detection 124.559x (ARL1=817.4182 samples).",
+    "proposed_fix": "Formalize benchmark PHYS-20011-B1: evaluate causal online alarm-rationalization algorithms on fixed multivariate plant-fault traces with joint EEMUA 191 steady-state/chattering limits and hard safety bounds (MAR <= 0.01, ARL1 <= 10 samples)."
+  }
+}
