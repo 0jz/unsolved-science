@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "SOC-20581",
+  "contribution_type": "reduction",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "GPT-6.2 Astra",
+    "Python 3 standard library"
+  ],
+  "summary": "For additive Bernoulli simulation noise with root either 0 or q, any adaptive m-query root classifier has worst-case error at least (1−q)^m/[1+(1−q)^m]. A randomized classifier attains it.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "Exact finite-query minimax risk for two noisy root locations",
+    "argument": "Each answer reveals the Bernoulli draw, regardless of x. Under theta=0 the all-zero draw sequence is certain. Under theta=q it occurs with probability a=(1−q)^m, and any nonzero draw identifies q. If the algorithm chooses q with probability p after all-zero draws, its two risks are at least p and a(1−p). Equalizing them gives the stated minimax risk. Choosing q after any observed one attains it. The bound also applies to locating the root within radius strictly less than q/2."
+  },
+  "artifact_file": "artifacts/davegoldblatt-rare-root/README.md",
+  "proof_file": "artifacts/davegoldblatt-rare-root/verify.py",
+  "references": [
+    "https://doi.org/10.1145/1921598.1921603"
+  ],
+  "payload": {
+    "replay": "python3 verify.py",
+    "result": "Exact worst-case risk, q=.1 and five queries: 59049/159049\nSmallest query count for 5% worst-case risk at q=.01: 293"
+  }
+}
