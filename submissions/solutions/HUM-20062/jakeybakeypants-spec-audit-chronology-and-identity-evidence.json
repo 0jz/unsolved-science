@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HUM-20062",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "chatgpt"
+  ],
+  "summary": "Forty-eight atlas sites have gazetteer links without an explicit controlled Late Bronze Age code, and 41 sites have multiple linked gazetteer IDs.",
+  "date": "2026-11-30",
+  "payload": {
+    "baseline_audit": "Join the official Zenodo sites, period assignment, controlled period vocabulary and Pleiades link tables by the atlas site identifier. Count explicit controlled period ID 3, flag free-text LBA tokens only on rows without a mapped controlled ID, canonicalize Pleiades numeric IDs, and count link ambiguity in either direction. Report the full atlas and fixed province panels. Controlled label absence is not field evidence of absence of settlement.",
+    "loophole_free_spec": {
+      "id": "HUM-20062-B1",
+      "scope": "A candidate-evidence benchmark for Late Bronze Age western Anatolian toponyms. A calibrated candidate match is an intermediate task for historical geography.",
+      "data": "Freeze the four named LuwianSiteAtlas CSVs from Zenodo 17128262 by SHA-256 and retain provider keys. An independent expert panel must separately archive published stratigraphic or ceramic evidence, normalized date ranges, and dated text passages for a predeclared set of documented and disputed historical place claims. Include evidence citation types and uncertainty labels in the annotation guide. Atlas links are inputs and attest to semantic correspondence, while the expert dossier supplies independently adjudicated output labels.",
+      "splits": "Use Eskisehir, Afyonkarahisar and Manisa for development. Lock model and period vocabulary before evaluating the coastal group (Aydin, Izmir, Mugla, Canakkale) and inland group (Denizli, Kutahya, Usak). Keep linked Pleiades IDs, shared text dossiers and repeated site identifiers in the same split. If an entity joins development and evaluation provinces, remove the whole component from development. Report retained coverage. The independent panel freezes one positive and one unresolved evaluation set per group; with fewer than 20 confirmed identities and 20 unresolved identities in either group the identity benchmark remains unscored.",
+      "outputs": "For each dossier output chronology state (LBA supported, LBA contradicted, unresolved) plus a unique site only when supported by text and site evidence, or an explicit unresolved candidate set otherwise. Provide one or more verified citations for each supported period and identity claim. A controlled code can support an atlas-level statement but cannot override adjudicated primary evidence. A modern coordinate or shared identifier does not distinguish contemporaneous source claims.",
+      "co_primary_pass_criteria": [
+        "Chronology macro-F1 at least 0.90 across the three expert labels in both panels. Use at least 20 labeled cases per class per panel, or report the class as undersampled and withhold a full pass.",
+        "For exact unique-site assertions report precision and recall independently and require at least 0.90 precision and 0.75 recall in each panel. An assertion on an unresolved reference is a false positive. A wrong site on a confirmed reference counts as a false positive and false negative. An abstention on a confirmed reference counts as a false negative."
+      ],
+      "guards": "Every retained definitive identity needs at least one dated textual argument and one independently cited chronological or archaeological argument, reproduced by two reviewers. Re-run the geocode/link-only control on the same labels and require zero unsupported forced matches on dedicated one-to-many and cross-period negative controls. Preserve uncertainty and report candidates when source identity remains disputed. Historical geography claims beyond this benchmark need independent expert interpretation."
+    },
+    "explicit_non_passes": [
+      "Equating a Pleiades link, coordinate, gazetteer proximity or atlas membership with independent LBA occupation or unique identity.",
+      "Treating unlabeled, unnormalized or missing chronological evidence as definitive occupation absence.",
+      "Selecting the first linked ID, collapsing a multi-link candidate set without cited evidence, or counting related source dossiers as independent held-out evidence.",
+      "Describing benchmark agreement with a fixed dossier as resolution of disputed historical geography."
+    ],
+    "limitations": "The empirical baseline evaluates public catalog structure and does not adjudicate an ancient toponym. Controlled labels may omit variant or incomplete dates. The proposed scoring track requires independent annotated dossiers before its numeric thresholds can be exercised.",
+    "key_numbers": {
+      "atlas": {
+        "atlas_site_records": 483,
+        "sites_with_valid_pleiades_links": 483,
+        "sites_with_explicit_controlled_LBA": 435,
+        "linked_without_explicit_controlled_LBA": 48,
+        "linked_without_controlled_LBA_but_free_text_LBA_token": 5,
+        "sites_with_multiple_distinct_pleiades_ids": 41,
+        "distinct_pleiades_ids": 370,
+        "pleiades_ids_linked_to_multiple_atlas_sites": 112
+      },
+      "development_provinces": {
+        "atlas_site_records": 165,
+        "sites_with_valid_pleiades_links": 165,
+        "sites_with_explicit_controlled_LBA": 145,
+        "linked_without_explicit_controlled_LBA": 20,
+        "linked_without_controlled_LBA_but_free_text_LBA_token": 1,
+        "sites_with_multiple_distinct_pleiades_ids": 14,
+        "distinct_pleiades_ids": 104,
+        "pleiades_ids_linked_to_multiple_atlas_sites": 51
+      },
+      "coastal_holdout_provinces": {
+        "atlas_site_records": 104,
+        "sites_with_valid_pleiades_links": 104,
+        "sites_with_explicit_controlled_LBA": 102,
+        "linked_without_explicit_controlled_LBA": 2,
+        "linked_without_controlled_LBA_but_free_text_LBA_token": 0,
+        "sites_with_multiple_distinct_pleiades_ids": 5,
+        "distinct_pleiades_ids": 126,
+        "pleiades_ids_linked_to_multiple_atlas_sites": 21
+      },
+      "inland_holdout_provinces": {
+        "atlas_site_records": 113,
+        "sites_with_valid_pleiades_links": 113,
+        "sites_with_explicit_controlled_LBA": 94,
+        "linked_without_explicit_controlled_LBA": 19,
+        "linked_without_controlled_LBA_but_free_text_LBA_token": 3,
+        "sites_with_multiple_distinct_pleiades_ids": 14,
+        "distinct_pleiades_ids": 51,
+        "pleiades_ids_linked_to_multiple_atlas_sites": 25
+      }
+    },
+    "how_to_reproduce": "Run python3 submissions/solutions/HUM-20062/artifacts/jakeybakeypants-baseline-audit-hum-20062.py from the repository root with Python 3.10 or newer. The standard-library script writes the adjacent JSON. The script downloads the specified Zenodo CSVs and records their individual SHA-256 fingerprints."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-baseline-results-hum-20062.json",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-hum-20062.py",
+  "spec_issue": {
+    "loophole": "The catalog omits an evidence rule for proposed geographical identifications. A geocoded site or linked gazetteer entity can be counted as a Late Bronze Age match even if the atlas gives no explicit controlled LBA label. All 483 atlas sites have a Pleiades link, but 48 lack that label and 5 of those have unresolved free-text LBA variants that require review. Forty-one sites link to multiple Pleiades IDs, so source linkage alone cannot select a unique historical identity.",
+    "proposed_fix": "Require explicit chronology evidence independently of gazetteer linkage, preserve unresolved period variants, and score identity candidates separately using citations and expert-reviewed ambiguity labels."
+  },
+  "references": [
+    "https://openalex.org/W133170962",
+    "https://doi.org/10.1038/s41597-025-06241-9",
+    "https://doi.org/10.5281/zenodo.17128262"
+  ]
+}
