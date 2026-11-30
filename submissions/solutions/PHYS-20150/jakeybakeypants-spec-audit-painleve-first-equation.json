@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20150",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of PHYS-20150 (Qin & Lu, Acta Math. Appl. Sin. 2008): exposes Fluid Dynamics subfield misfiling for a pure Painlevé-I ODE note, missing abstract in Crossref/OpenAlex, paywalled source, unimplemented verifier (verifiers/pending/phys-20150), and movable double-pole blow-up loopholes, formalizing PHYS-20150-B1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-audit-phys-20150.py",
+  "payload": {
+    "problem_id": "PHYS-20150",
+    "title": "A note on an open problem about the first Painlevé equation",
+    "formalized_benchmark_id": "PHYS-20150-B1",
+    "source_paper": {
+      "doi": "10.1007/s10255-005-5153-4",
+      "authors": [
+        "Hui-zeng Qin",
+        "You-min Lu"
+      ],
+      "journal": "Acta Mathematicae Applicatae Sinica, English Series",
+      "volume": "24",
+      "issue": "2",
+      "pages": "203-210",
+      "published": "2008-04",
+      "openalex_id": "https://openalex.org/W2398510437",
+      "crossref_cited_by_count": 7,
+      "openalex_cited_by_count": 8,
+      "openalex_oa_status": "closed",
+      "crossref_references_count": 4,
+      "has_openalex_abstract": false,
+      "has_crossref_abstract": false
+    },
+    "benchmark_spec_b1": {
+      "id": "PHYS-20150-B1",
+      "target_task": "Exact connection-formula / movable-pole / Boutroux-asymptotics benchmark for the first Painlevé equation y'' = 6*y^2 + x (both Lean 4 / formal Riemann-Hilbert connection theorem OR high-precision complex/real movable-pole & tronquée separatrix certification).",
+      "required_guarantees": [
+        "Disambiguate the unnamed 'open problem' in Qin & Lu (2008) into a formal mathematical target (real/complex connection problem for tritronquée / separatrix initial data y(0), y'(0) or movable double-pole location x_p).",
+        "Handle movable double poles y(x) ~ (x - x_p)^(-2) via Laurent/Riccati/Padé or complex-contour analytic continuation rather than crashing on real-axis blow-up.",
+        "Certify pole positions x_p and Boutroux separatrix initial values (y(0), y'(0)) to <= 1e-12 precision using arbitrary-precision / interval arithmetic or formal Riemann-Hilbert proofs."
+      ],
+      "explicit_non_passes": [
+        "Unbound real-axis fixed-step RK4 solvers that crash at movable double poles (x_p = 2.6156 for (0,0), 1.7052 for (0,1), 1.2067 for (1,0))",
+        "Restricting tests to short intervals [0, 1.0] before the first movable double pole",
+        "Treating Painlevé I as a Fluid Dynamics simulation problem without resolving the absent abstract from paywalled DOI 10.1007/s10255-005-5153-4"
+      ]
+    },
+    "live_audit_results_file": "artifacts/jakeybakeypants-audit-phys-20150-results.json",
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/PHYS-20150/artifacts/jakeybakeypants-audit-phys-20150.py"
+  },
+  "spec_issue": {
+    "loophole": "PHYS-20150 has four specification loopholes: (1) Domain & subfield misfiling: it files a pure integrable-systems / complex-ODE note by Qin & Lu (Acta Math. Appl. Sin. Engl. Ser. 24(2):203-210, 2008; DOI 10.1007/s10255-005-5153-4) under Physics & Astronomy > Fluid Dynamics; (2) Total statement opacity: the paper is paywalled (oa_status='closed', 4 references), has ZERO abstract in both Crossref and OpenAlex, and the 153-character catalog statement is generic boilerplate that never states which 'open problem about the first Painlevé equation' is posed; (3) verifiers/pending/phys-20150 does not exist under tier1_formal / exact_numeric_verifier; (4) Our live RK4 integration of y''=6y^2+x (h=5e-4) shows all four tested initial conditions from x=0 hit movable double poles on x>0 (x_p=1.206737 for (1,0), 1.705162 for (0,1), 2.615571 for (0,0), 2.888484 for (0,-1) with Laurent coefficient 1.0), breaking fixed-interval solvers unless complex-contour / Laurent continuation is specified.",
+    "proposed_fix": "Reclassify PHYS-20150 out of Fluid Dynamics into Pure Mathematics / Integrable Systems (Special Functions & ODEs), obtain/quote the exact problem from Qin & Lu (2008), and formalize PHYS-20150-B1: require either a formal Riemann-Hilbert / asymptotic theorem or arbitrary-precision Laurent/contour certification of Painlevé-I movable double poles x_p and real/complex separatrix initial data to <= 1e-12 precision."
+  },
+  "references": [
+    "https://doi.org/10.1007/s10255-005-5153-4",
+    "https://api.crossref.org/works/10.1007/s10255-005-5153-4",
+    "https://api.openalex.org/works/https://doi.org/10.1007/s10255-005-5153-4"
+  ]
+}
