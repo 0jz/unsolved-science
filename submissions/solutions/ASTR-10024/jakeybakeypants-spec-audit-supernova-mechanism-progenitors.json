@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10024",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "summary": "Spec audit and live Crossref + OpenAlex baseline audit of ASTR-10024 ('Supernova'): exposes conflation of non-imploding Type Ia thermonuclear explosions (1.2e51 erg C/O runaway) with core-collapse SNe (2.586e53 erg NS binding energy, 0.387% neutrino coupling to 1 Bethe, 1.688e51 erg Fe-photodissociation sink per 0.1 M_sun), missing 3D vs 1D neutrino-convection dimensionality constraints, omitted Red Supergiant progenitor mass-gap/explodability targets, compound two-part prompt, and missing verifiers/pending/astr-10024 under tier1_formal, formalized into benchmark ASTR-10024-B1.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "artifact_file": "artifacts/jakeybakeypants-audit-results-astr-10024.json",
+  "proof_file": "artifacts/jakeybakeypants-audit-astr-10024.py",
+  "payload": {
+    "problem_id": "ASTR-10024",
+    "title": "Supernova",
+    "method": "Audited the ASTR-10024 catalog entry and local verifier directory, then ran a zero-dependency Python 3.12 script querying live Crossref REST API and OpenAlex REST API metadata for 5 canonical core-collapse and Type Ia supernova papers, and computing exact neutron-star gravitational binding energies, Fe-56 photodissociation shock energy sinks, neutrino-coupling percentages, and Type Ia nuclear burning energies.",
+    "result": "Spec audit and live empirical baseline only (not a 3D neutrino-hydrodynamic simulation). Confirms verifiers/pending/astr-10024 does not exist and demonstrates that a 1.4 M_sun -> 12 km neutron star releases 2.586e53 erg in neutrinos (requiring 0.387% coupling for 1e51 erg), whereas Fe photodissociation of 0.1 M_sun consumes 1.688e51 erg (stalling 1D bounce shocks), and Type Ia supernovae burn ~1 M_sun C/O -> Ni-56 (1.2e51 erg) without stellar-core implosion. Formalized into benchmark ASTR-10024-B1.",
+    "baseline_audit": {
+      "data_sources": [
+        "Crossref REST API (https://api.crossref.org/works/), queried live 2026-11-30",
+        "OpenAlex REST API (https://api.openalex.org/works/), queried live 2026-11-30",
+        "Repository catalog shard web/data/shards/physical-sciences.json and local verifier path check"
+      ],
+      "caveats": [
+        "Crossref and OpenAlex citation counts reflect live snapshots as of 2026-11-30.",
+        "Uniform-sphere 0.6 * G * M^2 / R binding energy (2.586e53 erg at 12 km, 1.034e53 erg at 30 km) is a Newtonian baseline; GR relativistic corrections increase binding energy by ~15-25%.",
+        "This submission formalizes an anti-loophole supernova benchmark (ASTR-10024-B1)."
+      ]
+    },
+    "key_numbers": {
+      "verifier_exists": false,
+      "conflates_type_ia_and_ccsn": true,
+      "ns_1_4msun_12km_binding_erg": 2.586e+53,
+      "pns_1_4msun_30km_binding_erg": 1.034e+53,
+      "fe_photodissoc_0_1msun_erg": 1.688e+51,
+      "fe_photodissoc_0_5msun_erg": 8.441e+51,
+      "canonical_1bethe_erg": 1e+51,
+      "required_neutrino_coupling_pct": 0.387,
+      "type_ia_thermonuclear_1msun_co_erg": 1.2e+51,
+      "janka_2001_crossref_cites": 259,
+      "smartt_2009_crossref_cites": 1142,
+      "janka_2012_crossref_cites": 1042,
+      "maoz_2014_crossref_cites": 913,
+      "vartanyan_2022_crossref_cites": 63
+    },
+    "benchmark_spec": {
+      "benchmark_id": "ASTR-10024-B1",
+      "required_observables": [
+        "Partition supernova classes explicitly: (A) Core-Collapse SNe (Types II/Ib/Ic, electron-capture, magnetorotational hypernovae, pair-instability SNe) vs (B) Thermonuclear Type Ia SNe (single-degenerate vs double-degenerate WD mergers, which do NOT undergo core implosion).",
+        "For CCSN shock revival, forbid 1D artificial neutrino-luminosity boosting; require 3D multi-group neutrino-radiation hydrodynamics resolving convection/SASI (tau_adv / tau_heat > 1) and GR/nuclear-EOS effects without uncalibrated heating multipliers.",
+        "Validate 3D explosion outcomes jointly across progenitor compactness xi_2.5 against observed Type II-P explosion energies (~0.5-1.5e51 erg), 56Ni yields (~0.01-0.1 M_sun), NS kick velocities, and the Red Supergiant progenitor mass ceiling (~17-18 M_sun, Smartt 2009) / failed-SN black-hole island.",
+        "For Type Ia progenitors, require simultaneous fit to delay-time distributions (DTD ~ t^-1), SN Ia rate per stellar mass, surviving companion limits, and Ni-56/IME stratified ejecta spectra (Maoz et al. 2014)."
+      ]
+    },
+    "how_to_reproduce": "/opt/homebrew/bin/python3.12 submissions/solutions/ASTR-10024/artifacts/jakeybakeypants-audit-astr-10024.py",
+    "limitations": "Specification and live literature/energy-budget baseline audit only; does not execute 3D general-relativistic neutrino-radiation hydrodynamic CCSN or Type Ia detonation simulations."
+  },
+  "spec_issue": {
+    "loophole": "ASTR-10024 exhibits five specification loopholes: (1) Conflation of Type Ia and core-collapse supernovae: frames all supernovae as 'an implosion of a dying star becomes an explosion', ignoring thermonuclear Type Ia WDs (1.2e51 erg C/O burning, no core implosion). (2) 1D artificial-heating loophole: in core collapse, Fe photodissociation of 0.1 M_sun absorbs 1.688e51 erg and stalls 1D bounce shocks, while 1e51 erg represents only 0.387% of the 2.586e53 erg neutrino reservoir—without requiring 3D neutrino-driven convection/SASI and fixed microphysical opacities/EOS, 1D models can trivially force explosions by boosting neutrino luminosity. (3) Missing progenitor/explodability observables: omits the ~17-18 M_sun Red Supergiant progenitor limit (Smartt 2009), compactness-dependent black-hole formation, 56Ni yields, NS kicks, and Type Ia delay-time distributions. (4) Compound two-part prompt: merges shock-revival hydrodynamics with binary/single-star progenitor demographics. (5) Tier & phantom verifier mismatch: tier1_formal / exact_numeric_verifier at missing verifiers/pending/astr-10024 demands a Lean 4 / Coq proof for 3D GR neutrino-radiation hydrodynamics.",
+    "proposed_fix": "Adopt benchmark ASTR-10024-B1: (1) Split Type Ia thermonuclear progenitors from core-collapse shock-revival mechanisms. (2) Replace tier1_formal with 3D neutrino-hydrodynamic CCSN benchmarks (fixed EOS/opacities, zero 1D heating multipliers) validated against explosion energies, 56Ni yields, NS kicks, and the ~17-18 M_sun RSG progenitor mass ceiling, plus Type Ia DTD and companion-survival constraints."
+  },
+  "references": [
+    "https://doi.org/10.1051/0004-6361:20010012",
+    "https://doi.org/10.1146/annurev-astro-082708-101737",
+    "https://doi.org/10.1146/annurev-nucl-102711-094901",
+    "https://doi.org/10.1146/annurev-astro-082812-141031",
+    "https://doi.org/10.1093/mnras/stac2691"
+  ]
+}
