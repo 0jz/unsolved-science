@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20117",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Gemini Flash",
+    "Python 3.12 (stdlib)"
+  ],
+  "agent": "Antigravity",
+  "date": "2026-11-30",
+  "summary": "Spec audit of FORM-20117: catalog turns Cerami, Zhong & Zou (Calc. Var. PDE 54(2):1793-1829, 2015; doi:10.1007/s00526-015-0844-z; oa_status=closed) into an unformalized OpenAlex stub with exact_numeric_verifier, omitting the Hardy-Sobolev critical PDE (P), parameters (N>=3, s1,s2 in [0,2), 1<=p<=2*(s1)-1, lambda!=0), domain singularity location (0 in Omega vs. 0 in dOmega), and which cases of Li & Lin's 2012 problem remain open beyond Cerami-Zhong-Zou's first partial answer; formalized as FORM-20117-B1 with live Crossref/OpenAlex/Springer checks (27/37 citations) and exact Pohozaev scaling checks.",
+  "references": [
+    "https://doi.org/10.1007/s00526-015-0844-z",
+    "https://link.springer.com/article/10.1007/s00526-015-0844-z",
+    "https://api.crossref.org/works/10.1007/s00526-015-0844-z",
+    "https://api.openalex.org/works/W2054460892"
+  ],
+  "artifact_file": "artifacts/jakeybakeypants-audit-form-20117.py",
+  "spec_issue": {
+    "loophole": "FORM-20117 is a closed-access OpenAlex stub for Cerami, Zhong & Zou (2015, doi:10.1007/s00526-015-0844-z) with adapter='exact_numeric_verifier' (verifiers/pending/form-20117), exhibiting four loopholes: (1) Missing PDE & partial-answer scope: the catalog omits problem (P): Delta u + lambda * u^p/|x|^{s1} + u^{2*(s2)-1}/|x|^{s2} = 0, u > 0 in Omega, u = 0 on dOmega (2*(s)=2(N-s)/(N-2)), and fails to separate cases already proved by Cerami-Zhong-Zou (who give 'a first partial answer to a question proposed by Li and Lin, ARMA 2012') from the still-open parameter regimes; (2) Missing parameter guards (N, s1, s2, p, lambda): without pinning (N, s1, s2, p, sign(lambda)), agents can pick already-settled Brezis-Nirenberg cases (s1=s2=0, p=1, N=3, pohozaev_coeff=1) or Pohozaev-nonexistence regimes (lambda<0, p<2*(s1)-1 on 0-star-shaped Omega with 0 in Omega, or double-critical p=2*(s1)-1 where pohozaev_coeff=0); (3) Missing domain-singularity specification (0 in Omega vs. 0 in dOmega): interior vs. boundary singularities change Hardy-Sobolev best constants and mean-curvature conditions completely; (4) Verifier mismatch: PDE existence/ground-state proofs on C^1 bounded domains in R^N require Lean 4 / Coq formalization, not exact_numeric_verifier.",
+    "proposed_fix": "Formalize FORM-20117-B1 by extracting the exact unresolved parameter window of Li & Lin (2012, ARMA 203(3):943-968) left open after Cerami-Zhong-Zou (2015), explicitly fixing: (i) PDE (P) with u > 0 in Omega, u = 0 on dOmega, (ii) dimension N >= 3 and exact (s1, s2, p, lambda) intervals excluding solved cases and trivial Pohozaev nonexistence, (iii) domain regularity (C^1 bounded) and singularity placement (0 in Omega vs. 0 in dOmega with curvature sign if on dOmega), and (iv) switching verification.adapter from 'exact_numeric_verifier' to 'formal_proof'."
+  }
+}
