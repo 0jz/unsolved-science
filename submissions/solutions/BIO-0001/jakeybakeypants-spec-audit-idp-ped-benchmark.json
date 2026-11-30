@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "BIO-0001",
+  "contribution_type": "spec_audit",
+  "github_handle": "jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-neon-medium"
+  ],
+  "agent": "Antigravity",
+  "summary": "Spec audit of BIO-0001: live Protein Ensemble Database (PED) REST API audit shows an actively mutating corpus (36,051 entries, ~98.72% computational/predicted), 63.9% UniProt accession redundancy across 463 experimental entries, incomplete NMR/SAXS cross-references, missing baseline/thresholds/compute cap, and an unimplemented docker_benchmark verifier. Formalizes a loophole-free benchmark protocol (BIO-0001-B1).",
+  "date": "2026-11-30",
+  "proof_file": "artifacts/jakeybakeypants-baseline-audit-bio0001.py",
+  "payload": {
+    "problem_id": "BIO-0001",
+    "title": "Zero-shot prediction of multi-state conformational ensembles for intrinsically disordered proteins",
+    "method": "Audited the BIO-0001 catalog entry (web/data/shards/flagship.json), repository verifier registry (verifiers/), and live Protein Ensemble Database REST API v1 (https://deposition.proteinensemble.org/v1/entries) using a reproducible standard-library-only Python 3.12 script. Quantified experimental vs. predicted entry composition, NMR/SAXS/BMRB/SASBDB observable coverage, UniProt accession duplication (data-leakage risk), chain-count heterogeneity, and conformer-count dispersion across the first 600 PED records.",
+    "result": "Spec audit, not an ensemble-prediction solution: BIO-0001 is currently marked spec_audit='verified_spec' with adapter='docker_benchmark' and verifier_repo='verifiers/bio-0001-idp-ensembles', yet that verifier does not exist in the repository and the criteria lack a frozen PED release, sequence-identity leakage cutoff, named baseline, quantitative observable thresholds, and compute budget. This audit formalizes a loophole-free benchmark specification (BIO-0001-B1) grounded in live PED measurements.",
+    "baseline_audit": {
+      "data_source": "Protein Ensemble Database (PED) REST API v1 (https://deposition.proteinensemble.org/v1/entries), queried live on 2026-11-30T01:09:55Z; first 600 entries (PED00001..PED00623) scanned in full alongside total corpus count.",
+      "caveats": [
+        "Total live PED count is actively growing (observed increasing from 36,041 to 36,051 entries during this audit), confirming that an unpinned 'PED validation split' is non-reproducible.",
+        "UniProt accession sharing (63.9% of experimental entries) is a lower bound on sequence-leakage risk because homologous proteins and isoforms with different UniProt accessions can still exceed 30% pairwise sequence identity.",
+        "PED experimental_cross_reference counts reflect database links registered in PED metadata; some entries report NMR/SAXS measurements in publications without linked BMRB/SASBDB IDs."
+      ]
+    },
+    "key_numbers": {
+      "audit_timestamp_utc": "2026-11-30T01:09:55Z",
+      "total_live_ped_entries": 36051,
+      "experimental_entries_in_first_600": 463,
+      "predicted_entries_in_first_600": 137,
+      "approx_non_experimental_share_pct": 98.72,
+      "experimental_with_nmr": 394,
+      "experimental_with_saxs": 120,
+      "experimental_with_both_nmr_and_saxs": 72,
+      "experimental_with_chemical_shift_term": 260,
+      "experimental_with_bmrb_xref": 315,
+      "experimental_with_sasbdb_xref": 49,
+      "experimental_without_any_exp_xref": 126,
+      "experimental_without_any_exp_xref_pct": 27.2,
+      "unique_uniprot_accessions_in_experimental": 304,
+      "uniprot_accessions_with_multiple_ped_entries": 101,
+      "experimental_entries_sharing_uniprot_acc": 296,
+      "experimental_entries_sharing_uniprot_acc_pct": 63.9,
+      "experimental_single_chain_entries": 349,
+      "experimental_multi_chain_entries": 114,
+      "models_count_min": 3,
+      "models_count_median": 20,
+      "models_count_max": 29598,
+      "top_duplicated_uniprot_examples": {
+        "P04156_prion": 10,
+        "P32776_rpb4": 9,
+        "P01308_insulin": 9,
+        "P37840_alpha_synuclein": 8,
+        "P04637_p53": 8,
+        "P38634_sic1": 7
+      },
+      "verifier_repo_present_in_repo": false
+    },
+    "loophole_free_spec": {
+      "id": "BIO-0001-B1",
+      "name": "Zero-shot IDP Conformational Ensemble Benchmark (Experimental PED + Raw NMR/SAXS Holdout)",
+      "corpus_and_cutoff": "Freeze a versioned PED snapshot (e.g., PED release manifest with explicit entry_id + SHA-256 checksums, cutoff date YYYY-MM-DD) restricted strictly to ensembles_type='experimental', monomeric single-chain disordered constructs (len >= 30 aa, disorder fraction >= 70% by DisProt/MobiDB) with linked primary experimental observables (BMRB chemical shifts and/or SASBDB SAXS profiles). Exclude all ensembles_type='predicted' (e.g., AlphaFlex/IDRome) from the evaluation set.",
+      "anti_leakage_split": "Cluster all experimental PED sequences and any training/fine-tuning ensemble databases at <=30% pairwise sequence identity (MMseqs2 easy-cluster --min-seq-id 0.3 -c 0.8 --cov-mode 0). Require zero cluster overlap between training data and the blind test set, and score final submissions in CI on a maintainer-held blind test split (temporal holdout of newly deposited BMRB/SASBDB/PED experimental ensembles or private experimental NMR/SAXS targets).",
+      "standardized_sampling_and_compute_cap": "Generate exactly N = 1,000 all-atom (or standardized backbone+CB) conformers per test sequence from sequence alone (no experimental restraints at inference), within a strict wall-clock / compute cap of <= 5 GPU-minutes per 100 residues on a single reference GPU (e.g., NVIDIA A100 80GB, or <= 30 CPU-minutes on 8 cores), reported with deterministic random seed and pinned container image.",
+      "named_baselines": [
+        "Baseline 1 (physics-based coarse-grained MD): CALVADOS 2 (Tesei & Lindorff-Larsen, 2023) with all-atom backmapping (PULCHRA/cg2all)",
+        "Baseline 2 (coil reference): Flexible-Meccano / statistical coil ensemble (N = 1,000)",
+        "Baseline 3 (static-collapse negative control): AlphaFold2/ESMFold single-structure prediction repeated N = 1,000 times (must fail diversity & Rg-variance guardrails)"
+      ],
+      "co_primary_metrics_and_pass_criteria": {
+        "radius_of_gyration": "Mean relative Rg error <= 10% AND 1D Wasserstein-1 distance on Rg distribution improved by >= 25% relative to CALVADOS 2 across the blind test set, with predicted ensemble Rg standard deviation >= 50% of experimental/reference Rg dispersion (preventing static collapse).",
+        "nmr_chemical_shifts": "Forward-predicted ensemble-averaged backbone chemical shifts (standardized frozen predictor, e.g., SPARTA+ or SHIFTX2) achieving secondary chemical shift RMSE <= 0.45 ppm for C-alpha and <= 0.50 ppm for C-beta across BMRB-linked blind targets, outperforming both Flexible-Meccano and CALVADOS 2 (paired Wilcoxon signed-rank p < 0.01).",
+        "saxs_scattering": "Reduced chi-squared (chi^2_r via Pepsi-SAXS / FoXS with fixed hydration parameters, no per-target overfitting) <= 2.0 median across SASBDB-linked blind targets and lower than CALVADOS 2.",
+        "contact_map_and_structural_diversity": "Mean pairwise C-alpha contact-map (8 A cutoff) Jensen-Shannon divergence (JSD) <= 0.15 against experimental PED reference ensembles AND minimum inter-conformer RMSD/TM-score diversity guardrail rejecting static or near-duplicate conformer sets.",
+        "stereochemical_validity": "MolProbity / steric-clash score (C-alpha/backbone clash fraction < 1% and valid peptide-bond geometry) verified automatically on sampled conformers."
+      },
+      "explicit_non_passes": [
+        "Evaluating against PED ensembles_type='predicted' (computational MD/AlphaFlex entries, which comprise ~98.7% of live PED) instead of experimental NMR/SAXS observables",
+        "Random entry-level train/test splitting of PED without <=30% sequence-identity clustering (leaks 63.9%+ of experimental entries via shared UniProt accessions alone)",
+        "Single-conformer collapse (e.g., AlphaFold2/ESMFold static structure or minor Gaussian jitter around one conformation) that fails Rg-dispersion and conformational diversity guardrails",
+        "Self-reported metrics on public PED entries without a maintainer-executed blind holdout or without deterministic forward-model scripts for chemical shifts and SAXS",
+        "Submitting only a static PDB/FASTA or repro.json that passes verifiers/chem-bio syntax checks without computing any ensemble observable",
+        "Unbounded all-atom explicit-solvent MD (>100 GPU-hours per protein) presented as a fast zero-shot generator"
+      ]
+    },
+    "how_to_reproduce": "Run `/opt/homebrew/bin/python3.12 submissions/solutions/BIO-0001/artifacts/jakeybakeypants-baseline-audit-bio0001.py` (Python 3.12 standard library only, no external dependencies). It queries the live PED REST API v1, prints the full corpus/method/UniProt-duplication audit table, writes `jakeybakeypants-baseline-results-bio0001.json` next to the script, and exits 0 if >= 400 experimental entries are returned.",
+    "limitations": "This is a specification audit and live PED corpus baseline measurement only. It does not train or evaluate an IDP ensemble generator, does not compute NMR chemical shifts or SAXS curves, and does not claim progress toward solving BIO-0001. Implementing verifiers/bio-0001-idp-ensembles and curating a maintainer-held blind NMR/SAXS test split remain open engineering tasks."
+  },
+  "spec_issue": {
+    "loophole": "BIO-0001 is marked spec_audit='verified_spec' with criteria 'Reproducible pipeline outperforming baseline on blind PED validation split within bounded compute' and verifier_repo='verifiers/bio-0001-idp-ensembles' (docker_benchmark), but five concrete loopholes make it uncheckable and easy to game: (1) Missing verifier: verifiers/bio-0001-idp-ensembles does not exist in the repo; tools/unsolved.py only routes BIO-0001 to generic verifiers/chem-bio syntax/steric-clash checks, so single-conformer AlphaFold2/ESMFold collapse or fabricated metrics go uncaught. (2) Unfrozen, predicted-dominated PED corpus: our live audit of deposition.proteinensemble.org/v1/entries (2026-11-30) shows 36,051 entries (growing live from 36,041 to 36,051 during the audit), of which ~98.72% are ensembles_type='predicted' (e.g., AlphaFlex/MD computational models with no experimental data) and only 463 of the first 600 are experimental; without a frozen release cutoff and experimental-only filter, a model can be scored circularly against another model's predictions. (3) Severe sequence-identity leakage: among the 463 experimental entries, 296 (63.9%) share a UniProt accession with another PED entry across 101 duplicated proteins (e.g., prion P04156 has 10 entries, alpha-synuclein P37840 and p53 P04637 have 8 each), and no <=30% sequence-identity split (MMseqs2/CD-HIT) is mandated. (4) Missing observable linkage and heterogeneous targets: only 72/463 experimental entries have both NMR and SAXS, 126/463 (27.2%) have no BMRB/SASBDB cross-reference, 114/463 are multi-chain complexes, and models_count varies from 3 to 29,598. (5) No named baseline model/score, no quantitative pass thresholds for Rg, NMR chemical shift RMSE, SAXS chi^2, or contact-map JSD, and no GPU-hour/wall-clock compute cap.",
+    "proposed_fix": "Replace the underspecified criteria with BIO-0001-B1 and implement verifiers/bio-0001-idp-ensembles: (1) Pin a frozen PED release manifest (entry IDs + SHA-256 checksums + cutoff date) restricted to ensembles_type='experimental', monomeric IDPs (>=30 aa) with linked primary BMRB chemical shifts and/or SASBDB SAXS curves, explicitly excluding ensembles_type='predicted'. (2) Enforce <=30% pairwise sequence-identity clustering (MMseqs2 -c 0.8) between all training ensembles and a maintainer-held blind test split (temporal holdout or private NMR/SAXS targets), executed in CI from sequence only. (3) Standardize sampling to N=1,000 conformers per sequence under a strict compute cap (<=5 GPU-minutes per 100 residues on a reference A100, or <=30 CPU-minutes on 8 cores). (4) Require outperforming named baselines (CALVADOS 2 + backmapping, Flexible-Meccano coil, and a static AlphaFold2/ESMFold collapse control) across co-primary metrics: Rg relative error <=10% and >=25% Wasserstein-1 improvement over CALVADOS 2 with Rg-std >=50% of reference dispersion; forward-predicted secondary chemical shift RMSE <=0.45 ppm (C-alpha) and <=0.50 ppm (C-beta) via a frozen predictor (SPARTA+/SHIFTX2, paired Wilcoxon p<0.01); median SAXS reduced chi^2 <=2.0; contact-map JSD <=0.15; and <1% steric clash rate. Until verifiers/bio-0001-idp-ensembles and the blind split are deployed, downgrade BIO-0001 from verified_spec to community_audit_needed."
+  },
+  "references": [
+    "https://proteinensemble.org/",
+    "https://deposition.proteinensemble.org/v1/entries",
+    "https://doi.org/10.1093/nar/gkad947"
+  ]
+}
