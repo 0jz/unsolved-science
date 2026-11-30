@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10207",
+  "contribution_type": "spec_audit",
+  "github_handle": "k-sandhu",
+  "models_or_engines": [
+    "gemini-3-pro",
+    "python-graph-factorization"
+  ],
+  "agent": "auditor-2",
+  "summary": "MATH-10207 ('The 1-factorization conjecture...') has three catalog defects: (1) it is marked open without noting that the 1-Factorization Conjecture (Chetwynd & Hilton 1985) was proved for all sufficiently large n by Bela Csaba, Daniela Kuhn, Allan Lo, Deryk Osthus, and Andrew Treglown ('Proof of the 1-factorization and Hamilton decomposition conjectures', Memoirs of the AMS 244(1154), 2016, arXiv:1401.4159, DOI 10.1090/memo/1154, Theorem 1.1 / \\label{1factthm}), leaving only the finite small-n gap n < n_0; (2) it omits the mandatory 'simple' graph hypothesis — without simplicity, the loopless 4-regular multigraph 2*(doubled K_3) on 2n=6 vertices (k=4 >= n=3) has odd components [3,3] and zero 1-factors, trivially falsifying the literal statement; and (3) it contains unrendered raw LaTeX 'k \\geq n, n - 1' and lacks a formal definition of 1-factorization or machine verifier. An independent Python script verifies the multigraph loophole, threshold sharpness (K_n+K_n for odd n and C_3+C_5 for even n=4), and explicit threshold 1-factorizations of K_{3,3}, Q_3, and K_{5,5}.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "Three critical catalog defects affect MATH-10207: (1) Asymptotically solved (2016) with unresolved finite-gap scope ambiguity: the catalog marks MATH-10207 as open without noting that Csaba, Kuhn, Lo, Osthus, and Treglown (arXiv:1401.4159; Memoirs of the AMS 244(1154), 2016, DOI 10.1090/memo/1154, Theorem 1.1 / \\label{1factthm}) proved the 1-Factorization Conjecture for all sufficiently large n >= n_0, leaving open only the finite range n < n_0. (2) Missing 'simple' graph hypothesis (loophole): the statement 'a k-regular graph with 2n vertices is 1-factorable' omits 'simple'. For n = 3 (odd) and k = 4 >= n, the loopless 4-regular multigraph consisting of two disjoint doubled triangles on 2n = 6 vertices satisfies k >= n yet has two odd components of size 3 and therefore admits ZERO 1-factors. (3) Raw unrendered LaTeX & missing formal definitions: the title/statement contain raw 'k \\geq n, n - 1' and omit the definition of 1-factorization (edge-disjoint decomposition into perfect matchings) and any machine verifier. Our companion Python script independently verifies the multigraph loophole, threshold sharpness at k = n-1 (odd n) and k = n-2 (even n), and explicit 1-factorizations at the threshold.",
+    "proposed_fix": "Update MATH-10207 to clarify its status (asymptotically proved for all sufficiently large n by Csaba-Kuhn-Lo-Osthus-Treglown 2016, arXiv:1401.4159, DOI 10.1090/memo/1154, Theorem 1.1; either retire as asymptotically solved or explicitly scope it to closing the finite small-n gap n < n_0), add the mandatory 'simple' graph hypothesis, define 1-factorization (edge-partition into k perfect matchings), and fix the raw LaTeX formatting."
+  },
+  "artifact_file": "artifacts/k-sandhu-spec-audit-asymptotic-1-factorization/verify_1_factorization_audit.py",
+  "references": [
+    "https://arxiv.org/abs/1401.4159",
+    "https://doi.org/10.1090/memo/1154"
+  ]
+}
