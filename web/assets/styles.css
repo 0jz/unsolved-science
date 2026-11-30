@@ -1905,3 +1905,194 @@ body.page-home .live-feed-card {
   .pr-live-banner { padding: .75rem .8rem; }
 }
 @media (prefers-reduced-motion: reduce) { .pr-live-dot { animation: none; } }
+
+/* ---- Precision gauges (live activity + catalog stats) ---- */
+:root {
+  --rose: #ff6b81;
+  --rose-deep: #ff453a;
+}
+.us-gauges,
+.live-gauges,
+.stats-strip--gauges {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .35rem .5rem;
+  align-items: start;
+}
+.live-gauges {
+  position: relative;
+  margin-bottom: 1.1rem;
+  padding: .35rem 0 .95rem;
+  border-top: 1px solid rgba(255,255,255,.06);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.stats-strip--gauges {
+  gap: .4rem .6rem;
+  padding: 1.15rem .6rem 1.05rem !important;
+}
+.stats-strip--gauges .stat-item,
+.stats-strip--gauges .stat-item + .stat-item::before { display: none; }
+.us-gauge {
+  --p: 0;
+  --arc-len: 348.54;
+  position: relative;
+  min-width: 0;
+  text-align: center;
+  padding: .15rem .1rem .2rem;
+  border-radius: 18px;
+  transition: transform .45s var(--spring, cubic-bezier(.34, 1.4, .64, 1)), background-color .3s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.us-gauge:hover, .us-gauge:focus-visible {
+  background: rgba(255,255,255,.03);
+  transform: translateY(-2px);
+}
+.us-gauge-dial { position: relative; width: 100%; max-width: 200px; margin: 0 auto; }
+.us-gauge-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.us-gauge-track {
+  stroke: rgba(255,255,255,.12);
+  stroke-width: 5.2;
+  stroke-linecap: round;
+  transition: stroke .3s ease, stroke-width .35s var(--ease);
+}
+.us-gauge-fill {
+  stroke-width: 5.6;
+  stroke-linecap: round;
+  stroke-dasharray: var(--arc-len);
+  stroke-dashoffset: calc(var(--arc-len) * (1 - var(--p, 0)));
+  transition: stroke-dashoffset 1.15s var(--spring, cubic-bezier(.34, 1.4, .64, 1)), stroke-width .35s var(--ease);
+}
+.us-gauge-fill.us-gauge-glow {
+  stroke-width: 8.5;
+  opacity: .38;
+}
+.us-gauge-sheen {
+  stroke: rgba(255,255,255,.72);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-dasharray: 10 40;
+  stroke-dashoffset: 0;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px rgba(255,255,255,.35));
+}
+.us-gauge.is-on .us-gauge-sheen { opacity: .85; animation: us-gauge-sheen 2.7s linear 1.05s infinite; }
+.us-gauge-spark-path { stroke: none; fill: none; }
+.us-gauge-tick {
+  stroke: rgba(255,255,255,.22);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: .55;
+  transform-origin: 100px 108px;
+  transition: opacity .3s ease, stroke .3s ease, stroke-width .3s ease;
+}
+.us-gauge-tick.is-major { stroke: rgba(255,255,255,.48); stroke-width: 1.35; opacity: .85; }
+.us-gauge:hover .us-gauge-tick, .us-gauge:focus-visible .us-gauge-tick { opacity: .9; }
+.us-gauge:hover .us-gauge-tick.is-major, .us-gauge:focus-visible .us-gauge-tick.is-major { stroke-width: 1.6; opacity: 1; }
+.us-gauge:hover .us-gauge-fill, .us-gauge:focus-visible .us-gauge-fill { stroke-width: 6.6; }
+.us-gauge:hover .us-gauge-fill.us-gauge-glow, .us-gauge:focus-visible .us-gauge-fill.us-gauge-glow { stroke-width: 10; opacity: .5; }
+.us-gauge:hover .us-gauge-track, .us-gauge:focus-visible .us-gauge-track { stroke-width: 4.4; stroke: rgba(255,255,255,.18); }
+.us-gauge-readout {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  transform: translate(-50%, -50%);
+  width: 72%;
+  pointer-events: none;
+}
+.us-gauge-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: clamp(1.15rem, 2.3vw, 1.7rem);
+  letter-spacing: -.045em;
+  color: #fff;
+  line-height: 1;
+}
+.stats-strip--gauges .us-gauge-num { font-size: clamp(1.2rem, 2.6vw, 1.85rem); }
+.us-gauge-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  margin-top: -.15rem;
+  font-size: .64rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  line-height: 1.25;
+}
+.us-gauge-sub {
+  margin-top: .2rem;
+  font-size: .68rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 400;
+  max-width: 16rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+.us-gauge-live {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 0 3px rgba(48, 209, 88, .18);
+  animation: livepulse 2.4s ease-in-out infinite;
+  flex: none;
+}
+/* Tones: emerald live, rose/crimson galaxy, silver monochrome */
+.us-gauge[data-tone="live"] .us-g-a { stop-color: #7dffb3; }
+.us-gauge[data-tone="live"] .us-g-b { stop-color: #30d158; }
+.us-gauge[data-tone="rose"] .us-g-a { stop-color: #ffd0d6; }
+.us-gauge[data-tone="rose"] .us-g-b { stop-color: #ff453a; }
+.us-gauge[data-tone="crimson"] .us-g-a { stop-color: #ffb4a8; }
+.us-gauge[data-tone="crimson"] .us-g-b { stop-color: #ff2d55; }
+.us-gauge[data-tone="silver"] .us-g-a { stop-color: #ffffff; }
+.us-gauge[data-tone="silver"] .us-g-b { stop-color: #c7c7cc; }
+.us-gauge[data-tone="live"] .us-gauge-tick.is-major { stroke: rgba(48, 209, 88, .7); }
+.us-gauge[data-tone="rose"] .us-gauge-tick.is-major,
+.us-gauge[data-tone="crimson"] .us-gauge-tick.is-major { stroke: rgba(255, 107, 129, .7); }
+@keyframes us-gauge-sheen {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -50; }
+}
+
+/* Harmonized live badge: a tiny precision ring around the pulse */
+.pr-live-meter {
+  position: relative;
+  width: 14px; height: 14px;
+  display: inline-grid; place-items: center;
+  flex: none;
+}
+.pr-live-meter svg { position: absolute; inset: 0; width: 14px; height: 14px; }
+.pr-live-meter-track { fill: none; stroke: rgba(48, 209, 88, .28); stroke-width: 1.4; }
+.pr-live-meter-fill {
+  fill: none;
+  stroke: #30d158;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 18 28;
+  transform-origin: 8px 8px;
+  animation: pr-live-sweep 2.8s linear infinite;
+}
+.pr-live-badge .pr-live-dot, .pr-live-banner .pr-live-dot { position: relative; z-index: 1; }
+.pr-live-meter .pr-live-dot { width: 6px; height: 6px; }
+
+@media (max-width: 780px) {
+  .live-gauges, .stats-strip--gauges { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .2rem .25rem; }
+  .stats-strip--gauges { padding: .85rem .35rem .7rem !important; }
+  .us-gauge { padding: .05rem 0 .15rem; }
+  .us-gauge-num { font-size: clamp(1.2rem, 6vw, 1.55rem); }
+  .us-gauge-label { font-size: .6rem; letter-spacing: .1em; }
+  .us-gauge-sub { font-size: .64rem; }
+  .live-feed-card:has(.live-gauges) .live-counters { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .us-gauge, .us-gauge-fill, .us-gauge-track, .us-gauge-tick { transition: none; }
+  .us-gauge:hover, .us-gauge:focus-visible { transform: none; }
+  .us-gauge-live, .pr-live-meter-fill { animation: none; }
+  .us-gauge.is-on .us-gauge-sheen { animation: none; opacity: .35; }
+}
+@keyframes pr-live-sweep { to { transform: rotate(360deg); } }
+
+.live-feed-card:has(.live-gauges) .live-counters { display: none !important; }

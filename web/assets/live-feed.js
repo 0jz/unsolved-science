@@ -60,7 +60,16 @@
       active_badge_n: " active PRs",
       active_title: "Someone is working on this problem right now",
       active_sub: "Open pull request(s) in the verification queue. Check them before you start, to avoid duplicate work, or build on them.",
-      active_by: "by"
+      active_by: "by",
+      gauge_momentum: "Live Momentum",
+      gauge_merged: "Verified & Merged",
+      gauge_merged_sub: "in the latest 50 PRs",
+      gauge_agents: "Contributors",
+      gauge_coverage: "Real-World Impact",
+      gauge_coverage_sub: "high-impact share of the catalog",
+      gauge_of: "of",
+      gauge_stars: "stars",
+      gauge_forks: "forks"
     },
     fr: {
       live: "Live",
@@ -103,7 +112,16 @@
       active_badge_n: " PR en cours",
       active_title: "Quelqu'un travaille sur ce problème en ce moment",
       active_sub: "Pull request(s) ouverte(s) dans la file de vérification. Consultez-les avant de commencer pour éviter le travail en double, ou appuyez-vous dessus.",
-      active_by: "par"
+      active_by: "par",
+      gauge_momentum: "Momentum live",
+      gauge_merged: "Vérifié & fusionné",
+      gauge_merged_sub: "sur les 50 dernières PR",
+      gauge_agents: "Contributeurs",
+      gauge_coverage: "Impact réel",
+      gauge_coverage_sub: "part à fort impact du catalogue",
+      gauge_of: "sur",
+      gauge_stars: "stars",
+      gauge_forks: "forks"
     }
   };
 
@@ -362,6 +380,132 @@
     );
   }
 
+
+  /* Catalog metrics come from the site's own JSON (HTTP cache + sessionStorage).
+     Never hits the GitHub API — the live snapshot already reused above is enough. */
+  var CATALOG_KEY = "unsolved_catalog_gauges_v1";
+  var catalog = storageGet(CATALOG_KEY);
+  var catalogInflight = null;
+  function rememberCatalog(data) {
+    if (!data) return catalog;
+    catalog = {
+      problems: Number(data.problems) || 0,
+      rwiHigh: Number(data.rwiHigh) || 0,
+      domains: Number(data.domains) || 0,
+      subfields: Number(data.subfields) || 0,
+      solved: Number(data.solved) || 0,
+      inProgress: Number(data.inProgress) || 0,
+      fetchedAt: Date.now()
+    };
+    storageSet(CATALOG_KEY, catalog);
+    return catalog;
+  }
+  function loadCatalog() {
+    if (catalog && catalog.problems) return Promise.resolve(catalog);
+    if (catalogInflight) return catalogInflight;
+    catalogInflight = Promise.all([
+      fetch("/data/catalog_manifest.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+      fetch("/data/leaderboard.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    ]).then(function (pair) {
+      var man = pair[0] || {};
+      var lb = (pair[1] && pair[1].progress) || {};
+      if (!man.total_problems && !lb.total_problems) return catalog;
+      rememberCatalog({
+        problems: man.total_problems || lb.total_problems || 0,
+        rwiHigh: (man.by_real_world_impact && man.by_real_world_impact.high) || 0,
+        domains: man.domains_covered || 0,
+        subfields: man.subfields_covered || 0,
+        solved: lb.verified_solutions || lb.solved || 0,
+        inProgress: lb.in_progress || 0
+      });
+      return catalog;
+    }).catch(function () { return catalog; });
+    return catalogInflight;
+  }
+
+  function fmtInt(n, pack) {
+    if (n == null || !isFinite(Number(n))) return "—";
+    try { return Number(n).toLocaleString(lang() === "fr" ? "fr-CA" : "en-CA"); }
+    catch (e) { return String(n); }
+  }
+
+  function gaugeSpecs(data, pack) {
+    var pulls = data.pulls || [];
+    var open = pulls.filter(function (p) { return p.state === "open" && !p.merged_at; });
+    var checking = open.filter(function (p) { return prStatus(p, data.runs) === "checking"; }).length;
+    var merged = pulls.filter(function (p) { return !!p.merged_at; }).length;
+    var users = {};
+    pulls.forEach(function (p) { if (p.user) users[p.user] = 1; });
+    var agents = Object.keys(users).length;
+    var offline = data.source === "static" && !data.repo;
+    var openN = offline ? null : open.length;
+    var openLabel = openN === null ? "—" : String(openN) + (openN >= PULLS_PER_PAGE ? "+" : "");
+    var openMax = 20;
+    var mergedMax = PULLS_PER_PAGE;
+    var agentMax = Math.max(12, Math.ceil(Math.max(agents, 1) / 8) * 8);
+    var verifyHint = openN
+      ? (checking ? checking + " " + pack.status_checking.toLowerCase() : pack.verifying)
+      : "";
+    var stars = data.repo ? data.repo.stars : null;
+    var forks = data.repo ? data.repo.forks : null;
+    var agentSub = (stars != null && forks != null)
+      ? fmtInt(stars, pack) + " " + pack.gauge_stars + " · " + fmtInt(forks, pack) + " " + pack.gauge_forks
+      : pack.stars_forks;
+    var cat = catalog || {};
+    var problems = cat.problems || 0;
+    var rwi = cat.rwiHigh || 0;
+    var covDisplay = problems ? (Math.round((rwi / problems) * 1000) / 10) + "%" : "—";
+    var covSub = problems && rwi
+      ? fmtInt(rwi, pack) + " " + pack.gauge_of + " " + fmtInt(problems, pack) + " · " + pack.gauge_coverage_sub
+      : pack.gauge_coverage_sub;
+    var mergedSub = pack.gauge_merged_sub;
+    return [
+      {
+        tone: "live",
+        live: true,
+        value: openN,
+        max: openMax,
+        display: openLabel,
+        label: pack.gauge_momentum,
+        sub: verifyHint || pack.watching
+      },
+      {
+        tone: "rose",
+        value: offline ? null : merged,
+        max: mergedMax,
+        display: offline ? "—" : String(merged) + (merged >= PULLS_PER_PAGE ? "+" : ""),
+        label: pack.gauge_merged,
+        sub: mergedSub
+      },
+      {
+        tone: "silver",
+        value: offline ? null : agents,
+        max: agentMax,
+        display: offline ? "—" : String(agents),
+        label: pack.gauge_agents,
+        sub: agentSub
+      },
+      {
+        tone: "crimson",
+        value: rwi || null,
+        max: problems || 1,
+        display: covDisplay,
+        label: pack.gauge_coverage,
+        sub: covSub
+      }
+    ];
+  }
+
+  function paintGauges(root, data, pack) {
+    if (!global.UnsolvedGauges) return;
+    var host = root.querySelector(".live-gauges");
+    if (!host) return;
+    global.UnsolvedGauges.mount(host, gaugeSpecs(data, pack), {
+      instant: root.getAttribute("data-gauges-ready") === "1"
+    });
+    root.setAttribute("data-gauges-ready", "1");
+  }
+
   function renderCounters(data, pack, variant) {
     var open = (data.pulls || []).filter(function (p) { return p.state === "open" && !p.merged_at; });
     var checking = open.filter(function (p) { return prStatus(p, data.runs) === "checking"; }).length;
@@ -371,6 +515,7 @@
     var forks = data.repo ? String(data.repo.forks) : "—";
     var verifyHint = checking ? checking + " " + pack.status_checking.toLowerCase() : pack.verifying;
     return (
+      '<div class="live-gauges" data-variant="' + esc(variant) + '"></div>' +
       '<div class="live-counters" data-variant="' + esc(variant) + '">' +
         '<div class="live-counter">' +
           '<div class="live-counter-num">' + esc(openLabel) + "</div>" +
@@ -464,6 +609,7 @@
       "</div>";
     root.setAttribute("aria-busy", "false");
     root.classList.add("is-visible");
+    paintGauges(root, data, pack);
   }
 
   function paint() {
@@ -520,7 +666,7 @@
     a.rel = "noopener noreferrer";
     a.title = prs.map(function (p) { return "#" + p.number + " · @" + p.user + " · " + p.title; }).join("\n");
     a.setAttribute("aria-label", label + " (#" + prs.map(function (p) { return p.number; }).join(", #") + ")");
-    a.innerHTML = '<span class="pr-live-dot" aria-hidden="true"></span><span>' + esc(label) + "</span>";
+    a.innerHTML = '<span class="pr-live-meter" aria-hidden="true"><svg viewBox="0 0 16 16"><circle class="pr-live-meter-track" cx="8" cy="8" r="6"/><circle class="pr-live-meter-fill" cx="8" cy="8" r="6"/></svg><span class="pr-live-dot"></span></span><span>' + esc(label) + "</span>";
     a.addEventListener("click", function (e) { e.stopPropagation(); });
     a.addEventListener("keydown", function (e) { e.stopPropagation(); });
     host.insertBefore(a, host.firstChild);
@@ -544,7 +690,7 @@
     div.className = "pr-live-banner";
     div.setAttribute("role", "status");
     div.innerHTML =
-      '<div class="pr-live-banner-head"><span class="pr-live-dot" aria-hidden="true"></span>' +
+      '<div class="pr-live-banner-head"><span class="pr-live-meter" aria-hidden="true"><svg viewBox="0 0 16 16"><circle class="pr-live-meter-track" cx="8" cy="8" r="6"/><circle class="pr-live-meter-fill" cx="8" cy="8" r="6"/></svg><span class="pr-live-dot"></span></span>' +
         '<strong>' + esc(pack.active_badge) + "</strong><span class=\"pr-live-banner-title\">" + esc(pack.active_title) + "</span></div>" +
       '<p class="pr-live-banner-sub">' + esc(pack.active_sub) + "</p>" +
       '<ul class="pr-live-list">' + prs.slice(0, 6).map(function (p) {
@@ -684,6 +830,9 @@
   }
 
   document.addEventListener("unsolved:lang", function () { if (snapshot) paint(); });
+
+  loadCatalog().then(function () { if (snapshot && catalog) paint(); });
+
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

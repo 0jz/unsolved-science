@@ -485,13 +485,33 @@ function renderStats() {
   if (!state.stats || !state.manifest) return;
   const tr = t();
   const s = state.stats;
+  const el = document.getElementById("stats-strip");
+  if (!el) return;
+  const problems = state.manifest.total_problems || 0;
+  const domains = s.total_domains || 0;
+  const subfields = s.total_subfields || 0;
+  const dead = (state.graveyard || []).length;
+  const loc = state.lang === "fr" ? "fr-FR" : undefined;
+  const fmt = n => Number(n).toLocaleString(loc);
+  if (window.UnsolvedGauges) {
+    el.classList.add("stats-strip--gauges");
+    const ofWord = state.lang === "fr" ? "sur" : (state.lang === "es" ? "de" : (state.lang === "zh" ? "/" : (state.lang === "ar" ? "من" : (state.lang === "hi" ? "में से" : "of"))));
+    window.UnsolvedGauges.mount(el, [
+      { tone: "silver", value: problems, max: 10000, display: fmt(problems), label: tr.stat_problems },
+      { tone: "rose", value: domains, max: Math.max(domains, 6), display: String(domains), label: tr.stat_domains, sub: domains ? `${fmt(domains)} ${ofWord} 6` : "" },
+      { tone: "silver", value: subfields, max: Math.max(subfields, 1), display: fmt(subfields), label: tr.stat_subfields },
+      { tone: "crimson", value: dead, max: Math.max(25, dead), display: fmt(dead), label: tr.stat_deadends }
+    ], { instant: !!state._statsAnimated });
+    state._statsAnimated = true;
+    return;
+  }
   const items = [
-    [state.manifest.total_problems.toLocaleString(), tr.stat_problems],
-    [s.total_domains, tr.stat_domains],
-    [s.total_subfields, tr.stat_subfields],
-    [state.graveyard.length.toLocaleString(), tr.stat_deadends]
+    [problems.toLocaleString(loc), tr.stat_problems],
+    [domains, tr.stat_domains],
+    [subfields, tr.stat_subfields],
+    [dead.toLocaleString(loc), tr.stat_deadends]
   ];
-  document.getElementById("stats-strip").innerHTML = items
+  el.innerHTML = items
     .map(([n, l]) => `<div class="stat-item"><div class="stat-num" data-target="${String(n).replace(/[^0-9]/g, "")}">${n}</div><div class="stat-label">${l}</div></div>`)
     .join("");
   animateStats();
