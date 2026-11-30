@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "HLTH-20244",
+  "contribution_type": "spec_audit",
+  "github_handle": "davegoldblatt",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Claude Fable 5.2"
+  ],
+  "agent": "Codex",
+  "summary": "Assuming both prevalences are over all 38 men, the printed 63% and 89% pin the counts to 24 and 34 sarcopenic before and after. An unpaired two-sided Fisher exact test on those counts gives p = 0.0137 (displays as 0.014). Exact McNemar on the five paired tables compatible with the margins gives 0.002, 0.006, 0.013, 0.021 and 0.031, and neither chi-square McNemar variant displays 0.014. The same margins imply that at least 10 of the 14 men not classified sarcopenic before surgery (71%) were classified sarcopenic at the follow-up scan.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/davegoldblatt-sarcopenia-men-pvalue-paired-vs-unpaired/audit.md",
+  "spec_issue": {
+    "loophole": "The cohort is defined by having both a preoperative and a follow-up DXA, so the before/after prevalence comparison is paired, but the abstract does not name the test. For men the margins admit only five paired tables, and none displays 0.014 under the three McNemar variants tried (exact, uncorrected, continuity-corrected); the nearest are 0.0129 exact and 0.0124 uncorrected. A two-sided Fisher exact test that treats the two time points as independent samples displays 0.014. The women's p = 0.006 is not reproduced by unpaired Pearson or Fisher tests on the admissible counts (about 0.017 to 0.03), while at least one paired table gives 0.006. Among the tests tried, no single one reproduces both printed p values from the reconstructed counts. Tests not tried, or prevalence denominators other than 38 and 186, could remove the discrepancy. The transition bound is a classification at one follow-up scan whose timing the abstract does not give, not a rate over a defined period.",
+    "proposed_fix": "An acceptance test should take the 2x2 paired transition table for each sex as its input (sarcopenic or not before, by sarcopenic or not at the follow-up scan), together with the number of patients contributing to each prevalence figure and the interval to the follow-up scan. It should state the test and recompute p from the discordant cells. If both male prevalences are over all 38 men, the table must have new cases minus reversions = 10, new cases between 10 and 14 and reversions between 0 and 4; a table outside that set requires different denominators to be stated. The match to an unpaired Fisher test should be treated as a flag to check against the full-text methods, not as proof of the method used."
+  },
+  "references": [
+    "https://doi.org/10.1007/s00774-022-01334-6",
+    "https://pubmed.ncbi.nlm.nih.gov/35639177/"
+  ]
+}
