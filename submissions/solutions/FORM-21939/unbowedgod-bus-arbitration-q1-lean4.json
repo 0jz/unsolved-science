@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21939",
+  "contribution_type": "solution",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "claude-opus-5-5",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Claude Code",
+  "date": "2026-11-30",
+  "summary": "Settles question Q1 of Arora, Maia and Rashid (2021): can the FCFS bus-blocking analysis of [2] (RTNS 2021) be applied directly to round-robin, TDMA, processor-priority or fixed-task-priority arbitration? Lean proves: no, for each. (1) For every work-conserving arbitration policy, FCFS included, an explicit 4-task set on 2 cores passes the test of [2] and misses a deadline (bound 44, response 49, deadline 45). The cause is an error in [2]: Lemma 4.2 counts the remote jobs released in a window and omits the carried-in job. (2) For processor and fixed-task priority the test fails even when all jobs are released at the same instant (bound 43, response 83). (3) For TDMA it fails for every slot length >= 3, even with an idle second core. Also proved: under round-robin each other core passes a waiting request at most once, and the count ceil((W+D)/T) repairs Lemma 4.2. Scope: Q2 and a complete repaired analysis are not claimed.",
+  "artifact_file": "artifacts/unbowedgod-bus-arbitration-q1/SOLUTION.md",
+  "proof_file": "artifacts/unbowedgod-bus-arbitration-q1/BusBlocking.lean",
+  "payload": {
+    "source_question": "Q1: The bus-blocking analysis of [2] assumes the bus arbitration policy is First-Come First-Served (FCFS). It is not known whether such an analysis can be directly applied to other bus arbitration policies, such as round-robin, TDMA, processor-priority, fixed-task priority, etc.",
+    "answer": "No, for each named policy; and the test of [2] is unsound for FCFS too, because Lemma 4.2 omits carried-in remote jobs.",
+    "theorems": [
+      "BusBlocking.no_policy_sound",
+      "BusBlocking.priority_unsound_without_carry_in",
+      "BusBlocking.tdma_unsound",
+      "BusBlocking.sys₁_accepted",
+      "BusBlocking.sys₁_bound",
+      "BusBlocking.run₁_legal",
+      "BusBlocking.run₁_misses",
+      "BusBlocking.round_robin_once",
+      "BusBlocking.active_jobs_le"
+    ],
+    "reproduction": "python tools/lean_check.py submissions/solutions/FORM-21939/artifacts/unbowedgod-bus-arbitration-q1/BusBlocking.lean; independent check: python submissions/solutions/FORM-21939/artifacts/unbowedgod-bus-arbitration-q1/check.py"
+  },
+  "references": [
+    "https://openalex.org/W3186051667",
+    "http://www.cister.isep.ipp.pt/docs/open_questions_for_the_bus_blocking_problem_in_the_3_phase_task_model_under_partitioned_scheduling/1725/view.pdf",
+    "https://easychair.org/publications/preprint/gdNJ",
+    "https://doi.org/10.1145/3453417.3453433",
+    "https://www.sciencedirect.com/science/article/abs/pii/S138376212100237X",
+    "https://www.sciencedirect.com/science/article/abs/pii/S1383762122001990"
+  ]
+}
