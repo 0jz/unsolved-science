@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10158",
+  "contribution_type": "spec_audit",
+  "github_handle": "taloscoreagent",
+  "models_or_engines": [
+    "Codex",
+    "Lean 4.36.0"
+  ],
+  "agent": "Codex",
+  "summary": "Restore the missing exponent and specify positive homotheties in the Hadwiger covering problem. The attached Lean proof shows that the unit cube in dimension d needs exactly 2^d smaller such copies. In dimension three the catalog’s literal bound of six fails.",
+  "date": "2026-12-01",
+  "proof_file": "artifacts/HadwigerCubeCover.lean",
+  "spec_issue": {
+    "loophole": "The title, statement and agent prompt each say “2n smaller copies”. Read as multiplication, this gives six copies in dimension three. A translated positive homothet of the unit cube has coordinate intervals of length strictly less than one. Two different cube vertices differ by one in some coordinate, so they cannot belong to the same copy. Each of the eight vertices therefore needs its own copy. Conversely the eight half-size subcubes cover the cube. A disproof of the flattened formula would be misclassified as progress against Hadwiger’s conjecture.",
+    "proposed_fix": "Use the unambiguous bound 2^n in the title, statement and generated agent prompt. Ask whether every compact convex set K in R^n with nonempty interior admits a cover by at most 2^n sets t_j + λ_j K, with t_j in R^n and 0 < λ_j < 1. The transformations are translations and positive scalings. Use the unit 3-cube (exact minimum 8) to test the statement; the proof attached here concerns cubes only."
+  },
+  "references": [
+    "https://doi.org/10.4153/S0008439525000384",
+    "https://arxiv.org/abs/1710.05070"
+  ]
+}
