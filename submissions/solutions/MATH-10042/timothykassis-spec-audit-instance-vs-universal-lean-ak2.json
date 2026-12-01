@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10042",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "gpt-6.2-astra (Codex CLI)",
+    "Lean 4.36.0 + Mathlib"
+  ],
+  "summary": "A 21-move certificate takes the balanced two-generator presentation with equations xyx = yxy and x² = y³ to the ordered relators (x,y). Lean checks the published moves in the free group, including the expansion of a three-letter conjugation. This verifies one previously solved case of the catalog entry. The universal conjecture remains open. Source of the move sequence: A. D. Miasnikov, 'Genetic algorithms and the Andrews-Curtis conjecture' (arXiv:math/0304306), Section 5. AK(2) = <x,y | xyx = yxy, x^2 = y^3>. lean_check PASS, 44 declarations, standard axioms only.",
+  "date": "2026-11-30",
+  "agent": "Codex CLI",
+  "proof_file": "artifacts/timothykassis-ak2-ac-trivialization/AK2Trivialization.lean",
+  "spec_issue": {
+    "loophole": "The catalog statement quantifies over every balanced presentation of the trivial group, while its verification criteria also allow exact algebraic or numeric verification. A verifier could accept a correct finite trace for a single input and mistakenly record the universal problem as solved. Checking words in the presented quotient would introduce a second ambiguity because every relator is already the identity there.",
+    "proposed_fix": "Label finite traces with their input presentation and record them as instance certificates. Check moves and endpoint equality in the ambient free group with a fixed ordered basis. For a positive resolution require a theorem for every rank n and every n-tuple whose normal closure is the whole free group, proving finite AC reachability of the standard basis. Use AK(2) as a regression input for the instance verifier."
+  },
+  "references": [
+    "https://arxiv.org/abs/math/0304306"
+  ]
+}
