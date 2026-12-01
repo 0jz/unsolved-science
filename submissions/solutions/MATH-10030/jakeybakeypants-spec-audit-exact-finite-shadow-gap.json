@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10030",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The published verification criteria allow exact algebraic or numerical verification without requiring it to establish the universally quantified theorem. An exact-arithmetic reproducer illustrates two distinct failures: finite Noetherian rings can retain a nonzero radical power past any fixed cutoff, and an entire compatible tower of exact finite quotients can hide a nonzero element in the full intersection if the ring's Noetherian hypotheses are not verified. This is a gap in the published criteria, not a claim about a deployed verifier.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-exact-finite-shadow-gap/verify_math_10030.py",
+  "spec_issue": {
+    "loophole": "The criteria require zero approximation but do not specify how the exact verification branch must establish coverage of all left-and-right Noetherian rings and all positive powers. Finite-ring tests alone cannot resolve the conjecture: the radical powers of a finite ring stabilize at an ideal I with JI = I, and Nakayama's lemma gives I = 0. Nor can a fixed cutoff determine the intersection: in Z/(2^(N+1)), the nonzero class 2^N belongs to every J^n for 1 <= n <= N, but J^(N+1) = 0. Finally, even an entire compatible tower of quotient rings is not itself a certificate that the canonical map into its inverse limit is injective. For A = Z_(2) and the square-zero extension R = A ⋉ Q, R is local with J = 2A ⊕ Q, and 2Q = Q gives J^n = 2^n A ⊕ Q for every n >= 1. Thus the quotient tower, including its transition maps, is identical to that of A, yet the intersection in R is 0 ⊕ Q rather than zero. R is not Noetherian, as shown by the strictly ascending ideals 0 ⊕ 2^(-k)A, so this does not refute the conjecture; it shows why exact quotient outputs cannot stand in for checking the hypotheses or proving separation.",
+    "proposed_fix": "For solution credit, require either a kernel-checked proof of the universally quantified theorem or an exact certificate whose checker is proved sound for that same theorem. If accepting a disproof, require an explicitly presented ring with certified left and right Noetherianity and a certified nonzero element in every positive radical power. Treat bounded computations, finite-ring sweeps, and quotient-tower data as supporting evidence only unless accompanied by a proved reduction that makes those checks sufficient."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10251",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10251 (unfriendly partition conjecture): the statement never defines 'unfriendly' or the infinite-degree convention, and 'countable' includes finite graphs. Under a strict reading the claim is false on K3. Under the standard weak reading every finite graph passes via max-cut. The exact_numeric_verifier cannot encode or check a countably infinite graph, so it is unclear what a valid artifact is. Repro code: submissions/solutions/MATH-10251/artifacts/jakeybakeypants-spec-audit-undefined-unfriendly-finite-cases-pass/verify_math_10251.py",
+  "date": "2026-01-15",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-undefined-unfriendly-finite-cases-pass/verify_math_10251.py",
+  "spec_issue": {
+    "loophole": "(1) 'Unfriendly partition' is never defined. The standard definition (Cowan-Emerson) is that every vertex has at least as many neighbours (as cardinals) in the other part as in its own. Under a strict 'more neighbours across' reading, the triangle K3 has no valid 2-partition, so the question is trivially answered 'no'. The attached script verifies this by exhaustive search. (2) The statement quantifies over 'every countable graph', which includes finite graphs. Under the standard definition these are trivially satisfied, because a maximum cut is unfriendly. The script checks all 1..5-vertex graphs: 0 failures under the weak definition and 0 max-cut failures. A verifier that accepts 'exact verification' on finite or locally finite graphs can therefore be satisfied by a vacuous, irrelevant artifact. (3) The convention for vertices of infinite degree (cardinal comparison vs 'finitely many neighbours in own part') and whether an empty part is allowed are unspecified, and these choices change which graphs are in play. Locally finite graphs are solved by compactness, so the open content lies entirely in graphs with infinite-degree vertices. (4) The adapter 'exact_numeric_verifier' with a 'pending' repo defines no encoding for countably infinite graphs. A positive answer needs a universal proof, which is only checkable as a formal Lean/Coq proof. A negative answer needs an infinite counterexample graph, which has no finite numeric certificate, and finite-prefix checks cannot certify a global property. Acceptance criteria are therefore ambiguous and gameable by finite-instance checks.",
+    "proposed_fix": "State the definition explicitly: a partition V=A∪B where every v has |N(v)∩(other part)| >= |N(v)∩(own part)| as cardinals, with infinite-degree handling and empty parts specified. Restrict the target to infinite countable graphs with at least one vertex of infinite degree, since finite and locally finite graphs are known. Replace the exact_numeric_verifier with a formal-only tier (Lean 4 statement of 'forall countable graph G, exists unfriendly 2-partition' or its negation) and give the formal statement in the catalog. Alternatively, define a finite-description format for counterexamples (a recursive adjacency predicate plus a Lean proof that no partition works) and state that finite-instance checks earn no credit."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Subgraphs"
+  ]
+}

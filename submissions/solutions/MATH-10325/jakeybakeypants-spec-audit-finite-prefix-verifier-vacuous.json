@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10325",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "agent": "Jakeybakeypants",
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10325 ('Are all irrational algebraic numbers normal?'): the exact_numeric_verifier criterion ('exact algebraic/numeric verification with zero approximation') cannot decide an asymptotic property from finite digits. Reproduction at submissions/solutions/MATH-10325/artifacts/jakeybakeypants-spec-audit-finite-prefix-verifier-vacuous/verify_math_10325.py shows a rational forgery passing and a shifted sqrt(2) failing a 3000-digit test.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-finite-prefix-verifier-vacuous/verify_math_10325.py",
+  "spec_issue": {
+    "loophole": "Normality is a limiting property over all digit blocks, but the verification block specifies tier1_formal / exact_numeric_verifier with criterion 'exact algebraic/numeric verification with zero approximation', and gives no payload format, base, or definition of what a numeric check must establish. Any finite-digit check is vacuous in both directions. The reproduction computes 3000 exact digits of sqrt(2) with math.isqrt. Candidate A is the rational m/10^3000, the truncation of sqrt(2) followed by zeros. It matches sqrt(2) on the first 3000 digits and passes the same chi-square tests (k=1 and k=2) as sqrt(2), yet it is rational and therefore not normal, and not even irrational. Candidate B is sqrt(2)/10^3000, an irrational algebraic number whose normality is equivalent to that of sqrt(2) since normality is shift invariant. It fails the same 3000-digit window catastrophically (all-zero prefix). So a prefix-based verifier yields false positives for non-normal numbers and false negatives for conjecturally normal ones. The spec also omits the base (simple, base-b, or absolute normality), does not say whether a counterexample must come with a minimal polynomial and a proof of non-normality, and does not say that only a Lean/Coq proof of the universal statement (or of non-normality of a specific algebraic irrational) can resolve the problem. The subfield 'Numerical Analysis & Scientific Computing' is also a misclassification, since the problem belongs to number theory / Diophantine approximation and ergodic theory.",
+    "proposed_fix": "Drop exact_numeric_verifier as a sufficient route and accept only a Lean 4/Coq proof of the precise formal statement: for every real x algebraic and irrational, x is normal in every base b>=2 (state the base explicitly, or define absolute normality). A counterexample must be a minimal polynomial with an interval isolating the root plus a machine-checked proof that some base-b block frequency fails to converge to b^-k, not a finite digit test. State that finite digit statistics are only heuristic evidence and never grant a verified status. Reclassify the subfield to Number Theory (Diophantine approximation / normal numbers)."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#General",
+    "https://en.wikipedia.org/wiki/Normal_number"
+  ]
+}

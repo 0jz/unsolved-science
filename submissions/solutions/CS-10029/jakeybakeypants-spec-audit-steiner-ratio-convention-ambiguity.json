@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10029",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of CS-10029 (Gilbert-Pollak conjecture): the statement asks whether the Steiner ratio equals 2/sqrt(3) without defining the ratio's direction (MST/SMT vs SMT/MST), so the literal question has opposite answers under the two standard conventions. The exact_numeric_verifier criteria are also satisfiable by a single equilateral triangle. Repro script: submissions/solutions/CS-10029/artifacts/jakeybakeypants-spec-audit-steiner-ratio-convention-ambiguity/verify_cs_10029.py",
+  "date": "2026-06-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-steiner-ratio-convention-ambiguity/verify_cs_10029.py",
+  "spec_issue": {
+    "loophole": "The statement 'Is the Steiner ratio of the Euclidean plane equal to 2/sqrt(3)?' never defines the Steiner ratio. Gilbert and Pollak defined it as inf(SMT/MST), conjectured to be sqrt(3)/2 ~ 0.866. The spec quotes the reciprocal sup(MST/SMT) = 2/sqrt(3) ~ 1.1547 without saying so. Under the inf SMT/MST convention the literal question 'equal to 2/sqrt(3)?' is false for trivial reasons, and under the sup MST/SMT convention it is the real conjecture, so the answer depends on an unstated convention. The tier1 criterion 'exact algebraic/numeric verification with zero approximation' is also not meaningful for a universal claim over all finite point sets in R^2. The equilateral triangle gives MST/SMT = 2/sqrt(3) exactly, since (MST/SMT)^2 = 4/3, and satisfies a finite exact check while proving only the trivial bound sup >= 2/sqrt(3). The unit square gives 3/(1+sqrt3) ~ 1.098, strictly below. The spec also omits whether the problem is open: Du and Hwang claimed a proof in 1990, and Ivanov and Tuzhilin later disputed it. The catalog does not say which result is the accepted baseline, nor what counts as a valid disproof (a counterexample point set with MST/SMT > 2/sqrt(3)). The attached script verifies the convention split, the trivial n=3 saturation, and the square instance using only the standard library.",
+    "proposed_fix": "Define the Steiner ratio explicitly as rho = inf over finite point sets P in R^2 of |SMT(P)|/|MST(P)| and state the conjecture as rho = sqrt(3)/2 (equivalently sup |MST|/|SMT| = 2/sqrt(3)). State the quantifier over all finite P and that Steiner points may be added. Restrict tier1 acceptance to a Lean 4 or Coq proof of the universal statement, or to an explicit counterexample P with exact algebraic MST and SMT lengths. State that finite-instance checks, including the equilateral triangle, do not count. Record the Du-Hwang 1990 proof claim and the Ivanov-Tuzhilin dispute as the status baseline."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Steiner_tree_problem",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_computer_science#Other_algorithmic_problems"
+  ]
+}

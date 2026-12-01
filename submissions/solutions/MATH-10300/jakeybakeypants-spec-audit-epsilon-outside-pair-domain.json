@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10300",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "MATH-10300 quantifies over all positive epsilon without fixing the domain convention for exponent pairs. Under the standard bounded definition, epsilon = 3/4 gives an exact counterexample to the literal wording without addressing the intended conjecture about exponential sums.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-epsilon-outside-pair-domain/verify_math_10300.py",
+  "spec_issue": {
+    "loophole": "The statement asks whether (epsilon, 1/2 + epsilon) is an exponent pair for every epsilon > 0. Under the standard bounded definition, exponent pairs must satisfy 0 <= kappa <= 1/2 <= lambda <= 1. Substitution shows that the proposed pair meets these domain constraints exactly when 0 < epsilon <= 1/2. The literal quantifier nevertheless includes epsilon = 3/4, which yields (3/4, 5/4), exceeding both upper bounds by exactly 1/4. Thus a formalization using the bounded definition can prove the literal statement false by rational arithmetic alone, without refuting the intended exponential-sum conjecture. The reproduction demonstrates this specification mismatch, not acceptance by the pending verifier.",
+    "proposed_fix": "State the intended conjecture for every real epsilon with 0 < epsilon < 1/2, and give or pin an explicit definition of exponent pair, including the exponential-sum estimate and its uniformity requirements. Require a proof of that estimate over the stated ranges, or a refutation for an epsilon inside the stated interval. Exact computations that only check coordinate bounds or sample exponential sums do not settle the conjecture."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Exponent_pair"
+  ]
+}

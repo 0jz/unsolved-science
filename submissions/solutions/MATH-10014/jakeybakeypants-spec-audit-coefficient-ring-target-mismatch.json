@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10014",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The verification specification does not pin down the coefficient ring of the theorem to be checked. The exact example Z² × C₂ has rational cohomological dimension 2 but infinite integral cohomological dimension. It refutes the rational variant while lying outside the intended conjecture.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-coefficient-ring-target-mismatch/verify_math_10014.py",
+  "spec_issue": {
+    "loophole": "The standard Eilenberg–Ganea conjecture uses integral cohomological dimension. The catalog leaves that convention implicit and lists exact algebraic or numeric verification without specifying a canonical theorem or certificate target. Exact arithmetic does not prevent a target mismatch: for G = Z² × C₂, the averaging idempotent makes the trivial Q[C₂]-module projective. Tensoring it with the rational torus resolution gives cd_Q(G) ≤ 2, and H²(G; Q) ≅ Q gives equality. But C₂ is a retract of G, and its periodic resolution gives Hⁿ(C₂; F₂) ≅ F₂ in every degree. Hence Hⁿ(G; F₂) is nonzero in every degree, cd_Z(G) is infinite, and G admits no two-dimensional K(G,1). These exact certificates refute the rational variant, not the intended conjecture. This demonstrates a specification-level target mismatch, not acceptance by the pending verifier.",
+    "proposed_fix": "State the target explicitly: for every discrete group G with projective dimension exactly 2 for the trivial module Z over Z[G], there exists a two-dimensional CW complex K(G,1). Publish a canonical theorem or certificate specification and check that each submission establishes that target or its precise negation. A counterexample certificate must establish cd_Z(G) = 2 and rule out every two-dimensional CW model for K(G,1). Rational cohomological dimension, agreement on finite test sets, and exact computations without a proof connecting them to the canonical target are not sufficient."
+  }
+}

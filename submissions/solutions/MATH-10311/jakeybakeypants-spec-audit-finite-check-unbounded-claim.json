@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10311",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The exact-numeric acceptance route specifies arithmetic precision but not what a certificate must prove about unbounded integers. The reproduction checks all 10,000 inputs exactly and constructs finite and infinite extensions of the same transcript, showing why zero approximation is not a sufficient acceptance criterion.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-finite-check-unbounded-claim/verify_math_10311.py",
+  "spec_issue": {
+    "loophole": "The published criteria list exact algebraic/numeric verification with zero approximation as an alternative to a formal proof, but do not require that the numeric certificate entail either answer to the infinitude question. A reproducible exhaustive search can satisfy the stated precision requirement without settling anything beyond its cutoff. The reproduction computes all exact outcomes through 10,000 and gives two predicates agreeing with every checked outcome: one has exactly four hits, while the other has a hit above every bound. These predicates are extensions of the observation transcript, not alternative definitions of perfect numbers. The same construction applies to any finite cutoff. This demonstrates a gap in the written acceptance criteria, not a bypass of a deployed verifier.",
+    "proposed_fix": "Define Perfect(n) on positive integers by the sum of positive proper divisors equaling n. Require a checked proof of either 'for every natural B there exists a positive integer n > B with Perfect(n)' or 'there exists a natural B such that no positive integer n > B satisfies Perfect(n)'. Permit exact numeric certificates only when a checked proof shows that the certified identities or finite computations imply one of those statements, for example by proving a valid reduction to a finite computation. Do not accept a finite enumeration or a large verified witness alone as a solution."
+  }
+}

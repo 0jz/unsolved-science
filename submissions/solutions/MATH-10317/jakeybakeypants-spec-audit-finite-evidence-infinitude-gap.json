@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10317",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The exact-numeric acceptance criterion does not say what a computation must certify to settle infinitude. The reproduction passes 100,000 exact pair checks using only five distinct amicable pairs and shows why deduplication alone does not close the gap.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-finite-evidence-infinitude-gap/verify_math_10317.py",
+  "spec_issue": {
+    "loophole": "The criteria allow 'exact algebraic/numeric verification with zero approximation' without defining the proposition that this route must certify. An implementation that checks the proper-divisor-sum identities for every submitted row can report arbitrarily many successful exact checks by cycling through five genuine pairs. Requiring unique pairs or an exhaustive search through a submitted cutoff fixes the row-count inflation but still proves only a bounded result. The gap is in the documented acceptance criterion; the reproduction does not claim that the pending verifier accepts these inputs.",
+    "proposed_fix": "Define s(n) as the sum of the positive proper divisors of n. Accept a checked proof of either the statement 'for every natural bound B there exist positive integers a and b with B < a < b, s(a) = b, and s(b) = a' or its negation. Allow exact computation as part of a certificate only if the verifier also checks a sound argument that the computed facts imply one of those conclusions. Classify pair lists and cutoff searches as finite evidence, not solutions."
+  }
+}

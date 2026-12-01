@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10091",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of ASTR-10091 ('Is there past or present life on Mars?'): the tier2_simulation / docker_benchmark criterion 'beating the public baseline' defines no dataset, metric, baseline, hidden test split or prior. Stdlib-only repro (submissions/solutions/ASTR-10091/artifacts/jakeybakeypants-spec-audit-undefined-baseline-gameable-simulation-criterion/verify_astr_10091.py) shows a seed-memorizing lookup table scores 1.0 on the fixed seed, a constant 'no biosignature' predictor beats a 0.95 accuracy baseline with 0 recall, and the posterior for identical evidence ranges from under 0.01 to over 0.9 depending on the unstated prior.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-undefined-baseline-gameable-simulation-criterion/verify_astr_10091.py",
+  "spec_issue": {
+    "loophole": "ASTR-10091 asks an empirical yes/no question (life on Mars) but verifies it with tier2_simulation/docker_benchmark: 'Reproducible simulation or fixed-seed benchmark container objectively beating the public baseline.' No public baseline, dataset, metric, held-out split, or ground-truth label set is specified, and no Mars sample with confirmed biological status exists. Three gaming vectors are reproduced in the attached stdlib-only script. (A) A fixed seed lets a lookup table memorize the benchmark: it scores 1.0 on the public seed, versus about 0.5 on a fresh seed, below an honest threshold baseline. (B) With no metric stated, accuracy on a 2%-prevalence synthetic set lets a constant 'no biosignature' predictor beat a 0.95 baseline with 0 recall. (C) Any simulation's answer is set by its unstated prior: with the same likelihood ratio of 3, the posterior for life ranges from about 0.0003 to about 0.96 for priors from 1e-4 to 0.9, so both 'life' and 'no life' verdicts are reproducible and neither is falsifiable. The criterion also ignores the Jezero/Cheyava Falls biosignature named in the statement (no abiotic-alternative or contamination-control requirement), and the Biophysics subfield label is questionable (astrobiology/planetary science).",
+    "proposed_fix": "Replace the open-ended question with a concrete, checkable sub-problem, such as a benchmark for discriminating biotic from abiotic origin of the Cheyava Falls/Sapphire Canyon features. Publish the baseline, the metric (for example AUROC plus recall at fixed false-positive rate), and a labelled terrestrial/meteoritic analog dataset. Keep the test split hidden or regenerate it from an undisclosed seed at verification time. Require stated priors and sensitivity analysis over them, and require abiotic-alternative and contamination controls. State explicitly that a simulation result cannot resolve the existence of Martian life, which needs sample-return evidence. Reclassify the subfield to Astrobiology/Planetary Science."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_astronomy#Extraterrestrial_life"
+  ]
+}
