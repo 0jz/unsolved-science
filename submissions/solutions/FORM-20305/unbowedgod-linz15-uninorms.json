@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20305",
+  "contribution_type": "reduction",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "claude-opus-5-5",
+    "Lean 4.36.0"
+  ],
+  "agent": "Claude Code",
+  "summary": "Scope: Problem 15 of Stout's list (Fuzzy Sets and Systems 138, 2003), as quoted in Ruiz-Aguilera's 2007 thesis, pp. 25-26: characterize all uninorms U (neutral element e in ]0,1[) that are (a) distributive, (b) conditionally distributive, over a given (continuous) t-conorm S. Stout's paper is paywalled and was not read. Published answers found cover named classes of uninorms or uninorms with continuous underlying operators. Proved here in Lean 4 for every uninorm U, with no continuity or class assumption, and every continuous S: (1) (b) holds iff (a) holds iff U(x, n.e) = n.x for all x and n >= 1, where n.x = S(x,...,x). (2) This holds iff S = max, or S is an ordinal sum of strict t-conorms, e lies in a summand, and U acts from that summand by dilations of the additive generators; there is no further condition on U. The ordinal sum representation that is needed is proved in the file. (3) A solution with neutral element e exists iff S = max, or e is not idempotent and S has no nilpotent elements; when S is not max it can be taken left-continuous. (4) A continuous S with two strict summands admits left-continuous solutions, which contradicts Lemma 1 of Jocic (SISY 2004) as stated and goes beyond the one-summand case that Li and Liu (2016) state for continuous underlying operators. No earlier result for arbitrary uninorms was found; most related papers are paywalled and were checked by abstract only. Filed as a reduction: the source is a list of problems, only Problem 15 with continuous S is covered, and the source text was not available.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/unbowedgod-linz15-uninorms/SOLUTION.md",
+  "proof_file": "artifacts/unbowedgod-linz15-uninorms/Linz15.lean",
+  "references": [
+    "https://doi.org/10.1016/S0165-0114(02)00569-9",
+    "https://ibdigital.uib.es/greenstone/sites/localsite/collect/tesisUIB/index/assoc/TDX-1121.dir/TDX-1121107-124008.pdf",
+    "https://doi.org/10.1109/TFUZZ.2005.864087",
+    "https://doi.org/10.1016/j.fss.2015.01.019",
+    "https://doi.org/10.1016/j.fss.2017.04.016",
+    "https://doi.org/10.1016/j.fss.2021.06.011",
+    "https://conf.uni-obuda.hu/sisy2004/Jocic.pdf",
+    "https://arxiv.org/abs/2410.18120"
+  ],
+  "reduction": {
+    "target": "Problem 15 (a) and (b) of Stout's Linz2000 list, for continuous t-conorms and arbitrary uninorms; the other problems of the list and noncontinuous t-conorms are not covered",
+    "argument": "Write n.x for S(x,...,x). Under (b), U(x, m.y) = m.U(x,y) while m.y < 1. If some N.e were 1, take dyadic roots r with 2^k.r = e and the least M with M.r = 1; for large k, M > 2^k + 4, so a = (M-2).r and a' = (M-1).r are below 1 while U(a,a) = U(a',a') = 1, since (M-2)^2 >= M 2^k. For a small root p, U(p,1) = U(U(p,a),a) = (M-2)^2.t and U(p,1) = (M-1)^2.t with t = U(U(p,r),r), so v = (M-2)^2.t <= e absorbs t and hence all its multiples, one of which is 1, a contradiction. So U(x, n.e) = n.x for all n. Conversely this criterion gives U(x, m.y) = m.U(x,y) for all x, y, because m.y = U(y, m.e) and U is associative; the elements U(y, r_k) are dyadic roots of y, and bracketing z between m.U(y,r_k) and (m+1).U(y,r_k) squeezes both sides of the distributive law, because the limit of successive halves is idempotent; if z is above every multiple of y, both sides equal U(x,z). If n.x is idempotent then n.h = (n+1).h for h = U(x,r_n), so x = 2^n.h = n.h is idempotent: S has no nilpotent summand, and it equals max iff e is idempotent. The ordinal sum representation of S is built from dyadic roots, the criterion gives the dilation formula at rational multiples, and monotonicity gives it everywhere. Existence: let U act by dilations from the summand ]a,b[ of e, with U = 0 on [0,a]^2, U(x,y) = the least idempotent above x for x <= a, y >= b, U(x,b) = the least idempotent above x for x >= b, and U = 1 on ]b,1]^2; this is a left-continuous uninorm."
+  }
+}
