@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "BIO-10014",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "Python exact rational enumeration"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "BIO-10014 does not require its two-stage review to distinguish a causal mediator from a noncausal biomarker. Exact enumeration shows that two incompatible mechanisms agree on every joint marker–outcome probability in both randomized drug arms, yet predict drug effects of 0 versus 3/8 when the marker is held fixed.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-bio-10014-drug-mechanism-not-identified/verify_bio_10014.py",
+  "spec_issue": {
+    "loophole": "The truncated title and statement list lithium, thalidomide, and ketamine without specifying a drug, indication, endpoint, or whether a result for one drug can resolve the entry. Life Sciences / Biology is broadly applicable, but Botany & Plant Biology does not describe the pharmacology question as stated. The tier3_hybrid_lab criteria allow expert review in lieu of a laboratory test and do not require even a laboratory confirmation to distinguish rival mechanisms. The protocol_peer_review adapter has no published problem-specific decision rule in the supplied spec. Consequently, a submission could offer a reproducible fit and independently confirm a drug-responsive marker and a drug effect, then claim that the marker mediates that effect. The synthetic counterexample shows why those checks cannot establish the claim: both models give exactly the same full joint distribution of marker and outcome conditional on randomized drug assignment, with a 3/8 outcome risk difference, but the drug effect under a marker clamp is 0 in one model and 3/8 in the other. More randomized drug-only data cannot resolve this difference. This is a counterexample to the sufficiency of the written criteria, not a claim that a deployed verifier was bypassed or that either model describes a named drug.",
+    "proposed_fix": "Split the umbrella entry into scoped pharmacology problems and specify the drug, indication, biological context, endpoint, timescale, and causal claim for each. Give protocol_peer_review a decision rule that separates evidence of drug response or marker engagement from evidence of causal mediation. Require a prespecified contrast that separates the proposed mechanism from a named noncausal alternative, such as measuring the drug effect under a validated selective mediator perturbation, with controls for off-target effects and prespecified effect-size and uncertainty thresholds. Permit expert review to adjudicate existing discriminating evidence, but not to substitute for it; if the tier is intended to require new laboratory confirmation, say so explicitly."
+  },
+  "model_provider": "openai"
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21079",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-21079: the title says the targeted theorems and open problems cannot be formalized because they refer to the current knowledge on a decidable set X. The catalog nonetheless assigns tier1_formal with exact_numeric_verifier, and the statement is a generic template with no concrete proposition. The repro uses stdlib only, with exact Pepin tests on Fermat-number indices as X.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21079-knowledge-indexed-statement-unforma/verify_form_21079.py",
+  "spec_issue": {
+    "loophole": "Tier/verifier mismatch plus missing target. The title says the problems cannot be formalized in a priori mathematics because they refer to the current knowledge on X. Yet verification.tier is tier1_formal and the adapter is exact_numeric_verifier, which accepts a Lean 4/Coq proof or exact numeric check. The statement is a generic template and names no concrete set X and no proposition. A knowledge-indexed claim such as 'the largest known element of X is 4' is a function of (X, knowledge bound B), not of X alone. The repro takes X = {n : 2^(2^n)+1 is prime}, decided exactly by Pepin's test. The claim is true at B=11 and false at B=3. It also builds W = X union {2^20}, another decidable set. W gives identical exact certificates for every feasible bound (B<=11), so no bounded exact check can separate X from W, although max(X)=4 and max(W)=2^20. The same claim text gets different verdicts at different knowledge snapshots, so the verifier output is time-dependent and unidentifiable. Any submitter can pick a trivial or finite X (even the empty set) and have an exact check or Lean proof pass vacuously while answering a different question. Nothing fixes X, the knowledge-state definition, the claim, or the acceptance predicate.",
+    "proposed_fix": "Reclassify away from tier1_formal/exact_numeric_verifier, e.g. to a literature-survey or human-review tier. Alternatively, replace the problem with a concrete formal proposition: fix a specific decidable X by an explicit program, and fix a timestamped, citable knowledge state (e.g. a bound B and a reference list). Then state a precise predicate such as 'X intersect (4, B] is empty' for the explicit B, or a Lean statement about X, with an acceptance predicate that includes the identity of X so substituting a trivial set fails."
+  },
+  "references": [
+    "https://openalex.org/W4200632049"
+  ]
+}

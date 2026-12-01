@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21439",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-21439 (IEEE Pervasive Computing 2022, feminist epistemologies, safety vs security): the entry is a qualitative position paper but is assigned tier1_formal with exact_numeric_verifier. No formal statement exists, so any exact arithmetic tautology satisfies the criterion. The repro demonstrates this.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21439-tier1-exact-verifier-no-formal-clai/verify_form_21439.py",
+  "spec_issue": {
+    "loophole": "FORM-21439 is derived from a conceptual, qualitative paper (doi:10.1109/mprv.2022.3182222) arguing for a shift from security to safety in pervasive computing using feminist epistemologies. Its catalog statement is a generic template with no concrete problem, no definitions and no theorem or numeric target. Despite this it is assigned tier1_formal with adapter exact_numeric_verifier. The criteria ('Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation') are problem-independent, and verifier_repo is 'pending', so no predicate ties a submission to the paper. In the repro, a model of the verifier accepts the trivial identity 1/3+1/6 == 1/2 for FORM-21439 and for unrelated problem ids alike, and accepts 2000 of 2000 random true rational identities. The payload language also cannot encode the paper's claim. A tautological payload therefore passes as a 'verified' solution to a Nobel-ranked entry, and the tier/verifier pairing does not match a sociotechnical, non-formalizable topic.",
+    "proposed_fix": "Either reclassify FORM-21439 to a non-formal tier (expert or peer review, or a rubric-based tier) and remove the exact_numeric_verifier adapter, or write a concrete formalizable problem from the paper. An example is a formal definition of a safety property for pervasive systems, distinct from a security property, with a precise theorem (such as a separation or impossibility result) and a Lean 4 statement in the verifier repo. Any adapter must bind each submission to that fixed statement, for example by checking the theorem name and statement hash, and must reject problem-independent tautologies. Also reclassify the domain and subfield (HCI / Computers and Society) rather than AI & ML."
+  },
+  "references": [
+    "https://doi.org/10.1109/mprv.2022.3182222"
+  ]
+}

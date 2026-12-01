@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21407",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-21407 (D3R Grand Challenge 2015 HSP90 binding-affinity prediction with docking, MM/GBSA, QM/MM, FEP): the entry pairs an empirical computational-chemistry benchmark with tier1_formal and exact_numeric_verifier demanding zero approximation, with no formal statement, dataset, metric or tolerance. The repro demonstrates float non-associativity, oracle-copy scoring and metric disagreement.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21407-exact-verifier-on-empirical-affinit/verify_form_21407.py",
+  "spec_issue": {
+    "loophole": "FORM-21407 is a 2016 empirical benchmark paper (D3R GC2015 HSP90 affinity prediction using docking, MM/GBSA, QM/MM and free-energy simulations), but it is filed under Formal Sciences / tier1_formal with adapter exact_numeric_verifier and criteria 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. (1) No formal or mathematical statement exists to prove, and the statement text is a generic template with no concrete problem. (2) Zero-approximation numeric checks are incompatible with physics-based simulations: the repro shows that summing the same 3000 energy terms in different orders gives different float totals, and 0.1+0.2 != 0.3, so an honest reproducible MM/GBSA/FEP result cannot match any reference bitwise, and no tolerance is defined. (3) There is no blind or held-out set: the D3R reference affinities are public, so a lookup-table submission that copies the answers achieves RMSE 0 and Kendall tau 1 and passes an exact check without any physics or ML. (4) The success observable is unidentifiable: the repro shows a constant-mean predictor beats a perfectly ranked but biased predictor on RMSE, while the biased one wins on Kendall tau, and the spec names neither the metric (RMSE, tau, Spearman, pose RMSD), the compound set, nor a threshold. The verifier_repo is also 'pending'.",
+    "proposed_fix": "Reclassify the entry as an empirical/computational benchmark (not tier1_formal) or replace it with a concrete formal problem. If kept empirical, specify the dataset (e.g. the D3R GC2015 HSP90 compound list with frozen experimental dG), the primary metric(s) with tolerances and confidence intervals (e.g. RMSE and Kendall tau with bootstrap CI), and a thresholded success criterion. Use a blind held-out set or time-split, require a reproducible method and code instead of raw prediction tables, and replace bitwise equality with a declared numeric tolerance."
+  },
+  "references": [
+    "https://doi.org/10.1007/s10822-016-9942-z"
+  ]
+}

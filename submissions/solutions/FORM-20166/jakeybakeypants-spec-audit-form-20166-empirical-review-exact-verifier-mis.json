@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20166",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5",
+    "python-fractions"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-20166 (review of explainable multimodal fusion for breast carcinoma diagnosis): the entry pairs an empirical clinical-ML review with tier1_formal / exact_numeric_verifier / zero-approximation criteria, but defines no formal object, dataset, metric or explanation ground truth. The stdlib-only repro shows non-identifiable modality attribution with identical exact accuracy, a seed-searched random model hitting exact 8/8 accuracy, and a vacuous exact identity passing.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20166-empirical-review-exact-verifier-mis/verify_form_20166.py",
+  "spec_issue": {
+    "loophole": "FORM-20166 is a 2025 systematic review (Comput. Methods Programs Biomed., doi 10.1016/j.cmpb.2025.109152) of explainable multimodal fusion for breast carcinoma diagnosis. The catalog statement is a generic template and states no concrete problem. It is nonetheless assigned domain 'Formal Sciences', tier1_formal, adapter exact_numeric_verifier, and criteria 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. This is a tier/verifier mismatch: the subject matter (clinical diagnostic accuracy, generalization, explanation quality of multimodal fusion) is empirical and statistical, with no formal theorem or exact numeric target. The repro (stdlib only) demonstrates three concrete exploits. (1) Explanation non-identifiability: with two exactly redundant modalities, every fusion weight w_A in {0,1/4,1/2,3/4,1} yields identical predictions and exactly identical rational accuracy, yet the modality attribution share spans 0 to 1, so an exact verifier cannot say which explanation is correct because no ground-truth explanation or faithfulness metric is defined. (2) Fixed-test-set gaming: a no-information random-guess model found by seed search attains exact 8/8 accuracy on a fixed 8-case test set, then falls to chance on fresh data. The spec fixes no dataset, split, sample-size floor, confidence interval or seed policy. (3) Vacuous exactness: any exact identity such as 1/3+1/6=1/2 satisfies 'exact numeric verification with zero approximation' while having nothing to do with breast carcinoma, fusion, or explainability. The verifier_repo is 'pending' and compute_runs_on is contributor_local, so nothing checks submissions independently.",
+    "proposed_fix": "Either reclassify the entry as an empirical/biomedical-ML problem with a statistical verifier, or replace it with a concrete formal sub-problem. For the empirical route, specify a public dataset with a fixed held-out split hidden from submitters, a named metric (AUROC with bootstrap CI), a minimum test size, and a pre-registered explanation-faithfulness metric (deletion/insertion AUC or a planted-ground-truth modality benchmark) that resolves redundant-modality ambiguity. For the formal route, state a precise theorem, such as an identifiability or axiomatic uniqueness result for modality attributions (Shapley-type) under correlated inputs, together with a Lean 4 statement, and drop the generic 'exact numeric' criterion."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.cmpb.2025.109152"
+  ]
+}

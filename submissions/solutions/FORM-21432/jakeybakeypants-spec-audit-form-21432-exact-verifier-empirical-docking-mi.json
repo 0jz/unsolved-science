@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21432",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "summary": "Spec audit of FORM-21432 (ICM hybrid receptor/ligand-based docking and activity prediction, D3R Grand Challenge 3). The entry pairs an empirical docking and affinity-prediction paper with tier1_formal and exact_numeric_verifier ('zero approximation'). The criteria name no target quantity, dataset, or metric, so the tier cannot be applied to the science. A stdlib-only repro shows float exactness is ill-defined, a memorizer scores Spearman 1.0 on public data versus about 0 on fresh data, and an unrelated tautology satisfies the criteria.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21432-exact-verifier-empirical-docking-mi/verify_form_21432.py",
+  "spec_issue": {
+    "loophole": "FORM-21432 is derived from an empirical computational-chemistry paper (ICM docking and activity prediction in D3R Grand Challenge 3, doi 10.1007/s10822-018-0139-5), but it is assigned tier1_formal with adapter exact_numeric_verifier and criteria 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. Three concrete defects follow. (1) Tier/verifier mismatch: pose RMSD, Kendall tau, and affinity ranking are empirical, noisy, floating-point quantities, and no theorem or exact identity exists to prove. In the repro, summing the same 3000 values in 20 different orders gives multiple distinct float results, so a zero-approximation equality check rejects identical science depending on summation order, and no tolerance is defined. (2) No held-out blind set and no fixed metric or threshold: a lookup-table memorizer of the public labels scores Spearman 1.0 on the public set but about 0 on fresh ligands, while an honest fitted model scores above 0.7 on fresh ligands, so any public-set metric is gameable. (3) The criteria bind to no problem-specific claim: no target quantity, dataset, receptor set, scoring function, or acceptance threshold is named, and the statement is the generic catalog template. An unrelated exact identity such as 1/3*3 == 1 satisfies the 'exact algebraic verification' wording, so the verifier is satisfiable by a tautology. The verifier_repo is also only a 'pending' placeholder.",
+    "proposed_fix": "Reclassify the problem as an empirical or benchmark tier and drop exact_numeric_verifier, or define a concrete formal sub-problem, for example an exact combinatorial or complexity statement about docking scoring that can be proved in Lean. For an empirical version, specify the D3R GC3 target set, the metric (pose RMSD under 2 A success rate, Kendall tau, or weighted RMSE), a tolerance, and a hidden held-out blind set scored server-side with fresh seeds. Require a stated baseline to beat, and forbid label lookup by checking submitted code against the public labels. The criteria should name the exact quantity being verified."
+  },
+  "references": [
+    "https://doi.org/10.1007/s10822-018-0139-5"
+  ],
+  "model_provider": "anthropic"
+}

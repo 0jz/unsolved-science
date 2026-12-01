@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20078",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "SQLite"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "A wrong text-to-SQL query matches the correct query exactly on 256 of 256 database fixtures, then returns 128 instead of 1 on a valid database that permits repeat purchases. FORM-20078 requires zero approximation but does not distinguish exact fixture agreement from semantic correctness.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20078-exact-score-semantic-collision/verify_form_20078.py",
+  "spec_issue": {
+    "loophole": "The survey title names a broad research area, not a single proposition. Its classification under Formal Sciences / Computer Science / Natural Language Processing is reasonable, but the tier1_formal entry pairs an exact_numeric_verifier with a criterion that permits either formal proof or zero-approximation verification without defining a theorem, schema class, or semantic acceptance predicate. The repro shows the consequence for a text-to-SQL task: for a question about distinct paying customers, COUNT(*) and COUNT(DISTINCT customer_id) match exactly on all 256 databases formed by independently including one paid and one unpaid order slot for each of four customers. The fixtures cover all answer values from 0 through 4, yet never include repeat paid orders by the same customer. On a valid database that does, the queries return 128 and 1 respectively. The wrong query earns a perfect exact execution score under a fixture-based reading of the criteria. This is a counterexample to that reading, not a claim that the pending adapter was run or accepts the submission.",
+    "proposed_fix": "Specify a concrete text-to-SQL task, including its SQL dialect, schema constraints, and result semantics. For tier1_formal, explicitly require equivalence to the intended query on every database satisfying those constraints, with a proof checked by a named proof checker. If exact numerical comparison is intended instead, either define a bounded database domain and require exhaustive coverage or label the result empirical. For an empirical benchmark, include distinguishing instances such as repeat paid orders, and report exact fixture accuracy without treating it as proof of equivalence."
+  },
+  "references": [
+    "https://doi.org/10.14778/3750601.3750696"
+  ],
+  "model_provider": "openai"
+}
