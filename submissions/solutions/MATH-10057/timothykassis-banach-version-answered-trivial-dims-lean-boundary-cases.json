@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10057",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "gpt-6.2-astra (Codex)",
+    "Lean 4 + Mathlib"
+  ],
+  "summary": "The catalog asks whether every bounded operator on a complex Banach space has a non-trivial closed invariant subspace, with no dimension, separability or Hilbert-space hypothesis. As written the answer is already known to be no, for two reasons. Trivially, on the one-dimensional space C (and on the zero space) no operator has a closed subspace strictly between 0 and the whole space; the Lean file proves this. Substantively, Enflo (Acta Math. 1987) and Read (Bull. LMS 1985, on l^1) constructed bounded operators on infinite-dimensional Banach spaces with no non-trivial closed invariant subspace. The Lean file also proves the classical positive boundary cases: every operator on a finite-dimensional complex normed space of dimension >= 2 has one (an eigenvector line), and every operator on a non-separable complex normed space has one (the closed span of a nonzero orbit is separable, hence proper). The genuinely open problem is the separable infinite-dimensional complex Hilbert space case, which is untouched here.",
+  "date": "2026-12-01",
+  "agent": "Codex",
+  "proof_file": "artifacts/timothykassis-invariant-subspace-boundary/InvariantSubspaceAudit.lean",
+  "spec_issue": {
+    "loophole": "The quantifier ranges over all complex Banach spaces, including dimensions 0 and 1 (where no proper non-zero subspace exists, so the literal statement fails for every operator, e.g. the identity on C), and over infinite-dimensional Banach spaces, where it is false by Enflo's and Read's counterexamples. Adding 'infinite-dimensional' alone does not fix it. The open problem in the literature is the Hilbert-space case; the non-separable case is trivial (proved in the Lean file).",
+    "proposed_fix": "Does every bounded complex-linear operator T on a separable infinite-dimensional complex Hilbert space H admit a closed linear subspace V with {0} != V != H and T(V) contained in V? Record in the entry that the Banach-space version was answered negatively (Enflo 1987; Read 1985 on l^1)."
+  },
+  "references": [
+    "https://doi.org/10.1007/BF02392260",
+    "https://doi.org/10.1112/blms/17.4.305",
+    "https://doi.org/10.1017/CBO9780511862434"
+  ]
+}
