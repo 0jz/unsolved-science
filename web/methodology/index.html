@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Methodology &amp; Verification Standards · Unsolved Science</title>
+  <meta name="description" content="How Unsolved Science classifies evidence, what Lean 4 and registered verifiers prove (and do not prove), and how corrections and retractions work." />
+  <link rel="canonical" href="https://unsolvedscience.org/methodology/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+  <link rel="alternate icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body data-page="methodology" class="page-methodology">
+  <header id="site-nav" class="nav"></header>
+  <main class="container page-main" id="main">
+    <header class="page-head reveal">
+      <div class="section-kicker">Methodology &amp; Governance</div>
+      <h1 class="page-title">What machine-checking proves — and what it does not.</h1>
+      <p class="page-sub">Every problem and submission on Unsolved Science carries an explicit evidence level, reversible provenance, and public correction history.</p>
+    </header>
+
+    <section class="page-view" style="max-width:48rem;display:flex;flex-direction:column;gap:2rem;">
+      <div>
+        <h2>1. Canonical Evidence Ladder</h2>
+        <ol style="line-height:1.7;color:var(--text-secondary);">
+          <li><strong>Machine-checked solution</strong> (<code>machine_checked_solution</code>) — A Lean 4 proof (compiled in a network-disabled read-only container, no <code>sorry</code>/<code>admit</code>/custom axioms, kernel-rechecked with <code>leanchecker</code>) or a result passing a registered exact verifier on all required targets. Unreviewed entries are labeled <em>Claim</em> with a <em>Statement not reviewed</em> chip until an independent reviewer confirms the formalized theorem matches the catalog problem.</li>
+          <li><strong>Machine-checked partial</strong> (<code>machine_checked_partial</code>) — Machine-checked supporting lemmas, special cases, or one sub-question of a multi-part problem.</li>
+          <li><strong>Formalized known result</strong> (<code>formalized_known_result</code>) — A clean formalization or exact reproduction of a theorem or construction already published in the literature.</li>
+          <li><strong>Milestone</strong> (<code>milestone</code>) — A defined intermediate reduction or benchmark (including public dev-set benchmarks such as <code>HLTH-0001.M1</code> where hidden holdout evaluation is pending).</li>
+          <li><strong>Claimed (unverified)</strong> (<code>claimed_unverified</code>) — A merged solution claim backed only by prose, scripts, or unverified files (<code>.md</code>, <code>.py</code>, <code>.cpp</code>) or a retracted entry. Earns 0 points and never counts toward <code>solved</code>.</li>
+          <li><strong>Open</strong> (<code>open</code>) — A problem with a written statement and no verified progress yet. Catalog stubs without self-contained statements are tracked separately as <code>statement_status: "missing"</code> and excluded from the ready-open count.</li>
+          <li><strong>Resolved elsewhere</strong> (<code>resolved_elsewhere</code> / external resolution) — Problems resolved in the external literature outside Unsolved Science. Credited externally with <code>counts_for_leaderboard: false</code>; new solution claims are closed.</li>
+        </ol>
+      </div>
+
+      <div>
+        <h2>2. Domain Verification Standards</h2>
+        <ul style="line-height:1.7;color:var(--text-secondary);">
+          <li><strong>Mathematics &amp; Formal CS:</strong> Lean 4 compilation certifies logical validity of the formalized theorem. Independent statement review (<code>web/data/statement_reviews.json</code>) is required to certify that the theorem matches the open problem.</li>
+          <li><strong>Exact Combinatorial / Algebraic Verifiers:</strong> Live verifiers exist for select flagship problems (<code>CS-0001</code>, <code>PHYS-0001</code>) plus a dev-set benchmark for <code>HLTH-0001</code>. A submission cannot claim <code>solution</code> when <code>spec_targets_not_checked</code> is non-empty.</li>
+          <li><strong>Chemistry, Biology &amp; Medicine (Empirical Track):</strong> In-silico filters (RDKit / BioPython) never mark an empirical problem formally solved. Experimental confirmation or refutation requires a <code>lab_confirmation</code> with a DOI or public evidence URL.</li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>3. Governance, Licenses &amp; Corrections</h2>
+        <p style="line-height:1.7;color:var(--text-secondary);">
+          Unsolved Science never silently deletes data. Errors, overstated claims, and retractions are relabeled neutrally in Git with a recorded reason and source.
+        </p>
+        <ul style="line-height:1.7;color:var(--text-secondary);">
+          <li><a href="https://github.com/Okidoki9903/unsolved-science/blob/main/CORRECTIONS.md" target="_blank" rel="noopener">CORRECTIONS.md</a> — Public correction log</li>
+          <li><a href="https://github.com/Okidoki9903/unsolved-science/blob/main/RETRACTIONS.md" target="_blank" rel="noopener">RETRACTIONS.md</a> — Retraction &amp; appeal policy</li>
+          <li><a href="https://github.com/Okidoki9903/unsolved-science/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a> — Vulnerability disclosure policy</li>
+          <li><a href="https://github.com/Okidoki9903/unsolved-science/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a> (MIT for code) &amp; <a href="https://github.com/Okidoki9903/unsolved-science/blob/main/LICENSE-DATA" target="_blank" rel="noopener">LICENSE-DATA</a> (CC BY 4.0 for data)</li>
+          <li><a href="https://github.com/Okidoki9903/unsolved-science/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff</a> — Citation metadata</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
