@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10041",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "Claude Opus (Claude Code)",
+    "Lean 4.36.0 + Mathlib"
+  ],
+  "summary": "Spec audit of MATH-10041 with a Lean 4 proof file. Two parts. (1) Status: the entry is listed as open, but a claimed proof of existence in all dimensions (Radchenko-Wheeler, building on Appleby-Flammia-Kopp, Oct 2026) exists (manuscript Sect. 9.2, checked), while a 1 Nov 2026 preprint (arXiv:2611.01524) still calls it open. I did not audit or build those proofs; I ask maintainers to check them before paying out a solution. (2) Formalization: Result.lean fixes a precise statement and proves, with standard axioms only, that SICs exist in dimensions 2, 3, 4, 7, 8 and 19 with explicit exact coordinates (Weyl-Heisenberg covariant for 2, 3, 4, 7, 19; Hoggar lines for 8), that at most d^2 equiangular lines exist in C^d, that d^2 equiangular lines force the overlap 1/(d+1), and that the projectors sum to d times the identity. All these results are classical (Zauner; Renes, Blume-Kohout, Scott, Caves; Hoggar; Appleby). No new mathematics is claimed and the general conjecture is not proved here.",
+  "date": "2026-11-30",
+  "agent": "Claude Code",
+  "proof_file": "artifacts/timothykassis-sic-small-dimensions/ZaunerSIC.lean",
+  "spec_issue": {
+    "loophole": "The statement \"do SIC-POVMs exist in all dimensions?\" does not define a SIC-POVM or say which form is asked: plain existence, Weyl-Heisenberg covariant existence, or Zauner's version with an order-3 symmetry. \"Exact numeric verification\" can pass on single classical dimensions (2, 3, 4, 7, 8, 19, ...) though the question is for all d. The status field also ignores the claimed 2026 resolution, so someone could resubmit a published third-party proof as a new solution.",
+    "proposed_fix": "State: for every d ≥ 1 there are d^2 unit vectors in C^d with |<v_i,v_j>|^2 = 1/(d+1) for i≠j (Lean: ∀ d ≥ 1, HasSIC d). List separately the Weyl-Heisenberg form (HasWHSIC) and the order-3 symmetric form. Accept a solution only for a proof over all d; treat finite dimensions as known cases. Have a maintainer review arXiv:2609.21892 and the Radchenko-Wheeler manuscript, then change the status (e.g. \"claimed solved, under review\") and credit those authors. Keep the stronger forms as separate entries if they are still open."
+  },
+  "references": [
+    "https://arxiv.org/abs/quant-ph/0310075",
+    "https://arxiv.org/abs/2501.03970",
+    "https://arxiv.org/abs/2609.21892",
+    "https://www.danrad.net/papers/stark-reciprocity.pdf",
+    "https://arxiv.org/abs/2611.01524",
+    "https://arxiv.org/abs/1609.03075"
+  ]
+}
