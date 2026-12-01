@@ -63,7 +63,7 @@ REFERENCE_BASELINES = [
     ("PHYS-0001", "verifiers/phys-0001-qldpc/example_steane_7_1_3.json", "Steane [[7,1,3]] exact GF(2) CSS check with exact distance"),
     ("HLTH-0001", "verifiers/hlth-0001-nowcasting/example_baseline_submission.json", "Nowcasting reference baseline (public dev set, WIS <= 25)"),
 ]
-TYPE_LABEL = {"solution": "Solution", "milestone": "Milestone", "spec_audit": "Spec audit", "reduction": "Reduction", "dead_end": "Dead end", "wet_lab_prediction": "Testable prediction", "lab_confirmation": "Lab confirmation"}
+TYPE_LABEL = {"solution": "Solution", "milestone": "Milestone", "spec_audit": "Spec audit", "reduction": "Reduction", "dead_end": "Dead end", "wet_lab_prediction": "Testable prediction", "cell_response_prediction": "Cell-response prediction (computational, not a lab result)", "lab_confirmation": "Lab confirmation"}
 
 
 # --------------------------------------------------------------------------- signing
@@ -183,6 +183,7 @@ def reference_entries(signer: Signer, curated_graveyard: list[dict[str, Any]], a
 
 BADGES = [("solution", "Solver"), ("milestone", "Milestone Hunter"),
           ("lab_confirmation", "Lab Confirmer"), ("wet_lab_prediction", "Prediction Author"),
+          ("cell_response_prediction", "Cell-Response Modeler"),
           ("reduction", "Reducer"), ("spec_audit", "Spec Auditor"), ("dead_end", "Graveyard Cartographer")]
 
 
@@ -547,6 +548,7 @@ def contributor_entries(valid: list[sl.Result], signer: Signer) -> list[dict[str
             "spec_audits": types["spec_audit"], "dead_ends_logged": types["dead_end"],
             "reductions_created": types["reduction"],
             "wet_lab_predictions": types["wet_lab_prediction"],
+            "cell_response_predictions": types["cell_response_prediction"],
             "lab_confirmations": types["lab_confirmation"],
         })
     return out
@@ -682,6 +684,7 @@ def empirical_track(valid: list[sl.Result]) -> dict[str, Any]:
     """
     catalog = sl.catalog()
     predictions: list[dict[str, Any]] = []
+    computational_predictions: list[dict[str, Any]] = []
     confirmations: list[dict[str, Any]] = []
     pred_by_id: dict[str, dict[str, Any]] = {}
     by_problem: dict[str, dict[str, Any]] = {}
@@ -698,6 +701,7 @@ def empirical_track(valid: list[sl.Result]) -> dict[str, Any]:
             "subfield": prob.get("subfield") or "",
             "empirical_status": "open",
             "prediction_ids": [],
+            "computational_prediction_ids": [],
             "confirmation_ids": [],
         }
         by_problem[pid] = row
@@ -717,12 +721,46 @@ def empirical_track(valid: list[sl.Result]) -> dict[str, Any]:
         if not pid:
             continue
         card = data.get("prediction_card") if isinstance(data.get("prediction_card"), dict) else None
-        if ctype == "wet_lab_prediction" or (card and (ctype == "wet_lab_prediction" or sl.is_empirical_problem(catalog.get(pid)))):
-            if card and all(card.get(k) for k in ("prediction", "falsification_criterion", "minimal_protocol")):
+        has_complete_card = bool(card and all(card.get(k) for k in ("prediction", "falsification_criterion", "minimal_protocol")))
+        if ctype == "cell_response_prediction" and isinstance(data.get("cell_response_prediction"), dict):
+            crp = data["cell_response_prediction"]
+            sid = _submission_id(r.path)
+            pert = crp.get("perturbation") or {}
+            cell = crp.get("cell") or {}
+            sampling = crp.get("sampling") or {}
+            comp_entry = {
+                "id": sid,
+                "problem_id": pid,
+                "contribution_type": "cell_response_prediction",
+                "handle": data["github_handle"],
+                "agent": data.get("agent") or "",
+                "date": data.get("date") or "",
+                "summary": (data.get("summary") or "").strip(),
+                "honesty_label": crp.get("honesty_label") or "Computational prediction, not a lab result, and not for clinical use.",
+                "model_id": crp.get("model_id") or "",
+                "revision": crp.get("revision") or "",
+                "decoder_name": crp.get("decoder_name") or "",
+                "cell_line_or_type": cell.get("line_or_type") or "",
+                "perturbation_kind": pert.get("kind") or "",
+                "seed": sampling.get("seed"),
+                "command": crp.get("command") or "",
+                "outputs": crp.get("outputs") or {},
+                "has_prediction_card": has_complete_card,
+                "submission_path": r.path,
+                "submission_url": BLOB_BASE + r.path,
+            }
+            computational_predictions.append(comp_entry)
+            row = ensure_problem(pid)
+            if row is not None:
+                row["computational_prediction_ids"].append(sid)
+            bump(pid, "computational_candidates")
+        if ctype == "wet_lab_prediction" or (has_complete_card and (ctype in ("wet_lab_prediction", "cell_response_prediction") or sl.is_empirical_problem(catalog.get(pid)))):
+            if has_complete_card:
                 sid = _submission_id(r.path)
                 entry = {
                     "id": sid,
                     "problem_id": pid,
+                    "contribution_type": ctype,
                     "handle": data["github_handle"],
                     "agent": data.get("agent") or "",
                     "date": data.get("date") or "",
@@ -734,6 +772,8 @@ def empirical_track(valid: list[sl.Result]) -> dict[str, Any]:
                     "submission_url": BLOB_BASE + r.path,
                     "confirmations": [],
                 }
+                if card.get("computational_support_ref"):
+                    entry["computational_support_ref"] = card["computational_support_ref"]
                 predictions.append(entry)
                 pred_by_id[sid] = entry
                 row = ensure_problem(pid)
@@ -796,8 +836,10 @@ def empirical_track(valid: list[sl.Result]) -> dict[str, Any]:
     problems = [p for p in problems if p["empirical_status"] != "open"]
     for row in problems:
         row["prediction_ids"].sort()
+        row["computational_prediction_ids"].sort()
         row["confirmation_ids"].sort()
     predictions.sort(key=lambda e: (e["problem_id"], e["handle"].lower(), e["id"]))
+    computational_predictions.sort(key=lambda e: (e["problem_id"], e["handle"].lower(), e["id"]))
     confirmations.sort(key=lambda e: (e["problem_id"], e["handle"].lower(), e["id"]))
     status_counts = {
         "computational_candidates": 0,
@@ -807,24 +849,29 @@ def empirical_track(valid: list[sl.Result]) -> dict[str, Any]:
     }
     for row in problems:
         status_counts[row["empirical_status"]] = status_counts.get(row["empirical_status"], 0) + 1
-    dates = [e["date"] for e in predictions + confirmations if e.get("date")]
+    dates = [e["date"] for e in predictions + computational_predictions + confirmations if e.get("date")]
+    if not dates:
+        dates = [r.data["date"] for r in valid if r.data.get("date")]
     return {
         "updated_at": max(dates) if dates else SEED_DATE,
         "note": (
             "Empirical / wet-lab verification track. Formal Lean 4 and machine-verified "
             "'solved' status is unchanged: a testable prediction, in-silico candidate, or "
-            "computational result never marks an empirical problem solved. Experimental "
-            "confirmation or refutation is recorded only via a lab_confirmation with a DOI "
+            "computational result never marks an empirical problem solved. Cell-response "
+            "predictions are computational predictions, not lab results, and not for clinical use. "
+            "Experimental confirmation or refutation is recorded only via a lab_confirmation with a DOI "
             "or public evidence URL, and co-credits the original prediction author."
         ),
         "counts": {
             **status_counts,
             "predictions": len(predictions),
+            "computational_predictions": len(computational_predictions),
             "confirmations": len(confirmations),
             "problems_in_track": len(problems),
         },
         "problems": problems,
         "predictions": predictions,
+        "computational_predictions": computational_predictions,
         "confirmations": confirmations,
     }
 
@@ -851,7 +898,7 @@ def progress_summary(valid: list[sl.Result], graveyard: list[dict[str, Any]]) ->
     } - solved
     claimed_unverified = {r.data["problem_id"] for r in unverified_sol_subs} - solved - solved_ext
     milestone_p = {r.data["problem_id"] for r in valid if r.contribution_type == "milestone"} - solved
-    other_p = {r.data["problem_id"] for r in valid if r.contribution_type in ("reduction", "spec_audit", "wet_lab_prediction", "lab_confirmation")}
+    other_p = {r.data["problem_id"] for r in valid if r.contribution_type in ("reduction", "spec_audit", "wet_lab_prediction", "cell_response_prediction", "lab_confirmation")}
     dead_p = {g["problem_id"] for g in graveyard if g.get("problem_id") in sl.catalog()}
     in_progress = (milestone_p | claimed_unverified | other_p | dead_p) - solved - solved_ext
     missing_stmt_all = {pid for pid, p in sl.catalog().items() if p.get("statement_status") == "missing"}
@@ -900,6 +947,7 @@ def progress_summary(valid: list[sl.Result], graveyard: list[dict[str, Any]]) ->
         "problems_with_dead_ends": len(dead_p - solved),
         "dead_ends_documented": len(graveyard),
         "wet_lab_predictions": sum(1 for r in valid if r.contribution_type == "wet_lab_prediction"),
+        "cell_response_predictions": sum(1 for r in valid if r.contribution_type == "cell_response_prediction"),
         "lab_confirmations": sum(1 for r in valid if r.contribution_type == "lab_confirmation"),
         "definitions": {
             "solved": "A merged solution backed by a passing machine check (compiled Lean 4 proof or passing registered verifier). Unverified .md/.py/.cpp claims are excluded and tracked separately under claimed_unverified. Reference baselines never count. Wet-lab predictions and experimental lab confirmations never count as formally solved.",
@@ -959,6 +1007,7 @@ def main() -> int:
             "milestone_reduction": sl.POINTS["reduction"],
             "independent_replication": sl.POINTS["replication"],
             "wet_lab_prediction": sl.POINTS["wet_lab_prediction"],
+            "cell_response_prediction": sl.POINTS["cell_response_prediction"],
             "lab_confirmation": sl.POINTS["lab_confirmation"],
             "tier_multipliers": {tid: cfg["multiplier"] for tid, cfg in ct.load_tier_config().items()},
         },

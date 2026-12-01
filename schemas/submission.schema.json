@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://unsolvedscience.org/schemas/submission.schema.json",
-  "title": "Unsolved Science contribution (solution, milestone, spec audit, reduction, wet-lab prediction, lab confirmation)",
+  "title": "Unsolved Science contribution (solution, milestone, spec audit, reduction, wet-lab prediction, cell-response prediction, lab confirmation)",
   "description": "One file per contribution, stored at submissions/solutions/<PROBLEM-ID>/<github-handle>-<slug>.json. Dead ends use graveyard-entry.schema.json instead.",
   "type": "object",
   "additionalProperties": false,
@@ -9,7 +9,7 @@
   "properties": {
     "schema_version": {"const": "1.0", "description": "Submission format version."},
     "problem_id": {"type": "string", "pattern": "^[A-Z]{2,5}-[0-9]{4,6}$", "description": "Catalog id, e.g. CS-0001. Must exist in the catalog."},
-    "contribution_type": {"enum": ["solution", "milestone", "spec_audit", "reduction", "wet_lab_prediction", "lab_confirmation"], "description": "solution +500, milestone +150, lab_confirmation +150, wet_lab_prediction +80, spec_audit +50, reduction +40. Dead ends (+20) go to submissions/graveyard/. wet_lab_prediction and lab_confirmation never mark a problem formally solved."},
+    "contribution_type": {"enum": ["solution", "milestone", "spec_audit", "reduction", "wet_lab_prediction", "cell_response_prediction", "lab_confirmation"], "description": "solution +500, milestone +150, lab_confirmation +150, wet_lab_prediction +80, spec_audit +50, reduction +40, cell_response_prediction +30. Dead ends (+20) go to submissions/graveyard/. wet_lab_prediction, cell_response_prediction and lab_confirmation never mark a problem formally solved."},
     "github_handle": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$", "description": "Public GitHub handle that receives credit. Must match the PR author (case-insensitive) for verified attribution. No real names or emails."},
     "pr_author": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$", "description": "Optional recorded GitHub login of the pull request author. Mismatch with github_handle marks the submission unattributed (0 points)."},
     "attribution_verified": {"type": "boolean", "description": "Optional attribution audit flag. When false, the submission is listed as unattributed with 0 points."},
@@ -48,7 +48,121 @@
       "properties": {
         "prediction": {"type": "string", "minLength": 30, "maxLength": 2000, "description": "Precise, quantitative or otherwise specific falsifiable claim."},
         "falsification_criterion": {"type": "string", "minLength": 30, "maxLength": 2000, "description": "The exact experimental outcome that would refute the prediction."},
-        "minimal_protocol": {"type": "string", "minLength": 30, "maxLength": 3000, "description": "Concise assay, cell line, model system, or public cohort test needed to check the prediction."}
+        "minimal_protocol": {"type": "string", "minLength": 30, "maxLength": 3000, "description": "Concise assay, cell line, model system, or public cohort test needed to check the prediction."},
+        "computational_support_ref": {"type": "string", "pattern": "^[A-Z]{2,5}-[0-9]{4,6}/[A-Za-z0-9._-]+$", "description": "Optional id (<PROBLEM-ID>/<file stem>) of a merged cell_response_prediction supporting this card (no double-counting as a second card)."}
+      }
+    },
+    "cell_response_prediction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model_id", "revision", "weights", "decoder_name", "decoder_rationale", "cell", "perturbation", "sampling", "command", "environment", "outputs", "honesty_label"],
+      "description": "Reproducible in-silico cellular perturbation prediction (e.g. google/cellgemma-e4b, Apache-2.0). Computational prediction, not a lab result, and not for clinical use. Never marks a problem formally solved.",
+      "properties": {
+        "model_id": {"type": "string", "minLength": 3, "maxLength": 120, "description": "Open model identifier (e.g. google/cellgemma-e4b)."},
+        "revision": {"type": "string", "minLength": 6, "maxLength": 80, "description": "Pinned Hugging Face git commit SHA or immutable tag (never 'main' or 'latest')."},
+        "license": {"type": "string", "minLength": 2, "maxLength": 60, "description": "Compatible open license (e.g. Apache-2.0 for google/cellgemma-e4b)."},
+        "weights": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "sha256"],
+            "properties": {
+              "path": {"type": "string", "minLength": 1, "maxLength": 200},
+              "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+            }
+          },
+          "description": "SHA-256 checksums of every model weight shard and decoder file used."
+        },
+        "decoder_name": {"type": "string", "minLength": 1, "maxLength": 60, "description": "Stage 2 ExpressionDecoder name (e.g. tahoe, k562, norman, parse) or 'none' for Stage 1 only."},
+        "decoder_rationale": {"type": "string", "minLength": 15, "maxLength": 1000, "description": "Why this decoder matches the assay, cell context, and normalization (decoders do not transfer across assays)."},
+        "cell": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["line_or_type", "source", "baseline_genes_file"],
+          "properties": {
+            "line_or_type": {"type": "string", "minLength": 2, "maxLength": 200},
+            "source": {"type": "string", "minLength": 3, "maxLength": 300},
+            "baseline_genes_file": {"type": "string", "pattern": "^artifacts/[A-Za-z0-9._/-]+$"}
+          }
+        },
+        "perturbation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": {"enum": ["small_molecule", "crispr", "cytokine", "clinical_treatment", "combinatorial"]},
+            "drug_name": {"type": "string", "minLength": 1, "maxLength": 200},
+            "drug_id": {"type": "string", "minLength": 1, "maxLength": 120},
+            "smiles": {"type": "string", "minLength": 1, "maxLength": 1000},
+            "dose": {"type": "string", "minLength": 1, "maxLength": 80},
+            "gene_symbol": {"type": "string", "minLength": 1, "maxLength": 40},
+            "kg_sentence_file": {"type": "string", "pattern": "^artifacts/[A-Za-z0-9._/-]+$"},
+            "kg_sentence_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "treatment_name": {"type": "string", "minLength": 2, "maxLength": 300},
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 10,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["kind"],
+                "properties": {
+                  "kind": {"enum": ["small_molecule", "crispr", "cytokine", "clinical_treatment"]},
+                  "drug_name": {"type": "string", "minLength": 1, "maxLength": 200},
+                  "drug_id": {"type": "string", "minLength": 1, "maxLength": 120},
+                  "smiles": {"type": "string", "minLength": 1, "maxLength": 1000},
+                  "dose": {"type": "string", "minLength": 1, "maxLength": 80},
+                  "gene_symbol": {"type": "string", "minLength": 1, "maxLength": 40},
+                  "kg_sentence_file": {"type": "string", "pattern": "^artifacts/[A-Za-z0-9._/-]+$"},
+                  "kg_sentence_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                  "treatment_name": {"type": "string", "minLength": 2, "maxLength": 300}
+                }
+              }
+            }
+          }
+        },
+        "sampling": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["do_sample", "temperature", "max_new_tokens", "seed"],
+          "properties": {
+            "do_sample": {"type": "boolean"},
+            "temperature": {"type": "number"},
+            "max_new_tokens": {"type": "integer"},
+            "seed": {"type": "integer"}
+          }
+        },
+        "command": {"type": "string", "minLength": 10, "maxLength": 1000},
+        "environment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["python_version", "requirements", "hardware", "dtype"],
+          "properties": {
+            "python_version": {"type": "string", "minLength": 3, "maxLength": 40},
+            "requirements": {"type": "string", "minLength": 3, "maxLength": 1000},
+            "container_image": {"type": "string", "pattern": "^[^\\s@]+@sha256:[0-9a-f]{64}$"},
+            "hardware": {"type": "string", "minLength": 2, "maxLength": 200},
+            "dtype": {"enum": ["bfloat16", "float16", "float32", "4bit", "8bit"]}
+          }
+        },
+        "outputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stage1_residual_genes_file", "stage1_residual_genes_sha256"],
+          "properties": {
+            "stage1_residual_genes_file": {"type": "string", "pattern": "^artifacts/[A-Za-z0-9._/-]+$"},
+            "stage1_residual_genes_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "stage2_expression_file": {"type": "string", "pattern": "^artifacts/[A-Za-z0-9._/-]+$"},
+            "stage2_expression_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+          }
+        },
+        "honesty_label": {
+          "const": "Computational prediction, not a lab result, and not for clinical use."
+        }
       }
     },
     "lab_confirmation": {
@@ -97,6 +211,8 @@
      "then": {"required": ["reduction"]}},
     {"if": {"properties": {"contribution_type": {"const": "wet_lab_prediction"}}, "required": ["contribution_type"]},
      "then": {"required": ["prediction_card"]}},
+    {"if": {"properties": {"contribution_type": {"const": "cell_response_prediction"}}, "required": ["contribution_type"]},
+     "then": {"required": ["cell_response_prediction"]}},
     {"if": {"properties": {"contribution_type": {"const": "lab_confirmation"}}, "required": ["contribution_type"]},
      "then": {"required": ["lab_confirmation"]}}
   ]

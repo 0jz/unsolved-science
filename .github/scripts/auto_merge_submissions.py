@@ -46,7 +46,7 @@ BLOCKING_CHECK_CONCLUSIONS = frozenset({
     "startup_failure",
 })
 SUBMISSION_KIND = frozenset({"solutions", "graveyard"})
-NON_AUTOMERGE_CONTRIBUTION_TYPES = frozenset({"spec_audit", "dead_end"})
+NON_AUTOMERGE_CONTRIBUTION_TYPES = frozenset({"spec_audit", "dead_end", "cell_response_prediction"})
 PROBLEM_ID_RE = re.compile(r"^[A-Z]+-[0-9]+$")
 SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("github token", re.compile(r"ghp_[A-Za-z0-9]{20,}")),
