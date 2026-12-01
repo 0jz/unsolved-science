@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10021",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "Claude Opus (Claude Code)",
+    "Lean 4.36.0 + Mathlib"
+  ],
+  "summary": "Spec audit of MATH-10021 with a Lean 4 + Mathlib artifact. The Hadamard conjecture is open and is not proved here. The entry does not define \"Hadamard matrix\"; two machine-checked theorems show why this matters. With Mathlib's Matrix.IsHadamard over the complex numbers, a matrix exists at every order (Fourier matrix); with ±1 entries over ZMod 4, the all-ones matrix of order 4k satisfies H H^T = n I. A formal \"proof\" over the wrong ring would therefore compile and mean nothing. The artifact fixes the intended statement over the integers, proves that it agrees with Mathlib's definition over ℤ, and proves classical facts: H H^T = n I with ±1 entries forces n = 1, n = 2 or 4 | n (over ℤ, ℚ, any characteristic-zero commutative ring); matrices of orders 1, 2, 4; Sylvester doubling; all powers of 2. These are known (Sylvester 1867; necessary condition attributed to Hadamard 1893). Mathlib already has the divisibility condition (IsHadamard.four_dvd_card) and the Kronecker construction. The entry also gives no current frontier: matrices at the twelve previously open orders below 2000, including 668, were announced in August 2026, and arXiv:2610.27175 reports verifying them and gives 2396 as the smallest order with no known matrix.",
+  "date": "2026-11-30",
+  "agent": "Claude Code",
+  "proof_file": "artifacts/timothykassis-hadamard-orders/HadamardOrders.lean",
+  "spec_issue": {
+    "loophole": "\"Hadamard matrix\" is undefined in the statement and no coefficient ring is fixed. (1) Over ℂ with unitary entries (Mathlib's general definition) the statement is true at every order, by the Fourier matrix. (2) Over ZMod 4 with ±1 entries, all-ones matrices work at every order 4k. Both are proved in Result.lean (loophole_complex, loophole_zmod_four). This audit concerns only the undefined matrix class; the separate point that finite exact checks (for example order 668) could pass as a solution is covered by the acknowledged audit.",
+    "proposed_fix": "State: \"For every integer k ≥ 1 there is a 4k×4k matrix H with INTEGER entries in {1,-1} and H H^T = 4k I over ℤ.\" Link Lean definition HadamardOrders.HadamardConjecture. Accept as `solution` only a Lean proof of that proposition or of its negation, where the negation needs a proof that no matrix exists at a specific order 4k; a single-order matrix is at most a milestone. Any milestone order must be one with no known matrix on the date of submission (arXiv:2610.27175v2 lists 95 orders ≤ 10000, smallest 2396), checked by exact integer H H^T."
+  },
+  "references": [
+    "https://arxiv.org/abs/2610.27175",
+    "https://en.wikipedia.org/wiki/Hadamard_matrix"
+  ],
+  "acknowledges": [
+    "MATH-10021/kurokawasato-spec-audit-finite-orders-and-668"
+  ]
+}
