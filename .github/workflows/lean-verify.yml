@@ -12,13 +12,13 @@ on:
       - "formal/**"
       - "tools/lean_check.py"
       - ".github/workflows/lean-verify.yml"
-  push:
-    branches: [main]
-    paths:
-      - "**/*.lean"
-      - "formal/**"
-      - "tools/lean_check.py"
-      - ".github/workflows/lean-verify.yml"
+  # Full-repository re-verification (sandbox + leanchecker + audit, ~3 Lean invocations
+  # and one Docker container per file) needs minutes per file and cannot finish inside a
+  # per-push job timeout: the push-triggered --all runs started on 2026-12-01 were cancelled
+  # at the 45-minute mark with no file batch completed. PR runs use --changed and stay fast.
+  # The complete pass therefore runs weekly and on demand, with the 6-hour ceiling.
+  schedule:
+    - cron: "0 3 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -27,7 +27,7 @@ permissions:
 jobs:
   lean-verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 360
     steps:
       - name: Checkout repository (full history for PR diffs)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
