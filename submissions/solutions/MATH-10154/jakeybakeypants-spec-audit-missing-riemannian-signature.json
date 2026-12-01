@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10154",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The statement does not explicitly restrict the metric to positive-definite signature. The exact tensor reproduction gives a neutral-signature metric with constant Jacobi spectrum at every point and in every non-null unit direction, but with nonzero curvature and nonzero covariant derivative of curvature. It is a counterexample to the signature-unrestricted spectral reading, not to the Riemannian conjecture.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-missing-riemannian-signature/verify_math_10154.py",
+  "spec_issue": {
+    "loophole": "The catalog leaves the meaning of 'Osserman manifold' implicit, and the exact-verification criterion does not say that the input metric must be positive definite. If an adapter formalizes the term as constancy of Jacobi eigenvalues without encoding signature, an exact certificate can refute the wrong theorem. On R^4 the metric 2 du dv + 2 dx dy + u^3 dx^2 has signature (2,2). Its Jacobi operators square to zero, so their restrictions to the orthogonal complement of every unit spacelike or timelike vector have characteristic polynomial t^3, independent of point and direction. Yet at u=1 both R and its covariant derivative are nonzero. The metric is neither flat nor locally symmetric, hence cannot be locally isometric to a rank-one symmetric space. This demonstrates a mismatch between two formalizations, not an observed acceptance by the pending verifier.",
+    "proposed_fix": "State the target for connected smooth Riemannian manifolds with positive-definite metric, and define the global Osserman hypothesis as one common characteristic polynomial, including multiplicities, for the Jacobi operator on the orthogonal complement of every unit tangent vector at every point. Encode these hypotheses in the formal theorem and require any exact certificate to establish them, not just spectral constancy."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10019",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python exact rational linear algebra"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The stated domain includes smooth plane quartics, for which the usual first-nonzero quadratic-strand formulation requires a genus exception. Exact Koszul ranks for the Fermat quartic give K_{p,2} = 0 for every p and dim K_{1,3} = 1, while its conventional Clifford index is 1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-plane-quartic-strand-gap/verify_math_10019.py",
+  "spec_issue": {
+    "loophole": "The phrase 'extent ... [of] linear syzygies' specifies neither a Koszul group nor an index range, and the only stated curve restriction is non-hyperellipticity. Consequently, formalizing the target as Cliff(C) = min{p >= 0 : K_{p,2}(C,K_C) != 0} on the stated domain produces a false theorem even in characteristic zero. The smooth Fermat plane quartic is canonically embedded by adjunction and has conventional Clifford index 1, but exact rational rank computations show that its entire quadratic strand vanishes; its quartic equation instead contributes to K_{1,3}. This is not a counterexample to Green's conjecture. It shows that accepting a formalization without checking its domain and strand can give credit for a different theorem, or invite a spurious disproof.",
+    "proposed_fix": "Pin acceptance to an explicit theorem statement. For the characteristic-zero quadratic-strand formulation, quantify over every smooth projective connected non-hyperelliptic curve of genus g >= 4 over an algebraically closed field of characteristic zero, define the Clifford index and canonical Koszul groups, and require vanishing of K_{p,2}(C,K_C) for 0 <= p < Cliff(C) and nonvanishing at p = Cliff(C). If genus 3 is retained, state the plane-quartic convention and handle its quartic relation separately. Exact computations on individual curves should count as examples or tests, not as verification of the universal theorem."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10038",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10038 (uniform boundedness conjecture): the statement says 'algebraic curves of genus g>=2' without requiring smooth, projective, geometrically integral curves or defining genus. Read literally, it is false: the irreducible plane quartic y^4=x^3 z has arithmetic genus 3 and infinitely many Q-points. The repro script is at submissions/solutions/MATH-10038/artifacts/jakeybakeypants-spec-audit-singular-curves-break-uniform-bound/verify_math_10038.py.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-singular-curves-break-uniform-bound/verify_math_10038.py",
+  "spec_issue": {
+    "loophole": "The statement quantifies over 'algebraic curves of genus g >= 2' but never requires the curve to be smooth, projective and geometrically integral (irreducible and reduced), and never says whether genus is arithmetic or geometric. Under the literal wording the claim is false, so a trivial 'disproof' would meet the stated verification criteria. The irreducible plane quartic y^4 = x^3 z over Q has arithmetic genus 3, a unibranch singularity at [0:0:1], and is birational to P^1 via [s:t] -> [s^4 : s^3 t : t^4]. It therefore has infinitely many Q-points and no bound N(Q,3). The reducible curve xyz(x+y+z)=0 (arithmetic genus 3) also has infinitely many rational points. The attached script verifies F=0 on thousands of distinct normalized points, with the count growing without bound. Separately, the quantifier is ambiguous: N(K,g) must depend only on K and g and not on the curve, otherwise Faltings' theorem already makes the claim trivially true for each curve. A third problem is that tier1 'exact_numeric_verifier' cannot certify a universal statement by finite computation, so only a Lean/Coq proof or an explicit counterexample family can be accepted. The criteria do not say which counts, so the non-smooth counterexamples above could be submitted as 'disproofs'.",
+    "proposed_fix": "Restate the problem formally. For every number field K and integer g >= 2 there exists N(K,g) such that every smooth projective geometrically integral curve C/K of geometric genus g satisfies |C(K)| <= N(K,g), with N independent of C. Fix genus as geometric genus and require the bound to be uniform over all such C. State that the Faltings per-curve finiteness is known and does not suffice. Specify the accepted artifact formats: a Lean 4/Coq proof, or an explicit family of smooth projective curves with a certified (e.g. Magma/PARI-checked) count of points growing without bound at fixed K and g. Declare that singular, reducible or non-reduced models are out of scope."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Algebra"
+  ]
+}

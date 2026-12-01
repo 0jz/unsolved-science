@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10270",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10270 (Tutte's 5-flow conjecture): the verification block accepts 'exact algebraic/numeric verification with zero approximation' for a purely universal statement, so a finite exact check passes without proving anything. The statement also leaves the graph class and flow group undefined and names no certificate format. Repro script: submissions/solutions/MATH-10270/artifacts/jakeybakeypants-spec-audit-finite-check-universal-claim/verify_math_10270.py",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-finite-check-universal-claim/verify_math_10270.py",
+  "spec_issue": {
+    "loophole": "The statement 'every bridgeless graph has a nowhere-zero 5-flow' is a universal claim over infinitely many graphs. The criteria (tier1_formal, adapter exact_numeric_verifier) accept 'exact algebraic/numeric verification with zero approximation' as an alternative to a formal proof. A finite exact computation therefore satisfies the literal criterion without bearing on the claim. The attached script counts nowhere-zero Z_k-flows in exact integer arithmetic on K4, K3,3, the Petersen graph, the prism, a theta multigraph and a looped graph. It confirms F(Petersen,4)=0 and F(Petersen,5)=240, and finds 0 flows for a bridged graph. All bridgeless instances pass, so a naive verifier would print 'verified' while the conjecture remains open. The spec also fixes none of the following. (a) The graph class: simple graphs vs multigraphs with parallel edges and loops, which matters for the cubic reduction and for counterexample checking. (b) The flow definition: Z-valued with |f|<=4 vs Z_5-valued. These are equivalent only via Tutte's theorem, which is not cited. (c) The accepted certificate: the only machine-checkable artifact for this statement is a counterexample, meaning a finite bridgeless graph with F(G,5)=0, or a formal proof. The spec does not say which is accepted, and the verifier repo is only a pending stub.",
+    "proposed_fix": "State the claim formally, for example as a Lean 4 theorem over finite multigraphs (loops and parallel edges allowed) with a Z_5 or integer-valued nowhere-zero flow, citing Tutte's equivalence. Restrict the exact_numeric_verifier to counterexample certificates: an explicit finite bridgeless graph plus an exhaustive or flow-polynomial proof that F(G,5)=0. State explicitly that finite positive checks, such as 'all snarks up to n vertices have a 5-flow', are never accepted as a solution, and move them to the milestone track."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Nowhere-zero_flow",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Miscellaneous_graph_theory"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10027",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The exact-verification criterion specifies arithmetic precision but not what an exact computation must prove. A four-line Schubert example exhibits two pairwise-skew inputs with exactly two and infinitely many transversals, respectively.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-exact-count-scope-gap/verify_math_10027.py",
+  "spec_issue": {
+    "loophole": "The published criterion permits exact algebraic or numeric verification without naming a theorem, quantifying over inputs, or stating whether special position is covered. An exact computation on a favorable instance therefore meets the stated precision requirement without certifying a generic theorem or a rule for special instances. The repro demonstrates the distinction in the classical problem of lines meeting four lines in projective three-space: the first three input lines are fixed, and both fourth-line choices leave all six input pairs skew. Nevertheless, the exact incidence equation on the projective parameter line is s*t = 0 in one case and identically zero in the other, giving two versus infinitely many transversals. Thus even pairwise skewness does not justify promoting an exact instance count to a uniform claim. This is a gap in the published acceptance criteria, not a claim that the pending verifier accepts the repro.",
+    "proposed_fix": "Publish explicit theorem statements and separate their acceptance criteria from instance-level computational milestones. For a generic enumerative theorem, specify the base field, parameter space, and precise genericity condition, as well as whether the invariant counts distinct geometric solutions or intersection multiplicities. If special configurations are in scope, state the invariant to verify when the intersection has positive dimension. For theorem-level credit, require a proof or an exact certificate whose checker establishes the quantified statement; label exact checks of individual configurations as instance evidence only."
+  }
+}

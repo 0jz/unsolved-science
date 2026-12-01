@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10286",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The exact-numeric verification criterion specifies no quantifiers or completeness requirement for finite graph checks. An exhaustive integer-only check on the 16-vertex Clebsch graph passes every triangle-free extension requirement involving at most two prescribed vertices, yet an explicit four-vertex requirement fails. The artifact demonstrates the gap between verifying a finite fragment and settling the finite model property; it does not claim acceptance by the pending verifier.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-bounded-extension-checks-insufficient/verify_math_10286.py",
+  "spec_issue": {
+    "loophole": "The catalog permits exact algebraic/numeric verification with zero approximation but does not say what a finite check must establish. For the triangle-free Henson graph, the extension scheme asks, for every pair of finite disjoint vertex sets A and B with A independent, for a fresh vertex adjacent to all of A and none of B. A finite witness for one bounded fragment can look like a positive certificate under the stated criterion. The reproduction enumerates all low-arity requests in the Clebsch graph and exhibits a higher-arity failure: the only common neighbor of A={1,2,4} is vertex 0, which is also in B={0}, so no fresh witness exists. Conversely, requiring one finite graph to satisfy the entire scheme would give a trivial negative answer for the wrong question: in any finite graph, taking A empty and B equal to the whole vertex set leaves no fresh vertex. The intended finite model property concerns a possibly different finite model for each finite fragment, not one finite model of the whole theory.",
+    "proposed_fix": "Specify whether the target is each Henson graph H_n for n >= 3 or a named subfamily. For each n in scope, define the claim as: every first-order sentence true in H_n has a finite model in the graph language, equivalently every finite fragment of its K_n-free extension theory has a finite model. Require an affirmative certificate to prove that for every extension bound k there exists a finite K_n-free graph meeting all admissible requests with |A|+|B| <= k. Require a negative certificate to identify an in-scope n and a finite fragment and prove it has no finite model of any size. Accept bounded computation as supporting evidence unless accompanied by a proved argument that covers the unbounded quantifier."
+  }
+}

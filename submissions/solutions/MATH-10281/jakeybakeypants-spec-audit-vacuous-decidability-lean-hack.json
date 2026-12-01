@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10281",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10281 (Tarski's exponential function problem): the statement 'is the theory of the real numbers with the exponential function decidable?' omits the language and any requirement of computability, and the verifier adapter 'exact_numeric_verifier' cannot test a claim quantified over all sentences. A lookup-table 'decider' passes any finite exact battery, and a classical Decidable instance trivially satisfies a literal reading. Repro script at submissions/solutions/MATH-10281/artifacts/jakeybakeypants-spec-audit-vacuous-decidability-lean-hack/verify_math_10281.py.",
+  "date": "2026-03-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-vacuous-decidability-lean-hack/verify_math_10281.py",
+  "spec_issue": {
+    "loophole": "MATH-10281 asks whether 'the theory of the real numbers with the exponential function' is decidable, with criteria 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification' and adapter exact_numeric_verifier. Three defects. (1) Decidability is a claim about a computable procedure for ALL sentences. No finite exact numeric check can verify it. A lookup-table 'decider' scores 100% on any fixed battery of sentences (the repro script shows 100% on the battery and 50% on held-out sentences, with a default answer and no mathematics). (2) The theory is complete, so each individual sentence is decided by one of two constant programs. In Lean 4 or Coq, 'Decidable'/'DecidablePred' is satisfied non-computably via Classical.propDecidable, so a literal formalisation of 'decidable' is trivially provable without computational content. The spec never requires a Turing-machine or recursive-function formulation (Computable / Nat.Partrec / an explicit algorithm with a correctness proof). (3) The language and structure are unspecified: (R,<,+,·,0,1,exp) versus fragments such as (R,<,+,exp) or restricted exp have different known status. The conditional result of Macintyre–Wilkie (decidable assuming Schanuel's conjecture) is not separated from an unconditional result, so a proof that adds Schanuel's conjecture as a Lean 'axiom' or hypothesis could be accepted as a solution.",
+    "proposed_fix": "State the structure explicitly as (R; 0, 1, +, ·, <, exp) with first-order sentences over that signature, Gödel-numbered. Require a formal statement such as 'the set of Gödel numbers of true sentences is a computable set' (or its negation), stated via Nat.Partrec or Turing machines and not via the Decidable typeclass, and forbid Classical.choice/propDecidable in the decidability witness and any extra axioms (including Schanuel's conjecture) in the trusted base. Replace exact_numeric_verifier with a proof checker (Lean 4 / Coq) that rejects non-standard axioms, and treat conditional-on-Schanuel results as milestones, not solutions."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Tarski%27s_exponential_function_problem"
+  ]
+}

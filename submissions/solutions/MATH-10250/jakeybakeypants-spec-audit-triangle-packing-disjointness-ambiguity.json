@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10250",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The statement leaves 'disjoint triangles' undefined. An exact enumeration on a seven-vertex graph refutes the vertex-disjoint reading (3 > 2) but satisfies the edge-disjoint reading used by Tuza's conjecture (3 <= 6).",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-triangle-packing-disjointness-ambiguity/verify_math_10250.py",
+  "spec_issue": {
+    "loophole": "The statement does not specify whether triangles must be vertex-disjoint or edge-disjoint. A graph formed by three triangles sharing one vertex and no edges has maximum vertex-disjoint packing 1, maximum edge-disjoint packing 3, and minimum triangle-hitting edge set size 3. The reproducer checks all 46 edge sets of size at most 2 and finds no cover. Thus an exact, reproducible counterexample to the vertex-disjoint reading would not refute Tuza's conjecture. The listed verification criteria require exactness but do not pin down which packing parameter the proof or computation must use.",
+    "proposed_fix": "State that for every finite simple undirected graph G, the minimum number of edges meeting every triangle is at most twice the maximum number of pairwise edge-disjoint triangles in G. Explicitly allow packed triangles to share vertices. Bind verification to this statement: a claimed counterexample must establish the violation using the edge-disjoint packing number, and a claimed proof using finite computation must justify why the checked cases suffice for the universal claim."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Subgraphs"
+  ]
+}

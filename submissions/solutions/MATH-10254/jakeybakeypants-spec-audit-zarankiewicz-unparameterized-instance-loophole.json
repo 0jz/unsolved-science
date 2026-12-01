@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10254",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10254 (Zarankiewicz problem): the statement is an unparameterized family (no m, n, s, t, no target function or bound), so the exact_numeric_verifier criteria accept trivially solvable or already-known finite instances as 'solutions'. Also, exact numeric checks of a graph certify only lower bounds, and the subfield is misclassified. Repro at submissions/solutions/MATH-10254/artifacts/jakeybakeypants-spec-audit-zarankiewicz-unparameterized-instance-loophole/verify_math_10254.py.",
+  "date": "2026-01-15",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-zarankiewicz-unparameterized-instance-loophole/verify_math_10254.py",
+  "spec_issue": {
+    "loophole": "The statement 'how many edges can there be in a bipartite graph on a given number of vertices with no complete bipartite subgraphs of a given size?' never fixes the parameters (m, n, s, t), so there is no single well-defined open target. Z(m,n;s,t) is exactly known for infinitely many cases (e.g. s=t=2 with n=q^2+q+1 via projective planes, and small-case tables by Guy), yet the status is 'open'. The verification criteria ('exact algebraic/numeric verification with zero approximation') are met by exhaustive brute force on any small instance. The attached script computes z(2,2;2,2)=3, z(3,3;2,2)=6, z(4,4;2,2)=9, z(5,5;2,2)=12, z(4,4;3,3)=13 and z(5,5;3,3)=20 exactly in under 5 seconds, matching the literature. Each would pass as an exact numeric verification of an instance of the statement, yet none advances the open problem. Furthermore, an exact numeric check of a single graph (e.g. the 21-edge Fano incidence graph, which meets the Kovari-Sos-Turan bound 21 for n=7) certifies only a lower bound; the criteria do not require a matching upper-bound proof, so a construction could be mistaken for a determination of z. Finally, the subfield 'Optimization & Operations Research' is a misclassification: this is extremal graph theory / combinatorics.",
+    "proposed_fix": "Replace the statement with concrete, fully parameterized targets, for example 'determine z(n,n;s,t) for a specified (n,s,t) not in the published tables', or 'improve the best known asymptotic bound for z(n,n;4,4)'. Require every claim to include both a witness construction (lower bound) and a formal optimality proof (Lean 4/Coq or an exhaustive certified search) against a pinned table of known values that is excluded from the accepted claims. Reclassify the subfield to Combinatorics / Extremal Graph Theory."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Subgraphs",
+    "https://en.wikipedia.org/wiki/Zarankiewicz_problem"
+  ]
+}

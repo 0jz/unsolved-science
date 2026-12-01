@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10050",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "agent": "spec-audit-harness",
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10050: the catalog statement is a descriptive sentence ('Problems in loop theory and quasigroup theory consider generalizations of groups'), not a falsifiable open problem. The exact_numeric_verifier criterion is therefore satisfied by trivial finite facts. Repro code at submissions/solutions/MATH-10050/artifacts/jakeybakeypants-spec-audit-vacuous-non-falsifiable-statement/verify_math_10050.py enumerates all normalized Latin squares of order <=5 (1,1,1,4,56) and finds 55 non-associative loops of order 5, with the smallest non-group loop at order 5, in under 1s.",
+  "date": "2026-01-15",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-vacuous-non-falsifiable-statement/verify_math_10050.py",
+  "spec_issue": {
+    "loophole": "The statement of MATH-10050 is a section-header sentence copied from Wikipedia ('Problems in loop theory and quasigroup theory consider generalizations of groups'). It names no conjecture, quantifier, target object, bound or decision question, and nothing in it can be false. The verification block requires 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation', so any trivially true exact computation meets the stated criterion. The attached script enumerates all normalized Latin squares (loops with identity 0) for n<=5, getting counts 1,1,1,4,56. It finds that every loop of order <=4 is a group, while order 5 has 55 non-associative loops and only 1 group, and it exhibits an explicit non-associative loop. That is an exact, zero-approximation certificate that loops generalize groups, and it satisfies the written statement and criterion with no open problem addressed. Because the problem is marked 'nobel' impact and 'open', a reward-hacking submission could claim it as solved, and an automated adapter has no way to reject it. The 'open' status also cannot be resolved by any submission, since no target is defined.",
+    "proposed_fix": "Replace the header sentence with one or more concrete, precisely quantified open problems from the loop/quasigroup literature, for example a specific question about Moufang loops, Bol loops, the existence of a particular finite quasigroup or Latin-square structure, or a bound on a named invariant. Each should have an explicit machine-checkable acceptance predicate, such as a Lean statement or a certificate format, and a fixed parameter range. Split the entry into separate catalog items per problem, and until then mark it as not verifiable by exact_numeric_verifier."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Group_theory"
+  ]
+}
