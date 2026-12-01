@@ -441,10 +441,27 @@ class CliAndUiHookTests(unittest.TestCase):
         for needle in (".wl-badge", ".wl-card", ".empirical-bar", ".wl-wet_lab_ready"):
             self.assertIn(needle, css, needle)
 
-    def test_committed_feed_is_valid_and_excludes_formal_solved_semantics(self) -> None:
-        path = ROOT / "web" / "data" / "empirical_track.json"
-        self.assertTrue(path.is_file())
-        payload = json.loads(path.read_text(encoding="utf-8"))
+    def _assert_valid_empirical_feed(self, payload: dict) -> None:
+        self.assertIsInstance(payload, dict)
+        for key in ("updated_at", "note", "counts", "problems", "predictions", "confirmations"):
+            self.assertIn(key, payload)
+        counts = payload["counts"]
+        self.assertNotIn("solved", counts)
+        self.assertIn("never marks an empirical problem solved", payload["note"])
+        self.assertEqual(counts["predictions"], len(payload["predictions"]))
+        self.assertEqual(counts["confirmations"], len(payload["confirmations"]))
+        self.assertEqual(counts["problems_in_track"], len(payload["problems"]))
+        allowed_statuses = set(sl.EMPIRICAL_STATUSES) - {"open"}
+        status_totals: dict[str, int] = {}
+        for prob in payload["problems"]:
+            st = prob["empirical_status"]
+            self.assertIn(st, allowed_statuses, prob)
+            self.assertNotEqual(st, "solved")
+            status_totals[st] = status_totals.get(st, 0) + 1
+        for st in allowed_statuses:
+            self.assertEqual(counts.get(st, 0), status_totals.get(st, 0), st)
+
+    def _regenerate_empirical_feed(self) -> dict:
         rows = []
         for src in sl.all_submission_files():
             try:
@@ -456,11 +473,68 @@ class CliAndUiHookTests(unittest.TestCase):
                 r.ok = True
                 r.data = data
                 rows.append(r)
-        generated = bc.empirical_track(rows)
-        # Committed feed may lag in contributor PRs, but this repo change commits it.
-        self.assertEqual(payload["counts"], generated["counts"])
-        self.assertNotIn("solved", payload["counts"])
-        self.assertIn("never marks an empirical problem solved", payload["note"])
+        return bc.empirical_track(rows)
+
+    def test_committed_feed_is_valid_and_excludes_formal_solved_semantics(self) -> None:
+        """Committed empirical_track.json must stay valid, but may lag new submissions.
+
+        Contributor PRs may only add files under submissions/, and deploy.yml rebuilds
+        web/data/empirical_track.json at deploy time without committing it back to main.
+        Validate both the committed snapshot and the freshly regenerated feed (strictly
+        excluding formal 'solved' semantics), and require the committed snapshot to remain
+        a subset of the regenerated feed.
+        """
+        path = ROOT / "web" / "data" / "empirical_track.json"
+        self.assertTrue(path.is_file())
+        committed = json.loads(path.read_text(encoding="utf-8"))
+        generated = self._regenerate_empirical_feed()
+        self._assert_valid_empirical_feed(committed)
+        self._assert_valid_empirical_feed(generated)
+
+        for key in ("predictions", "confirmations", "problems_in_track"):
+            self.assertLessEqual(committed["counts"][key], generated["counts"][key], key)
+        gen_pred_ids = {p["id"] for p in generated["predictions"]}
+        gen_conf_ids = {c["id"] for c in generated["confirmations"]}
+        for pred in committed["predictions"]:
+            self.assertIn(pred["id"], gen_pred_ids)
+        for conf in committed["confirmations"]:
+            self.assertIn(conf["id"], gen_conf_ids)
+
+    def test_new_wet_lab_prediction_does_not_require_feed_refresh(self) -> None:
+        """Adding a wet_lab_prediction submission PR must not fail the empirical-track test."""
+        pid = "BIO-0001"
+        problem_dir = ROOT / "submissions" / "solutions" / pid
+        created_dir = not problem_dir.exists()
+        slug = "ci-wetlab-pr-probe"
+        sub_path = problem_dir / f"{slug}.json"
+        self.assertFalse(sub_path.exists(), "temporary wet-lab fixture path must be free")
+        committed = json.loads((ROOT / "web" / "data" / "empirical_track.json").read_text(encoding="utf-8"))
+        try:
+            problem_dir.mkdir(parents=True, exist_ok=True)
+            payload = {
+                "schema_version": "1.0",
+                "problem_id": pid,
+                "contribution_type": "wet_lab_prediction",
+                "github_handle": "ci-wetlab-probe",
+                "models_or_engines": ["test"],
+                "summary": "Temporary wet-lab prediction fixture to verify PRs need not touch web/data/empirical_track.json.",
+                "date": "2026-11-30",
+                "prediction_card": _card(),
+            }
+            sub_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+            # Must pass even though web/data/empirical_track.json was not edited.
+            self.test_committed_feed_is_valid_and_excludes_formal_solved_semantics()
+            generated = self._regenerate_empirical_feed()
+            self.assertEqual(generated["counts"]["predictions"], committed["counts"]["predictions"] + 1)
+            self.assertNotIn("solved", generated["counts"])
+            self.assertTrue(
+                any(p["id"] == f"{pid}/{slug}" for p in generated["predictions"]),
+                "new wet-lab prediction must appear in regenerated feed",
+            )
+        finally:
+            sub_path.unlink(missing_ok=True)
+            if created_dir and problem_dir.exists() and not any(problem_dir.iterdir()):
+                problem_dir.rmdir()
 
 
 if __name__ == "__main__":
