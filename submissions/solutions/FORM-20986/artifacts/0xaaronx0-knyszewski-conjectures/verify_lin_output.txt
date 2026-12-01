@@ -1,0 +1,93 @@
+== Section 1: expansion coefficients
+[OK] s<=30: Q_s from the midpoint (N=n-1/2) expansion equals the polynomial part of the 1/n expansion; c_s = rho_s (s even), c_s = 0 and c_{s+1} = rho_s (s odd)
+[OK] Q_2 = n-1/2, rho_2 = 1/12;  Q_3 = 2n^2-2n+1, rho_3 = -1/6  (recovers Lin: n-1 and 2n(n-1))
+[OK] Q_6(n) = 5n^5 - 25/2 n^4 + 75/4 n^3 - 125/8 n^2 + 185/48 n + 25/96
+[OK] Q_7(n) = 6n^6 - 18n^5 + 33n^4 - 36n^3 + 177/10 n^2 - 27/10 n + 75/4
+[OK] Q_8(n) = 7n^7 - 49/2 n^6 + 637/12 n^5 - 1715/24 n^4 + 7399/144 n^3 - 1715/96 n^2 + 69685/1728 n - 65611/3456
+[OK] values of rho_s for s = 4..13, 15
+== Section 2: denominators D_s, periods M_s, integer-coefficient moduli L_s
+[OK] s=2: D_s=2, M_s=1, L_s=1; M_s is a period of Q_s mod 1; (s-2) | M_s
+[OK] s=3: D_s=1, M_s=1, L_s=1; M_s is a period of Q_s mod 1; (s-2) | M_s
+[OK] s=4: D_s=8, M_s=4, L_s=4; M_s is a period of Q_s mod 1; (s-2) | M_s
+[OK] s=5: D_s=9, M_s=3, L_s=3; M_s is a period of Q_s mod 1; (s-2) | M_s
+[OK] s=6: D_s=96, M_s=48, L_s=48; M_s is a period of Q_s mod 1; (s-2) | M_s
+[OK] s=7: D_s=20, M_s=5, L_s=10; M_s is a period of Q_s mod 1; (s-2) | M_s
+[OK] s=8: D_s=3456, M_s=1728, L_s=1728; M_s is a period of Q_s mod 1; (s-2) | M_s
+[OK] s=9: D_s=7, M_s=7, L_s=7; M_s is a period of Q_s mod 1; (s-2) | M_s
+[OK] s=10: D_s=512, M_s=256, L_s=256; M_s is a period of Q_s mod 1; (s-2) | M_s
+[OK] s=11: D_s=3888, M_s=648, L_s=648; M_s is a period of Q_s mod 1; (s-2) | M_s
+[OK] s=12: D_s=460800, M_s=230400, L_s=230400; M_s is a period of Q_s mod 1; (s-2) | M_s
+[OK] s=13: D_s=330, M_s=55, L_s=55; M_s is a period of Q_s mod 1; (s-2) | M_s
+[OK] s=14: D_s=29859840, M_s=14929920, L_s=14929920; M_s is a period of Q_s mod 1; (s-2) | M_s
+[OK] s=15: D_s=22464, M_s=11232, L_s=11232; M_s is a period of Q_s mod 1; (s-2) | M_s
+[OK] s=16: D_s=1605632, M_s=802816, L_s=802816; M_s is a period of Q_s mod 1; (s-2) | M_s
+[OK] 2<=s<=16: brute force over divisors of D_s confirms M_s = prod_p p^{f_p} is the least period of Q_s mod 1
+[OK] Q_s(n) in Z: always for s=3; iff n = 3,5 (mod 7) for s=9; never for s in {4,..,13}\{3,9,12}
+[OK] Q_12(n) is never an integer
+== Section 3: Theorem 3 (p-adic structure of the period) for 3 <= s <= 70
+[OK] 3<=s<=70: for every prime p | s-2, v_p(M_s) = floor((s-2)/(p-1)); hence (s-2) | M_s
+[OK] 3<=s<=70: for every odd prime p, v_p(M_s) <= floor((s-2)/(p-1))
+[OK] 4<=s<=70, s even: v_2(M_s) = s-2
+[OK] 2<=s<=60: 4^j beta_j in Z_2 and 4^j beta_j = C(floor(s/2) or (s-1)/2, j) mod 2; v_2(beta_{s/2}) = -s (s even)
+[OK] 3<=s<=70, odd p | s-2, q*=floor((s-2)/(p-1)): p^{q*} beta_{q* h} = 1 mod p (h=(p-1)/2)
+== Section 4: rho_s (first coefficient after the polynomial part)
+[OK] 2<=s<=100: rho_s != 0 and sign(rho_s) = (-1)^floor((s-1)/2)
+[OK] 2<=s<=50: D_s divides 2^{s-1} prod_{3<=p<=s} p^floor((s-1)/(p-1))
+== Section 5: rigorous enclosures (exact rationals)
+[OK] pi enclosed by Machin's formula with alternating-series error bounds (width < 1e-40)
+[OK] F_2(n) = n-1 for n < 40 (Lin)
+[OK] F_3(n) = 2n(n-1) for n < 40 (Lin)
+[OK] EM enclosures are mutually consistent (T_6(50)-T_6(60) = exact partial sum) and tight
+== Section 6: uniform bound of Lemma 2 / Theorem 2 (sanity: actual error <= bound)
+[OK] 2<=s<=12: |R_s(n)-Q_s(n)| <= 2(m+3)(s-1)Lambda_0^{m+1}/N^k at sample points with z<=1/4
+[OK] at these 33 sample points the actual error |R_s-Q_s| is between 4.46e-06 and 5.67e-02 times the uniform bound (i.e. within (4e-6, 6e-2))
+== Section 7: comparison with published formulas
+[OK] Hwang-Song Theorem 2.1 (s=6) right-hand side equals floor(Q_6(n)) for every residue mod 48
+[OK] Hwang-Song's class polynomials for n=48m+1, 48m+2 equal floor(Q_6)
+[OK] Hwang-Song/Xu formula for s=5 holds for 4 <= n < 200 and fails for n = 1,2,3
+[OK] s=4 formula as quoted in Hwang-Song's introduction fails exactly for n = 1 mod 4, n>=5 (n<200); e.g. F_4(5)=280, quoted 279
+[OK] corrected s=4 formula (odd n=2m-1: 24m^3-54m^2+floor(3(116m-33)/8)) equals floor(Q_4) and F_4 for 2<=n<200
+== Section 8: complete determination of F_s(n) for all n >= 1
+[OK] s=4 (full enumeration): F_s(n)=floor(Q_s(n)) [or Q_s-1/Q_s when Q_s in Z] for all n >= 2, fails at n=1; #failures=1; F_s(n)=floor(Q_s(n)+rho_s/N^1) except |X_s|=0 values [K=1.005, n1=30, nA=30, enumerated to 30, direct checks=0, 0.0s]
+[OK] s=4 (per-class): F_s(n)=floor(Q_s(n)) [or Q_s-1/Q_s when Q_s in Z] for all n >= 2, fails at n=1; #failures=1; F_s(n)=floor(Q_s(n)+rho_s/N^1) except |X_s|=0 values [K=1.005, n1=30, nA=30, enumerated to 30, direct checks=0, 0.0s]
+[OK] s=5 (full enumeration): F_s(n)=floor(Q_s(n)) [or Q_s-1/Q_s when Q_s in Z] for all n >= 4, fails at n=3; #failures=3; F_s(n)=floor(Q_s(n)+rho_s/N^2) except |X_s|=2 values [K=11.4, n1=30, nA=30, enumerated to 30, direct checks=0, 0.0s]
+[OK] s=5 (per-class): F_s(n)=floor(Q_s(n)) [or Q_s-1/Q_s when Q_s in Z] for all n >= 4, fails at n=3; #failures=3; F_s(n)=floor(Q_s(n)+rho_s/N^2) except |X_s|=2 values [K=11.4, n1=30, nA=30, enumerated to 30, direct checks=0, 0.0s]
+[OK] s=6 (full enumeration): F_s(n)=floor(Q_s(n)) [or Q_s-1/Q_s when Q_s in Z] for all n >= 782, fails at n=781; #failures=51; F_s(n)=floor(Q_s(n)+rho_s/N^1) except |X_s|=5 values [K=36.45, n1=30, nA=30, enumerated to 822, direct checks=0, 0.0s]
+[OK] s=6 (per-class): F_s(n)=floor(Q_s(n)) [or Q_s-1/Q_s when Q_s in Z] for all n >= 782, fails at n=781; #failures=51; F_s(n)=floor(Q_s(n)+rho_s/N^1) except |X_s|=5 values [K=36.45, n1=30, nA=30, enumerated to 30, direct checks=0, 0.0s]
+[OK] s=7 (full enumeration): F_s(n)=floor(Q_s(n)) [or Q_s-1/Q_s when Q_s in Z] for all n >= 25, fails at n=24; #failures=17; F_s(n)=floor(Q_s(n)+rho_s/N^2) except |X_s|=7 values [K=645.8, n1=30, nA=30, enumerated to 30, direct checks=0, 0.0s]
+[OK] s=7 (per-class): F_s(n)=floor(Q_s(n)) [or Q_s-1/Q_s when Q_s in Z] for all n >= 25, fails at n=24; #failures=17; F_s(n)=floor(Q_s(n)+rho_s/N^2) except |X_s|=7 values [K=645.8, n1=30, nA=30, enumerated to 30, direct checks=0, 0.0s]
+[OK] s=8 (full enumeration): F_s(n)=floor(Q_s(n)) [or Q_s-1/Q_s when Q_s in Z] for all n >= 791399, fails at n=791398; #failures=2153; F_s(n)=floor(Q_s(n)+rho_s/N^1) except |X_s|=19 values [K=1776, n1=30, nA=470, enumerated to 799649, direct checks=3, 0.3s]
+[OK] s=8 (per-class): F_s(n)=floor(Q_s(n)) [or Q_s-1/Q_s when Q_s in Z] for all n >= 791399, fails at n=791398; #failures=2153; F_s(n)=floor(Q_s(n)+rho_s/N^1) except |X_s|=19 values [K=1776, n1=30, nA=470, enumerated to 470, direct checks=3, 0.3s]
+[OK] s=9 (full enumeration): F_s(n)=floor(Q_s(n)) [or Q_s-1/Q_s when Q_s in Z] for all n >= 173, fails at n=172; #failures=89; F_s(n)=floor(Q_s(n)+rho_s/N^2) except |X_s|=18 values [K=4.617e+04, n1=30, nA=97, enumerated to 176, direct checks=1, 0.0s]
+[OK] s=9 (per-class): F_s(n)=floor(Q_s(n)) [or Q_s-1/Q_s when Q_s in Z] for all n >= 173, fails at n=172; #failures=89; F_s(n)=floor(Q_s(n)+rho_s/N^2) except |X_s|=18 values [K=4.617e+04, n1=30, nA=97, enumerated to 97, direct checks=1, 0.0s]
+[OK] s=11 (full enumeration): F_s(n)=floor(Q_s(n)) [or Q_s-1/Q_s when Q_s in Z] for all n >= 12127, fails at n=12126; #failures=1159; F_s(n)=floor(Q_s(n)+rho_s/N^2) except |X_s|=57 values [K=4.206e+06, n1=33, nA=759, enumerated to 12297, direct checks=38, 0.0s]
+[OK] s=11 (per-class): F_s(n)=floor(Q_s(n)) [or Q_s-1/Q_s when Q_s in Z] for all n >= 12127, fails at n=12126; #failures=1159; F_s(n)=floor(Q_s(n)+rho_s/N^2) except |X_s|=57 values [K=4.206e+06, n1=33, nA=759, enumerated to 759, direct checks=38, 0.1s]
+[OK] s=13 (full enumeration): F_s(n)=floor(Q_s(n)) [or Q_s-1/Q_s when Q_s in Z] for all n >= 32620, fails at n=32619; #failures=10096; F_s(n)=floor(Q_s(n)+rho_s/N^2) except |X_s|=196 values [K=4.807e+08, n1=39, nA=6737, enumerated to 32943, direct checks=197, 0.1s]
+[OK] s=13 (per-class): F_s(n)=floor(Q_s(n)) [or Q_s-1/Q_s when Q_s in Z] for all n >= 32620, fails at n=32619; #failures=10096; F_s(n)=floor(Q_s(n)+rho_s/N^2) except |X_s|=196 values [K=4.807e+08, n1=39, nA=6737, enumerated to 6737, direct checks=197, 0.1s]
+[OK] s=10 (full enumeration): F_s(n)=floor(Q_s(n)) [or Q_s-1/Q_s when Q_s in Z] for all n >= 4973591, fails at n=4973590; #failures=72933; F_s(n)=floor(Q_s(n)+rho_s/N^1) except |X_s|=109 values [K=1.175e+05, n1=30, nA=19686, enumerated to 5043740, direct checks=104, 1.6s]
+[OK] s=10 (per-class): F_s(n)=floor(Q_s(n)) [or Q_s-1/Q_s when Q_s in Z] for all n >= 4973591, fails at n=4973590; #failures=72933; F_s(n)=floor(Q_s(n)+rho_s/N^1) except |X_s|=109 values [K=1.175e+05, n1=30, nA=19686, enumerated to 19686, direct checks=104, 1.7s]
+[OK] s=12 (per-class): F_s(n)=floor(Q_s(n)) [or Q_s-1/Q_s when Q_s in Z] for all n >= 90826611147, fails at n=90826611146; #failures=7604921; F_s(n)=floor(Q_s(n)+rho_s/N^1) except |X_s|=315 values [K=1.016e+07, n1=36, nA=1185391, enumerated to 1185391, direct checks=369, 7.3s]
+[OK] s=15 (per-class): F_s(n)=floor(Q_s(n)) [or Q_s-1/Q_s when Q_s in Z] for all n >= 1105505, fails at n=1105504; #failures=95128; F_s(n)=floor(Q_s(n)+rho_s/N^2) except |X_s|=665 values [K=6.802e+10, n1=45, nA=70897, enumerated to 70897, direct checks=767, 0.6s]
+[OK] wrote data/s6.txt, data/s7.txt, data/s8.txt, data/Xs.txt
+[OK] s=6,7,8: for n > 6, 9, 215 resp., every failure has F_s(n) - floor(Q_s(n)) = sign(rho_s); |F_s(n) - floor(Q_s(n))| >= 2 at n = 6, 9, 215 resp.
+[OK] 6<=s<=15 (s!=14): N*_s - 1/2 lies within a factor (0.95, 1.001) of (|rho_s| D_s / r_min)^{1/k}, r_min = min r_b (rho<0) or min (D_s - r_b) (rho>0); r_min by s: 6:1, 7:3, 8:1, 9:1, 10:1, 11:7, 12:3, 13:7, 15:45
+== Section 9: independent cross-check (different Bernoulli algorithm, different expansion, pi-free enclosure)
+[OK] Akiyama-Tanigawa Bernoulli numbers agree with the recurrence, B_2..B_100
+[OK] 2<=s<=30: Q_s and rho_s from the independent 1/n expansion agree with the midpoint construction
+[OK] 2<=s<=16, 1<=n<=60: pi-free integer-point Euler-Maclaurin enclosure gives the same F_s(n) as the midpoint enclosure
+[OK] independent enclosure: F_s(N*_s - 1) != floor(Q_s(N*_s - 1)) and F_s(N*_s) = floor(Q_s(N*_s)) for all 11 values of s
+[OK] s=4: independent scan of every n < 30 reproduces all 1 failures (n, F-floor(Q)) and X_s∩[1,30) [0.0s]
+[OK] s=5: independent scan of every n < 30 reproduces all 3 failures (n, F-floor(Q)) and X_s∩[1,30) [0.0s]
+[OK] s=6: independent scan of every n < 822 reproduces all 51 failures (n, F-floor(Q)) and X_s∩[1,822) [0.0s]
+[OK] s=7: independent scan of every n < 30 reproduces all 17 failures (n, F-floor(Q)) and X_s∩[1,30) [0.0s]
+[OK] s=9: independent scan of every n < 176 reproduces all 89 failures (n, F-floor(Q)) and X_s∩[1,176) [0.0s]
+[OK] s=11: independent scan of every n < 12297 reproduces all 1159 failures (n, F-floor(Q)) and X_s∩[1,12297) [0.9s]
+[OK] s=13: independent scan of every n < 32943 reproduces all 10096 failures (n, F-floor(Q)) and X_s∩[1,32943) [2.7s]
+[OK] s=8: independent scan of every n < 799649 reproduces all 2153 failures (n, F-floor(Q)) and X_s∩[1,799649) [60.8s]
+[OK] s=10: independent scan of n < 40000 reproduces X_s∩[1,40000); the 10 larger elements of X_s confirmed pointwise ; failure count below 40000 matches [5.2s]
+[OK] s=12: independent scan of n < 40000 reproduces X_s∩[1,40000); the 0 larger elements of X_s confirmed pointwise [3.3s]
+[OK] s=15: independent scan of n < 40000 reproduces X_s∩[1,40000); the 0 larger elements of X_s confirmed pointwise [6.9s]
+[OK] sample-point sanity check of the tail bound |R_s - Q_s - rho_s N^-k| <= K_s N^{-k-2} with the independent enclosure
+
+81 checks, 103.2 s
+ALL CHECKS PASSED

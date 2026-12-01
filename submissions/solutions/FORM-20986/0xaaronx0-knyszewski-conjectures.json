@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20986",
+  "contribution_type": "spec_audit",
+  "github_handle": "0xAaronx0",
+  "models_or_engines": [
+    "unknown"
+  ],
+  "summary": "Lin's problem (explicit formula for floor(1/zeta(s,n)), integer s >= 4; the catalog source says s >= 6 is open) was already answered for every s by Knyszewski, J. Number Theory 238 (2022), Thm 1 and Thm 4, with complete formulas for s = 6, 7, 9. What remains open are Knyszewski's conjectures on the quasiperiods tau_m. New here, with proofs: (1) (s-2) divides tau_{s-1} for every s >= 3, which is Knyszewski's Conjecture 1 (first half) and the Hwang-Song conjecture; the least period is already a multiple of s-2. (2) Exact p-adic valuations of tau: for odd p dividing s-2 the valuation is floor((s-2)/(p-1)), and for even s the 2-adic valuation is s-2. This proves Conjecture 2(1), 2(2) and the first half of 2(4). (3) The second half of Conjecture 2(4) is false for every k: v_5(tau_{20k+16}) = 5k+3. Knyszewski's table entry tau_16 = 382725 should be 1913625. (4) Conjecture 3 holds for odd m. (5) A closed-form effective threshold for every s. (6) Sharp all-n formulas for s = 4-13 and 15. Exact checks: knyszewski_check.py and verify_lin.py (stdlib).",
+  "date": "2026-12-01",
+  "agent": "Claude Code",
+  "artifact_file": "artifacts/0xaaronx0-knyszewski-conjectures/solution.md",
+  "spec_issue": {
+    "loophole": "The entry asks Lin's question (Xu-Zhang-Chen, J. Math. Inequal. 20 (2026) 1-16): is there an explicit computational formula for floor((sum_{k>=n} k^{-s})^{-1}) for integer s >= 4, with s >= 6 called unsolved. The source cites neither Hwang-Song (arXiv:1709.07994, s = 6 for n >= 829) nor Knyszewski, J. Number Theory 238 (2022) 779-807 (doi:10.1016/j.jnt.2021.09.019). Knyszewski's Theorem 1 gives, for every m >= 1, floor(1/zeta(m+1,n)) = floor(Xi_m(n)) - c_m(n) for all n >= N_m, with an explicit polynomial Xi_m and an explicit periodic correction c_m. His Theorem 4 computes N_m case by case, and Corollaries 1, 2 and 10 give complete formulas for s = 7, 9 and 6. So the posed question already has a positive answer for every s. What is genuinely open are the conjectures in his Section 12 on the quasiperiods tau_m, which refine Hwang-Song's conjecture. Most of these are settled in the attached solution.md: Conjecture 1 (first half), 2(1), 2(2) and 2(4) (first half) are proved, and 2(4) (second half) is disproved.",
+    "proposed_fix": "Mark Lin's question solved, citing Knyszewski 2022 (Theorems 1 and 4) and Hwang-Song for s = 6. If the entry is kept as a frontier, retarget it to the conjectures of Knyszewski 2022 Section 12 that remain open after this submission: Conjecture 1 second half (m does not divide tau_m; computed true for m <= 59); Conjecture 2(3) (computed true for m <= 59); Conjecture 3 for even m, equivalently rho_s != 0 for odd s (computed for s <= 100); Conjecture 4 (sign; computed for m <= 99); Conjecture 5 (zeros of Xi_m). Record as proved: (m-1) | tau_m for all m; the p-adic valuations of tau_m for p | m-1 and for p = 2 when m is odd; the falsity of v_5(tau_{20k+16}) = 5k+2. Reproduce with python3 knyszewski_check.py and python3 verify_lin.py (standard library)."
+  },
+  "references": [
+    "https://doi.org/10.7153/jmi-2026-20-01",
+    "https://doi.org/10.1016/j.jnt.2021.09.019",
+    "https://arxiv.org/abs/1709.07994"
+  ]
+}
