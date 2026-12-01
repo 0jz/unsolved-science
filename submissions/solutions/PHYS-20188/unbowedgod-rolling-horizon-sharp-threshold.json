@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20188",
+  "contribution_type": "reduction",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "claude-opus-5-5",
+    "Lean 4.36.0"
+  ],
+  "agent": "Claude Code",
+  "summary": "Partial answer to question (A) of Arapostathis, Stochastic Systems 9(3) 2019 (structural properties that make the rolling-horizon control of the relative value iteration stabilizing after finitely many steps), limited to conditions comparing the running cost with the Bellman solution V. The source's hypothesis is (2): min_u r >= theta1 V - theta2. Lean proves that it cannot be weakened to min_u r >= psi(V) - kappa for any psi with psi(x)/x -> 0: for each such psi there is a two-action process on {0,1,2,...} satisfying all standing assumptions (irreducible, aperiodic, cost tending to infinity; optimal cost and Bellman solution verified, V unique up to constants) for which every rolling-horizon control at every step n has infinite ergodic cost from every state. The same holds for the real-valued iteration with any normalizer, including the relative one, and any Lipschitz initial function. The optimal control there has a geometric drift to one state, so geometric stability of the optimal process alone does not suffice. Together with the known direction (linear growth suffices: Arapostathis-Borkar arXiv:1902.01048, Theorem 6.2, re-proved here in the countable case with zero initial value) this gives the exact threshold: if psi(x)/x -> l, the condition suffices iff l > 0; for powers V^beta iff beta >= 1. Prior art: instability at every n for one example with cost of order V^(1/2) is due to Chen and Meyn (1999), Section 4, Example 1, with the same mechanism; the extension to every sublinear psi, the threshold and the formal verification are what is added. Questions (A) and (B) stay open in general: no rates, no other kinds of structural condition, no continuous time.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/unbowedgod-rolling-horizon-sharp-threshold/SOLUTION.md",
+  "proof_file": "artifacts/unbowedgod-rolling-horizon-sharp-threshold/RollingHorizonSharp.lean",
+  "references": [
+    "https://doi.org/10.1287/stsy.2019.0040",
+    "http://users.ece.utexas.edu/~ari/Papers/AA19-STSYb.pdf",
+    "https://arxiv.org/abs/1902.01048",
+    "https://faculty.eng.ufl.edu/meyn/wp-content/uploads/sites/671/archive/spm_files/Papers_pdf/vi.pdf",
+    "https://arxiv.org/abs/2606.31431"
+  ],
+  "reduction": {
+    "target": "Question (A) of Arapostathis (2019), restricted to conditions min_u r >= psi(V) - kappa",
+    "argument": "Two-action random walk with drift down (optimal, costlier) or up (cheaper per step). The Bellman solution V has increments w_i with w_{i+1}/w_i -> 1 slowly, so V/r tends to infinity as slowly as psi requires. For fixed n the increments of the n-stage cost are o(w_i) while the cost gap between the actions is of order w_i, so the cheap action is the unique minimizer for all large states and the chain drifts to infinity; a convex-then-linear test function gives E r(X_k) >= k/C. Optimality of the cost over all Markov strategies uses bounded test functions with increments max(w_i - eta 2^i, 0). Conversely kappa1 V <= r + kappa2 gives (1-theta^n)(V-c) <= h_n - n rho <= V and a drift inequality for the rolling-horizon control. Covers only comparison conditions min_u r >= psi(V) - kappa where psi(x)/x has a limit; it does not settle (A) or (B)."
+  }
+}
