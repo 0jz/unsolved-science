@@ -123,7 +123,8 @@ process.stdout.write("ok " + kept.length + "/" + samples.length + "\n");
 class LiveFeedFilterTests(unittest.TestCase):
     def test_source_filters_after_normalize_and_bumps_cache(self) -> None:
         src = LIVE_FEED.read_text(encoding="utf-8")
-        self.assertIn('var MAINTAINERS = ["Okidoki9903", "github-actions[bot]", "dependabot[bot]"]', src)
+        self.assertIn('/data/maintainers.json', src)
+        self.assertIn('REPO.split("/")[0]', src)
         self.assertIn(
             "filterSubmissionPulls(normalizePulls(results[1].data))",
             src,
