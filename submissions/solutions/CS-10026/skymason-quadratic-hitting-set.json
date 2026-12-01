@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10026",
+  "contribution_type": "spec_audit",
+  "github_handle": "SkyMason",
+  "models_or_engines": [
+    "OpenAI Codex",
+    "Python 3"
+  ],
+  "summary": "A six-point hitting set is optimal for bivariate polynomials of total degree at most two over F5. An exhaustive check identifies all 240 nonzero polynomials that vanish on ten grid points as scaled products of two distinct parallel lines. This fixes a finite benchmark and its scope.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/skymason-quadratic-hitting-set/check_quadratics.py",
+  "spec_issue": {
+    "loophole": "The catalog asks for derandomized identity testing and accepts exact algebraic verification, without specifying a circuit family, competing resource bound or scaling parameter. Exhaustively solving the six-coefficient class over F5 produces a rigorous finite answer while leaving the asymptotic problem untouched. Even the optimal six evaluations here follow from interpolation in a fixed dimension.",
+    "proposed_fix": "Specify the arithmetic circuit model, field and allowed extensions, size, degree and variable bounds, whether evaluations are black-box, and the target construction time and hitting-set size as functions of the input. Record the F5 two-variable, degree-at-most-two case as a regression test. To pass it, detect every nonzero polynomial on six specified points and reproduce the worst-case random miss probability of 10/25 on the full grid."
+  },
+  "references": [
+    "https://doi.org/10.1145/322217.322225",
+    "https://github.com/SkyMason/unsolved-science/releases/tag/research-batch-03"
+  ]
+}
