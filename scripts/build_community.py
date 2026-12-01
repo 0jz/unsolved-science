@@ -759,7 +759,9 @@ def progress_summary(valid: list[sl.Result], graveyard: list[dict[str, Any]]) ->
     other_p = {r.data["problem_id"] for r in valid if r.contribution_type in ("reduction", "spec_audit", "wet_lab_prediction", "lab_confirmation")}
     dead_p = {g["problem_id"] for g in graveyard if g.get("problem_id") in sl.catalog()}
     in_progress = (milestone_p | claimed_unverified | other_p | dead_p) - solved - solved_ext
-    open_n = total - len(solved) - len(solved_ext) - len(in_progress)
+    missing_stmt_all = {pid for pid, p in sl.catalog().items() if p.get("statement_status") == "missing"}
+    statement_missing = missing_stmt_all - solved - solved_ext - in_progress
+    open_n = total - len(solved) - len(solved_ext) - len(in_progress) - len(statement_missing)
     pct = lambda n: round(100 * n / total, 2) if total else 0.0  # noqa: E731
 
     # Canonical per-problem evidence ladder (each problem assigned to its highest level).
@@ -793,6 +795,8 @@ def progress_summary(valid: list[sl.Result], graveyard: list[dict[str, Any]]) ->
         "claimed_unverified_submissions": len(unverified_sol_subs),
         "solved_externally": len(solved_ext),
         "in_progress": len(in_progress), "in_progress_pct": pct(len(in_progress)),
+        "statement_missing": len(statement_missing), "statement_missing_total": len(missing_stmt_all),
+        "statement_missing_pct": pct(len(statement_missing)),
         "open": open_n, "open_pct": pct(open_n),
         "evidence_ladder": evidence_ladder,
         "verified_solutions": sum(1 for r in valid if is_machine_checked_solution(r)),
@@ -807,7 +811,8 @@ def progress_summary(valid: list[sl.Result], graveyard: list[dict[str, Any]]) ->
             "claimed_unverified": "Unsolved problems with a merged solution submission that has no passing machine check (.md, .py, .cpp or no proof file). Earns 0 points until verified.",
             "in_progress": "Unsolved problems with a verified milestone, an unverified solution claim, a merged reduction, spec audit, testable wet-lab prediction or lab confirmation, or at least one documented dead end.",
             "solved_externally": "Catalogue problems resolved outside Unsolved (resolution.type = external). Shown with credit to the external authors; never counted as platform solves or leaderboard points.",
-            "open": "No verified progress yet.",
+            "statement_missing": "Catalogue stubs imported without a self-contained problem statement (statement_status = missing). Excluded from the open count until a statement is written.",
+            "open": "Problems with a written statement and no verified progress yet.",
         },
     }
 

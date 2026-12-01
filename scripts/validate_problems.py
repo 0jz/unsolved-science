@@ -21,6 +21,7 @@ SUBFIELDS_PATH = WEB_DIR / "data" / "subfields.json"
 MANIFEST_PATH = WEB_DIR / "data" / "catalog_manifest.json"
 
 VALID_TIERS = {"tier1_formal", "tier2_simulation", "tier3_hybrid_lab"}
+VALID_STATEMENT_STATUSES = {"present", "missing"}
 VALID_ADAPTERS = {
     "lean4",
     "coq_isabelle",
@@ -35,6 +36,13 @@ REQUIRED_FIELDS = {
 }
 
 
+def is_template_statement(statement: str) -> bool:
+    return (
+        statement.startswith("Peer-reviewed open frontier")
+        and "Ready for anti-loophole formalization" in statement
+    )
+
+
 def main() -> int:
     subfields = json.loads(SUBFIELDS_PATH.read_text(encoding="utf-8"))
     sf_by_id = {s["id"]: s for s in subfields}
@@ -44,6 +52,7 @@ def main() -> int:
     seen_ids: set[str] = set()
     domains_covered: set[str] = set()
     total_checked = 0
+    missing_statements = 0
 
     for shard in manifest["shards"]:
         shard_file = WEB_DIR / shard["path"].lstrip("./")
@@ -77,6 +86,14 @@ def main() -> int:
             if not verif.get("criteria"):
                 errors.append(f"[{pid}] Critère vide")
 
+            stmt_status = p.get("statement_status")
+            if stmt_status is not None and stmt_status not in VALID_STATEMENT_STATUSES:
+                errors.append(f"[{pid}] statement_status invalide : {stmt_status}")
+            if is_template_statement(str(p.get("statement") or "")) and stmt_status != "missing":
+                errors.append(f"[{pid}] Énoncé gabarit sans statement_status='missing'")
+            if stmt_status == "missing":
+                missing_statements += 1
+
             domains_covered.add(p["domain"])
             if len(errors) >= 20:
                 break
@@ -89,7 +106,8 @@ def main() -> int:
 
     print(
         f"OK : {total_checked:,} problèmes validés dans {len(manifest['shards'])} shards "
-        f"sur {len(domains_covered)}/6 domaines SciNet (0 erreur)."
+        f"sur {len(domains_covered)}/6 domaines SciNet "
+        f"({total_checked - missing_statements:,} avec énoncé, {missing_statements:,} statement_status=missing, 0 erreur)."
     )
     return 0
 

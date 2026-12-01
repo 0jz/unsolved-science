@@ -604,6 +604,14 @@ function empiricalCounts() {
 }
 function empiricalRecord(pid) { return empiricalProblems().find(r => r.problem_id === pid) || null; }
 function empiricalPredictions(pid) { return ((state.empiricalTrack && state.empiricalTrack.predictions) || []).filter(e => e.problem_id === pid); }
+function statementMissingBadge(p) {
+  if (!p || p.statement_status !== "missing") return "";
+  const label = state.lang === "fr" ? "Énoncé manquant" : "Statement missing";
+  const tip = state.lang === "fr"
+    ? "Entrée gabarit sans énoncé autonome. Exclue du décompte des problèmes ouverts prêts."
+    : "Catalog stub without a self-contained problem statement. Excluded from the ready-open count.";
+  return `<span class="stub-badge" title="${esc(tip)}">${esc(label)}</span>`;
+}
 function externalSolvedBadge(p) {
   const r = p && p.resolution;
   if (!(p.status === "solved" && r && r.type === "external")) return "";
@@ -1336,6 +1344,7 @@ function renderProblemModal(p) {
       ${rwiBadge(p)}
       ${empiricalBadge(p)}
       ${externalSolvedBadge(p)}
+      ${statementMissingBadge(p)}
       <span class="tier-badge ${esc(p.verification.tier)}">${tierLabel(p.verification.tier)}</span>
       <span class="audit-badge ${isAudited ? "audit-verified" : "audit-open"}">${isAudited ? "✓ " + tr.audit_verified : "◎ " + tr.audit_open}</span>
       ${isLive ? `<span class="live-dot" style="font-size:0.78rem;">${tr.live_verifier}</span>` : ""}
@@ -1959,6 +1968,7 @@ function problemCard(p) {
           ${rwiBadge(p)}
           ${empiricalBadge(p)}
           ${externalSolvedBadge(p)}
+          ${statementMissingBadge(p)}
         </div>
       </div>
       <p class="card-desc">${esc(bodyCopy)}</p>
