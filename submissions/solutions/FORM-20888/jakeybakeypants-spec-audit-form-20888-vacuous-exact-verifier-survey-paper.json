@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20888",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-20888 (rubric-based survey of inter-agent protocols). The tier1_formal / exact_numeric_verifier criteria name no target quantity, theorem or reference value, so a problem-independent trivial payload satisfies them. A stdlib script shows this and shows that the statement and criteria share zero paper-specific words with the title.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20888-vacuous-exact-verifier-survey-paper/verify_form_20888.py",
+  "spec_issue": {
+    "loophole": "FORM-20888 wraps a qualitative, rubric-based survey of inter-agent protocols (industry standards, security posture, open problems, three protocol extensions) in a generic catalog template. It is assigned tier1_formal with adapter exact_numeric_verifier, and the criteria say only 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. (1) Nothing in the statement or criteria names a theorem, quantity, reference value, threat model or protocol property. The repro shows zero overlap between paper-specific title words (protocols, inter-agent, rubric, security, posture, extensions, industry) and the statement plus criteria. (2) A verifier implementing the stated criteria can only check exact equality of rationals, and the same trivial tautology payload (1==1, 2/4==1/2) is accepted for FORM-20888 and for an unrelated problem id. The same holds for a Lean 'rfl' proof of 1+1=2, since no theorem statement is fixed. (3) Mutually contradictory conclusions, such as 'protocol secure' and 'protocol insecure', can each be encoded as trivially true exact claims and both pass, so the verifier cannot discriminate correctness. (4) The tier is mismatched: a rubric survey's findings are qualitative and empirical, not exact-provable. The domain 'Formal Sciences' is also a loose fit for a security-protocol survey. verifier_repo 'verifiers/pending/form-20888' means no concrete checker exists to close these gaps.",
+    "proposed_fix": "Replace the survey-wrapper with one concrete, formalizable claim from the source paper, for example a precise security property of a named protocol under a stated adversary model, with a fixed Lean 4 theorem statement or a fixed exact input/output instance that the verifier hard-codes. Bind submissions to the problem id and the theorem hash, and reject any proof not stated against that exact theorem. If the paper's content is only rubric or empirical, move it to an empirical or rubric tier with explicit scoring criteria and held-out evaluation, and reclassify the domain/subfield accordingly. Do not publish the problem as open until the verifier repo exists."
+  },
+  "references": [
+    "https://openalex.org/W7213572277"
+  ]
+}

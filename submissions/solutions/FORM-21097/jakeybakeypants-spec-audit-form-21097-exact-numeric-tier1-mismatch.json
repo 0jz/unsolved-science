@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21097",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of FORM-21097 ('On an open problem of Feng Qi and Bai-Ni Guo'): identifies a tier1_formal vs. exact_numeric_verifier mismatch in Analysis & PDEs, an unimplemented local-only pending verifier, and a boilerplate catalog statement with no extracted mathematical target or domain.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21097-exact-numeric-tier1-mismatch/verify_form_21097.py",
+  "spec_issue": {
+    "loophole": "FORM-21097 exhibits three concrete specification flaws. First, tier/verifier mismatch: the problem is classified under Mathematics > Analysis & PDEs with verification.tier='tier1_formal', yet verification.adapter is 'exact_numeric_verifier' and verification.criteria permits 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. In continuous Analysis & PDEs (such as Qi-Guo inequalities over uncountable domains with transcendental functions), finite numeric verification cannot establish universal statements: as demonstrated in verify_form_21097.py, even 10,000 exact Fraction evaluations on (0, 10] pass 100% of checks (min ~ 0.99999178) on a false rational inequality whose true infimum at sqrt(2) is -0.5, finite grids up to 1e20 pass an asymptotically diverging counterexample, and IEEE-754 float64 evaluation produces false negatives on true positive analytical expressions near x=0 due to catastrophic cancellation. Second, verifier_repo points to an unimplemented 'verifiers/pending/form-21097' stub with compute_runs_on='contributor_local', leaving no independent verification oracle. Third, the statement is a 147-character placeholder containing zero mathematical claims, domains, or quantifiers, while the source title ('On an open problem of Feng Qi and Bai-Ni Guo', MIA 2020) typically denotes a paper resolving an existing open problem without specifying what open claim remains.",
+    "proposed_fix": "1) Extract the exact mathematical proposition, function definitions, variable domains, and quantifiers from DOI 10.7153/mia-2020-23-05 into statement (and confirm whether an open sub-problem remains after the 2020 paper). 2) Enforce Lean 4 / Coq (tier1_formal) formal proof verification via an implemented proof-checker adapter, removing the disjunctive 'or exact algebraic/numeric verification' clause for universally quantified continuous Analysis & PDEs claims. 3) Replace 'verifiers/pending/form-21097' and local-only execution with a deterministic, CI-executed formal verifier referencing the canonical theorem statement."
+  },
+  "references": [
+    "https://doi.org/10.7153/mia-2020-23-05"
+  ]
+}

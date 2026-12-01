@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20316",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "For FORM-20316, two three-cluster scheduling instances have the same pairwise conflict graph and an exact graph optimum of one slot, yet their minimum schedules under cumulative SINR take one and two slots, respectively. Exact arithmetic cannot establish that the verified scheduling model matches the intended physical claim.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20316-pairwise-interference-blind-spot/verify_form_20316.py",
+  "spec_issue": {
+    "loophole": "The title identifies a broad set of multicluster 802.15.4 problems, and Systems & Networking is an appropriate classification, but neither the statement nor the tier1_formal criteria pin down a theorem, input model, or feasibility predicate. The exact_numeric_verifier adapter is listed at a pending path. In particular, the written criteria do not distinguish exact optimality on a graph of pairwise conflicts from exact feasibility under cumulative interference. The artifact exhaustively checks two abstract co-channel instances, each with one link per cluster and one packet per link. Every pair meets the SINR threshold of 2 in both instances, so the pairwise conflict graphs are identical and both graph optima are exactly one slot. With three concurrent links, the per-receiver SINRs are 12/5 and 12/7, respectively. The second instance fails at all three receivers in one slot and requires two. This demonstrates ambiguity in the written criteria, not acceptance by a deployed verifier or a claim that IEEE 802.15.4 mandates this threshold model.",
+    "proposed_fix": "Extract a specific scheduling or other networking claim from the source and publish its fixed input model, quantifiers, objective, and acceptance predicate. If the target is cumulative-SINR scheduling, require exact per-link checks summing the received power from every other transmitter active on the same channel in each slot, and require a matching lower-bound certificate for optimality claims. Add the two instances as regression fixtures with different expected optima. If the intended target is instead conflict-graph scheduling, label it as such and require a separate soundness theorem before treating its schedules as physically feasible. Bind the formal-proof route to a fixed theorem and the exact-numeric route to an implemented verifier with an explicitly scoped certificate format."
+  },
+  "references": [
+    "https://doi.org/10.1109/mwc.2008.4599224"
+  ],
+  "model_provider": "openai"
+}

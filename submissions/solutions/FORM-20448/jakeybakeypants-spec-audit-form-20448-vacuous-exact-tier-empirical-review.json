@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20448",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-20448 (systematic literature review of behavioural profiling for smartphone security): the entry is tier1_formal with exact_numeric_verifier, but the underlying subject is empirical and statistical (FAR/FRR/EER on sensor data), with no formal statement, dataset or held-out protocol. A stdlib repro shows a memoriser reaching exactly 0 FAR and 0 FRR on a fixed set while failing on fresh data.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20448-vacuous-exact-tier-empirical-review/verify_form_20448.py",
+  "spec_issue": {
+    "loophole": "FORM-20448 wraps a 2017 systematic literature review of behavioural profiling (behavioural biometrics) for smartphone security, but is assigned tier1_formal with adapter exact_numeric_verifier and criteria 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. This is a tier/verifier mismatch. The source's open problems are empirical and statistical: FAR/FRR/EER, sensor drift, user variability and adversarial mimicry. The spec contains no theorem, no formal statement, no dataset, no population distribution, no train/test split and no target metric threshold. Exact rational arithmetic on a contributor-chosen dataset ('compute_runs_on: contributor_local') can only certify arithmetic on that data. The repro builds a lookup-table 'authenticator' that stores the submitted genuine samples. Evaluated exactly with fractions.Fraction, it scores FAR = 0 and FRR = 0 on the submitted set, which satisfies the stated zero-approximation criterion. On fresh samples from the same distributions it rejects nearly all genuine users (FRR > 0.95), while an honest threshold detector gets about 0.31 error each way (the Bayes EER for d'=1 is about 0.3085). The criterion therefore rewards fixed-dataset overfitting. It cannot tell a real contribution from a vacuous one, and any self-consistent claim passes an equality check because there is no independent target value. The statement is also a generic catalog template that does not identify any concrete open problem from the review.",
+    "proposed_fix": "Either reclassify to a literature-review or empirical tier with no exact-verification claim, or replace the entry with a concrete formal problem. For example, specify a threat model and prove a bound on the achievable FAR/FRR trade-off for a stated feature distribution, or define a benchmark with a named public dataset, a user-disjoint held-out split with hidden labels, fixed metric definitions (EER with interpolation convention, attack protocol) and a target threshold evaluated by a maintainer-run verifier. Drop 'exact_numeric_verifier' unless a machine-checkable statement with a unique expected value is given."
+  }
+}

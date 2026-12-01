@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21046",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "FORM-21046 pairs a formal tier with an exact numeric adapter but does not bind acceptance to a stated theorem or a complete verification scope. The repro exhibits an exact bounded embedding check that cannot distinguish the identity from a map that fails injectivity at the first unchecked input. This demonstrates a gap in the published criteria, not a bypass of a deployed verifier.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21046-exact-check-scope-gap/verify_form_21046.py",
+  "spec_issue": {
+    "loophole": "The title 'An Open Problem in Embedding' and the combinatorics classification do not specify the objects, embedding relation, or quantifiers. The statement supplies none of them, and the tier1_formal criteria allow exact numeric verification with zero approximation without saying what makes that verification complete. Precision does not establish scope: for every positive cutoff n, the integer-valued map f(x) = x minus binomial(x,n) agrees with the identity at every input from 0 through n-1, yet f(n-1) = f(n) = n-1. At n=128 the repro checks 128 exact image matches and all 8,128 exact pairwise distance matches before exhibiting the collision. This is an illustrative embedding predicate, not a reconstruction of the cited paper's conjecture. The published criteria do not say whether such a bounded exact check is merely evidence or sufficient for formal credit; the pending adapter provides no published acceptance rule that resolves the ambiguity.",
+    "proposed_fix": "Extract the specific conjecture from the cited paper and publish a versioned statement giving the object class, embedding relation, hypotheses, and quantifiers. Bind both acceptance routes to that same statement. For Lean or Coq, check the submitted theorem against a maintainer-owned target and enforce an explicit axiom policy. For exact computation, require a checked certificate or exhaustive coverage of a specified finite domain, with a proof of reduction to that domain if the statement ranges over an infinite class. Report bounded exact checks without that completeness argument as evidence or milestones, not as formal solutions."
+  },
+  "references": [
+    "https://doi.org/10.61091/jcmcc121-05"
+  ],
+  "model_provider": "openai"
+}

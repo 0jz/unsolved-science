@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21086",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of FORM-21086 ('On an open problem of Zhang and Yang'): the catalog entry omits the actual mathematical problem statement, leaves verifier_repo pending with contributor_local execution, and pairs tier1_formal with a disjunctive exact_numeric_verifier criterion that cannot certify universal Analysis & PDEs claims and can be bypassed with zero exact error on any finite collocation grid.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21086-missing-spec-exact-verifier-gap/verify_form_21086.py",
+  "spec_issue": {
+    "loophole": "FORM-21086 suffers from three compounding specification loopholes. First, its statement is a generic 144-character catalog template ('Peer-reviewed open frontier (2021, 0 citations) in Mathematics > Analysis & PDEs...') containing zero mathematical definitions, hypotheses, equations, or quantifiers, while verifier_repo points to an unimplemented placeholder (verifiers/pending/form-21086) and compute_runs_on is contributor_local; thus no canonical target theorem is bound to the verifier. Second, verification pairs tier1_formal with adapter 'exact_numeric_verifier' and a disjunctive criteria string ('Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'). For Analysis & PDEs problems over continuous domains or infinite sequences, finite exact numeric verification cannot establish universal statements: as proven in the accompanying script using exact Fraction arithmetic, a degree-18 perturbation achieves literally 0/1 residual at every point of a finite rational grid while exhibiting >1e5 off-grid PDE residual, and degree-20 integer checks vanish for all tested n=1..20 while diverging by 20! at n=21. Third, 'exact numeric verification with zero approximation' is ill-defined for generic transcendental PDE quantities (e.g., sin(pi)=1.22e-16 != 0 in float64, while pi^2 is unrepresentable in exact rationals).",
+    "proposed_fix": "Extract the exact mathematical theorem, domain, hypotheses, and target claim from the primary source (DOI 10.1007/s12215-020-00585-4) into the problem statement; restrict tier1_formal verification strictly to a machine-checked formal proof (Lean 4 / Coq) against a pinned theorem signature (removing the 'or exact algebraic/numeric verification' bypass and replacing the exact_numeric_verifier adapter with a formal proof checker); and implement a deterministic, non-pending verifier specification before accepting solutions."
+  },
+  "references": [
+    "https://doi.org/10.1007/s12215-020-00585-4"
+  ]
+}

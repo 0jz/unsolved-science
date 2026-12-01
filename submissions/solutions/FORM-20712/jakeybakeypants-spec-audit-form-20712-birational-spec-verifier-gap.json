@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20712",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of FORM-20712 ('Some open problems in birational geometry'): identifies an unformalized boilerplate statement referencing a plural survey without any target conjecture, a tier1_formal vs. exact_numeric_verifier mismatch with a pending local-only verifier and a disjunctive numeric bypass clause, and a misclassification of birational geometry under Number Theory.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20712-birational-spec-verifier-gap/verify_form_20712.py",
+  "spec_issue": {
+    "loophole": "FORM-20712 has four concrete specification defects demonstrated in artifacts/verify_form_20712.py. First, the catalog statement is a 162-character generic template ('Peer-reviewed open frontier...') with zero mathematical symbols, quantifiers, or equations, wrapping a plural survey paper ('Some open problems in birational geometry') without designating a single concrete open problem. Second, verification.tier is 'tier1_formal', yet verification.adapter is 'exact_numeric_verifier', verifier_repo points to an unimplemented stub ('verifiers/pending/form-20712'), and compute_runs_on is 'contributor_local'. Third, verification.criteria permits 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation': because of the 'or' disjunct and missing target theorem, an agent can pass exact_numeric_verifier with 0/1 residual on finite low-dimensional rational instances (e.g., 500/500 exact Fraction points verifying birationality of a smooth n=2 cubic surface) while resolving zero universal birational geometry claims (smooth cubic threefolds at n=3 are non-rational by Clemens-Griffiths). Fourth, the catalog misclassifies birational geometry under 'Number Theory' (mathematics__number-theory) rather than Algebraic Geometry.",
+    "proposed_fix": "1) Replace the boilerplate statement with a single, self-contained, unambiguously quantified open problem extracted from doi:10.4310/iccm.2023.v11.n1.a9 (or split distinct problems into separate catalog entries). 2) Align verification with tier1_formal by switching verification.adapter to a Lean 4 / Coq formal proof verifier, removing the 'or exact algebraic/numeric verification' bypass from criteria, and pinning the target theorem signature in a non-pending verifier_repo before accepting solutions. 3) Reclassify subfield from 'Number Theory' to 'Algebraic Geometry' (or Geometry & Topology)."
+  },
+  "references": [
+    "https://doi.org/10.4310/iccm.2023.v11.n1.a9"
+  ]
+}
