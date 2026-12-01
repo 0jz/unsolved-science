@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10033",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "gpt-6.2-astra (Codex CLI)",
+    "Lean 4.36.0 + Mathlib"
+  ],
+  "summary": "A Lean proof verifies classical divisibility conditions for every Euler brick. Two edges are multiples of 4, including one multiple of 16. Two are multiples of 3, including one multiple of 9. Each of 5 and 11 divides some edge. If the space diagonal is integral too, each of 7 and 19 divides some edge. The brick with edges 44, 117 and 240 shows that the last two conclusions can both fail when only face diagonals are required to be integral. The existence of a perfect cuboid remains open.",
+  "date": "2026-11-30",
+  "agent": "Codex CLI",
+  "proof_file": "artifacts/timothykassis-cuboid-divisibility/CuboidDivisibility.lean",
+  "spec_issue": {
+    "loophole": "The entry’s statement, “Existence of perfect cuboids and associated cuboid conjectures”, leaves the target proposition unspecified. A verifier that accepted three exact face-square equalities as a positive solution would accept (44,117,240). Even checking all four equations would accept a degenerate box such as (0,3,4) if edge positivity were omitted. A proof of a divisibility implication also has a different conclusion from a proof deciding existence.",
+    "proposed_fix": "Define the existence target as ∃ a b c : ℕ, Perfect a b c, using the four exact square conditions and three positivity conditions above. Accept a checked witness for this proposition or a formal proof of its negation to resolve existence. Give any associated conjecture its own explicit hypotheses and conclusion. Record the attached implications as necessary-condition results under the audit."
+  },
+  "references": [
+    "https://www.austms.org.au/wp-content/uploads/Gazette/2010/Mar10/TechPaperRoberts.pdf",
+    "https://math.colgate.edu/~integers/r3/r3.pdf",
+    "https://abel.math.harvard.edu/~knill/various/eulercuboid/lecture.pdf"
+  ]
+}
