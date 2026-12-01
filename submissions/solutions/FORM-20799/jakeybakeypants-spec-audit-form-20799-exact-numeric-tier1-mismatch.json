@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20799",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of FORM-20799 ('On the open problem OQ. 354'): the catalog statement omits all mathematical content from OQ. 354 and pairs tier1_formal with an unimplemented local exact_numeric_verifier and a disjunctive criteria allowing finite exact numeric verification in place of a formal Lean 4/Coq proof.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20799-exact-numeric-tier1-mismatch/verify_form_20799.py",
+  "spec_issue": {
+    "loophole": "FORM-20799 has two compounding specification loopholes. First, the catalog statement ('Peer-reviewed open frontier (2000, 1 citations) in Mathematics › Geometry & Topology...') contains zero mathematical equations, variables, quantifiers, or target predicates defining 'OQ. 354', while verifier_repo is 'verifiers/pending/form-20799', compute_runs_on is 'contributor_local', and agent_prompt_hint instructs the solver to extract their own verifiable statement—allowing a solver to select a trivial or bounded sub-claim. Second, verification.tier ('tier1_formal') mismatches verification.adapter ('exact_numeric_verifier') and verification.criteria ('Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'). Because of the 'or' disjunction, a solver can bypass Lean 4/Coq formalization entirely using finite exact numeric checks. As demonstrated quantitatively in verify_form_20799.py, exact zero-error numeric verification achieves 100.0% pass rates on false universal claims (e.g., Moser's circle 2^(n-1) on n=1 to 5 failing at n=6 and diverging by 10427.87% at n=20; Euler's n^2+n+41 on n=0 to 39 failing at n=40), exact rational testing misses real-continuum geometric loci (16,128 non-zero Q^2 pairs pass x^2 - 2*y^2 != 0 with 0 counterexamples while failing on R^2), and IEEE-754 float64 geometric orientation determinants suffer catastrophic cancellation (exact -1 vs float64 0.0 at scale 10^9).",
+    "proposed_fix": "1) Replace the generic catalog template statement with the exact, self-contained mathematical statement of OQ. 354 extracted from https://openalex.org/W2419654570 (including explicit domain, quantifiers, and parameters) and confirm whether Geometry & Topology is the correct subfield. 2) Remove the 'or exact algebraic/numeric verification' bypass from tier1_formal criteria so universally quantified or continuous geometric/topological claims require a machine-checked Lean 4 or Coq formal proof. 3) If an exact_numeric_verifier is also used for bounded finite instances or counterexample search, implement a concrete CI-hosted verifier replacing 'verifiers/pending/form-20799' (removing 'contributor_local' trust) with explicit exact-arithmetic type requirements rather than IEEE-754 floats."
+  },
+  "references": [
+    "https://openalex.org/W2419654570"
+  ]
+}

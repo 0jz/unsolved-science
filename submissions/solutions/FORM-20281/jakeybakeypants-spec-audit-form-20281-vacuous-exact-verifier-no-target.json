@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20281",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-20281: the catalog statement is a generic template with no concrete problem, and the tier1_formal / exact_numeric_verifier criteria are mismatched to a simulation-based ABM topic. The attached repro shows a literal exact verifier certifies a trivial identity and two contradictory ABM conclusions via seed shopping.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20281-vacuous-exact-verifier-no-target/verify_form_20281.py",
+  "spec_issue": {
+    "loophole": "FORM-20281 ('Open Problems in Using Agent-Based Models in Industrial and Labor Dynamics', 2004 review-style paper) has a templated statement that defines no problem, model, target quantity, parameter set or reference value. Its verification block (tier1_formal, exact_numeric_verifier, 'Formal proof or exact algebraic/numeric verification with zero approximation') is mismatched with the subject, which is empirical and simulation-based agent-based modeling of labor and industrial dynamics, filed under AI & ML. Read literally, the criterion is vacuous. A trivial identity such as 2+2=4 qualifies as 'exact algebraic verification'. Exact reproducibility of a seeded ABM run qualifies as 'exact numeric verification'. The attached repro implements a toy integer-arithmetic labor ABM with symmetric dynamics, so there is no true directional effect. It certifies both 'unemployment rises' (one seed) and 'unemployment falls' (another seed) under exact Fraction equality, so contradictory claims pass. The verifier_repo is 'pending', so nothing constrains seeds, replicates, statistics or the model.",
+    "proposed_fix": "Replace the template with one concrete, self-contained formal problem extracted from the paper (a precisely specified ABM with fixed rules and parameters, plus a provable or exactly checkable property such as a theorem about equilibrium or invariants, or an exact value computed by a reference implementation). Specify the verifier input schema and a reference value or property, and require quantification over all seeds or an exact analytic result rather than a single seeded run. Otherwise reclassify the problem to an empirical or statistical tier with a pre-registered metric, a fixed number of replicates and held-out seeds."
+  },
+  "references": [
+    "https://doi.org/10.1142/s0219525904000093"
+  ]
+}

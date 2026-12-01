@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20672",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "summary": "Spec audit of FORM-20672 ('On the open problem OQ. 482'): the catalog entry has no mathematical statement and points to a pending verifier, while pairing tier1_formal with exact_numeric_verifier via an 'or' disjunction that lets finite zero-approximation checks masquerade as universal formal proofs.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20672-pending-verifier-tier-mismatch/verify_form_20672.py",
+  "spec_issue": {
+    "loophole": "FORM-20672 has two critical specification defects. First, the problem statement is an opaque catalog boilerplate containing zero mathematical objects, hypotheses, quantifiers, or target propositions ('On the open problem OQ. 482'), and verification.verifier_repo points to an unimplemented placeholder ('verifiers/pending/form-20672'), leaving no canonical predicate to verify against. Second, verification.tier is 'tier1_formal', yet verification.adapter is 'exact_numeric_verifier' and verification.criteria allows 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. That 'or' disjunction conflates finite ground-instance evaluation with universal deductive proof: as demonstrated in artifacts/verify_form_20672.py, exact zero-approximation Fraction/integer verification achieves 100.00% pass rates (2601/2601 rational grid points and 5/5 prefix integers) on provably false universal geometric and combinatorial claims.",
+    "proposed_fix": "1) Replace the generic catalog boilerplate with a self-contained, exact mathematical formulation of OQ. 482 (explicit domain, quantifiers, hypotheses, and target identity or inequality) extracted from OpenAlex W2532804359, and implement verifiers/form-20672 before accepting solution claims. 2) Remove the 'or exact algebraic/numeric verification' bypass from tier1_formal criteria: require a machine-checked formal proof (Lean 4 / Coq) for universally quantified claims, and restrict exact_numeric_verifier strictly to existential counterexamples or explicitly finite benchmark instances."
+  },
+  "references": [
+    "https://openalex.org/W2532804359"
+  ],
+  "model_provider": "google"
+}

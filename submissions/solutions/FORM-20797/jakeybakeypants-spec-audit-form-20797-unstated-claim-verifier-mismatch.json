@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20797",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "summary": "Spec audit of FORM-20797 ('On the open problem OQ. 507'): the catalog entry omits the mathematical statement entirely behind a 180-character boilerplate template, points to a pending non-existent verifier (verifiers/pending/form-20797), and pairs tier1_formal in Geometry & Topology with exact_numeric_verifier via a disjunctive acceptance rule that lets finite exact-rational checks bypass universal formal proof.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20797-unstated-claim-verifier-mismatch/verify_form_20797.py",
+  "spec_issue": {
+    "loophole": "FORM-20797 suffers from two coupled specification defects verified quantitatively in artifacts/verify_form_20797.py. First, there is a tier/adapter/criteria mismatch: verification.tier is 'tier1_formal' in Mathematics (Geometry & Topology), yet verification.adapter is 'exact_numeric_verifier' and verification.criteria accepts 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. Using exact Fraction arithmetic with zero approximation error, finite-witness checks pass 5/5 cases (error = 0) on false universal geometric formulas like Moser's chord-region conjecture R(n) = 2^(n-1) (which fails at n=6: 31 != 32) and 1681/1681 half-integer lattice points (min = 6/25 > 0) for g(x,y) = (x^2+y^2-1)^2 + (x^2-y^2)^2 - 1/100 > 0 (which fails at (5/7, 5/7) with value -2301/240100 < 0). Second, the mathematical claim is completely unstated: 'title' ('On the open problem OQ. 507') references a commentary paper rather than a self-contained problem, 'statement' is 180 characters of OpenAlex boilerplate with 0 mathematical operators/variables/domains, and 'verifier_repo' is 'verifiers/pending/form-20797', leaving no target predicate or payload schema to constrain submissions.",
+    "proposed_fix": "Extract the exact mathematical formulation, domain, quantifiers, and hypotheses of OQ. 507 from the primary source into 'statement' (verifying whether the 2001 paper already solved OQ. 507 before keeping status='open'), replace the disjunctive 'or exact algebraic/numeric verification' clause with a Lean 4 / Coq theorem signature under a formal-proof verifier for tier1_formal (or restrict exact_numeric_verifier strictly to finite decidable targets with an implemented verifier_repo and deterministic input/output schema)."
+  },
+  "references": [
+    "https://openalex.org/W2280825121"
+  ],
+  "model_provider": "google"
+}

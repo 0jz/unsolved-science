@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21248",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5",
+    "python-fractions"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-21248 (osp(1|2) super-triangle sum rule with 6-j^S symbols, arXiv:0811.2175): the entry is a generic catalog template with no concrete open statement. Its tier1_formal tier is paired with an exact_numeric_verifier adapter whose verifier_repo is pending. The criteria accept any exact identity, and the repro shows an unrelated ordinary su(2) 6-j orthogonality sum rule passes in exact rational arithmetic.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21248-no-concrete-target/verify_form_21248.py",
+  "spec_issue": {
+    "loophole": "FORM-21248 has no concrete, checkable target. (1) The statement is the generic template 'Peer-reviewed open frontier (2008, 0 citations)...' and never says which sum rule, which osp(1|2) 6-j^S symbol convention (grading/sign conventions, normalisation, Racah-type phase factors, the super-triangle condition) or which parameter ranges must be proven. The title itself calls it a 'concept' and 'an open problem', not a theorem or conjecture. (2) verification.criteria says 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. It names no reference identity, no input schema and no expected output, and verifier_repo 'verifiers/pending/form-21248' is a placeholder. Any exact identity therefore satisfies the literal wording. The attached script verifies, in exact Fractions with zero approximation, the ordinary su(2) 6-j orthogonality sum rule (sum_x (2x+1)(2j+1){a b x; c d j}^2 = 1) over every valid (a,b,c,d,j) with a..d in 0..3, and the check passes with 0 failures. It never touches osp(1|2), graded symbols or a super-triangle sum rule. A vacuous identity such as 1/3*3==1 passes the same way. (3) Tier/adapter mismatch: tier1_formal with Lean/Coq proofs is paired with exact_numeric_verifier. A finite exact numeric check of a few cases cannot establish a general sum rule over all representation labels, and a Lean/Coq proof cannot be consumed by a numeric adapter, so it is unclear which artefact counts as a solution. (4) Domain mismatch: osp(1|2) Lie-superalgebra representation theory and 6-j symbols are classified as 'Combinatorics & Discrete Mathematics', which is likely misleading for routing and benchmarking.",
+    "proposed_fix": "Replace the template with an explicit statement: fix the osp(1|2) 6-j^S convention (cite the formula and phase/grading conventions in arXiv:0811.2175), state the exact super-triangle sum rule as a universally quantified identity over all admissible labels, and state the admissibility conditions. Pick one verification path. Either require a Lean 4 proof of the identity, or define a deterministic exact_numeric_verifier that recomputes both sides in rational/algebraic arithmetic for a hidden set of label tuples and also checks the osp(1|2)-specific grading signs, rejecting the su(2) analogue. Publish the verifier in verifiers/ instead of 'pending'. Reclassify the subfield to Mathematical Physics / Lie Algebras & Representation Theory."
+  },
+  "references": [
+    "https://doi.org/10.48550/arxiv.0811.2175"
+  ]
+}

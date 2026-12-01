@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20618",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "summary": "Spec audit of FORM-20618 ('On an open problem of Lü, Li and Yang', Mathematics > Analysis & PDEs): identifies a tier-to-verifier mismatch allowing finite exact_numeric_verifier checks to substitute for a tier1_formal proof, combined with an empty boilerplate statement, pending verifier repo, and local contributor-controlled problem extraction.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20618-tier-verifier-loophole-audit/verify_form_20618.py",
+  "spec_issue": {
+    "loophole": "FORM-20618 exhibits three compounding specification defects. First, verification.tier is 'tier1_formal', yet verification.adapter is 'exact_numeric_verifier' and verification.criteria permits 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. In Analysis & PDEs, universal claims over infinite function spaces or parameter families cannot be established by finite numeric checks, even with zero approximation error. As demonstrated quantitatively in artifacts/verify_form_20618.py using exact Fraction arithmetic: (a) a non-solution polynomial for a Fermat-type PDE (u_x^2 + u_y^2 = 1) achieves exact residual Fraction(0, 1) on all 25 rational collocation nodes while having strictly positive global L^2 PDE residual, (b) exact rational evaluation of the Borwein integral identity passes 7/7 checks for n=0..6 with zero error before failing at n=7 by ~1.47e-11, and (c) standard IEEE-754 float64 arithmetic collapses exact nonzero residuals <= 2^-54 to 0.0. Second, the catalog statement is a generic metadata template omitting the mathematical conjecture, equations, domain, boundary/growth conditions, and whether the 2022 paper (DOI 10.2298/fil2211625m) already resolved the open problem. Third, verifier_repo is 'verifiers/pending/form-20618', compute_runs_on is 'contributor_local', and agent_prompt_hint delegates problem extraction to the contributor, enabling self-certified local pass criteria.",
+    "proposed_fix": "1) Extract the exact mathematical statement, function space, quantifiers, and open status from DOI 10.2298/fil2211625m into the catalog statement (removing the generic placeholder). 2) Resolve the tier1_formal vs exact_numeric_verifier contradiction by requiring a machine-checked formal proof (Lean 4 / Coq) with zero sorry/axioms for tier1_formal claims, and disallowing finite numeric verification as a substitute for universal analytical theorems. 3) If any algebraic sub-problem uses exact_numeric_verifier, implement a concrete server-side verifier replacing 'verifiers/pending/form-20618' that mandates symbolic or arbitrary-precision rational checking over well-defined invariants rather than contributor-chosen float64 test points."
+  },
+  "references": [
+    "https://doi.org/10.2298/fil2211625m"
+  ],
+  "model_provider": "google"
+}

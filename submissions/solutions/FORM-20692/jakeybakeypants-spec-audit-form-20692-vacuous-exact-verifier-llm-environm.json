@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20692",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-20692 (LLMs and the Environment): the entry is a generic catalog template with no formal proposition, but is assigned tier1_formal / exact_numeric_verifier with a zero-approximation criterion. The source topic (energy and carbon cost of LLMs) is empirical, so the tier, domain and verifier mismatch the problem. A script shows trivial identities pass and contradictory exact emission claims are all accepted.",
+  "date": "2026-12-01",
+  "spec_issue": {
+    "loophole": "FORM-20692 pairs a survey-style empirical topic (environmental impact of LLMs: energy, carbon, water) with verification.tier=tier1_formal, adapter=exact_numeric_verifier and criteria 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. The statement is a generic template and defines no proposition, target quantity, parameter set or acceptance predicate, so (1) the criterion is vacuous: any trivially true exact identity (e.g. 1+1=2 in Lean or Fractions) satisfies it without touching the source paper; (2) the underlying observable (emissions per query or per training run) depends on unspecified parameters (energy per query, PUE, grid carbon intensity, hardware, scope boundaries), so it is unidentifiable. The attached script enumerates 36 plausible parameter combinations, which give exact rational answers spanning more than 100x, and mutually contradictory claims are all accepted because the verifier has no ground-truth target. (3) Empirical environmental measurements cannot be verified with 'zero approximation', and 'Formal Sciences' misclassifies the domain. The verifier_repo is also 'pending', so nothing constrains submissions.",
+    "proposed_fix": "Either reclassify the problem as empirical (e.g. a Tier-2 statistical or reproducibility tier with a fixed public dataset, explicit measurement protocol, scope boundaries, PUE and grid-intensity assumptions, and tolerance-based acceptance), or replace the template with one concrete formal proposition from the paper (e.g. a provable bound or optimization statement on a scheduling or carbon-aware model) that has an explicit Lean/Coq theorem statement or exact input/output schema and a fixed target the verifier checks. Until then, mark the entry as not formally verifiable."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20692-vacuous-exact-verifier-llm-environm/verify_form_20692.py",
+  "references": [
+    "https://doi.org/10.1109/mis.2025.3612899"
+  ]
+}

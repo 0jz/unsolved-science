@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21031",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-21031: the entry wraps a broad TCS review paper with a template statement and no concrete target. Its criteria (Lean/Coq proof OR exact numeric check) can be satisfied by vacuous proofs and by contradictory claims, and the tier and adapter do not match. The attached script demonstrates this.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21031-no-target-vacuous-exact-verifier/verify_form_21031.py",
+  "spec_issue": {
+    "loophole": "FORM-21031 names no concrete problem. The title is a review ('Foundations and Frontiers in Theoretical Computer Science: A Review of Key Concepts and Open Problems'), and the statement is the generic template 'Ready for anti-loophole formalization'. No formal statement, instance family, predicate or input schema is given, and verifier_repo is still 'verifiers/pending/form-21031'. The criteria accept 'Formal proof (Lean 4 / Coq) OR exact algebraic/numeric verification with zero approximation', but nothing binds the artifact to a particular theorem. The repro implements the literal criteria. It accepts 'theorem t : True := trivial' tagged as both 'P = NP' and 'P != NP', and also accepts the identity 1/3 == 2/6 as a 'resolution'. There is also a tier/adapter mismatch: tier1_formal implies proof-assistant checking, but the adapter is an exact_numeric_verifier that checks finite exact values. Finite exact checks cannot certify asymptotic claims typical of algorithms and complexity theory. The repro shows a degree-12 polynomial equal to 2^n exactly (Fractions) for every n in 0..12 and failing at n=13, so a 'polynomial-time' claim passes zero-approximation verification on a finite range yet is false.",
+    "proposed_fix": "Replace the review-level entry with one or more concrete open problems from the source paper, each with a fixed formal statement (a Lean 4 theorem signature that submissions must prove verbatim, with a pinned toolchain and Mathlib version, an axiom whitelist, and a ban on sorry/axiom/native_decide). If a numeric adapter is kept, specify the exact instance family, the input schema, the witness format and acceptance predicate (for example a certificate checker for an explicit bound over all n, not finite samples). Align tier and adapter (a Lean checker for tier1_formal), and publish the verifier in verifiers/form-21031 before listing the problem as open."
+  },
+  "references": [
+    "https://doi.org/10.70445/giaic.1.3.2025.20-43"
+  ]
+}

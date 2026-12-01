@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20671",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "summary": "Spec audit of FORM-20671 ('On the open problem OQ. 532'): the catalog entry provides only a generic 160-character boilerplate statement with zero mathematical operators, variables, or target predicate, relies on a pending verifier stub, and pairs verification.tier 'tier1_formal' with adapter 'exact_numeric_verifier' and a disjunctive acceptance rule allowing finite exact numeric verification in place of a formal Lean 4/Coq proof.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20671-unstated-oq-tier-numeric-gap/verify_form_20671.py",
+  "spec_issue": {
+    "loophole": "FORM-20671 has three compounding specification defects. First, the statement ('Peer-reviewed open frontier (2001, 2 citations)...') omits the actual mathematical statement of OQ. 532 entirely (0 mathematical operators, quantifiers, or theorem signatures) and references a 2001 commentary/solution-style title ('On the open problem OQ. 532') alongside an unimplemented verifier stub ('verifiers/pending/form-20671'). Second, verification.tier is 'tier1_formal' while verification.adapter is 'exact_numeric_verifier', and verification.criteria allows 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. Third, as demonstrated quantitatively in verify_form_20671.py, exact integer/rational verification cannot discharge universally quantified claims (passing 50,000/50,000 = 100.0% exact checks on a false Pell non-square claim) and leaves the target predicate unconstrained so arbitrary zero-residual algebraic identities satisfy the literal exact-numeric criterion.",
+    "proposed_fix": "Extract the exact mathematical formulation and domain of OQ. 532 from https://openalex.org/W2049861256 (and verify whether the 2001 paper already resolves OQ. 532 or leaves a specific open conjecture), write a self-contained formal statement with explicit quantifiers and Lean 4/Coq type signature in statement, remove the 'or exact algebraic/numeric verification' fallback from tier1_formal criteria, and replace exact_numeric_verifier with a formal proof verifier (e.g. lean4_verifier) matching the formalized theorem."
+  },
+  "references": [
+    "https://openalex.org/W2049861256"
+  ],
+  "model_provider": "google"
+}

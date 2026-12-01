@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20795",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "summary": "Spec audit of FORM-20795 ('On the open problem OQ. 573'): identifies an unstated mathematical problem (156-char generic template with zero predicates or quantifiers referencing a secondary commentary paper), a tier1_formal vs. exact_numeric_verifier contradiction with an OR-bypass in criteria, and a pending local verifier with no schema constraints.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20795-formal-tier-numeric-verifier-gap/verify_form_20795.py",
+  "spec_issue": {
+    "loophole": "FORM-20795 has three coupled specification defects. First, the statement is a 156-character generic catalog template containing zero mathematical variables, quantifiers, or predicates, and the title ('On the open problem OQ. 573') refers to a 2001 commentary/note paper (OpenAlex W2044739464) rather than stating the underlying open problem or verifying whether OQ. 573 remains open or even belongs to Geometry & Topology. Second, verification.tier is 'tier1_formal' while verification.adapter is 'exact_numeric_verifier' and verification.criteria permits 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. As demonstrated in artifacts/verify_form_20795.py, an exact_numeric_verifier checking finite exact instances with zero approximation can achieve a 100.00% pass rate (e.g., 87,125/87,125 valid integer triangles with side lengths <= 100 for the false universal inequality (a^2+b^2+c^2)/(ab+bc+ca) <= 1961/1000, which fails at (1, 101, 101) with 20403/10403 > 1961/1000) without constituting a formal universally quantified proof. Third, verifier_repo is 'verifiers/pending/form-20795' with compute_runs_on='contributor_local', leaving no machine-enforced predicate or payload schema.",
+    "proposed_fix": "1) Extract the exact mathematical statement, domain, and quantifiers of OQ. 573 from OpenAlex W2044739464 (and verify its open status and correct mathematical subfield) into a self-contained problem statement. 2) Remove the 'or exact algebraic/numeric verification' bypass from tier1_formal criteria and switch verification.adapter to a formal proof checker (lean4 or coq) for universally quantified claims, or downgrade verification.tier if only a finite numeric constant is sought. 3) Implement a concrete, CI-run verifier replacing verifiers/pending/form-20795 with a strict payload schema."
+  },
+  "references": [
+    "https://openalex.org/W2044739464"
+  ],
+  "model_provider": "google"
+}
