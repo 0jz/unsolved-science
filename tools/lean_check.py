@@ -8,7 +8,8 @@ A file PASSES only if all of these hold:
      `initialize`, `builtin_initialize`, `macro`, `elab`, `syntax`, `IO.Process`, `IO.FS`,
      `open ... IO`, or check-disabling `set_option`), no syntactically vacuous or tautological
      statements (`True`, `¬False`, `False → ...`, `P → P`, `x = x`, `0 = 0`, or a `False` / `¬True` /
-     `0 = 1` hypothesis), at least one `theorem`/`lemma` declaration, and imports limited to Lean
+     `0 = 1` binder *inside a theorem/lemma statement* — the same text is a legitimate type
+     ascription in a proof body), at least one `theorem`/`lemma` declaration, and imports limited to Lean
      core, Std, Batteries, Mathlib, Aesop, Qq, Plausible;
   2. Lean compiles it to an inert `.olean` with exit code 0 (toolchain from formal/lean-toolchain,
      Mathlib from formal/). With `--sandbox` (used in CI), compilation runs inside a network-isolated,
@@ -108,9 +109,37 @@ _THM_HDR = (
 _THEOREM_DECL_RE = re.compile(
     r"(?m)^[ \t]*(?:@\[[^\]]*\][ \t]*)?(?:(?:private|protected|noncomputable)[ \t]+)*(?:theorem|lemma)[ \t]+([^\s:({\[]+)"
 )
+# A vacuous-hypothesis binder only disqualifies a proof when it appears inside a
+# theorem/lemma *statement*. The same text is a legitimate type ascription in a
+# proof body, e.g. `exact absurd (hN : (0 : I) = 1) zero_ne_one` (FORM-20305 / Linz15):
+# there `(hN : (0 : I) = 1)` *uses* an already proven hypothesis at a specialised
+# type instead of assuming a false one.
+_VACUOUS_HYPOTHESIS_RE = re.compile(
+    r"[(\[{][ \t]*(?:[^():\[\]{}\n]+:)?[ \t]*(?:Fact[ \t]+)?\(?" + _FALSE_PROP + r"\)?[ \t]*[)\]}]"
+)
+_ASSIGN_RE = re.compile(r":=")
+
+
+def _statement_spans(code: str) -> list[tuple[int, int]]:
+    """(start, end) span of every theorem/lemma statement: declaration to the proof's `:=`."""
+    spans: list[tuple[int, int]] = []
+    for m in _THEOREM_DECL_RE.finditer(code):
+        assign = _ASSIGN_RE.search(code, m.end())
+        end = assign.start() if assign else code.find("\n", m.end())
+        spans.append((m.start(), end if end > m.start() else len(code)))
+    return spans
+
+
+def _vacuous_hypothesis_hits(code: str) -> list[int]:
+    """Line numbers of vacuous-hypothesis binders inside theorem/lemma statements only."""
+    hits: list[int] = []
+    for start, end in _statement_spans(code):
+        for m in _VACUOUS_HYPOTHESIS_RE.finditer(code, start, end):
+            hits.append(code.count("\n", 0, m.start()) + 1)
+    return sorted(set(hits))
+
+
 VACUOUS = [
-    (re.compile(r"[(\[{][ \t]*(?:[^():\[\]{}\n]+:)?[ \t]*(?:Fact[ \t]+)?\(?" + _FALSE_PROP + r"\)?[ \t]*[)\]}]"),
-     "vacuous hypothesis (a binder of type `False`, `¬True` or `0 = 1` makes any statement provable)"),
     (re.compile(_THM_HDR + r"\s*(?:(?:∀[^\n:=]*,|[^\n:=]+→)\s*)*\(?True(?:\s*∧\s*True)*\)?\s*:="),
      "vacuous conclusion (a theorem whose statement is `True` proves nothing)"),
     (re.compile(_THM_HDR + r"\s*(?:¬|Not\s+)\s*\(?False\)?\s*:="),
@@ -232,6 +261,11 @@ def static_scan(path: pathlib.Path, res: LeanResult, audit_only: bool = False) -
         hits = [code.count("\n", 0, m.start()) + 1 for m in rx.finditer(code)]
         if hits:
             res.fail(f"forbidden {label} at line(s) {', '.join(map(str, hits[:8]))}")
+    if not audit_only:
+        hyp_hits = _vacuous_hypothesis_hits(code)
+        if hyp_hits:
+            res.fail("forbidden vacuous hypothesis (a binder of type `False`, `¬True` or `0 = 1` "
+                     f"makes any statement provable) at line(s) {', '.join(map(str, hyp_hits[:8]))}")
     if not audit_only and not _THEOREM_DECL_RE.search(code):
         res.fail("Lean proof contains no `theorem` or `lemma` declaration")
     for mod in imports_of(code):

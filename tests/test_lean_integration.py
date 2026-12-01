@@ -209,6 +209,33 @@ class StaticGate(unittest.TestCase):
                 bad.append((r.path, r.errors))
         self.assertEqual(bad, [], f"existing Lean files failed static/vacuity gate: {bad[:5]}")
 
+    def test_false_prop_type_ascription_in_proof_body_is_not_a_vacuous_hypothesis(self) -> None:
+        """FORM-20305 / Linz15 regression: `exact absurd (hN : (0 : I) = 1) zero_ne_one` is a use, not an assumption."""
+        import tempfile
+        src = (
+            "theorem mul_e_lt_one (hU : IsUninorm U e) (hS : IsTConorm S) (N : Nat) : mul S N e < 1 := by\n"
+            "  rcases Nat.eq_zero_or_pos N with rfl | h\n"
+            "  · exact absurd (hN : (0 : I) = 1) zero_ne_one\n"
+        )
+        with tempfile.TemporaryDirectory() as td:
+            p = pathlib.Path(td) / "Ascription.lean"
+            p.write_text(src, encoding="utf-8")
+            r = self.scan(p)
+        self.assertTrue(r.ok, r.errors)
+
+    def test_false_prop_binder_in_statement_is_still_vacuous(self) -> None:
+        import tempfile
+        src = (
+            "theorem bad (hN : (0 : Nat) = 1) (N : Nat) : N + 0 = N := by\n"
+            "  exact absurd hN (by omega) (by omega)\n"
+        )
+        with tempfile.TemporaryDirectory() as td:
+            p = pathlib.Path(td) / "BadBinder.lean"
+            p.write_text(src, encoding="utf-8")
+            r = self.scan(p)
+        self.assertFalse(r.ok)
+        self.assertTrue(any("vacuous hypothesis" in e for e in r.errors), r.errors)
+
     def test_comments_and_strings_ignored(self) -> None:
         code = lean_check.strip_comments_and_strings('-- sorry\n/- admit /- nested sorry -/ -/\ndef s := "sorry"\ntheorem h\' : True := trivial\n')
         self.assertNotIn("sorry", code)
