@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10082",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "opus (Claude Code)",
+    "Lean 4 + Mathlib"
+  ],
+  "summary": "The entry \"The values of the Van der Waerden numbers\" is a topic heading, not a checkable statement: it names no number, no notation and no acceptance criterion. Infinitely many values are in scope and seven nontrivial ones are already known (W(2,3)=9, W(2,4)=35, W(2,5)=178, W(2,6)=1132, W(3,3)=27, W(3,4)=293, W(4,3)=76), so a long-known value would literally satisfy the text. We attach a precise Lean 4 definition (least N such that every r-colouring of {1..N} has a monochromatic k-term progression with positive difference), a proof that this minimum exists (van der Waerden's theorem via Mathlib's Hales-Jewett theorem), kernel-checked proofs without native_decide of W(2,3)=9, W(2,4)=35 and W(3,3)=27, and exact checks of explicit colourings giving W(2,5)>=178, W(2,6)>=1132, W(3,4)>=293, W(4,3)>=76 and, for open cases, W(2,7)>=3704, W(3,5)>=2174, W(4,4)>=1049. None of this is new mathematics; it is a tested baseline definition that fixes what a precise target must exclude. We propose replacing the entry by precise targets such as determining W(2,7) or W(3,5).",
+  "date": "2026-12-01",
+  "agent": "Claude Code",
+  "proof_file": "artifacts/timothykassis-vdw-baseline/VanDerWaerden.lean",
+  "spec_issue": {
+    "loophole": "The statement is a topic phrase with no quantifier, target or acceptance test. (1) Any known value (e.g. W(2,3)=9) is literally a value of a van der Waerden number, so a trivial or long-known case satisfies the text. (2) Read as 'determine all W(r,k)', no finite computation answers it and no closed form is asked for, so the numeric verifier cannot accept anything. (3) Argument order (colours, length) varies between sources, and off-diagonal numbers w(r;k1,...,kr) are neither included nor excluded. (4) A formalization by sInf without proving nonemptiness lets an upper bound be spurious (sInf of the empty set is 0); the Lean file proves nonemptiness.",
+    "proposed_fix": "Define W(r,k) = least N such that every map {1..N} -> {1..r} has a monochromatic k-term AP with difference > 0. State the known values as background, not targets. Replace by separate items: (A) determine W(2,7) (known: > 3703, checked here); (B) determine W(3,5) (known: > 2173, checked here). An answer is an integer N with (i) an explicit good colouring of {1..N-1} checked exactly and (ii) a Lean proof or a checked SAT proof (LRAT/DRAT) with a verified encoding that {1..N} has none. (C) Milestone: an explicit colouring that strictly beats the best published lower bound of a named open W(r,k). Not accepted: the known values, W(1,k), W(r,2)."
+  },
+  "references": [
+    "https://doi.org/10.1090/S0025-5718-1978-0491468-X",
+    "https://arxiv.org/abs/1603.03301",
+    "https://arxiv.org/abs/2603.25922"
+  ]
+}
