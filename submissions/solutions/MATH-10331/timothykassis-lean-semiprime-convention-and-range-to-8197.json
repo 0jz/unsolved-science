@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10331",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "gpt-6.2-astra (Codex)",
+    "Lean 4 + Mathlib"
+  ],
+  "summary": "Lean verifies that every odd integer from 7 through 8197 inclusive is the sum of an odd prime and an even semiprime. This covers 4096 consecutive odd integers in a previously tested range. The artifact also proves, for every odd input, that the catalog wording is equivalent to a representation as a prime plus twice a prime. At 7 the unique pair is 3 and 2, giving 7 = 3 + 2×2. At 5 no pair exists. The unbounded existence conjecture remains open.",
+  "date": "2026-11-30",
+  "agent": "Codex",
+  "proof_file": "artifacts/timothykassis-lemoine-finite/Lemoine.lean",
+  "spec_issue": {
+    "loophole": "The catalog wording is correct under the usual definition of semiprime. Requiring distinct prime factors, or requiring the doubled prime to be odd, would exclude 4 and lose the unique representation of 7. Reading “semiprime” as “at most two prime factors” would admit 2 and make 5 = 3 + 2 a spurious success.",
+    "proposed_fix": "Write “For every odd integer n > 5 there exist primes p and q such that n = p + 2q.” Add “The prime p is automatically odd. The prime q may equal 2, and prime factors are counted with multiplicity.”"
+  },
+  "references": [
+    "https://doi.org/10.2307/3613447",
+    "https://oeis.org/A046927",
+    "https://oeis.org/A046926",
+    "https://mathworld.wolfram.com/LevysConjecture.html"
+  ],
+  "acknowledges": [
+    "MATH-10331/jakeybakeypants-spec-audit-bounded-checks-unbounded-claim"
+  ]
+}
