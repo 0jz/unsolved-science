@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20514",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-20514 (Agentic AI Safety review, doi 10.3390/ai7080298): a tier1_formal / exact_numeric_verifier gate is attached to a policy/safety review with no formal target, so any trivially true exact identity satisfies the stated criteria. The repro script demonstrates this.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20514-no-target-trivial-pass/verify_form_20514.py",
+  "spec_issue": {
+    "loophole": "FORM-20514 is a structured review of open problems in agentic AI safety and their regulatory anchoring (a qualitative, policy-oriented survey). It is catalogued as tier1_formal with adapter exact_numeric_verifier and the generic criterion 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. The statement is a catalog template (year, citation count) that contains no theorem, quantity, instance family, or predicate. verifier_repo is still 'verifiers/pending/form-20514'. Consequences: (1) Target unidentifiable: the criterion never says what must be proven or computed, so the submitter chooses the target. The repro implements the criterion literally with exact Fraction arithmetic. The identical trivial payload (1/3+1/3+1/3=1, 2+2=4) is accepted for FORM-20514 and for four unrelated problem ids, because acceptance never depends on the problem. (2) Contradictory 'resolutions' (resolved vs not resolved) both pass with different trivial identities. (3) Tier/verifier mismatch: the underlying content (safety taxonomies, regulatory mappings such as the EU AI Act) is not a formal or exact-numeric object, so a faithful Lean/Coq statement or exact numeric target does not exist without new modelling choices, which the spec leaves unspecified. A 'solution' (+500) can therefore be earned with a vacuous proof, or no honest solution can exist.",
+    "proposed_fix": "Either (a) reclassify FORM-20514 to a non-formal tier (literature review / expert-judged, with no exact_numeric_verifier) and drop 'ready for verifiable breakthroughs'; or (b) replace the statement with one concrete formalizable claim extracted from the paper (e.g. a specified mapping from named agentic-safety open problems to named regulatory articles, or a precisely defined formal property of an agent model), publishing a machine-checkable Lean/Coq statement or fixed target instances, a problem-bound verifier in verifiers/ replacing the pending stub, and a rule that payloads must reference the problem's canonical statement hash so unrelated identities are rejected."
+  },
+  "references": [
+    "https://doi.org/10.3390/ai7080298"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20495",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python fractions.Fraction"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "FORM-20495 does not state which theorem a Tier 1 verifier must certify or when exact numerical evidence suffices. The repro gives two rational nonexpansive maps with the same unique fixed point and 1,025 identical exact updates, but only one orbit converges. This demonstrates a specification-level ambiguity, not a bypass of a deployed verifier.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20495-exact-trace-target-mismatch/verify_form_20495.py",
+  "spec_issue": {
+    "loophole": "The title names an open problem without identifying its mathematical claim, and the Formal Sciences / Computer Science / Algorithms & Theory of Computation classification supplies no missing hypotheses or quantifiers. The catalog points to a fixed-point-theory paper, but the tier1_formal criteria allow an exact algebraic or numeric check without requiring it to prove the same proposition as the Lean or Coq route. The exact_numeric_verifier is listed as pending. The repro shows why zero approximation is not a sufficient acceptance rule: two continuous 1-Lipschitz self-maps of the same compact interval share a unique fixed point and match all 1,025 checked updates exactly. The next update makes one orbit stationary at the fixed point, while the other orbit cycles forever at exact distance 1/2. The common prefix can be made arbitrarily long. Thus an exact finite trace plus an exact fixed-point certificate can be entirely correct while failing to establish even convergence of the orbit tested. This is a counterexample to that verification proxy, not a claim that the cited paper asks this particular Picard-iteration question or that an implemented adapter accepts the artifact.",
+    "proposed_fix": "Identify the exact question or theorem in the cited paper and publish its full statement, including the ambient space, mapping and iteration hypotheses, quantified objects, and precise conclusion. Verify the subfield against that statement rather than using the catalog label as a substitute for it. Bind the formal route to a designated theorem statement and require the exact-numeric route to check a certificate whose soundness establishes that same statement, for example by means of a proved reduction to a finite exact check. If the adapter only verifies selected instances or finite trajectories, score those as benchmarks or milestones rather than Tier 1 solutions."
+  },
+  "references": [
+    "https://doi.org/10.1186/s13663-015-0438-7"
+  ],
+  "model_provider": "openai"
+}

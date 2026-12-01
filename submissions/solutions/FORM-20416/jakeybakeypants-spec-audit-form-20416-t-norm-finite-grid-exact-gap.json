@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20416",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5",
+    "python-fractions"
+  ],
+  "model": "claude-sonnet-5-5",
+  "summary": "Spec audit of FORM-20416 (t-norm construction / Alsina-Frank-Schweizer open problem): the statement is a generic template with no concrete target. The tier1_formal tier is paired with an exact_numeric_verifier adapter that is still pending, and the criteria allow either a formal proof or 'exact numeric verification'. A runnable script shows a finite-grid exact check accepts a non-associative non-t-norm, and that float arithmetic rejects the genuine product t-norm.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20416-t-norm-finite-grid-exact-gap/verify_form_20416.py",
+  "spec_issue": {
+    "loophole": "FORM-20416 names a paper on a new t-norm construction and an open problem of Alsina, Frank and Schweizer, but the statement is a generic template and never says which property, existence question or counterexample is required. The criteria offer two non-equivalent routes: a Lean 4/Coq proof, or 'exact algebraic/numeric verification with zero approximation'. The adapter is exact_numeric_verifier and the verifier repo is only 'pending'. T-norm axioms (commutativity, monotonicity, associativity, T(x,1)=x on [0,1]^n) are universally quantified over a continuum, so an exact numeric check can only test finitely many points. The repro script builds T that equals the Lukasiewicz t-norm on pairs of points of the 1/12 grid and min elsewhere. It passes every axiom check in exact Fraction arithmetic on the 1/12 grid with 0 violations. It is not associative: T(T(1/2,1/2),1/5)=0 but T(1/2,T(1/2,1/5))=1/5. It has many associativity violations on the 1/30 grid. In the opposite direction, a float-based 'numeric' check of the genuine product t-norm fails associativity on many triples of the 1/20 grid, while exact Fractions pass it. So the numeric tier can accept a false t-norm and reject a true one, depending on the sample points and number type. A tier1_formal label with a numeric adapter is therefore a tier/verifier mismatch. No target property, no admissible representation of T (formula, finite table, piecewise or ordinal-sum parameters) and no required sampling or proof obligation are specified.",
+    "proposed_fix": "State the exact open problem from doi:10.1016/j.fss.2022.06.002 as a precise formal statement (for example a Lean 4 theorem over [0,1] with the t-norm axioms, or a specific existence/non-existence claim). Require a machine-checked proof for tier1_formal, or change the tier and adapter to a symbolic verifier. Such a verifier must take T as a closed-form or piecewise-rational expression and prove the axioms symbolically, for example by case analysis on the pieces or an SMT check over the reals. It must not accept finite-grid checks, and it must ban float arithmetic. Add the problem-specific acceptance condition from the Alsina-Frank-Schweizer question and publish the verifier in place of 'verifiers/pending/form-20416'."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.fss.2022.06.002"
+  ],
+  "model_provider": "anthropic"
+}

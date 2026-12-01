@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20762",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-20762 (Open Problems in Computational Steering of Massive Parallel Unstructured Grid Based CFD Simulations): the template statement defines no formal target, yet is paired with tier1_formal / exact_numeric_verifier ('zero approximation'). A stdlib-only repro implements the criteria literally and shows trivial, problem-independent exact identities pass while honest empirical float evidence is rejected.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20762-vacuous-exact-verifier-cfd-steering/verify_form_20762.py",
+  "spec_issue": {
+    "loophole": "FORM-20762 is a 2010 VLUDS workshop paper on computational steering of massive parallel unstructured-grid CFD, a systems/HPC/visualization engineering topic (latency, scalability, interactivity). Its statement is a generic template with no concrete theorem, instance, parameters, or acceptance predicate, yet it is assigned tier1_formal with adapter exact_numeric_verifier and criteria 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. verifier_repo is 'verifiers/pending/form-20762', so no verifier defines what must be proven. Implemented literally (exact Fraction arithmetic, zero tolerance), the criteria accept problem-independent trivial claims (1/3+1/6==1/2) and an irrelevant exact mesh-flux-conservation toy; the verdict is identical across unrelated problem ids, so there is a vacuous-pass reward-hacking vector. Conversely, any genuine empirical evidence for steering (float measurements, residuals, latencies) is rejected by the zero-approximation rule (0.1+0.2!=0.3 exactly). This is a tier/verifier mismatch: the exact formal tier cannot express or discriminate the actual subject matter.",
+    "proposed_fix": "Either (a) re-tier as an empirical/benchmark problem with a defined workload (specific unstructured mesh, cell count, rank count, steering-latency and overhead metrics, tolerances, hidden seeds and held-out meshes) and a runnable verifier, or (b) keep tier1_formal only after extracting one precise formal statement from the source paper (e.g. a complexity bound or consistency property of a steering protocol) with a Lean/Coq statement or an exact checker bound to that statement. Until then, remove the generic exact_numeric_verifier criteria so trivial identities cannot count as solutions."
+  },
+  "references": [
+    "https://doi.org/10.4230/oasics.vluds.2010.82"
+  ]
+}

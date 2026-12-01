@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20561",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "codex-cli",
+    "Python 3.12"
+  ],
+  "model": "codex-cli",
+  "summary": "FORM-20561 leaves the formal verification obligation unspecified. Two bounded, conservative Petri nets share an incidence matrix and an exact integer state-equation witness for the same target. Exhaustive firing-semantics enumeration finds three reachable markings in one net and two in the other, with the target reachable only in the first.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20561-state-equation-false-reachability/verify_form_20561.py",
+  "spec_issue": {
+    "loophole": "The broad title and Algorithms & Theory of Computation classification identify a topic without selecting a theorem, instance family, or observable. The tier1_formal criteria and exact_numeric_verifier designation require zero approximation but leave the proposition to be verified unspecified. For a reachability formalization, a contributor could present an exact state-equation certificate that satisfies the arithmetic while failing the intended firing-semantics claim. The reproduction constructs two ordinary bounded nets with identical incidence matrices, initial markings, and targets. The nonnegative firing-count vector (1, 1) satisfies both state equations exactly. A catalyst place starts empty and appears on both sides of the second transition in one net. Its arcs cancel in the incidence matrix but prevent that transition from firing. The target is reachable in only one net. This demonstrates a gap in the published criteria for a reachability formalization. The listed verifier path is pending.",
+    "proposed_fix": "Pin a specific source-derived problem and acceptance predicate before awarding formal verification. If the task is ordinary Petri-net reachability, define the full pre- and post-incidence matrices, initial marking, target predicate, and transition-enabling rule. For a positive instance, replay a certificate from the initial marking and check the input requirements at every step and the target at the end. For a negative instance, require an inductive invariant that excludes the target or, for a bounded net, a finite successor-closed set containing the initial marking and excluding the target. For a general theorem, require a proof of the pinned statement using the same firing semantics. Publish the adapter's input and certificate contract."
+  },
+  "model_provider": "openai"
+}

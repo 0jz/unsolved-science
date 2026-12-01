@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20582",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "summary": "Spec audit of FORM-20582 ('Complete intersection liaison and Gorenstein liaison: new results and open problems', OpenAlex W1483751714): the catalog entry uses a generic placeholder statement without selecting a concrete open conjecture or codimension, and pairs tier1_formal with a permissive local exact_numeric_verifier disjunction that conflates bounded exact polynomial checks with universal codimension >= 3 liaison theorems.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20582-missing-conjecture-verifier-gap/verify_form_20582.py",
+  "spec_issue": {
+    "loophole": "FORM-20582 has two coupled specification defects. First, the catalog statement is a generic 19-word OpenAlex template wrapping Migliore and Nagel's broad 2000 survey/proceedings paper (OpenAlex W1483751714) without formulating a single concrete open problem, ambient polynomial ring, base field, codimension regime, or target invariant (such as whether every arithmetically Cohen-Macaulay subscheme of codimension >= 3 is Gorenstein-licci). Second, verification.tier is 'tier1_formal' while verification.adapter is 'exact_numeric_verifier', verifier_repo is 'verifiers/pending/form-20582', compute_runs_on is 'contributor_local', and criteria allows 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. Because the 'or exact algebraic/numeric verification' branch requires no formal proof and no verifier bounds the input domain, local exact rational checks can pass with zero approximation on degenerate codimension-2 cases (where every Gorenstein ideal is a complete intersection so CI-liaison and Gorenstein liaison coincide, verified in Q[x,y] for I=(x^2,xy,y^2) and C=(x^2,y^2)) or isolated low-degree links, while remaining blind to universal codimension >= 3 behavior where non-CI Gorenstein ideals (e.g., the 5-quadric Gorenstein ideal G=(xy,xz,yz,x^2-y^2,y^2-z^2) in Q[x,y,z], degree 5) directly G-link m^2 to m in 1 step whereas every codimension-3 3-quadric complete intersection C subset m^2 has degree 8 and (C : m^2)_1 = 0.",
+    "proposed_fix": "Replace the generic OpenAlex summary with a self-contained formal statement of one specific open problem from W1483751714 (e.g., whether every arithmetically Cohen-Macaulay subscheme of codimension >= 3 in P^n is Gorenstein-licci, or characterizing CI-liaison vs. Gorenstein liaison classes for specified codimension c >= 3 and base field). Enforce tier1_formal consistency by removing the 'exact_numeric_verifier' adapter and the permissive 'or exact algebraic/numeric verification' clause so solutions require a machine-checked Lean 4 or Coq proof, and replace 'verifiers/pending/form-20582' with a server-side formal proof checker."
+  },
+  "references": [
+    "https://openalex.org/W1483751714"
+  ],
+  "model_provider": "google"
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21004",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "GPT-6",
+    "Python fractions"
+  ],
+  "model": "codex-cli",
+  "summary": "FORM-21004 concerns keyphrase extraction algorithm comparability in Natural Language Processing. Two exact F1 aggregations reverse the ranking of two extractors on the same synthetic corpus, with identical gold annotations, matching rules, and per-document prediction budgets. The published criteria leave the aggregation unspecified.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21004-exact-f1-ranking-reversal/verify_form_21004.py",
+  "spec_issue": {
+    "loophole": "The tier1_formal criteria accept exact numeric verification through the listed exact_numeric_verifier adapter but leave the comparison metric and its aggregation undefined. A submitter can choose document-macro or corpus-micro F1 after observing the outputs and obtain either ranking with zero approximation. On documents with one and nine gold phrases, both extractors return one and nine phrases, respectively. A hits one gold phrase in each document and B hits zero and eight. Document-macro F1 ranks A above B by 5/9 to 4/9. Corpus-micro F1 ranks B above A by 4/5 to 1/5. The script demonstrates underdetermination in the published criteria using a synthetic corpus.",
+    "proposed_fix": "For a corpus benchmark, fix the evaluation split, gold annotations, phrase normalization and matching rules, prediction budget, primary aggregation, and tie and empty-set conventions before scoring. Have the verifier compute the primary score from submitted per-document predictions and label the result as a corpus benchmark. For a tier1_formal result, specify the precise theorem about comparability, its assumptions, and the proof obligation. Scope exact arithmetic checks to the quantities they establish."
+  },
+  "references": [
+    "https://doi.org/10.13053/cys-29-4-6093"
+  ],
+  "model_provider": "openai"
+}

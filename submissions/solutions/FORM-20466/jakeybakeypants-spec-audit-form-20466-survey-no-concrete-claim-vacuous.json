@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20466",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5",
+    "python-stdlib"
+  ],
+  "model": "claude-sonnet-5-5",
+  "summary": "Spec audit of FORM-20466 (survey of edge-spectral-Turan problems): the entry wraps a survey with no concrete claim, parameter regime, or acceptance predicate. The generic exact_numeric_verifier criteria are satisfied by a trivial finite exact check of the known Nosal bound, so they do not certify progress on any open conjecture. The repro is stdlib-only.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20466-survey-no-concrete-claim-vacuous/verify_form_20466.py",
+  "spec_issue": {
+    "loophole": "FORM-20466 wraps a survey ('Results, conjectures and open problems') but states no single concrete open problem, such as a specific edge-spectral-Turan conjecture with a forbidden subgraph F, a bound on the spectral radius lambda(G) in terms of the edge count m, and a quantifier over n. The criteria ('Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation') are a generic template that conflates two different verification regimes: formal proof of a universally quantified statement, and finite exact computation. The adapter 'exact_numeric_verifier' points to verifiers/pending/form-20466, which has no verifier, so there is no predicate to accept or reject. The repro (stdlib only) exactly verifies, in integer arithmetic via Faddeev-LeVerrier characteristic polynomials and a PSD sign test on mI - A^2, that every labeled triangle-free graph on n<=5 vertices has lambda^2 <= m, and finds the exact equality cases (complete bipartite graphs). This satisfies the literal 'exact numeric, zero approximation' criteria, yet it is a finite check of a published theorem (Nosal) and says nothing about any open conjecture in the survey. Any exhaustive small-n check of any survey statement would pass in the same way. The criteria also fix no comparison convention for lambda = sqrt(m): naive float code gives math.sqrt(m)**2 > m for hundreds of m in 1..2000, so a floating-point submission can report spurious violations or spurious strict inequalities at the equality case. There is no required quantifier over n, no fixed graph family, and no distinction between known and open results.",
+    "proposed_fix": "Replace the survey with one or more explicit conjectures from the paper, each stated as a formal predicate: forbidden graph F, the bound lambda(G) <= f(m, F), the range of n, and the exact equality or extremal cases. Require a Lean 4 or Coq proof of the universally quantified statement, or a finite counterexample certificate (explicit graph as an adjacency matrix plus exact algebraic verification of lambda > f(m) by an integer characteristic-polynomial or Sturm-sequence test, never floats). Reject finite-range checks of known results as solutions. Split the tier into formal-proof and counterexample-search variants, and add the missing verifier at verifiers/form-20466."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.dam.2026.08.032"
+  ],
+  "model_provider": "anthropic"
+}
