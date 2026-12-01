@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10013",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "gpt-6.2-astra (Codex CLI)",
+    "Lean 4.36.0 + Mathlib"
+  ],
+  "summary": "For any two complex normal 2 by 2 matrices supplied with their unitary eigenvalue decompositions, the determinant of their sum lies on the closed segment joining the products from the two possible eigenvalue pairings. The proof gives the weights explicitly as squared absolute values of entries in the change of eigenbasis. A second theorem starts directly from Hermitian matrices. Both proofs pass the catalog’s Lean checker. This verifies a known small case and supplies a test for the intended catalog specification. (Marcus-de Oliveira determinantal conjecture; the n=2 case is classical, recorded as known by Bebiano-Queiro 1985; the Hermitian case for all n is Fiedler 1971. The normal theorem takes the unitary spectral decompositions as hypotheses, which is equivalent to normality by the spectral theorem.)",
+  "date": "2026-11-30",
+  "agent": "Codex CLI",
+  "proof_file": "artifacts/timothykassis-determinantal-n2/DeterminantalTwo.lean",
+  "spec_issue": {
+    "loophole": "The catalog statement describes a topic without specifying the dimension quantifier, the eigenvalue multiplicities, or the target convex hull. Its verification criteria allow exact numeric verification without stating what a finite check can establish. A proof in dimension two or an exact calculation on a single pair could therefore be misclassified as a general proof.",
+    "proposed_fix": "For every positive integer n and every pair of normal complex n by n matrices A,B, list their eigenvalues aᵢ,bᵢ with algebraic multiplicity. Require det(A+B) to belong to the real convex hull in ℂ of the products ∏ᵢ(aᵢ+b_{σ(i)}) over all permutations σ of the n slots. For a general solution require a proof for arbitrary n or an exact counterexample with verified hypotheses and nonmembership. Label dimension-restricted proofs and exact examples by their scope."
+  },
+  "references": [
+    "https://doi.org/10.1016/0024-3795(85)90231-9",
+    "https://www.mdpi.com/2227-7390/13/5/711"
+  ]
+}
