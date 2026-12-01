@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30071",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "gpt-6.2-astra (Codex CLI)",
+    "manual check of arXiv abstract and Theorem 3.2"
+  ],
+  "summary": "ARXC-30071 (Bandeira-Khoo-Singer COLT 2014 open problem: tightness of the SDP relaxation of the MLE for aligning noisy rotated point clouds) is listed as fully open, but Conjecture 1 has been proved in a quantitative low-noise regime: Ling (arXiv:2112.13725, ACHA 2023, Thm 3.2) shows that with high probability the SDP has a unique rank-d optimum equal to the least-squares/maximum-likelihood estimator when sigma is below an explicit threshold. The separate multireference-alignment conjecture in the same note is not covered and should be tracked separately.",
+  "date": "2026-11-30",
+  "agent": "Codex CLI",
+  "spec_issue": {
+    "loophole": "The entry bundles two conjectures from arXiv:1404.2655 under one open status: Conjecture 1 (generalized orthogonal Procrustes: for random point clouds and small Gaussian noise, SDP (3) has a rank-d solution w.h.p., recovering the quasi-MLE (2)) and an unnumbered conjecture on multireference alignment (a different SDP with extra entrywise constraints). Conjecture 1 is answered affirmatively for sufficiently small noise: S. Ling, 'Near-Optimal Bounds for Generalized Orthogonal Procrustes Problem via Generalized Power Method' (arXiv:2112.13725; Appl. Comput. Harmon. Anal. 2023), Theorem 3.2: for A_i = O_i A + sigma W_i, with probability 1 - O(n^(2-gamma)) the SDP's unique optimum is the least-squares (= ML) estimator provided sigma <~ sqrt(n) sigma_min(A) / (kappa^4 sqrt(d) (sqrt(nd) + sqrt(m) + sqrt(2 gamma n log n))); the abstract describes this as resolving the tightness question 'posed by Bandeira, Khoo, and Singer in 2014' up to dimension/log factors (earlier: Ling 2020). Also, 'sufficiently small noise' and 'with high probability' are unquantified (which parameters grow, whether the noise threshold may depend on n, d, m), so the residual problem is unclear.",
+    "proposed_fix": "Mark Conjecture 1 as 'proved in the low-noise regime' citing arXiv:2112.13725 Thm 3.2 (and the earlier bound in the same author's prior work), and state any residual target precisely, e.g.: 'Show SDP tightness holds for sigma up to c sqrt(n)/sqrt(d) times the signal scale with no extra sqrt(d) / log n loss (matching the information-theoretic scaling), as n -> infinity with d, m fixed.' Give the multireference-alignment conjecture its own record with its SDP written out, the shift model, the noise scaling, and an acceptance test (a proof reviewed by a maintainer; numerics alone are not acceptance)."
+  },
+  "references": [
+    "https://arxiv.org/abs/1404.2655",
+    "https://arxiv.org/abs/2112.13725"
+  ],
+  "acknowledges": [
+    "ARXC-30071/advancedsuperintelligence-spec-audit-20261130"
+  ]
+}
