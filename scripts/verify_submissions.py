@@ -165,9 +165,18 @@ def apply_claim_guard(results: list[sl.Result], base: str | None = None) -> None
             continue
         rejudged.add(r.path)
     existing = claim_guard.load_existing((sl.rel(p), p) for p in sl.all_submission_files() if sl.rel(p) not in rejudged)
+    cat = sl.catalog()
     accepted: list[tuple[str, dict]] = []
     for r in sorted(results, key=lambda x: x.path):
         if r.path not in rejudged:
+            continue
+        pid = r.data.get("problem_id")
+        prob = cat.get(pid) or {}
+        if r.contribution_type in ("solution", "milestone") and prob.get("status") == "resolved_elsewhere":
+            r.fail(
+                f"{pid} is marked resolved_elsewhere (already solved in the external literature); "
+                "new solution/milestone claims are closed. Submit a spec_audit or exposition instead."
+            )
             continue
         errors, review = claim_guard.check(r.path, r.data, existing + accepted)
         for e in errors:

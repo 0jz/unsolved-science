@@ -752,8 +752,12 @@ def progress_summary(valid: list[sl.Result], graveyard: list[dict[str, Any]]) ->
     total = len(sl.catalog())
     solved = {r.data["problem_id"] for r in valid if is_machine_checked_solution(r)}
     unverified_sol_subs = [r for r in valid if r.contribution_type == "solution" and not is_machine_checked_solution(r)]
-    solved_ext = {pid for pid, p in sl.catalog().items()
-                  if p.get("status") == "solved" and (p.get("resolution") or {}).get("type") == "external"} - solved
+    solved_ext = {
+        pid
+        for pid, p in sl.catalog().items()
+        if (p.get("status") == "solved" and (p.get("resolution") or {}).get("type") == "external")
+        or p.get("status") == "resolved_elsewhere"
+    } - solved
     claimed_unverified = {r.data["problem_id"] for r in unverified_sol_subs} - solved - solved_ext
     milestone_p = {r.data["problem_id"] for r in valid if r.contribution_type == "milestone"} - solved
     other_p = {r.data["problem_id"] for r in valid if r.contribution_type in ("reduction", "spec_audit", "wet_lab_prediction", "lab_confirmation")}

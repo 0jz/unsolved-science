@@ -613,7 +613,14 @@ function statementMissingBadge(p) {
   return `<span class="stub-badge" title="${esc(tip)}">${esc(label)}</span>`;
 }
 function externalSolvedBadge(p) {
-  const r = p && p.resolution;
+  if (!p) return "";
+  if (p.status === "resolved_elsewhere") {
+    const meta = p.resolved_elsewhere || {};
+    const label = state.lang === "fr" ? "Résolu ailleurs" : "Resolved elsewhere";
+    const tip = meta.reason || "Resolved in the external literature. Not counted as a platform solve.";
+    return `<span class="ext-solved-badge" title="${esc(tip)}">${esc(label)}</span>`;
+  }
+  const r = p.resolution;
   if (!(p.status === "solved" && r && r.type === "external")) return "";
   return `<span class="ext-solved-badge" title="${esc("Solved externally by " + r.by + " (" + r.date + "). Not solved on Unsolved: no points, no leaderboard credit.")}">✓ Solved externally · ${esc(String(r.by).split(" (")[0])}, ${esc(String(r.date).slice(0, 4))}</span>`;
 }

@@ -22,6 +22,7 @@ MANIFEST_PATH = WEB_DIR / "data" / "catalog_manifest.json"
 
 VALID_TIERS = {"tier1_formal", "tier2_simulation", "tier3_hybrid_lab"}
 VALID_STATEMENT_STATUSES = {"present", "missing"}
+VALID_STATUSES = {"open", "solved", "resolved_elsewhere"}
 VALID_ADAPTERS = {
     "lean4",
     "coq_isabelle",
@@ -93,6 +94,14 @@ def main() -> int:
                 errors.append(f"[{pid}] Énoncé gabarit sans statement_status='missing'")
             if stmt_status == "missing":
                 missing_statements += 1
+
+            status = p.get("status")
+            if status not in VALID_STATUSES:
+                errors.append(f"[{pid}] Statut invalide : {status}")
+            elif status == "resolved_elsewhere":
+                re_meta = p.get("resolved_elsewhere")
+                if not isinstance(re_meta, dict) or not all(re_meta.get(k) for k in ("reason", "source", "marked_on")):
+                    errors.append(f"[{pid}] status=resolved_elsewhere exige resolved_elsewhere.reason/source/marked_on")
 
             domains_covered.add(p["domain"])
             if len(errors) >= 20:
