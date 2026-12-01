@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20342",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-20342 ('Enhancing User Support in Open Problem Solving Environments through Bayesian Network Inference Techniques'): the entry has no concrete problem, and the tier1_formal / exact_numeric_verifier criteria are generic boilerplate that cannot validate the empirical user-support topic. The repro shows two opposite-decision Bayesian networks and a tautology all passing a literal exact check.",
+  "date": "2026-12-01",
+  "spec_issue": {
+    "loophole": "The statement is a catalog template ('Ready for anti-loophole formalization') with no formal problem. The title concerns user support in problem-solving environments via Bayesian network inference, which is an empirical HCI/ML question. The paper's contribution depends on user models, data and task-success metrics, none of which appear in the spec. The verification block (tier1_formal, adapter exact_numeric_verifier, criteria 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation') names no network structure, CPTs, query, evidence, reference value or support-quality metric. Consequences, demonstrated in verify_form_20342.py: (1) Unidentifiable parameters: two networks with identical structure and evidence but different self-chosen CPTs give opposite support decisions (P(NeedsHelp|Confused)=0.9 vs 0.1), and both pass exact Fraction-based verification, because the check only tests self-consistency of the submitter's own model. (2) A tautological submission (a single-node network with claimed P=1/2) also passes, so the verifier is vacuous. (3) Tier/verifier mismatch: the criteria accept either a Lean/Coq proof or a numeric check, but the adapter is exact_numeric_verifier, and no formal theorem or numeric target is defined. The topic's real success measure (user-support effectiveness) is empirical and cannot be proved formally. (4) Encoding ambiguity under 'zero approximation': Fraction(0.9) != 9/10, so float, rational or string encodings of a posterior are accepted or rejected inconsistently. The verifier_repo is also only 'verifiers/pending/form-20342'.",
+    "proposed_fix": "Either reclassify the problem as an empirical/benchmark tier with held-out data, or replace the entry with a concrete formal sub-problem. For example, fix a specific Bayesian network (structure and rational CPTs published in the spec), a specific query and evidence set, and a required exact rational posterior or a proved complexity or correctness bound. Require rational-string encoding (num/den), a reference value hidden from the submitter or a formal theorem statement in Lean with a fixed signature, and state which of the proof or numeric routes applies. Until then, mark the problem as not machine-verifiable."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20342-vacuous-exact-verifier/verify_form_20342.py"
+}

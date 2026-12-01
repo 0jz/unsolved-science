@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20787",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of FORM-20787 ('A Class Of Counterexamples Concerning an Open Problem', Mathematics > Algebra): the catalog entry uses an unformalized boilerplate statement that omits the unnamed open problem and target algebraic structure, while pairing tier1_formal with exact_numeric_verifier, a pending local verifier, and a disjunctive formal-or-numeric criteria clause that enables finite zero-approximation checks to pass false universal algebraic claims.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20787-unbound-problem-tier-mismatch/verify_form_20787.py",
+  "spec_issue": {
+    "loophole": "FORM-20787 exhibits three concrete specification and verification defects. First, the problem statement is a generic 19-word boilerplate ('Peer-reviewed open frontier (2005, 1 citations) in Mathematics > Algebra...') that states zero mathematical objects, quantifiers, or target predicates, while the title ('A Class Of Counterexamples Concerning an Open Problem') cites a 2005 paper (doi:10.1007/s10114-004-0397-0) without identifying which open problem is referenced or whether a submission must exhibit a single counterexample witness, verify an infinite parameterized class of counterexamples, or solve an underlying conjecture. Second, verification.tier ('tier1_formal') is mismatched with verification.adapter ('exact_numeric_verifier') and a disjunctive criteria clause ('Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'). Allowing 'exact numeric verification' as an alternative to Lean 4 / Coq collapses universally quantified formal proofs into finite exact-arithmetic checks: our reproduction script demonstrates 100.00% zero-approximation pass rates on false universal claims across 100,000 cases for 991*y^2 + 1 (true counterexample at 29 digits), 168/168 primes <1000 for local reducibility of x^4 + 1 (irreducible over Q), and 40/40 cases for n^2 + n + 41 before failing at n = 40. Third, because verifier_repo is 'verifiers/pending/form-20787' and compute_runs_on is 'contributor_local', an unbound trivial exact-arithmetic identity passes with zero error.",
+    "proposed_fix": "Extract the exact open problem and algebraic structures from doi:10.1007/s10114-004-0397-0 into a self-contained formal statement that specifies quantifiers, domains, and polarity (whether constructing/verifying the infinite counterexample family or resolving a remaining open case). For tier1_formal, remove the disjunctive 'or exact algebraic/numeric verification' escape hatch and switch verification.adapter from exact_numeric_verifier to a formal theorem-prover verifier (e.g., lean4_verifier or coq_verifier) with a committed target theorem signature in verifiers/form-20787, restricting exact_numeric_verifier strictly to existential single-witness verification against an explicit formal predicate."
+  },
+  "references": [
+    "https://doi.org/10.1007/s10114-004-0397-0"
+  ]
+}

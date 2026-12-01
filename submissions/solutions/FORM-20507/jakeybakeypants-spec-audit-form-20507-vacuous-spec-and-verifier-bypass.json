@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20507",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of FORM-20507 ('Further development of an open problem.'): the entry has a vacuous catalog title/statement with zero mathematical formulation, relies on an unimplemented verifier (verifiers/pending/form-20507) while delegating problem extraction to the solver, and pairs tier1_formal in Analysis & PDEs with an exact_numeric_verifier OR-bypass that admits finite-subspace false-positive proofs and IEEE-754 aliasing.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20507-vacuous-spec-and-verifier-bypass/verify_form_20507.py",
+  "spec_issue": {
+    "loophole": "FORM-20507 suffers from three compounding specification defects. First, the problem is completely unformulated: the title ('Further development of an open problem.') and generic OpenAlex template statement contain zero mathematical equations, function spaces, boundary conditions, or quantifiers, while verifier_repo points to 'verifiers/pending/form-20507' and agent_prompt_hint instructs the solver to extract its own verifiable problem statement—creating a moving-goalpost vector where any trivial algebraic identity passes. Second, verification.criteria creates a formal-proof bypass via an explicit disjunction ('Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'), allowing solvers to skip Lean 4 / Coq entirely under tier1_formal. Third, 'exact_numeric_verifier' is fundamentally mismatched with Analysis & PDEs, where claims quantify over infinite-dimensional spaces (e.g., H^1, L^p) and irrational constants: as verified in artifacts/verify_form_20507.py, a false PDE inequality (||u'||_L2^2 <= 60 ||u||_L2^2) passes 125/125 exact Fraction checks on rational quadratic polynomials with zero approximation while failing on H^1(0,1) modes sin(n*pi*x) starting at n=3 (ratio ~88.83, reaching ~986.96 at n=10), and nonzero perturbations (5e-17) alias to exact 0.0 under IEEE-754 float64 checks.",
+    "proposed_fix": "Replace the vacuous title and generic OpenAlex template with the concrete, self-contained mathematical conjecture or PDE problem from https://openalex.org/W2434452935 (explicitly specifying domain, function space, boundary/regularity assumptions, and quantifiers). Remove the 'or exact algebraic/numeric verification' disjunction from tier1_formal so that universal Analysis & PDEs claims require a machine-checked formal proof (Lean 4 / Coq) against a fixed theorem signature in a deployed verifier repo, prohibiting solver-authored problem extraction and finite-point or floating-point numeric substitutes."
+  },
+  "references": [
+    "https://openalex.org/W2434452935"
+  ]
+}

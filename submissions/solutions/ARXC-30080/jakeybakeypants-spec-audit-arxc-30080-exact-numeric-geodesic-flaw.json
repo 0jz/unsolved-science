@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30080",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of ARXC-30080 (arXiv:0904.2550v1): the catalog entry ingests a two-sentence survey abstract without defining a concrete problem or mesh class, misclassifies computational geometry under Software Engineering, points to a pending verifier, and specifies 'exact algebraic/numeric verification with zero approximation' without an algebraic number model—demonstrated on an explicit integer-coordinate 3D polyhedral surface where IEEE-754 float64 collapses geodesic path comparisons.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-arxc-30080-exact-numeric-geodesic-flaw/verify_arxc_30080.py",
+  "spec_issue": {
+    "loophole": "ARXC-30080 has four coupled specification defects. First, its statement is merely the two-sentence abstract of a survey ('This survey gives a brief overview...'), formulating zero concrete open problem, query model (SSAD, APSP, or single-pair), complexity bound, or mesh domain (convexity, genus, coordinate precision); a trivial solution on a single triangle satisfies the text as written. Second, verification.verifier_repo ('verifiers/pending/arxc-30080') does not exist, yet verification.tier is set to 'tier1_formal' with adapter 'exact_numeric_verifier' and criteria demanding 'exact algebraic/numeric verification with zero approximation'. Third, as proved quantitatively in artifacts/verify_arxc_30080.py on a valid 8-vertex, 10-triangle integer-coordinate 3D polyhedral manifold M_m (m in [40000, 40499]), the true geodesic S->V_A->T (length m + sqrt(m^2+2)) is strictly shorter than the saddle-vertex alternative S->V_B->T (length 2*sqrt(m^2+1)), yet their exact difference ~1/(4*m^3) falls below 0.001 ULP of IEEE-754 float64, causing standard numeric evaluation to collapse or invert the comparison. Moreover, exact comparison of general k-segment polyhedral geodesics requires deciding sums of square roots without approximation—an open complexity-theoretic bottleneck unless an explicit symbolic algebraic tower or (1+epsilon)-approximation criterion is specified. Fourth, the subfield is misclassified as 'Software Engineering' instead of Computational Geometry / Computer Graphics.",
+    "proposed_fix": "Replace the survey abstract with one or more concrete, self-contained open problems from arXiv:0904.2550v1 (e.g., exact discrete geodesic complexity bounds or specific polyhedral shortest-path open problems) with an explicit mesh family and query model; replace the undefined 'exact_numeric_verifier' criterion with either a formalized Lean 4 / Coq theorem signature, an explicit exact symbolic/algebraic representation (e.g., exact sum-of-square-roots comparison or squared-length certificate over rational unfoldings), or a bounded (1+epsilon)-approximation metric; and reclassify the subfield from 'Software Engineering' to 'Computational Geometry' (or 'Computer Graphics')."
+  },
+  "references": [
+    "https://arxiv.org/abs/0904.2550v1"
+  ]
+}

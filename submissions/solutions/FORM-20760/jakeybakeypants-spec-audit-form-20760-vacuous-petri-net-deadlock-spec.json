@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20760",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-20760 (Open Problems in Deadlock Control for FMS using Petri Nets): the statement is a generic template with no concrete problem, and the tier1_formal / exact_numeric_verifier criteria define no net, property, or metric. A runnable repro shows a degenerate supervisor that permanently disables one process passes an exact 'deadlock-free' check while 3 of 6 transitions are dead.",
+  "date": "2026-12-01",
+  "spec_issue": {
+    "loophole": "FORM-20760 names a survey-style paper on deadlock control for flexible manufacturing systems with Petri nets, but the statement is a boilerplate sentence with no concrete open problem. The verification block (tier1_formal, exact_numeric_verifier, verifier_repo 'verifiers/pending/form-20760') accepts 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation' and defines no net class (S3PR, S4R, ...), no property (deadlock-free, quasi-live, live, reversible), no permissiveness or optimality metric, and no input schema. Observables are conflated. In an S3PR-like net with two processes and two shared resources, a degenerate supervisor that adds a control place with 0 tokens feeding transition tA1 permanently disables process A. It has zero dead markings, so it is deadlock-free under exact integer reachability, yet 3 of 6 transitions can never fire, so the net is not live. The standard mutex supervisor is deadlock-free and live but not maximally permissive. The repro (verify_form_20760.py) prints reachable-state counts, dead markings, live transitions and the maximally permissive reference. 'Zero approximation' is satisfied trivially by any integer reachability computation, so exactness says nothing about whether a real open problem was solved. Any literal reading admits trivial or vacuous artifacts, and the tier/adapter pairing is a mismatch because no Lean/Coq statement or numeric target exists.",
+    "proposed_fix": "Replace the template with one concrete theorem or computation from the source paper, for example 'for the given S3PR net N with initial marking M0, produce a supervisor (control places with incidence vectors) such that the controlled net is live and its reachable set equals the maximally permissive set of size K'. Specify the net class, the exact property (liveness, not just deadlock-freedom), a permissiveness metric with a reference value, and a JSON input schema for the verifier (net, marking, control places). Require the verifier to recompute reachability and liveness from scratch, test on hidden nets, and reject supervisors with dead transitions. Remove the generic 'Lean or exact numeric' alternative, or bind it to a specific formal statement."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20760-vacuous-petri-net-deadlock-spec/verify_form_20760.py"
+}

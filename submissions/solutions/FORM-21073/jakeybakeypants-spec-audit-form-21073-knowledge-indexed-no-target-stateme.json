@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21073",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-21073: the catalog statement is a generic template with no concrete claim. The source topic (statements about decidable sets that depend on 'current knowledge' and informal notions) is epistemic and time-indexed, so tier1_formal with exact_numeric_verifier has nothing to certify. A repro shows a vacuous payload passes an exact verifier model and a Fermat-prime set is indistinguishable from a finite set by exact checks.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21073-knowledge-indexed-no-target-stateme/verify_form_21073.py",
+  "spec_issue": {
+    "loophole": "FORM-21073 has three defects. (1) No target: the statement is the generic template 'Ready for anti-loophole formalization...' and names no theorem, set X, encoding or acceptance predicate. The criteria ('Lean 4 / Coq proof OR exact algebraic/numeric verification with zero approximation') are therefore satisfied vacuously, for example by an exact rational identity 1/1 == 1 or a Lean `True` proof. (2) Epistemic, time-indexed content: the source title concerns statements about decidable X subset of N that refer to 'the current knowledge on X' and 'informal notions'. Such a statement is a function Phi(X,K) of a knowledge snapshot K, not of X alone. The repro shows Phi flips between K_2022 and K_future for the same X (the Fermat-prime index set), so no exact verifier can assign it a fixed truth value. (3) Tier/adapter mismatch and non-identifiability: the tier is formal, the adapter is exact_numeric_verifier, the criteria allow Lean/Coq or numeric, and verifier_repo is 'pending'. Finite exact checks cannot decide open finiteness questions: the Fermat-prime set X agrees with the finite set {0..4} on every exact Pepin test for n<12 while its finiteness is open.",
+    "proposed_fix": "Replace the template with one precise formal statement, for example a Lean 4 theorem about a specific decidable set (a named predicate on N plus a quantified claim) with no reference to 'current knowledge'. Treat knowledge-relative or informal statements as non-verifiable catalog items or as a separate informal tier. Specify one adapter: a Lean 4 kernel check against a fixed theorem statement file, with forbidden axioms and sorry rejected. Drop the exact_numeric alternative unless a concrete finite computation is the stated goal. Publish the verifier in verifiers/ before listing the problem."
+  },
+  "references": [
+    "https://openalex.org/W4310259800"
+  ]
+}

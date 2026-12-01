@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20204",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python fractions.Fraction"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "FORM-20204 requires exact verification but does not specify the proposition to verify. For a mobile-robot collision-avoidance task, the attached exact-arithmetic repro gives two paths with identical sampled positions, goal attainment, and segment speeds. Both pass the sample-based check, but one crosses the obstacle center. This is a counterexample to the sufficiency of the published criteria, not a claim that the pending adapter was run or accepted a submission.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20204-exact-samples-hide-collision/verify_form_20204.py",
+  "spec_issue": {
+    "loophole": "The invited-paper title names a broad formal-methods topic, appropriately classified under Formal Sciences and Computer Science, but the catalog statement selects no particular theorem or benchmark. The tier1_formal criterion specifies proof or zero-approximation arithmetic, while the exact_numeric_verifier adapter is listed as pending and the criteria do not bind either route to a canonical proposition. For collision avoidance, they therefore provide no basis to distinguish an exact certificate of safety at observation times from one covering the entire executed trajectory. In the repro, both piecewise-linear paths meet the same speed bound and have sampled minimum squared obstacle distance 5, above the squared obstacle radius 1/4. Their continuous minimum squared distances are 16/5 and 0. The exact sample-based check passes both, including the path through the obstacle center. The discrepancy is in the predicate, not numerical precision.",
+    "proposed_fix": "Select a concrete task from the source and publish its canonical proposition and instance scope before accepting formal solutions. For a continuous-time collision-avoidance task, fix the robot and obstacle geometry, contact convention, dynamics or interpolation, admissible inputs, and time horizon. Require the safety inequality for every time in that horizon, separately from goal attainment. For piecewise-linear paths and circular obstacles, an exact adapter can check the minimum squared distance over every complete segment. If Lean or Coq is also accepted, require a checked proof of the same published proposition, not an author-selected substitute."
+  },
+  "references": [
+    "https://openalex.org/W2292467458"
+  ],
+  "model_provider": "openai"
+}

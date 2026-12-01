@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21150",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "summary": "Spec audit of FORM-21150 ('Three open problems and a conjecture', DOI 10.1515/math-2015-0069): identifies a tier/verifier mismatch pairing tier1_formal with exact_numeric_verifier and an unimplemented pending verifier repo, a 4-claim ambiguity in the title vs. an unformalized boilerplate statement, and a finite-vs-universal soundness gap in the 'or exact algebraic/numeric verification' clause.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21150-tier1-exact-numeric-bundle-gap/verify_form_21150.py",
+  "spec_issue": {
+    "loophole": "FORM-21150 has three concrete specification defects: (1) Tier/Adapter & Criteria Soundness Mismatch: verification.tier is 'tier1_formal', but verification.adapter is 'exact_numeric_verifier' (with verifier_repo 'verifiers/pending/form-21150' unimplemented) and verification.criteria permits 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. In Number Theory, allowing exact numeric evaluation as a disjunctive ('or') alternative to formal proof confuses finite exact checking with universal mathematical proof—as demonstrated in artifacts/verify_form_21150.py, exact zero-approximation integer checks achieve 100% pass rates on finite prefixes of false universal conjectures (40/40 on n^2+n+41, 5/5 on Fermat primes, and 171,700/171,700 tuples on Euler's k=4 sum-of-powers conjecture). (2) Multi-Claim Bundle Ambiguity: the title references four distinct mathematical targets ('Three open problems and a conjecture'), while neither statement nor criteria defines whether solving 1 of 4 (25% coverage) or all 4 is required. (3) Missing Formal Target: the statement is a generic catalog template containing zero mathematical predicates, variables, or domains extracted from DOI 10.1515/math-2015-0069.",
+    "proposed_fix": "Extract the individual open problems and conjecture from DOI 10.1515/math-2015-0069 into separate, self-contained entries (or explicitly require conjunctive resolution of all four enumerated targets), write exact mathematical definitions and quantifiers in each statement, switch tier1_formal entries to a formal proof-assistant verifier (lean4/coq) so exact_numeric_verifier is restricted to finite witness/counterexample checks rather than universal theorem acceptance, and replace 'verifiers/pending/form-21150' with an implemented verifier."
+  },
+  "references": [
+    "https://doi.org/10.1515/math-2015-0069"
+  ],
+  "model_provider": "google"
+}
