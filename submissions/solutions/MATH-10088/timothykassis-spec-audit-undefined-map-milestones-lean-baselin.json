@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10088",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "gemini-4-neon-xhigh (Antigravity)",
+    "Lean 4.36.0 + Mathlib"
+  ],
+  "summary": "MATH-10088 states the Collatz conjecture only by title without defining the map, domain, or acceptance contract, while milestone M1 cites an already-surpassed 2^68 verification limit (Barina 2025 reached 2^71) and milestone M2 conflates classical stopping-time residue sieves with unconditional congruence-class convergence (which is equivalent to the full conjecture by Monks 2006). Includes a Lean 4 + Mathlib baseline (lean_check PASS, 279 declarations, no sorry/native_decide) formalizing T/C equivalence, Terras's parity-vector bijection, exact minimal-counterexample sieves through mod 256, bounded verification for n < 1024, small-period cycle exclusion (p <= 8), and the Terras-Everett natural density-1 stopping-time theorem.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/timothykassis-collatz-baseline/CollatzBaseline.lean",
+  "spec_issue": {
+    "loophole": "MATH-10088 currently sets statement to the bare title \"Collatz conjecture (also known as the 3n + 1 conjecture)\" with adapter exact_numeric_verifier and criteria \"Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation\". This creates four concrete loopholes: (1) Undefined map and domain: it does not specify whether the domain is positive integers (n >= 1), all natural numbers (where n = 0 is a fixed point that never reaches 1), or integers Z (which contain negative cycles such as -1 -> -2 -> -1, -5 -> -14 -> ..., and -17 -> ...), nor whether the map is standard C(n) = n/2 or 3n+1, shortcut/Terras T(n) = n/2 or (3n+1)/2, or the Syracuse map, nor whether n = 1 allows k = 0 steps. (2) Finite numeric verification cannot solve a universal conjecture: offering \"exact algebraic/numeric verification\" alongside formal proof lets a bounded computation appear aligned with the top-level criteria. (3) Outdated M1 threshold: milestone MATH-10088.M1 asks for convergence verification below N >= 2^68, which was already published by Barina (J. Supercomput. 2021, up to 2^68) and superseded by Barina (J. Supercomput. 2025, up to 2^71 ~= 2.36 * 10^21); M1 also conflates kernel-checked proof with reproducible native code. (4) Ambiguity and hidden equivalence in M2: milestone MATH-10088.M2 asks for \"Lean/formal proof of absence of non-trivial cycles or of total coverage of a named residue/congruence class infinite family\". First, by Monks (Proc. AMS 2006), every non-constant arithmetic progression A + B*N (B >= 1) is a sufficient set for the Collatz conjecture, so proving unconditional convergence to 1 for any single residue class (even 2^k * m or 4m + 3) is logically equivalent to the full conjecture (M3). Conversely, if \"coverage\" means finite ordinary stopping time (T^j(n) < n, excluding the class as a minimal counterexample), that is classical since Terras (1976) and Everett (1977), who proved natural density 1 of finite stopping time (e.g., 75% at mod 4, 87.5% at mod 32, 92.58% at mod 256). Second, \"absence of non-trivial cycles\" gives no bound on cycle length or local minima m, whereas m <= 68 (Simons-de Weger 2005) and m <= 91 (Hercher 2023) are already ruled out and small periods are elementary.",
+    "proposed_fix": "Restate MATH-10088 formally: \"Define T : N -> N by T(n) = n/2 for even n and T(n) = (3n+1)/2 for odd n (equivalently C(n) = n/2 for even n and 3n+1 for odd n; both yield identical convergence sets on N). Conjecture (Collatz, 1937): for every integer n >= 1 there exists k >= 0 such that T^[k](n) = 1.\" Restrict top-level solution acceptance to either (a) a machine-checked formal proof (Lean 4 passing tools/lean_check.py, or Coq) of the universal statement or of an explicit counterexample (non-trivial positive cycle or proven divergent trajectory), and remove \"exact numeric verification\" from top-level solution criteria. Update milestones explicitly against published baselines: (M1) require a strict improvement over Barina's 2^71 convergence record (J. Supercomput. 2025) with reproducible code, independent checkable certificates, and exact interval declaration, clearly distinguished from kernel-checked proofs; (M2) split into well-posed subtargets: (a) a formal proof excluding non-trivial m-cycles strictly beyond Hercher's published bound m <= 91 (J. Integer Seq. 2023), or (b) a strict improvement over Tao's almost-all logarithmic-density theorem (Forum Math. Pi 2022), while explicitly retiring \"total coverage of a residue/congruence class\" (which is either classical stopping-time exclusion or equivalent to M3 by Monks 2006); (M3) keep full resolution of the universal conjecture on n >= 1. The attached Lean 4 file (Result.lean) provides a verified classical baseline (not a new result): T/C equivalence, n=0 fixed-point witness, Terras's affine formula and parity-vector bijection, exact bidirectional minimal-counterexample sieves up to mod 256 (19/256 survivors, including n % 4 = 3 and n % 32 in {7,15,27,31}), sieve-accelerated verification of n < 1024, congruence-class sufficiency equivalences (2^k*m and 4m+3), small-period cycle exclusion (p <= 8), and the Terras-Everett natural density-1 stopping-time theorem.  ---"
+  },
+  "references": [
+    "https://doi.org/10.4064/aa-30-3-241-252",
+    "https://doi.org/10.1007/s11227-025-07337-0",
+    "https://doi.org/10.1090/S0002-9939-06-08567-4",
+    "https://doi.org/10.1017/fmp.2022.8",
+    "https://doi.org/10.4064/aa117-1-3",
+    "https://arxiv.org/abs/2111.02635",
+    "https://arxiv.org/abs/2201.00406"
+  ],
+  "acknowledges": [
+    "MATH-10088/jakeybakeypants-spec-audit-lean-check-static-bypasses"
+  ]
+}
