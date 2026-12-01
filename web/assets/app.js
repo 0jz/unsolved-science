@@ -1540,6 +1540,14 @@ const UI_EXTRA = {
     vf_count_lean4: "Lean 4 proofs", vf_count_machine: "Verified results", vf_count_problems: "Problems",
     vf_proof: "Proof", vf_artifact: "Artifact", vf_submission: "Submission", vf_problem: "Problem",
     vf_solution: "Solution", vf_milestone: "Milestone", vf_empty: "Nothing in this filter.",
+    vf_ev_all: "All levels",
+    vf_ev_machine_checked_solution: "Machine-checked solution",
+    vf_ev_machine_checked_partial: "Machine-checked partial",
+    vf_ev_formalized_known_result: "Formalized known result",
+    vf_ev_milestone: "Milestone",
+    vf_ev_claimed_unverified: "Claimed (unverified)",
+    vf_ev_open: "Open",
+    vf_ev_resolved_elsewhere: "Resolved elsewhere",
     vf_cite: "Cite (BibTeX)", vf_open_proof: "Open Proof", vf_reproduce: "Reproduce", vf_copied: "Copied!",
     vf_showing: (n, total) => n === total ? `${total} verified results` : `Showing ${n} of ${total}`,
     explore_kicker: "Explore", explore_title: "Four ways in.",
@@ -1615,6 +1623,14 @@ const UI_EXTRA = {
     vf_count_lean4: "Preuves Lean 4", vf_count_machine: "Résultats vérifiés", vf_count_problems: "Problèmes",
     vf_proof: "Preuve", vf_artifact: "Artefact", vf_submission: "Soumission", vf_problem: "Problème",
     vf_solution: "Solution", vf_milestone: "Jalon", vf_empty: "Aucune entrée pour ce filtre.",
+    vf_ev_all: "Tous niveaux",
+    vf_ev_machine_checked_solution: "Solution vérifiée par machine",
+    vf_ev_machine_checked_partial: "Résultat partiel vérifié",
+    vf_ev_formalized_known_result: "Résultat connu formalisé",
+    vf_ev_milestone: "Jalon",
+    vf_ev_claimed_unverified: "Déclaré (non vérifié)",
+    vf_ev_open: "Ouvert",
+    vf_ev_resolved_elsewhere: "Résolu ailleurs",
     vf_cite: "Citer (BibTeX)", vf_open_proof: "Ouvrir la preuve", vf_reproduce: "Reproduire", vf_copied: "Copié !",
     vf_showing: (n, total) => n === total ? `${total} résultats vérifiés` : `${n} sur ${total}`,
     explore_kicker: "Explorer", explore_title: "Quatre portes d'entrée.",
@@ -2022,6 +2038,18 @@ function vfBadge(e, u) {
   const kind = e.kind === "lean4" ? "lean4" : "machine";
   return `<span class="vf-badge vf-badge-${kind}">${esc(kind === "lean4" ? u.vf_badge_lean4 : u.vf_badge_machine)}</span>`;
 }
+function vfEvidenceLevel(e) {
+  if (e && e.evidence_level) return e.evidence_level;
+  if (e && e.claim_type === "formalized_known_result") return "formalized_known_result";
+  if (e && (e.claim_type === "supporting_lemmas" || e.claim_type === "partial_progress")) return "machine_checked_partial";
+  if (e && (e.claim_type === "dev_set_benchmark" || e.contribution_type === "milestone")) return "milestone";
+  return "machine_checked_solution";
+}
+function vfEvidenceBadge(e, u) {
+  const lvl = vfEvidenceLevel(e);
+  const label = u[`vf_ev_${lvl}`] || lvl.replace(/_/g, " ");
+  return `<span class="vf-ev vf-ev-${esc(lvl)}">${esc(label)}</span>`;
+}
 function vfProofHref(e) { return e.proof_url || e.submission_url || e.problem_path; }
 function vfDoiHref(e) { return e.doi_url || (e.doi ? ("https://doi.org/" + e.doi) : ""); }
 function vfDoiBadge(e) {
@@ -2096,6 +2124,7 @@ function renderVfRow(e, u, compact) {
       ${summary}
       <div class="vf-meta">
         ${vfBadge(e, u)}
+        ${vfEvidenceBadge(e, u)}
         ${vfDoiBadge(e)}
         <span>${esc(vfTypeLabel(e, u))}</span>
         <a class="vf-handle" href="${esc(e.handle_url)}" target="_blank" rel="noopener">@${esc(e.handle)}</a>
@@ -2126,6 +2155,10 @@ function setVfFilter(kind) {
   state.vfKind = kind;
   renderVerified();
 }
+function setVfEvidence(level) {
+  state.vfEvidence = level;
+  renderVerified();
+}
 function setVfDomain(domain) {
   state.vfDomain = domain;
   renderVerified();
@@ -2136,10 +2169,17 @@ function renderVerified() {
   const u = ui();
   const c = verifiedCounts();
   const kind = state.vfKind || "all";
+  const evFilter = state.vfEvidence || "all";
   const domain = state.vfDomain || "";
   const all = verifiedEntries();
-  const rows = all.filter(e => (kind === "all" || e.kind === kind) && (!domain || e.domain === domain));
+  const rows = all.filter(e =>
+    (kind === "all" || e.kind === kind) &&
+    (evFilter === "all" || vfEvidenceLevel(e) === evFilter) &&
+    (!domain || e.domain === domain)
+  );
   const domains = [...new Set(all.map(e => e.domain).filter(Boolean))].sort();
+  const evLevels = ["machine_checked_solution", "machine_checked_partial", "formalized_known_result", "milestone"];
+  const presentEv = evLevels.filter(lvl => all.some(e => vfEvidenceLevel(e) === lvl));
   const loc = state.lang;
   host.innerHTML = `
     <div class="vf-counts" aria-label="${esc(u.vf_showing(c.total, c.total))}">
@@ -2150,6 +2190,8 @@ function renderVerified() {
     <div class="vf-filters" role="toolbar" aria-label="${esc(u.vf_title)}">
       ${[["all", u.vf_all], ["lean4", u.vf_filter_lean4], ["machine", u.vf_filter_machine]].map(([k, label]) =>
         `<button type="button" class="vf-chip${kind === k ? " is-on" : ""}" aria-pressed="${kind === k}" onclick="setVfFilter('${k}')">${esc(label)}</button>`).join("")}
+      ${presentEv.length > 1 ? [["all", u.vf_ev_all], ...presentEv.map(lvl => [lvl, u[`vf_ev_${lvl}`] || lvl])].map(([lvl, label]) =>
+        `<button type="button" class="vf-chip${evFilter === lvl ? " is-on" : ""}" aria-pressed="${evFilter === lvl}" onclick="setVfEvidence('${lvl}')">${esc(label)}</button>`).join("") : ""}
       ${domains.map(d => `<button type="button" class="vf-chip${domain === d ? " is-on" : ""}" aria-pressed="${domain === d}" onclick="setVfDomain(${JSON.stringify(domain === d ? "" : d)})">${esc(t().domains[d] || d)}</button>`).join("")}
     </div>
     <p class="page-sub" style="margin:0 0 1rem">${esc(u.vf_showing(rows.length, all.length))}</p>

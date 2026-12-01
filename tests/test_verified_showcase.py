@@ -165,7 +165,11 @@ class ShowcaseFeedTests(unittest.TestCase):
                 self.assertTrue((ROOT / e["proof_path"]).is_file(), e["proof_path"])
 
     def _strip_doi(self, entry: dict) -> dict:
-        return {k: v for k, v in entry.items() if k not in {"doi", "doi_url", "claim_type", "claim_label"}}
+        return {
+            k: v
+            for k, v in entry.items()
+            if k not in {"doi", "doi_url", "claim_type", "claim_label", "evidence_level", "statement_review"}
+        }
 
     def _assert_committed_subset_of(self, committed: dict, generated: dict) -> None:
         generated_by_path = {e["submission_path"]: e for e in generated["entries"]}

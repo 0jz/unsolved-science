@@ -55,6 +55,55 @@ OUTCOME_LABEL = {
     "inconclusive": "Inconclusive",
 }
 
+# Canonical evidence ladder ordered from strongest formal evidence to open,
+# plus external resolutions tracked outside platform scoring.
+EVIDENCE_LADDER = (
+    "machine_checked_solution",
+    "machine_checked_partial",
+    "formalized_known_result",
+    "milestone",
+    "claimed_unverified",
+    "open",
+    "resolved_elsewhere",
+)
+EVIDENCE_LABELS = {
+    "machine_checked_solution": "Machine-checked solution",
+    "machine_checked_partial": "Machine-checked partial",
+    "formalized_known_result": "Formalized known result",
+    "milestone": "Milestone",
+    "claimed_unverified": "Claimed (unverified)",
+    "open": "Open",
+    "resolved_elsewhere": "Resolved elsewhere",
+}
+
+
+def evidence_level_for(
+    data: dict[str, Any],
+    kind: str | None = None,
+    report: dict[str, Any] | None = None,
+) -> str:
+    """Return the canonical evidence-ladder level for a single submission."""
+    triage = data.get("triage") if isinstance(data.get("triage"), dict) else None
+    triage_status = str((triage or {}).get("status") or "").strip()
+    claim_type = str((report or {}).get("claim_type") or triage_status).strip()
+    checked = kind in ("lean4", "machine")
+
+    if triage_status == "formalized_known_result":
+        return "formalized_known_result"
+    if triage_status in ("supporting_lemmas", "partial_progress"):
+        return "machine_checked_partial" if checked else "claimed_unverified"
+    if claim_type == "dev_set_benchmark":
+        return "milestone"
+    if triage_status in ("claimed_unverified", "retracted"):
+        return "claimed_unverified"
+
+    ctype = data.get("contribution_type")
+    if ctype == "solution":
+        return "machine_checked_solution" if checked else "claimed_unverified"
+    if ctype == "milestone":
+        return "milestone"
+    return "open"
+
 
 def points_for(data: dict[str, Any]) -> int:
     """Points for one merged contribution. Independent replications of an existing claim

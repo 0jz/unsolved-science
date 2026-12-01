@@ -50,6 +50,7 @@ LEADERBOARD_PATH = WEB_DATA / "leaderboard.json"
 VERIFIED_PATH = WEB_DATA / "verified.json"
 EMPIRICAL_PATH = WEB_DATA / "empirical_track.json"
 BENCHMARK_PATH = WEB_DATA / "benchmark.json"
+STATEMENT_REVIEWS_PATH = WEB_DATA / "statement_reviews.json"
 BENCHMARK_MIN_SUBMISSIONS = 3  # models with fewer declared submissions are grouped as "other"
 FLAGSHIP_PATH = WEB_DATA / "shards" / "flagship.json"
 BLOB_BASE = "https://github.com/Okidoki9903/unsolved-science/blob/main/"
@@ -233,9 +234,42 @@ def classify_verified(path: pathlib.Path, data: dict[str, Any], report: dict[str
     return None
 
 
+def _load_statement_reviews() -> dict[str, str]:
+    """Optional mapping of submission_path -> statement review status.
+
+    Compatible with web/data/statement_reviews.json (independent | disputed |
+    self_documented | unreviewed). Returns an empty dict if the file is absent.
+    """
+    if not STATEMENT_REVIEWS_PATH.is_file():
+        return {}
+    try:
+        raw = json.loads(STATEMENT_REVIEWS_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    records = raw.get("reviews") if isinstance(raw, dict) else raw
+    if not isinstance(records, list):
+        return {}
+    out: dict[str, str] = {}
+    for rec in records:
+        if not isinstance(rec, dict):
+            continue
+        sub_path = str(rec.get("submission_path") or "").strip().replace("\\", "/")
+        verdict = str(rec.get("status") or rec.get("verdict") or "").strip().lower()
+        if not sub_path:
+            continue
+        if verdict in ("independent", "confirmed", "verified", "faithful"):
+            out[sub_path] = "independent"
+        elif verdict in ("disputed", "overstated", "mismatched", "vacuous"):
+            out[sub_path] = "disputed"
+        elif verdict in ("self_documented", "unreviewed"):
+            out[sub_path] = verdict
+    return out
+
+
 def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
     """Deterministic list of machine-verified breakthroughs for the public showcase."""
     catalog = sl.catalog()
+    statement_reviews = _load_statement_reviews()
     rows: list[tuple[pathlib.Path, dict[str, Any], dict[str, Any] | None]] = []
     if valid is not None:
         for r in valid:
@@ -307,6 +341,11 @@ def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
             entry["claim_label"] = (triage or {}).get("label") or "Dev-set benchmark (holdout pending)"
         elif triage and triage.get("label"):
             entry["claim_label"] = triage["label"]
+        entry["evidence_level"] = sl.evidence_level_for(data, kind=kind, report=report)
+        review_status = statement_reviews.get(sub_rel)
+        if not review_status:
+            review_status = "self_documented" if data.get("statement_fidelity") else "unreviewed"
+        entry["statement_review"] = review_status
         entries.append(entry)
 
     dois.attach_dois_to_entries(entries, dois.load_doi_registry(ROOT))
@@ -317,12 +356,21 @@ def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
     machine_n = sum(1 for e in entries if e["kind"] == "machine")
     problems = {e["problem_id"] for e in entries}
     dates = [e["date"] for e in entries if e["date"]]
+    showcase_levels = (
+        "machine_checked_solution",
+        "machine_checked_partial",
+        "formalized_known_result",
+        "milestone",
+    )
+    ev_counts = {lvl: sum(1 for e in entries if e["evidence_level"] == lvl) for lvl in showcase_levels}
     return {
         "updated_at": max(dates) if dates else SEED_DATE,
         "note": (
             "Machine-verified breakthroughs only: Lean 4 proofs (compiled, no sorry, standard axioms) "
             "and results accepted by a registered verifier. Spec audits, reductions and dead ends are excluded."
         ),
+        "evidence_ladder": list(sl.EVIDENCE_LADDER),
+        "evidence_counts": ev_counts,
         "counts": {
             "lean4": lean_n,
             "machine": machine_n,
@@ -713,6 +761,31 @@ def progress_summary(valid: list[sl.Result], graveyard: list[dict[str, Any]]) ->
     in_progress = (milestone_p | claimed_unverified | other_p | dead_p) - solved - solved_ext
     open_n = total - len(solved) - len(solved_ext) - len(in_progress)
     pct = lambda n: round(100 * n / total, 2) if total else 0.0  # noqa: E731
+
+    # Canonical per-problem evidence ladder (each problem assigned to its highest level).
+    ev_by_problem: dict[str, set[str]] = {}
+    for r in valid:
+        pid = r.data["problem_id"]
+        kind = classify_verified(ROOT / r.path, r.data, r.verifier_report)
+        lvl = sl.evidence_level_for(r.data, kind=kind, report=r.verifier_report)
+        ev_by_problem.setdefault(pid, set()).add(lvl)
+    ev_sol = {pid for pid, lvls in ev_by_problem.items() if "machine_checked_solution" in lvls}
+    ev_part = {pid for pid, lvls in ev_by_problem.items() if "machine_checked_partial" in lvls} - ev_sol
+    ev_known = {pid for pid, lvls in ev_by_problem.items() if "formalized_known_result" in lvls} - ev_sol - ev_part
+    ev_mile = {pid for pid, lvls in ev_by_problem.items() if "milestone" in lvls} - ev_sol - ev_part - ev_known
+    ev_unv = {pid for pid, lvls in ev_by_problem.items() if "claimed_unverified" in lvls} - ev_sol - ev_part - ev_known - ev_mile
+    ev_ext = solved_ext - ev_sol - ev_part - ev_known - ev_mile - ev_unv
+    ev_open = total - len(ev_sol) - len(ev_part) - len(ev_known) - len(ev_mile) - len(ev_unv) - len(ev_ext)
+    evidence_ladder = {
+        "machine_checked_solution": len(ev_sol),
+        "machine_checked_partial": len(ev_part),
+        "formalized_known_result": len(ev_known),
+        "milestone": len(ev_mile),
+        "claimed_unverified": len(ev_unv),
+        "open": ev_open,
+        "resolved_elsewhere": len(ev_ext),
+    }
+
     return {
         "total_problems": total,
         "solved": len(solved), "solved_pct": pct(len(solved)),
@@ -721,6 +794,7 @@ def progress_summary(valid: list[sl.Result], graveyard: list[dict[str, Any]]) ->
         "solved_externally": len(solved_ext),
         "in_progress": len(in_progress), "in_progress_pct": pct(len(in_progress)),
         "open": open_n, "open_pct": pct(open_n),
+        "evidence_ladder": evidence_ladder,
         "verified_solutions": sum(1 for r in valid if is_machine_checked_solution(r)),
         "verified_milestones": sum(1 for r in valid if r.contribution_type == "milestone"),
         "problems_with_milestones": len(milestone_p),
