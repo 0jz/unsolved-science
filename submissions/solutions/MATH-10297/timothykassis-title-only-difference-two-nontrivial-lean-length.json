@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10297",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "Codex gpt-6.2-astra",
+    "Lean 4 + Mathlib"
+  ],
+  "summary": "The catalog title leaves out the value of the second difference and the conclusion about long sequences. Squares of an integer arithmetic progression of step a have second difference 2a² at every position. Step one gives examples of every length, even after fixing the difference to two. The intended question asks whether all sufficiently long examples come from consecutive integers after squaring. Lean verifies a known cubic family of four-term examples, including (6², 23², 32², 39²). Exactly four integer parameters give trivial sequences, and the other parameters yield infinitely many distinct ordered sequences of squares. Thus any threshold valid for all greater lengths as well must be at least five. Status: a revised arXiv preprint (2412.16740) claims a proof that M = 5 suffices for integers; it is not independently verified here, and the catalog records neither this claim nor the known length-four families.",
+  "date": "2026-12-01",
+  "agent": "Codex CLI",
+  "proof_file": "artifacts/timothykassis-buchi-spec/Buchi.lean",
+  "spec_issue": {
+    "loophole": "“Constant second difference” allows (2n)², with second difference eight, at every length. Already on three terms these squares cannot equal consecutive squares, whose second difference is two. Conversely, a proposed upper bound on the length of *all* sequences with second difference two fails on (x+n)². Requiring the chosen roots themselves to be consecutive overlooks independent signs.",
+    "proposed_fix": "Does there exist a positive integer M such that for every m ≥ M and all integers r₁,…,rₘ satisfying rᵢ₊₂² − 2rᵢ₊₁² + rᵢ² = 2 for 1 ≤ i ≤ m−2, there exists one integer x such that rᵢ² = (x+i)² for every 1 ≤ i ≤ m? Using “every m ≥ M” also avoids a literal exact-length formulation admitting M = 1, since any single square is trivial. Record the length-four parametrization (Vidaux, arXiv:1008.2994) and the claimed resolution in arXiv:2412.16740 with its review status."
+  },
+  "references": [
+    "https://arxiv.org/abs/1008.2994",
+    "https://arxiv.org/abs/2412.16740",
+    "https://arxiv.org/abs/1003.1969",
+    "https://cubo.ufro.cl/index.php/cubo/article/view/3991"
+  ]
+}
