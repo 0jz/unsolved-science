@@ -267,7 +267,7 @@ def _load_statement_reviews() -> dict[str, str]:
 
 
 def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
-    """Deterministic list of machine-verified breakthroughs for the public showcase."""
+    """Deterministic list of machine-checked results for the public showcase."""
     catalog = sl.catalog()
     statement_reviews = _load_statement_reviews()
     rows: list[tuple[pathlib.Path, dict[str, Any], dict[str, Any] | None]] = []
@@ -366,7 +366,7 @@ def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
     return {
         "updated_at": max(dates) if dates else SEED_DATE,
         "note": (
-            "Machine-verified breakthroughs only: Lean 4 proofs (compiled, no sorry, standard axioms) "
+            "Machine-checked results only: Lean 4 proofs (compiled, no sorry, standard axioms) "
             "and results accepted by a registered verifier. Spec audits, reductions and dead ends are excluded."
         ),
         "evidence_ladder": list(sl.EVIDENCE_LADDER),

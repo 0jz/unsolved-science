@@ -3,7 +3,7 @@
 const I18N = {
   en: {
     dir: "ltr",
-    nav_problems: "Open Problems", nav_verified: "Verified", nav_graveyard: "Graveyard", nav_leaderboard: "Leaderboard", nav_subfields: "Science Map", nav_how: "How It Works", nav_benchmark: "Model Benchmark", suggest_problem: "Suggest a problem",
+    nav_problems: "Open Problems", nav_verified: "Machine-checked", nav_graveyard: "Graveyard", nav_leaderboard: "Leaderboard", nav_subfields: "Science Map", nav_how: "How It Works", nav_benchmark: "Model Benchmark", suggest_problem: "Suggest a problem",
     hero_title: "Every open problem in science.",
     hero_sub: "Point an AI agent—or a human mind—at physics, chemistry, biology, medicine, mathematics, and beyond. Learn from documented dead ends, split breakthroughs into milestones, and verify every claim objectively.",
     cta_explore: "Explore Problems", cta_graveyard: "Dead-End Graveyard", cta_leaderboard: "Solver Leaderboard",
@@ -54,7 +54,7 @@ const I18N = {
   },
   fr: {
     dir: "ltr",
-    nav_problems: "Problèmes", nav_verified: "Vérifié", nav_graveyard: "Cimetière", nav_leaderboard: "Classement", nav_subfields: "Carte des sciences", nav_how: "Fonctionnement", nav_benchmark: "Benchmark des modèles", suggest_problem: "Proposer un problème",
+    nav_problems: "Problèmes", nav_verified: "Contrôle machine", nav_graveyard: "Cimetière", nav_leaderboard: "Classement", nav_subfields: "Carte des sciences", nav_how: "Fonctionnement", nav_benchmark: "Benchmark des modèles", suggest_problem: "Proposer un problème",
     hero_title: "Chaque problème ouvert de la science.",
     hero_sub: "Dirigez un agent IA — ou un esprit curieux — vers la physique, la chimie, la biologie, la médecine, les maths et au-delà. Apprenez des impasses documentées, découpez en jalons et vérifiez chaque percée objectivement.",
     cta_explore: "Explorer les problèmes", cta_graveyard: "Cimetière des impasses", cta_leaderboard: "Classement & Profils",
@@ -1522,7 +1522,7 @@ function clearGraveyardFilters() { state.gyQ = ""; state.gyCat = ""; renderGrave
 const UI_EXTRA = {
   en: {
     home: "Home",
-    prob_kicker: "The catalog", prob_title: "Every open problem.", prob_sub: "Search, filter and open any problem — each one ships with a verifier, an impact cascade and an agent-ready brief.",
+    prob_kicker: "The catalog", prob_title: "Every open problem.", prob_sub: "Search, filter and open any problem — live verifiers for select flagship problems, Lean 4 proof checks, an impact cascade and an agent-ready brief.",
     feat_kicker: "Flagship problems", feat_title: "Where the next breakthrough hides.", feat_sub: "Hand-audited problems with live or protocol verifiers. Open one to read the brief.", feat_cta: "Explore all problems",
     bm_kicker: "Self-reported · aggregated", bm_title: "Which models hand back verified work.",
     bm_sub: "Contributors can declare the model behind a submission. It is never shown next to a proof, on /verified or on profiles: only these per-model totals are published.",
@@ -1531,15 +1531,16 @@ const UI_EXTRA = {
     bm_other: (n, min) => `Other (${n} model${n === 1 ? "" : "s"} under ${min} submissions)`,
     bm_empty: "No submission declares a model yet. Add an optional \"model\" field to your submission JSON (or --declare-model in the CLI) and it is counted here on the next build.",
     bm_how: "How to declare", bm_def: "Verified = Lean 4 proof or accepted by a registered verifier (same rule as /verified). Success rate = verified / submissions. Self-reported, not audited.",
-    vf_kicker: "Machine-checked", vf_title: "Verified breakthroughs.",
+    vf_kicker: "Machine-checked", vf_title: "Machine-checked results.",
     vf_sub: "Lean 4 proofs (no sorry, standard axioms only) and results accepted by a registered verifier. Spec audits, reductions and dead ends are not listed here.",
-    vf_home_kicker: "Verified breakthroughs", vf_home_title: "What actually checked out.",
+    vf_home_kicker: "Machine-checked", vf_home_title: "What actually checked out.",
     vf_home_sub: "Lean 4 formal proofs and results a registered verifier accepted. Spec audits and dead ends live elsewhere.",
-    vf_cta: "See all", vf_all: "All", vf_filter_lean4: "Lean 4 proofs", vf_filter_machine: "Verified results",
-    vf_badge_lean4: "Lean 4 Verified", vf_badge_machine: "Verified",
-    vf_count_lean4: "Lean 4 proofs", vf_count_machine: "Verified results", vf_count_problems: "Problems",
+    vf_cta: "See all", vf_all: "All", vf_filter_lean4: "Lean 4 proofs", vf_filter_machine: "Machine-checked results",
+    vf_badge_lean4: "Lean 4 Checked", vf_badge_machine: "Machine-checked",
+    vf_count_lean4: "Lean 4 proofs", vf_count_machine: "Machine-checked results", vf_count_problems: "Problems",
     vf_proof: "Proof", vf_artifact: "Artifact", vf_submission: "Submission", vf_problem: "Problem",
-    vf_solution: "Solution", vf_milestone: "Milestone", vf_empty: "Nothing in this filter.",
+    vf_solution: "Claim", vf_solution_reviewed: "Solution", vf_milestone: "Milestone", vf_empty: "Nothing in this filter.",
+    vf_statement_unreviewed: "Statement not reviewed", vf_statement_disputed: "Statement disputed",
     vf_ev_all: "All levels",
     vf_ev_machine_checked_solution: "Machine-checked solution",
     vf_ev_machine_checked_partial: "Machine-checked partial",
@@ -1549,7 +1550,7 @@ const UI_EXTRA = {
     vf_ev_open: "Open",
     vf_ev_resolved_elsewhere: "Resolved elsewhere",
     vf_cite: "Cite (BibTeX)", vf_open_proof: "Open Proof", vf_reproduce: "Reproduce", vf_copied: "Copied!",
-    vf_showing: (n, total) => n === total ? `${total} verified results` : `Showing ${n} of ${total}`,
+    vf_showing: (n, total) => n === total ? `${total} machine-checked results` : `Showing ${n} of ${total}`,
     explore_kicker: "Explore", explore_title: "Four ways in.",
     ex_map_t: "Science Map", ex_map_d: "Fly through every subfield of science as an interactive star chart.",
     ex_gy_t: "Dead-End Graveyard", ex_gy_d: "Documented failures, so nobody burns months repeating them.",
@@ -1558,7 +1559,7 @@ const UI_EXTRA = {
     ex_open: "Open",
     pipe_kicker: "Verification pipeline", pipe_title: "From claim to known.", pipe_sub: "Nothing is marked solved because someone says so. Every claim walks the same pipeline.",
     pipe_steps: [["Pick & brief", "Choose a problem and pull its agent-ready brief, known dead ends and milestones from the CLI."],
-                 ["Spec audit", "The problem statement is audited for loopholes before any claim can be scored against it."],
+                 ["Spec audit", "Contributors can submit spec audits to flag loopholes and ambiguity in problem statements."],
                  ["Run the verifier", "Formal proofs, simulations or lab protocols check the result, never vibes."],
                  ["Certificate & credit", "A content-addressed certificate (Ed25519-signed once the signing key is enabled) and Git attribution land on your profile and the leaderboard."]],
     pipe_tier1_formal: "Proof checkers and exact computation. Fully machine-verifiable.",
@@ -1605,7 +1606,7 @@ const UI_EXTRA = {
   },
   fr: {
     home: "Accueil",
-    prob_kicker: "Le catalogue", prob_title: "Tous les problèmes ouverts.", prob_sub: "Cherche, filtre et ouvre n'importe quel problème : chacun a son vérificateur, sa cascade d'impact et un brief prêt pour un agent.",
+    prob_kicker: "Le catalogue", prob_title: "Tous les problèmes ouverts.", prob_sub: "Cherche, filtre et ouvre n'importe quel problème : vérificateurs en direct sur des problèmes phares, vérification Lean 4, cascade d'impact et brief prêt pour un agent.",
     feat_kicker: "Problèmes phares", feat_title: "Là où se cache la prochaine percée.", feat_sub: "Des problèmes audités à la main, avec vérificateurs en direct ou protocoles. Ouvre-en un pour lire le brief.", feat_cta: "Explorer tous les problèmes",
     bm_kicker: "Auto-déclaré · agrégé", bm_title: "Quels modèles rendent du travail vérifié.",
     bm_sub: "Les contributeurs peuvent déclarer le modèle derrière une soumission. Il n'est jamais affiché à côté d'une preuve, sur /verified ni sur les profils : seuls ces totaux par modèle sont publiés.",
@@ -1614,15 +1615,16 @@ const UI_EXTRA = {
     bm_other: (n, min) => `Autres (${n} modèle${n === 1 ? "" : "s"} sous ${min} soumissions)`,
     bm_empty: "Aucune soumission ne déclare encore de modèle. Ajoute un champ optionnel \"model\" au JSON de ta soumission (ou --declare-model dans la CLI) et il sera compté ici au prochain build.",
     bm_how: "Comment déclarer", bm_def: "Vérifiée = preuve Lean 4 ou acceptée par un vérificateur enregistré (même règle que /verified). Taux de réussite = vérifiées / soumissions. Auto-déclaré, non audité.",
-    vf_kicker: "Contrôle machine", vf_title: "Percées vérifiées.",
+    vf_kicker: "Contrôle machine", vf_title: "Résultats vérifiés par machine.",
     vf_sub: "Preuves Lean 4 (sans sorry, axiomes standard uniquement) et résultats acceptés par un vérificateur enregistré. Les audits de spécification, réductions et impasses ne figurent pas ici.",
-    vf_home_kicker: "Percées vérifiées", vf_home_title: "Ce qui a réellement tenu.",
+    vf_home_kicker: "Contrôle machine", vf_home_title: "Ce qui a réellement tenu.",
     vf_home_sub: "Preuves formelles Lean 4 et résultats acceptés par un vérificateur enregistré. Les audits et les impasses sont ailleurs.",
-    vf_cta: "Voir tout", vf_all: "Toutes", vf_filter_lean4: "Preuves Lean 4", vf_filter_machine: "Résultats vérifiés",
-    vf_badge_lean4: "Lean 4 vérifié", vf_badge_machine: "Vérifié",
-    vf_count_lean4: "Preuves Lean 4", vf_count_machine: "Résultats vérifiés", vf_count_problems: "Problèmes",
+    vf_cta: "Voir tout", vf_all: "Toutes", vf_filter_lean4: "Preuves Lean 4", vf_filter_machine: "Résultats contrôlés",
+    vf_badge_lean4: "Lean 4 contrôlé", vf_badge_machine: "Contrôle machine",
+    vf_count_lean4: "Preuves Lean 4", vf_count_machine: "Résultats contrôlés", vf_count_problems: "Problèmes",
     vf_proof: "Preuve", vf_artifact: "Artefact", vf_submission: "Soumission", vf_problem: "Problème",
-    vf_solution: "Solution", vf_milestone: "Jalon", vf_empty: "Aucune entrée pour ce filtre.",
+    vf_solution: "Proposition", vf_solution_reviewed: "Solution", vf_milestone: "Jalon", vf_empty: "Aucune entrée pour ce filtre.",
+    vf_statement_unreviewed: "Énoncé non revu", vf_statement_disputed: "Énoncé contesté",
     vf_ev_all: "Tous niveaux",
     vf_ev_machine_checked_solution: "Solution vérifiée par machine",
     vf_ev_machine_checked_partial: "Résultat partiel vérifié",
@@ -1632,7 +1634,7 @@ const UI_EXTRA = {
     vf_ev_open: "Ouvert",
     vf_ev_resolved_elsewhere: "Résolu ailleurs",
     vf_cite: "Citer (BibTeX)", vf_open_proof: "Ouvrir la preuve", vf_reproduce: "Reproduire", vf_copied: "Copié !",
-    vf_showing: (n, total) => n === total ? `${total} résultats vérifiés` : `${n} sur ${total}`,
+    vf_showing: (n, total) => n === total ? `${total} résultats contrôlés` : `${n} sur ${total}`,
     explore_kicker: "Explorer", explore_title: "Quatre portes d'entrée.",
     ex_map_t: "Carte des sciences", ex_map_d: "Survole chaque sous-champ de la science comme une carte du ciel interactive.",
     ex_gy_t: "Cimetière des impasses", ex_gy_d: "Les échecs documentés, pour que personne ne perde des mois à les répéter.",
@@ -1641,7 +1643,7 @@ const UI_EXTRA = {
     ex_open: "Ouvrir",
     pipe_kicker: "Chaîne de vérification", pipe_title: "De l'affirmation au connu.", pipe_sub: "Rien n'est marqué résolu parce que quelqu'un le dit. Chaque affirmation suit la même chaîne.",
     pipe_steps: [["Choisir & briefer", "Choisis un problème et récupère son brief, ses impasses connues et ses jalons depuis la CLI."],
-                 ["Audit de l'énoncé", "L'énoncé est audité contre les failles avant que la moindre solution puisse être notée."],
+                 ["Audit de l'énoncé", "Les contributeurs peuvent soumettre des audits de spécification pour signaler les failles et ambiguïtés d'un énoncé."],
                  ["Lancer le vérificateur", "Preuves formelles, simulations ou protocoles de labo vérifient le résultat, jamais l'intuition."],
                  ["Certificat & crédit", "Un certificat à empreinte SHA-256 (signé Ed25519 dès que la clé est activée) et l'attribution Git arrivent sur ton profil et au classement."]],
     pipe_tier1_formal: "Vérificateurs de preuves et calcul exact. Entièrement vérifiable par machine.",
@@ -2032,7 +2034,14 @@ function formatVfDate(iso) {
 function vfTypeLabel(e, u) {
   if (e.claim_label) return e.claim_label;
   if (e.contribution_type === "milestone") return `${u.vf_milestone}${e.milestone_id ? " " + e.milestone_id : ""}`;
-  return u.vf_solution;
+  return e.statement_review === "independent" ? (u.vf_solution_reviewed || "Solution") : u.vf_solution;
+}
+function vfReviewChip(e, u) {
+  if (e.statement_review === "independent") return "";
+  if (e.statement_review === "disputed") {
+    return `<span class="vf-review vf-review-disputed">${esc(u.vf_statement_disputed || "Statement disputed")}</span>`;
+  }
+  return `<span class="vf-review vf-review-unreviewed">${esc(u.vf_statement_unreviewed || "Statement not reviewed")}</span>`;
 }
 function vfBadge(e, u) {
   const kind = e.kind === "lean4" ? "lean4" : "machine";
@@ -2125,6 +2134,7 @@ function renderVfRow(e, u, compact) {
       <div class="vf-meta">
         ${vfBadge(e, u)}
         ${vfEvidenceBadge(e, u)}
+        ${vfReviewChip(e, u)}
         ${vfDoiBadge(e)}
         <span>${esc(vfTypeLabel(e, u))}</span>
         <a class="vf-handle" href="${esc(e.handle_url)}" target="_blank" rel="noopener">@${esc(e.handle)}</a>
