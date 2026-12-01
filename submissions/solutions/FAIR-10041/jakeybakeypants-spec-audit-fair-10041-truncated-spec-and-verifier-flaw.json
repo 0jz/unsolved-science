@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FAIR-10041",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "summary": "Spec audit of FAIR-10041 ('With five or more goods'): the catalog ingests a 40-character resolved negative fragment ('no for two agents with general valuations.') from Wikipedia while marking status open, omits all mathematical definitions (CEEI, indivisible goods, monotonicity, almost-all-incomes Lebesgue measure), misclassifies fair division under Finance & Financial Economics, and pairs an unimplemented exact_numeric_verifier with a continuous measure-theoretic quantifier that finite numeric checks cannot verify.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-fair-10041-truncated-spec-and-verifier-flaw/verify_fair_10041.py",
+  "spec_issue": {
+    "loophole": "FAIR-10041 suffers from four concrete specification and verification defects. First, the title ('With five or more goods') and statement ('no for two agents with general valuations.') form a truncated 61-character scraping fragment from Wikipedia's 'Competitive equilibrium for almost all incomes' subsection that states an already-resolved negative result while marking status as 'open' and impact_rank as 'nobel', omitting what open sub-case (such as additive/submodular valuations or n >= 3 agents) is actually being asked. Second, the statement omits all formal definitions: competitive equilibrium, indivisible goods, market clearing vs. free disposal, valuation monotonicity/non-negativity, and the Lebesgue measure-zero exception in 'almost all incomes'. Third, the verification adapter 'exact_numeric_verifier' (with pending repo 'verifiers/pending/fair-10041') and 'exact algebraic/numeric verification with zero approximation' criteria mismatch the problem: as verified by exact rational arithmetic in artifacts/verify_fair_10041.py, even strictly monotone additive valuations v_i(S)=|S| fail CE at equal incomes b1=b2=1 across all 32 partitions while succeeding across all tested b1 != b2 (a measure-zero failure set), whereas finite rational point checks cover Lebesgue measure zero and cannot prove an 'almost all incomes' existence theorem; conversely, omitting monotonicity allows trivial valuations (v_i(empty)=1, else 0) to fail CE on 100% of budgets. Fourth, fair division is misclassified under 'Finance & Financial Economics'.",
+    "proposed_fix": "Replace the truncated fragment with a self-contained formal problem statement specifying the exact open sub-case of Competitive Equilibrium for Almost All Incomes (e.g., whether CE exists for almost all positive income vectors for n agents with monotone additive valuations and m >= 5 indivisible goods), explicitly define market clearing, admissible valuation axioms (monotonicity, non-negativity, additivity/submodularity), and Lebesgue almost-everywhere quantification over R_{>0}^n. Require a formal proof in Lean 4 / Coq under tier1_formal (removing 'exact numeric verification' for universal existence claims, or restricting numeric/counterexample verifiers to proving positive-measure failure via explicit open budget regions), and reclassify the subfield to Microeconomic Theory / Fair Division & Algorithmic Game Theory."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_fair_division#Competitive_equilibrium_for_almost_all_incomes"
+  ],
+  "model_provider": "google"
+}

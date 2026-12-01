@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21116",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python integer exhaustive search"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "FORM-21116 allows exact numerical verification without specifying what must be certified. Under the standard signed-graph meaning of line index, the repro compares two exact checks on the same connected graphs: recounting a locally optimal labeling accepts claimed values of 4, 6, and 8, while exhaustive minimization gives 1 in every case. This demonstrates a gap in the written criterion, not acceptance by a deployed adapter.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21116-exact-count-not-optimality/verify_form_21116.py",
+  "spec_issue": {
+    "loophole": "The Formal Sciences / Algorithms & Theory of Computation classification is compatible with a graph optimization problem, but the title does not define line index or identify the theorem that remains open in a source titled 'Solution of an Open Problem on Line Index.' The statement adds no instance class, objective, or quantifier. The tier1_formal entry pairs an exact_numeric_verifier at a pending path with a zero-approximation criterion that does not distinguish evaluating a witness from certifying the claimed result. The repro makes this distinction concrete using line index of balance, the minimum number of inconsistent signed edges over two-label assignments, as an explicit interpretation of the undefined term. Two positive cliques are joined by a negative matching of size k, and a triangle with one negative edge is attached at one vertex. The all-equal labeling has exactly k+1 inconsistent edges, and no single flip improves it. An exact witness recount with a single-flip check therefore accepts the claimed value k+1. Yet flipping one entire clique leaves just the triangle disagreement, and the triangle's negative sign product forces at least one disagreement in every labeling. Thus the true index is 1, independently of k. Both checks use exact integer arithmetic; only the second certifies the graph invariant. The artifact reproduces the discrepancy in the published criterion without assuming the paper's theorem or claiming the pending adapter implements the weaker check.",
+    "proposed_fix": "State the source-derived theorem or unresolved extension verbatim or in a precise formal restatement, with the definition of line index, the admissible graph class, and all quantifiers. If the target is an exact minimum, require a feasible witness checked against the input and a matching independently verified lower bound, or an exact exhaustive check over the specified feasible space. Do not treat an exact recount or a local-optimality check as a lower-bound certificate. Reserve tier1_formal acceptance of a universal claim for a checked proof or an exhaustive verification with a checked argument that the finite cases cover the claim. Specify the adapter input and acceptance rules before enabling numerical verification."
+  },
+  "references": [
+    "https://doi.org/10.29055/jcms/868"
+  ],
+  "model_provider": "openai"
+}

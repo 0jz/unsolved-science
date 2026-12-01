@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20899",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "FORM-20899 catalogs a face-recognition survey under Formal Sciences / Computer Science / Computer Vision, but its tier1_formal criteria and pending exact_numeric_verifier name neither a theorem nor a recognition endpoint. An exact integer-score counterexample shows why that omission matters: two score tables have identical threshold-indexed verification ROC curves and AUC of 99/100, yet their closed-set rank-1 identification accuracies are 1/100 and 99/100, with no ties for first place.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20899-exact-roc-hides-rank/verify_form_20899.py",
+  "spec_issue": {
+    "loophole": "The survey title does not select a single open problem. The criteria specify a proof or zero-approximation computation but do not say what either must establish. In particular, nothing distinguishes pairwise face verification from closed-set identification. The repro holds the gallery, genuine scores, and each gallery column's impostor score multiset fixed. It spreads 99 impostor scores above the genuine score over 99 probes in one table and concentrates them on one probe in the other. Every pairwise threshold yields the same true- and false-positive rates, yet 98 more probes are identified correctly in the concentrated table. Thus even a certificate for the entire exact verification ROC cannot certify rank-1 identification. This is an ambiguity in the published criteria, not a claimed bypass of a deployed verifier.",
+    "proposed_fix": "Replace the survey placeholder with a source-grounded task that names the claim and the required endpoint. For closed-set identification, fix the probe/gallery protocol, identity split, score direction, tie policy, and passing rank-1 threshold; compute rank-1 from labeled per-probe candidate scores, not pooled genuine/impostor counts. If pairwise verification is also in scope, specify its operating points separately. Keep tier1_formal for a stated theorem with a proof checker or a precisely defined exact certificate over fixed inputs. If the claim concerns empirical generalization, use an empirical tier with a held-out, identity-disjoint evaluation protocol and explicit acceptance thresholds."
+  },
+  "references": [
+    "https://doi.org/10.62823/ijgrit/04.03.9268"
+  ],
+  "model_provider": "openai"
+}

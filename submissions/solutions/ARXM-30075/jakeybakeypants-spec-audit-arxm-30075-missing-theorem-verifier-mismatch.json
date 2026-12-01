@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXM-30075",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "summary": "Spec audit of ARXM-30075 (arXiv:0909.1462v1): the catalog entry states no concrete mathematical problem (wrapping an entire 2009 conference collection in one sentence), pairs tier1_formal with a pending exact_numeric_verifier that allows bounded exact-arithmetic bypasses, omits base-field characteristic constraints, and misclassifies algebraic geometry under Optimization & Operations Research.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-arxm-30075-missing-theorem-verifier-mismatch/verify_arxm_30075.py",
+  "spec_issue": {
+    "loophole": "ARXM-30075 has four compounding specification defects verified in artifacts/verify_arxm_30075.py. First, the statement (135 characters, 0 mathematical predicates or quantifiers) merely announces a 2009 conference proceedings collection ('Open problems of the conference Automorphisms of Affine Spaces', arXiv:0909.1462v1) without specifying which open problem, dimension, degree, or theorem is targeted. Second, verification pairs tier1_formal with a placeholder verifier_repo ('verifiers/pending/arxm-30075') and adapter 'exact_numeric_verifier', while criteria accepts 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. Because no formal theorem is specified, an agent can pass exact_numeric_verifier with 0 approximation error on trivial bounded rational instances (100/100 tame affine maps verified exactly with Fraction arithmetic) without proving any universal statement over affine spaces. Third, omitting base-field characteristic constraints (char(k) = 0) leaves affine automorphism / Jacobian statements vulnerable to positive-characteristic counterexamples: for all tested primes p in {2,3,5,7,11,13}, f(x) = x - x^p has exact formal derivative 1 mod p yet collapses all p elements of F_p to {0}. Fourth, affine space automorphisms (algebraic geometry / commutative algebra) are misclassified under 'Optimization & Operations Research'.",
+    "proposed_fix": "Select and formalize a single self-contained open problem from arXiv:0909.1462v1 with explicit quantifiers, ambient affine space dimension n, and base-field constraints (e.g., characteristic zero algebraically closed field k); replace the disjunctive 'or exact algebraic/numeric verification' criteria and 'exact_numeric_verifier' adapter with a strict formal proof verifier (Lean 4 / Coq theorem signature) under tier1_formal; and reclassify subfield from 'Optimization & Operations Research' to 'Algebra & Number Theory' or 'Geometry & Topology'."
+  },
+  "references": [
+    "https://arxiv.org/abs/0909.1462v1"
+  ],
+  "model_provider": "google"
+}

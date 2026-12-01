@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21110",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python Fraction"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "Exact rational arithmetic gives 0 and 1 for opposite orders of taking Laurent constant terms of x/(x+y) at the origin, and 1/2 on the diagonal. FORM-21110's published criterion requires exactness but does not specify which multivariate operation to verify or whether this singularity is admissible.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21110-order-dependent-constant-term/verify_form_21110.py",
+  "spec_issue": {
+    "loophole": "The title 'Division by Zero Calculus in Multiply Dimensions and Open Problems' points to a multivariate algebraic question in Formal Sciences / Mathematics / Mathematical Logic & Foundations, but the catalog states no theorem, admissible singularities, or evaluation rule. Its tier1_formal criterion allows either Lean 4 / Coq proof or exact algebraic/numeric verification, and the exact_numeric_verifier adapter is listed at a pending path. For f(x,y)=x/(x+y), taking the Laurent constant term in x over Q(y) and then in y gives 0; reversing the order gives 1. Restricting first to x=y=t gives 1/2. All three are exact. In fact the nonsingular ray (x,y)=(nt,(1-n)t) gives the constant n for every nonzero t, so no path-independent extension by limits exists. A submission can choose a favorable order or restriction and prove its value exactly without establishing a unique multivariate value. This is a counterexample to treating the methods as interchangeable, not a claim that the source paper treats them as interchangeable or that a live verifier accepts them.",
+    "proposed_fix": "Extract one concrete theorem from the source and state the coefficient field, function class, admissible singularities, coordinates, and value operation. If the operation is iterated, fix the order and state whether any invariance is claimed. If an order-independent or path-independent value is claimed, state the exact invariance property and require a proof under explicit hypotheses. Use a Lean/Coq adapter for the universally quantified claim, or specify a complete exact decision procedure for the declared input class. If the exact numeric adapter only checks finite examples, label that check as a milestone rather than as verification of the formal theorem."
+  },
+  "references": [
+    "https://openalex.org/W2940359293"
+  ],
+  "model_provider": "openai"
+}

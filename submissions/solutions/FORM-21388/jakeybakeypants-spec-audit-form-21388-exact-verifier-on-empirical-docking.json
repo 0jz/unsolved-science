@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21388",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-21388 (D3R Grand Challenge 4 BACE-1 AutoDock-GPU vs MM-GBSA affinity ranking): an empirical docking-ranking study is filed as tier1_formal with exact_numeric_verifier and a generic Lean/Coq 'zero approximation' criterion. No metric, tie rule, sign convention or hidden holdout is pinned. A stdlib-only repro on synthetic data shows a constant predictor scoring rho=1.0 or undefined, an inverted predictor passing, and a label-copy scoring 1.0.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21388-exact-verifier-on-empirical-docking/verify_form_21388.py",
+  "spec_issue": {
+    "loophole": "FORM-21388 is an empirical computational-chemistry comparison (AutoDock-GPU vs MM-GBSA affinity ranking for BACE-1 inhibitors, D3R GC4). It is labelled Formal Sciences / tier1_formal with adapter exact_numeric_verifier and criteria 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. The statement is a catalog template and defines no theorem, dataset, or metric. Four concrete gaming vectors follow, demonstrated in the repro on synthetic data. (1) Tie handling is unspecified: a constant, information-free score vector gets Spearman rho=1.0 under ordinal tie-breaking when the file is ordered by affinity, but is undefined (NaN) under average ranks. (2) Sign convention is unspecified: docking and MM-GBSA energies are lower-is-better, so a correct predictor has raw rho about -0.8. A rho>=threshold check rejects it, while an abs(rho) check accepts the inverted anti-predictor. (3) With no hidden holdout, a submission that copies the public reference affinities scores rho=1.0 without any docking or MM-GBSA computation. (4) Pearson/Spearman on measured data involves floating-point sums and square roots, so 'zero approximation' exact verification is ill-defined. Naive and fsum summations disagree bitwise on shuffled inputs, and exact equality is not a meaningful acceptance test. Overall the tier (formal/exact) and verifier do not match the empirical nature of the task.",
+    "proposed_fix": "Reclassify to an empirical/statistical tier with a hidden-holdout verifier, or replace the problem with a concrete formal statement. If empirical: fix the dataset (D3R GC4 BACE-1 stage and ligand set) and keep the experimental affinities server-side. Define one metric (e.g. Spearman rho and Kendall tau with average-rank tie handling) and reject any score vector with fewer than k distinct values. State the sign convention explicitly (scores are energies, lower is better, correlated against -pIC50) and forbid abs(rho). Require the submission to report raw per-ligand scores, with runs and seeds, for both AutoDock-GPU and MM-GBSA. Define the pass criterion as a bootstrap confidence interval on the rho difference, not exact equality. Drop the generic 'zero approximation' clause, or restrict it to a Lean-checkable statement."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21366",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5",
+    "python-stdlib"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-21366 (HADDOCK and a contact-based affinity predictor in D3R Grand Challenge 2). The entry is an empirical docking/affinity-ranking paper but is labelled tier1_formal with exact_numeric_verifier and 'zero approximation' criteria. No theorem or scoring rule is defined. A stdlib-only repro shows float non-associativity, label-lookup perfect scores, seed-search gaming, and undefined tie handling.",
+  "date": "2026-12-01",
+  "spec_issue": {
+    "loophole": "FORM-21366 is catalogued as Formal Sciences / tier1_formal with adapter exact_numeric_verifier and criteria 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. The source paper (doi:10.1007/s10822-017-0049-y) is an empirical blinded-challenge evaluation of HADDOCK docking and a contact-based affinity predictor, scored by ranking and error metrics on a small experimental ligand set. The statement is a generic template and defines no theorem, no input format, no scoring function and no pass threshold. The repro (verify_form_21366.py, synthetic data) demonstrates four concrete failures. (A) A contact-weighted score summed over 2000 terms gives many distinct float results across summation orders, so 'zero approximation' equality is platform- and order-dependent unless exact rationals are mandated. (B) A predictor that returns the leaked experimental affinities gets Spearman = 1.0 and RMSE = 0.0, so exact checks cannot tell it from a real docking or contact model. (C) Searching 2000 fixed seeds for a pure-noise predictor on a 36-compound set finds a best Spearman of about 0.5-0.6, with mean about 0 and fresh-set mean about 0, so fixed-seed or small-set results are gameable. (D) A constant predictor has an undefined Spearman (NaN), and the spec gives no tie or NaN policy. Because the criteria can be met by any unrelated Lean proof or trivial exact identity, a pass would not certify progress on the paper's actual problem. The tier, adapter and subfield (AI/ML rather than computational structural biology or chemistry) are mismatched with the source.",
+    "proposed_fix": "Retier the problem as empirical or statistical and drop exact_numeric_verifier. Specify the target: the blinded D3R GC2 affinity-ranking set, with the metric (Kendall tau-b or Spearman, RMSE), tie and NaN policy, and a pass threshold relative to a stated baseline such as a ligand-size or null predictor. Require held-out, unseen compounds (not leaked labels) with bootstrap confidence intervals and a pre-registered or verifier-controlled seed. If a formal claim is wanted, state the exact theorem or Lean statement to be proven. Require rational or fixed-order arithmetic for any 'exact' numeric check. Reclassify the subfield to computational structural biology or cheminformatics."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21366-tier1-exact-vs-empirical-docking/verify_form_21366.py",
+  "references": [
+    "https://doi.org/10.1007/s10822-017-0049-y"
+  ]
+}

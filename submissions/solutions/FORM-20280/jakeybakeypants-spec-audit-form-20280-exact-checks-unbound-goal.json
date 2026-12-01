@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20280",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python 3.12"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "FORM-20280 pairs a broad literature title and a Mathematical Logic & Foundations label with tier1_formal and a pending exact_numeric_verifier, but never identifies the proposition to verify. The repro shows why exactness cannot substitute for goal binding: two topologies agree on every finite induced topology, with 131,071 exact mask comparisons in the artifact, yet have opposite global compactness outcomes. This is a specification counterexample, not a claim that the cited paper asks about compactness or that a deployed verifier accepts the artifact.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20280-exact-checks-unbound-goal/verify_form_20280.py",
+  "spec_issue": {
+    "loophole": "The title and subject labels do not identify a numbered question, and the statement supplies no theorem, hypotheses, or quantifiers. The prompt delegates target extraction to the contributor. The formal-proof branch does not bind the checked declaration to a catalog proposition; the exact-numeric branch requires zero approximation but does not require a proof that the checked predicate entails the intended result. This leaves no stated acceptance rule distinguishing an exact certificate for a finite surrogate from a certificate for the source question. The topology repro exhibits the information loss: on every finite F, both the discrete and cofinite topologies on N induce the full powerset of F, since each A contained in F is the trace of the cofinite open N minus (F minus A). Nevertheless the cofinite space is compact and the discrete space is not. Even access to all exact finite induced topologies cannot distinguish the global answers. The listed adapter is pending, so this does not demonstrate a live verifier bypass.",
+    "proposed_fix": "Choose a specific question from the DOI, cite its section or question number, and publish a self-contained proposition with explicit hypotheses, quantifiers, and accepted proof or refutation forms. For Lean or Coq, bind verification to a repository-owned goal and an explicit axiom policy. For the exact adapter, specify the certificate schema and the predicate checked, and require a proved implication from certificate acceptance to the pinned goal, including any finite-to-global reduction. Until that implication and the verifier are available, list exact computations as evidence rather than a tier1_formal solution path."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.topol.2003.03.002"
+  ],
+  "model_provider": "openai"
+}
