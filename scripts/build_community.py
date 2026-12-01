@@ -43,6 +43,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import submission_lib as sl  # noqa: E402
 from unsolved import VERIFIER_MAP  # noqa: E402
 import doi_registry as dois  # noqa: E402
+import compute_tiers as ct  # noqa: E402
 
 WEB_DATA = ROOT / "web" / "data"
 GRAVEYARD_PATH = WEB_DATA / "graveyard.json"
@@ -303,6 +304,9 @@ def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
     catalog = sl.catalog()
     statement_reviews = _load_statement_reviews()
     maintainer_accounts, maintainer_label = load_maintainers()
+    tiers_cfg = ct.load_tier_config()
+    reg_revs = ct.load_registered_reviewers()
+    known_dois = ct.load_known_dois()
     rows: list[tuple[pathlib.Path, dict[str, Any], dict[str, Any] | None]] = []
     if valid is not None:
         for r in valid:
@@ -379,6 +383,21 @@ def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
             entry["claim_label"] = triage["label"]
         entry["evidence_level"] = sl.evidence_level_for(data, kind=kind, report=report)
         entry["statement_review"] = resolve_statement_review(sub_rel, attr_handle, statement_reviews, data)
+        tier_info = ct.compute_submission_tier(
+            path,
+            data,
+            kind=kind,
+            problem_title=prob.get("title") or pid,
+            tiers_cfg=tiers_cfg,
+            reviews_by_path=statement_reviews,
+            registered_reviewers=reg_revs,
+            known_dois=known_dois,
+            offline=True,
+        )
+        entry["tier"] = tier_info["tier"]
+        entry["tier_rank"] = tier_info["rank"]
+        entry["tier_label"] = tier_info["label"]
+        entry["tier_multiplier"] = tier_info["multiplier"]
         entries.append(entry)
 
     dois.attach_dois_to_entries(entries, dois.load_doi_registry(ROOT))
@@ -396,6 +415,7 @@ def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
         "milestone",
     )
     ev_counts = {lvl: sum(1 for e in entries if e["evidence_level"] == lvl) for lvl in showcase_levels}
+    tier_counts = {f"T{i}": sum(1 for e in entries if e.get("tier") == f"T{i}") for i in range(6)}
     return {
         "updated_at": max(dates) if dates else SEED_DATE,
         "note": (
@@ -404,6 +424,7 @@ def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
         ),
         "evidence_ladder": list(sl.EVIDENCE_LADDER),
         "evidence_counts": ev_counts,
+        "tier_counts": tier_counts,
         "counts": {
             "lean4": lean_n,
             "machine": machine_n,
@@ -427,6 +448,11 @@ def is_machine_checked_solution(r: sl.Result) -> bool:
 
 def contributor_entries(valid: list[sl.Result], signer: Signer) -> list[dict[str, Any]]:
     maintainer_accounts, _ = load_maintainers()
+    tiers_cfg = ct.load_tier_config()
+    reviews_map = _load_statement_reviews()
+    reg_revs = ct.load_registered_reviewers()
+    known_dois = ct.load_known_dois()
+    cat = sl.catalog()
     by_handle: dict[str, list[tuple[sl.Result, bool]]] = {}
     for r in valid:
         attr_handle, attributed = effective_attribution(r.data)
@@ -445,14 +471,37 @@ def contributor_entries(valid: list[sl.Result], signer: Signer) -> list[dict[str
         models = Counter(m for r in rs for m in r.data["models_or_engines"])
         records = []
         points = 0
+        tier_counts: Counter[str] = Counter()
+        highest_tier_rank = -1
         for r, attributed_r in pairs:
             text = r.data.get("summary") or r.data.get("approach", "")
             checked_sol = is_machine_checked_solution(r)
+            kind = classify_verified(ROOT / r.path, r.data, r.verifier_report)
+            prob_title = (cat.get(r.data["problem_id"]) or {}).get("title") or r.data["problem_id"]
+            tier_info = ct.compute_submission_tier(
+                ROOT / r.path,
+                r.data,
+                kind=kind,
+                problem_title=prob_title,
+                tiers_cfg=tiers_cfg,
+                reviews_by_path=reviews_map,
+                registered_reviewers=reg_revs,
+                known_dois=known_dois,
+                offline=True,
+            )
             if r.contribution_type == "solution" and not checked_sol:
                 earned = 0
                 label = "Claimed (unverified)"
+                tier_counts["T0"] += 1
             else:
-                earned = sl.points_for(r.data) if attributed_r else 0
+                base_pts = sl.points_for(r.data) if attributed_r else 0
+                if kind in ("lean4", "machine"):
+                    earned = round(base_pts * tier_info["multiplier"])
+                    tier_counts[tier_info["tier"]] += 1
+                    if tier_info["rank"] > highest_tier_rank:
+                        highest_tier_rank = tier_info["rank"]
+                else:
+                    earned = base_pts
                 label = "Independent replication" if r.data.get("replication_of") else TYPE_LABEL[r.contribution_type]
             points += earned
             body = {
@@ -468,6 +517,8 @@ def contributor_entries(valid: list[sl.Result], signer: Signer) -> list[dict[str
                 "adapter": (r.verifier_report or {}).get("adapter", "lean4" if checked_sol else "maintainer_review"),
                 "contribution_type": r.contribution_type,
                 "machine_verified": r.verifier_report is not None or checked_sol,
+                "tier": tier_info["tier"] if (kind in ("lean4", "machine") or r.contribution_type == "solution") else None,
+                "tier_multiplier": tier_info["multiplier"] if kind in ("lean4", "machine") else 1.0,
                 "certificate": signer.certificate(body),
             })
         if is_unattributed:
@@ -477,6 +528,7 @@ def contributor_entries(valid: list[sl.Result], signer: Signer) -> list[dict[str
         badge = "Unattributed" if is_unattributed else next((label for t, label in BADGES if badge_types.get(t)), "Contributor")
         problems = sorted({r.data["problem_id"] for r in rs})
         agents = Counter(r.data["agent"] for r in rs if r.data.get("agent"))
+        highest_tier = f"T{highest_tier_rank}" if highest_tier_rank >= 0 else ("T0" if tier_counts.get("T0") else None)
         out.append({
             "handle": handle, "display_name": handle, "reference": False, "badge": badge,
             "avatar_url": None if is_unattributed else f"https://github.com/{handle}.png?size=80",
@@ -484,8 +536,11 @@ def contributor_entries(valid: list[sl.Result], signer: Signer) -> list[dict[str
             "last_active": rs[-1].data["date"],
             "bio": f"{len(rs)} merged contribution(s) across {len(problems)} problem(s): {', '.join(problems[:6])}.",
             "favorite_models": [m for m, _ in sorted(models.items(), key=lambda kv: (-kv[1], kv[0]))][:6],
-            "domains": sorted({sl.catalog()[p]["domain"] for p in problems}),
+            "domains": sorted({cat[p]["domain"] for p in problems}),
             "verified_baselines": records, "points": points,
+            "highest_tier": highest_tier,
+            "highest_tier_rank": highest_tier_rank,
+            "tier_counts": {f"T{i}": tier_counts.get(f"T{i}", 0) for i in range(6)},
             "solved_count": verified_sols, "claimed_unverified_count": unverified_sols,
             "milestones_verified": types["milestone"],
             "baseline_checks": sum(1 for r in rs if r.verifier_report is not None),
@@ -905,6 +960,7 @@ def main() -> int:
             "independent_replication": sl.POINTS["replication"],
             "wet_lab_prediction": sl.POINTS["wet_lab_prediction"],
             "lab_confirmation": sl.POINTS["lab_confirmation"],
+            "tier_multipliers": {tid: cfg["multiplier"] for tid, cfg in ct.load_tier_config().items()},
         },
         "certificates": {
             "content_addressing": "SHA-256 of canonical JSON (submission, verifier script and certificate body)",

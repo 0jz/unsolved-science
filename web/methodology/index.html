@@ -38,7 +38,32 @@
       </div>
 
       <div>
-        <h2>2. Domain Verification Standards</h2>
+        <h2>2. Multi-Tier Credibility Ranking (T0–T5)</h2>
+        <p style="line-height:1.7;color:var(--text-secondary);">
+          Every result shows a computed tier (never self-declared). Machine verification stays the core (T1); documentation, ORCID attribution, independent peer review, and published DOIs add transparent multipliers configured in <code>web/data/tiers.json</code>. Nothing is deleted or hidden, and no machine-verified result is ever lowered below T1.
+        </p>
+        <table class="lb-table" style="margin-top:0.75rem;">
+          <thead>
+            <tr>
+              <th>Tier</th>
+              <th>Name</th>
+              <th>What is checked</th>
+              <th class="num">Multiplier</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>T0</code></td><td>Claimed</td><td>Submitted solution without a passing machine check (<code>claimed_unverified</code>).</td><td class="num">0×</td></tr>
+            <tr><td><code>T1</code></td><td>Machine-verified</td><td>Passes Lean 4 kernel check (standard axioms only) or a registered exact verifier.</td><td class="num">1×</td></tr>
+            <tr><td><code>T2</code></td><td>Documented</td><td>T1 + write-up (<code>paper</code> `.md`/`.pdf` in <code>artifacts/</code>) passing checklist: statement, method, limitations, reproduction command, references, no overclaims.</td><td class="num">1.5×</td></tr>
+            <tr><td><code>T3</code></td><td>Attributed</td><td>T2 + valid <code>orcid</code> (format + ISO 7064 Mod 11-2 checksum + read-only public ORCID lookup).</td><td class="num">2×</td></tr>
+            <tr><td><code>T4</code></td><td>Independently reviewed</td><td>T3 + approved review from a registered reviewer in <code>web/data/reviewers.json</code> (self-reviews ignored).</td><td class="num">3×</td></tr>
+            <tr><td><code>T5</code></td><td>Published</td><td>T4 + verified <code>doi</code> (Zenodo or journal) resolving via doi.org/Crossref and matching title or author.</td><td class="num">4×</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <h2>3. Domain Verification Standards</h2>
         <ul style="line-height:1.7;color:var(--text-secondary);">
           <li><strong>Mathematics &amp; Formal CS:</strong> Lean 4 compilation certifies logical validity of the formalized theorem. Independent statement review (<code>web/data/statement_reviews.json</code>) is required to certify that the theorem matches the open problem.</li>
           <li><strong>Exact Combinatorial / Algebraic Verifiers:</strong> Live verifiers exist for select flagship problems (<code>CS-0001</code>, <code>PHYS-0001</code>) plus a dev-set benchmark for <code>HLTH-0001</code>. A submission cannot claim <code>solution</code> when <code>spec_targets_not_checked</code> is non-empty.</li>
@@ -47,7 +72,7 @@
       </div>
 
       <div>
-        <h2>3. Governance, Licenses &amp; Corrections</h2>
+        <h2>4. Governance, Licenses &amp; Corrections</h2>
         <p style="line-height:1.7;color:var(--text-secondary);">
           Unsolved Science never silently deletes data. Errors, overstated claims, and retractions are relabeled neutrally in Git with a recorded reason and source.
         </p>

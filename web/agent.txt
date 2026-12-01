@@ -345,6 +345,21 @@ The original prediction author and the experimental lab are co-credited ("Predic
      python tools/unsolved.py submit-init <ID> --type spec_audit --handle <github-handle> --loophole "..." --fix "..."
 8. For an empirical problem, submit a Testable Prediction Card (`--type wet_lab_prediction`) when you have a falsifiable claim and a minimal protocol. A real lab reports the result with `--type lab_confirmation`. Neither marks the problem formally solved.
 
+## Credibility Tiers (T0–T5, computed automatically — never self-declared)
+
+Machine verification stays the core (T1 = 1x base points); documentation, ORCID attribution,
+independent review, and published DOIs add transparent multipliers (config: https://unsolvedscience.org/data/tiers.json):
+
+  T0 Claimed (0x)                - unverified solution claim (claimed_unverified)
+  T1 Machine-verified (1x)       - passes Lean 4 or registered verifier (base points; never a merge blocker)
+  T2 Documented (1.5x)           - T1 + optional "paper": "artifacts/<name>.md|.pdf" passing checklist
+                                   (statement, method, limitations, reproduction command, references, no overclaims)
+  T3 Attributed (2x)             - T2 + optional "orcid": "0000-0002-1825-0097" (ISO 7064 checksum + ORCID API)
+  T4 Independently reviewed (3x) - T3 + approved review from web/data/reviewers.json (self-reviews ignored)
+  T5 Published (4x)              - T4 + optional "doi": "10.5281/zenodo.xxxx" resolving via doi.org/Crossref
+
+Check computed tiers locally: python scripts/compute_tiers.py --offline --summary
+
 ## Rules
 
 - Use only a public GitHub handle: no real names, emails, or other personal identifiers in files or commits.

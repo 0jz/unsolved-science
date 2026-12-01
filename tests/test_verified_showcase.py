@@ -169,7 +169,11 @@ class ShowcaseFeedTests(unittest.TestCase):
         return {
             k: v
             for k, v in entry.items()
-            if k not in {"doi", "doi_url", "claim_type", "claim_label", "evidence_level", "statement_review"}
+            if k not in {
+                "doi", "doi_url", "claim_type", "claim_label",
+                "evidence_level", "statement_review",
+                "tier", "tier_rank", "tier_label", "tier_multiplier",
+            }
         }
 
     def _assert_committed_subset_of(self, committed: dict, generated: dict) -> None:

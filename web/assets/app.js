@@ -817,6 +817,30 @@ function renderProgress(pg) {
     </div>`;
 }
 
+const CRED_TIER_META = {
+  T0: { rank: 0, label: "Claimed", icon: "/assets/icons/clock.svg" },
+  T1: { rank: 1, label: "Machine-verified", icon: "/assets/icons/check-circle.svg" },
+  T2: { rank: 2, label: "Documented", icon: "/assets/icons/flask.svg" },
+  T3: { rank: 3, label: "Attributed", icon: "/assets/icons/check-circle.svg" },
+  T4: { rank: 4, label: "Reviewed", icon: "/assets/icons/check-circle.svg" },
+  T5: { rank: 5, label: "Published", icon: "/assets/icons/external-link.svg" }
+};
+function credibilityTierRank(tier) {
+  const m = CRED_TIER_META[String(tier || "").toUpperCase()];
+  return m ? m.rank : -1;
+}
+function credibilityTierBadge(tier, label) {
+  const key = String(tier || "").toUpperCase();
+  const meta = CRED_TIER_META[key];
+  if (!meta) return "";
+  const text = `${key} · ${label || meta.label}`;
+  return `<span class="cred-tier cred-tier-${key.toLowerCase()}" title="${esc(text)}"><img class="cred-tier-ico" src="${meta.icon}" alt="" width="12" height="12" aria-hidden="true" />${esc(text)}</span>`;
+}
+function setLbMinTier(minRank) {
+  state.lbMinTier = minRank;
+  renderLeaderboard();
+}
+
 function renderLeaderboard() {
   const tr = t();
   const u = ui();
@@ -824,7 +848,11 @@ function renderLeaderboard() {
   const lb = state.leaderboard;
   if (!lb) { el.innerHTML = ""; return; }
   const r = lb.scoring_rules;
-  const sorted = [...lb.contributors].sort((a, b) => (a.reference - b.reference) || (b.points - a.points));
+  const minTier = state.lbMinTier || 0;
+  const sortedAll = [...lb.contributors].sort((a, b) => (a.reference - b.reference) || (b.points - a.points));
+  const sorted = minTier > 0
+    ? sortedAll.filter(c => !c.reference && (typeof c.highest_tier_rank === "number" ? c.highest_tier_rank : credibilityTierRank(c.highest_tier)) >= minTier)
+    : sortedAll;
   const podium = sorted.slice(0, 3);
   el.innerHTML = `
     <div class="section-intro">
@@ -851,10 +879,16 @@ function renderLeaderboard() {
       <span class="lb-pill">Spec Audit <strong>+${r.anti_loophole_spec_audit}</strong></span>
       <span class="lb-pill">Reduction <strong>+${r.milestone_reduction}</strong></span>
       <span class="lb-pill">Dead End <strong>+${r.documented_dead_end}</strong></span>
+      <span class="lb-pill">Tiers <strong>T1 ×1 · T2 ×1.5 · T3 ×2 · T4 ×3 · T5 ×4</strong></span>
+    </div>
+    <div class="vf-filters" role="toolbar" aria-label="Leaderboard tier filter">
+      ${[[0, "All tiers"], [2, "T2+ only"], [4, "T4+ only"]].map(([rank, lbl]) =>
+        `<button type="button" class="vf-chip${minTier === rank ? " is-on" : ""}" aria-pressed="${minTier === rank}" onclick="setLbMinTier(${rank})">${esc(lbl)}</button>`).join("")}
     </div>
     <div class="lb-gallery" role="list" aria-label="Contributors">
       ${sorted.filter(c => !c.reference).map((c, idx) => {
         const refutedVal = typeof c.refuted_count === "number" ? c.refuted_count.toLocaleString() : "—";
+        const tBadge = credibilityTierBadge(c.highest_tier);
         return `
         <article class="lb-card" role="listitem" tabindex="0" onclick="openProfileModal('${esc(c.handle)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProfileModal('${esc(c.handle)}')}">
           <div class="lb-card-head">
@@ -865,6 +899,7 @@ function renderLeaderboard() {
               <div class="lb-sub">${esc(c.badge || lbSubtitle(c))}</div>
             </div>
           </div>
+          ${tBadge ? `<div class="lb-card-tier">${tBadge}</div>` : ""}
           <dl class="lb-card-metrics">
             <div class="lb-metric"><dt>Score</dt><dd>${c.points.toLocaleString()}</dd></div>
             <div class="lb-metric"><dt>Verified</dt><dd>${c.solved_count}</dd></div>
@@ -894,7 +929,7 @@ function renderLeaderboard() {
                 <div class="lb-who">
                   ${lbAvatar(c, 36)}
                   <div>
-                    <div class="lb-handle">@${esc(c.handle)}${c.reference ? ' <span class="lb-badge">reference</span>' : ""}</div>
+                    <div class="lb-handle">@${esc(c.handle)}${c.reference ? ' <span class="lb-badge">reference</span>' : ""} ${credibilityTierBadge(c.highest_tier)}</div>
                     <div class="lb-sub">${esc(lbSubtitle(c))}</div>
                   </div>
                 </div>
@@ -2181,6 +2216,7 @@ function renderVfRow(e, u, compact) {
       <h3 class="vf-title"><a href="${esc(e.problem_path)}">${esc(title)}</a></h3>
       ${summary}
       <div class="vf-meta">
+        ${credibilityTierBadge(e.tier || "T1", e.tier_label)}
         ${vfBadge(e, u)}
         ${vfEvidenceBadge(e, u)}
         ${vfReviewChip(e, u)}
@@ -2237,6 +2273,10 @@ function setVfEvidence(level) {
   state.vfEvidence = level;
   renderVerified();
 }
+function setVfMinTier(minRank) {
+  state.vfMinTier = minRank;
+  renderVerified();
+}
 function setVfDomain(domain) {
   state.vfDomain = domain;
   renderVerified();
@@ -2248,13 +2288,23 @@ function renderVerified() {
   const c = verifiedCounts();
   const kind = state.vfKind || "all";
   const evFilter = state.vfEvidence || "all";
+  const minTier = state.vfMinTier || 0;
   const domain = state.vfDomain || "";
   const all = verifiedEntries();
-  const rows = all.filter(e =>
-    (kind === "all" || e.kind === kind) &&
-    (evFilter === "all" || vfEvidenceLevel(e) === evFilter) &&
-    (!domain || e.domain === domain)
-  );
+  const rows = all
+    .filter(e => {
+      const rank = typeof e.tier_rank === "number" ? e.tier_rank : credibilityTierRank(e.tier || "T1");
+      return (kind === "all" || e.kind === kind) &&
+        (evFilter === "all" || vfEvidenceLevel(e) === evFilter) &&
+        rank >= minTier &&
+        (!domain || e.domain === domain);
+    })
+    .sort((a, b) => {
+      const ra = typeof a.tier_rank === "number" ? a.tier_rank : credibilityTierRank(a.tier || "T1");
+      const rb = typeof b.tier_rank === "number" ? b.tier_rank : credibilityTierRank(b.tier || "T1");
+      if (rb !== ra) return rb - ra;
+      return String(b.date || "").localeCompare(String(a.date || ""));
+    });
   const domains = [...new Set(all.map(e => e.domain).filter(Boolean))].sort();
   const evLevels = ["machine_checked_solution", "machine_checked_partial", "formalized_known_result", "milestone"];
   const presentEv = evLevels.filter(lvl => all.some(e => vfEvidenceLevel(e) === lvl));
@@ -2268,6 +2318,8 @@ function renderVerified() {
     <div class="vf-filters" role="toolbar" aria-label="${esc(u.vf_title)}">
       ${[["all", u.vf_all], ["lean4", u.vf_filter_lean4], ["machine", u.vf_filter_machine]].map(([k, label]) =>
         `<button type="button" class="vf-chip${kind === k ? " is-on" : ""}" aria-pressed="${kind === k}" onclick="setVfFilter('${k}')">${esc(label)}</button>`).join("")}
+      ${[[0, "All tiers"], [2, "T2+ only"], [4, "T4+ only"]].map(([rank, lbl]) =>
+        `<button type="button" class="vf-chip${minTier === rank ? " is-on" : ""}" aria-pressed="${minTier === rank}" onclick="setVfMinTier(${rank})">${esc(lbl)}</button>`).join("")}
       ${presentEv.length > 1 ? [["all", u.vf_ev_all], ...presentEv.map(lvl => [lvl, u[`vf_ev_${lvl}`] || lvl])].map(([lvl, label]) =>
         `<button type="button" class="vf-chip${evFilter === lvl ? " is-on" : ""}" aria-pressed="${evFilter === lvl}" onclick="setVfEvidence('${lvl}')">${esc(label)}</button>`).join("") : ""}
       ${domains.map(d => `<button type="button" class="vf-chip${domain === d ? " is-on" : ""}" aria-pressed="${domain === d}" onclick="setVfDomain(${JSON.stringify(domain === d ? "" : d)})">${esc(t().domains[d] || d)}</button>`).join("")}

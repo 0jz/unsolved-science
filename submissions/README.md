@@ -163,6 +163,19 @@ substructure), open it with `--draft` and explain why; a maintainer reviews it b
 computational filter only: wet-lab synthesis, assays and clinical validation still need human reviewers and
 laboratory replication.
 
+## Credibility Tiers (T0–T5) & Optional Fields
+
+Every machine-verified submission earns at least **T1 (1× base points)** — climbing higher tiers is optional and never blocks merging a T1 submission. Tiers are computed automatically by `scripts/compute_tiers.py` using multipliers from `web/data/tiers.json`:
+
+| Tier | Name | Optional fields / requirements | Multiplier |
+|---|---|---|---|
+| `T0` | Claimed | Solution claim without a passing machine check (`claimed_unverified`) | `0×` |
+| `T1` | Machine-verified | Passes Lean 4 or registered exact verifier | `1×` |
+| `T2` | Documented | T1 + `"paper": "artifacts/writeup.md"` (or `.pdf`) covering statement, method, limitations, reproduction command, references, and no overclaims beyond verified scope | `1.5×` |
+| `T3` | Attributed | T2 + `"orcid": "0000-0002-1825-0097"` (ISO 7064 Mod 11-2 checksum + read-only ORCID check) | `2×` |
+| `T4` | Independently reviewed | T3 + approved independent review in `web/data/statement_reviews.json` from a reviewer in `web/data/reviewers.json` (not the author) | `3×` |
+| `T5` | Published | T4 + `"doi": "10.5281/zenodo.xxxxxxxx"` (or journal DOI) resolving via doi.org/Crossref and matching title/author | `4×` |
+
 ## After merge
 
 `.github/workflows/deploy.yml` (on every push to `main`) re-verifies all submissions, runs
