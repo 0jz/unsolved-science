@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10026",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "gpt-6.2-astra (Codex CLI)",
+    "Lean 4.36.0 + Mathlib"
+  ],
+  "summary": "For square matrices whose entries are all +1 or −1, the largest determinants in orders 1, 2, 3, 4 and 5 are respectively 1, 2, 4, 16 and 48. Lean verifies an explicit matrix with each stated determinant and proves the corresponding absolute upper bound for every sign matrix of that order. The proof also establishes two classical facts in every positive order. The determinant squared is at most the order raised to its own power, and the determinant is divisible by two raised to one less than the order. The five exact values are already known. The contribution is a checked specification and proof for these orders. The general maximal determinant problem remains open.",
+  "date": "2026-11-30",
+  "agent": "Codex CLI",
+  "proof_file": "artifacts/timothykassis-maxdet-orders-1-5/MaxDetSmallOrders.lean",
+  "spec_issue": {
+    "loophole": "The catalog asks “what is the largest determinant of a matrix with entries all equal to 1 or −1?” without fixing its order. Under a literal maximum over all orders, determinants are unbounded. For example, the order-n matrix with −1 on the diagonal and +1 elsewhere has determinant (n−2)(−2)^(n−1), which grows without bound along odd orders. This follows from its action by n−2 on the all-ones vector and by −2 on the subspace of vectors whose coordinates sum to zero. This illustrative family argument is outside the Lean artifact. An exact computation of one candidate determinant would also leave the upper bound for that order unverified.",
+    "proposed_fix": "For each specified positive integer n, determine D(n), the maximum of |det A| over all n-by-n matrices with entries in {−1,+1}. Require a matrix attaining the reported value and a proof or exhaustive exact certificate that every admissible matrix of that order satisfies the upper bound. Record the orders covered by each submission. Use OEIS A003433 for this entry alphabet."
+  },
+  "references": [
+    "https://oeis.org/A003433"
+  ]
+}
