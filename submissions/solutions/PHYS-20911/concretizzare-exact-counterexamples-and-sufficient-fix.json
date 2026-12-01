@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "PHYS-20911",
+  "contribution_type": "solution",
+  "github_handle": "Concretizzare",
+  "models_or_engines": [
+    "codex",
+    "claude-opus-5.5",
+    "claude-fable-5.2"
+  ],
+  "summary": "Exact counterexamples and sufficient fixed-delay stability criteria",
+  "date": "2026-12-01",
+  "agent": "codex",
+  "references": [
+    "https://doi.org/10.3390/axioms14060452",
+    "https://doi.org/10.1007/BF02218856",
+    "https://github.com/Concretizzare/phys-20911-stochastic-stability"
+  ],
+  "payload": {
+    "result": "Proof-based responses to the three stability questions in Shaikhet (2025): exact counterexamples in Sections 2 and 3.3, a sufficient persistent-noise criterion in Section 2, and a sufficient fixed-delay stabilization criterion in Section 3.2 that recovers the exact Khasminskii threshold when b=0.",
+    "method": "Exact products and the strong law for Section 3.3; a renewal identity and a deterministic resolvent estimate for Section 2; blockwise variation of constants for the exact continuous-time solution and a contractive fractional-moment estimate for Section 3.2.",
+    "claims": [
+      {
+        "section": "3.3",
+        "statement": "Hypothesis 1 is false for admissible iid Rademacher innovations and for standard Gaussian innovations.",
+        "exact_witness": {
+          "a": "2",
+          "sigma": "3/2",
+          "rademacher_factor_product": "7/4",
+          "gaussian_a": "10",
+          "gaussian_sigma": "5",
+          "gaussian_log_exponent_strict_lower_bound": "1/3",
+          "corresponding_continuous_exponent_at_unit_euler_step": "-7/2"
+        }
+      },
+      {
+        "section": "2",
+        "statement": "Infinite cumulative noise power does not imply stability. The delay-free average-power threshold can fail for a stable deterministic delay drift. An exponential resolvent bound yields a sufficient persistent-noise criterion.",
+        "exact_witness": {
+          "A": "-1",
+          "B": "3/4",
+          "h": "1",
+          "brownian_coefficient": "1",
+          "strict_mass_lower_bound": "128/121",
+          "sufficient_criterion": "M^2 mu_rho < 2 eta"
+        }
+      },
+      {
+        "section": "3.2",
+        "statement": "An explicit sufficient condition for stability in probability and almost-sure exponential decay of the scalar Ito equation (14) at every fixed h>0. Its specialization at b=0 is exactly a<sigma^2/2 for positive noise power, so it recovers Khasminskii's stabilization condition when a>0.",
+        "exact_witness": {
+          "sufficient_condition": "For q=sigma^2>0 and Delta=h/ceil(qh), there exists 0<p<=1/2 such that exp(p*(a-(1-p)*q/2)*Delta)+48*(abs(b)*Delta)^p<1.",
+          "no_delay_specialization": "For b=0 there exists such p if and only if a<q/2.",
+          "nonzero_feedback_example": {
+            "a": "1",
+            "noise_power": "3",
+            "delay": "1/3",
+            "b": "2^-52",
+            "p": "1/4",
+            "criterion_rational_upper_bound": "96/97+3/512<1"
+          },
+          "high_noise_corollary": "sigma^2 >= max(8 max(a,0), 2^22 abs(b), 1/h)"
+        }
+      }
+    ],
+    "related_threshold_counterexample": {
+      "reference": "10.1007/BF02218856, Theorem 3.3, inequality (3.27)",
+      "a": "0",
+      "b": "2/5",
+      "sigma": "1",
+      "delay": "65",
+      "negative_half_moment_contraction_upper_bound": "255/256",
+      "conclusion": "A positive constant history gives almost-sure divergence along the integer times, despite satisfying the published sufficient inequality."
+    },
+    "reproduce": "Read the analytical proof and run PHYS-20911-check-exact.py for the rational comparisons. Compile the Lean files with Lean 4.36.0 and the matching Mathlib release. See REVIEW.md for the precise proof scope and the steps covered by the analytical manuscript. The Lean proof attached directly to the submission proves the exact Rademacher refutation in Section 3.3.",
+    "preprint_repository": "https://github.com/Concretizzare/phys-20911-stochastic-stability"
+  },
+  "artifact_file": "artifacts/concretizzare-exact-counterexamples-and-sufficient-fix/PHYS-20911-review-materials.zip",
+  "proof_file": "artifacts/concretizzare-exact-counterexamples-and-sufficient-fix/PHYS20911_Section33_Rademacher.lean"
+}
