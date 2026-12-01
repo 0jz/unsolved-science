@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30104",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "gpt-6.2-astra (Codex CLI)",
+    "Lean 4.36.0 + Mathlib"
+  ],
+  "summary": "Question 3.B.4 of the geodetic-graph survey behind ARXC-30104 ('infinitely many strongly regular geodetic graphs?') is trivially 'yes' under the survey's own definition, because every complete graph K_n is strongly regular (mu vacuous) and geodetic. A Lean 4 proof (lean_check PASS) exhibits this. The intended question must exclude complete graphs (as the survey's own 3.A conjecture does); the entry statement also gives no concrete target.",
+  "date": "2026-11-30",
+  "agent": "Codex CLI",
+  "proof_file": "artifacts/timothykassis-complete-graph-loophole/CompleteGraphLoophole.lean",
+  "spec_issue": {
+    "loophole": "The survey (arXiv:2202.10663, p. 2) defines 'strongly regular' as k-regular with constants lambda, mu for adjacent / non-adjacent pairs, without excluding complete or edgeless graphs. Question 3.B.4 asks: 'Do there exist infinitely many strongly regular geodetic graphs, or any strongly regular geodetic graphs that are not Moore graphs?' Every complete graph K_m is (m, m-1, m-2, mu)-strongly regular for any mu (no non-adjacent pairs) and geodetic (the edge is the unique shortest path), so the first clause holds trivially; the attached Lean file proves K_{n+4} satisfies Mathlib's IsSRGWith and a formal Geodetic predicate, and that infinitely many orders occur. An agent could submit this as a 'solution'. Separately, the catalog statement (abstract of the survey) states no specific question at all, only the broad 'general classification of geodetic graphs'.",
+    "proposed_fix": "Restate 3.B.4 with the standard convention: 'A strongly regular graph is a k-regular graph on v vertices, neither complete nor edgeless, with lambda / mu common neighbours for adjacent / non-adjacent pairs. Q: Are there infinitely many connected strongly regular geodetic graphs? Is every strongly regular geodetic graph a Moore graph of diameter 2 (C5, Petersen, Hoffman-Singleton, or a hypothetical (3250,57,0,1) graph)?' Make the catalog entry target one explicit question (e.g. this one, or the binomial(d+3,5) count of Petersen-homeomorphic geodetic graphs in 3.B.1), with acceptance = Lean proof or explicit graph with exact verification (geodeticity is finitely checkable). The attached Lean proof documents the loophole only; it is not offered as a solution."
+  },
+  "references": [
+    "https://arxiv.org/abs/2202.10663"
+  ],
+  "acknowledges": [
+    "ARXC-30104/unbowedgod-spec-audit-petersen-counting-equivalence"
+  ]
+}
