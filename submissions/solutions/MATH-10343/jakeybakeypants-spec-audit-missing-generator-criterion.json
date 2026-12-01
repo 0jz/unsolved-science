@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10343",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python exact rational arithmetic"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The specification does not say what a Kronecker–Weber extension must provide beyond class field theory. A ray-class containment proof would satisfy a classification-only reading of the goal, while retaining roots of unity as generators is already impossible over Q(i). The exact-arithmetic witness exhibits a quadratic abelian extension of Q(i) that lies in no cyclotomic compositum K(zeta_n). The missing acceptance criterion is a precise requirement for explicit generators.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-missing-generator-criterion/verify_math_10343.py",
+  "spec_issue": {
+    "loophole": "The statement asks to 'extend' Kronecker–Weber but does not specify which property a solution must generalize. If it asks only for a family of extensions containing every finite abelian extension of K, global class field theory already proves that the ray class fields suffice. A contributor could submit that containment theorem as a formal proof without providing any explicit generator construction, and the written criteria state no condition that rules out this substitution. Conversely, if the intended theorem simply replaces Q by K while keeping roots of unity, it is false: for K=Q(i), L=K(sqrt(1+i)) is quadratic over K, but only two of the four Q-conjugates of sqrt(1+i) lie in L. Hence L is not normal over Q, whereas every subfield of K(zeta_n)=Q(zeta_lcm(4,n)) is normal over Q. The reproduction checks this distinction exactly; it does not claim that the pending verifier currently accepts a submission.",
+    "proposed_fix": "Pin a formal target that distinguishes explicit generation from class field theory's existing classification. Specify the allowed inputs and operations for the generator construction, and require a proof that for every number field K and each modulus (including its real places), the prescribed data generate the corresponding ray class field. State what counts as explicit and disallow definitions that take the target field or its generators as input. Require verification of the pinned universal theorem; exact calculations on finitely many fields can verify examples, but cannot substitute for that proof."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Hilbert%27s_twelfth_problem",
+    "https://en.wikipedia.org/wiki/Class_field_theory"
+  ]
+}

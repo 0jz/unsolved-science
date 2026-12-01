@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10336",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python exact integer and rational arithmetic"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "MATH-10336 permits exact numeric verification without specifying what would certify an asymptotic density claim. The artifact checks an exact Ulam prefix and shows that prefix evidence alone cannot distinguish zero density, positive natural density, and positive lower density without a natural density.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-exact-prefix-density-gap/verify_math_10336.py",
+  "spec_issue": {
+    "loophole": "The criterion permits 'exact algebraic/numeric verification with zero approximation' but does not say what a finite computation must prove about the infinite Ulam sequence. A submission can provide an exact Ulam prefix and exact positive count ratios without establishing any bound on the uncomputed tail. Separately, 'positive density' does not expressly distinguish existence of a positive natural density from positivity of the lower asymptotic density. The artifact independently verifies the distinct-summand rule through 256 and constructs three infinite sets with that same prefix: a square tail gives density 0, an even tail gives density 1/2, and alternating full and even-only blocks give liminf 1/2 and limsup 1. The same construction works at any positive even cutoff. These tails are not claimed to obey the Ulam recurrence; they show why exact prefix data alone cannot settle the asymptotic claim without a proof using the recurrence beyond the cutoff. The repository is marked pending, so this is a gap in the stated acceptance criteria, not a demonstrated bypass of a deployed verifier.",
+    "proposed_fix": "Define U(1,2) explicitly: start with 1 and 2, then repeatedly append the least integer greater than the last term that has exactly one representation as an unordered sum of two distinct earlier terms. Define A(N) as the number of its terms at most N. State whether the target is existence of lim A(N)/N with a strictly positive value or positivity of liminf A(N)/N; if both are wanted, score them separately. For a solution, require a proof of the specified proposition or its negation. Permit exact computations as proof components only when a checked argument connects the finite certificate to the required asymptotic statement. Reject finite-prefix counts and fitted or apparent plateaus as standalone solution evidence."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Additive_number_theory"
+  ]
+}

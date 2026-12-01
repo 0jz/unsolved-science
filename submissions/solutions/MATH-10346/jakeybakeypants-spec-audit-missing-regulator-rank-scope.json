@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10346",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The catalog permits exact numerical verification without stating which logarithmic rank must be certified or that the claim is universal in the number field and prime. An exact example separates a nonzero one-place log (rank 1) from the required simultaneous rank 3 at a single field-prime pair.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-missing-regulator-rank-scope/verify_math_10346.py",
+  "spec_issue": {
+    "loophole": "The statement asks for nonvanishing of an unspecified p-adic regulator, and the exact-numeric acceptance alternative does not specify the matrix, target rank, or field and prime quantifiers. This leaves two weaker certificates unexcluded by the written criteria: a nonzero logarithmic entry in place of a full-rank certificate, and a full-rank certificate for one pair in place of a universal proof. For K = Q(sqrt(2), sqrt(3)) and p = 23, an exact normalized unit log is 7 modulo 23 at one split place, although the map to that completion has rank only 1 and the unit rank is 3. Combining the four completions gives a 3-by-3 minor equal to 16 modulo 23, which rigorously certifies rank 3 for this pair only. Exact arithmetic therefore does not resolve either scope error. This is a gap in the published criteria, not a claim that a deployed verifier accepts these certificates; the listed verifier is pending.",
+    "proposed_fix": "State that for every number field K and every rational prime p, the simultaneous p-adic logarithm map from O_K^× tensor Q_p to the product of K_v over all v dividing p is injective. Equivalently, require rank r_1+r_2-1 over Q_p. A determinant-based certificate must establish a nonzero minor of that size in the simultaneous map, or prove an equivalent rank statement. Accept exact computations for specified pairs as instance results only; award solution status only for a proof of the universal statement, including any proof that rigorously reduces it to finitely many exactly certified cases."
+  }
+}

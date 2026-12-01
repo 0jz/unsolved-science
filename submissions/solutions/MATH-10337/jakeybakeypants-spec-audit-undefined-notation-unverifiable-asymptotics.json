@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10337",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10337: the statement 'Determine growth rate of r'k(N)' never defines r'k, k or N, nor what counts as a determined growth rate. The exact_numeric_verifier (zero approximation) cannot certify an asymptotic claim, and the subfield is misfiled under Mathematical Logic & Foundations. Repro (stdlib only) at submissions/solutions/MATH-10337/artifacts/jakeybakeypants-spec-audit-undefined-notation-unverifiable-asymptotics/verify_math_10337.py computes exact r_3(N) and shows that incompatible asymptotic models fit equally well.",
+  "date": "2026-06-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-undefined-notation-unverifiable-asymptotics/verify_math_10337.py",
+  "spec_issue": {
+    "loophole": "(1) Undefined object: the statement is only the title string 'Determine growth rate of r'k(N) (see Szemeredi's theorem)'. It does not define r'k (largest k-AP-free subset of [1,N]? a prime/variant? an inverse function?), does not say whether k is fixed or varies, and gives no target form. The repro computes two plausible readings for k=3, the maximal AP-free size and its inverse (least N reaching size m), and they give different sequences. (2) Unverifiable target: 'determine the growth rate' is not a checkable claim. Known bounds for k=3 (Behrend lower bound N*exp(-C*sqrt(log N)); Kelley-Meka upper bound N*exp(-c*(log N)^(1/12))) leave a gap, and there is no accepted answer format such as an asymptotic equivalence, an exponent, or a matching pair of bounds. The repro shows that finite exact data (r_3(N) by exhaustive search) are fit within a few percent by three incompatible asymptotic classes. One of them, a pure power law c*N^a with a<1, is provably false by Behrend's construction, yet it still fits the data. A submission can pass a finite exact check while saying nothing about asymptotics. (3) Verifier mismatch: adapter exact_numeric_verifier with criteria 'zero approximation' and tier1_formal cannot validate an asymptotic statement over all N. No Lean/Coq statement, theorem signature or bound format is specified, so any finite table, or a heuristic fit labelled as the growth rate, could be argued to satisfy it. (4) Misclassification: this is additive combinatorics / number theory (the source anchor is '#Additive_number_theory'), but it is filed under 'Mathematical Logic & Foundations'.",
+    "proposed_fix": "Rewrite the statement with explicit definitions: 'For fixed k>=3 let r_k(N) be the maximum size of a subset of {1,...,N} containing no k-term arithmetic progression.' State a concrete formal target, for example a Lean 4 theorem giving explicit functions f,g with f(N) <= r_k(N) <= g(N) for all N>=N0 and g/f bounded, or an improvement of a named bound such as r_3(N) <= N/(log N)^(C) for a stated C. Replace exact_numeric_verifier with a Lean 4 / formal-proof adapter and drop the zero-approximation criterion. State that finite tables of r_k(N) do not count as a solution, and reclassify the subfield to Combinatorics / Additive Number Theory."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Additive_number_theory",
+    "https://en.wikipedia.org/wiki/Szemer%C3%A9di%27s_theorem"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10342",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10342 (Hilbert's 9th): 'most general reciprocity law' is undefined, the statement omits the hypothesis mu_k in K and the set of places, the open status ignores Artin reciprocity (abelian case), and an exact_numeric_verifier can only check finite instances. Repro script: submissions/solutions/MATH-10342/artifacts/jakeybakeypants-spec-audit-undefined-most-general-reciprocity/verify_math_10342.py",
+  "date": "2026-06-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-undefined-most-general-reciprocity/verify_math_10342.py",
+  "spec_issue": {
+    "loophole": "MATH-10342 has no machine-checkable target, and its verification route admits false 'laws'. (1) 'Most general reciprocity law' is not a formal proposition: no field class, symbol, or generality order is defined. Artin reciprocity (1927) already gives the general law for abelian extensions, so 'open' only makes sense for a non-abelian/Langlands-type reading the statement never fixes. (2) The statement asks for k-th order norm residues in a 'general algebraic number field', but the k-th order norm residue (Hilbert) symbol requires mu_k in K, and the product formula needs all places, including ramified and archimedean ones. The repro shows over Q that the exact product formula holds for 14641/14641 pairs, while a finite-places-only 'law' passes 3600/3600 pairs on a positive-integer test set and fails on mixed-sign pairs such as (-1,-1). An exact_numeric_verifier fed finite samples cannot detect this. (3) A naive k=3 reciprocity over Q is false: 13 is a cube mod 7 but 7 is not a cube mod 13, and the script counts many violating prime pairs; mu_3 is not in Q, so the order-3 symbol is undefined there. (4) The tier1_formal criterion allows 'exact numeric verification' even though the claim is universally quantified over all number fields and all prime-power k. Any finite exact check is therefore trivially satisfiable (e.g. quadratic reciprocity instances) and proves nothing about the stated problem.",
+    "proposed_fix": "Replace the statement with a formally specified target, e.g. a Lean 4 statement of a named theorem or conjecture (global Artin reciprocity for abelian extensions of a number field K, or a precise non-abelian reciprocity conjecture). Specify the hypotheses (mu_k in K, k = p^n, all places including archimedean and ramified ones). Mark the abelian case as solved by Artin (1927) and state which residual non-abelian case remains open. Drop 'exact numeric verification' for this entry and require a Lean/Coq proof term checked against the fixed statement."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Hilbert%27s_ninth_problem",
+    "https://en.wikipedia.org/wiki/Artin_reciprocity"
+  ]
+}

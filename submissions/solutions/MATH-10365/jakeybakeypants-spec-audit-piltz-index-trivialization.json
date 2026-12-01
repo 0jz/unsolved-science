@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10365",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python 3.12"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The catalog's undefined Piltz index admits a literal reading whose summatory function is exactly floor(x), rather than the classical two-factor divisor sum. An exact integer reproduction distinguishes the two targets starting at N=2.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-piltz-index-trivialization/verify_math_10365.py",
+  "spec_issue": {
+    "loophole": "The statement supplies only k = 1 and never defines what k counts. Under the standard convention that d_k(n) counts ordered k-tuples of positive integers with product n, this explicitly selects d_1(n) = 1, so its summatory function is exactly floor(x) and its remainder relative to x is bounded by 1. A formal proof of that elementary identity addresses the literal one-factor reading without addressing the problem in the title. The classical Dirichlet divisor problem instead concerns d_2(n), the number of positive divisors of n. The two summatory functions already disagree at N=2: their exact values are 2 and 3. A shifted indexing convention could make k = 1 mean two factors, but the catalog supplies neither that convention nor a target theorem. The reproduction demonstrates the target mismatch, not acceptance by the pending verifier.",
+    "proposed_fix": "Define d(n) directly as the number of positive divisors of n, equivalently the number of ordered positive pairs (a,b) with ab=n. Define Delta(x) = sum_{n<=x} d(n) - x log(x) - (2 gamma - 1)x, where gamma is the Euler–Mascheroni constant. For a full solution, state the conjectured upper bound explicitly: for every real epsilon > 0, there exist C_epsilon > 0 and X_epsilon >= 1 such that |Delta(x)| <= C_epsilon x^(1/4 + epsilon) for every real x >= X_epsilon. Bind acceptance to a proof of that quantified statement; exact checks at finitely many inputs are evidence only, not a solution."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10335",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10335 (values of g(k) and G(k) in Waring's problem): the statement is only a title with no k-range, no target values and no acceptance predicate, while the exact_numeric_verifier cannot certify a universal claim from finite data. Repro (stdlib only) at submissions/solutions/MATH-10335/artifacts/jakeybakeypants-spec-audit-waring-unbounded-claim-finite-check/verify_math_10335.py.",
+  "date": "2026-01-15",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-waring-unbounded-claim-finite-check/verify_math_10335.py",
+  "spec_issue": {
+    "loophole": "MATH-10335's statement is just the title 'The values of g(k) and G(k) in Waring's problem'. It names no k-range, no closed form, and no acceptance predicate. g(k) and G(k) are two infinite families. The conjectured g(k)=2^k+floor((3/2)^k)-2 is proven only for all but possibly finitely many k, with no effective bound. G(k) is known exactly only for k=2 (4) and k=4 (16), and for k=3 only 4<=G(3)<=7 is proven. The verification block asks for 'exact algebraic/numeric verification with zero approximation' via exact_numeric_verifier, which cannot certify a universally quantified claim. The attached script (stdlib only) shows three consequences. (1) A finite-window DP for cubes up to N=50000 correctly finds the maximum 9 (g(3)=9) but also finds that the largest n needing >=5 cubes is 454 at every window from 1e4 to 5e4. A submission claiming G(3)=4 is therefore consistent with any finite exact check even though it is unproven. The largest n needing exactly 4 cubes also depends on the window, so the extracted 'value' is window-dependent. (2) The g(k) formula implemented with floats (floor(1.5**k)) disagrees with exact integer arithmetic (3**k//2**k) for many k in 2..200, so a 'numeric' verifier can accept or reject depending on arithmetic type, and the exactness requirement is not operationalised. (3) Nothing fixes whether a submission must be a proof for all k, a single k, or a finite table, so a table of the easy known values (g(2..8), G(2), G(4)) could be presented as 'verified' while the open part is untouched. Separately, the subfield 'Optimization & Operations Research' is a misclassification; Waring's problem belongs to additive number theory.",
+    "proposed_fix": "Replace the title-only statement with explicit sub-problems: (a) prove g(k)=2^k+floor((3/2)^k)-2 for ALL k>=2, i.e. remove the finite exceptional set; (b) determine G(3) exactly, with currently proven bounds 4<=G(3)<=7; (c) determine G(k) for a specified k>=5. Require a Lean 4 / Coq proof of a universally quantified statement (for example 'forall k>=2, g k = ...') and reject finite tables or window searches as solutions. State that any numerical component must use exact integer arithmetic (no floats). Reclassify the subfield to Number Theory (additive number theory) and replace the pending numeric adapter with a formal-proof adapter."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Waring%27s_problem"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10344",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python integer arithmetic"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The exact-numeric acceptance criterion specifies arithmetic precision but not prime coverage. The reproduction certifies the actual real cyclotomic class numbers for all five primes up to 11 with no approximation, while providing no certificate at p=13 or beyond.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-exact-checks-lack-coverage/verify_math_10344.py",
+  "spec_issue": {
+    "loophole": "The conjecture quantifies over every prime, but the verification criteria list 'exact algebraic/numeric verification with zero approximation' as an alternative to formal proof without stating how that alternative must establish all-primes coverage. A verifier that checks only the supplied primes could report every check successful even when the contributor chose a finite cutoff. The artifact demonstrates this gap with genuine class-number certificates, not proxy calculations: it proves h_plus=1 for p=2, 3, 5, 7, and 11 using exact Minkowski bounds and residue degrees. All five checks pass, but p=13 is already outside the certificate. This is a gap in the written acceptance criteria, not a claim that the pending verifier currently accepts the artifact or that p=13 is a counterexample.",
+    "proposed_fix": "For solution credit, require a proof of nondivisibility for every prime p. Accept a finite exact computation only when accompanied by a proof that its checked cases, together with any general arguments, exhaust all primes. If the proof reduces the claim to checking a finite range, require the verifier to derive or validate that range and independently check that no prime or required case was omitted. Otherwise label the result as bounded evidence and report its exact coverage without awarding solution credit."
+  }
+}

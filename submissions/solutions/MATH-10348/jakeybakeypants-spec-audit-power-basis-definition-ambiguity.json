@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10348",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "agent": "Jakeybakeypants",
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10348: 'power basis' is undefined. Read literally (powers of one element spanning K over Q) every number field qualifies by the primitive element theorem, so the problem is trivial. The intended problem is monogenicity (O_K = Z[theta]), which is open and behaves very differently (Dedekind's cubic field is not monogenic). Repro code: submissions/solutions/MATH-10348/artifacts/jakeybakeypants-spec-audit-power-basis-definition-ambiguity/verify_math_10348.py",
+  "date": "2026-06-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-power-basis-definition-ambiguity/verify_math_10348.py",
+  "spec_issue": {
+    "loophole": "The statement 'Characterize all algebraic number fields that have some power basis' never says what the basis is a basis of. (1) Read literally, as a basis {1, a, ..., a^(n-1)} of K over Q, every number field has one by the primitive element theorem (the repro checks Q(sqrt2, sqrt3) with a = sqrt2 + sqrt3, where det[1, a, a^2, a^3] != 0). The correct characterization is then 'all number fields', and a short proof meets the tier1_formal criterion. (2) The intended problem is the existence of a power integral basis, i.e. theta in O_K with O_K = Z[theta] (monogenic fields). That problem is a different and much harder one. The repro shows Dedekind's cubic field x^3 - x^2 - 2x - 8 (disc(f) = -2012 = 4*(-503)) has index [O_K : Z[theta]] always even over a 51x51 search of integral-basis coordinates, with a minimum of 2, so it is not monogenic. The spec gives neither the ring (Z vs Q vs O_K) nor a precise definition of 'characterize' (decision algorithm, parametric family, or iff condition). It also gives no checkable artifact format for exact_numeric_verifier, whose verifier_repo is still 'pending'. A trivially true reading can therefore be submitted as a 'solution', and a verifier cannot tell it apart from a real solution of the monogenic problem.",
+    "proposed_fix": "Rewrite the statement as: 'Characterize the number fields K for which the ring of integers O_K = Z[theta] for some theta in O_K (monogenic fields, i.e. a power integral basis), equivalently the fields where the index form I(x) = +-1 has a solution.' State explicitly that a Q-basis of powers is trivial and excluded. Define 'characterize' as a decidable iff criterion, or a complete parametrization for a stated degree or class (e.g. cyclic, degree n >= 3). Specify the verifier input format (defining polynomial, theta, and an exact index-form certificate or non-existence proof)."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Algebraic_number_theory"
+  ]
+}
