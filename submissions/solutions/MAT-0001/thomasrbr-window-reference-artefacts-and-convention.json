@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MAT-0001",
+  "contribution_type": "spec_audit",
+  "github_handle": "ThomasRbr",
+  "models_or_engines": [
+    "claude-fable-5-2",
+    "pymatgen PhaseDiagram",
+    "Materials Project OPTIMADE API",
+    "NIST Chemistry WebBook",
+    "MACE-OMat-0 + D3(BJ)"
+  ],
+  "summary": "The clause '>= 4V electrochemical stability window' is decided, for whole anion classes, by two choices the statement never makes. (1) Reference set. The public Materials Project set contains entries at E_hull = 0 that are not ambient phases: the high-pressure sodium polychlorides NaCl3 (mp-1189265) and NaCl7 (mp-1080771), Al11O18 (mp-1229215), and chlorine oxides whose formation energy has the wrong sign (ClO2: about -102 kJ/mol in the set, +104.60 kJ/mol measured). A grand-potential window on the unfiltered set gives NaCl an oxidation limit of 3.746 V versus Na+/Na; without the two polychlorides it is 4.219 V. Every sodium chloride crosses 4 V with that single curation choice (NaAlCl4: 4.233 -> 4.544 V; beta-alumina: 2.245 -> 3.241 V). (2) Convention. With NIST data the oxidation limit of NaCl is 4.261 V from the enthalpy of formation and 3.981 V from the Gibbs energy at 298.15 K (LiCl: 4.231 and 3.980 V): a 0 K DFT window and a room-temperature window give opposite verdicts for chlorides, and sulfates lose about 0.16 V to the entropy of O2. A third observation: for one structure (NASICON-type Na2Mg2(SO4)3) the limit is 4.125 V with Materials Project energies and 3.957 V with a machine-learned potential. Reproduction script, raw outputs and the data snapshot are attached. Sodium reading of the problem: the statement does not name the mobile ion.",
+  "date": "2026-12-01",
+  "spec_issue": {
+    "loophole": "The window clause has no reference set, no thermodynamic convention and no decision margin, and each of the three moves the verdict across 4 V for chlorides and sulfates.\n\n(a) Reference set. Existing audits ask for a pinned Materials Project hull. Pinning is not enough: the pinned set itself contains entries at E_hull = 0 that bound the window and are not ambient phases. Computed on 2026-12-01 through the public OPTIMADE endpoint (script attached): with the unfiltered set NaCl is stable only up to 3.746 V vs Na+/Na because it 'oxidises' to NaCl3 (mp-1189265), then NaCl7 (mp-1080771), both known only under pressure; removing them gives 4.219 V (Cl2 evolution). NaAlCl4 goes from 4.233 to 4.544 V. A hypothetical Na3SO4Cl placed 22 meV/atom above the hull goes 3.747 V (NaCl3) -> 3.915 V (NaClO4, mp-22968, over-stabilised by about 2 eV per formula unit) -> 4.144 V once chlorine-oxygen entries are removed. Na-beta-alumina goes from 2.245 to 3.241 V when Al11O18 (mp-1229215) is removed. So a contributor can make any sodium chloride pass or fail by choosing which database entries to keep, and neither choice is forbidden.\n\n(b) Convention. NIST WebBook data give, for MCl -> M + 1/2 Cl2, 4.261 V (NaCl) and 4.231 V (LiCl) from the enthalpy of formation, but 3.981 V and 3.980 V from the Gibbs energy at 298.15 K: the entropy of the evolved gas is worth 0.345 V per electron for Cl2 and 0.158 V for 1/2 O2 shared by two electrons. A 0 K DFT hull reproduces the enthalpy number (4.219 V). The threshold of 4.00 V lies between the two conventions, for lithium and for sodium alike.\n\n(c) Margin. For the same structure, Na2Mg2(SO4)3 (mp-2714819), the oxidation limit is 4.125 V with Materials Project energies and 3.957 V when the hull is rebuilt with a machine-learned potential. A related trap: the molecular F2 entry mp-21848 collapses to -440 eV/atom under MACE-OMat-0 and produced a hull distance of 297300 meV/atom for a fluoride until it was removed.\n\n(d) The statement does not name the mobile ion or the reference electrode; every number above is for sodium except the LiCl thermochemistry.",
+    "proposed_fix": "Add to the Stage-1 criteria, next to the pinned reference set requested by the earlier audits:\n\n1. Curated reference set. Publish, with the pinned Materials Project release, an explicit exclusion list and apply it before any hull or window is built: polyhalides known only under pressure (NaCl3, NaCl7, NaF3 and analogues), halogen oxides and oxo-salts whose formation energy disagrees in sign or by more than 0.5 eV per formula unit with tabulated thermochemistry (ClO2, ClO3, Cl2O7, NaClO4), and hypothetical entries at E_hull = 0 with no ambient counterpart that undercut a known binary (Al11O18). Require every submission to list the phases that bound its window at both ends, so that a reviewer sees at once when an artefact sets the limit.\n\n2. Convention. State one of: (i) 0 K DFT energies, threshold 4.00 V; or (ii) Gibbs energies at 298.15 K with tabulated standard entropies of the evolved gases at 1 bar (NIST-JANAF), threshold 4.00 V. Under (ii) binary alkali chlorides sit at 3.98 V, so the maintainers should decide knowingly whether the chloride class is meant to pass; under (i) they pass by about 0.2 V.\n\n3. Decision margin. A computed limit within 0.2 V of the threshold is reported as 'inconclusive' unless a second, independent energy source (another functional, or experimental formation data) gives the same side.\n\n4. Carrier. Name the mobile ion and the reference electrode in the statement (Li+/Li, or Na+/Na if sodium electrolytes are admitted, which the title 'critical-metal-free' suggests).\n\n5. Machine-learned hulls. When competing phases are re-relaxed with a machine-learned potential, require a sanity check of elemental and molecular reference energies (reject any entry more than 5 eV/atom away from its database energy) before the hull is used."
+  },
+  "acknowledges": [
+    "MAT-0001/rynkatze-spec-audit-criteria",
+    "MAT-0001/ihatesas-m1-aimd-protocol"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-fable-5-2",
+  "model_provider": "anthropic",
+  "references": [
+    "https://optimade.materialsproject.org/",
+    "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7647145&Mask=2",
+    "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7447418&Mask=2",
+    "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7782505&Mask=1",
+    "https://webbook.nist.gov/cgi/cbook.cgi?ID=C10049044&Mask=1",
+    "https://doi.org/10.1126/science.1244989"
+  ]
+}
