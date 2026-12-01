@@ -103,8 +103,8 @@ def find_duplicates(results: list[sl.Result], targets: set[str]) -> None:
                 seen.setdefault(r.payload_sha256, r.path)
 
 
-def _base_handle(base: str | None, path: str) -> str | None:
-    """github_handle of `path` on the base ref, or None when the file is new in this PR."""
+def _base_submission(base: str | None, path: str) -> dict | None:
+    """Parsed submission JSON of `path` on the base ref, or None when new in this PR."""
     if not base:
         return None
     try:
@@ -115,7 +115,13 @@ def _base_handle(base: str | None, path: str) -> str | None:
         data = json.loads(blob)
     except json.JSONDecodeError:
         return None
-    return str(data.get("github_handle") or "").strip() if isinstance(data, dict) else None
+    return data if isinstance(data, dict) else None
+
+
+def _base_handle(base: str | None, path: str) -> str | None:
+    """github_handle of `path` on the base ref, or None when the file is new in this PR."""
+    data = _base_submission(base, path)
+    return str(data.get("github_handle") or "").strip() if data is not None else None
 
 
 def apply_attribution_guard(results: list[sl.Result], pr_author: str | None, base: str | None = None) -> None:
@@ -141,14 +147,27 @@ def apply_attribution_guard(results: list[sl.Result], pr_author: str | None, bas
             )
 
 
-def apply_claim_guard(results: list[sl.Result]) -> None:
+def apply_claim_guard(results: list[sl.Result], base: str | None = None) -> None:
     """First-verified-wins guard (PR / explicit mode): compare each new file with the
     submissions already on main. Merged history is never re-judged."""
-    targets = {r.path for r in results}
-    existing = claim_guard.load_existing((sl.rel(p), p) for p in sl.all_submission_files() if sl.rel(p) not in targets)
+    rejudged: set[str] = set()
+    for r in results:
+        if not r.data or "/solutions/" not in f"/{r.path}":
+            continue
+        orig = _base_submission(base, r.path)
+        if (
+            orig is not None
+            and orig.get("contribution_type") == r.data.get("contribution_type")
+            and orig.get("problem_id") == r.data.get("problem_id")
+            and orig.get("milestone_id") == r.data.get("milestone_id")
+        ):
+            # Maintainer metadata edit (e.g. adding triage) on an already-merged submission.
+            continue
+        rejudged.add(r.path)
+    existing = claim_guard.load_existing((sl.rel(p), p) for p in sl.all_submission_files() if sl.rel(p) not in rejudged)
     accepted: list[tuple[str, dict]] = []
     for r in sorted(results, key=lambda x: x.path):
-        if not r.data or "/solutions/" not in f"/{r.path}":
+        if r.path not in rejudged:
             continue
         errors, review = claim_guard.check(r.path, r.data, existing + accepted)
         for e in errors:
@@ -223,8 +242,9 @@ def main() -> int:
     ]
     find_duplicates(results, {r.path for r in results})
     if args.base or args.files:
-        apply_attribution_guard(results, args.pr_author, args.base if not args.files else None)
-        apply_claim_guard(results)
+        base_ref = args.base if not args.files else None
+        apply_attribution_guard(results, args.pr_author, base_ref)
+        apply_claim_guard(results, base_ref)
     notes += resolver.notes
 
     mode = f"diff vs {args.base}" if args.base and not args.files else ("explicit files" if args.files else "all submissions")
