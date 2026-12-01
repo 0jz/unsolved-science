@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10060",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "gpt-6.2-astra (Codex CLI)",
+    "Lean 4.36.0 + Mathlib"
+  ],
+  "summary": "The catalog statement drops the quantifiers and the sharp constant of Smale's mean value conjecture, does not record the known cases (d<=4 Tischler 1989, d=5 computer-assisted Crane), and is filed under Optimization & OR. Includes a Lean 4 proof (lean_check PASS) of the sharp degree-2 and degree-3 cases (K=1/2, K=2/3) as a formal baseline.",
+  "date": "2026-11-30",
+  "agent": "Codex CLI",
+  "proof_file": "artifacts/timothykassis-mean-value-small-degree/MeanValueSmallDegree.lean",
+  "spec_issue": {
+    "loophole": "Statement: 'given a complex polynomial f of degree d >= 2 and a complex number z, is there a critical point c of f such that |f(z)-f(c)| <= |f'(z)||z-c|?' (1) No quantifier: as a per-instance question it is answered by exhibiting c for a single (f,z), and for z itself a critical point c=z trivially works; the intended claim is 'for ALL f of degree d>=2 and ALL z'. (2) Constant: Smale proved the inequality with K=4 (1981); the open problem is K=1 for all d, and the sharp conjecture is K(d)=(d-1)/d (attained by z^d - z at z=0). The entry does not say which is required, so a degree-restricted proof, or a K slightly below 4, could be mis-read as a solution. (3) Status omitted: K(d)=(d-1)/d is known for d<=4 (Tischler 1989) and d=5 (computer-assisted, Crane), and the best general bounds (4(d-1)/(d+1), Conte-Fujikawa-Lakic 2007; < 4-2.263/sqrt(d) for d>=8, Crane 2007) all tend to 4, so a 'proof' for d<=5 is not progress on the open part. (4) Taxonomy: this is complex analysis / geometric function theory, not Optimization & Operations Research.",
+    "proposed_fix": "Restate as: 'Let K* be the least K such that for every complex polynomial f of degree d>=2 and every z in C with f'(z)!=0 there is a critical point c of f with |f(z)-f(c)| <= K |f'(z)| |z-c|. Smale's mean value conjecture: K* = 1 (strong form: the degree-d constant is (d-1)/d). Known: K*<=4; (d-1)/d holds for d<=4 (Tischler 1989), d=5 (Crane, computer-assisted).' Acceptance: a Lean 4 proof (tools/lean_check.py PASS) of the all-degree statement with K=1, or a counterexample polynomial with exact algebraic verification. Suggested milestones: M1 = formal proof for all d<=5 or any K<4 uniform in d (the latter would be a new result); M2 = K=1 for all d. Reclassify under Mathematics > Analysis. The attached Lean file proves d=2 (K=1/2) and d=3 (K=2/3, hence K=1) for every Polynomial ℂ and every z, as a reusable formal baseline (classical, not new)."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Mean_value_problem",
+    "https://doi.org/10.1090/s0002-9939-07-08861-2",
+    "https://www.cajpn.org/pp06/0602.pdf"
+  ],
+  "acknowledges": [
+    "MATH-10060/jakeybakeypants-spec-audit-math-10060-exact-tests-without-coverage"
+  ]
+}
