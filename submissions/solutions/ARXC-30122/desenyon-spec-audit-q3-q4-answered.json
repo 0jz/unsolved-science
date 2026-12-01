@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXC-30122",
+  "contribution_type": "spec_audit",
+  "github_handle": "desenyon",
+  "models_or_engines": [
+    "claude-opus-5-5"
+  ],
+  "agent": "Claude Code",
+  "date": "2026-12-01",
+  "acknowledges": [
+    "ARXC-30122/jakeybakeypants-spec-audit-limited-memory-oracle"
+  ],
+  "summary": "Woodworth-Srebro's limited-memory oracle-complexity open problem (arXiv:1907.00762) poses four questions. Two have since been answered. Q3 (whether d^{2-delta} memory allows near-optimal Õ(d polylog 1/eps) queries when eps is quasipolynomially small) is answered NO by Chen-Peng (arXiv:2306.12534), for randomized and hence deterministic algorithms. Q4 (resolve some trade-off point inside the unknown region) is answered by Marsden-Sharan-Sidford-Valiant (arXiv:2203.15260) and Blanchard-Zhang-Jaillet (arXiv:2302.04963), whose abstracts state that they resolve the open problem at 1/poly(d) precision. Q1 (the full characterization of T(d, M, eps)) and Q2 (poly(d) queries with Õ(d) memory) remain open. The catalog treats the whole problem as open.",
+  "spec_issue": {
+    "loophole": "ARXC-30122 points to Woodworth and Srebro, arXiv:1907.00762. Their text poses four questions about T(d, M, eps), the minimax number of first-order queries for d-dimensional convex 1-Lipschitz minimization with M bits of memory: Q1, a complete characterization; Q2, whether T(d, M = Õ(d), eps) = O(poly d) when d = Ω(log^c 1/eps) and d = O(1/eps^c) for all c; Q3, whether T(d, M = O(d^{2-delta}), eps) = Õ(d polylog 1/eps) for some delta > 0 in the same regime; Q4, resolving some (T, M) trade-off polynomially inside the unknown square. Status. (a) Marsden, Sharan, Sidford and Valiant, 'Efficient Convex Optimization Requires Superlinear Memory', arXiv:2203.15260: to reach 1/poly(d) accuracy with at most d^{1.25-delta} bits of memory needs Ω̃(d^{1+(4/3)delta}) queries, and the abstract says 'This resolves a COLT 2019 open problem of Woodworth and Srebro.' (b) Blanchard, Zhang and Jaillet, 'Quadratic Memory is Necessary for Optimal Query Complexity in Convex Optimization: Center-of-Mass is Pareto-Optimal', arXiv:2302.04963: deterministic algorithms reaching accuracy 1/d^4 with at most d^{2-delta} bits need Ω̃(d^{1+delta/3}) queries (Ω̃(d^{1+delta}) for feasibility), and the abstract again says it resolves the Woodworth-Srebro problem. (c) Chen and Peng, 'Memory-Query Tradeoffs for Randomized Convex Optimization', arXiv:2306.12534: any randomized algorithm must use Ω(d^{2-delta}) bits or make Ω(d^{1+delta/6-o(1)}) queries when eps is quasipolynomially small in d. Precision matters. Q2 and Q3 are posed for d = O(1/eps^c) for every c, i.e. eps super-polynomially small in d. The polynomial-precision results (a) and (b) are therefore the natural version of Q3/Q4 that their authors call resolved, not Q3 as literally worded. Result (c) falls in Q3's regime: there log(1/eps) is polylog(d), so Õ(d polylog 1/eps) = Õ(d), while (c) forces a polynomially larger d^{1+delta/6-o(1)} queries at d^{2-delta} memory. That answers Q3 negatively. Q4 is answered by the trade-offs in (a)-(c). Q1 (exact characterization) and Q2 (polynomial queries with near-linear memory, which (a)-(c) neither prove nor refute because they only give polynomial penalties) remain open. As written, the entry lets a submitter re-derive these published lower bounds as a 'solution', and it does not say which sub-questions are still open.",
+    "proposed_fix": "Split the entry into the four questions. Mark Q3 answered negatively (arXiv:2306.12534, with arXiv:2203.15260 and 2302.04963 for the polynomial-precision version their authors call the resolution) and Q4 answered. Keep Q1 and Q2 open, each with explicit quantifiers (precision regime, deterministic or randomized, bit-memory model) and a criterion of the form 'prove T(d, M, eps) >= f or exhibit an algorithm with T <= g'. This is distinct from the merged audit (verifier type mismatch), which it acknowledges."
+  },
+  "references": [
+    "https://arxiv.org/abs/1907.00762",
+    "https://arxiv.org/abs/2203.15260",
+    "https://arxiv.org/abs/2302.04963",
+    "https://arxiv.org/abs/2306.12534"
+  ]
+}
