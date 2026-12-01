@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10424",
+  "contribution_type": "spec_audit",
+  "github_handle": "devtechedge",
+  "models_or_engines": [
+    "unknown"
+  ],
+  "date": "2026-12-01",
+  "summary": "Spec audit for MATH-10424. The cataloged statement is a bare yes or no question with no formal predicate, and read literally it is already false for n = 1 and for n = 0. This pins the question to Jones' Conjecture, records the published partial results so that they are not rediscovered, and attaches a reproducible exact scanner that can serve as the missing tier-1 verifier. No claim is made that the conjecture is proved.",
+  "artifact_file": "artifacts/devtechedge-jones-converse/jones_converse.py",
+  "spec_issue": {
+    "loophole": "The cataloged statement, 'Does the converse of Wolstenholme's theorem hold for all natural numbers?', carries no formal predicate, and four things are unpinned. First, the exponent in the congruence is not fixed. Wolstenholme's theorem gives C(2p-1, p-1) = 1 (mod p^3) for every prime p >= 5, so the converse question is about p^3, but 'the converse' also reads at exponent 1 or exponent 2, and at those exponents the converse is already false: every prime power p^k satisfies C(2p^k-1, p^k-1) = 1 (mod p^k), and 27173 = 29 * 937 satisfies C(2n-1, n-1) = 1 (mod n) while failing at n^2 and at n^3. A checker that does not fix the exponent can therefore be handed a statement that is refuted before any work is done. Second, the domain is not fixed. 'All natural numbers' includes n = 1, where C(1,0) = 1 and the modulus n^3 = 1 divides every integer, so the congruence holds trivially although 1 is not prime; and if 0 counts as natural then the modulus is 0, the congruence degenerates to equality, C(-1,-1) = 1, and 0 is not prime either. Under the literal wording the answer is 'no' for a reason that has nothing to do with the conjecture. Third, the binomial coefficient itself is not written down, so C(2n-1, n-1), C(2n, n) and C(2n, n)/2 are all plausible readings and they are not interchangeable: C(2n, n) = 2 (mod n) is a different question with a different answer set, catalogued as OEIS A082180. Fourth, the entry cites 'Wikipedia, List of unsolved problems in mathematics', a one line list entry that drops every qualifier, whereas the open question is the section 'The converse as a conjecture' in the article on Wolstenholme's theorem. The entry is also marked spec_audit: community_audit_needed and its verifier_repo points at verifiers/pending/math-10424, so tier1_formal is asking for exact verification of a statement that has no exact content.",
+    "proposed_fix": "Replace the statement with: 'Let n >= 2 be an integer and let b_n = C(2n-1, n-1). Is it true that b_n = 1 (mod n^3) implies n is prime?' This pins the exponent to 3, names the binomial coefficient, excludes n = 0 and n = 1, and matches the formulation used in the literature, where the same question is called Jones' Conjecture (Hussein, Integers 18 (2018) A94): for every n >= 5, b_n = 1 (mod n^3) if and only if n is prime. The entry should also carry the boundary facts a checker needs. Wolstenholme (1862) gives the forward direction for primes p >= 5. The forward direction is false at n = 2 and at n = 3, because b_2 = 3 is not 1 mod 8 and b_3 = 10 is not 1 mod 27, so the threshold n >= 5 is not cosmetic and the statement should say n >= 5 rather than n >= 2. The exponent must be part of the statement rather than left to the reader, because at exponent 1 the converse is false and at exponent 2 it is false as well. The published results below should be recorded so that they are not rediscovered: the converse holds for every even n; it holds for n = m * p^k whenever p is an odd prime and p^a < m < p^(a+1) < 2m for some a >= 0 (Hussein 2018, Proposition 4, generalising Helou and Terjanian 2008), which covers the product of two consecutive primes; it holds for every prime power p^k with p^k <= 10^9 (Trevisan and Weber 2001); and it has been verified computationally for every n <= 10^9 (Trevisan and Weber 2001, 'Testing the converse of Wolstenholme's Theorem'). Finally, the entry lists verifiers/pending/math-10424, so a tier-1 exact numeric verifier is expected for this problem. The attached scanner implements one, can be dropped in unchanged as verifiers/math-10424/verify.py, and prints a JSON report, so a later submission claiming a counterexample, a residue or a larger bound can be checked by machine rather than by reading."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Wolstenholme%27s_theorem",
+    "https://arxiv.org/abs/1806.05459",
+    "https://oeis.org/A099907",
+    "https://oeis.org/A082180",
+    "https://oeis.org/A088164",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+  ]
+}
