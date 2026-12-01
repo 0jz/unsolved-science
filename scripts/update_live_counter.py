@@ -20,7 +20,23 @@ from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFAULT_OUT = ROOT / "web" / "data" / "live.json"
+MAINTAINERS_PATH = ROOT / "web" / "data" / "maintainers.json"
 MIN_RATE_LIMIT = 100
+
+
+def load_excluded_accounts(path: pathlib.Path | None = None) -> frozenset[str]:
+    """Load lowercase maintainer/bot handles excluded from community activity counts."""
+    target = path or MAINTAINERS_PATH
+    if not target.is_file():
+        return frozenset()
+    try:
+        raw = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return frozenset()
+    accounts = raw.get("accounts") if isinstance(raw, dict) else None
+    if not isinstance(accounts, list):
+        return frozenset()
+    return frozenset(str(a).strip().lower() for a in accounts if str(a).strip())
 
 GRAPHQL_QUERY = """
 query LiveActivity($owner: String!, $name: String!, $since: GitTimestamp!) {
@@ -61,16 +77,21 @@ query LiveActivity($owner: String!, $name: String!, $since: GitTimestamp!) {
 """
 
 
-def compute_live_metrics(payload: dict[str, Any], now: dt.datetime) -> dict[str, Any]:
+def compute_live_metrics(
+    payload: dict[str, Any],
+    now: dt.datetime,
+    excluded: frozenset[str] | None = None,
+) -> dict[str, Any]:
     """Compute exact 60-minute contributor and CI-in-progress counts from GraphQL data."""
     cutoff = now - dt.timedelta(minutes=60)
+    excluded_set = load_excluded_accounts() if excluded is None else excluded
     repo = (payload.get("data") or {}).get("repository") or {}
     active_users: set[str] = set()
 
     history = (((repo.get("defaultBranchRef") or {}).get("target") or {}).get("history") or {}).get("nodes") or []
     for node in history:
         login = (((node or {}).get("author") or {}).get("user") or {}).get("login")
-        if login:
+        if login and str(login).lower() not in excluded_set:
             active_users.add(str(login).lower())
 
     open_prs_in_ci = 0
@@ -78,14 +99,15 @@ def compute_live_metrics(payload: dict[str, Any], now: dt.datetime) -> dict[str,
     for pr in prs:
         if not isinstance(pr, dict):
             continue
+        login = ((pr.get("author") or {}).get("login") or "").strip().lower()
+        if login in excluded_set:
+            continue
         upd_raw = pr.get("updatedAt")
         if upd_raw:
             try:
                 upd = dt.datetime.fromisoformat(str(upd_raw).replace("Z", "+00:00"))
-                if upd >= cutoff:
-                    login = ((pr.get("author") or {}).get("login") or "").strip()
-                    if login:
-                        active_users.add(login.lower())
+                if upd >= cutoff and login:
+                    active_users.add(login)
             except ValueError:
                 pass
         commits = (pr.get("commits") or {}).get("nodes") or []

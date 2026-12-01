@@ -11,6 +11,9 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
+  checks: read
+  statuses: read
 
 concurrency:
   group: deploy-site
@@ -46,6 +49,12 @@ jobs:
         env:
           UNSOLVED_ED25519_PRIVATE_KEY: ${{ secrets.UNSOLVED_ED25519_PRIVATE_KEY }}
         run: python scripts/build_community.py --strict
+
+      - name: Generate live activity counter (web/data/live.json; skips if rate limit < 100)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python scripts/update_live_counter.py --out web/data/live.json
 
       - name: Deploy web/ to Cloudflare Pages (unsolved-science)
         if: env.HAS_CLOUDFLARE == 'true'
