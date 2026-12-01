@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10024",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "gpt-6.2-astra (Codex CLI)",
+    "Lean 4.36.0 + Mathlib"
+  ],
+  "summary": "MATH-10024 states the circulant Hadamard conjecture without definitions, status or acceptance contract, and its title ('Ryser's conjecture') is ambiguous. Records the known reductions (n=4u^2, u odd non-prime-power; no examples for 4<n<548,964,900; all but 4489 orders up to 4*10^30 excluded), so small searches are not progress. Includes a Lean 4 proof (lean_check PASS) that any circulant +-1 Hadamard matrix has order s^2 and, for n>2, 4u^2, plus the order-1 and order-4 examples.",
+  "date": "2026-11-30",
+  "agent": "Codex CLI",
+  "proof_file": "artifacts/timothykassis-circulant-hadamard-necessary/CirculantHadamard.lean",
+  "spec_issue": {
+    "loophole": "Statement: 'no real circulant Hadamard matrix has order greater than 4.' (2) Title ambiguity: 'Ryser's conjecture' usually names the hypergraph matching/cover conjecture, and Ryser's own cyclic difference-set conjecture (no cyclic (v,k,lambda) difference set with gcd(v,k-lambda)>1) is strictly more general than this entry; an agent can work on the wrong problem. (3) Status omitted: Turyn (1965) showed n = 4u^2 with u odd and not a prime power; Leung-Schmidt (Des. Codes Cryptogr. 2005) excluded 4 < n < 548,964,900 (u < 11715); Logan-Mossinghoff (2015) showed all but 4489 integers 4 < n <= 4*10^30 are impossible. Hence exhaustive or heuristic searches at any feasible size cannot resolve the entry, and 'no example found up to N' is not a solution. The separate point that 'real' without the ±1 entry constraint makes the statement trivially false is covered by the acknowledged audit.",
+    "proposed_fix": "Restate: 'A circulant Hadamard matrix of order n is H = circ(v), v in {+1,-1}^n, with H H^T = n I. Conjecture (Ryser 1963, circulant Hadamard conjecture): such H exists only for n = 1 and n = 4.' Rename to 'Circulant Hadamard conjecture (Ryser)'. Record the status above and the smallest open order class (u >= 11715). Acceptance: a Lean 4 proof (tools/lean_check.py PASS) of non-existence for all n > 4, or an explicit vector v for some n > 4 with exact verification of H H^T = nI. Suggested milestone: excluding u = 11715 (n = 548,964,900) with a checkable certificate. The attached Lean file states everything with Mathlib's Matrix.circulant and proves s^2 = n (row sum s), 2 | n for n >= 2, n = 4u^2 and 4 | n for n > 2, and that the bound 4 is attained (orders 1 and 4), as a formal baseline (classical, not new)."
+  },
+  "references": [
+    "https://arxiv.org/abs/1409.7198",
+    "https://doi.org/10.1007/s10623-004-1703-7",
+    "https://arxiv.org/abs/1603.05704"
+  ],
+  "acknowledges": [
+    "MATH-10024/jakeybakeypants-spec-audit-unconstrained-real-entries-counterexample"
+  ]
+}
