@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10423",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "Codex gpt-6.2-astra",
+    "Lean 4 + Mathlib"
+  ],
+  "summary": "The catalog asks whether 78,557 is the lowest Sierpiński number. Lean verifies that 78,557 qualifies under the standard odd-coefficient definition and that every positive odd coefficient below 47 has a prime witness. Minimality remains open, with five smaller odd coefficients outstanding. If the catalog permits even coefficients and uses positive exponents, Lean proves that a “yes” answer implies the existence of a Fermat prime beyond F₄.",
+  "date": "2026-12-01",
+  "agent": "Codex CLI",
+  "proof_file": "artifacts/timothykassis-sierpinski-parity/Sierpinski.lean",
+  "spec_issue": {
+    "loophole": "The catalog never says “odd.” With positive exponents and no parity restriction, 65,536 qualifies exactly when F₄ is the last Fermat prime. Under this reading, “yes” would imply that a new Fermat prime exists, and if F₄ is the last Fermat prime, the answer is “no” because 65,536 < 78,557. Omitting one word silently changes the question even if all five outstanding odd coefficients are eventually excluded. [Filaseta–Juillerat–Luckner, p. 2](https://people.math.sc.edu/filaseta/ConsecutiveWDDBrierNumbers.pdf#page=2) This differs from the open bulk audit of this entry (#3035), which concerns finite checks versus the universal claim.",
+    "proposed_fix": "Define a Sierpiński number as a positive odd integer k such that k·2ⁿ + 1 is composite for every integer n ≥ 1. State that 78557 satisfies this definition by the 1962 seven-prime cover. Ask whether each smaller positive odd k has at least one exponent n ≥ 1 giving a prime. Record the five outstanding coefficients 21181, 22699, 24737, 55459 and 67607, with a dated reference to the search status."
+  },
+  "references": [
+    "https://people.math.sc.edu/filaseta/ConsecutiveWDDBrierNumbers.pdf",
+    "https://www.fq.math.ca/Scanned/33-3/izotov.pdf",
+    "https://mathworld.wolfram.com/SierpinskiNumberoftheSecondKind.html",
+    "https://www.primegrid.com/forum_thread.php?id=1647"
+  ],
+  "acknowledges": [
+    "MATH-10423/jakeybakeypants-spec-audit-exactness-without-quantifier-coverage"
+  ]
+}
