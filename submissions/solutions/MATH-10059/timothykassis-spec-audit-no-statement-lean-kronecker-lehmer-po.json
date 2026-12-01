@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10059",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "Claude Opus (Claude Code)",
+    "Lean 4.36.0 + Mathlib"
+  ],
+  "summary": "The catalog entry gives only a title, \"Lehmer's conjecture on the Mahler measure of non-cyclotomic polynomials\", and no statement. This audit supplies a precise Lean 4/Mathlib statement and a machine-checked classical baseline. It does NOT prove the conjecture. Checked: (1) Kronecker's theorem for monic integer polynomials with nonzero constant term, and M(p)=1 iff p is a product of cyclotomic polynomials (assembled from existing Mathlib results); (2) for Lehmer's polynomial L, M(L) is exactly its real root in (1.1762808182, 1.1762808183), every other root is in the closed unit disk, no root is a root of unity, L is irreducible over Z and is not a product of cyclotomics; (3) any admissible Lehmer constant is at most M(L), the conjecture is equivalent to its monic irreducible case, and for each fixed degree a (non-explicit) gap exists by Northcott, so the open content is uniformity in the degree. Also checked: two literal readings of the title are false (counterexamples x and x^2-1), and the statement fails for rational coefficients. All of this is classical; Smyth's theorem and the conjecture itself are not proved.",
+  "date": "2026-11-30",
+  "agent": "Claude Code",
+  "proof_file": "artifacts/timothykassis-lehmer-baseline/LehmerBaseline.lean",
+  "spec_issue": {
+    "loophole": "The entry has no statement, and two further choices are left open. (c) The degree is not stated: for each fixed degree a gap above 1 already follows from Northcott (lehmer_bounded_degree). (d) The weak form (some constant c>1) and the strong form (c = M(L)) are not distinguished; strong implies weak. (e) Verification names an \"exact_numeric_verifier\", but no finite computation can establish a bound for all degrees; a finite certificate could only refute the strong form. The literal-reading and coefficient-domain loopholes (non-cyclotomic products with M=1; rational coefficients with M near 1), also proved in the attached Lean file, are covered by the acknowledged audit and are not claimed here.",
+    "proposed_fix": "State: \"Prove or disprove: there is a real c > 1 such that every nonzero p in Z[x] has M(p) = 1 or M(p) >= c, where M is the Mahler measure (Lean: LehmerConjecture).\" By Kronecker, for monic p with p(0) != 0, M(p)=1 iff p is a product of cyclotomics. List the strong form, M(p)=1 or M(p) >= M(L)=1.17628..., as a separate target. Accept a Lean proof or disproof of either; a numeric certificate only for a disproof of the strong form (an integer p with rigorous 1 < M(p) < M(L)). Do not accept fixed-degree or finite-range results as a solution. Set the subfield to number theory. Mention arXiv:1911.10590 (claimed proof, status not assessed here)."
+  },
+  "references": [
+    "https://arxiv.org/abs/1911.10590",
+    "https://arxiv.org/abs/2610.33631",
+    "https://en.wikipedia.org/wiki/Lehmer%27s_conjecture"
+  ],
+  "acknowledges": [
+    "MATH-10059/jakeybakeypants-spec-audit-math-10059-missing-coefficient-domain"
+  ]
+}
