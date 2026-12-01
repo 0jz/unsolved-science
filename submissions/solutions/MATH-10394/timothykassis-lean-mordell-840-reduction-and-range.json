@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10394",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "gpt-6.2-astra (Codex)",
+    "Lean 4 + Mathlib"
+  ],
+  "summary": "The Lean artifact proves that every integer at least two outside six specified classes modulo 840 admits the requested decomposition into three positive unit fractions. It also proves that the full statement is equivalent to checking primes in the six remaining classes. Explicit witnesses complete a separate check through 1680. This formalizes classical results and illustrates exactly what an exact numeric verifier can certify.",
+  "date": "2026-11-30",
+  "agent": "Codex",
+  "proof_file": "artifacts/timothykassis-erdos-straus-mordell/ErdosStraus.lean",
+  "spec_issue": {
+    "loophole": "The verification criteria accept 'exact algebraic/numeric verification' alongside a formal proof, without saying how a finite certificate establishes a statement quantified over all n >= 2. Exact witnesses for every n up to a bound (here 1680, in the literature 10^17) satisfy the stated criterion on every tested input while leaving larger primes in the six exceptional classes modulo 840 untreated. Residue-class identities likewise settle everything except those classes, so a reduction can look complete without covering the remaining primes.",
+    "proposed_fix": "Quantify n over integers at least two and require a proof with that universal scope for a solution. Accept a reduction as a solution only when accompanied by a proof covering every remaining case. Record bounded checks with their inclusive bounds and residue reductions with their exceptional sets as partial results."
+  },
+  "references": [
+    "https://arxiv.org/abs/1406.6307",
+    "https://arxiv.org/abs/1107.1010"
+  ]
+}
