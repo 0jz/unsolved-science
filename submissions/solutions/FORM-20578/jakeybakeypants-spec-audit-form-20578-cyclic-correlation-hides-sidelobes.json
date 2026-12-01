@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20578",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "An exact length-7 binary example shows that two sequences with identical periodic autocorrelation at every lag can receive opposite aperiodic pass/fail verdicts. FORM-20578 specifies exact arithmetic but does not bind the verifier to a correlation observable or a theorem.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20578-cyclic-correlation-hides-sidelobes/verify_form_20578.py",
+  "spec_issue": {
+    "loophole": "The title 'Sequences with good correlations and some open problems' and the Formal Sciences / Cybersecurity & Cryptography classification give context but do not specify the sequence model, boundary convention, or target proposition. The tier1_formal criterion accepts exact verification, yet it does not say what the exact_numeric_verifier must verify. With integer arithmetic, the binary sequences (1,1,1,-1,-1,1,-1) and its one-step rotation both have periodic sidelobes (-1,-1,-1,-1,-1,-1), while their aperiodic peak magnitudes are 1 and 2. Thus at an illustrative bound of 1, the rotated sequence passes under the periodic convention and fails under the aperiodic convention. Even checking the entire periodic vector cannot certify the aperiodic verdict. This demonstrates ambiguity in the published criteria, not acceptance by the pending adapter or a claim that the source paper uses that bound.",
+    "proposed_fix": "Select a specific open problem from the cited source and state it as a self-contained proposition. Define the admissible alphabet and lengths, the correlation formula (including whether indices wrap), the lags, normalization, objective and bound, and all quantifiers. Allow rotation-based canonicalization only if the stated observable and constraints are rotation-invariant. Use exact numeric verification for a fixed-instance witness or a certificate that covers a specified finite search space. For an all-length theorem, require a proof or a certificate with a proved reduction covering every quantified case; label finite witness checks as milestones unless the proposition itself is finite."
+  },
+  "references": [
+    "https://doi.org/10.1016/s1571-0653(04)00203-3"
+  ],
+  "model_provider": "openai"
+}

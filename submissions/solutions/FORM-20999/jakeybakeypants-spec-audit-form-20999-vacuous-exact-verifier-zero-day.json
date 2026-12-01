@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20999",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-20999 (systematic review of learned zero-day intrusion detection). The entry is a literature review of an empirical ML topic but is assigned tier1_formal with exact_numeric_verifier and 'zero approximation' criteria. No claim, schema or target quantity is defined, so a literal exact verifier accepts unrelated true identities. Exact rational arithmetic on empirical detection counts is protocol-dependent: a stdlib-only synthetic repro shows zero-day TPR of about 1.0 under random split versus about 0.0 under family-held-out evaluation.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20999-vacuous-exact-verifier-zero-day/verify_form_20999.py",
+  "spec_issue": {
+    "loophole": "FORM-20999 wraps a 2020-2026 systematic review of learned zero-day intrusion detection (an empirical ML/security topic) but is labelled tier1_formal with adapter exact_numeric_verifier and criteria 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. (1) The statement is a generic template and defines no theorem, input schema, target quantity or acceptance predicate, so a literal exact verifier is vacuous: the repro shows the unrelated identity 1/3*3 == 1 passes. (2) Zero-day detection performance is empirical and depends on the unspecified evaluation protocol (split, attack-family leakage, benign/attack prior, threshold, dataset). Exact rational arithmetic over counts is 'exact' but not valid. In the repro (5 seeds, 1-NN on synthetic traffic), the same detector gets mean zero-day TPR of about 1.0 under a random sample split and about 0.0 under leave-one-attack-family-out, both with exact Fraction values that pass a zero-tolerance check. Fixed seeds, dataset choice and split choice can therefore be tuned to claim any result. The tier/adapter does not match the problem type, and essential constraints (family-disjoint splits, temporal ordering, FPR budget, dataset provenance) are missing.",
+    "proposed_fix": "Either reclassify as a non-formal/empirical review entry with no exact verifier, or replace it with a concrete formal problem, for example a precisely defined learnability or detectability theorem for zero-day detection, stated with a Lean/Coq statement or an exact-verifiable input schema. If an empirical benchmark is kept, specify a family-disjoint and time-ordered split, a fixed public dataset with hashes, an FPR budget (e.g. TPR at FPR<=1e-3), multiple seeds with confidence intervals, held-out hidden test families, and a verifier that reruns the submitted detector rather than checking a self-reported exact number."
+  }
+}

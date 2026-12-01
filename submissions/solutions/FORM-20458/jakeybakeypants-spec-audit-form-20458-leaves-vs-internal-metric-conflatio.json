@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20458",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5",
+    "python-stdlib"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-20458 (Out-branchings with Maximal Number of Leaves or Internal Vertices). The statement is a generic template with no formal problem, and tier1_formal / exact_numeric_verifier cannot check an algorithmic open problem. The leaves-vs-internal metrics are conflated: they coincide for exact optima but give opposite approximation guarantees. A finite exact-numeric check is passable by a lookup table. The repro script demonstrates all three.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20458-leaves-vs-internal-metric-conflatio/verify_form_20458.py",
+  "spec_issue": {
+    "loophole": "FORM-20458 names a paper on Max-Leaf and Min-Internal-Vertex out-branchings (algorithms and open problems) but the statement is only a catalog template. It formalizes no concrete problem (no digraph class, objective, parameter, or target bound). Three concrete defects follow. (1) Metric conflation: for any out-branching on n vertices, leaves + internal = n, so exact optima of Max-Leaf and Min-Internal coincide (brute-force confirmed on complete digraphs n=4..6). But approximation and parameterized guarantees are not interchangeable. The same caterpillar branching on the complete digraph with n=2m+1 is a <=2-approximation for leaves (m vs n-1) yet an (m+1)-factor approximation for internal vertices (m+1 vs 1). 'Leaves or internal vertices' in the title leaves it undefined which objective a submission must address. (2) Tier/verifier mismatch: tier1_formal with exact_numeric_verifier and criteria 'Lean/Coq proof or exact numeric verification' cannot certify an algorithmic or parameterized-complexity statement (FPT kernel size, approximation ratio, hardness). A finite exact-numeric check only tests specific instances, and a hard-coded lookup table passes it without any algorithm (the repro shows a cheater passing on n=4,5,6 and failing on unseen n=7). verifier_repo is 'verifiers/pending/', so no verifier or schema exists to constrain payloads. (3) Missing constraints: root handling (whether a degree-1 root counts as a leaf), the graph class (general digraph vs acyclic), and whether the parameter is the leaf count k or the internal count k are all unspecified. These choices change complexity (FPT in k leaves vs different kernels for internal vertices).",
+    "proposed_fix": "Replace the template with one explicit theorem-style statement, e.g. 'For every digraph D and root r, decide whether D has an r-out-branching with at least k leaves, in time f(k)*poly(n)', or 'give a polynomial-time c-approximation for Min-Internal out-branching with c<2'. Fix the objective (leaves vs internal), the parameter, the graph class and the root-leaf convention. Pair it with a Lean/Coq formal statement and proof, or with an instance-family verifier that checks a certificate (out-branching, leaf count) against hidden or randomized instances plus an asymptotic bound. Drop exact_numeric_verifier unless the target is a single exact constant."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.endm.2009.02.011"
+  ]
+}

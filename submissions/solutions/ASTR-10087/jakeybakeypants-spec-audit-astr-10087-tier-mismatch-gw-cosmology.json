@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10087",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "summary": "Spec audit of ASTR-10087 ('How will measurements of gravitational waves impact cosmological models?'): identifies a severe verification-tier mismatch (tier1_formal with exact_numeric_verifier and 'zero approximation' applied to an open-ended empirical astrophysics question), missing observable/parameter definitions causing unidentifiability, and incompatibility with GW standard-siren noise and inclination-distance degeneracy.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-astr-10087-tier-mismatch-gw-cosmology/verify_astr_10087.py",
+  "spec_issue": {
+    "loophole": "ASTR-10087 pairs a broad, open-ended empirical astronomy question ('How will measurements of gravitational waves impact cosmological models?') with tier1_formal and exact_numeric_verifier requiring 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. First, an empirical forecast about future gravitational-wave observations cannot be proven formally in Lean 4/Coq or verified with zero approximation. Second, the specification defines no concrete observable (e.g., bright/dark standard sirens, stochastic GW background, PTA spectral index), no target cosmological parameters (H0, Omega_m, w0, Xi_0), and no empirical dataset or likelihood function; as our repro script shows, self-consistent synthetic exact checks pass to <1e-12 Mpc even for unphysical parameters like H0=1000 km/s/Mpc. Third, real GW standard-siren measurements suffer from intrinsic inclination-distance degeneracy (exact in h_plus) and ~5-15% distance/peculiar-velocity scatter, meaning an exact zero-approximation verifier rejects even the true cosmology on realistic data.",
+    "proposed_fix": "Replace the broad survey question with a concrete, quantitatively specified empirical or statistical inference benchmark (for example, joint posterior constraints on H0 and modified-GW friction Xi_0 from a pinned public LIGO-Virgo-KAGRA standard-siren catalog or simulated mock dataset), reclassify verification.tier from tier1_formal to an empirical/statistical tier with a Bayesian likelihood/posterior-checking adapter instead of exact_numeric_verifier, and define explicit acceptance metrics (e.g., credible-interval coverage, Bayes factor thresholds, or posterior bias/variance bounds)."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_astronomy#Cosmology",
+    "https://doi.org/10.1038/nature24471"
+  ],
+  "model_provider": "google"
+}

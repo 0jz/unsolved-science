@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXM-30197",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of ARXM-30197 (arXiv:2505.01143v1): the catalog entry ingests a generic two-sentence survey abstract without stating a single concrete open problem or geometric hypotheses (embeddedness, genus, boundary condition, stability, ambient space), misclassifies differential geometry under Optimization & Operations Research, and pairs tier1_formal with an unimplemented exact_numeric_verifier.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-arxm-30197-cmc-spec-loopholes/verify_arxm_30197.py",
+  "spec_issue": {
+    "loophole": "ARXM-30197 has four concrete specification defects: (1) Unformulated problem: the statement ('We present a collection of easily stated open problems...') is a 29-word survey summary that does not state any specific mathematical conjecture, boundary condition (fixed Dirichlet vs. free-boundary vs. capillary contact angle), topological constraint (genus, boundary component count), embeddedness requirement, stability/Morse index hypothesis, or ambient manifold. As verified quantitatively in artifacts/verify_arxm_30197.py for fixed circular boundary R=1.0 and H=0.5, these omitted hypotheses separate multiple distinct exact CMC solutions—including dual spherical caps (area ratio 13.9282x, contact angles 30.00 deg stable vs. 150.00 deg unstable) as well as embedded unduloids (c=+0.2) and self-intersecting immersed nodoids (c=-0.3, verified self-intersection). (2) Tier/adapter mismatch: verification combines tier='tier1_formal' with adapter='exact_numeric_verifier' and criteria allowing 'exact algebraic/numeric verification with zero approximation', which cannot prove universal theorems over infinite-dimensional CMC surface families and invites cherry-picked special-case numeric submissions. (3) Missing verifier: verifier_repo points to 'verifiers/pending/arxm-30197'. (4) Misclassification: a Differential Geometry (math.DG) survey is filed under 'Optimization & Operations Research'.",
+    "proposed_fix": "Replace the generic survey abstract with one or more concrete, self-contained open conjectures from arXiv:2505.01143v1 that explicitly specify the ambient 3-manifold, genus, number of boundary components, embeddedness vs. immersion, boundary condition (fixed, free-boundary, or capillary angle), and stability assumption; change verification.adapter from 'exact_numeric_verifier' to a formal proof assistant verifier (e.g., 'lean4_verifier') consistent with tier1_formal; implement or remove the pending verifier_repo reference; and reclassify the subfield from 'Optimization & Operations Research' to 'Differential Geometry' (or 'Geometry & Topology')."
+  },
+  "references": [
+    "https://arxiv.org/abs/2505.01143v1"
+  ]
+}

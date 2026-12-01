@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20403",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of FORM-20403 ('A Note on an Open Problem for Integral Inequality'): the catalog statement is an unformalized boilerplate summary omitting the inequality, function space, domain, and hypotheses, while pairing tier1_formal with exact_numeric_verifier and a pending verifier repo allows bypassing universal formal proof via finite-sample numeric checks.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20403-unbounded-spec-verifier-mismatch/verify_form_20403.py",
+  "spec_issue": {
+    "loophole": "FORM-20403 suffers from three concrete specification and verification loopholes. First, the problem statement ('Peer-reviewed open frontier (2004, 7 citations) in Mathematics > Analysis & PDEs...') is a generic catalog template containing zero mathematical content: it omits the specific integral inequality from OpenAlex W1533654309, the integration domain, weight functions, regularity/convexity/monotonicity hypotheses, and target sharp constants, making any submitted theorem or check ungrounded and arbitrarily redefinable. Second, verification.verifier_repo is 'verifiers/pending/form-20403', so no verification target exists. Third, verification.tier is 'tier1_formal' while verification.adapter is 'exact_numeric_verifier' and verification.criteria permits 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. An integral inequality in Analysis & PDEs is a universal statement over an infinite-dimensional function space; as demonstrated quantitatively in verify_form_20403.py using exact rational arithmetic, a degree-14 polynomial f(x) = 1 - A * prod_{k=0}^6 (x - k/6)^2 evaluates to 1 identically at every grid node (giving Trapezoidal/Simpson integrals of 1 and zero grid variance) while its exact continuum integral on [0,1] is -1 with large positive variance, proving that exact numeric verification on finite test suites or grids cannot certify universal integral inequalities.",
+    "proposed_fix": "Extract the exact integral inequality, function space (e.g., L^p, C^1, or bounded variation), domain [a, b], and all hypotheses from OpenAlex W1533654309 into a self-contained formal statement. Require a machine-checked Lean 4 or Coq proof against an explicit theorem signature under tier1_formal, remove the disjunctive 'or exact algebraic/numeric verification' clause and replace exact_numeric_verifier with a formal proof verifier (e.g., lean4_verifier) backed by an implemented verifier repo."
+  },
+  "references": [
+    "https://openalex.org/W1533654309"
+  ]
+}

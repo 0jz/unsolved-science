@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20743",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of FORM-20743 ('On some results and open problems concerning Armendariz rings'): exposes an underspecified multi-problem survey template with no concrete target conjecture, a pending/absent verifier repo, and a tier1_formal vs. exact_numeric_verifier mismatch whose disjunctive 'or exact algebraic/numeric verification' clause permits bounded finite-ring checks to pass 100% on universally false noncommutative algebraic claims.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20743-armendariz-verifier-tier-mismatch/verify_form_20743.py",
+  "spec_issue": {
+    "loophole": "FORM-20743 exhibits three coupled specification defects. First, the catalog entry wraps a broad 2015 survey/results paper (DOI 10.1142/s1793557115500746) under a generic boilerplate statement without extracting a single concrete open problem, defining which ring-theoretic variant is targeted (Armendariz, weak Armendariz, nil-Armendariz, alpha-Armendariz, or McCoy), or specifying an input/output contract; furthermore, verification.verifier_repo ('verifiers/pending/form-20743') is unimplemented. Second, verification.tier is 'tier1_formal' while verification.adapter is 'exact_numeric_verifier' and verification.criteria explicitly accepts 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. This disjunctive 'or' creates a tier-bypass loophole: a contributor can skip Lean 4 / Coq completely and submit an exact arithmetic script over finite or restricted rings. Third, as verified quantitatively by artifacts/verify_form_20743.py with zero approximation, bounded exact algebraic verification yields 0 failures across cyclic rings Z/nZ (n=2..8, degree <= 2) and Kim-Lee equal-diagonal upper triangular matrix rings A_n(F_2) for n=1,2,3 (orders 2, 4, 16), while failing immediately on T_2(F_2) (order 8), M_2(F_2) (order 16), F_2[u,v]/(u^2,v^2) (order 16), and A_4(F_2) (order 128, via (E_12 + E_13 x)(E_34 + E_24 x) = 0 with E_12 E_24 = E_14 != 0), as well as conflating Armendariz (fails on T_2(F_2)) with weak Armendariz (passes on T_2(F_2) but fails on M_2(F_2)).",
+    "proposed_fix": "Extract one specific, self-contained open conjecture from DOI 10.1142/s1793557115500746 with explicit formal definitions of the target ring class and Armendariz variant in the statement. Remove the disjunctive 'or exact algebraic/numeric verification' escape hatch and replace 'exact_numeric_verifier' with a formal proof adapter (Lean 4 / Coq) matching 'tier1_formal', requiring machine-checked universal quantification over arbitrary rings and polynomial degrees rather than bounded finite-ring checks."
+  },
+  "references": [
+    "https://doi.org/10.1142/s1793557115500746"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20258",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of FORM-20258 ('Ordered Banach algebras and multi-norms: some open problems'): the catalog omits any concrete problem statement from a multi-problem source paper and pairs tier1_formal with exact_numeric_verifier (pending) via a disjunctive formal-or-numeric criterion. Exact rational verification cannot capture infinite-dimensional multi-norms or non-normal order cones, collapsing all multi-norms within a factor of d and falsely certifying cone normality.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20258-exact-numeric-banach-collapse/verify_form_20258.py",
+  "spec_issue": {
+    "loophole": "FORM-20258 has three coupled specification defects. First, the title references 'some open problems' (plural, DOI 10.1007/s11117-017-0488-7), yet the 151-character boilerplate statement omits all mathematical definitions (ordered Banach algebra, positive cone normality, multi-norm axioms) and selects no single target problem. Second, verification pairs tier1_formal with adapter 'exact_numeric_verifier' and an unimplemented repo ('verifiers/pending/form-20258'), while the disjunctive criteria ('Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation') allow contributors to bypass formal proof entirely. Third, exact finite-dimensional numeric verification systematically misclassifies infinite-dimensional Banach-algebra and multi-norm phenomena: (a) on any d-dimensional algebra, every multi-norm is uniformly bounded by d * ||x||_n^min across all n >= 1 (saturating at min(n, d) on l_1^d, whereas infinite-dimensional l_1 diverges as n -> infinity), and (b) every proper closed cone in a finite-dimensional polynomial truncation P_D of C^1([0,1]) is automatically normal with Markov bound K_D <= 1 + 2*D^2, whereas 0 <= t^k <= 1 in C^1([0,1]) yields ||t^k||_C1 / ||1||_C1 = 1 + k -> infinity.",
+    "proposed_fix": "Replace the generic boilerplate statement with a single concrete open problem extracted from DOI 10.1007/s11117-017-0488-7, including explicit definitions of the ordered Banach algebra, positive cone, and multi-norm sequence. Remove the disjunctive 'or exact algebraic/numeric verification' clause and the incompatible 'exact_numeric_verifier' adapter from this tier1_formal problem, requiring a machine-checked Lean 4 or Coq proof against formalized Banach-algebra and multi-norm axioms (or split any finite-dimensional counterexample search into an explicit bounded-dimension subproblem with its own concrete verifier)."
+  },
+  "references": [
+    "https://doi.org/10.1007/s11117-017-0488-7"
+  ]
+}

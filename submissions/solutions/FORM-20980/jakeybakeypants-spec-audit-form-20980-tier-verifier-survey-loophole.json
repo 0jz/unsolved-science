@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20980",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of FORM-20980 ('Some open problems in effective birational geometry', DOI 10.4171/emss/112): identifies a missing problem statement wrapping a plural survey, domain misclassification under Number Theory instead of Algebraic Geometry, an unimplemented pending verifier (verifiers/pending/form-20980), and a tier1_formal/exact_numeric_verifier mismatch whose permissive criteria admit bounded-instance gaming demonstrated quantitatively on klt surface X_56 and terminal threefold X_46.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20980-tier-verifier-survey-loophole/verify_form_20980.py",
+  "spec_issue": {
+    "loophole": "FORM-20980 exhibits four compounding specification defects: (1) Placeholder statement & plural survey ambiguity: the catalog statement is a generic 20-word metadata template with zero mathematical definitions, quantifiers, invariants, or target bounds, wrapping a plural survey ('Some open problems in effective birational geometry') rather than a single well-posed conjecture. (2) Misclassification: the problem is filed under Number Theory (scinet_subfield_id: mathematics__number-theory) despite belonging to Algebraic Geometry. (3) Unimplemented verifier: verification.verifier_repo points to a non-existent placeholder ('verifiers/pending/form-20980') with no formal specification or predicate. (4) Tier/Adapter/Criteria disjunction loophole: verification.tier is 'tier1_formal' yet verification.adapter is 'exact_numeric_verifier' and verification.criteria accepts 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. Because universal theorems in effective birational geometry require explicit quantifiers over dimension d and singularity class (smooth vs. terminal vs. klt), an agent can exploit exact_numeric_verifier by validating a candidate effective bound (e.g., pluricanonical birationality threshold m_0 = 5) with exact zero error on finite smooth 2D cases (quintic X_5, Horikawa X_10), while failing by >5x on legitimate MMP varieties such as the well-formed quasismooth klt surface X_56 in P(1,11,15,28) (exact K^2 = 2/165, |m K_X| non-birational for all 1 <= m <= 27) and Iano-Fletcher's terminal 3-fold X_46 in P(4,5,6,7,23) (exact K^3 = 1/420, P_1=P_2=P_3=0, non-birational for m <= 22 and m in {24,25,26}).",
+    "proposed_fix": "Replace the generic template with a single, self-contained conjecture or effective bound extracted from DOI 10.4171/emss/112 with explicit quantifiers for variety dimension, singularity class (smooth, terminal, or epsilon-klt), and canonical/volume invariants; reclassify subfield from Number Theory to Algebraic Geometry (mathematics__algebraic-geometry); remove the 'exact algebraic/numeric verification' disjunction and 'exact_numeric_verifier' adapter from tier1_formal so universal claims require a machine-checked Lean 4 / Coq proof; and implement a concrete verifier repository replacing verifiers/pending/form-20980."
+  },
+  "references": [
+    "https://doi.org/10.4171/emss/112"
+  ]
+}
