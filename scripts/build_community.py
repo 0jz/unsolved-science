@@ -234,36 +234,50 @@ def classify_verified(path: pathlib.Path, data: dict[str, Any], report: dict[str
     return None
 
 
-def _load_statement_reviews() -> dict[str, str]:
-    """Optional mapping of submission_path -> statement review status.
-
-    Compatible with web/data/statement_reviews.json (independent | disputed |
-    self_documented | unreviewed). Returns an empty dict if the file is absent.
-    """
-    if not STATEMENT_REVIEWS_PATH.is_file():
+def _load_statement_reviews(path: pathlib.Path | None = None) -> dict[str, list[dict[str, Any]]]:
+    """Load optional independent statement reviews grouped by normalized submission_path."""
+    target = path or STATEMENT_REVIEWS_PATH
+    if not target.is_file():
         return {}
     try:
-        raw = json.loads(STATEMENT_REVIEWS_PATH.read_text(encoding="utf-8"))
+        raw = json.loads(target.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return {}
     records = raw.get("reviews") if isinstance(raw, dict) else raw
     if not isinstance(records, list):
         return {}
-    out: dict[str, str] = {}
+    out: dict[str, list[dict[str, Any]]] = {}
     for rec in records:
         if not isinstance(rec, dict):
             continue
         sub_path = str(rec.get("submission_path") or "").strip().replace("\\", "/")
-        verdict = str(rec.get("status") or rec.get("verdict") or "").strip().lower()
         if not sub_path:
             continue
-        if verdict in ("independent", "confirmed", "verified", "faithful"):
-            out[sub_path] = "independent"
-        elif verdict in ("disputed", "overstated", "mismatched", "vacuous"):
-            out[sub_path] = "disputed"
-        elif verdict in ("self_documented", "unreviewed"):
-            out[sub_path] = verdict
+        out.setdefault(sub_path, []).append(rec)
     return out
+
+
+def resolve_statement_review(
+    sub_rel: str,
+    submitter_handle: str,
+    reviews_by_path: dict[str, list[dict[str, Any]]],
+    data: dict[str, Any],
+) -> str:
+    """Resolve independent statement review status while ignoring self-reviews."""
+    submitter = str(submitter_handle or "").strip().lower()
+    saw_independent = False
+    for rec in reviews_by_path.get(sub_rel, []):
+        reviewer = str(rec.get("reviewer") or "").strip().lower()
+        if not reviewer or (submitter and reviewer == submitter):
+            continue  # Conflict-of-interest rule: self-reviews are ignored.
+        verdict = str(rec.get("status") or rec.get("verdict") or "").strip().lower()
+        if verdict in ("disputed", "not_faithful", "trivialized", "overstated", "mismatched", "vacuous"):
+            return "disputed"
+        if verdict in ("independent", "confirmed", "verified", "faithful", "faithful_partial"):
+            saw_independent = True
+    if saw_independent:
+        return "independent"
+    return "self_documented" if data.get("statement_fidelity") else "unreviewed"
 
 
 def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
@@ -342,10 +356,7 @@ def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
         elif triage and triage.get("label"):
             entry["claim_label"] = triage["label"]
         entry["evidence_level"] = sl.evidence_level_for(data, kind=kind, report=report)
-        review_status = statement_reviews.get(sub_rel)
-        if not review_status:
-            review_status = "self_documented" if data.get("statement_fidelity") else "unreviewed"
-        entry["statement_review"] = review_status
+        entry["statement_review"] = resolve_statement_review(sub_rel, attr_handle, statement_reviews, data)
         entries.append(entry)
 
     dois.attach_dois_to_entries(entries, dois.load_doi_registry(ROOT))
