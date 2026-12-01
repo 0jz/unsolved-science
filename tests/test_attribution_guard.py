@@ -32,6 +32,17 @@ class AttributionGuardTests(unittest.TestCase):
         vs.apply_attribution_guard([r], "alice")
         self.assertTrue(r.ok, r.errors)
 
+    def test_maintainer_edit_of_existing_submission_keeps_original_credit(self) -> None:
+        import json
+        path = "submissions/solutions/HLTH-0001/darylmartis-hlth0001-solution-20261130.json"
+        original = json.loads((ROOT / path).read_text(encoding="utf-8"))
+        r = sl.Result(path=path, data=dict(original))
+        vs.apply_attribution_guard([r], "Okidoki9903", base="HEAD")
+        self.assertTrue(r.ok, r.errors)
+        stolen = sl.Result(path=path, data={**original, "github_handle": "someone-else"})
+        vs.apply_attribution_guard([stolen], "Okidoki9903", base="HEAD")
+        self.assertFalse(stolen.ok)
+
     def test_mismatched_or_unverified_attribution_gets_unattributed_zero_points(self) -> None:
         r_mismatch = sl.Result(
             path="submissions/solutions/MATH-10170/terencetao-fake.json",

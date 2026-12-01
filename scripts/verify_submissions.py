@@ -103,8 +103,27 @@ def find_duplicates(results: list[sl.Result], targets: set[str]) -> None:
                 seen.setdefault(r.payload_sha256, r.path)
 
 
-def apply_attribution_guard(results: list[sl.Result], pr_author: str | None) -> None:
-    """Require github_handle == pr_author (case-insensitive) on pull requests."""
+def _base_handle(base: str | None, path: str) -> str | None:
+    """github_handle of `path` on the base ref, or None when the file is new in this PR."""
+    if not base:
+        return None
+    try:
+        blob = git("show", f"{base}:{path}")
+    except subprocess.CalledProcessError:
+        return None
+    try:
+        data = json.loads(blob)
+    except json.JSONDecodeError:
+        return None
+    return str(data.get("github_handle") or "").strip() if isinstance(data, dict) else None
+
+
+def apply_attribution_guard(results: list[sl.Result], pr_author: str | None, base: str | None = None) -> None:
+    """Require github_handle == pr_author (case-insensitive) on pull requests.
+
+    Files that already exist on the base ref keep their original credit: a maintainer
+    correcting someone else's merged submission passes as long as github_handle is unchanged.
+    """
     author = (pr_author or "").strip()
     if not author:
         return
@@ -112,6 +131,9 @@ def apply_attribution_guard(results: list[sl.Result], pr_author: str | None) -> 
         if not r.data or "github_handle" not in r.data:
             continue
         handle = str(r.data.get("github_handle") or "").strip()
+        original = _base_handle(base, r.path)
+        if original is not None and original.lower() == handle.lower():
+            continue
         if handle.lower() != author.lower():
             r.fail(
                 f"attribution mismatch: github_handle '{handle}' does not match PR author '@{author}' "
@@ -201,7 +223,7 @@ def main() -> int:
     ]
     find_duplicates(results, {r.path for r in results})
     if args.base or args.files:
-        apply_attribution_guard(results, args.pr_author)
+        apply_attribution_guard(results, args.pr_author, args.base if not args.files else None)
         apply_claim_guard(results)
     notes += resolver.notes
 
