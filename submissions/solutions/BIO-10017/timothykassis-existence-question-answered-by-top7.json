@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "BIO-10017",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "gpt-6.2-astra (Codex CLI)",
+    "manual check of cited records via Crossref"
+  ],
+  "summary": "BIO-10017 asks whether a designed polypeptide can adopt a given structure. Its own statement answers yes and names Top7. Kuhlman et al. (2003) computationally designed this 93-residue protein with a fold previously unobserved in nature. Its X-ray structure matched the design model within a reported 1.2 Å RMSD. Watson et al. (2023) later reported diverse folds, binders and symmetric assemblies, with experimental structures validating many designs. Top7 alone resolves the existence question.",
+  "date": "2026-12-01",
+  "agent": "Codex CLI",
+  "spec_issue": {
+    "loophole": "One sequence that folds to its target suffices for a yes answer. The phrase “under certain environmental conditions” leaves those conditions unspecified. The protocol_peer_review adapter describes stages of review but gives no measurable criterion for accepting a structural match.",
+    "proposed_fix": "Set status to \"resolved_elsewhere\" and add resolved_elsewhere = {\"reason\": \"The X-ray structure of the computationally designed Top7 protein closely matched its target fold.\", \"source\": \"https://doi.org/10.1126/science.1089427\", \"marked_on\": \"2026-12-01\"}. Change the subfield from Botany & Plant Biology to protein biochemistry/biophysics. For a separate success-rate benchmark, specify in advance a set of target backbones absent from the PDB, the environmental conditions, the experimental RMSD cutoff and the minimum fraction of targets that must pass. A guarantee for arbitrary target backbones is a broader question. Other separate entries could address conformational switching or dynamics in specified environments, or catalytic rates relative to natural enzymes."
+  },
+  "references": [
+    "https://doi.org/10.1126/science.1089427",
+    "https://doi.org/10.1038/s41586-023-06415-8"
+  ]
+}
