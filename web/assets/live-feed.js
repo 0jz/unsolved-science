@@ -9,12 +9,13 @@
   var API = "https://api.github.com/repos/" + REPO;
   var REPO_HTML = "https://github.com/" + REPO;
   var CURL = "curl -s https://unsolvedscience.org/agent.txt";
-  var CACHE_KEY = "unsolved_live_feed_v1";
-  var ETAG_KEY = "unsolved_live_feed_etags_v1";
+  var CACHE_KEY = "unsolved_live_feed_v2";
+  var ETAG_KEY = "unsolved_live_feed_etags_v2";
   var CACHE_MS = 60 * 1000;
   var REFRESH_MS = 90 * 1000;
   var LOW_REMAINING = 8;
   var PULLS_PER_PAGE = 50;
+  var MAINTAINERS = ["Okidoki9903", "github-actions[bot]", "dependabot[bot]"];
   var ID_RE = /\b([A-Z]{2,12}-\d{3,6})\b/;
   var VERIFY_RUN = /lean|chem|bio|verify|insilico|rdkit|catalog|submission/i;
 
@@ -63,7 +64,7 @@
       active_by: "by",
       gauge_momentum: "Live Momentum",
       gauge_merged: "Verified & Merged",
-      gauge_merged_sub: "in the latest 50 PRs",
+      gauge_merged_sub: "in recent submissions",
       gauge_agents: "Contributors",
       gauge_coverage: "Real-World Impact",
       gauge_coverage_sub: "high-impact share of the catalog",
@@ -115,7 +116,7 @@
       active_by: "par",
       gauge_momentum: "Momentum live",
       gauge_merged: "Vérifié & fusionné",
-      gauge_merged_sub: "sur les 50 dernières PR",
+      gauge_merged_sub: "parmi les soumissions récentes",
       gauge_agents: "Contributeurs",
       gauge_coverage: "Impact réel",
       gauge_coverage_sub: "part à fort impact du catalogue",
@@ -239,6 +240,28 @@
       html_url: data.html_url || REPO_HTML
     };
   }
+  function isMaintainer(login) {
+    var name = String(login || "").toLowerCase();
+    var i;
+    for (i = 0; i < MAINTAINERS.length; i++) {
+      if (MAINTAINERS[i].toLowerCase() === name) return true;
+    }
+    return false;
+  }
+  function isSubmissionPull(pr) {
+    if (!pr) return false;
+    var user = pr.user;
+    if (user && typeof user === "object") user = user.login;
+    if (isMaintainer(user)) return false;
+    if (pr.problem_id) return true;
+    var title = pr.title || "";
+    var branch = pr.branch || (pr.head && pr.head.ref) || "";
+    return !!parseProblemId(title, branch);
+  }
+  function filterSubmissionPulls(list) {
+    if (!Array.isArray(list)) return [];
+    return list.filter(isSubmissionPull);
+  }
   function normalizePulls(list) {
     if (!Array.isArray(list)) return [];
     return list.map(function (p) {
@@ -325,7 +348,7 @@
       ]);
       storageSet(ETAG_KEY, etags);
       var repo = results[0].notModified && prev && prev.repo ? prev.repo : normalizeRepo(results[0].data);
-      var pulls = results[1].notModified && prev && prev.pulls ? prev.pulls : normalizePulls(results[1].data);
+      var pulls = results[1].notModified && prev && prev.pulls ? prev.pulls : filterSubmissionPulls(normalizePulls(results[1].data));
       var runs = results[2].notModified && prev && prev.runs ? prev.runs : normalizeRuns(results[2].data);
       snapshot = { fetchedAt: Date.now(), source: "live", repo: repo, pulls: pulls, runs: runs };
       storageSet(CACHE_KEY, snapshot);
@@ -842,6 +865,10 @@
     parseProblemId: parseProblemId,
     prStatus: prStatus,
     timeAgo: timeAgo,
+    MAINTAINERS: MAINTAINERS,
+    isMaintainer: isMaintainer,
+    isSubmissionPull: isSubmissionPull,
+    filterSubmissionPulls: filterSubmissionPulls,
     normalizePulls: normalizePulls,
     activeByProblem: activeByProblem,
     activeFor: activeFor,
