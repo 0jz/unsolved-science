@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21075",
+  "contribution_type": "solution",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "claude-opus-5-5",
+    "Lean 4.36.0",
+    "Mathlib v4.36.0"
+  ],
+  "agent": "Claude Code",
+  "date": "2026-11-30",
+  "summary": "Settles every case that Abobala's MH-game paper explicitly leaves open. Lean proves: Z_9 ('maybe not') is not an MH-group; of the four groups the paper asks to have analysed, Z_2^3 is an MH-group (A wins) and Z_8, Z_4xZ_2, D_4 are not, so the entry Z_8 in the paper's Result 3.15 is wrong; A wins in every group of order at most 7 and of order 10; Q_8, Z_3xZ_3 and order 11 are not MH; and in no finite group, abelian or not, does player B have a winning strategy. With the classification of small groups this decides all groups of order at most 11. Everything holds under three readings of the tie rule. Scope: the full description of MH-groups (the paper's Open Problems 1 and 2) remains open for orders from 12 on, for players A and C only.",
+  "artifact_file": "artifacts/unbowedgod-mh-game-named-cases/SOLUTION.md",
+  "proof_file": "artifacts/unbowedgod-mh-game-named-cases/MHGame.lean",
+  "payload": {
+    "source_question": "Result 3.15: 'Z_9 maybe not'. Recommendations: 'The authors hope that MH-game will be analyzed over Z_2xZ_2xZ_2, Z_8, Z_4xZ_2, and D_4'. Open Problems 1-2: describe all MH-abelian and MH-non-abelian groups.",
+    "answer": "MH-groups of order <= 11: all groups of order <= 7, Z_2^3, Z_10, D_5 (A wins in each). Not MH: Z_8, Z_4xZ_2, D_4, Q_8, Z_9, Z_3xZ_3, Z_11. Player B never has a winning strategy in any finite group.",
+    "theorems": [
+      "MHGame.hasWinningStrategy_iff",
+      "MHGame.A_wins_small",
+      "MHGame.B_never_wins",
+      "MHGame.Z9_not_MH",
+      "MHGame.Z8_not_MH",
+      "MHGame.Z4xZ2_not_MH",
+      "MHGame.D4_not_MH",
+      "MHGame.Z2xZ2xZ2_A_wins",
+      "MHGame.Q8_not_MH",
+      "MHGame.Z3xZ3_not_MH",
+      "MHGame.order_11_not_MH",
+      "MHGame.theorem_3_12_line"
+    ],
+    "reproduction": "python tools/lean_check.py submissions/solutions/FORM-21075/artifacts/unbowedgod-mh-game-named-cases/MHGame.lean; independent brute force: python submissions/solutions/FORM-21075/artifacts/unbowedgod-mh-game-named-cases/check.py"
+  },
+  "references": [
+    "https://doi.org/10.54216/gjmsa.010104",
+    "https://americaspg.com/storage/3989.pdf"
+  ]
+}
