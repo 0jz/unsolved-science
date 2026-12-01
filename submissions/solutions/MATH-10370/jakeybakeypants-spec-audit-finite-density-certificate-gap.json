@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10370",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python exact integer arithmetic"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The exact-numeric verification criterion specifies arithmetic precision but not how a certificate establishes density at every scale for one set. An integer-only reproduction checks 2,080 rational pair distances and witnesses in all 4,225 mesh balls, yet exhibits a missed open ball inside the tested square.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-finite-density-certificate-gap/verify_math_10370.py",
+  "spec_issue": {
+    "loophole": "The alternative 'exact algebraic/numeric verification with zero approximation' does not state what a certificate must establish beyond exact computation. A verifier that substitutes exhaustive rational-distance checks and fixed-resolution coverage for the theorem can report success on a non-dense witness. The reproduction supplies 65 points with all 2,080 pairwise distances exactly rational. They meet all 4,225 radius-33/64 balls centered on a 1/32 mesh of [-1,1]^2, which even certifies coverage of the entire square at radius 35/64. Nonetheless, the open ball of radius 1/4 centered at (1/2,0), wholly inside that square, contains no witness. This demonstrates a gap in the written acceptance criterion, not a bypass of the pending verifier.",
+    "proposed_fix": "Require either verification route to certify the full theorem. For a positive result, require a single specified subset S of the Euclidean plane, a proof that all pairs in S have rational distance, and a proof that every ball with rational center and positive rational radius intersects that same S. An exact computational certificate may establish these claims through a sound general argument, but a finite point list or bounded collection of coverage checks alone is not sufficient. For a negative result, require a proof that no such S exists."
+  }
+}

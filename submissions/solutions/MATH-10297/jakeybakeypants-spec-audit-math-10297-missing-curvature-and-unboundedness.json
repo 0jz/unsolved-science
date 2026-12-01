@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10297",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The title and statement omit Büchi's required second difference of 2 and do not define the conclusion. An exact integer family separates the unrestricted wording from the standard conjecture. An exhaustive bounded check also passes a false candidate threshold, demonstrating why exact arithmetic alone cannot satisfy the formal tier.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-math-10297-missing-curvature-and-unboundedness/verify_math_10297.py",
+  "spec_issue": {
+    "loophole": "The title and statement say only 'constant second difference'. If that means any constant while retaining Büchi's usual conclusion q_i = (t+i)^2, then q_i = (2i+1)^2 refutes every proposed length threshold: its second difference is 8, not 2. If the title is meant only as shorthand, neither the statement nor the criteria bind submissions to the standard theorem. Even after fixing the second difference to 2, the criteria allow 'exact algebraic/numeric verification with zero approximation' without requiring a justification that the checked cases exhaust the unbounded domain. The script exhausts all length-four sequences within a nonempty root cap and finds no counterexample, then finds a counterexample at the next cap. In particular, roots (6, 23, 32, 39) give squares (36, 529, 1024, 1521), with first differences 493, 495, 497, so N=4 is false despite the exact bounded pass. This is a gap in the published criteria for tier1_formal and exact_numeric_verifier, not a claim that the pending adapter has accepted a submission. Formal Sciences and Mathematics are appropriate, but Optimization & Operations Research does not describe this Diophantine problem.",
+    "proposed_fix": "State the integer conjecture explicitly: there exists an integer N >= 3 such that for every sequence q_0 through q_(N-1) of integer squares satisfying q_(i+2)-2q_(i+1)+q_i = 2 for every 0 <= i < N-2, there exists an integer t with q_i = (t+i)^2 for all 0 <= i < N. Keep tier1_formal and bind acceptance to this exact proposition in a proof checker. If retaining the numeric adapter, require a checked proof that reduces the unbounded claim to the finite cases in the certificate, plus exact verification of those cases; label standalone bounded searches as bounded milestones. Reclassify the subfield as Number Theory."
+  },
+  "model_provider": "openai"
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10275",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of MATH-10275 ('For which number fields does Hilbert's tenth problem hold?'): identifies a tier1_formal vs exact_numeric_verifier mismatch with a disjunctive 'or' bypass allowing mutually contradictory claims to pass finite exact checks, alongside fundamental ambiguity between decidability vs undecidability and between the field K and its ring of integers O_K.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-math-10275-exact-verifier-ring-ambiguity/verify_math_10275.py",
+  "spec_issue": {
+    "loophole": "MATH-10275 contains three concrete specification defects demonstrated in artifacts/verify_math_10275.py. First, there is a tier/adapter mismatch and disjunctive bypass: verification.tier is 'tier1_formal', but verification.adapter is 'exact_numeric_verifier' (with verifier_repo 'verifiers/pending/math-10275') and verification.criteria accepts 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. Because the problem asks for a universal computability classification across infinitely many number fields ([K:Q] < infinity), no finite exact numeric/algebraic witness check can verify decidability or undecidability—any mutually contradictory universal claims pass an exact_numeric_verifier with zero approximation error on bounded instances (and bounded Diophantine search misses valid solutions even on small real quadratic Pell equations like d=29,46,53,58,61,67 at y <= 1000). Second, the statement 'For which number fields does Hilbert's tenth problem hold?' conflates the field K with its ring of integers O_K (for K=Q, H10 over O_Q=Z is undecidable while H10 over Q remains open, and even elementary equations like 2x-1=0 diverge 100% vs 0% between K and O_K) and leaves 'hold' polarity-ambiguous (decidable vs undecidable). Third, there is no formal signature or output contract defining an admissible characterization.",
+    "proposed_fix": "1) Restrict verification.tier 'tier1_formal' exclusively to a machine-checked formal proof (Lean 4 / Coq) and remove the disjunctive 'or exact algebraic/numeric verification' clause and 'exact_numeric_verifier' adapter, which cannot verify universal computability statements. 2) Disambiguate the problem statement to specify explicitly whether Diophantine equations are solved over the number field K (H10(K), the central open case even for K=Q) or over its ring of integers O_K, and replace 'hold' with explicit decidability/undecidability terminology (e.g., 'Determine the class of number fields K for which there exists an algorithm deciding solvability in K of arbitrary Diophantine equations over K'). 3) Define an explicit formal Lean 4 / Coq theorem signature in verifiers/math-10275 specifying the exact characterization predicate over NumberField K."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Model_theory_and_formal_languages"
+  ]
+}

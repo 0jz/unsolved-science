@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10222",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5",
+    "python"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10222 (GNRS conjecture): the statement is truncated at '{{citation' with no concrete formal target, and the tier1_formal/exact_numeric_verifier pairing cannot capture a universal-constant asymptotic claim; a finite exact check is trivially satisfied by a Frechet l1 embedding.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-math-10222-gnrs-finite-certificate-mismatch/verify_math_10222.py",
+  "spec_issue": {
+    "loophole": "Three defects. (1) The statement is truncated mid-template ('...bounded distortion{{citation') and never states the formal claim: for every minor-closed family F there is a constant D(F) such that every finite edge-weighted graph in F embeds into l1 with distortion at most D(F). (2) Tier/verifier mismatch: the criteria ask for a Lean/Coq proof or 'exact algebraic/numeric verification with zero approximation', but the conjecture is a universal statement over infinitely many graphs and weights, so a finite numeric check certifies nothing. The attached repro computes, in exact integer arithmetic, the Frechet embedding (coordinates d(x,u)) of planar grids up to 7x7; its distortion is always at most n/2, so any 'distortion <= D' check passes when D is allowed to depend on n or is unspecified. A fixed D=10 also accepts every grid with n<=20. (3) The parameters D, the minor-closed family, and the weight regime are unidentified, so 'bounded' is not pinned down and the verifier can be gamed with small instances.",
+    "proposed_fix": "Restate the target formally, e.g. 'for every finite set of excluded minors H there is D(H) with every H-minor-free weighted graph embedding into l1 with distortion <= D(H)'. Require a Lean 4 statement and proof (or a counterexample family with a proof that distortion grows unboundedly), and replace exact_numeric_verifier with a formal proof checker. Optionally accept finite certificates only for explicit milestone claims, such as a specific family with a stated D."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Graph_drawing_and_embedding"
+  ]
+}

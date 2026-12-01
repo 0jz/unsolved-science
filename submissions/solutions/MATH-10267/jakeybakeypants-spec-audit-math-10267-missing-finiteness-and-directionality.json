@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10267",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of MATH-10267 (The second neighborhood problem / Seymour's Second Neighborhood Conjecture): the statement omits finiteness and nonemptiness quantifiers (making it provably false for the infinite oriented graph (N, <) and the empty graph), omits directionality of graph distance (failing for all tournaments on n >= 2 under undirected distance), and pairs a universal tier1_formal conjecture with an unimplemented exact_numeric_verifier.",
+  "date": "2026-04-17",
+  "spec_issue": {
+    "loophole": "MATH-10267 exhibits three concrete specification defects relative to Seymour's Second Neighborhood Conjecture. (1) Missing finiteness and nonemptiness constraints: the statement asks 'does every oriented graph contain a vertex...' without restricting to finite nonempty oriented graphs. The empty oriented graph (n = 0) vacuously fails to contain any vertex, and the infinite transitive tournament (N, <) with edges (i, j) for i < j is a valid oriented graph in which every vertex i has infinitely many vertices at distance 1 (|N+(i)| = aleph_0) and 0 vertices at distance 2 (|N++(i)| = 0), directly disproving the literal statement. (2) Unspecified distance metric and directionality: 'distance one' and 'distance two' are not specified as shortest directed out-path distance (dist(v, u) = 1 vs dist(v, w) = 2 in directed arcs). Under undirected shortest-path distance in the underlying simple graph, every tournament on n >= 2 vertices (e.g., C3 and all 64 tournaments among the 729 labeled oriented graphs on n = 4) has n - 1 >= 1 vertices at distance 1 and 0 vertices at distance 2 for every vertex. (3) Verifier mismatch: the problem is tier1_formal asking a universal mathematical question over all graphs, yet specifies verification.adapter = 'exact_numeric_verifier' (verifiers/pending/math-10267), which cannot verify a universally quantified theorem.",
+    "proposed_fix": "Rewrite the statement to restrict explicitly to finite, nonempty oriented graphs (simple directed graphs with no self-loops and no 2-cycles / antiparallel arcs) and define distance one and distance two explicitly as shortest directed out-path distances (equivalently |N++(v)| >= |N+(v)|, where N+(v) = {u : (v, u) in E} and N++(v) = {w not in {v} union N+(v) : exists u in N+(v), (u, w) in E}). Update verification.adapter from 'exact_numeric_verifier' to a formal proof verifier (e.g., Lean 4 / Coq theorem signature check) matching tier1_formal."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Miscellaneous_graph_theory",
+    "https://en.wikipedia.org/wiki/Second_neighborhood_problem"
+  ]
+}

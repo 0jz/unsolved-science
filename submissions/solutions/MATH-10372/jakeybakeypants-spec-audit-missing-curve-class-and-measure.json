@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10372",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "MATH-10372 omits a curve-class restriction that changes the truth of the semicircle equidistribution claim. Exact point counts illustrate the failure on a CM curve, and character cancellation plus prime density proves a limiting discrepancy greater than 1/3 on a fixed interval. The classical non-CM theorem over Q is already proved; the entry does not specify an open generalization.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-missing-curve-class-and-measure/verify_math_10372.py",
+  "spec_issue": {
+    "loophole": "The statement mentions generalizations without identifying a curve class, base field, or limiting measure. These omissions change the truth of the target: the classical semicircle statement for non-CM elliptic curves over Q is a theorem, but extending the same measure to all elliptic curves over Q is false. For the CM curve E: y^2 = x^3 - x, the exact Frobenius trace vanishes at every prime p congruent to 3 mod 4: negating x negates x^3 - x, and -1 is a quadratic nonresidue at those primes. Those primes have relative density 1/2, so the limiting lower frequency of normalized traces a_p/(2 sqrt(p)) in [-1/8, 1/8] is at least 1/2, whereas the semicircle assigns that interval mass less than 1/6. The reproducer computes exact counts on a finite range; the cancellation and density argument, not the sample, establishes the asymptotic contradiction. The stated acceptance criteria do not specify which proposition a proof must establish or distinguish exact finite checks from a proof of the limit. The verifier path is pending; this is a specification defect, not a demonstrated acceptance bypass.",
+    "proposed_fix": "Mark the classical non-CM elliptic-curve theorem over Q as resolved, or replace the entry with a named, genuinely open generalization. State the quantified objects and hypotheses, base field, good primes or prime ideals and their ordering, Frobenius normalization, and the target probability measure or Sato–Tate group. Bind formal acceptance to that exact equidistribution proposition. Allow exact computations as evidence or as certified steps in a proof, but not as substitutes for the asymptotic proof."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Sato%E2%80%93Tate_conjecture",
+    "https://en.wikipedia.org/wiki/Dirichlet%27s_theorem_on_arithmetic_progressions"
+  ]
+}

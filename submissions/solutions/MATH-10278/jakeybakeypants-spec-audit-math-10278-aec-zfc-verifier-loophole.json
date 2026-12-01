@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10278",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "summary": "Spec audit of MATH-10278 (Shelah's eventual categoricity conjecture): identifies an impossible exact_numeric_verifier adapter for a proper-class transfinite conjecture, missing ZFC axiomatic constraints (allowing known large-cardinal proofs to satisfy the literal statement), corrupted MediaWiki markup with undefined AEC/LS(K) primitives, and misclassification under Applied Mathematics.",
+  "date": "2026-04-06",
+  "spec_issue": {
+    "loophole": "MATH-10278 has four concrete specification defects. First, verification.adapter is set to 'exact_numeric_verifier' and criteria allows 'exact algebraic/numeric verification with zero approximation' (with verifier_repo 'verifiers/pending/math-10278'), which is impossible for a conjecture quantifying over the proper class of all cardinals and all Abstract Elementary Classes (AECs) and invites trivial finite-cardinality numeric checks. Second, the statement omits the axiomatic base theory (ZFC vs. large cardinals): Shelah's eventual categoricity conjecture for AECs is already known to follow from large-cardinal hypotheses (e.g., Boney 2014 from a proper class of strongly compact cardinals), so a formal proof assuming large cardinals would satisfy the literal spec without resolving the open ZFC problem. Third, the statement contains broken MediaWiki scraping artifacts—an empty brace pair in 'LS(K){}' and an unclosed trailing '{{Cite book' template—and leaves 'AEC', 'LS(K)', and 'categorical' undefined. Fourth, the catalog misclassifies this pure model-theory problem under 'Applied Mathematics' (mathematics__applied-mathematics).",
+    "proposed_fix": "Clean the MediaWiki artifacts ('{}' and '{{Cite book') and give self-contained definitions of an Abstract Elementary Class (AEC), its Löwenheim-Skolem number LS(K), and kappa-categoricity. Explicitly require the theorem to be proved in ZFC (forbidding large-cardinal axioms). Remove 'exact_numeric_verifier' and numeric verification criteria, restricting verification strictly to formal proof assistants (Lean 4 / Coq) checking the ZFC-axiomatized statement. Reclassify the subfield from 'Applied Mathematics' to 'Mathematical Logic & Model Theory' (Pure Mathematics)."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Model_theory_and_formal_languages"
+  ]
+}

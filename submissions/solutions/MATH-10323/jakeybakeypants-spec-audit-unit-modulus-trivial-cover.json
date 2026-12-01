@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10323",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The catalog does not explicitly exclude modulus 1 from its exact-verification target. The reproducer shows that 0 mod 1 covers every integer with a positive odd modulus, and that requiring multiple distinct moduli does not close the loophole: a three-class witness covers 15/15 residues, versus 7/15 after removing modulus 1.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-unit-modulus-trivial-cover/verify_math_10323.py",
+  "spec_issue": {
+    "loophole": "The intended covering-system problem excludes modulus 1, but the catalog relies on the term 'covering system' to carry that restriction and does not state it in the verification criteria. A formalization or verifier that checks only finiteness, positivity, oddness, pairwise distinctness, and coverage of every integer accepts the singleton class 0 mod 1. A minimum class count alone is insufficient: appending classes with any other distinct odd moduli preserves full coverage. The reproducer proves acceptance under those weaker predicates by checking a complete period; it does not claim that the pending verifier has been implemented or tested.",
+    "proposed_fix": "State the target explicitly: Does there exist a nonempty finite list of integer pairs (a_i, m_i) with pairwise distinct odd m_i >= 3 such that every integer n satisfies n ≡ a_i (mod m_i) for some i? Require formal submissions to prove or refute that proposition. For a positive exact-verification submission, independently check the modulus constraints and certify coverage of every residue modulo the least common multiple, or validate an equivalent exact coverage certificate. A bounded search without a separately proved exhaustive bound is not a negative certificate."
+  }
+}

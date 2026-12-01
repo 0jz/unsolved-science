@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10332",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "codex-cli"
+  ],
+  "summary": "The phrase 'termwise difference' leaves the counted pairs undefined. A positionwise interpretation with free ordering has exact optimum 1 for every positive n. Counting all ordered cross-pairs forces a peak of at least 3 at n=8 and a lower bound that grows linearly in n.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The statement specifies two sets, which have no intrinsic order, and uses 'termwise difference' without defining the multiset whose multiplicities are scored. A positionwise reading permits pairing i with 2n+1-i for i=1,...,n on the partition into the lower and upper halves. Those n differences are distinct, so the peak is 1, the smallest possible. Pairing the same sets in increasing order gives n copies of -n. Under the all-pairs interpretation, every partition contributes n^2 pairs to at most 4n-2 signed nonzero differences, forcing a peak of at least ceil(n^2/(4n-2)), already 3 at n=8. A proof can therefore establish the exact value 1 under one reading and be mathematically inapplicable under the other. The generic exactness criterion leaves the choice unresolved.",
+    "proposed_fix": "For every positive integer n, define M(n) as the minimum over disjoint sets A and B of size n with union {1,...,2n} of max over signed integers d of the cardinality of {(a,b) in A x B : a-b=d}. State the particular bound or asymptotic claim required for a solution and require the submitted proof or exact certificate to establish that claim for this definition."
+  }
+}

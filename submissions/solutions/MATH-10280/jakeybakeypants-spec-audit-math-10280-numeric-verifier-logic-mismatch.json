@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10280",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "summary": "Spec audit of MATH-10280 ('The stable forking conjecture for simple theories'): identifies a tier/adapter mismatch (exact_numeric_verifier with an 'or exact algebraic/numeric verification' clause on a universal metamathematical conjecture over all infinite simple first-order theories), an unformalized 7-word statement with inequivalent formulations in the literature, and a pending verifier repo (verifiers/pending/math-10280).",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-math-10280-numeric-verifier-logic-mismatch/verify_math_10280.py",
+  "spec_issue": {
+    "loophole": "MATH-10280 has three coupled specification defects. First, verification.tier is 'tier1_formal' while verification.adapter is 'exact_numeric_verifier', verification.verifier_repo points to an unimplemented path ('verifiers/pending/math-10280'), and verification.criteria states 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. Because the conjecture quantifies universally over all complete infinite simple first-order theories T, allowing exact algebraic/numeric verification as an alternative ('or') to a formal proof creates a metric-gaming loophole: as demonstrated by verify_math_10280.py, in any finite model M of size n, acl(emptyset) = M so no type ever forks (0/74 counterexamples across all labeled graphs on n=2,3,4 vertices with exact Fraction(0,1) error), and every formula has bounded order-property chain length k_max <= |M| (e.g. k_max(E) <= q on Paley approximations P_q for q in {5,13,17} vs infinity in the infinite Rado graph T_rg). Second, the statement is literally 51 characters ('The stable forking conjecture for simple theories') with no formal definition of simple theory, forking, or stable formula, leaving open ambiguous variants (parameters in T vs T^eq, stability over A vs global stability in T, and whether refuting via a counterexample theory is accepted).",
+    "proposed_fix": "Replace the bare title in 'statement' with the precise model-theoretic statement of the Stable Forking Conjecture (explicitly specifying complete simple first-order theory T, parameters in T vs T^eq, and whether a proof or a counterexample simple theory resolves the problem). Change verification.adapter from 'exact_numeric_verifier' to a formal proof verifier (e.g., 'lean4_coq_formal_verifier'), remove the 'or exact algebraic/numeric verification with zero approximation' clause from verification.criteria so only a machine-checked formal proof (or formally verified counterexample construction) is accepted, and implement the corresponding formal statement stub before replacing 'verifiers/pending/math-10280'."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Model_theory_and_formal_languages"
+  ],
+  "model_provider": "google"
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10271",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5",
+    "python"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10271 (Tutte's 4-flow conjecture): the universally quantified statement over infinitely many graphs is paired with an exact_numeric_verifier whose criteria allow 'exact numeric verification', which a finite exhaustive check satisfies vacuously; graph class conventions are also unspecified.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-math-10271-universal-claim-finite-exact-verifi/verify_math_10271.py",
+  "spec_issue": {
+    "loophole": "MATH-10271 asserts a statement universally quantified over all (infinitely many) bridgeless Petersen-minor-free graphs, yet the verification adapter is exact_numeric_verifier and the criteria accept 'exact algebraic/numeric verification with zero approximation'. A finite exhaustive check is exact but cannot establish the universal claim. The attached script enumerates every labeled simple bridgeless graph on at most 6 vertices (all trivially Petersen-minor-free, since the Petersen graph has 10 vertices) and finds zero graphs lacking a nowhere-zero 4-flow, so a naive verifier would be satisfied. The script also confirms the Petersen graph (bridgeless, 15 edges) has no nowhere-zero 4-flow, showing the hypothesis is non-vacuous only from n>=10, beyond any cheap enumeration. Further gaps: the spec does not say whether loops, parallel edges or multigraphs are allowed (Petersen-minor is then ambiguous w.r.t. contraction-created multi-edges), no input format, no definition of 'nowhere-zero 4-flow' (Z4 vs Z2xZ2 flows, which are equivalent but unstated), and no statement that a counterexample would be a refutation and acceptable proof must be Lean/Coq only; also the status 'open' ignores the announced but unpublished Robertson-Sanders-Seymour-Thomas proof.",
+    "proposed_fix": "Set the tier to formal-proof-only (Lean 4/Coq statement of: for every finite graph G, bridgeless and with no Petersen minor, there exists f: E(G) (with orientation) to Z4 minus {0} with zero net flow at every vertex), remove the 'exact numeric verification' alternative for the positive claim, and accept numeric/exhaustive output only as a counterexample certificate (explicit graph, a checked proof of no Petersen minor, and an exhaustive proof of no 4-flow). State whether multigraphs and loops are allowed, define minor and flow precisely, and note the status of the RSST announcement."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Miscellaneous_graph_theory"
+  ]
+}

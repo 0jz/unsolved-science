@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10373",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The statement requires a planar point, but the pending exact-numeric route does not define how a certificate must establish that the four claimed distances come from one such point. The reproducer gives four distinct positive rational radii that pass all six strict pairwise triangle checks and the exact opposite-corner identity, yet require a nonzero height above the square.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-missing-planar-realizability-check/verify_math_10373.py",
+  "spec_issue": {
+    "loophole": "The exact-numeric criterion specifies zero approximation but no certificate equations. A verifier that substitutes exact radius consistency checks for planar realizability would accept (8/11, 13/11, 4/11, 1) in corner order (0,0), (1,0), (0,1), (1,1). These radii satisfy all six strict triangle inequalities with the fixed side and diagonal lengths and satisfy a²+d²=b²+c² exactly. Subtracting the distance equations forces the sole planar candidate (8/121,169/242), strictly inside the square. At that point every claimed squared distance exceeds the actual squared distance by 2159/58564. The radii describe a point above the plane, not a solution. This is a counterexample to a shortcut the verifier contract should exclude, not a claim that the pending verifier currently accepts it.",
+    "proposed_fix": "For an affirmative exact-numeric certificate, require four explicitly encoded nonnegative rational distances a,b,c,d in a fixed corner order. Recover x=(1+a²-b²)/2 and y=(1+a²-c²)/2 in exact rational arithmetic and compare all four squared distances from that same (x,y) to a²,b²,c²,d². Equivalently, require both a²+d²=b²+c² and x²+y²=a². Do not require the witness to lie inside the square: the problem allows the entire plane. A negative answer must prove nonexistence over the whole plane, not merely report failure of a bounded exact search."
+  }
+}

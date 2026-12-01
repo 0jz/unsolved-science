@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10367",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The verification criteria do not pin down the cuspidal spectral domain. On the full modular group, the constant gives an exact eigenvalue 0 if only square-integrability is required, and the nonconstant Eisenstein series E(z,2) gives an exact eigenvalue -2 if polynomial growth is allowed instead. Neither refutes Selberg's conjecture.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-unspecified-cuspidal-spectral-domain/verify_math_10367.py",
+  "spec_issue": {
+    "loophole": "The statement relies on 'Maass wave forms' without fixing the growth or cusp conditions in the verifier target. If a formalization requires smooth invariant square-integrable eigenfunctions but omits cuspidality, the full modular group already has the exact counterexample f=1, with eigenvalue 0 and cusp average 1. Excluding constants alone does not fix a polynomial-growth formalization: E(z,2), the convergent sum of Im(gamma z)^2 over cusp-stabilizer cosets, is nonconstant, invariant, and of polynomial growth (its expansion at infinity is y^2+O(y^-1)). For Delta=-y^2(d_x^2+d_y^2), it has eigenvalue 2(1-2)=-2 by invariance of Delta and termwise differentiation. It is not in L2, since its positive identity-coset term alone gives a squared-mass lower bound of (T^3-1)/3 on the cusp strip up to height T. The artifact checks these exact witnesses and their exclusion from the intended domain; it does not claim an acceptance bypass in the pending verifier.",
+    "proposed_fix": "State the verifier target explicitly: for every congruence subgroup Gamma of SL(2,Z) and every nonzero smooth Gamma-invariant function f in L2(Gamma\\H, dx dy/y^2) with zero constant Fourier coefficient at every cusp, Delta f=lambda f for Delta=-y^2(d_x^2+d_y^2) implies lambda>=1/4. Require a proof or exact certificate that establishes this universally quantified implication. Exact checks of selected levels or eigenvalues may support explicitly scoped milestones, but must not count as verification of the conjecture."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10360",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python exact rational arithmetic"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The exact-numeric acceptance criterion specifies arithmetic exactness but does not specify how a certificate must cover all number fields and arbitrary zero heights. An exact rational reproduction shows why even complete bounded zero counts and the usual zero symmetries cannot substitute for that coverage.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-unbounded-zero-coverage/verify_math_10360.py",
+  "spec_issue": {
+    "loophole": "The statement quantifies over every number field and every nontrivial zero, but the alternative acceptance criterion, 'exact algebraic/numeric verification with zero approximation,' does not define a coverage obligation or distinguish bounded success from full resolution. A certificate can account for every zero in the regions it declares and prove that each lies exactly on the line, yet leave all other fields or heights unchecked. The reproduction gives a nonvacuous example of the invalid inference: for every integer height cutoff H >= 1, two exact polynomial fixtures have identical complete zero lists through H and both have conjugation and s -> 1-s symmetry. One has four off-line zeros at height magnitude H+1, each 1/4 away from the line. More generally the quartet is the zero set of a symmetric polynomial factor, so multiplication by that factor preserves every zero and multiplicity in the checked band of a completed function. This is not a Dedekind-zeta counterexample: the factor does not preserve the defining zeta function. It shows why bounded evidence plus symmetry needs a separate global argument. The adapter is marked pending, so no deployed false acceptance is claimed.",
+    "proposed_fix": "Define full positive acceptance as a proof of the stated universal claim. Permit an exact numerical certificate as part of such a proof only if a checked theorem binds the certificate to the specified Dedekind zeta functions and reduces all number fields and heights to the cases certified, or otherwise proves the cases outside the certified scope. Treat stand-alone bounded results as milestones; require explicit field identifiers and regions, certified zero counts with multiplicity and boundary handling, and a rigorous argument for exact critical-line membership rather than proximity. For a negative resolution, allow one rigorously certified nontrivial zero in a specified number field with an enclosure disjoint from the critical line."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Analytic_number_theory"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10272",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "codex-cli"
+  ],
+  "summary": "The catalog omits the hypothesis that the graph admits a nonempty dicut. A directed 3-cycle has no dicuts, so its minimum dicut size is undefined, while its maximum packing of nonempty dijoins is 3.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The statement places no existence condition on dicuts. In the directed 3-cycle, every nonempty proper vertex set has an entering arc, so none defines a dicut. Every nonempty subset of the three arcs therefore meets every dicut vacuously. The three singleton arc sets form a packing, and each member of a packing of nonempty sets uses at least one distinct arc, so the packing maximum is exactly 3. The minimum dicut size is undefined. Using the extended infimum of the empty family gives positive infinity, which also differs from 3.",
+    "proposed_fix": "Quantify over finite digraphs with at least one nonempty dicut. Define a dicut as the nonempty set of arcs leaving a nonempty proper vertex subset with no entering arc. Define a dijoin as an arc set meeting every dicut and require pairwise arc-disjointness in a packing. Apply the same graph hypothesis in the formal theorem and in any verifier evaluating the equality."
+  }
+}

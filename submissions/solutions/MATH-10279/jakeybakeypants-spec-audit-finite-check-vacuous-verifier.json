@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10279",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10279 (stable field conjecture): the verification block (exact_numeric_verifier, 'exact algebraic/numeric verification') cannot meaningfully check a universal claim about all infinite stable fields. Finite exact checks pass for non-separably-closed fields, the 'stable' predicate is undefined, and the subfield is misclassified. Repro script: submissions/solutions/MATH-10279/artifacts/jakeybakeypants-spec-audit-finite-check-vacuous-verifier/verify_math_10279.py",
+  "date": "2026-06-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-finite-check-vacuous-verifier/verify_math_10279.py",
+  "spec_issue": {
+    "loophole": "(1) The criteria accept 'exact algebraic/numeric verification with zero approximation' under adapter exact_numeric_verifier, but the statement is a universal claim over all infinite fields with stable theories. Any finite exact computation is vacuous or unsound. The repro shows every polynomial of degree <=4 over F_p (p=2,3,5) splits in F_{p^12}, so a bounded check passes, yet F_{p^12} has (q^2-q)/2 irreducible separable quadratics and is not separably closed. (2) No formal definition of 'stable' (language of rings vs expanded languages, the theory of which structure, or a Lean/Coq predicate) is fixed. Mathlib has IsSepClosed but no model-theoretic stability, so a contributor can supply their own predicate. The repro's tautological stable() := sep_closed 'verifies' the conjecture on every sample field. (3) The 'infinite' hypothesis is load-bearing (every finite field is trivially stable and not separably closed, and the repro exhibits irreducible quadratics over F_2..F_7) but no verifier hook enforces it. The spec also does not distinguish the target (separably closed) from the known weaker results: Macintyre for omega-stable fields gives algebraically closed, and non-perfect separably closed fields are stable but not algebraically closed. A formalization with 'algebraically closed' or 'perfect' would be a different statement. Formal-proof criteria say nothing about banned sorry or axioms, or a pinned statement file. (4) The subfield is misclassified: this is model theory/mathematical logic, not 'Combinatorics & Discrete Mathematics'. The statement text is also lowercase, with no quantifier or language specification.",
+    "proposed_fix": "Pin the target to a fixed Lean 4 statement file with an explicit definition of first-order stability in the language of rings (e.g. no formula with the order property, or a bounded number of types over every set) and reject submissions that redefine it. Require the theorem to be stated as: for all K with [Field K], Infinite K, Stable (Th K), IsSepClosed K. Forbid sorry and non-standard axioms, and run the proof against the pinned statement. Remove exact_numeric_verifier as a valid route, since finite numeric checks cannot establish or refute this universal claim (finite-field and bounded-degree checks are vacuous). Reclassify the subfield to Mathematical Logic/Model Theory. State the known partial results (omega-stable gives algebraically closed; superstable and finite-degree-of-imperfection cases) so that weaker restatements are not accepted."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Model_theory_and_formal_languages"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10261",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python 3.12"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The exact-verification criterion does not specify what makes a non-representability certificate complete. The cube demonstrates the gap: exact exclusion of all double-occurrence representations, paired with a valid word for its line graph, looks like a counterexample under a bounded test, but the cube itself has a verified word representation.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-math-10261-exact-bound-false-counterexample/verify_math_10261.py",
+  "spec_issue": {
+    "loophole": "The title and combinatorics classification correctly describe an unrestricted graph-theoretic question. However, tier1_formal paired with exact_numeric_verifier and the criterion 'zero approximation' does not specify how a numerical certificate must establish non-word-representability, rather than nonexistence at one word multiplicity. The repro exhausts all six possible relative orders of the three neighbors of a cube vertex in a hypothetical double-occurrence representation and rules out every order. It then constructs and checks an 84-uniform representation of the cube's line graph. Those two exact results satisfy the predicates of a bounded negative test, yet do not establish a counterexample: the repro also constructs a 32-uniform representation of the cube and checks all 28 vertex pairs. This demonstrates a false counterexample under the bounded interpretation of the criteria, not acceptance by a deployed verifier; the adapter path is marked pending.",
+    "proposed_fix": "Specify finite simple undirected graphs and separate the two verdicts. For a counterexample, derive the line graph from the submitted graph, check its representing word pairwise, and require a proof that the input graph is not word-representable. An exact search may discharge that last condition only with a proved complete search space and a checkable exhaustion certificate, for example by ruling out every semi-transitive orientation under the standard characterization. For a universal affirmative verdict, require a formal proof or a proved reduction to a fully certified finite check; bounded testing alone is not sufficient. Publish and test the certificate contract before relying on the exact numeric adapter for Tier 1."
+  },
+  "model_provider": "openai"
+}

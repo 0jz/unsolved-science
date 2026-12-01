@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10375",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python 3.12"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "MATH-10375 omits the nonvanishing proper-subsum condition needed for the standard radical-bound formulation. An exact witness family shows that even primitive nonzero four-term zero sums can have fixed radical and unbounded height, so omitting this condition changes the intended conjecture into a false statement.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-vanishing-subsum-counterexample/verify_math_10375.py",
+  "spec_issue": {
+    "loophole": "The catalog calls the target a generalization of abc but does not specify which zero sums are admissible. In the three-term case, nonzero terms and a zero total already rule out a nonempty proper zero subsum. That implication fails for four terms: (1, -1, 2^k, -2^k) is primitive, has nonzero entries and zero total, and has product radical 2 and height 2^k for every integer k >= 1. The ratio of height to any fixed power of the radical is unbounded. Consequently, a formalization that generalizes the three-term hypotheses without adding the proper-subsum condition is exactly refutable, but that refutation does not address the intended conjecture. The script checks the witnesses with exact arithmetic; the family identity, not the finite sample, proves unboundedness. No behavior of the pending verifier is asserted.",
+    "proposed_fix": "State the intended theorem explicitly. In the standard radical-bound formulation, for each integer n >= 4 and each real epsilon > 0, require a constant C(n, epsilon) > 0 such that max_i |a_i| <= C(n, epsilon) rad(|product_i a_i|)^(2n-5+epsilon) for every tuple of nonzero integers with gcd 1, total sum zero, and no nonempty proper subset of indices with sum zero. Define rad as the product of distinct prime divisors. Bind acceptance to that exact statement or its negation if refutations are eligible. Exact finite checks can certify individual witnesses but cannot establish the universal bound."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Arithmetic_geometry"
+  ]
+}

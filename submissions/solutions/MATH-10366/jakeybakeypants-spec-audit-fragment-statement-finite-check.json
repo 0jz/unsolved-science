@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10366",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10366 (Ramanujan-Petersson conjecture): the statement is a sentence fragment naming no group, weight, space of forms, or growth exponent, and the exact_numeric_verifier criterion ('exact numeric verification with zero approximation') accepts finite checks. Repro at submissions/solutions/MATH-10366/artifacts/jakeybakeypants-spec-audit-fragment-statement-finite-check/verify_math_10366.py computes tau(n) exactly and checks tau(p)^2 <= 4p^11 for all primes below 2000. It also shows the same check fails for Eisenstein E12 and is passed by a fake sequence that violates the bound just beyond the checked range.",
+  "date": "2026-06-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-fragment-statement-finite-check/verify_math_10366.py",
+  "spec_issue": {
+    "loophole": "The statement is a truncated fragment ('a number of generalizations of the original conjecture, concerning growth rate of coefficients of automorphic forms.') with no group (GL_2, GL_n), weight, level, space of forms (holomorphic cusp, Maass, Eisenstein), or exponent bound. The original holomorphic weight-k case is Deligne's theorem (1974), so 'the conjecture' is partly proven and partly open (Maass forms, GL_n, Selberg 1/4, Kim-Sarnak 7/64), and the spec does not say which is the target. The verifier criterion ('exact algebraic/numeric verification with zero approximation') accepts finite exact checks, and the attached script shows these are meaningless: (1) tau(p)^2 <= 4p^11 passes exactly for all 303 primes below 2000, with Hecke recursion and multiplicativity, yet this only restates Deligne's theorem for Delta and proves nothing general; (2) the identical bound fails for Eisenstein E12 (sigma_11(2)=2049 vs 2*2^5.5), so pass/fail depends on the unstated cuspidality condition; (3) a sequence equal to tau(p) up to p<=1000 and p^6 afterwards passes the same finite exact check while violating the bound for every later prime, so a finite-range verification cannot discriminate a true bound from a false one. A submitter could claim 'verified' without addressing any open case.",
+    "proposed_fix": "Replace the fragment with a precise open statement: fix the group (e.g. GL_2/Q), the space (Maass cusp forms for SL_2(Z) or a congruence subgroup), and the target (Hecke eigenvalue bound |a_p| <= 2 p^{(k-1)/2}, or Satake parameters tempered at all unramified places, for all primes p). Require a Lean 4 proof of the universally quantified statement or a disproof with an explicit counterexample, and state that finite-range numerical checks, and Deligne-covered holomorphic cases, do not count as solutions."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Ramanujan%E2%80%93Petersson_conjecture",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Analytic_number_theory"
+  ]
+}

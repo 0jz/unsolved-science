@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10287",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of MATH-10287: the statement omits the domain cardinality constraint ('countably infinite'), leaves 'reducts' ambiguous between syntactic sublanguage reducts (trivially finite), unquotiented 0-definable relations (trivially infinite even on a 2-element set), and first-order reducts modulo interdefinability (Thomas's Conjecture), and leaves 'finitely presented' undefined (finitely bounded age vs. finitely axiomatizable).",
+  "date": "2026-04-20",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-math-10287-ambiguous-reduct-and-presentation/verify_math_10287.py",
+  "spec_issue": {
+    "loophole": "MATH-10287 asks 'Does a finitely presented homogeneous structure for a finite relational language have finitely many reducts?', which suffers from three concrete specification flaws verified by verify_math_10287.py: (1) Ambiguous meaning of 'reducts': under the textbook syntactic definition (sublanguages L' <= L), any finite relational language L has at most 2^|L| reducts regardless of homogeneity or finite presentation; under the unquotiented semantic definition (all 0-definable relations across all finite arities), even the 2-element homogeneous empty-language structure M={0,1} has 2^(2^(k-1)) distinct 0-definable k-ary relations per arity k >= 1 (countably infinitely many in total), trivializing the answer to NO. Only reducts modulo first-order interdefinability (equivalently, closed supergroups Aut(M) <= G <= Sym(M)) capture the intended open problem (Simon Thomas's conjecture). (2) Missing 'countably infinite' domain requirement: every finite homogeneous structure (such as C_4, C_5, and 2K_3, verified to have 2, 4, and finite supergroup counts bounded by |Sub(S_n)|) trivially satisfies the finite-reduct property, whereas Thomas's conjecture specifically concerns countably infinite structures. (3) Ambiguous 'finitely presented': in model theory/Fraisse theory this is non-standard and conflates 'finitely bounded' (age defined by finitely many forbidden finite substructures, e.g., Henson's K_3-free graph) with 'finitely axiomatizable' (finite first-order theory, which fails for Henson's graph).",
+    "proposed_fix": "Rewrite the statement to specify a countably infinite structure, define 'finitely presented' explicitly as 'finitely bounded' (having an age determined by finitely many forbidden finite substructures, and optionally clarify whether finite axiomatizability is intended as a distinct variant), and define 'reducts' explicitly as first-order reducts modulo interdefinability (closed subgroups of Sym(M) containing Aut(M)). Also update the subfield from 'Algebra' to 'Mathematical Logic & Foundations' (Model Theory) and replace the 'exact_numeric_verifier' adapter with a formal proof checker (Lean 4 / Coq) suitable for a universal open conjecture."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Model_theory_and_formal_languages"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10369",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10369 (Bombieri-Lang). The statement has no hypotheses, so it is literally false for X = Spec K, which has Kodaira dimension 0 = dim and one K-point that is Zariski dense. The exact_numeric_verifier tier also cannot decide a universal statement. Repro script: submissions/solutions/MATH-10369/artifacts/jakeybakeypants-spec-audit-zero-dim-general-type-counterexample/verify_math_10369.py",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-zero-dim-general-type-counterexample/verify_math_10369.py",
+  "spec_issue": {
+    "loophole": "The catalog statement ('K-rational points on a variety of general type over a number field K are not a dense set in Zariski topology') omits the hypotheses of the real Bombieri-Lang conjecture. It does not require positive dimension, smooth projective (or a resolution of singularities for the Kodaira dimension), or geometric irreducibility. A variety is of general type when kappa(X) = dim X. For the 0-dimensional variety X = Spec K, omega_X is trivial, P_m = 1 for all m, so kappa = 0 = dim X and X is of general type. Its single K-point is Zariski dense, so the statement as written is false and no formal proof of it can exist. The verify_math_10369.py script computes the plurigenus growth exponent (0 for the point) and checks closure of the K-points on the one-point Zariski space. Reducible or disconnected varieties such as a genus-2 curve plus P^1 make 'general type' ambiguous. Separately, the tier1 'exact_numeric_verifier' with 'zero approximation' cannot decide a universal statement over all varieties and number fields. Any finite exact computation, such as counting points on one curve, would be vacuous. A Lean submission can also pass by supplying its own definition of 'general type' or 'dense', since Mathlib has no Kodaira dimension.",
+    "proposed_fix": "Restate as: for every number field K and every smooth projective geometrically irreducible variety X/K with dim X >= 1 and kappa(X) = dim X (or the resolution of a projective variety for singular X), X(K) is not Zariski dense in X. Require the Lean/Coq submission to formalize general type via plurigenera growth or big canonical bundle, with definitions reviewed by maintainers. Drop exact_numeric_verifier in favor of a formal-proof-only or counterexample-only tier, because finite numeric checks cannot establish or meaningfully support the universal claim."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Bombieri%E2%80%93Lang_conjecture",
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Arithmetic_geometry"
+  ]
+}

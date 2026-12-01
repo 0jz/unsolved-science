@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10264",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10264 (imbalance conjecture): the statement leaves 'imbalance', 'graph' and 'graphic' undefined, and the exact_numeric_verifier criteria cannot distinguish a bounded exhaustive search (n<=6, zero counterexamples) from a proof of a universal claim. Repro script at submissions/solutions/MATH-10264/artifacts/jakeybakeypants-spec-audit-unformalized-statement-bounded-check/verify_math_10264.py.",
+  "date": "2026-06-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-unformalized-statement-bounded-check/verify_math_10264.py",
+  "spec_issue": {
+    "loophole": "The catalog statement 'If the imbalance for each edge of a graph is at least 1, is the multiset of all edge imbalances always graphic?' does not define 'imbalance' (|deg(u)-deg(v)| is only implicit), the graph class (finite simple vs multigraph/loops/infinite), or 'graphic' (degree sequence of a simple graph, with or without zero entries or a fixed vertex count). It gives no machine-checkable encoding for a counterexample, and no statement format for a universal proof. The verification block pairs a universal open conjecture with the adapter 'exact_numeric_verifier' and the criterion 'exact algebraic/numeric verification with zero approximation'. An exhaustive integer-only enumeration (the attached script checks all 32768 labeled graphs for n=6 plus smaller n and finds 0 counterexamples among the locally irregular graphs) satisfies that text literally, yet it covers only n<=6 and proves nothing about the infinite family. A verifier built to this spec can therefore be gamed into marking a bounded search as 'verified'. A submitter could also claim a 'counterexample' in a non-simple multigraph model, since no graph class is fixed.",
+    "proposed_fix": "State the definitions explicitly: finite simple undirected graph G=(V,E), imbalance of uv equal to |deg(u)-deg(v)|, and 'graphic' meaning the degree sequence of some finite simple graph (Erdos-Gallai), with zero entries allowed. Specify that only a Lean 4/Coq proof of the universal statement counts as a solution, while bounded searches are at most milestones. Define the counterexample payload as an edge list of a simple graph, which the verifier checks by recomputing degrees, imbalances and Erdos-Gallai."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Miscellaneous_graph_theory"
+  ]
+}

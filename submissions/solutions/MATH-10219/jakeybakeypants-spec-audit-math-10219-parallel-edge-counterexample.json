@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10219",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "codex-cli"
+  ],
+  "summary": "The catalog leaves the graph class unstated. Allowing parallel edges yields a three-vertex graph with maximum degree 6 and exact total chromatic number 9, exceeding the stated bound of 8.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The catalog omits the finite simple undirected graph hypothesis. If a verifier admits loopless multigraphs, a triangle with three parallel edges on each side gives an exact counterexample to the broadened statement. Every vertex has degree 6, and all 36 pairs of edges share an endpoint, so the nine edges require nine distinct colors. Each vertex can reuse an edge color from the opposite side of the triangle, and the three reused colors are distinct. Thus the total chromatic number is exactly 9, while the stated bound is 8.",
+    "proposed_fix": "State that every finite simple undirected graph G admits a total coloring with at most Delta(G) + 2 colors. Define a total coloring to require distinct colors for adjacent vertices, for edges sharing an endpoint, and for an edge and either endpoint. Encode the graph class in the formal theorem and validate submitted counterexamples against that class before checking the bound."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10374",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of MATH-10374 (Vojta's conjecture): the catalog statement omits 'proper' from 'Zariski-closed set' (making Z = X vacuously valid for any inequality), leaves the 'certain height inequality' completely unspecified (missing K_X, D, A, epsilon, discriminant d_k, and O(1)), and pairs a universal arithmetic geometry conjecture with an unimplemented exact_numeric_verifier criteria allowing finite checks without a formal proof.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-math-10374-vacuous-zariski-verifier-mismatch/verify_math_10374.py",
+  "spec_issue": {
+    "loophole": "MATH-10374 has three concrete specification loopholes verified in artifacts/verify_math_10374.py. First, the statement asserts that violating points 'are contained in some Zariski-closed set' without requiring a PROPER Zariski-closed subset (Z != X); since X itself is Zariski-closed, choosing Z = X vacuously satisfies the literal statement even when 100% of points violate an inequality (demonstrated on P^1(Q) where 100% of sampled points violate h(P) < -1). Second, 'certain height inequality' omits all defining mathematical objects and quantifiers of Vojta's main conjecture: the normal crossings divisor D, canonical divisor K_X, ample divisor A, finite set of places S, real parameter epsilon > 0, bounded-degree discriminant term d_k(P), proximity function m_S(D, P), and the existential constant O(1) depending on (X, D, A, k, S, epsilon); without these, trivial inequalities like h(P) >= 0 yield 0% violations while arbitrary bounds like h(P) <= 1 yield Zariski-dense violations. Third, verification.tier is 'tier1_formal' with adapter 'exact_numeric_verifier', verifier_repo 'verifiers/pending/math-10374', and criteria 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. Allowing finite exact numeric verification in place of a formal proof fails because Vojta's conjecture is universally quantified over all number fields, smooth projective varieties, divisors, epsilon > 0, and infinitely many algebraic points; as demonstrated on the rank-1 elliptic curve y^2 = x^3 - 2, finite prefixes of rational points always satisfy a bounded-height inequality h(x) <= H_max(N) despite unbounded quadratic height growth.",
+    "proposed_fix": "Rewrite the statement to formulate Vojta's main conjecture explicitly: for every number field k, finite set of places S, smooth projective variety X/k, normal crossings divisor D on X, ample divisor A on X, integer d >= 1, and epsilon > 0, there exists a proper Zariski-closed subset Z != X and a constant C(X, D, A, k, S, d, epsilon) such that m_S(D, P) + h_{K_X}(P) <= d_k(P) + epsilon * h_A(P) + C for all P in (X \\ Supp(D))(kbar) with [k(P):k] <= d and P not in Z. Update verification.criteria and verification.adapter to require a complete machine-checked formal proof (e.g., Lean 4 / Coq) for tier1_formal rather than finite exact_numeric_verifier checks."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Arithmetic_geometry",
+    "https://en.wikipedia.org/wiki/Vojta%27s_conjecture"
+  ]
+}

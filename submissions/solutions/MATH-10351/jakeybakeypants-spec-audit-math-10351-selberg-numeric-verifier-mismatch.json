@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10351",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of MATH-10351 ('Is Selberg class of Dirichlet series equal to class of automorphic L-functions?'): identifies a tier/verifier mismatch pairing tier1_formal with an unimplemented exact_numeric_verifier allowing 'exact algebraic/numeric verification with zero approximation', plus an ambiguous bare yes/no statement omitting cuspidal/unitary restrictions.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-math-10351-selberg-numeric-verifier-mismatch/verify_math_10351.py",
+  "spec_issue": {
+    "loophole": "MATH-10351 exhibits three coupled specification defects demonstrated quantitatively by artifacts/verify_math_10351.py. (1) Tier/Adapter & Criteria Mismatch: verification.tier is 'tier1_formal', yet verification.adapter is 'exact_numeric_verifier' (referencing an unimplemented pending repo verifiers/pending/math-10351) and verification.criteria uses an 'or' clause accepting 'exact algebraic/numeric verification with zero approximation'. Finite exact-arithmetic verification cannot prove or decide a universal equality over infinite, transcendentally defined classes S and A: as shown in Proof 1, for any finite prefix N (e.g. N=10000) and prime P>N (P=10007), the rational Euler-product series F_P(s)=zeta(s)*(1-P^(-s))/(1-P^(1-s)) matches zeta(s) with exact error 0 across all 1<=n<=N while violating entirety on Re(s)=1, Ramanujan's bound (a_{P^k}=n^1), and Selberg's Euler-product bound (theta<1/2). Furthermore (Proof 3), testing analytic continuation or the functional equation inside the critical strip (e.g. at zeta(1/2+i*14.134725)=0) via exact partial sums diverges as O(N^0.5), making zero-approximation numeric verification impossible. (2) Ambiguous Class Definition: the 12-word statement does not specify whether 'automorphic L-functions' denotes unitary cuspidal automorphic L-functions over Q or general automorphic L-functions; non-cuspidal Eisenstein L-functions such as zeta(s)*zeta(s-1) or the centrally shifted zeta(s+1/2)*zeta(s-1/2) (Proof 2) satisfy s<->1-s symmetry and Euler products yet violate Selberg's Ramanujan axiom (effective exponent >0.5 at n=10000), while even for cuspidal GL_n (n>=2) Maass forms the inclusion A <= S depends on the unproved Ramanujan-Petersson conjecture. (3) Bare Yes/No Target: asking 'Is S equal to A?' without fixing a formal proof target or counterexample format leaves a binary guessing vector.",
+    "proposed_fix": "1) Restrict verification to pure tier1_formal (Lean 4 / Coq formalization) by removing exact_numeric_verifier and the disjunctive 'or exact algebraic/numeric verification' clause from verification.criteria. 2) Formalize the problem statement explicitly: specify the Selberg class S axioms (a_1=1, analytic continuation of (s-1)^m F(s) of finite order, functional equation with lambda_j>0 and Re(mu_j)>=0, Ramanujan bound a_n=O_eps(n^eps), Euler product with theta<1/2) and explicitly define A as the class of L-functions of unitary cuspidal automorphic representations of GL_n(A_Q), requiring either a formal proof of S = A (or one inclusion) or a formally verified counterexample."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Analytic_number_theory"
+  ]
+}

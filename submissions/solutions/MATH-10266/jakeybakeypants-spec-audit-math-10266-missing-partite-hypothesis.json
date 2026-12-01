@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10266",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "codex-cli",
+    "Python 3.12 exact enumeration"
+  ],
+  "model": "codex-cli",
+  "summary": "The Combinatorics & Discrete Mathematics entry omits Ryser's r-partite hypothesis and the inequality it asks contributors to prove. The reproduction computes a Fano-plane violation of the unrestricted 3-uniform bound and shows how an exact finite check can exhaust its entire stated search space while leaving the universal conjecture open.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-math-10266-missing-partite-hypothesis/verify_math_10266.py",
+  "spec_issue": {
+    "loophole": "The title and identical statement name two hypergraph invariants but omit both the admissible class and the inequality. Reading the bound as tau <= (r - 1) nu for every finite r-uniform hypergraph admits the Fano plane at r=3 as an apparent refutation. Exhaustive enumeration gives maximum matching size 1 and minimum transversal size 3, and none of the 2,187 assignments of seven vertices to three labeled parts makes every edge meet every part. Deleting one vertex and its incident edges yields a valid tripartite example with matching size 1 and transversal size 2. The tier1_formal criteria also permit exact numeric verification without specifying coverage. The artifact verifies the bound exactly for all 256 edge families on fixed parts of size (2, 2, 2), including the truncated example. This verifies only the stated finite family. The public criteria do not say how the pending exact_numeric_verifier would distinguish that certificate from evidence sufficient for the universal claim.",
+    "proposed_fix": "State that for every integer r >= 2 and every finite hypergraph H with a vertex partition into r parts and exactly one vertex of each part in every edge, the minimum vertex-set size tau(H) meeting every edge is at most (r - 1) times the maximum size nu(H) of a pairwise vertex-disjoint edge family. Require a checked proof of the universal statement for tier1_formal, or specify a proved exhaustive reduction and check exact certificates for every case it produces. Treat bounded searches as explicitly scoped milestones. If refutations are accepted, require a partition certificate, a verified matching upper bound, and a verified transversal lower bound that imply a strict violation. Align the adapter with the accepted proof or certificate format."
+  },
+  "model_provider": "openai"
+}

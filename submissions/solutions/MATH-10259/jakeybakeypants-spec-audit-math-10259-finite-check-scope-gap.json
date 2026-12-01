@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10259",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python exhaustive enumeration"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The tier1_formal entry allows exact numeric verification without specifying how it establishes an unbounded graph classification. The repro exhausts 2,772 normalized 2-uniform prism candidates, finds a 3-uniform witness, and extends it to connected counterexamples at every size above any finite cutoff. It demonstrates a gap in the written criteria, not a false acceptance by a deployed verifier.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-math-10259-finite-check-scope-gap/verify_math_10259.py",
+  "spec_issue": {
+    "loophole": "The truncated title and statement ask for a classification of representation-number-3 graphs, but the tier1_formal criteria allow exact numeric verification without requiring universal coverage or specifying a certificate that establishes it. Given any correct classifier C, the modified claim C(G) AND |V(G)| <= B has exactly the same output on every graph through B, so even exhaustive, zero-error verification through that cutoff cannot distinguish them. The repro makes the failure concrete: the triangular prism has a 3-uniform witness and no 2-uniform witness among 2,772 exhaustive normalized candidates. Attaching leaves preserves a 3-uniform witness, and restricting a hypothetical 2-uniform witness to the induced prism rules it out. Hence the truncated claim misses connected exact-3 graphs at every order above B, not merely disconnected graphs or numerical edge cases. The adapter path is pending, so this demonstrates the insufficiency of the written criterion, not an observed verifier acceptance. Formal Sciences / Mathematics is appropriate, but Analysis & PDEs is not: this is graph theory and combinatorics on words.",
+    "proposed_fix": "Use the full title 'Classify graphs with representation number exactly 3' and classify it under Graph Theory or Discrete Mathematics. Define k-uniform word representation for finite simple undirected graphs by pairwise alternation if and only if the vertices are adjacent. Specify the expected form of the classification and require a checked proof of both directions for every graph in scope: the characterization holds if and only if a 3-uniform representation exists and no 2-uniform representation exists. Keep tier1_formal only with a proof checker or an exact certificate verifier whose soundness and coverage justify the unbounded theorem, for example via a proved finite reduction. Treat exact enumeration with an unproved cutoff as bounded milestone evidence, not classification verification."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Word-representation_of_graphs"
+  ],
+  "model_provider": "openai"
+}

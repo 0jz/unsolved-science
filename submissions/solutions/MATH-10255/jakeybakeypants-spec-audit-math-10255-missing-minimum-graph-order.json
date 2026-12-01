@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10255",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "codex-cli"
+  ],
+  "summary": "The catalog omits a lower bound on graph order. Under standard word representation, the connected three-vertex path answers the literal question affirmatively because its representation number is 2 and floor(3/2) is 1.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The statement places no lower bound on n. Every 1-uniform word on three letters is a permutation, so all three pairs alternate and the represented graph is complete. In the 2-uniform word 123132, the projections onto {1,2}, {1,3}, and {2,3} are 1212, 1313, and 2332, respectively. Exactly the first two pairs alternate, so the word represents the three-vertex path. Its representation number is exactly 2, which exceeds floor(3/2) = 1. This connected, word-representable graph is a counterexample to the bound as written.",
+    "proposed_fix": "Specify the intended range of n explicitly, for example n >= 4, and restrict the question to finite simple word-representable graphs. Define the representation number as the least positive k for which a word containing exactly k copies of every vertex represents the graph, with adjacency equivalent to alternation in the two-letter projection. Require an affirmative submission to exhibit an in-range graph, prove that it is word-representable, and certify that no k-uniform word represents it for any positive k <= floor(n/2). Require a negative submission to prove the bound throughout the stated range."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10253",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10253 ('Walescki's theorem for hypergraphs'): the statement has no quantifiers or divisibility hypothesis on (n,k), so the literal universal claim is false (K_4^(2) has no tight Hamiltonian decomposition since 4 does not divide C(4,2)=6). It also has a stray '{{citation' markup artifact, a misspelled name (Walecki), a wrong subfield, and a verifier spec that admits finite instances. Repro script: submissions/solutions/MATH-10253/artifacts/jakeybakeypants-spec-audit-false-unquantified-universal-statement/verify_math_10253.py",
+  "date": "2026-01-15",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-false-unquantified-universal-statement/verify_math_10253.py",
+  "spec_issue": {
+    "loophole": "(1) The statement 'Do complete k-uniform hypergraphs admit Hamiltonian decompositions into tight cycles?' does not quantify over n or k and omits the necessary condition n | C(n,k), because a tight Hamiltonian cycle on n vertices has exactly n edges. Read literally as 'for all n,k', it is trivially false. K_4^(2) has 6 edges, which cannot be partitioned into 4-edge cycles; exhaustive search confirms this. In the script, a large share of tested pairs (2<=k<=10, k<=n<=40) violate divisibility. Even for k=2 and even n, Walecki's theorem decomposes K_n minus a perfect matching, not K_n, so the graph analogue also needs hypotheses. A finite exact refutation therefore technically 'resolves' the literal spec while saying nothing about the real conjecture (decomposition whenever n | C(n,k), or for large n). (2) The verification block (tier1_formal, exact_numeric_verifier, 'exact algebraic/numeric verification with zero approximation') does not define what object is verified. Any finite instance such as K_5^(3) or K_7^(2) passes an exact check, but none resolves the infinite-family question. There is no acceptance rule for a proof over all admissible (n,k). (3) The statement is truncated with a '{{citation' wiki-markup remnant, the name is misspelled ('Walescki' vs Walecki), and the subfield is 'Mathematical Logic & Foundations' rather than Combinatorics/Graph Theory.",
+    "proposed_fix": "Restate precisely: 'For integers k>=2 and n>k with n dividing C(n,k) (ideally for all sufficiently large such n), does the complete k-uniform hypergraph K_n^(k) decompose into edge-disjoint tight Hamiltonian cycles?' Fix the name to Walecki and strip the '{{citation' artifact. Specify the tight-cycle definition (cyclic vertex order, edges = k consecutive vertices) and require a formal proof (Lean 4/Coq) quantified over the stated (n,k) range, explicitly stating that finite-instance computations or the k=2 case do not count as solving it. Reclassify the subfield to Combinatorics / Graph Theory."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Subgraphs"
+  ]
+}

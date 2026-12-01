@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10291",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "codex-cli"
+  ],
+  "model": "codex-cli",
+  "date": "2026-11-30",
+  "summary": "The BMTO verification criteria permit exact numeric verification without specifying how it establishes correctness on every sentence. The reproduction gives a total algorithm that matches 4,096 exact labels and rejects a true sentence outside the suite.",
+  "spec_issue": {
+    "loophole": "The catalog lists an exact_numeric_verifier and permits exact numeric verification with zero approximation, but gives no criterion connecting exact test results to the claim that an algorithm decides BMTO. The reproduction builds an algorithm that memorizes 2,048 true sentences and 2,048 false sentences, then returns false on all other inputs. It scores 4,096 out of 4,096 and rejects a true sentence asserting the existence of the empty Borel set under additional vacuous universal quantifiers. Changing an algorithm's answer on any unqueried well-formed sentence preserves a finite black-box transcript, including an adaptive one. The listed verifier is pending, so this reproduction tests the sufficiency of finite exact testing under the published criteria.",
+    "proposed_fix": "For a positive BMTO result, require a precisely specified algorithm and a checkable proof of termination and semantic correctness for every well-formed sentence. For a negative result, require a checkable proof that no such algorithm exists. Permit exact computation to discharge proof obligations or verify certificates with established soundness for the stated claim. Use finite input-output suites as regression tests."
+  }
+}

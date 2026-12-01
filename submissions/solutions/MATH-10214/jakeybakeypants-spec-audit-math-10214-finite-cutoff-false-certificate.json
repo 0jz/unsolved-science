@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10214",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "codex-cli",
+    "Python 3.12"
+  ],
+  "model": "codex-cli",
+  "summary": "An exact certificate for all 33,868 labeled graphs through order 6 supports a false candidate bound for the claw-free case of Gyárfás–Sumner. A 15-vertex claw-free graph at the same clique number has chromatic number 8 and violates the claimed bound of 6. The criteria leave the scope of exact numeric verification unspecified.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-math-10214-finite-cutoff-false-certificate/verify_math_10214.py",
+  "spec_issue": {
+    "loophole": "The title and statement end in a stray citation fragment and omit the conjecture's quantifiers. The Combinatorics & Discrete Mathematics classification is appropriate. The tier1_formal entry pairs a pending exact_numeric_verifier with criteria that specify zero approximation but leave verification coverage undefined. The repro certifies the monotone candidate f(k)=max(5,k) on every labeled simple graph through order 6, including the claw-free K6. Replacing each vertex of a 5-cycle by a triangle and joining consecutive triangles completely gives a claw-free graph with the same clique number 6 and chromatic number 8. Increasing the cutoff alone leaves the same loophole. For any cutoff N >= 6, f_N(k)=max(N-1,k) holds through order N since a noncomplete graph can give a nonadjacent pair the same color. Replacing each cycle vertex by a clique of size floor(N/2) gives a claw-free graph with clique number at most N and chromatic number greater than N-1, since each color class contains at most two vertices. This demonstrates a scope defect in the published criteria while the adapter remains pending.",
+    "proposed_fix": "Remove the stray citation markup and state the target explicitly. For every finite tree T and every positive integer k, there exists an integer B(T,k) such that every finite simple graph G with no induced copy of T and clique number at most k has chromatic number at most B(T,k). For a full solution at tier1_formal, require a proof of this proposition or its logical negation and configure the adapter to check a proof of the stated target. Allow exact computation to discharge finite cases when a checked reduction establishes their sufficiency. Give bounded graph searches explicit scope in milestone criteria."
+  },
+  "model_provider": "openai"
+}

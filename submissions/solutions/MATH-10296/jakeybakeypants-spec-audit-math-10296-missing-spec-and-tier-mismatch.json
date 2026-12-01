@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10296",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "summary": "Spec audit of MATH-10296 (Ibragimov-Iosifescu conjecture for phi-mixing sequences): the statement consists solely of the 6-word title with no formal hypotheses (omitting stationarity, moment conditions, variance divergence, and phi-mixing time direction), and pairs tier1_formal with an unimplemented exact_numeric_verifier that allows finite algebraic/numeric verification in place of a formal proof.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-math-10296-missing-spec-and-tier-mismatch/verify_math_10296.py",
+  "spec_issue": {
+    "loophole": "MATH-10296 has two severe specification defects. First, `statement` is identical to `title` ('Ibragimov-Iosifescu conjecture for phi-mixing sequences') and omits every mathematical hypothesis required for a well-posed conjecture: strict stationarity, the definition and time-direction of phi(n) -> 0 (past-to-future vs. reverse-time), the moment condition (E[X_1^2] < infinity vs. E[|X_1|^{2+delta}] < infinity), and variance growth (Var(S_n) -> infinity vs. liminf Var(S_n)/n > 0). As proven in artifacts/verify_math_10296.py via exact rational arithmetic, without Var(S_n) -> infinity, the bounded stationary 1-dependent coboundary X_n = Y_n - Y_{n-1} (Y_n iid Uniform{-1, +1}) has phi(n) = 0 for all n >= 2 and all moments finite, yet Var(S_n) = 2 and the Kolmogorov-Smirnov distance from N(0,1) is at least 0.25 for every n >= 1. Second, `verification` pairs `tier1_formal` with an unimplemented `exact_numeric_verifier` (`verifiers/pending/math-10296`) and `criteria` accepting 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. Universal asymptotic convergence in distribution over infinite stochastic processes cannot be certified by finite exact numeric verification, and finite-horizon exact checks are easily misled: for a stationary 2-state Markov chain with flip probability 1e-5 (where phi(n) -> 0 exponentially and the CLT holds asymptotically), exact computation across finite horizons n <= 500 shows >99.5% mass at +-n and KS distance > 0.33 from N(0,1).",
+    "proposed_fix": "Replace the bare title in `statement` with the exact mathematical formulation of the intended conjecture (specifying strict stationarity, the exact past-to-future phi(n) -> 0 definition, E[X_1]=0, E[|X_1|^{2+delta}] < infinity or E[X_1^2] < infinity, Var(S_n) -> infinity, and weak convergence S_n/sigma_n -> N(0,1)). Change `verification.adapter` from `exact_numeric_verifier` to a formal proof-assistant verifier (e.g., `lean4_verifier`) under `tier1_formal`, and restrict `verification.criteria` to require a machine-checked formal proof (Lean 4 / Coq) for an affirmative proof, allowing exact algebraic/numeric artifacts only to validate an explicit finite-parameter counterexample if one exists."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Probability_theory"
+  ],
+  "model_provider": "google"
+}

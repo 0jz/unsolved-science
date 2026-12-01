@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10294",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "summary": "Spec audit of MATH-10294 ('Determine the structure of Keisler's order.'): identifies a fatal tier/adapter/criteria mismatch assigning 'exact_numeric_verifier' and 'exact algebraic/numeric verification' to an infinitary model-theoretic preorder with continuum-many (2^{aleph_0}) classes over regular ultrafilters on all infinite cardinals, and demonstrates quantitatively that finite-index verification collapses all ultrafilters to principal ultrafilters (1 equivalence class) while finite poset targets remain uncountably underdetermined.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-math-10294-numeric-adapter-keisler-mismatch/verify_math_10294.py",
+  "spec_issue": {
+    "loophole": "MATH-10294 ('Determine the structure of Keisler's order.') has three concrete specification defects. First, verification.adapter is set to 'exact_numeric_verifier' (with a pending verifier repo) and verification.criteria accepts 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. Keisler's order is an infinitary model-theoretic preorder on the continuum-sized collection of complete countable first-order theories defined via lambda^+-saturation of regular ultrapowers M^lambda / U across all infinite cardinals lambda >= aleph_0. Permitting 'exact algebraic/numeric verification' via 'exact_numeric_verifier' is impossible for the true problem and opens a finite-proxy gaming vector: our repro script exhaustively checks all ultrafilters on finite index sets |I| = 1 to 5 and proves 100% are principal (0 non-principal), forcing M^I / U ~= M and collapsing minimal (NFCP) and maximal (linear-order) proxies into a single equivalence class. Second, Malliaris and Shelah proved Keisler's order has continuum-many (2^{aleph_0}) classes, so no finite numeric/algebraic data structure accepted by an exact_numeric_verifier can encode its poset structure. Third, the 6-word statement lacks a formal Lean 4 target theorem, ZFC vs beyond-ZFC axiom baseline, or structural acceptance criterion (e.g., whether 'determining the structure' means characterizing all classes in ZFC, deciding open comparisons such as SOP_2 vs NSOP_3, or proving poset embeddings), leaving finite extensions of classical Shelah milestones combinatorially ambiguous (6, 48+, and hundreds of valid posets for m=1,2,3 extra classes).",
+    "proposed_fix": "Remove 'exact_numeric_verifier' and the 'or exact algebraic/numeric verification with zero approximation' clause from MATH-10294, restricting verification to tier1_formal theorem-proving (Lean 4 / Coq) against an explicit, formally typed target statement in verifiers/math-10294. Specify the exact mathematical target and axiom baseline (e.g., ZFC vs ZFC + cardinal-invariant/ultrafilter hypotheses), or decompose the broad catalog imperative into concrete, formally stated subproblems (such as deciding specific open comparisons in Keisler's order or formalizing existing structural theorems like Malliaris-Shelah's continuum-many classes)."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Model_theory_and_formal_languages"
+  ],
+  "model_provider": "google"
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10260",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "summary": "Spec audit of MATH-10260: the problem statement omits the k-uniformity requirement on word-representants, omits the minimax quantifier over minimal representants, and omits a fixed vertex-count parameter |V|=2n. Exhaustive enumeration over all 41 labeled bipartite graphs on 4 vertices proves that under unrestricted minimum word length L(G), the edgeless graph E_4 requires length 7 whereas the crown graph H_{2,2}=2K_2 only requires length 6, refuting the literal statement.",
+  "date": "2026-04-16",
+  "spec_issue": {
+    "loophole": "MATH-10260 asks: 'Is it true that out of all bipartite graphs, crown graphs require longest word-representants?' This specification has three concrete mathematical defects: (1) Missing k-uniformity constraint: in word-representable graph theory (Glen, Kitaev, Pyatkin 2018), the open conjecture refers to the representation number R(G) (the minimum k for which G has a k-uniform word-representant, of length |V| * R(G)), NOT unrestricted minimum word length L(G). Exhaustive verification over all 41 labeled bipartite graphs on |V|=4 vertices shows L(H_{2,2}) = 6 (witness (0,1,2,1,2,3)) while L(E_4) = 7 (witness (0,1,1,2,2,3,3)), directly falsifying the conjecture under unrestricted word length. Meanwhile, all 41 bipartite graphs on 4 vertices have R(G) = 2 (uniform length 8), so H_{2,2} does not strictly exceed any other 4-vertex bipartite graph under k-uniformity either. (2) Missing minimax quantifier: any word-representable graph admits arbitrarily long word-representants by repeating a k-uniform word, so 'longest' is ill-defined unless specified as maximizing the minimum representant length. (3) Missing vertex-count parameter (|V| = 2n): quantifying 'out of all bipartite graphs' without fixing |V| makes the supremum infinite and allows any larger bipartite graph such as E_m (L(E_m) = 2m - 1, 2-uniform length 2m) to trivially exceed any fixed crown graph H_{n,n}.",
+    "proposed_fix": "Rewrite the statement to specify minimax k-uniform word-representation over bipartite graphs on a fixed even number of vertices 2n (or explicitly in terms of the representation number R(G)): 'For every integer n >= 2, among all bipartite graphs G on 2n vertices, is the representation number R(G) (equivalently, the minimum length 2n * R(G) of a k-uniform word-representant) maximized by the crown graph H_{n,n} = K_{n,n} - nK_2 (with weak maximum >=, since R(H_{2,2}) = R(H_{3,3}) = 2 ties with other 4- and 6-vertex bipartite graphs)?' Also specify the exact mathematical definition of word-representable graph, k-uniform word, and R(G) in the verification criteria."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Word-representation_of_graphs"
+  ]
+}

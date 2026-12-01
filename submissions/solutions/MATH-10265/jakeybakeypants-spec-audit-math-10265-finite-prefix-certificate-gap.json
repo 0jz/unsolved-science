@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10265",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "MATH-10265 is correctly classified as graph theory within Combinatorics & Discrete Mathematics, but its truncated title and one-line statement omit the labeled factorial-speed hypothesis and the quantifiers on one decoder and logarithmic label length. The tier1_formal entry pairs an exact_numeric_verifier with a criterion that requires zero approximation but does not require an exact computation to certify the unbounded claim. The repro exhaustively checks 33,867 labeled graphs shared by two hereditary factorial-speed families. At 128 vertices, the larger family outstrips the representational capacity of every decoder at the tested label budget by a factor of 2^4544. The standard conjecture was also disproved by Hatami and Hatami, contradicting the catalog's open status under that interpretation.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-math-10265-finite-prefix-certificate-gap/verify_math_10265.py",
+  "spec_issue": {
+    "loophole": "The published criterion distinguishes exact arithmetic from approximation, but not exhaustive verification of a finite prefix from a certificate covering every graph order. The repro uses two hereditary classes: each contains all graphs up to its cap (6 or 128) and only edgeless graphs thereafter. Both have labeled factorial speed and identical inputs through order 6. One decoder passes all 502,170 unordered vertex-pair tests in that common prefix and represents the cap-6 class at every order using 4 ceil(log2 n) bits per label. At order 128 the cap-128 class has 2^8128 labeled graphs, whereas any fixed 28-bit decoder can realize at most 2^3584 from its ordered label assignments. This is a fixed-budget counterexample, not a new disproof of the conjecture: the larger finite-cap class can use a bigger constant. At the conjecture's actual quantifiers, the published Hatami–Hatami counterexample and its truncation at any finite cutoff agree at every tested order, yet the truncation admits an implicit representation and the full counterexample does not. No finite-prefix check alone can distinguish them. The catalog points to a pending verifier; this audit demonstrates a gap in the stated acceptance criterion, not acceptance by a deployed adapter.",
+    "proposed_fix": "Replace the truncated catalog text with the standard claim for hereditary classes C of finite simple graphs: if the number of labeled members on [n] is at most 2^{O(n log n)}, then there exists one decoder per class, independent of the graph and its order, and a class-dependent constant giving O(log n) bits per vertex, such that the decoder of two labels recovers adjacency for every pair of distinct vertices in every member. Record the published disproof and change the open status, or state a genuinely open variant explicitly. For a tier1_formal formalization task, use a proof-checking adapter and pin the theorem to the precise statement. Permit exact computation only when a checked argument turns its output into a certificate for the stated unbounded quantifiers; do not accept a finite sweep alone."
+  },
+  "references": [
+    "https://arxiv.org/abs/2111.13198"
+  ],
+  "model_provider": "openai"
+}

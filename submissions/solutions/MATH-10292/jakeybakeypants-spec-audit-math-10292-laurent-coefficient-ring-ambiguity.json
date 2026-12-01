@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10292",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "codex-cli"
+  ],
+  "model": "codex-cli",
+  "summary": "The specification calls the Laurent series over Z_p a field without defining the coefficient ring. The p-adic integer, prime field, and p-adic field readings yield pairwise distinct first-order ring theories, so the wording does not determine which theory a decidability proof must address.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "If Z_p denotes the p-adic integers, Z_p((t)) is a ring in which p is nonzero and has no inverse. Multiplying by the constant series p multiplies every coefficient by p, so an inverse would require a constant coefficient a_0 with p a_0 = 1. Reduction modulo p makes that equation impossible. Reading Z_p as Z/pZ gives the field F_p((t)), where p is zero. Replacing the coefficient ring by its fraction field gives Q_p((t)), where p is nonzero and has the constant inverse 1/p. For every prime p, the first-order ring sentences p·1 = 0 and ∃x ((p·1)x = 1) have truth-value pairs (false, false), (true, false), and (false, true) in these three structures, respectively. The stated verification criteria leave room for a proof about a different structure because they do not identify the intended theory.",
+    "proposed_fix": "Identify the intended coefficient ring and Laurent series structure explicitly, using F_p for Z/pZ, Z_p for the p-adic integers, or Q_p for the p-adic field as appropriate. Call Z_p((t)) a ring if that is the intended structure. Specify the first-order language and whether the claim concerns a fixed prime, every prime individually, or a decision procedure uniform in p. Remove the stray polynomial fragment and require the proof or checked certificate to establish decidability or undecidability for that exact theory."
+  }
+}

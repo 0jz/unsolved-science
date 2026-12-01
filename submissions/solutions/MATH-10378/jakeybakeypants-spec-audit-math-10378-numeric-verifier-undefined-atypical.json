@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10378",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "summary": "Spec audit of MATH-10378 (Zilber–Pink conjecture): the criteria permit an 'exact_numeric_verifier' as an alternative to a formal proof for a universally quantified conjecture over C, and the statement omits definitions of 'atypical'/'special' subvarieties and irreducibility of V.",
+  "date": "2026-04-12",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-math-10378-numeric-verifier-undefined-atypical/verify_math_10378.py",
+  "spec_issue": {
+    "loophole": "MATH-10378 has three concrete specification flaws verified in verify_math_10378.py: (1) Verifier-adapter reward-hacking vector: despite being tier1_formal and universally quantified over all mixed Shimura varieties and semiabelian varieties X/C and all subvarieties V <= X, verification.adapter is 'exact_numeric_verifier' and criteria allow 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. An agent can pass an exact algebraic verifier on a single instance (e.g. X=(C^*)^3, V={(t,2t,3t)}, yielding 0 atypical subvarieties across 4753 checked pairs and all special dimensions) without proving the universal theorem, while arbitrary complex/Shimura varieties over C cannot even be represented exactly by a numeric verifier. (2) Undefined 'atypical subvariety' and 'special subvariety': without the Pink/Zilber definition (W <= V cap S irreducible with dim W > dim V + dim S - dim X for a special subvariety S), conflating 'special' with 'weakly special' makes every 0-dim point on V={(t,t+1)} in (C^*)^2 satisfy 0 > 1 + 0 - 2 = -1, generating infinitely many (1000 sampled) maximal atypical subvarieties and falsifying the statement. (3) Missing irreducibility on V and metadata defects: for reducible V = {(2,x2,x3)} U {(t,t,2)} in (C^*)^3 and S0={x1=x2}, W=V2 cap S0 has dim 1, giving 1 atypical componentwise (threshold 0) vs. 0 globally (threshold 1). Also the title truncates mid-sentence and subfield is 'Geometry & Topology' rather than 'Arithmetic Geometry'.",
+    "proposed_fix": "Remove the 'or exact algebraic/numeric verification with zero approximation' clause and replace adapter 'exact_numeric_verifier' with a formal proof verifier (Lean 4 / Coq) only; formalize the statement to require X to be a mixed Shimura variety or semiabelian variety over C, V <= X an irreducible closed subvariety, and explicitly define an atypical subvariety W <= V as an irreducible component of V cap S for some special subvariety S <= X satisfying dim W > dim V + dim S - dim X; fix the truncated title and reclassify subfield to Arithmetic Geometry."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Arithmetic_geometry"
+  ]
+}

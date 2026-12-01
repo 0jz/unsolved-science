@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10125",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "summary": "Spec audit of MATH-10125 (Nagata-Biran conjecture). The catalog statement says 'degree d' and 'd/sqrt(r)' without 'very general points'. With d = L^2 the formula contradicts the rigorous bound eps <= sqrt(L^2/r) for every d>1, and for arbitrary (e.g. collinear) points it fails for all r. The verifier cannot check a universal claim over all surfaces. Code reproducer is included in the artifacts folder as verify_math_10125.py.",
+  "date": "2026-01-15",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-math-10125-seshadri-degree-genericity-gap/verify_math_10125.py",
+  "spec_issue": {
+    "loophole": "The statement is mathematically inconsistent as written. (1) Normalization: it defines d as the 'degree' of L and claims eps = d/sqrt(r). Biran's Nagata-type conjecture reads eps(p_1..p_r; X, L) = sqrt(L^2/r) for r >> 0. If d = L^2 (the standard degree of an ample line bundle on a surface), then d/sqrt(r) exceeds the rigorous upper bound sqrt(d/r) by a factor sqrt(d) for every d>1. For example, P^2 with L=O(2) and r=100 gives a claimed 0.4 against a bound of 0.2. The statement is therefore provably false for all such (X,L) and all r, so the target is unattainable, or a submitter may silently choose d = sqrt(L^2) to make it meaningful. (2) Genericity: the points p_1..p_r are not required to be very general. For r collinear points on P^2 with L=O(1), eps <= 1/r < 1/sqrt(r), so the claim fails for every r>=2. 'Sufficiently large r' is also not quantified (r0 may depend on (X,L)). (3) Verification mismatch: the tier-1 'exact_numeric_verifier' with 'zero approximation' cannot certify an equality involving sqrt(r), which is irrational for most r, and cannot check a universal statement over all smooth surfaces and ample bundles. Machine-checking would need a Lean/Coq formalization of Seshadri constants, which the criteria do not specify. (4) The subfield is tagged 'Number Theory' although this is algebraic geometry (Seshadri constants on surfaces).",
+    "proposed_fix": "Restate the conjecture precisely: for a smooth projective surface X and ample line bundle L, there exists r0(X,L) such that for all r >= r0 and very general points p_1..p_r in X, eps(L; p_1..p_r) = sqrt(L^2/r). Define d := L^2, or write the formula as sqrt(L^2/r), and state explicitly that the points are very general. Require the submission to be a Lean 4 formalization of the statement, or a proof for a specified (X,L) family, and state what the verifier accepts. Reclassify the subfield to Algebraic Geometry."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Algebraic_geometry"
+  ]
+}

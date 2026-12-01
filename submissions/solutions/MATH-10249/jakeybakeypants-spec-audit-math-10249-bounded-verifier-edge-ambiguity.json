@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10249",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of MATH-10249 (Szymanski's conjecture): identifies a tier1_formal vs. exact_numeric_verifier mismatch enabling bounded-n verification bypass of a universally quantified open conjecture, an edge-disjointness ambiguity (arc-disjoint vs. undirected-edge-disjoint) that flips the truth value already at n=1 and n=2, and a fractional/cut-capacity verifier exploit via exact Valiant two-phase routing.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-math-10249-bounded-verifier-edge-ambiguity/verify_math_10249.py",
+  "spec_issue": {
+    "loophole": "MATH-10249 has three concrete specification defects across its verification metadata and problem statement. First, although verification.tier is tier1_formal for a universally quantified conjecture over all dimensions n >= 1, verification.adapter is exact_numeric_verifier (with pending repo verifiers/pending/math-10249) and verification.criteria explicitly permits 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. Because |S_(2^n)| = (2^n)! grows super-exponentially (2 for n=1, 24 for n=2, 40,320 for n=3, 2.09e13 for n=4, 2.63e35 for n=5), exhaustive exact verification is only tractable for tiny n (passing 26/26 permutations for n <= 2) and cannot prove the universal quantifier over n. Second, the statement 'doubly-directed hypercube graph can be routed with edge-disjoint paths' omits the dimension quantifier on n and fails to specify arc-disjoint (full-duplex) vs. undirected-edge-disjoint (half-duplex) routing, as well as simple paths vs. walks and arbitrary vs. shortest paths. Exhaustive enumeration proves that at n=1 and n=2, arc-disjoint routing succeeds for 2/2 and 24/24 permutations respectively, whereas undirected-edge-disjoint routing fails for 1/2 permutations at n=1 and fails on n=2 (e.g. bit-complement requires >= 8 edge traversals across only 4 undirected edges). Third, without specifying integral single-path routing in the verifier contract, a fractional or max-flow/cut-capacity check is trivially gamed for every n and every permutation: exact rational Valiant two-phase dimension-order routing gives exact load 1/2 + 1/2 = 1 on every directed arc of Q_n for n=2, 3, 4.",
+    "proposed_fix": "1) Restrict verification.criteria for tier1_formal to a machine-checked formal proof (Lean 4 or Coq) of the universal theorem over all n >= 1, removing the disjunctive 'or exact algebraic/numeric verification' loophole (or move exact_numeric_verifier strictly to bounded sanity checks/counterexample search, not problem resolution). 2) Formalize the statement explicitly: 'For every integer n >= 1 and every permutation pi on V(Q_n), there exist directed-arc-disjoint simple paths in the doubly-directed hypercube Q_n connecting v to pi(v) for all v in V(Q_n), where antiparallel arcs (u,v) and (v,u) are distinct.' 3) Require any auxiliary numeric verifier to enforce integral (0/1) single-path multi-commodity routing per (v, pi(v)) pair rather than fractional flow or pairwise cut bounds."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Subgraphs"
+  ]
+}

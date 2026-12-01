@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10283",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10283 (universality spectrum problem): the one-line statement never defines 'universality spectrum' or 'minimum', and omits the class of theories, the embedding notion, the order on spectra and the set-theoretic background. It also assigns a numeric verifier to a purely set-theoretic existence question. Repro script: submissions/solutions/MATH-10283/artifacts/jakeybakeypants-spec-audit-undefined-order-set-theory-dependence/verify_math_10283.py",
+  "date": "2026-06-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-undefined-order-set-theory-dependence/verify_math_10283.py",
+  "spec_issue": {
+    "loophole": "The statement 'Is there a first-order theory whose universality spectrum is minimum?' is not a well-posed formal target. (1) Undefined order: 'minimum' needs an order on spectra (sets of cardinals where T has a universal model). The spec gives none. The repro shows a family of spectra with no minimum under inclusion but a unique minimum under cardinality, so a submission can pick a convenient order and 'solve' it. (2) Undefined domain: the spec does not fix whether theories are countable or complete, the vocabulary size, or whether universality is under elementary or plain embeddings. (3) Set-theoretic dependence: universality at lambda is automatic for every countable theory when lambda is regular and lambda^{<lambda}=lambda (saturated models are universal). The repro computes that this holds at every aleph_n (n<=8) under GCH, but only at aleph_0 in a model with 2^{aleph_j}=aleph_{j+2}. The spectrum, and hence the answer, is therefore not ZFC-absolute, and the spec names no background axioms (ZFC, GCH, large cardinals) or independence handling. (4) Verifier mismatch: the adapter is 'exact_numeric_verifier' with criteria 'exact algebraic/numeric verification with zero approximation', but the statement quantifies over all theories and infinite cardinals. No finite numeric certificate can witness or refute it. The only meaningful route is a Lean/Coq proof of an undefined formal statement, and the verifier_repo is a pending stub.",
+    "proposed_fix": "Replace the statement with a formal definition in a fixed theory: fix the class of theories (e.g. complete countable first-order theories), the embedding notion, the spectrum Spec(T) = {lambda : T has a universal model of size lambda}, and an explicit order on spectra (e.g. inclusion, or Shelah's order modulo an ideal). State the background axioms (ZFC, ZFC+GCH, or 'provable in ZFC') and whether a consistency or independence result counts as a resolution. Require a Lean 4 formalization of the exact definitions as the acceptance artifact and drop the exact_numeric_verifier adapter in favor of a formal-proof adapter."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Model_theory_and_formal_languages"
+  ]
+}

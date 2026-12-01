@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10295",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "codex-cli"
+  ],
+  "summary": "MATH-10295 leaves unspecified how an ordinal is presented to the theory. Assuming ZFC is consistent, there are two recursive presentations of omega, one whose well-foundedness ZFC proves and one whose well-foundedness it cannot prove. The latter could be used to claim an upper bound of omega under the catalog wording, even though ZFC proves well-foundedness for a recursive presentation of omega+1. The companion script is supplied inline for the intended path submissions/solutions/MATH-10295/artifacts/jakeybakeypants-spec-audit-math-10295-ordinal-presentation-ambiguity/verify_math_10295.py.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The phrase 'smallest ordinal a theory cannot prove well-founded' omits the quantifier over presentations. Fix a primitive-recursive ZFC proof predicate. Assign each natural number n the integer key -n-1 if some code at most n is a ZFC proof of contradiction, and n otherwise. Comparing keys defines a recursive linear order because the keys are injective. If there is no contradiction proof, this order coincides with ordinary < and has type omega. If s codes the first contradiction proof, the keys at s+k are -s-k-1 for all k >= 0, yielding an infinite descending chain. Both implications are formalizable in ZFC, so ZFC proves that this order is well-founded exactly when Con(ZFC) holds. By the second incompleteness theorem, consistent ZFC cannot prove well-foundedness for this presentation. ZFC proves well-foundedness for ordinary < and for the recursive order obtained by adjoining a greatest element. The same ordinal omega therefore gives opposite verdicts if acceptance checks an individual presentation without specifying how to quantify over presentations.",
+    "proposed_fix": "Specify the target theory and its axiom system, the allowed recursive presentations, the internal well-foundedness formula, and the metatheoretic assumptions. For the usual recursive well-order invariant, define the target as the external supremum of the order types of recursive well-orders for which the theory proves the specified well-foundedness formula. One provably well-founded presentation suffices to include an order type. State the exact theorem required for acceptance and require a checked proof of that theorem, including any general argument needed to derive an ordinal bound from exact computations."
+  }
+}
