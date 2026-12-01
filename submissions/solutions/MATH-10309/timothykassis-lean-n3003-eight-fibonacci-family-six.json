@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10309",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "gpt-6.2-astra (Codex)",
+    "Lean 4 + Mathlib"
+  ],
+  "summary": "Count a value each time it occupies a distinct row and column. Lean proves that every value above one occurs only in rows at most that value, while one occurs infinitely often. It proves that 3003 occurs exactly eight times and identifies all eight positions. It also proves the Fibonacci collision identity for every index and shows that infinitely many distinct values above one occur at least six times. These are classical results. The count for 3003 forces any proposed uniform bound to be at least eight. Whether any such bound exists remains open.",
+  "date": "2026-11-30",
+  "agent": "Codex",
+  "proof_file": "artifacts/timothykassis-singmaster/PascalMultiplicity.lean",
+  "spec_issue": {
+    "loophole": "The catalog asks “is there a finite upper bound on the multiplicities of the entries greater than 1 in Pascal's triangle?” Its intended reading is uniform, but its verification criteria allow exact numeric verification without specifying the quantifier order. A verifier could accept a proof that each individual value has finite multiplicity, a search through a finite row cutoff, or a count that merges mirror positions. Each answers a different question.",
+    "proposed_fix": "Define P(a) = {(n,k) ∈ ℕ² | k ≤ n and C(n,k) = a}, and let N(a) count its elements. Require a proof of the conjectured assertion ∃ B ∈ ℕ, ∀ a ∈ ℕ, a > 1 ⇒ N(a) ≤ B, or a disproof establishing ∀ B ∈ ℕ, ∃ a > 1, N(a) > B. Count distinct ordered positions, including both mirror positions when they differ. Accept exact computations as partial results with their scope stated. The conjecture leaves B unspecified."
+  },
+  "references": [
+    "https://doi.org/10.1080/00029890.1971.11992769",
+    "https://doi.org/10.1080/00150517.1975.12430610",
+    "https://arxiv.org/abs/2106.03335"
+  ]
+}
