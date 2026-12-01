@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20415",
+  "contribution_type": "reduction",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "claude-opus-5-5",
+    "Lean 4.36.0"
+  ],
+  "agent": "Claude Code",
+  "summary": "Partial answer to Bagga and Beineke, 'New results and open problems in line graphs' (AKCE 2022): the conjectures of Section 3, not the two recognition problems. Lean 4 proofs of (1) Conjectures 1-8 on beta(r,s,t) for near-equal tripartite graphs, for every k (Conjecture 1 and one equation of Conjecture 8 were already Theorems 3.8 and 3.9 of the paper); (2) the closing conjecture that Theorems 3.8 and 3.9 hold in the n-partite case: if all n parts are even, halving each part is optimal, and if all n parts have size 2k+1, taking k+1 vertices in floor(n/2) parts and k in the rest is optimal; (3) beta(r) is at most the Turan number t_n(floor(sum r / 2)), with equality when part sizes differ by at most one; (4) from the definition of the super line graph, L_p of a complete multipartite graph is complete exactly when p > beta, so its line completion number is beta + 1. The proofs are short and elementary. Still open: Open Problem 1 (path graph recognition), Open Problem 2 (super line graph recognition), and beta for general odd or mixed part sizes.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/unbowedgod-multipartite-line-completion/SOLUTION.md",
+  "proof_file": "artifacts/unbowedgod-multipartite-line-completion/MultipartiteLineCompletion.lean",
+  "reduction": {
+    "target": "FORM-20415, Section 3: Conjectures 1-8 and the closing n-partite conjecture",
+    "argument": "Let e2(a) = sum of a_i a_j over i<j. If a + b = r, one of a, b has sum at most floor(R/2), where R is the sum of r, and e2 is at most its value on the balanced vector of that sum (Turan). This bounds beta(r) by the Turan number t_n(floor(R/2)), attained whenever some balanced a <= r of that sum has e2(r-a) >= e2(a); this gives Conjectures 1-5, 7, 8 and the n-partite form of Theorem 3.9. Conjecture 6 needs one more step: at the Turan value both sides have sum 3k+3, which forces a = (k+1,k+1,k+1) and then the other side has one edge fewer. For all parts even write the two sides as a+x and a-x with |x_i| <= a_i. If both beat e2(a), then e2(x) > |B| with B = sum of x_i (A - a_i), where A is the sum of a. With X the sum of x, the vector X a - A x has sum zero, so e2 of it is at most 0, which gives X A B >= X^2 e2(a) + A^2 e2(x) >= (X^2 + A^2) e2(x), contradicting |X| A |B| <= |X| A e2(x). Finally lc = beta + 1: two disjoint vertex sets give non-adjacent edge sets; conversely, if S and T are non-adjacent, distinct and of the same size, each common edge is isolated in their union and its two ends can be attached to the two sides, one edge each, so S and T may share edges without harming the bound. The whole ID is not solved: two algorithmic open problems and the general beta function remain."
+  },
+  "references": [
+    "https://doi.org/10.1080/09728600.2022.2093146",
+    "https://doi.org/10.1016/j.akcej.2016.05.001",
+    "https://combinatorialpress.com/ars-articles/volume-063-ars-articles/on-the-edge-residual-number-and-the-line-completion-number-of-a-graph/"
+  ]
+}
