@@ -48,7 +48,7 @@
   }
 
   function communityPulls(pulls) {
-    return (pulls || []).filter(function (p) { return !isExcludedUser(p.user); });
+    return filterSubmissionPulls(pulls).filter(function (p) { return !isExcludedUser(p.user); });
   }
 
   var I18N = {
@@ -361,6 +361,9 @@
 
   async function fetchLive(force) {
     var cached = storageGet(CACHE_KEY);
+    if (cached && Array.isArray(cached.pulls)) {
+      cached.pulls = communityPulls(cached.pulls);
+    }
     if (!force && cached && cached.fetchedAt && (Date.now() - cached.fetchedAt) < CACHE_MS) {
       snapshot = cached;
       return snapshot;
@@ -381,7 +384,9 @@
       ]);
       storageSet(ETAG_KEY, etags);
       var repo = results[0].notModified && prev && prev.repo ? prev.repo : normalizeRepo(results[0].data);
-      var pulls = results[1].notModified && prev && prev.pulls ? prev.pulls : filterSubmissionPulls(normalizePulls(results[1].data));
+      var pulls = results[1].notModified && prev && prev.pulls
+        ? communityPulls(prev.pulls)
+        : communityPulls(filterSubmissionPulls(normalizePulls(results[1].data)));
       var runs = results[2].notModified && prev && prev.runs ? prev.runs : normalizeRuns(results[2].data);
       snapshot = { fetchedAt: Date.now(), source: "live", repo: repo, pulls: pulls, runs: runs };
       storageSet(CACHE_KEY, snapshot);
@@ -625,7 +630,7 @@
     var variant = root.getAttribute("data-live-variant") || "home";
     var isPage = variant === "leaderboard";
     var limit = isPage ? 10 : 5;
-    var pulls = (data.pulls || []).slice(0, limit);
+    var pulls = communityPulls(data.pulls).slice(0, limit);
     var title = isPage ? pack.queue_title : pack.home_title;
     var titleId = root.id ? root.id + "-title" : "live-feed-title";
     var updated = data.fetchedAt ? timeAgo(new Date(data.fetchedAt).toISOString(), pack) : "";
