@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10273",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10273 (Cherlin-Zilber conjecture): the catalog statement omits the 'infinite' hypothesis and uses a non-standard 'stable in aleph_0' hypothesis instead of finite Morley rank. As written, every finite simple group (A5, Z/p) is a counterexample, so the statement is trivially false and the verifier criteria are ill-posed. A reproducible script checks this by brute force.",
+  "date": "2026-02-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-finite-simple-groups-counterexample/verify_math_10273.py",
+  "spec_issue": {
+    "loophole": "The statement reads 'A simple group whose first-order theory is stable in aleph_0 is a simple algebraic group over an algebraically closed field.' It never requires the group to be infinite. Every finite simple group (Z/p for p prime, A5, PSL(2,7), ...) is simple, and its theory is stable in every cardinal because a finite structure has finitely many types over any set. These groups are not groups of points of a positive-dimensional simple algebraic group over an algebraically closed field, since such a group is infinite. The statement is therefore false as written, and a 'solution' could be either a trivial refutation or a vacuous proof. Further defects: (1) the standard conjecture is about infinite simple groups of finite Morley rank (omega-stable with rank), and 'stable in aleph_0' is non-standard and weaker or ambiguous; (2) it does not say whether 'is' means abstract group isomorphism or definable isomorphism, nor that the group is the K-points of a simple algebraic group modulo its center (SL_n(K) is not abstractly simple); (3) the verification adapter 'exact_numeric_verifier' with 'zero approximation' has no formal target to check, since the statement is not formalised in Lean or Coq. The attached script verifies by brute force that A5 and Z/p (p<60 prime) are simple, that Z/12 is not (control), and that the number of 1-types over tested parameter sets in A5 is at most 60.",
+    "proposed_fix": "Restate as: 'Every infinite simple group of finite Morley rank (equivalently, in the usual formulation, an infinite simple omega-stable group with finite Morley rank) is isomorphic as an abstract group to the K-points of a simple algebraic group over an algebraically closed field K.' Add an explicit infiniteness hypothesis, fix the model-theoretic hypothesis, and supply a Lean 4 or Coq formal statement as the verification target, so that a finite group cannot trivially falsify or satisfy it."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Model_theory_and_formal_languages"
+  ]
+}

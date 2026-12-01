@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "CS-10030",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of CS-10030 (Barendregt-Geuvers-Klop conjecture): the statement never defines pure type system, weak/strong normalization (typable terms vs pre-terms, beta vs beta-eta, system-level quantifier), and the exact_numeric_verifier adapter cannot express a universal claim over all PTS specifications; a finite exhaustive check passes vacuously. Code path: submissions/solutions/CS-10030/artifacts/jakeybakeypants-spec-audit-undefined-pts-vacuous-finite-verifier/verify_cs_10030.py",
+  "date": "2026-01-15",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-undefined-pts-vacuous-finite-verifier/verify_cs_10030.py",
+  "spec_issue": {
+    "loophole": "CS-10030 has three concrete defects. (1) The statement 'Is every weakly normalizing pure type system also strongly normalizing?' defines neither PTS (sorts, axioms, rules; Church vs domain-free; beta vs beta-eta), nor 'weakly normalizing' (all typable terms? all pre-terms? a given context?), nor the quantifier over specifications. At the pre-term level the claim is false by the term (lambda x y. y) Omega, which is WN but not SN (the attached script verifies this exactly via normal-order termination and a reduction-graph cycle). A formalizer could therefore prove or refute a different statement and satisfy the spec. (2) The verification block pairs a universally quantified statement over an infinite class of specifications with adapter exact_numeric_verifier and criteria 'exact algebraic/numeric verification with zero approximation'. No numeric certificate can establish it, and a finite exhaustive check passes vacuously: the script checks all 1,000+ closed untyped terms of size <= 8, finds zero WN-but-not-SN instances, and 'confirms' the implication, although the smallest non-SN closed term (Omega) has size 9 and typed PTS counterexamples are exactly what is in question. No verifier exists (verifiers/pending), so nothing prevents such a submission being accepted. (3) The catalog classifies this type-theory/lambda-calculus problem under 'Software Engineering'; it belongs to logic/programming-language theory. The status 'open' also does not record known partial results (e.g. the conjecture holds for the Barendregt cube and other restricted classes), so a submission proving only a known special case is not distinguishable from a full solution.",
+    "proposed_fix": "State the problem as a precise formal Lean 4/Coq proposition: fix a definition of PTS as a triple (S,A,R) over a finite or arbitrary sort set, Church-style with beta only, define WN(S,A,R) as 'every typable term in every legal context has a beta-normal form' and SN analogously, and quantify over all such triples. Replace the exact_numeric_verifier adapter with a proof-assistant adapter (Lean 4 kernel check, no sorry/axioms beyond a whitelist), accept a counterexample only as a concrete triple with a machine-checked WN proof and a typable infinite reduction, and list the known partial results (cube, semi-full/functional subclasses) as non-qualifying. Reclassify the subfield to Logic / Programming Language Theory."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_computer_science#Programming_language_theory"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ASTR-10090",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of ASTR-10090: the statement truncates at 'Especially:' (a dangling list intro with zero content after it), the subfield is misclassified as Optics & Photonics, and an empirical astrobiology question is bound to a tier1_formal exact_numeric_verifier with no formal object to verify. Repro script: submissions/solutions/ASTR-10090/artifacts/jakeybakeypants-spec-audit-truncated-statement-verifier-mismatch/verify_astr_10090.py",
+  "date": "2026-06-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-truncated-statement-verifier-mismatch/verify_astr_10090.py",
+  "spec_issue": {
+    "loophole": "Three verified defects in ASTR-10090. (1) Truncation: the statement 'Is there other life in the Solar System? Especially:' (and the title ending in the dangling adverb 'Especially') ends with a colon introducing a list of specific sub-questions that was dropped by the ingest from the Wikipedia list of unsolved problems in astronomy. Zero characters of content follow it, so the problem reduces to the generic, unfalsifiable question 'is there other life in the Solar System', with no target body, life definition (extant vs. extinct, microbial vs. complex), or detection standard. (2) Misclassification: the subfield is 'Optics & Photonics' (physics-astronomy__optics-photonics), but the title and statement contain no optics/photonics content; the topic is astrobiology / planetary science. The repro script finds 0 optics keywords and several astrobiology ones. (3) Verifier mismatch: verification is tier1_formal with adapter exact_numeric_verifier, whose criteria require a Lean 4/Coq proof or exact algebraic/numeric verification with zero approximation. The question is an empirical existence question with no formal predicate, target value, input schema, or acceptance threshold. A formal proof cannot be written, and an exact numeric checker without a defined target either accepts any self-consistent payload or rejects all of them. The verifier repo is only a 'pending' placeholder.",
+    "proposed_fix": "Restore the full source list and split ASTR-10090 into concrete child problems (e.g. 'Does Mars host or has it hosted microbial life?', 'Is there life in the Europa or Enceladus subsurface oceans?'). Each should have an explicit life definition and a detection standard (biosignature type, confidence threshold, independent-replication requirement). Reclassify the subfield to Astrobiology / Planetary Science. Replace tier1_formal/exact_numeric_verifier with an empirical tier (e.g. a prediction-card or data-based adapter) with a defined input schema, or drop machine verification until a formal predicate exists."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_astronomy#Extraterrestrial_life"
+  ]
+}

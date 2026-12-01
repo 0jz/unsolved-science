@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10210",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10210 (Earth-Moon problem): the statement is a truncated Wikipedia fragment ending in '{{citation', never defines 'biplanar', states no known bounds (9 <= chi <= 12), and the exact_numeric_verifier has no defined certificate format, so the already-known lower-bound witness K11-C5 (chi=9) could be passed off as a verified result.",
+  "date": "2026-01-15",
+  "spec_issue": {
+    "loophole": "(1) The catalog statement is 'what is the maximum chromatic number of biplanar graphs?{{citation': it ends in an unmatched Wikipedia template fragment, is lowercase and unterminated, and gives no definition of 'biplanar'. It does not say whether this means the union of two planar graphs on a common vertex set, whether edge-disjointness or simplicity is required, or whether it is the same as thickness <= 2. It also omits the known state of the art (Sulanke lower bound 9; upper bound 12 via m <= 6n-12 and 11-degeneracy), so the open interval {9,10,11,12} is not stated. (2) The verification block assigns 'exact_numeric_verifier' with the generic criterion 'formal proof or exact verification with zero approximation', but the verifier_repo is 'pending' and no submission schema or acceptance predicate is defined. The question is a sup over all graphs, so only lower-bound witnesses (a graph, two planar layers, a coloring) are finitely checkable. Upper bounds below 12 need a universal proof. Without a stated target claim (e.g. 'exhibit a biplanar graph with chi >= 10' or 'prove chi <= 11'), an exact numeric check of the known witness K11-C5 (50 edges <= 54, chi exactly 9, reproduced by the attached script) would satisfy the generic criteria while leaving the problem unchanged. Any answer 9-12 asserted without proof is likewise unfalsifiable. The attached script reproduces the markup truncation, the edge-bound screening (K11 has 55 > 54 edges, so it is excluded), chi(K11-C5)=9 by exact search, and the 12-colourability argument.",
+    "proposed_fix": "Rewrite the statement cleanly: 'A graph is biplanar if its edge set is the union of two planar graphs on the same vertex set. Determine the maximum chromatic number of biplanar graphs; currently known 9 <= chi_max <= 12 (Sulanke lower bound; Ringel 1959 / Heawood-type upper bound).' Strip the '{{citation' residue. Define two precise milestones with distinct checkable certificates: (a) a lower-bound improvement requires an explicit graph, an edge partition into two layers each with a verified planar embedding (rotation system with Euler characteristic check), and a proof that chi >= 10; (b) an upper-bound improvement requires a Lean 4 / Coq proof of chi <= 11 for all biplanar graphs. State explicitly that re-submitting a chi=9 witness (e.g. K11 minus C5) does not count as progress, and replace the generic criteria text with these predicates."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-truncated-statement-uncertifiable-verifier/verify_math_10210.py",
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Graph_coloring_and_labeling"
+  ]
+}

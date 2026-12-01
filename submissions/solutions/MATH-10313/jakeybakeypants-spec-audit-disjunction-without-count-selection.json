@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10313",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python 3.12 exact integer arithmetic"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The catalog question can be formalized as a disjunction already implied by known results, rather than as the open task of determining the exact count. The reproduction checks Euler's 65 numbers by exact reduced-form enumeration through 1848 and shows that, with Weinberger's published upper bound, the disjunctive goal eliminates none of the three remaining possibilities.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-disjunction-without-count-selection/verify_math_10313.py",
+  "spec_issue": {
+    "loophole": "The verification criteria specify a proof method but not the theorem that must be proved. Reading the question as a yes/no disjunction gives the goal N = 65 or N = 66 or N = 67, where N is the total number of idoneal positive integers. That goal follows from the 65 known examples and Weinberger's unconditional result that there are at most two additional examples. A formal proof of that disjunction would therefore satisfy the weaker reading without settling which count is correct. The artifact verifies the finite lower-bound computation and takes the published upper bound as a theorem input; it does not claim a bypass of the pending verifier.",
+    "proposed_fix": "Require a submission to select a specific numeral k from {65, 66, 67} and prove unconditionally that exactly k positive integers are idoneal, using an explicit definition of idoneality. An enumeration certificate must prove both that every listed integer is idoneal and that no positive integer outside the list is idoneal. Reject a proof of the disjunction alone, a bounded enumeration without a global completeness argument, or a conditional exact count as a full solution."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Idoneal_number"
+  ]
+}

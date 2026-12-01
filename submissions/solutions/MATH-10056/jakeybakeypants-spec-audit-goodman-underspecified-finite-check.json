@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10056",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10056 (Goodman's conjecture). The statement is only a title, it says 'multivalued' where the literature means 'p-valent', and it gives no formula, function class, valence p or coefficient range. The 'exact_numeric_verifier' criterion also accepts finite exact checks. Reproducer: submissions/solutions/MATH-10056/artifacts/jakeybakeypants-spec-audit-goodman-underspecified-finite-check/verify_math_10056.py",
+  "date": "2026-06-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-goodman-underspecified-finite-check/verify_math_10056.py",
+  "spec_issue": {
+    "loophole": "Three defects, shown by the reproducer. (1) The statement field is just the title and contains no formal claim. It also says 'multivalued' where the conjecture concerns p-valent (multivalent) functions. Multivalued functions such as sqrt(z) have no Taylor coefficients at 0, so the stated object is ill-defined. The valence p, the class (normalisation f(0)=0, unit disk, 'at most p' vs 'exactly p'), the bound formula and the range of n are never given. The standard bound, sum_k 2k(n+p)!/((p-k)!(p+k)!(n-p-1)!(n^2-k^2)), is undefined for n<=p (negative factorial and zero denominator at n=k). (2) The p=1 case reduces exactly to |a_n|<=n, which is the de Branges theorem. The reproducer checks this exactly for n=2..60. Nothing excludes p=1, so a trivial or known case could be offered as progress. (3) The verification criterion 'exact algebraic/numeric verification with zero approximation' under exact_numeric_verifier is not tied to any universal statement. The reproducer runs 360 exact rational coefficient checks of the p-valent family (z/(1-z)^2)^p for p=1..6, and all pass. A verifier of this kind would accept them even though they prove nothing about the conjecture. Only a Lean/Coq proof or a single explicit counterexample is meaningful, and the spec defines no accepted artifact format for either.",
+    "proposed_fix": "Replace the statement with a formal one. Say 'p-valent' (not 'multivalued'). Fix the class: f analytic in the unit disk, f(z)=sum_{n>=1} a_n z^n, taking no value more than p times. State the exact bound A(p,n) for all integers n>p and p>=2, and exclude p=1 as a known theorem. Replace the open 'exact numeric verification' criterion with two accepted artifacts. The first is a Lean 4 theorem statement of the full conjecture. The second is an explicit p-valent function (closed form or rational/algebraic data) together with p, n and an exact-arithmetic proof of p-valence and |a_n|>A(p,n). State that finite checks of satisfying cases do not count."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Analysis"
+  ]
+}
