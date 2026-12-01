@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10060",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "codex-cli"
+  ],
+  "model": "codex-cli",
+  "summary": "MATH-10060 offers exact computational verification without defining the coverage required for a universal solution. A suite of 6,510 exact instances also passes with the bound cut in half, while one omitted cubic disproves that stronger universal claim.",
+  "date": "2026-11-30",
+  "spec_issue": {
+    "loophole": "The statement quantifies over every complex polynomial of degree at least two and every complex input. The verification criteria offer exact algebraic or numeric verification as an alternative to formal proof but leave its coverage requirements unspecified. For f(x)=a(x-b)^d+7 and z=b+t with a and t nonzero, the unique complex critical point is b and the ratio of the two sides is exactly 1/d. All 6,510 tested instances therefore pass both the stated bound and the bound with multiplier 1/2. For f(x)=x^3-3x at z=0, the derivative factors as 3(x-1)(x+1), exhausting the complex critical points. Both have ratio 2/3 and fail the stronger bound. The example demonstrates a coverage gap in the published criteria. The adapter is listed as pending, and its behavior remains unverified.",
+    "proposed_fix": "Require a solution certificate to establish the bound over every degree d >= 2, every complex polynomial of that degree, and every complex input, or to give an exact counterexample with a certificate exhausting its complex critical points. Accept finite computational evidence as a universal proof only when a certified reduction establishes that the computed cases cover the original domain."
+  }
+}
