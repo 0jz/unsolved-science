@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10045",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "Claude Opus (Claude Code)",
+    "Lean 4.36.0 + Mathlib"
+  ],
+  "summary": "Spec audit of MATH-10045 (Herzog–Schönheim) with a Lean 4 artifact. The conjecture is not proved. (1) The catalog sentence omits \"more than one coset\"; read literally it is false for every group, because G itself is a one-coset partition with (vacuously) distinct indices (checked in Lean: trivial_partition). (2) The entry should record known cases, in particular the recent preprint for all solvable groups (arXiv:2611.11002, 7 Nov 2026, with a Lean development). (3) The listed adapter exact_numeric_verifier does not fit a statement over all groups. As a supporting artifact, Result.lean (passes lean_check.py, only standard axioms) proves the classical cyclic case in the strong Newman–Znám form: in a partition of a cyclic group into more than one coset, or of the integers into more than one residue class, the largest index or modulus n occurs at least p times, p the least prime factor of n; hence indices are not distinct. It also proves this for any group when a subgroup of maximal index is normal with cyclic quotient. These results are classical or easy; the statement for cyclic groups that two indices coincide is already covered by external Lean proofs for finite abelian and solvable groups. The artifact's additions are the multiplicity bound, the plain integer form, and a short self-contained proof.",
+  "date": "2026-11-30",
+  "agent": "Claude Code",
+  "proof_file": "artifacts/timothykassis-hs-cyclic-newman-znam/HerzogSchonheimCyclic.lean",
+  "spec_issue": {
+    "loophole": "\"if a finite system of left cosets of subgroups of a group G form a partition of G, then the finite indices of said subgroups cannot be distinct\" has no k > 1 condition. The partition {G} has one index, so its indices are vacuously pairwise distinct and the sentence is false as written (or a one-element counterexample could be submitted as a \"disproof\"). The sentence also does not say that subgroups have finite index, and the status/verification fields do not mention known cases (nilpotent 1986; solvable preprint 2026) so a known case could be mistaken for progress.",
+    "proposed_fix": "Let G be a group, k ≥ 2, G_1,…,G_k subgroups of finite index, a_1,…,a_k ∈ G, with G the disjoint union of the left cosets a_iG_i. Then [G:G_i] = [G:G_j] for some i ≠ j. Lean: `∀ {G : Type*} [Group G] {ι : Type*} [Fintype ι] (g : ι → G) (H : ι → Subgroup G), (∀ x, ∃! i, x ∈ g i • (H i : Set G)) → 1 < Fintype.card ι → ∃ i j, i ≠ j ∧ (H i).index = (H j).index`. (Finite index is automatic: `finiteIndex_of_partition`.) List as known, not accepted as a solution: cyclic, abelian, nilpotent, pyramidal, subnormal, order < 1440, simple, symmetric, and (preprint 2611.11002) solvable groups. Replace `exact_numeric_verifier` by a Lean check of the statement above."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Herzog%E2%80%93Sch%C3%B6nheim_conjecture",
+    "https://arxiv.org/abs/2611.11002"
+  ]
+}
