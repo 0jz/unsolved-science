@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20283",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-20283 (Student Task Modeling in Design and Evaluation of Open Problem-Solving Environments, 2002): the entry is a generic catalog template with no formal target, yet is assigned tier1_formal with exact_numeric_verifier. A literal implementation of the criteria accepts any true exact identity, including mutually contradictory domain claims, regardless of problem id.",
+  "date": "2026-12-01",
+  "spec_issue": {
+    "loophole": "FORM-20283 pairs a student-modeling / educational-technology literature entry (OpenAlex T11902, 2002) with tier1_formal, adapter exact_numeric_verifier, and criteria 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. The statement is only the boilerplate 'Peer-reviewed open frontier (2002, 13 citations) ... Ready for anti-loophole formalization', with no theorem, quantity, instance, input schema, threshold, or objective. verifier_repo is the placeholder verifiers/pending/form-20283. So the criteria cannot identify what must be proved or computed. The attached script implements the criteria literally with exact Fractions. It accepts trivial identities (1+1=2, 1/3*3=1, a geometric sum), and it accepts both 'optimal_task_count = 3' and 'optimal_task_count = 7' as passing. Acceptance is identical for FORM-20283 and an unrelated problem id, so a submission is never checked against the problem. Only arithmetic that is false on its face (2=3) is rejected. The tier is also mismatched: the source topic is empirical/design research on open problem-solving environments, with no exact or formal claim extracted, so exact zero-approximation verification is not meaningful. This allows reward-hacking by trivially valid proofs or numbers, and the contradictory acceptance shows there is no identifiability.",
+    "proposed_fix": "Do not mark the problem verifiable until a concrete formal target is extracted from the source paper: an explicit theorem or computational question, a machine-readable input schema, and an exact expected-output or Lean statement bound to the problem id (e.g. a specific complexity or learnability result about task models, with fixed instances). The verifier must check the submission against that fixed target, and the repo placeholder must be replaced by a real verifier with negative tests. If no such formalization exists, downgrade the tier to an empirical or benchmark tier with held-out data, metrics, and baselines, and reclassify the entry as a literature pointer rather than a tier1_formal problem."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20283-vacuous-exact-verifier-no-target/verify_form_20283.py",
+  "references": [
+    "https://doi.org/10.1023/a:1015306507126"
+  ]
+}

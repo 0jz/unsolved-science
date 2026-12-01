@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21237",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of FORM-21237 ('2 Recent Developments and Open Problems'): the entry uses an unextracted numbered section heading and a 146-character boilerplate statement with zero mathematical propositions, leaves the verifier unimplemented at verifiers/pending/form-21237, and pairs tier1_formal with a disjunctive exact_numeric_verifier criterion that admits trivial self-selected identities and cannot distinguish universally true algebraic theorems from finitely-valid false conjectures.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21237-vacuous-spec-and-verifier-gap/verify_form_21237.py",
+  "spec_issue": {
+    "loophole": "FORM-21237 suffers from three coupled specification defects. First, the title ('2 Recent Developments and Open Problems') is an unparsed numbered section heading referring to multiple unspecified developments and open problems, while the 146-character statement ('Peer-reviewed open frontier (2009, 0 citations) in Mathematics > Algebra...') contains zero algebraic objects, variables, quantifiers, or target propositions. Second, verification.verifier_repo points to a non-existent placeholder ('verifiers/pending/form-21237') and agent_prompt_hint delegates problem extraction to the solver, permitting a contributor to cherry-pick a trivial algebraic identity or an already-solved 'Recent Development' rather than an actual open problem. Third, verification.tier is 'tier1_formal' while verification.adapter is 'exact_numeric_verifier' under the disjunctive criterion 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. As demonstrated quantitatively in artifacts/verify_form_21237.py, exact rational verification yields 0/1 error on arbitrary trivial identities (961/961 checks) and 100.0% pass rates on false universal algebraic claims over large finite prefixes (e.g., 104/104 for cyclotomic polynomial coefficient bounds |c|<=1 before failing at n=105 with coefficient -2, and 40/40 for n^2+n+41 primality before failing at n=40 with 41^2), proving exact_numeric_verifier cannot enforce tier1_formal universal validity.",
+    "proposed_fix": "Extract a single concrete, self-contained algebraic conjecture or open problem from OpenAlex W2183472427 with explicit mathematical definitions, domain assumptions, and universally quantified target proposition; remove the disjunctive 'or exact algebraic/numeric verification' clause for tier1_formal (requiring a machine-checked Lean 4 or Coq proof with zero sorry/axioms against a concrete statement file, or separating any finite exact_numeric_verifier check into a milestone rather than a formal solution); and replace verifiers/pending/form-21237 with an implemented verifier bound to that fixed theorem signature."
+  },
+  "references": [
+    "https://openalex.org/W2183472427"
+  ]
+}

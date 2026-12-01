@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20136",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-20136 (survey on self-supervised learning): the entry has no concrete target, yet is assigned tier1_formal with exact_numeric_verifier. The generic criteria accept any trivially true Lean theorem or exact identity, so a pass is vacuous. The repro script demonstrates this using only the standard library.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20136-survey-no-target-vacuous-check/verify_form_20136.py",
+  "spec_issue": {
+    "loophole": "FORM-20136 wraps a literature survey ('A survey on self-supervised learning: Recent advances and open problems', Neurocomputing 2025) but states no concrete problem. The statement is a catalog template with no theorem, quantity, instance set, threshold or input schema. It is paired with tier1_formal / exact_numeric_verifier, whose criteria read 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. Because no target statement is fixed, any trivially true Lean theorem (e.g. 'theorem x : True := trivial' or '1+1=2 := rfl') or exact Fraction identity (2/4 == 1/2) satisfies the criteria literally. The repro implements the verifier as written and shows that 4 content-free payloads and 2000/2000 random unrelated exact identities are accepted, as is a payload carrying the false claim 'SSL is fully solved' with 1==1. There is also a tier mismatch: the survey's open problems (representation quality, collapse, generalization, benchmarking) are empirical or statistical, not exactly provable, and the verifier directory is still 'pending'.",
+    "proposed_fix": "Replace the survey-level entry with one or more concrete, formalizable problems extracted from the paper, each with a fixed Lean/Coq theorem statement or a precise exact-arithmetic instance schema (inputs, quantity to compute, accepted outputs). Pin the exact statement hash in the verifier so that only proofs of that statement are accepted. Alternatively, reclassify the problem to an empirical tier with a fixed held-out benchmark, metric, threshold and seed protocol, and demote tier1_formal until a real target exists."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.neucom.2025.131409"
+  ]
+}

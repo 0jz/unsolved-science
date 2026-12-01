@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21193",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "summary": "Spec audit of FORM-21193 ('On an Open Problem of Toth'): the problem statement is an unformalized boilerplate placeholder with zero mathematical predicates, the verifier repo is pending, and the tier1_formal criteria allows bounded exact_numeric_verifier checks as a substitute for Lean 4 / Coq proofs, admitting both false-positive universal claims and arbitrary predicate substitution.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21193-unformalized-exact-numeric-gap/verify_form_21193.py",
+  "spec_issue": {
+    "loophole": "FORM-21193 exhibits three coupled specification defects. First, the catalog statement ('Peer-reviewed open frontier (2013, 0 citations) in Mathematics › Number Theory...') contains zero mathematical definitions, quantifiers, or target predicates, leaving the actual conjecture or theorem from OpenAlex W2554875910 completely unspecified. Second, verification.verifier_repo points to an unimplemented placeholder ('verifiers/pending/form-21193'). Third, despite being classified as tier1_formal in Number Theory, verification.adapter is set to 'exact_numeric_verifier' and verification.criteria uses a permissive disjunction ('Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'). Because exact integer/rational verification can only inspect finitely many inputs, it cannot establish universally quantified number-theoretic claims: as demonstrated by verify_form_21193.py, a false universal statement (e.g., 991*n^2 + 1 is never a square) passes 100,000/100,000 exact integer checks with zero approximation yet fails at a 29-digit minimal counterexample, and lacking a bound predicate allows any true exact identity (such as Menon's identity over 1 <= n <= 150) to pass 100% of exact checks.",
+    "proposed_fix": "Extract the exact mathematical statement, domain, and quantifiers from OpenAlex W2554875910 into FORM-21193.statement; remove the 'or exact algebraic/numeric verification' loophole from tier1_formal verification.criteria so that universal number-theoretic claims require a machine-checked formal proof (Lean 4 / Coq) with an explicit formal theorem signature; and implement a dedicated verifier under verifiers/ before accepting submissions."
+  },
+  "references": [
+    "https://openalex.org/W2554875910"
+  ],
+  "model_provider": "google"
+}

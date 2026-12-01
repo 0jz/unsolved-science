@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21211",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of FORM-21211 ('On two open problems in vertex-transitive graphs'): the entry uses an unformalized generic catalog statement referencing two unspecified problems, pairs tier1_formal with exact_numeric_verifier and an unimplemented pending verifier on contributor_local compute, and permits a disjunctive 'exact algebraic/numeric verification' bypass that cannot establish universally quantified graph theorems.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21211-missing-spec-verifier-mismatch/verify_form_21211.py",
+  "spec_issue": {
+    "loophole": "FORM-21211 exhibits three concrete specification loopholes. First, the statement is a 133-character generic catalog placeholder ('Peer-reviewed open frontier (2012, 0 citations)...') containing no mathematical definitions, quantifiers, or target theorems, while the title ('On two open problems in vertex-transitive graphs') bundles two distinct open problems without specifying whether one or both must be solved, or whether a universal proof or finite counterexample is sought. Second, verification.tier ('tier1_formal') conflicts with verification.adapter ('exact_numeric_verifier'), verifier_repo ('verifiers/pending/form-21211'), compute_runs_on ('contributor_local'), and the disjunctive acceptance criteria ('Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'). Universally quantified conjectures over infinite classes of vertex-transitive graphs cannot be proved by finite exact numeric checks, yet the disjunctive clause allows a local script to pass zero-approximation checks on finite graph subclasses (reproduced quantitatively: 70/70 connected circulant graphs of orders 3 to 10 pass 100% for Hamiltonian cycles and semiregular automorphisms while missing the non-Hamiltonian vertex-transitive Petersen graph KG(5,2) at n=10) or trivial exact identities. Third, vertex-transitive graph combinatorics is filed solely under Mathematics > Algebra without formalizing the algebraic setting.",
+    "proposed_fix": "Extract the exact mathematical conjectures from OpenAlex W3087980594 into self-contained formal statements and split the two open problems into separate problem entries (or explicitly require conjunctive resolution of both with fixed quantifiers and proof-vs-counterexample rules). Enforce tier1_formal rigor by removing the disjunctive 'exact algebraic/numeric verification' bypass, replacing exact_numeric_verifier with a formal proof checker (Lean 4 / Coq), and implementing a concrete verifier in place of verifiers/pending/form-21211 rather than relying on contributor_local self-attestation. Finally, classify or cross-tag the problem under Combinatorics / Graph Theory alongside Algebra."
+  },
+  "references": [
+    "https://openalex.org/W3087980594"
+  ]
+}

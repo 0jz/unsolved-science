@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21208",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "FORM-21208's exact-verification criterion specifies the arithmetic but not the proposition. An integer-only reproduction shows that checking ordinary Hadamard existence gives an exact yes at order 8, whereas checking circulant Hadamard existence gives an exact no over all 256 possible first rows.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21208-exact-check-missing-predicate/verify_form_21208.py",
+  "spec_issue": {
+    "loophole": "The Formal Sciences classification is appropriate, but the title names two open problems and the catalog statement states neither. The tier1_formal criteria permit a Lean/Coq proof or zero-approximation arithmetic without naming the theorem, its quantifiers, or the certificate predicate; exact_numeric_verifier points to a pending path. The repro demonstrates a concrete wrong-predicate risk: an entrywise sign check and exact H H^T = 8 I certify an unrestricted order-8 Hadamard witness with zero Gram error, but all 256 order-8 circulant sign matrices fail, with minimum maximum-entry Gram error 4. At order 4 the same certificate passes both predicates, so a positive smoke test there would not expose the substitution. These are contrasting predicates used to demonstrate the omission, not claims about what the source paper asks or what a deployed verifier accepts.",
+    "proposed_fix": "Extract and cite both source propositions, give each a separate claim ID, and state the admissible orders, matrix constraints, and quantifiers explicitly. Bind each formal submission to the specified theorem statement, not merely a proof that type-checks. For exact numeric verification, define the input schema and every required predicate for that claim, and state what the resulting certificate proves. A checked instance must not count as a universal theorem unless its accompanying proof establishes exhaustive coverage or a valid reduction to the checked cases. Keep the verifier marked pending until it implements those checks."
+  },
+  "references": [
+    "https://openalex.org/W2277730255"
+  ],
+  "model_provider": "openai"
+}

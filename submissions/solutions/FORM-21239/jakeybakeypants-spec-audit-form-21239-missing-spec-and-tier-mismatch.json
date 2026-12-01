@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21239",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "summary": "Spec audit of FORM-21239 ('An open problem on positive determinant'): the catalog entry omits the matrix class, dimension, entry domain, and quantifier, points to a pending verifier repo, and pairs tier1_formal with exact_numeric_verifier via an 'or exact algebraic/numeric verification' disjunction that conflates finite exact checks with universal formal proofs.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21239-missing-spec-and-tier-mismatch/verify_form_21239.py",
+  "spec_issue": {
+    "loophole": "FORM-21239 has three concrete specification and verifier defects. First, the catalog statement uses a generic boilerplate summary without extracting any mathematical hypotheses from OpenAlex W2348221698 (no matrix family, dimension n, ring/field, or universal/existential quantifier is stated for 'positive determinant'). Second, verification.verifier_repo points to an unimplemented path ('verifiers/pending/form-21239'). Third, verification.tier is 'tier1_formal', yet verification.adapter is 'exact_numeric_verifier' and verification.criteria accepts 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. As demonstrated in verify_form_21239.py using exact Fraction arithmetic, a finite exact numeric verifier gives 100% pass rates on trivial witnesses (I_n for n=1..8) and bounded strictly diagonally dominant matrices (100/100), while unconstrained positive-entry symmetric matrices fail det > 0 in a large fraction of cases (e.g. det([[1,2],[2,1]]) = -3). Allowing an exact_numeric_verifier check to substitute for a tier1_formal universal proof lets bounded or trivial witnesses satisfy the acceptance criteria without proving any general theorem.",
+    "proposed_fix": "Extract the exact conjecture, matrix class, dimension quantifiers, and entry domain from OpenAlex W2348221698 into a self-contained formal statement; remove the 'or exact algebraic/numeric verification' disjunction from tier1_formal criteria so formal proofs in Lean 4 or Coq are strictly required for universal claims (or separate bounded exact_numeric_verifier checks into a distinct empirical/milestone tier); and implement a dedicated verifier before accepting solutions."
+  },
+  "references": [
+    "https://openalex.org/W2348221698"
+  ],
+  "model_provider": "google"
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20292",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5",
+    "python-fractions"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-20292 (survey 'Moving horizon estimation: Open problems, theoretical progress, and new application perspectives', doi 10.1002/acs.3127). The entry is a generic template with no concrete problem, yet it is paired with tier1_formal / exact_numeric_verifier / 'zero approximation'. A stdlib-only repro shows a trivially true exact-rational MHE=Kalman identity passes such a check, that horizon and arrival cost choices change the exact answer, and that float evaluation breaks zero-approximation equality.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20292-mhe-survey-exact-verifier-mismatch/verify_form_20292.py",
+  "spec_issue": {
+    "loophole": "FORM-20292 wraps a broad survey on Moving Horizon Estimation (doi 10.1002/acs.3127) without stating any single concrete open problem. The statement is only a catalog template ('Ready for anti-loophole formalization'). It is paired with tier1_formal, adapter exact_numeric_verifier, and criteria 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. Three defects follow, each demonstrated by the stdlib-only repro using exact Fractions. (1) Vacuous acceptance: no target theorem or quantity is specified, so trivially true exact claims satisfy the criteria. For example, for a scalar linear-Gaussian system, MHE with Kalman arrival cost (horizon N=3) equals the Kalman filter estimate exactly in rational arithmetic at all 11 of 11 steps tested. This is a textbook identity and resolves none of the survey's open issues (nonlinear or constrained MHE, stability and robustness, arrival-cost approximation, computational delay). (2) Unidentifiable parameters: horizon length, arrival-cost or prior-weight choice, and the cost/constraint structure are unspecified. On identical data and model, horizons 1, 3, 5 and a Kalman versus fixed-P0 arrival cost yield several distinct exact estimates, so 'the MHE estimate' is not a well-defined verifiable object. (3) Tier/verifier mismatch: nonlinear or constrained MHE is an optimization and statistical-estimation topic, with no rational closed form and results that are inherently approximate or asymptotic. 'Zero approximation' exact verification is unattainable except in degenerate linear cases, and in the repro float evaluation of the same quantity differs from the exact value (printed max |diff|). The subfield 'Artificial Intelligence & Machine Learning' is also a weak fit for what is control and estimation theory, which would sit better under systems/control.",
+    "proposed_fix": "Replace the survey-level entry with one concrete, self-contained problem extracted from the paper, for example a theorem such as 'robust global exponential stability of MHE for a specified detectable nonlinear system class with a specified arrival-cost and horizon bound'. Fix the system class, cost, horizon, arrival cost and constraints explicitly. Then either require a Lean 4/Coq formal proof (tier1_formal), or move to an empirical tier with fixed benchmark systems, tolerance-based metrics, held-out seeds and a stated error bound. Replace the generic exact_numeric_verifier criteria with problem-specific acceptance tests that reject known textbook identities (e.g. MHE = Kalman filter in the linear-Gaussian case) as non-novel, and reclassify the subfield to Control Theory/Systems & Control."
+  },
+  "references": [
+    "https://doi.org/10.1002/acs.3127"
+  ]
+}

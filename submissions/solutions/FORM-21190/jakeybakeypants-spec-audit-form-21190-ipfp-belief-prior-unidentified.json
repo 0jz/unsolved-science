@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21190",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5",
+    "python-numeric"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-21190 (IPFP for belief functions). The catalog statement is a generic template with no concrete problem, yet it is tier1_formal with exact_numeric_verifier and 'zero approximation'. A repro on a 2x2 frame shows that IPFP on belief functions is not identified by the marginals (the prior bba changes the limit), that a vacuous prior never reaches feasible marginals, and that exact IPFP iterates never hit zero residual.",
+  "date": "2026-12-01",
+  "spec_issue": {
+    "loophole": "FORM-21190 has no formal statement: the entry is the generic template 'Ready for anti-loophole formalization' and the criteria ask for 'Formal proof or exact algebraic/numeric verification with zero approximation' with no target object. Four code-demonstrable defects (artifacts/verify_form_21190.py). (1) Non-identifiability: on a 2x2 product frame with fixed marginal bbas on X and Y, IPFP from a uniform bba and from a 1/|B|-weighted bba both reach marginal residual <1e-9, but the two limits differ by L1 > 0.05 (e.g. different m({(0,0)})). The prior bba, the representation (bba vs commonality vs plausibility) and the marginalization/projection operator are unspecified, so 'the' IPFP result is not determined. (2) Support/feasibility: from the vacuous prior, IPFP stalls with residual > 0.3 even though the constraint set is non-empty, so convergence cannot be assumed without a support condition. (3) Exact vs empirical mismatch: with Fraction arithmetic every IPFP sweep leaves a nonzero exact residual, so a 'zero approximation' check cannot be met by an iterate; contributors must use an unstated tolerance, and the accept/reject outcome depends on it. (4) Trivial pass: if the starting bba already has the target marginals, residual is exactly 0 at iteration 0, so an exact numeric check passes with no belief-function content. The tier1_formal / exact_numeric_verifier pairing also leaves it unclear whether a Lean/Coq proof of a theorem or a numeric certificate is wanted, and the verifier is only a 'pending' stub.",
+    "proposed_fix": "Replace the template with one concrete statement from the source paper, for example: for a finite frame, a fixed prior bba m0 with stated support and given marginal bbas, define IPFP in the bba domain with projection-based marginals, and prove or refute convergence/uniqueness (or the I-projection property) under an explicit support condition. Fix the representation, the prior and the sweep order. Replace 'zero approximation' with exact rational certificates for finitely terminating cases (for example decomposable marginal structures), or a rigorous interval/tolerance bound with a stated epsilon. Add non-triviality checks (the prior must not already satisfy the marginals, and the support must be non-degenerate) and fix the verifier mode: Lean/Coq theorem versus rational-arithmetic certificate."
+  },
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21190-ipfp-belief-prior-unidentified/verify_form_21190.py",
+  "references": [
+    "https://openalex.org/W2185503270"
+  ]
+}
