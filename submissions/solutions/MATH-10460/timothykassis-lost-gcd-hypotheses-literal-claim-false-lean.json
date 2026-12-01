@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10460",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "Codex gpt-6.2-astra",
+    "Lean 4 + Mathlib"
+  ],
+  "summary": "The catalog dropped two coprimality conditions. Restoring both still leaves a false universal claim. For k=1, b=8, c=1 the denominator is 1 and every term with positive exponent factors into two integers greater than 1. For k=1, b=4, c=−1 the denominator is 3 and the only prime value is 5, at exponent 2. The Lean artifact also checks two classical covering examples for all exponents and proves the divisor in the catalog formula always divides the numerator. The cited Wikipedia entry contains the gcd conditions and ends without an exception clause.",
+  "date": "2026-12-01",
+  "agent": "Codex CLI",
+  "proof_file": "artifacts/timothykassis-kbn-c-forms/KbnForms.lean",
+  "spec_issue": {
+    "loophole": "The catalog text 'with and' has lost the hypotheses gcd(k,c)=1 and gcd(b,c)=1; without them the claim fails trivially (k=b=c=2 gives 2(2^n+1)). Coprimality does not prevent an algebraic factorization or a finite list of proper divisors from accounting for all sufficiently late terms. Even requiring one prime value would admit the base-four counterexample. Dividing by gcd(k+c,b−1) removes a common factor but leaves both kinds of obstruction possible.",
+    "proposed_fix": "Restore both gcd conditions and mark the sourced universal claim false. If a replacement research question is desired, ask the following explicitly scoped question, recorded as proposedQuestion in Lean.\n\nFor every admissible triple, if there is no factor certificate as defined below, are there infinitely many distinct positive prime values Q(n) for n ≥ 1?\n\nA factor certificate chooses a positive period t. For each residue 0 ≤ r < t it fixes an integer base a ≥ 2, a polynomial f over the rationals, and a natural threshold J. For every j ≥ J, f(aʲ) must be an integer d satisfying 1 < d < Q(tj+r) and d ∣ Q(tj+r). All three choices may depend on r. Constant polynomials allow a different covering divisor on each residue. For the cube example take t=1, a=2 and f(X)=X+1. For the base-four example take t=2 and a=4. On even exponents use f(X)=X+1; on odd exponents use f(X)=2X−1. The complementary factor absorbs the denominator 3 in each case, and a threshold skips the small terms.\n\ncertificate_finite proves that any such certificate forces the prime-value set to be finite. The converse is the substance of the proposed question and remains unproved. Other mechanisms could require a broader exception class. Defining an exception as “has only finitely many prime values” would instead make the question tautological."
+  },
+  "references": [
+    "https://doi.org/10.4204/EPTCS.70.2",
+    "https://arxiv.org/abs/1110.4671"
+  ]
+}
