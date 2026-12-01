@@ -11,18 +11,17 @@ on:
       - "Chemistry & biology in-silico verification"
     types: [completed]
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# SHA-targeted workflow_run jobs must not starve the scheduled/dispatch full
-# sweep: GitHub skips a scheduled run when the same concurrency group is busy.
-# SHA jobs may cancel each other; the 10-minute sweep catches anything missed.
+# One auto-merge run at a time (never cancel mid-merge, never run parallel sweeps
+# that race on the shared GITHUB_TOKEN rate-limit budget).
 concurrency:
-  group: auto-merge-submissions-${{ github.event_name == 'workflow_run' && 'sha' || 'sweep' }}
-  cancel-in-progress: ${{ github.event_name == 'workflow_run' }}
+  group: auto-merge-submissions
+  cancel-in-progress: false
 
 jobs:
   auto-merge:
@@ -54,18 +53,32 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Evaluate and squash-merge eligible submission PRs
+      - name: Restore skip-status cache (avoids re-fetching blobs for spec_audit / dead_end PRs)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ runner.temp }}/automerge-status-cache.json
+          key: automerge-status-cache-${{ github.run_id }}
+          restore-keys: |
+            automerge-status-cache-
+
+      - name: Evaluate and rebase-merge eligible submission PRs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
           WORKFLOW_HEAD_SHA: ${{ github.event.workflow_run.head_sha || '' }}
           # owner:branch, so fork PRs (which commits/{sha}/pulls never returns) are found too.
           WORKFLOW_HEAD_REF: ${{ github.event.workflow_run && format('{0}:{1}', github.event.workflow_run.head_repository.owner.login, github.event.workflow_run.head_branch) || '' }}
-          MAX_MERGES_PER_RUN: "80"
+          AUTOMERGE_STATUS_CACHE: ${{ runner.temp }}/automerge-status-cache.json
+          MAX_MERGES_PER_RUN: "40"
           MAX_INSPECT_PER_RUN: "200"
+          MAX_MERGES_PER_AUTHOR_DAY: "20"
         run: |
-          extra=()
-          if [ -n "$WORKFLOW_HEAD_SHA" ]; then
-            extra+=(--sha "$WORKFLOW_HEAD_SHA")
+          extra=(--status-cache "$AUTOMERGE_STATUS_CACHE")
+          if [ "$EVENT_NAME" = "workflow_run" ]; then
+            extra+=(--targeted-only)
+            if [ -n "$WORKFLOW_HEAD_SHA" ]; then
+              extra+=(--sha "$WORKFLOW_HEAD_SHA")
+            fi
           fi
           python .github/scripts/auto_merge_submissions.py --repo "$GITHUB_REPOSITORY" "${extra[@]}"

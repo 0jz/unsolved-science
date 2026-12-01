@@ -75,9 +75,79 @@ MAX_BLOB_BYTES = 2 * 1024 * 1024
 TRANSIENT_MERGE_RETRIES = 3
 RETRY_SLEEP_SECONDS = 3
 MERGEABILITY_RETRY_SECONDS = 2
-DEFAULT_MAX_MERGES_PER_RUN = 80
+DEFAULT_MAX_MERGES_PER_RUN = 40
 DEFAULT_MAX_INSPECT_PER_RUN = 200
 DEFAULT_MAX_MERGES_PER_AUTHOR_DAY = 20
+GRAPHQL_PAGE_SIZE = 50
+MAX_CACHE_ENTRIES = 4000
+
+OPEN_PRS_GRAPHQL_QUERY = """
+query($owner: String!, $name: String!, $first: Int!, $after: String) {
+  repository(owner: $owner, name: $name) {
+    pullRequests(
+      states: OPEN
+      first: $first
+      after: $after
+      orderBy: {field: UPDATED_AT, direction: DESC}
+    ) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        number
+        title
+        state
+        isDraft
+        locked
+        mergeable
+        mergeStateStatus
+        baseRefName
+        headRefOid
+        author { login }
+        files(first: 25) {
+          pageInfo { hasNextPage }
+          nodes { path changeType }
+        }
+        commits(last: 1) {
+          nodes {
+            commit {
+              oid
+              statusCheckRollup {
+                contexts(first: 25) {
+                  nodes {
+                    __typename
+                    ... on CheckRun {
+                      databaseId
+                      name
+                      status
+                      conclusion
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+"""
+
+CACHEABLE_SKIP_SUBSTRINGS = (
+    "spec_audit",
+    "dead_end",
+    "graveyard",
+    "outside submissions/",
+    "only new files are auto-merged",
+    "attribution mismatch",
+    "shell/executable script",
+    "shell shebang",
+    "contains a possible ",
+    "may write files outside",
+    "is not valid JSON",
+    "must be a JSON object",
+    "missing github_handle",
+    "(non-comment)",
+)
 # Stop a sweep while we still have headroom; never ride the limiter down to a 403.
 RATE_LIMIT_STOP_REMAINING = 100
 # List payloads and freshly opened PRs omit mergeable / use "unknown".
@@ -137,6 +207,93 @@ class MergeResult:
     merged: bool
     reason: str
     sha: str = ""
+
+
+def is_cacheable_skip_reason(reason: str) -> bool:
+    """True when a skip reason depends solely on the PR's immutable (number, head_sha) content."""
+    low = (reason or "").lower()
+    if any(t in low for t in ("rate-limit", "x-ratelimit", "behind", "in_progress", "queued", "pending", "claim guard", "daily auto-merge limit", "github api", "dry-run")):
+        return False
+    return any(needle.lower() in low for needle in CACHEABLE_SKIP_SUBSTRINGS)
+
+
+def load_status_cache(path: str | pathlib.Path | None) -> dict[str, str]:
+    if not path:
+        return {}
+    p = pathlib.Path(path)
+    if not p.is_file():
+        return {}
+    try:
+        raw = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    if not isinstance(raw, dict):
+        return {}
+    return {str(k): str(v) for k, v in raw.items() if isinstance(k, str) and isinstance(v, str)}
+
+
+def save_status_cache(path: str | pathlib.Path | None, cache: dict[str, str]) -> None:
+    if not path:
+        return
+    p = pathlib.Path(path)
+    trimmed = dict(list(cache.items())[-MAX_CACHE_ENTRIES:])
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(trimmed, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def normalize_graphql_pr(node: dict[str, Any]) -> dict[str, Any]:
+    """Convert a GraphQL PullRequest node into the REST-compatible dict + prefetched files/checks."""
+    mergeable_raw = (node.get("mergeable") or "").upper()
+    mergeable: bool | None
+    if mergeable_raw == "MERGEABLE":
+        mergeable = True
+    elif mergeable_raw == "CONFLICTING":
+        mergeable = False
+    else:
+        mergeable = None
+
+    pr: dict[str, Any] = {
+        "number": int(node["number"]),
+        "title": node.get("title") or "",
+        "state": (node.get("state") or "open").lower(),
+        "draft": bool(node.get("isDraft")),
+        "locked": bool(node.get("locked")),
+        "mergeable": mergeable,
+        "mergeable_state": (node.get("mergeStateStatus") or "").lower(),
+        "base": {"ref": node.get("baseRefName") or ""},
+        "head": {"sha": node.get("headRefOid") or ""},
+        "user": {"login": ((node.get("author") or {}).get("login")) or ""},
+    }
+
+    files_conn = node.get("files") or {}
+    file_nodes = files_conn.get("nodes") or []
+    if file_nodes and not ((files_conn.get("pageInfo") or {}).get("hasNextPage")):
+        pr["_prefetched_files"] = [
+            {
+                "filename": f.get("path") or "",
+                "status": (f.get("changeType") or "").lower(),
+            }
+            for f in file_nodes
+            if isinstance(f, dict)
+        ]
+
+    commits = ((node.get("commits") or {}).get("nodes")) or []
+    if commits:
+        commit = (commits[-1] or {}).get("commit") or {}
+        rollup = commit.get("statusCheckRollup") or {}
+        contexts = ((rollup.get("contexts") or {}).get("nodes")) or []
+        runs = []
+        for idx, ctx in enumerate(contexts, 1):
+            if not isinstance(ctx, dict) or ctx.get("__typename") != "CheckRun":
+                continue
+            runs.append({
+                "id": int(ctx.get("databaseId") or idx),
+                "name": ctx.get("name") or "",
+                "status": (ctx.get("status") or "").lower(),
+                "conclusion": (ctx.get("conclusion") or "").lower(),
+            })
+        pr["_prefetched_check_runs"] = runs
+    return pr
 
 
 def allowed_submission_path(path: str) -> bool:
@@ -713,6 +870,53 @@ class GitHubClient:
     def list_open_prs(self) -> list[dict[str, Any]]:
         return self._paginate(f"/repos/{self.repo}/pulls?state=open&sort=updated&direction=desc")
 
+    def graphql(self, query: str, variables: dict[str, Any]) -> dict[str, Any]:
+        """Execute a GitHub GraphQL query (separate 5,000 pts/hr budget from REST)."""
+        url = f"{self.api_root}/graphql"
+        data = json.dumps({"query": query, "variables": variables}).encode("utf-8")
+        headers = {
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {self.token}",
+            "Content-Type": "application/json",
+            "User-Agent": "unsolved-science-auto-merge",
+        }
+        req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=45) as resp:
+                raw = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            payload = exc.read().decode("utf-8", errors="replace")
+            if self._is_rate_limit_response(exc.code, payload):
+                raise RateLimitBudgetExhausted(0, None) from exc
+            raise GitHubError(exc.code, exc.reason, payload) from exc
+        except urllib.error.URLError as exc:
+            raise GitHubError(0, f"graphql request failed: {exc}") from exc
+        if raw.get("errors"):
+            raise GitHubError(200, f"graphql errors: {raw['errors'][:2]}")
+        return raw.get("data") or {}
+
+    def list_open_prs_graphql(self, *, max_prs: int = DEFAULT_MAX_INSPECT_PER_RUN) -> list[dict[str, Any]]:
+        """Fetch up to `max_prs` open PRs with metadata, files, and check runs in 1 GraphQL call per 50 PRs."""
+        owner, name = self.repo.split("/", 1)
+        prs: list[dict[str, Any]] = []
+        cursor: str | None = None
+        while len(prs) < max_prs:
+            batch = min(GRAPHQL_PAGE_SIZE, max_prs - len(prs))
+            data = self.graphql(
+                OPEN_PRS_GRAPHQL_QUERY,
+                {"owner": owner, "name": name, "first": batch, "after": cursor},
+            )
+            conn = ((data.get("repository") or {}).get("pullRequests")) or {}
+            nodes = conn.get("nodes") or []
+            for node in nodes:
+                if isinstance(node, dict):
+                    prs.append(normalize_graphql_pr(node))
+            page_info = conn.get("pageInfo") or {}
+            if not page_info.get("hasNextPage") or not page_info.get("endCursor") or not nodes:
+                break
+            cursor = str(page_info["endCursor"])
+        return prs
+
     def prs_for_sha(self, sha: str) -> list[dict[str, Any]]:
         return self._request(
             "GET",
@@ -790,6 +994,13 @@ class GitHubClient:
 
     def post_comment(self, number: int, body: str) -> None:
         self._request("POST", f"/repos/{self.repo}/issues/{number}/comments", body={"body": body})
+
+    def rebase_merge(self, number: int, *, sha: str) -> dict[str, Any]:
+        return self._request(
+            "PUT",
+            f"/repos/{self.repo}/pulls/{number}/merge",
+            body={"merge_method": "rebase", "sha": sha},
+        )
 
     def squash_merge(self, number: int, *, sha: str, title: str) -> dict[str, Any]:
         return self._request(
@@ -938,37 +1149,69 @@ def process_pr(
     author_merges_today: dict[str, int] | None = None,
     max_per_author_day: int | None = None,
     today_utc_iso: str | None = None,
+    problem_cache: dict[str, list[tuple[str, dict[str, Any]]]] | None = None,
+    status_cache: dict[str, str] | None = None,
 ) -> MergeResult:
     number = int(pr["number"])
     sha = ((pr.get("head") or {}).get("sha")) or ""
+    cache_key = f"{number}:{sha}" if sha else ""
+
+    def _skip(reason: str) -> MergeResult:
+        if status_cache is not None and cache_key and is_cacheable_skip_reason(reason):
+            status_cache[cache_key] = reason
+        return MergeResult(number, False, reason, sha)
+
+    if status_cache is not None and cache_key and cache_key in status_cache:
+        return MergeResult(number, False, f"cached skip: {status_cache[cache_key]}", sha)
+
     # Do not require mergeable here: list payloads omit it. Conflicts / behind
     # are re-checked after a targeted GET /pulls/{number} later, just before merge.
     cheap = cheap_list_skip(pr)
     if cheap:
-        return MergeResult(number, False, cheap, sha)
+        return _skip(cheap)
     state = evaluate_pr_state(pr)
     if not state and state.reason == "pr is behind main":
         if update_behind and sha and not dry_run:
             print(f"PR #{number}: behind main — requesting branch update", flush=True)
             client.update_branch(number, sha)
             return MergeResult(number, False, "pr is behind main (update requested)", sha)
-        return MergeResult(number, False, state.reason, sha)
+        return _skip(state.reason)
     if not state:
-        return MergeResult(number, False, state.reason, sha)
+        return _skip(state.reason)
 
     if not sha:
         return MergeResult(number, False, "missing head sha", sha)
 
     if check_runs is None:
-        check_runs = client.list_check_runs(sha)
+        prefetched_runs = pr.get("_prefetched_check_runs")
+        check_runs = prefetched_runs if isinstance(prefetched_runs, list) else client.list_check_runs(sha)
     pre = prefilter_validate_check(check_runs)
     if not pre:
-        return MergeResult(number, False, pre.reason, sha)
+        return _skip(pre.reason)
+
+    # Zero-REST precheck using GraphQL-prefetched files (paths, graveyard/dead_end, lean/chembio checks).
+    prefetched_files = pr.get("_prefetched_files")
+    if isinstance(prefetched_files, list):
+        pre_paths = evaluate_files(prefetched_files)
+        if not pre_paths:
+            return _skip(pre_paths.reason)
+        for item in prefetched_files:
+            p = item.get("filename") or item.get("path") or ""
+            parts = p.split("/")
+            if len(parts) >= 2 and parts[0] == "submissions" and parts[1] == "graveyard":
+                return _skip(f"{p} is a graveyard/dead_end submission (requires maintainer review)")
+        pre_checks = evaluate_checks(
+            check_runs,
+            has_lean=has_lean_files(prefetched_files),
+            requires_chembio=requires_chem_bio_check(prefetched_files),
+        )
+        if not pre_checks:
+            return _skip(pre_checks.reason)
 
     files = client.list_files(number)
     paths = evaluate_files(files)
     if not paths:
-        return MergeResult(number, False, paths.reason, sha)
+        return _skip(paths.reason)
 
     checks = evaluate_checks(
         check_runs,
@@ -976,21 +1219,21 @@ def process_pr(
         requires_chembio=requires_chem_bio_check(files),
     )
     if not checks:
-        return MergeResult(number, False, checks.reason, sha)
+        return _skip(checks.reason)
 
     contents = load_file_contents(client, files)
     if isinstance(contents, Decision):
-        return MergeResult(number, False, contents.reason, sha)
+        return _skip(contents.reason)
     safety = evaluate_file_contents(contents)
     if not safety:
-        return MergeResult(number, False, safety.reason, sha)
+        return _skip(safety.reason)
 
     submissions = parse_submission_blobs(contents)
     if isinstance(submissions, Decision):
-        return MergeResult(number, False, submissions.reason, sha)
+        return _skip(submissions.reason)
     attr = evaluate_attribution(pr, submissions)
     if not attr:
-        return MergeResult(number, False, attr.reason, sha)
+        return _skip(attr.reason)
 
     author_login = ((pr.get("user") or {}).get("login") or "").strip()
     if max_per_author_day is not None and max_per_author_day > 0 and author_login:
@@ -1014,8 +1257,11 @@ def process_pr(
     })
     if sol_pids:
         existing_main: list[tuple[str, dict[str, Any]]] = []
+        pcache = problem_cache if problem_cache is not None else {}
         for pid in sol_pids:
-            existing_main.extend(client.list_problem_submissions(pid))
+            if pid not in pcache:
+                pcache[pid] = client.list_problem_submissions(pid)
+            existing_main.extend(pcache[pid])
         cg_decision = evaluate_merge_time_claim_guard(
             submissions,
             existing_main + list(accepted_in_run or []),
@@ -1037,16 +1283,24 @@ def process_pr(
 
     title = squash_title(pr)
     if dry_run:
-        return MergeResult(number, False, f"dry-run: would squash-merge {title!r}", sha)
+        return MergeResult(number, False, f"dry-run: would rebase-merge {title!r}", sha)
 
     last_error = "merge failed"
     current_sha = sha
     for attempt in range(1, TRANSIENT_MERGE_RETRIES + 1):
         try:
-            result = client.squash_merge(number, sha=current_sha, title=title)
+            if hasattr(client, "rebase_merge"):
+                result = client.rebase_merge(number, sha=current_sha)
+            else:
+                result = client.squash_merge(number, sha=current_sha, title=title)
             if result and result.get("merged"):
                 if accepted_in_run is not None:
                     accepted_in_run.extend(submissions)
+                if problem_cache is not None:
+                    for path, data in submissions:
+                        pid = str(data.get("problem_id") or "")
+                        if pid and pid in problem_cache and "/solutions/" in f"/{path}":
+                            problem_cache[pid].append((path, data))
                 if author_merges_today is not None and author_login:
                     akey = author_login.lower()
                     author_merges_today[akey] = author_merges_today.get(akey, 0) + 1
@@ -1085,15 +1339,19 @@ def select_prs(
     sha: str | None,
     numbers: list[int],
     head: str | None = None,
+    targeted_only: bool = False,
+    max_inspect: int = DEFAULT_MAX_INSPECT_PER_RUN,
 ) -> tuple[list[dict[str, Any]], bool]:
     """Return (prs, targeted).
 
-    targeted=True for --pr / --sha (workflow_run): inspect only those PRs.
+    targeted=True for --pr / --sha / --targeted-only (workflow_run): inspect only those PRs.
     commits/{sha}/pulls returns [] for fork PRs, so when `head`
     (`owner:branch` from the workflow_run payload) is given, look the PR up
     by head as well, keeping only PRs whose head is still `sha`.
-    If a head SHA has no open PR, return an empty list — do NOT fall back to
-    a 1,000+ PR sweep (the scheduled job covers that).
+    If a head SHA has no open PR (or --targeted-only is set without --sha/--pr),
+    return an empty list — NEVER fall back to a full sweep.
+    Full sweeps use batched GraphQL pagination (50 PRs/page with files + checks)
+    when available, falling back to REST list_open_prs() otherwise.
     """
     if numbers:
         return [client.get_pr(n) for n in numbers], True
@@ -1110,6 +1368,14 @@ def select_prs(
             return found, True
         print(f"No open PR found for sha {sha}; not falling back to a full sweep", flush=True)
         return [], True
+    if targeted_only:
+        print("--targeted-only set without --sha or --pr; skipping sweep", flush=True)
+        return [], True
+    if hasattr(client, "list_open_prs_graphql"):
+        try:
+            return client.list_open_prs_graphql(max_prs=max_inspect), False
+        except GitHubError as exc:
+            print(f"GraphQL sweep unavailable ({exc}); falling back to REST list_open_prs", flush=True)
     return client.list_open_prs(), False
 
 
@@ -1137,8 +1403,9 @@ def process_queue(
     dry_run: bool,
     limits: RunLimits | None,
     update_behind: bool,
+    status_cache: dict[str, str] | None = None,
 ) -> list[MergeResult]:
-    """Walk PRs, prefiltering on check-runs(head.sha) before any get_pr/files/blobs.
+    """Walk PRs, prefiltering on status cache + prefetched GraphQL checks before any REST calls.
 
     `limits` caps how many PRs we inspect (check-run lookup) and how many we
     merge, so a 1,000+ backlog cannot exhaust the GITHUB_TOKEN rate limit.
@@ -1149,14 +1416,13 @@ def process_queue(
     inspected = 0
     accepted_in_run: list[tuple[str, dict[str, Any]]] = []
     author_merges_today: dict[str, int] = {}
+    problem_cache: dict[str, list[tuple[str, dict[str, Any]]]] = {}
     max_per_author_day = (
         limits.max_per_author_day if limits is not None else env_int("MAX_MERGES_PER_AUTHOR_DAY", DEFAULT_MAX_MERGES_PER_AUTHOR_DAY)
     )
     today_utc_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT00:00:00Z")
     for pr in prs:
         if limits and merged >= limits.max_merges:
-            remaining = len(prs) - (len(results))
-            # remaining is approximate (includes already-walked); compute leftover.
             leftover = len(prs) - prs.index(pr)
             print(
                 f"reached max-merges={limits.max_merges}; "
@@ -1180,9 +1446,18 @@ def process_queue(
             results.append(MergeResult(number, False, cheap, sha))
             continue
 
+        cache_key = f"{number}:{sha}" if sha else ""
+        if status_cache is not None and cache_key and cache_key in status_cache:
+            results.append(MergeResult(number, False, f"cached skip: {status_cache[cache_key]}", sha))
+            continue
+
         inspected += 1
         try:
-            check_runs = client.list_check_runs(sha) if sha else []
+            prefetched_runs = pr.get("_prefetched_check_runs")
+            if isinstance(prefetched_runs, list):
+                check_runs = prefetched_runs
+            else:
+                check_runs = client.list_check_runs(sha) if sha else []
             pre = prefilter_validate_check(check_runs) if sha else Decision(False, "missing head sha")
             if not pre:
                 results.append(MergeResult(number, False, pre.reason, sha))
@@ -1197,6 +1472,8 @@ def process_queue(
                 author_merges_today=author_merges_today,
                 max_per_author_day=max_per_author_day,
                 today_utc_iso=today_utc_iso,
+                problem_cache=problem_cache,
+                status_cache=status_cache,
             )
         except RateLimitBudgetExhausted as exc:
             print(f"rate-limit guard: {exc}; pausing sweep so we never hit a 403", flush=True)
@@ -1215,7 +1492,7 @@ def process_queue(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Squash-merge eligible submissions/ PRs.")
+    parser = argparse.ArgumentParser(description="Rebase-merge eligible submissions/ PRs.")
     parser.add_argument("--repo", default=DEFAULT_REPO, help="owner/name")
     parser.add_argument("--sha", default=os.environ.get("WORKFLOW_HEAD_SHA") or "", help="only PRs whose head is this commit")
     parser.add_argument(
@@ -1224,19 +1501,22 @@ def main(argv: list[str] | None = None) -> int:
         help="owner:branch of the --sha PR (finds fork PRs that commits/{sha}/pulls misses)",
     )
     parser.add_argument("--pr", action="append", type=int, default=[], help="specific PR number (repeatable)")
+    parser.add_argument("--targeted-only", action="store_true", help="never run a full sweep; only inspect --sha / --pr")
+    parser.add_argument("--status-cache", default=os.environ.get("AUTOMERGE_STATUS_CACHE") or "",
+                        help="JSON file caching permanent skip decisions keyed by pr_number:head_sha")
     parser.add_argument("--dry-run", action="store_true", help="evaluate only; do not merge or comment")
     parser.add_argument("--token", default="", help="override token (default: GITHUB_TOKEN env)")
     parser.add_argument(
         "--max-merges",
         type=int,
         default=None,
-        help=f"max squash-merges per run (default {DEFAULT_MAX_MERGES_PER_RUN}, or MAX_MERGES_PER_RUN)",
+        help=f"max rebase-merges per run (default {DEFAULT_MAX_MERGES_PER_RUN}, or MAX_MERGES_PER_RUN)",
     )
     parser.add_argument(
         "--max-inspect",
         type=int,
         default=None,
-        help=f"max check-run inspections per sweep (default {DEFAULT_MAX_INSPECT_PER_RUN}, or MAX_INSPECT_PER_RUN)",
+        help=f"max PR inspections per sweep (default {DEFAULT_MAX_INSPECT_PER_RUN}, or MAX_INSPECT_PER_RUN)",
     )
     parser.add_argument(
         "--max-per-author-day",
@@ -1251,9 +1531,18 @@ def main(argv: list[str] | None = None) -> int:
         print("error: GITHUB_TOKEN is not set", file=sys.stderr)
         return 2
 
+    max_inspect = args.max_inspect or env_int("MAX_INSPECT_PER_RUN", DEFAULT_MAX_INSPECT_PER_RUN)
+    status_cache = load_status_cache(args.status_cache)
     client = GitHubClient(token, args.repo)
     try:
-        prs, targeted = select_prs(client, sha=args.sha or None, numbers=args.pr, head=args.head or None)
+        prs, targeted = select_prs(
+            client,
+            sha=args.sha or None,
+            numbers=args.pr,
+            head=args.head or None,
+            targeted_only=args.targeted_only,
+            max_inspect=max_inspect,
+        )
     except RateLimitBudgetExhausted as exc:
         print(f"rate-limit guard: {exc}", flush=True)
         print("done: merged=0 skipped=0", flush=True)
@@ -1266,12 +1555,12 @@ def main(argv: list[str] | None = None) -> int:
     if not targeted:
         limits = RunLimits(
             max_merges=args.max_merges or env_int("MAX_MERGES_PER_RUN", DEFAULT_MAX_MERGES_PER_RUN),
-            max_inspect=args.max_inspect or env_int("MAX_INSPECT_PER_RUN", DEFAULT_MAX_INSPECT_PER_RUN),
+            max_inspect=max_inspect,
             max_per_author_day=args.max_per_author_day or env_int("MAX_MERGES_PER_AUTHOR_DAY", DEFAULT_MAX_MERGES_PER_AUTHOR_DAY),
         )
         print(
             f"sweeping {len(prs)} open PR(s) with max-merges={limits.max_merges} "
-            f"max-inspect={limits.max_inspect}",
+            f"max-inspect={limits.max_inspect} cached-skips={len(status_cache)}",
             flush=True,
         )
 
@@ -1281,7 +1570,9 @@ def main(argv: list[str] | None = None) -> int:
         dry_run=args.dry_run,
         limits=limits,
         update_behind=targeted and not args.dry_run,
+        status_cache=status_cache,
     )
+    save_status_cache(args.status_cache, status_cache)
     merged = sum(1 for r in results if r.merged)
     skipped = sum(1 for r in results if not r.merged)
     for result in results:
