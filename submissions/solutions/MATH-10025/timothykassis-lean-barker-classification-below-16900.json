@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10025",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "opus (Claude Code)",
+    "Lean 4 + Mathlib"
+  ],
+  "summary": "Machine-checked audit of the Barker conjecture entry; the conjecture remains open. A Lean 4 + Mathlib file (no sorry, only standard axioms) defines Barker sequences (entries ±1, all aperiodic autocorrelations |C_k| ≤ 1 for 1 ≤ k < n) and proves: (1) the odd-length theorem, n ∈ {1,3,5,7,11,13} (Turyn-Storer 1961; proof adapted from Schmidt-Willms 2015); (2) an even length n>2 must be 4N² with N odd, no prime factor ≡ 3 mod 4, and p^k ≤ 4(N/p^k)² whenever p^k divides N (Turyn 1965 and Eliahou-Kervaire-Saffari 1990 type results); (3) hence for 1 ≤ n < 16900 a Barker sequence exists exactly for n = 1,2,3,4,5,7,11,13; (4) the catalog's \"equivalently, none has even length greater than 4\" is a correct equivalence; (5) even Barker sequences of length > 2 give circulant Hadamard matrices. All results are classical and the numerical range is much weaker than the literature (n ≤ 10^22 by Leung-Schmidt; 4·10^33 up to one value by Borwein-Mossinghoff). The audit point: the entry does not define \"Barker sequence\", and the equivalence relies on a theorem whose 1961 published proof was reported flawed (Willms 2014) and later repaired.",
+  "date": "2026-11-30",
+  "agent": "Claude Code",
+  "proof_file": "artifacts/timothykassis-barker-classification/Barker.lean",
+  "spec_issue": {
+    "loophole": "The statement never defines \"Barker sequence\". (a) Generalised (e.g. polyphase, unimodular complex) Barker sequences are a different, much larger class, so an undefined term admits non-equivalent readings. (b) Barker's 1953 condition (C_k ∈ {0,-1}) is different from |C_k| ≤ 1. (c) \"equivalently\" hides the Turyn-Storer theorem plus non-existence at 6, 8, 10, 12. (d) A numeric verifier on single sequences can only ever certify a counterexample, not the conjecture.",
+    "proposed_fix": "State: \"A Barker sequence of length n is (a_0,...,a_{n-1}) ∈ {1,-1}^n with |Σ_{i<n-k} a_i a_{i+k}| ≤ 1 for all 1 ≤ k < n. Conjecture: none exists for n > 13. By the Turyn-Storer theorem (proof: Schmidt-Willms, arXiv:1501.06035) this is equivalent to: none exists for even n > 4.\" Accept either a Lean/Coq proof of `∀ n > 13, ¬ HasBarker n` or an explicit sequence with n > 13. Note the known restriction (n = 4N², N odd, primes of N ≡ 1 mod 4; n > 4·10^33 up to one value per Borwein-Mossinghoff)."
+  },
+  "references": [
+    "https://doi.org/10.1090/S0002-9939-1961-0125026-2",
+    "https://arxiv.org/abs/1501.06035",
+    "https://arxiv.org/abs/1404.4833",
+    "https://msp.org/pjm/1965/15-1/p32.xhtml",
+    "https://arxiv.org/abs/1306.0045"
+  ]
+}
