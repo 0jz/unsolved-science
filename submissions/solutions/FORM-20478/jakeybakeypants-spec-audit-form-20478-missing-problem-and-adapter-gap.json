@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20478",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of FORM-20478 ('Open Problems in Geometry', DOI 10.4310/iccm.241025170753): the entry wraps a plural survey title in a generic stub statement with no concrete theorem, points to an unimplemented pending verifier (verifiers/pending/form-20478), pairs tier1_formal with exact_numeric_verifier via a disjunctive 'or' criterion that allows finite exact-rational checks to bypass formal proof, and demands 'zero approximation' on continuous geometric invariants where float64 and bounded rationals inevitably incur nonzero error.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20478-missing-problem-and-adapter-gap/verify_form_20478.py",
+  "spec_issue": {
+    "loophole": "FORM-20478 exhibits four coupled specification flaws. (1) Uninstantiated survey stub: the title ('Open Problems in Geometry') refers to a multi-problem collection (doi:10.4310/iccm.241025170753), while the statement is a boilerplate catalog placeholder containing zero mathematical predicates, quantifiers, or target observables, and verification.verifier_repo points to an unimplemented path ('verifiers/pending/form-20478'). (2) Tier/adapter mismatch and disjunctive proof bypass: verification.tier is 'tier1_formal' yet verification.adapter is 'exact_numeric_verifier', and criteria specifies 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. Because 'or' accepts exact numeric checks as an alternative to formal proof, an agent can bypass universal proof obligations by running exact rational arithmetic on a finite or special-case subset (demonstrated quantitatively in the repro script: 448/448 planar lattice triangles and the r=6 Reeve tetrahedron pass with exact error 0, while 49/50 Reeve tetrahedra for r in [1, 50] fail with exact error up to 22/3). (3) Unsatisfiable 'zero approximation' numeric criterion: for continuous/transcendental geometric observables (e.g., 3-circle packing areas 11*pi/108 vs 3*pi*(2 - sqrt(3))/8), IEEE-754 float64 incurs ~1.22e-16 error on pi and ~1.5e-17 on area, and bounded rational approximations (denom <= 1e6) incur >1e-13 error, forcing any working numeric verifier to either reject valid solutions or smuggle in an undocumented nonzero tolerance.",
+    "proposed_fix": "Extract a single, self-contained open conjecture or theorem from https://doi.org/10.4310/iccm.241025170753 with explicit mathematical definitions, domain quantifiers, and input/output types. Align verification.tier and verification.adapter: for universal 'tier1_formal' geometric theorems, require a machine-checked Lean 4 or Coq proof adapter and remove the disjunctive 'or exact numeric verification' escape hatch (restricting exact_numeric_verifier strictly to finite/constructive counterexamples or exact rational/algebraic certificates with an explicit symbolic encoding such as rational/number-field representations, or specifying an explicit tolerance if floating-point observables are used). Implement and publish the concrete verifier before removing the pending status."
+  },
+  "references": [
+    "https://doi.org/10.4310/iccm.241025170753"
+  ]
+}

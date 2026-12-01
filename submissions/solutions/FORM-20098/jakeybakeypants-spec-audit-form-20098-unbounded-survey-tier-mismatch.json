@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20098",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of FORM-20098 ('Open problems in Algebraic Geometry'): the catalog statement is a generic metadata stub with zero formal conjectures or mathematical quantifiers, pairs a tier1_formal tier with an exact_numeric_verifier adapter and disjunctive criteria that allow finite exact checks to masquerade as universal proofs, leaves the verifier pending with unspecified multi-problem target scope, and misclassifies Algebraic Geometry under Number Theory.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20098-unbounded-survey-tier-mismatch/verify_form_20098.py",
+  "spec_issue": {
+    "loophole": "FORM-20098 has four concrete specification defects demonstrated in the accompanying verification script. First, the problem statement contains 0 mathematical equations, quantifiers, or formal theorem signatures, wrapping an entire plural survey paper ('Open problems in Algebraic Geometry', DOI 10.1016/s0007-4497(00)01075-7) without pinning a single target conjecture; any submission proving a single minor remark or trivial lemma satisfies the unpinned acceptance scope while leaving the rest of the survey unresolved. Second, verification.tier is 'tier1_formal' while verification.adapter is 'exact_numeric_verifier' and verification.criteria accepts 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. As demonstrated quantitatively with Pell's equation x^2 - 991*y^2 = 1, an exact integer verifier checking 100,000 cases with zero approximation achieves a 100% pass rate (0 counterexamples) on a false universal claim whose first counterexample occurs at 29 digits. Third, verification.verifier_repo points to 'verifiers/pending/form-20098', leaving axiom restrictions and proof target signatures undefined. Fourth, despite the title 'Open problems in Algebraic Geometry', the catalog misclassifies subfield as 'Number Theory' (scinet_subfield_id: mathematics__number-theory).",
+    "proposed_fix": "Extract a single, self-contained formal open conjecture from DOI 10.1016/s0007-4497(00)01075-7 (or split the survey into numbered sub-problems), provide an explicit Lean 4 / Coq theorem signature with restricted standard axioms, change verification.adapter from 'exact_numeric_verifier' to a formal proof checker (e.g., lean4_verifier) and remove the disjunctive 'or exact algebraic/numeric verification' clause from tier1_formal criteria, implement the verifier repository before accepting solutions, and reclassify the subfield to Algebraic Geometry."
+  },
+  "references": [
+    "https://doi.org/10.1016/s0007-4497(00)01075-7"
+  ]
+}

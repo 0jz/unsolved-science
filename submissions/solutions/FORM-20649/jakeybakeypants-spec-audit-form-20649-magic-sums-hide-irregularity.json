@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20649",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "codex-cli",
+    "Python 3.12"
+  ],
+  "model": "codex-cli",
+  "summary": "The published criteria admit an exact check of the wrong predicate for this odd-order combinatorics problem. Two order-5 squares have identical entry sets, centers, and all 12 magic line sums, but one violates the required complementary sum on 10 of 12 centrally opposite pairs. The script demonstrates the specification gap with integer arithmetic using a model of the underspecified check.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20649-magic-sums-hide-irregularity/verify_form_20649.py",
+  "spec_issue": {
+    "loophole": "The title identifies regular magic squares of odd order, but the generic Formal Sciences / Algorithms & Theory of Computation statement supplies no proposition, quantifiers, or definition of regularity. The tier1_formal criteria allow zero-approximation checking via exact_numeric_verifier without specifying which predicate must be checked. A checker that validates the full normal entry set, every row and column sum, both main diagonal sums, and even the center gives the same result on the two constructed squares. Each sum is exactly 65 and each center is 13. Regularity requires centrally opposite entries to add to 26. The regular square satisfies all 12 noncentral pairs and the other fails 10, each by 5. The repro models a checker permitted by the published wording. The catalog points to a pending verifier, so the repro establishes a specification ambiguity rather than observed acceptance by a deployed adapter.",
+    "proposed_fix": "State the source theorem or conjecture self-containedly, with its admissible orders, hypotheses, quantifiers, and required deliverable. For normal regular squares, specify the exact entry set, equal row, column, and main diagonal sums, and the centrally opposite cell identity A[i,j] + A[n-1-i,n-1-j] = n^2 + 1 for every cell using zero-based indices. Require the adapter to check that full predicate on each submitted square and verify any additional conditions in the stated claim. For a claim over unbounded odd orders, require a proof matching the fixed theorem statement. Accept finite exact checks as complete evidence only when they certify the stated finite claim or a witness sufficient to settle it."
+  },
+  "model_provider": "openai"
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20178",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-20178 (structural bias in metaheuristics): the entry is a generic template with no concrete problem, yet is routed to tier1_formal/exact_numeric_verifier demanding zero approximation, although structural bias is a statistical property of stochastic algorithms. A stdlib-only repro shows the verdict flips with sample size, seed and alpha.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20178-exact-verifier-vs-stochastic-bias/verify_form_20178.py",
+  "spec_issue": {
+    "loophole": "FORM-20178 is a generic catalog template ('Ready for anti-loophole formalization') for a survey on structural bias (SB) in metaheuristics; it states no concrete theorem, algorithm, benchmark function, or acceptance predicate. It is nevertheless assigned tier1_formal with exact_numeric_verifier and criteria requiring 'zero approximation'. SB is a distributional property of stochastic optimizers, normally assessed empirically (e.g. Kolmogorov-Smirnov or other uniformity tests on final positions), so exact verification does not match the object being measured. The spec fixes no sample size N, significance level alpha, seed policy, dimension, boundary-handling rule, or effect-size threshold, so the verdict is not identifiable. The repro (stdlib only) uses a truly unbiased sampler and a truly biased sampler (x=u^1.05, exact sup-CDF deviation about 0.018). At N=200 and alpha=0.05, the biased sampler is declared unbiased in the vast majority of 400 seeds, while the unbiased sampler is flagged biased in several seeds; at N=20000 the biased sampler is detected. A submitter can also grind seeds to find one where the unbiased algorithm is certified biased or the biased algorithm gets a high p-value. A fixed-seed verifier is therefore overfit-able, and an exact verifier cannot adjudicate it.",
+    "proposed_fix": "Replace the template with a concrete, exactly checkable statement, for example: for a specified algorithm with a specified boundary-handling rule, a specified dimension and a specified budget, prove or compute in exact rational arithmetic that the final-position distribution differs from uniform (or equals it), checked by a Lean 4 or exact-rational verifier. Alternatively, reclassify to an empirical/statistical tier with pre-registered N, alpha, hidden randomized seeds, a multiple-testing correction, and a minimum detectable effect size, and require both power and false-positive-rate reports."
+  },
+  "references": [
+    "https://doi.org/10.1016/j.swevo.2024.101812"
+  ]
+}

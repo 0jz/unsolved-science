@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20583",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-20583: the entry is a generic catalog template with no concrete target statement. Its tier1_formal / exact_numeric_verifier criteria accept either a formal proof or 'exact numeric verification', which lets a bounded finite exhaustive check stand in for a universal claim. A stdlib-only script shows a universal word-combinatorics claim passing every exact bounded check below length 7 and failing at 'abacaba'.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20583-finite-exact-check-passes-universal/verify_form_20583.py",
+  "spec_issue": {
+    "loophole": "FORM-20583 ('Some open problems in combinatorics of words and related areas', 2000) states no concrete problem. The statement is a catalog template, and the verification criteria are 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. The verifier_repo is 'pending', so no input schema, quantifier structure, or bound semantics exist. This lets a bounded exhaustive check count as 'exact numeric verification with zero approximation' for what are inherently universal (infinite-word or all-n) statements in combinatorics on words. The repro uses squarefree ternary words as a stand-in: the claim 'every squarefree word over {a,b,c} is right-extendable' passes exact exhaustive verification for every length bound 1 to 6, but is false because 'abacaba' (length 7) is squarefree and every one-letter extension creates a square (aa, abab, abacabac). So a finite exact certificate is indistinguishable from a proof, and a bounded pass can be submitted for an unbounded open problem. The entry also does not fix which of the paper's many open problems is targeted, so any contributor can choose a trivial finite instance, and the tier1_formal label does not require the Lean/Coq route.",
+    "proposed_fix": "Select one specific open problem from the source paper (W244817297) and state it as a formal theorem with explicit quantifiers. Require a Lean 4 / Coq proof checked against a fixed theorem statement file for universal claims. Allow exact numeric verification only for problems whose statement is itself finite (for example, a counterexample object checked against a stated predicate), and define the bound semantics explicitly. Publish the verifier in verifiers/ with an input schema, and reject bounded exhaustive searches as proofs of unbounded statements."
+  },
+  "references": [
+    "https://openalex.org/W244817297"
+  ]
+}

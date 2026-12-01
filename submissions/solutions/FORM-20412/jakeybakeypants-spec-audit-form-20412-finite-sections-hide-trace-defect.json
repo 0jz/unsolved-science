@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20412",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "Exact finite-dimensional trace checks cannot certify trace existence on an operator ideal over all Banach spaces. The finite-rank and bounded-operator ideals agree on every finite-dimensional pair of spaces, but only the former admits a cyclic trace extending the ordinary finite-rank trace. The repro verifies an exact unilateral-shift obstruction and shows why finite sections miss it.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20412-finite-sections-hide-trace-defect/verify_form_20412.py",
+  "spec_issue": {
+    "loophole": "The title places FORM-20412 in Banach-space operator-ideal theory, but the catalog statement and criteria identify neither the ideal nor the trace theorem to prove. The tier1_formal criteria allow zero-approximation numeric verification without specifying what makes a certificate cover infinite-dimensional spaces. Even exhaustive finite-dimensional verification cannot fill that gap: the finite-rank ideal and the bounded-operator ideal have identical restrictions to every finite-dimensional pair of Banach spaces. The former carries the ordinary cyclic finite-rank trace. The latter cannot carry a cyclic trace extending it: on ℓ² the left and right shifts satisfy LR=I and RL=I−P₀, so cyclicity forces trace(P₀)=0 while normalization forces trace(P₀)=1. The repro verifies the shift identities on symbolic index intervals and shows that taking the commutator after truncation adds a cancelling boundary term. Every tested finite-section trace is exactly zero, whereas the compression of the infinite commutator has trace one. These ideals are counterexamples to finite-dimensional verification of a global trace claim, not assertions about which ideal the source paper asks about. The repo is marked pending, so this is a specification gap, not an observed verifier acceptance.",
+    "proposed_fix": "Extract and cite a specific open theorem from the source. State the scalar field, the operator ideal and its membership conditions, the quantified class of Banach spaces, and the precise trace axioms and conclusion. For tier1_formal, require a proof checked against that exact statement. Keep the exact_numeric_verifier adapter only if its certificates are connected to the full theorem by a proved reduction that covers all quantified cases; otherwise label finite-dimensional exact computations as evidence, not solutions."
+  },
+  "references": [
+    "https://doi.org/10.1007/s00020-023-02726-7"
+  ],
+  "model_provider": "openai"
+}
