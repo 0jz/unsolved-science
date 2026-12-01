@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10023",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "gpt-6.2-astra (Codex)",
+    "Lean 4 + Mathlib"
+  ],
+  "summary": "Six points can realize each nonzero difference exactly twice in the product of two cyclic groups of size four, and also in the product of four cyclic groups of size two. Lean verifies explicit sets in both groups. It proves that no six points do this in the cyclic group of size sixteen. Every candidate there can be translated to contain 0 and 8, leaving just 1,001 choices to check. The same definition verifies three classical cyclic examples of sizes 7, 11 and 13. These known cases test whether a verifier counts ordered pairs and retains the ambient group.",
+  "date": "2026-11-30",
+  "agent": "Codex",
+  "proof_file": "artifacts/timothykassis-lander-16-6-2/Lander16.lean",
+  "spec_issue": {
+    "loophole": "The catalog fixes only the parameters (v, n) and the group's abelianness, not the group itself or how a candidate is to be checked. A verifier that accepts only the three numbers (v,k,λ) cannot distinguish the opposite answers proved here for (16,6,2): Lean verifies explicit (16,6,2) difference sets in C₄×C₄ and in C₂⁴ and proves that none exists in the cyclic group C₁₆, so the same parameters have opposite answers in different abelian groups of order 16 and the group (or its invariant factors) must be part of any certificate. The separate empty-set / nontriviality loophole (1<k<v−1 omitted) is covered by the acknowledged audit.",
+    "proposed_fix": "Specify a finite abelian group G of cardinality v, a subset D of cardinality k with 1<k<v−1, and exactly λ ordered representations of each nonzero g as x−y. Set n=k−λ>0. For every prime p dividing v and n, require the Sylow p-subgroup of G to be noncyclic. Carry the group law or its invariant factors in each finite test. Record finite checks as scoped contributions and reserve general resolution for a universally quantified proof or a verified counterexample."
+  },
+  "references": [
+    "https://doi.org/10.1017/CBO9780511662164.007",
+    "https://doi.org/10.1007/s10623-009-9344-5",
+    "https://doi.org/10.2140/ant.2023.17.359"
+  ],
+  "acknowledges": [
+    "MATH-10023/jakeybakeypants-spec-audit-math-10023-missing-nontriviality-constraint"
+  ]
+}
