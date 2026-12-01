@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXP-30013",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of ARXP-30013 ('Relativistic Jets: Open Problems and Challenges', arXiv:1001.5122v1): exposes a tier1_formal / exact_numeric_verifier mismatch against an unquantified astrophysical review summary with a pending verifier, and quantitatively proves continuous non-identifiability across relativistic jet observables as well as trivial algebraic tautology exploitation.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-arxp-30013-unbounded-jet-tier-mismatch/verify_arxp_30013.py",
+  "spec_issue": {
+    "loophole": "ARXP-30013 has three severe specification defects. (1) Tier and verifier mismatch: verification.tier is 'tier1_formal' with adapter 'exact_numeric_verifier' requiring 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation', while verifiers/pending/arxp-30013 is unimplemented and the source (arXiv:1001.5122v1) is an empirical/MHD astrophysics review covering AGN, X-ray binaries, and GRBs where general relativistic MHD dynamics and radiative transfer admit no closed-form zero-approximation exact solutions. (2) Unbounded review placeholder: the 22-word statement ('Outstanding questions in the study of relativistic jets in their various astrophysical settings are discussed in the context of a general dynamical model.') contains zero equations, zero numerical parameters, and zero falsifiable hypotheses, allowing trivial exact algebraic identities (e.g., Lorentz identity residual < 1e-15) to satisfy the stated zero-approximation criterion without addressing any jet physics. (3) Observable non-identifiability: as verified in the repro script, a canonical relativistic jet observable such as apparent superluminal velocity beta_app = 5.0 admits continuous exact solutions (residual < 1e-13) spanning a >26x range in Doppler factor delta, >1.8e5x range in synchrotron beaming luminosity delta^3.7, and >10x range in bulk kinetic power proxy gamma*(gamma-1)*beta when dynamical/viewing priors are omitted. Additionally, astrophysical jets (astro-ph.HE) are misclassified under Particle & High-Energy Physics.",
+    "proposed_fix": "Replace the 22-word review summary with a concrete, self-contained open sub-problem from arXiv:1001.5122v1 (including explicit equations, boundary conditions, and dimensionless parameters such as magnetization sigma, Lorentz factor Gamma, and viewing angle bounds), downgrade verification.tier from 'tier1_formal' to an empirical/simulation tier (or isolate a strictly formal mathematical sub-theorem with fixed inputs), implement the missing verifier under verifiers/, add identifiability priors or multi-observable constraints to break (Gamma, theta) degeneracy, and reclassify the subfield under Astrophysics / High-Energy Astrophysical Phenomena."
+  },
+  "references": [
+    "http://arxiv.org/abs/1001.5122v1"
+  ]
+}

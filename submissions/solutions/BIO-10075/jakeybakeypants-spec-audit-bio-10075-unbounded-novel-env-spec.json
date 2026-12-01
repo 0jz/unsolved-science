@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "BIO-10075",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of BIO-10075 ('How will organisms respond to complex, novel environments?'): the problem statement is an unformalized umbrella question from Wikipedia without specified taxa, environmental stressor dimensionality, observables, or timescales, paired with an unimplemented pending verifier and generic criteria that admit non-identifiable models and trivial single-factor gaming.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-bio-10075-unbounded-novel-env-spec/verify_bio_10075.py",
+  "spec_issue": {
+    "loophole": "BIO-10075 suffers from three coupled specification and verification loopholes. First, the statement ('How will organisms respond to complex, novel environments? Climate change is of significant relevance.') is an unformalized umbrella prompt copied from Wikipedia's unsolved biology list: it specifies no target organism/taxon, no definition of 'complex, novel environments' (e.g., dimensionality or novelty metric relative to historical regimes), no biological observable (fitness, phenotypic plasticity, evolutionary rescue rate, or extinction probability), and no spatial or temporal horizon. Second, verification.verifier_repo points to an unimplemented placeholder ('verifiers/pending/bio-10075') and verification.criteria ('Two-stage validation: reproducible in-silico / analytical screening followed by experimental lab confirmation or expert review') imposes no out-of-distribution (OOD) multi-stressor holdout requirement or quantitative error threshold. As demonstrated in verify_bio_10075.py, three mutually contradictory ecological response models (additive persistence r=+0.10, synergistic collapse r=-13.40, and evolutionary rescue r=+7.30 at novel compound stress T=4.0, S=2.5) all achieve exactly 0.000000 RMSE across both the entire historical environment space [0,2]x[0,1] and single-stressor lab assays (T in [0,4], S=0). Third, because no taxon or multi-stressor complexity constraint is defined, a submission can cherry-pick a single-factor perturbation on a fast-growing model organism and satisfy both the in-silico screening and lab confirmation criteria without addressing complex, novel multi-stressor environments.",
+    "proposed_fix": "Replace the umbrella Wikipedia question with a concrete, operationalized benchmark specification in verifiers/bio-10075: (1) fix specific target taxa/model systems, biological observables (e.g., intrinsic growth rate r or survival probability), and timescale; (2) formally define 'complex, novel environments' as multi-stressor combinations outside the convex hull of historical/training conditions (requiring minimum dimensionality d >= 3 interacting stressors); (3) enforce blind out-of-distribution multi-stressor validation splits in Stage 1 in-silico screening so models identical on historical or single-factor regimes cannot pass without predictive generalization; and (4) require pre-registered quantitative falsification bounds (e.g., bounded RMSE/calibration error on held-out compound stressor treatments) for Stage 2 tier3_hybrid_lab confirmation."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_biology#Ecology%2C_evolution%2C_and_paleontology"
+  ]
+}

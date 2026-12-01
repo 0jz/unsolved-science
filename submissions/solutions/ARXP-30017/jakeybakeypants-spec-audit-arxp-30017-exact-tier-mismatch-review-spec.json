@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXP-30017",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of ARXP-30017 (hep-ph/0412331v1, 'Open Problems in Heavy Quarkonium Physics'): the catalog ingests a 178-character multi-topic review abstract without specifying a concrete problem or observable, pairs an unimplemented pending verifier with a mismatched tier1_formal 'zero approximation' criterion incompatible with perturbative QCD/NRQCD scale ambiguities, and leaves non-perturbative LDMEs unidentifiable under single-observable exact matching.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-arxp-30017-exact-tier-mismatch-review-spec/verify_arxp_30017.py",
+  "spec_issue": {
+    "loophole": "ARXP-30017 exhibits three coupled specification defects. First, the statement merely reproduces a 178-character abstract summarizing a 2004 Quarkonium Working Group review (hep-ph/0412331v1) across spectroscopy, decay, and production without isolating a single concrete mathematical conjecture, physical observable, or acceptance criterion. Second, the verification block assigns tier1_formal with exact_numeric_verifier (currently unimplemented at verifiers/pending/arxp-30017) requiring a Lean 4 / Coq proof or exact algebraic/numeric verification with zero approximation; however, heavy quarkonium observables in NRQCD/pQCD rely on asymptotic expansions in alpha_s(mu) and velocity v^2, yielding over 350% leading-order renormalization-scale spread across [0.5*m_c, 4*m_c], making zero-approximation verification physically ill-defined. Third, without specified multi-observable constraints or positivity bounds, NRQCD Long-Distance Matrix Elements (<O1>, <O8>) remain unidentifiable: infinitely many physically contradictory and even negative tuples yield 0.0 exact residual on a target cross section. Additionally, hep-ph phenomenology is misfiled under Nuclear Physics rather than Particle Physics.",
+    "proposed_fix": "Replace the generic review abstract with a single self-contained open problem extracted from hep-ph/0412331v1 (for example, either a well-posed analytical identity/power-counting theorem in pNRQCD suitable for tier1_formal, or an empirical benchmark prediction with explicit experimental datasets, uncertainty intervals, and positivity/universality constraints on LDMEs under an empirical verification tier). Implement the concrete verifier at verifiers/arxp-30017 before accepting solutions, and update the subfield from Nuclear Physics to Particle & High Energy Physics."
+  },
+  "references": [
+    "https://arxiv.org/abs/hep-ph/0412331v1"
+  ]
+}

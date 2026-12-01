@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20202",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python fractions.Fraction"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "Exact rational certificates show that the norm omitted by FORM-20202 changes what counts as a correct optimal polynomial approximant. For the same zero-free input and degree bound, Hardy and Bergman norms give distinct unique optima, and each certificate fails the other's exact optimality check.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20202-exact-norm-substitution/verify_form_20202.py",
+  "spec_issue": {
+    "loophole": "The survey title identifies a legitimate mathematics topic, but the catalog statement selects neither a theorem nor an objective. In particular, the tier1_formal entry's exact_numeric_verifier criterion fixes arithmetic precision without fixing the norm in the optimal-approximant objective min_{deg p <= n} ||pf - 1||^2. This is a concrete change in the acceptance predicate: for f(z)=1+z/2 and n=1, normalized Hardy boundary mean-square has unique minimizer (20/21,-8/21), whereas normalized Bergman disk-area mean-square has unique minimizer (56/57,-8/19). The artifact verifies both certificates using rational arithmetic and shows that each has strictly positive excess loss and a nonzero normal-equation residual under the other norm. A submission can therefore certify a different observable exactly unless the catalog fixes the objective independently of the submission. This is an ambiguity in the published specification, not a claim of acceptance by a deployed verifier.",
+    "proposed_fix": "Replace the survey-level placeholder with a specific open claim from the source and state its quantifiers, admissible inputs, degree convention, and exact norm or coefficient weights. If the target is a finite rational optimization instance, have the adapter derive the Gram matrix and right-hand side from the catalog-defined input and weights, then check the candidate's exact normal equations and the applicable definiteness or rank condition. If the target is a universal theorem, require a proof of the stated proposition or an exact certificate with a proved reduction covering its full scope; isolated exact instances do not establish the theorem."
+  },
+  "references": [
+    "https://doi.org/10.1007/s40627-021-00068-x"
+  ],
+  "model_provider": "openai"
+}

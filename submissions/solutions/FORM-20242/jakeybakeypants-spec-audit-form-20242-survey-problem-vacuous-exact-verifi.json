@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20242",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-20242 (survey 'Healthcare in Asymmetrically Smart Future Environments', Electronics 2024): a qualitative applications/challenges survey is paired with tier1_formal and exact_numeric_verifier, yet no mathematical object, theorem, or numeric target is defined. The repro shows that the literal criteria accept any exact identity, including contradictory claims, independent of problem id.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20242-survey-problem-vacuous-exact-verifi/verify_form_20242.py",
+  "spec_issue": {
+    "loophole": "FORM-20242 wraps a qualitative survey (Electronics 13(1):115, healthcare in asymmetrically smart environments: applications, challenges, open problems) in a tier1_formal / exact_numeric_verifier contract. The statement is a generic template whose only numbers are bibliographic (year 2023, 15 citations). The criteria ('Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation') name no theorem, no formal statement to prove, no quantity, and no reference value. verifier_repo is still 'verifiers/pending/form-20242'. The only operational reading of the criteria is therefore 'any exact identity holds', and the attached repro implements exactly that. It accepts 1/1 == 2/2 and 1/3+1/6 == 1/2. It also accepts two mutually contradictory claims (open problem solved versus not solvable) with the same trivial payload, and the verdict is identical for FORM-20242 and unrelated problem ids because nothing ties the payload to this problem. A Lean/Coq proof of a trivial lemma would equally satisfy the text. The tier is also a mismatch: the underlying content (applications, challenges, qualitative open problems of smart healthcare) has no exactly decidable formulation, and the domain 'Formal Sciences' does not reflect an applied healthcare/IoT survey.",
+    "proposed_fix": "Either re-tier the problem as non-exact/empirical or literature-only and remove the exact_numeric_verifier adapter, or extract one concrete formal open problem from the paper (for example a precisely defined privacy, latency, or fairness optimization problem under asymmetric device capabilities). A fix needs a fixed formal statement (a Lean/Coq theorem signature, or a specified instance family with reference values and a canonical encoding), a verifier that binds the payload to that statement and problem id, and rejection of trivial or contradictory submissions via negative test cases. Until then, mark the entry as not verifiable."
+  },
+  "references": [
+    "https://doi.org/10.3390/electronics13010115"
+  ]
+}

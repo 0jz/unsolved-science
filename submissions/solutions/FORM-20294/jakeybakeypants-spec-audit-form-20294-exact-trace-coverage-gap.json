@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20294",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "FORM-20294 names three E2E web-testing problems but does not specify which one a submission must solve or what its exact verifier must establish. An integer-only reproduction distinguishes exact agreement on every workflow of length at most three (39/39 matches and 6/6 nominal state-action edges covered) from agreement on all workflows: add, remove, add, checkout returns an error instead of a successful payment.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20294-exact-trace-coverage-gap/verify_form_20294.py",
+  "spec_issue": {
+    "loophole": "The Software Engineering classification is consistent with the title, but neither identifies a theorem or acceptance target. The title names three open problems; the catalog statement selects none, and tier1_formal with exact_numeric_verifier specifies zero approximation without defining the workflow domain, required observations, or whether the claim is bounded or universal. The reproduction isolates that ambiguity: two cart implementations agree on every recorded response and final cart state for all 39 nonempty workflows through length three, covering all six nominal state-action edges. At length four they differ on exactly one workflow: add, remove, add, checkout. The faulty implementation returns ERROR instead of PAID while ending with the same empty cart. Thus an exact bounded check can pass with full nominal edge coverage and still fail the universal claim. This is a counterexample to the adequacy of the catalog criteria, not a claim that the pending adapter accepts this artifact or that the chapter prescribes a three-step bound.",
+    "proposed_fix": "Select one source-defined problem per entry and publish its acceptance claim before choosing the tier and adapter. For a workflow-equivalence claim, specify initial and reset states, legal actions, the observations to compare, and whether workflows are bounded or universally quantified. For a bounded claim, publish the bound and require the exact adapter to check the declared domain. For a universal finite-state claim, require a checked proof or exact reachable-state equivalence check on the full models, rather than treating coverage of a visible-state abstraction as completeness. If the selected problem is empirical, specify the evaluation population and protocol and use an empirical tier instead."
+  },
+  "references": [
+    "https://openalex.org/W2990746234"
+  ],
+  "model_provider": "openai"
+}

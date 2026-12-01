@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXP-30050",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of ARXP-30050 (arXiv:2108.12423v1): identifies subfield misclassification under Optics & Photonics, a non-actionable 2-sentence review translation note with no stated open problem or observables, a missing pending verifier, and a fundamental tier1_formal exact_numeric_verifier mismatch with finite-density lattice QCD's exponential sign problem.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-arxp-30050-exact-verifier-sign-loophole/verify_arxp_30050.py",
+  "spec_issue": {
+    "loophole": "ARXP-30050 suffers from four concrete specification and verification loopholes. First, its statement is merely a 141-character bibliographic note ('This an English translation of a review of finite-density lattice QCD...') for a survey article (arXiv:2108.12423v1) rather than a self-contained problem specifying gauge group SU(3), lattice action, quark masses, temperature T, real baryon chemical potential mu_B > 0, target observables, or continuum/thermodynamic limits. Second, the catalog misclassifies lattice QCD (hep-lat / Nuclear & Particle Physics) under 'Optics & Photonics' (physics-astronomy__optics-photonics). Third, verification.verifier_repo points to a non-existent 'verifiers/pending/arxp-30050' while claiming tier1_formal and adapter exact_numeric_verifier with 'zero approximation'. Fourth, requiring exact algebraic/numeric verification with zero approximation without fixing a concrete regime creates a severe gaming loophole: as demonstrated in verify_arxp_30050.py on an exact 0+1D compact U(1) fermion benchmark, solvers can satisfy zero-error checks trivially at mu = 0 or imaginary mu = i*mu_I (where det D >= 0 and <e^(i*phi)> = 1 identically), or via closed-form toy evaluations, while at real mu > m the average phase decays exponentially as e^(-V * Delta_f) (falling to ~1e-4 at V=16 with Monte Carlo SNR < 0.02, and <1e-50 by V=256) and exact evaluation scales exponentially for SU(3) gauge fields.",
+    "proposed_fix": "Reclassify ARXP-30050 from 'Optics & Photonics' to Nuclear & Particle Physics (hep-lat). Replace the bibliographic translation note with one or more concrete, self-contained open problems from arXiv:2108.12423v1 (e.g., proving convergence conditions avoiding wrong convergence in complex Langevin, constructing Lefschetz thimble / path-optimization contours free of Stokes-jump sign cancellations, or demonstrating polynomial-time sign-problem mitigation for 2+1D/3+1D SU(3) lattice QCD at mu_q > m_pi/2). Match the verification tier and adapter to the formulated problem (e.g., tier1_formal with a Lean 4 theorem statement for an analytical bound, or tier2_empirical with explicit benchmark lattices, mu_B/T > 0 regimes, statistical error bars, and cross-checks against known imaginary-mu / Taylor / canonical-ensemble baselines)."
+  },
+  "references": [
+    "https://arxiv.org/abs/2108.12423v1"
+  ]
+}

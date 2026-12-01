@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FAIR-10039",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "summary": "Spec audit of FAIR-10039 ('With three or fewer goods: always yes.'): the catalog entry strips all formal definitions and quantifiers from the Wikipedia Competitive Equilibrium for Almost All Incomes problem, pairs a universal full-measure open theorem with an incompatible exact_numeric_verifier adapter and missing verifier repo, and misclassifies fair division under Finance & Financial Economics. Exact Fourier-Motzkin proofs over Q^3 show that omitting the 'for almost all incomes', 'additive valuations', and 'indivisible goods' constraints flips the truth value on equal-income and non-monotone instances.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-fair-10039-missing-ce-constraints-tier-gap/verify_fair_10039.py",
+  "spec_issue": {
+    "loophole": "FAIR-10039 has three concrete specification defects demonstrated by verify_fair_10039.py using exact Fourier-Motzkin elimination over Q^3: (1) Context-stripped, ill-posed statement: the statement is literally 'With three or fewer goods: always yes.' and omits the equilibrium notion, income quantifier, valuation domain, and indivisibility assumption. Without the 'for almost all incomes' quantifier, exact equal-income CEEI fails for m=3 indivisible goods and n=2 agents with identical additive valuations v=(1,1,1) at b=(1,1) (and 5/5 diagonal points on a 5x5 income grid), whereas off-diagonal points pass (20/20). Without monotonicity/additivity, satiated valuations where every singleton has value 1 and |S|>=2 has value 0 fail CE at 25/25 positive-measure grid points. Without specifying indivisible goods, divisible CE exists trivially at b=(1,1). (2) Verifier/tier mismatch: verification.tier is 'tier1_formal' while verification.adapter is 'exact_numeric_verifier' with pending repo 'verifiers/pending/fair-10039'. A finite exact numeric verifier cannot certify a universal theorem over unbounded agent counts n, continuous additive valuations, and Lebesgue measure-1 income sets, while accepting a bare 'yes' trivializes the statement. (3) Subfield misclassification: the entry is tagged 'Finance & Financial Economics' instead of Fair Division / Microeconomic Theory / Algorithmic Game Theory.",
+    "proposed_fix": "Rewrite FAIR-10039 as a self-contained formal theorem: state explicitly that for m <= 3 indivisible goods, any number n >= 1 of agents, and any non-negative additive valuation profile V in R_{>=0}^{n x m}, there exists a competitive equilibrium (price vector p >= 0 and integral allocation X) for Lebesgue-almost all positive income vectors b in R_{>0}^n. Align verification to a formal proof-assistant verifier (Lean 4 / Coq) or specify a concrete falsification/milestone benchmark instead of exact_numeric_verifier, and reclassify the subfield from 'Finance & Financial Economics' to 'Microeconomic Theory' or 'Algorithmic Game Theory & Fair Division'."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_fair_division#Competitive_equilibrium_for_almost_all_incomes"
+  ],
+  "model_provider": "google"
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20067",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python exact rational arithmetic"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "Exact enumeration shows that two legal-document redaction policies can both remove every direct name, retain every ruling, and achieve the same optimal per-document identity accuracy of 1/8, while their joint identity accuracies are 1/8 and 1. FORM-20067 does not specify which release scope its verifier must certify.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20067-unscoped-joint-release-privacy/verify_form_20067.py",
+  "spec_issue": {
+    "loophole": "The title names a research area and the Formal Sciences / Computer Science / Cybersecurity & Cryptography classification is compatible with its privacy focus, but neither defines an acceptance predicate. The tier1_formal criterion permits a formal proof or zero-approximation computation, and the exact_numeric_verifier adapter points to a pending verifier without specifying what privacy proposition to check. In particular, the spec does not say whether an observer sees one redacted document or all related releases. The artifact exhaustively enumerates 1,024 synthetic worlds for two truthful field-selection policies on the same paired legal records. Both remove all direct names, preserve all rulings, have the same unconditional distribution of entire public release pairs, and yield optimal identity accuracy of 1/8 on either document alone. Under one policy the pair still gives 1/8 accuracy; under the other it gives 1, since the second bucket minus the first modulo eight is the identity index. Thus even an exact proof of no single-document identity leakage can certify the wrong proposition. This is a counterexample to the sufficiency of that interpretation, not a claim that a deployed adapter accepts either policy.",
+    "proposed_fix": "Replace the catalog summary with a specific anonymization task. Define the protected identity, source population or finite benchmark distribution, observer side information, how related releases may be grouped, and the maximum release history in scope. Specify an exact acceptance threshold for identity-inference advantage over the side-information-only baseline on that full observer view, plus a task-specific utility floor so suppressing everything is not a solution. Bind both the formal theorem and the numeric check to those same definitions. Use exact_numeric_verifier for a fully specified finite instance with rational weights; route proof submissions through a proof checker and label empirical legal-text results separately from formal guarantees."
+  },
+  "references": [
+    "https://doi.org/10.3390/sym13081490"
+  ],
+  "model_provider": "openai"
+}
