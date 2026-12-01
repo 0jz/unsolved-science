@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10127",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10127 (Parshin's conjecture): the universally quantified conjecture is paired with an 'exact numeric verification with zero approximation' criterion that finite instance checks satisfy vacuously. Repro script at submissions/solutions/MATH-10127/artifacts/jakeybakeypants-spec-audit-finite-instance-checks-vacuous-pass/verify_math_10127.py checks thousands of exact instances (K_n of P^m over F_q, q up to 128) that all pass by Quillen's theorem, and a non-projective control (G_m) that fails.",
+  "date": "2026-06-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-finite-instance-checks-vacuous-pass/verify_math_10127.py",
+  "spec_issue": {
+    "loophole": "MATH-10127 states a universal claim (every smooth projective variety over every finite field has K_n(X)⊗Q = 0 for all n>=1) but its verification block (tier1_formal, adapter exact_numeric_verifier, criteria 'exact algebraic/numeric verification with zero approximation') defines no instance class, no encoding of K-groups, and no rule for what finite evidence would settle the claim. (1) Instance checks pass vacuously: for any cellular variety (P^m, Grassmannians, products), K_n(X)=K_n(F_q)^{#cells}, and Quillen's formula K_{2i-1}(F_q)=Z/(q^i-1), K_{2i}(F_q)=0 gives exact rank zero. The attached script confirms 1,400+ exact instances (prime powers q<=128, m<=20, n<=40) with zero failures. Each is a classical theorem and a literal 'exact numeric verification with zero approximation' with no bearing on the conjecture, so the criterion is gameable. (2) The statement says 'higher' K-groups without fixing n>=1; K_0(X) always has positive rank (K_0(P^3_F_7) has rank 4), so a literal reading including n=0 is false and a 'disproof' could be claimed from that. (3) The hypotheses are load-bearing but the spec gives no machine-checkable form: the script shows the non-projective control G_m has K_1 = F_q^* ⊕ Z of rank 1. Terms like 'variety' (reduced/irreducible/geometrically integral), 'smooth', and the K-theory definition (Quillen vs Thomason-Trobaugh vs motivic) are unspecified. (4) The tier1_formal route requires a Lean 4/Coq proof, but the spec supplies no formal statement or definition of higher algebraic K-theory (to our knowledge Mathlib lacks one), so a submitter could define their own K-groups, or axiomatize them so that vanishing is trivial, and still satisfy 'formal proof' as written. The verifier_repo is pending and empty, so nothing rejects this.",
+    "proposed_fix": "Replace the free-text statement with a precise formal one: for every n>=1, every finite field F_q, and every smooth projective geometrically integral F_q-scheme X, K_n(X)⊗Q = 0, with K_n explicitly Quillen K-theory of the exact category of vector bundles (n>=1 only). Require the Lean/Coq submission to import a fixed, audited definition of higher algebraic K-theory (or a pinned axiom-free development) and forbid user-defined or axiomatized K-groups and sorry/axiom. State that finite-instance verifications (cellular varieties, curves, known cases) do not count as solutions, and drop the exact_numeric_verifier adapter or restrict it to milestone-level partial results with a named instance class. Add explicit negative controls such as G_m (non-projective) to any verifier."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Algebraic_geometry"
+  ]
+}

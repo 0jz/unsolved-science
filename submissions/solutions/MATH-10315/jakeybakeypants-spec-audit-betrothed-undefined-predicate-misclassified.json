@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10315",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10315: the statement never defines 'betrothed numbers' (quasi-amicable: s(m)=n+1 and s(n)=m+1), so the exact_numeric_verifier has no fixed predicate. It also fixes no pair convention (m=n, ordering), no witness format, and misfiles the number-theory problem under 'Analysis & PDEs'. The stdlib-only script at submissions/solutions/MATH-10315/artifacts/jakeybakeypants-spec-audit-betrothed-undefined-predicate-misclassified/verify_math_10315.py shows that the neighbouring amicable predicate answers YES instantly with same-parity pairs such as (220,284) and (12285,14595). Under the true betrothed predicate, every pair found up to 120000 has opposite parity.",
+  "date": "2026-06-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-betrothed-undefined-predicate-misclassified/verify_math_10315.py",
+  "spec_issue": {
+    "loophole": "(1) The statement 'Are there any pairs of betrothed numbers which have same parity?' contains no definition of betrothed numbers (quasi-amicable pairs: s(m)=n+1 and s(n)=m+1, with s the aliquot sum), and the verification block pins no predicate. Because the verifier is an unwritten 'exact_numeric_verifier', a submitter can pick a neighbouring definition. Under the amicable definition s(m)=n and s(n)=m, same-parity pairs are trivial: (220,284) are both even and (12285,14595) are both odd, as the repro script computes. Under the true betrothed definition, the script finds the pairs (48,75), (140,195), (1050,1925), (1575,1648), ... up to 120000, and all have opposite parity. (2) The pair convention is unspecified. If m=n is allowed, a quasi-perfect number (sigma(n)=2n+1, none known) would count as a same-parity 'pair'. Ordering, uniqueness, and whether m,n>1 are also unspecified. (3) The problem is an existential question whose expected answer is probably 'no'. An exact numeric verifier can only certify a positive witness, since a finite search proves nothing about nonexistence. The criteria offer 'formal proof OR exact numeric verification' with no witness schema and no formal statement to prove (no Lean/Coq theorem), so acceptance is undefined for both outcomes. (4) No necessary condition is recorded. Same parity forces sigma(m)=sigma(n)=m+n+1 odd, so both m and n must be squares or twice squares, which any verifier or search should use. (5) The subfield 'Analysis & PDEs' is wrong. This is elementary or analytic number theory (divisor-function problems).",
+    "proposed_fix": "State the definition explicitly: betrothed (quasi-amicable) pair means integers 1<m<n (or state whether m=n is allowed) with sigma(m)=sigma(n)=m+n+1. Provide a formal Lean 4 statement such as: exists m n, 1<m, m<n, sigma m = m+n+1, sigma n = m+n+1, m%2 = n%2. Specify the accepted outputs: either a witness pair, checked by exact integer divisor-sum computation, or a Lean proof of the negation. State that a bounded search is not a resolution. Record the necessary condition that m and n are each a square or twice a square. Reclassify the subfield to Number Theory."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#General",
+    "https://en.wikipedia.org/wiki/Betrothed_numbers"
+  ]
+}

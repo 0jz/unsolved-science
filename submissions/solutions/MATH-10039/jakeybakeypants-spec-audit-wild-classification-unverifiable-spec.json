@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10039",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10039 ('Wild problems'): the statement names no field, no n and no definition of 'classification', so it admits no checkable target. A stdlib script shows finite-field orbit counts are trivially finite, and a trace-invariant check gives a false positive on a non-conjugate pair.",
+  "date": "2026-06-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-wild-classification-unverifiable-spec/verify_math_10039.py",
+  "spec_issue": {
+    "loophole": "The statement 'problems involving classification of pairs of n x n matrices under simultaneous conjugation' is a heading, not a problem. (1) It fixes no ground field, no n (the wildness is an all-n statement) and no meaning of 'classification' (normal form, complete invariants, or a decision procedure). (2) The verifier is 'exact_numeric_verifier' with criteria 'exact algebraic/numeric verification', but there is no input format or acceptance predicate. Any finite computation can be presented as verified. The repro computes by Burnside the exact number of conjugation classes of pairs in M_2(F_p) for p=2,3,5. These are finite, exactly computed tables that would satisfy the wording yet say nothing about wildness. Over C the moduli has dimension (m-1)n^2+1. (3) A natural numeric acceptance test, equality of traces of all words in (A,B), is incomplete. The pair (N,0) with N nilpotent and the pair (0,0) have identical traces on all 126 words of length <= 6, yet they are not simultaneously conjugate. A submission relying on trace invariants would therefore pass falsely. (4) The subfield 'Optimization & Operations Research' is wrong. The topic is representation theory / linear algebra of the free algebra k<x,y> (wild representation type) and belongs under Algebra.",
+    "proposed_fix": "Replace the statement with a precise formal claim: fix the field k (e.g. algebraically closed or Q) and state that the category of finite-dimensional k<x,y>-modules is wild, for example via an explicit Lean 4 statement of a representation embedding of mod-Gamma into mod-k<x,y> for every finite-dimensional algebra Gamma, or a precise open sub-question. Define the acceptance predicate (Lean-checked theorem, not 'exact numeric'). Require that any invariant-based claim use complete invariants that separate non-semisimple pairs. Reclassify the subfield to Algebra (Representation Theory / Linear Algebra)."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Algebra"
+  ]
+}

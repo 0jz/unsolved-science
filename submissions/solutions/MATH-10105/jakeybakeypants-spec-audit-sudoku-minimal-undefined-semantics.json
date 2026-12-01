@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10105",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10105: the statement 'How many puzzles with exactly one solution are minimal?' omits the game (Sudoku), the grid size, the meaning of 'minimal', and the counting convention. The exact_numeric_verifier has no defined target. A stdlib-only script (submissions/solutions/MATH-10105/artifacts/jakeybakeypants-spec-audit-sudoku-minimal-undefined-semantics/verify_math_10105.py) enumerates 4x4 Sudoku and shows that inclusion-minimal and minimum-cardinality readings give different counts.",
+  "date": "2026-06-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-sudoku-minimal-undefined-semantics/verify_math_10105.py",
+  "spec_issue": {
+    "loophole": "The catalog statement is 'How many puzzles with exactly one solution are minimal?'. It does not name the puzzle family (the Wikipedia source lists it under Combinatorial games, where it is about Sudoku), the grid size (4x4, 9x9, n^2 x n^2), or the meaning of 'minimal'. It also does not say whether puzzles are counted as labelled clue sets, as partial grids, per solution grid, or up to Sudoku symmetry. 'Minimal' can mean inclusion-minimal (irredundant: removing any clue breaks uniqueness) or minimum-cardinality (fewest clues, e.g. 17 for 9x9). These give different counts. The attached script enumerates all 288 4x4 Sudoku grids and, for a fixed grid, computes the uniquely solvable clue sets, the irredundant ones, and the minimum-size ones. The irredundant puzzles span several clue counts, so the two readings give different numbers. Counting per grid versus over all 288 grids versus up to symmetry changes the answer again. 'How many' is also not a well-formed target: for fixed n the count is a finite integer, so the question is a computation, and for general n it needs an asymptotic or closed form that is not specified. The verification block requires 'Formal proof (Lean 4 / Coq) or exact numeric verification', but no schema, target value, parametrisation, or checker exists (verifier_repo is 'pending'), so an exact_numeric_verifier cannot accept or reject anything and any self-chosen convention would pass. Finally, the subfield 'Analysis & PDEs' is wrong; the problem is combinatorics / recreational mathematics.",
+    "proposed_fix": "Restate the problem precisely, for example: 'For standard 9x9 Sudoku, let M be the number of essentially different (up to the symmetry group: digit relabelling, row/column band permutations, transposition) puzzles with a unique solution from which no clue can be removed without losing uniqueness. Determine M exactly.' Alternatively use a parametrised n^2 x n^2 family with a stated asymptotic target. Define 'minimal' explicitly as inclusion-minimal or minimum-cardinality and fix the counting convention. Provide a verifier with a fixed expected-value schema (an integer plus certificate format) and validate it against the 4x4 case, whose counts can be enumerated exactly. Reclassify the subfield to Combinatorics / Recreational Mathematics."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Combinatorial_games"
+  ]
+}

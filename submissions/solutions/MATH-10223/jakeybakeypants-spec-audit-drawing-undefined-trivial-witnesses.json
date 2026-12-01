@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10223",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10223 (Harborth's conjecture): the statement 'every planar graph can be drawn with integer edge lengths' never defines 'drawn'. A literal integer-length check accepts collinear drawings of K5 and K3,3, zero-length collapses, and crossing drawings. Reproduction code is at submissions/solutions/MATH-10223/artifacts/jakeybakeypants-spec-audit-drawing-undefined-trivial-witnesses/verify_math_10223.py.",
+  "date": "2026-06-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-drawing-undefined-trivial-witnesses/verify_math_10223.py",
+  "spec_issue": {
+    "loophole": "The statement 'every planar graph can be drawn with integer edge lengths' omits the constraints that make Harborth's conjecture non-trivial. It does not require (a) straight-line edges, (b) a crossing-free embedding, (c) distinct vertex positions, (d) strictly positive integer lengths, (e) no vertex lying on a non-incident edge or on overlapping edges, or (f) simple graphs (no loops or multi-edges). With 'drawn' undefined, a literal integer-length check (the exact_numeric_verifier) accepts trivial witnesses. Placing vertices collinearly at integer points gives all-integer lengths for any graph, including non-planar K5 and K3,3. Collapsing all vertices to one point gives length 0 for planar K4. A crossing drawing of C4 on a 3x4 rectangle uses the integer diagonals 5 and 5. If curved edges are allowed, integer arc length is trivially achievable. The attached script verifies these cases with exact integer arithmetic and shows that a strict checker rejects each one while accepting valid drawings such as the 3-4-5 triangle and the 3x4 rectangle C4. The spec also gives no payload format for a universal statement over infinitely many graphs. A tier1 exact_numeric_verifier can only check individual finite instances, so it cannot certify the conjecture, and no formal-statement template (Lean/Coq) is given.",
+    "proposed_fix": "Restate formally: for every finite simple planar graph G=(V,E) there is an injective map p:V->R^2 such that the straight segments p(u)p(v), for (u,v) in E, are pairwise disjoint except at shared endpoints, no p(w) lies on a segment of a non-incident edge, and every |p(u)-p(v)| is a positive integer. Provide a Lean 4 statement with this definition. Specify that finite-instance verification (graph plus exact coordinates, possibly algebraic or rational with integer distances) is only a partial or milestone result, and that only a proof covering all planar graphs, or a counterexample graph with a proof of impossibility, counts as solving the problem."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Graph_drawing_and_embedding"
+  ]
+}

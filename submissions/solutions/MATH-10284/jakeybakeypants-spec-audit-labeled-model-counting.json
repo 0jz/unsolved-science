@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10284",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "MATH-10284 omits 'up to isomorphism' from the quantity to be counted. With countably infinite models represented on a fixed carrier, the labeled reading is already a theorem by the Borel perfect set theorem. The reproduction separates the readings on one complete unary theory: one countable isomorphism type versus exactly continuum many labeled models.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-labeled-model-counting/verify_math_10284.py",
+  "spec_issue": {
+    "loophole": "The statement asks for the number of countable models without specifying that isomorphic models count once. A formal submission could instead prove the stated cardinality trichotomy for labeled structures on N. This is not Vaught's conjecture: in a countable language, the space of structures on N is Polish and each first-order sentence defines a Borel satisfaction set (quantification over N gives countable unions or intersections). A theory therefore defines a Borel set, which if uncountable has cardinality continuum by the perfect set theorem. Finite carriers add only countably many labeled models because there are finitely many structures of each finite size satisfying a fixed complete theory with a finite model: all are isomorphic to that model. The reproduction uses the complete theory of a unary predicate with infinite predicate and complement. It recovers 4,096 distinct labeled models from 24 predicate values and gives the infinite extension yielding continuum many, even though every countable model of that theory is isomorphic. This is a loophole in the stated proof target, not a claim that the pending verifier accepts a particular submission.",
+    "proposed_fix": "State the target explicitly: for every consistent complete first-order theory T in a countable language, the set of isomorphism classes of countable models of T has cardinality finite, aleph_0, or 2^{aleph_0}. Bind formal acceptance to a trusted theorem declaration that counts classes modulo structure isomorphism, rather than structures on a fixed carrier. Treat finite enumerations or exact counts of labeled structures as examples, not as verification of the universal theorem."
+  },
+  "references": [
+    "https://en.wikipedia.org/wiki/Vaught_conjecture",
+    "https://en.wikipedia.org/wiki/Perfect_set_property"
+  ]
+}

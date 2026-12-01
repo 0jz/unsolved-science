@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10269",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of MATH-10269 (Teschner's bondage number conjecture). The statement never defines the bondage number or its domain. The edgeless-graph case makes the universal claim convention-dependent, and the verification criteria accept finite exact numeric checks that cannot bear on a universal conjecture. The subfield is also misclassified as Number Theory. Repro script: submissions/solutions/MATH-10269/artifacts/jakeybakeypants-spec-audit-edgeless-graph-convention-gap/verify_math_10269.py",
+  "date": "2026-01-15",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-edgeless-graph-convention-gap/verify_math_10269.py",
+  "spec_issue": {
+    "loophole": "(1) Undefined domain and convention. The statement 'is the bondage number of a graph always <= 3/2 times its maximum degree?' defines neither the bondage number b(G) (the minimum number of edges whose removal increases the domination number) nor the class of graphs. For an edgeless graph, b(G) is a minimum over a set with no members, and Delta = 0. With the standard min-over-nothing convention b = +infinity, the claim 'b <= 1.5*Delta' is FALSE for every edgeless graph, so the conjecture would be trivially refuted. With b = 0 it is trivially true. The repro script shows both outcomes. The truth value of 'always' therefore depends on an unstated convention, and a verifier could accept a trivial 'counterexample' (K_1 or an edgeless graph) or reject a real one. Multigraphs, loops, directed graphs, and disconnected graphs are also unspecified. (2) Verifier/criteria mismatch. The problem is a universal statement over all finite graphs. The criteria accept 'exact algebraic/numeric verification with zero approximation', and the adapter is exact_numeric_verifier, which is still 'pending' with no input format. A finite exhaustive check, such as the script's enumeration of all graphs with n<=5 where max b/Delta <= 1.5, satisfies that wording but proves nothing. There is also no defined counterexample format (graph encoding, F, domination numbers) that would let a disproof be checked mechanically. The bound is also tight, since b(C_n)=3=1.5*Delta for n=7 and n=10, so there is no slack and the convention issue matters. (3) Misclassification. The conjecture is pure graph theory/combinatorics, but the subfield is 'Number Theory' (mathematics__number-theory). The statement is also a bare question with no attribution or source citation beyond a Wikipedia list.",
+    "proposed_fix": "Restate formally: for every finite simple undirected graph G with at least one edge, b(G) <= (3/2)*Delta(G), where b(G) = min{|F| : F subset of E(G), gamma(G-F) > gamma(G)}; state explicitly that edgeless graphs are excluded and that b is defined only for E(G) nonempty. Define the verifier input as a graph6/edge-list counterexample with a witness for gamma(G) and a proof that no F of size <= 3*Delta/2 raises gamma. Require a Lean 4/Coq proof for any universality claim, and state that finite enumeration alone does not count. Reclassify the subfield to Combinatorics / Graph Theory and cite the primary source (Teschner, and Fink et al. 1990 for the bondage number)."
+  }
+}

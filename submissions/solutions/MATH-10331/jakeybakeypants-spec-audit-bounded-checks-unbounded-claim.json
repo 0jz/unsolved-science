@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10331",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python 3.12"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The verification criteria require exact arithmetic but do not specify how the numeric route must establish the conjecture's unbounded scope. The reproduction checks 49,998 valid witness pairs with zero approximation while leaving the very next eligible integer outside the certificate.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-bounded-checks-unbounded-claim/verify_math_10331.py",
+  "spec_issue": {
+    "loophole": "The criteria list exact algebraic/numeric verification as an alternative to formal proof but do not state what establishes full coverage. An implementation that treats a successful exact batch as sufficient could accept a table of prime pairs for every odd integer from 7 through 100,001: every primality and sum check passes, yet each pair certifies only its own sum, and no pair certifies 100,003 or any larger integer. Raising the cutoff cannot close this logical gap. The reproduction demonstrates the gap in the written acceptance criteria, not an observed bypass of the pending adapter or a counterexample to the conjecture.",
+    "proposed_fix": "Require a proof of the full quantified statement for a solution. An exact finite computation may be used as part of that proof only with a checked argument that reduces the full domain to the certified cases or proves all remaining cases. Otherwise record the exact interval as a bounded milestone, not a solution. A refutation may instead provide one eligible odd integer together with an exact exhaustive certificate that it has no admissible prime pair."
+  }
+}

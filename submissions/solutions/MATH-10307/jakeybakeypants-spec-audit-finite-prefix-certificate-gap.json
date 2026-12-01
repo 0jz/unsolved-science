@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10307",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python 3.12 exact integer arithmetic"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The exact-numeric verification option does not specify what distinguishes a certificate of infinite recurrence from an exact finite witness table. The reproduction computes the first 1,000 positive-index partition values, finds witnesses for all 14 residue classes across moduli 2 through 5, and constructs a sequence with the identical prefix in which odd values occur only finitely often.",
+  "date": "2026-11-30",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-finite-prefix-certificate-gap/verify_math_10307.py",
+  "spec_issue": {
+    "loophole": "The stated criterion requires zero approximation but does not define a sound acceptance condition for the exact_numeric_verifier route. An exact table can establish that every tested residue occurred, or count exactly how often it occurred in a finite range, without establishing that any residue recurs infinitely often. The artifact shows this distinction with true partition values: all classes for moduli 2 through 5 occur in the first 1,000 positive-index terms, but a strictly increasing tail of multiples of 60 can follow the identical prefix and leave only finitely many odd terms. This comparison sequence is not a claimed counterexample to Newman's conjecture; it shows what the finite data alone cannot certify. The adapter is listed as pending, so this is a gap in the written acceptance criteria, not a demonstrated bypass of a deployed verifier.",
+    "proposed_fix": "Define p(n) as the ordinary integer partition function and require the following claim: for every integer m >= 2, every r with 0 <= r < m, and every nonnegative integer B, there exists an integer n > B with p(n) congruent to r modulo m. Accept exact computations only as part of a certificate whose checked argument implies that unbounded statement, such as a rigorously established reduction to finitely many checks. Do not accept bounded searches or finite witness tables as standalone solution certificates."
+  }
+}
