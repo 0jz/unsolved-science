@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20610",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python fractions.Fraction"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The exact-numeric route does not specify what a finite check must prove to earn tier1_formal credit. An exact rational conjugate-gradient reproduction shows that two same-size, isospectral SPD systems can have identical full iterate and residual traces through step 8, yet have squared residuals 0 and 1/100 at step 9.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20610-exact-prefix-termination-gap/verify_form_20610.py",
+  "spec_issue": {
+    "loophole": "The Formal Sciences / Algorithms classification is appropriate, but the plural title and catalog statement do not select a theorem. The tier1_formal criterion permits exact numeric verification with zero approximation without specifying the quantified claim, the verifier inputs, or what makes a finite check sufficient. For any positive cutoff k, the repro construction swaps blocks of sizes k+1 and k+2 in a direct sum of SPD tridiagonal matrices with diagonal 2 and off-diagonals -1. Swapping the blocks preserves the entire spectrum. With the same right-hand side e1 and zero initial iterate, exact CG has identical iterates and residual vectors through step k: both runs see the same leading chain for those steps. At step k+1 the shorter active block is solved, while the longer one has squared residual 1/(k+2)^2. A verifier that checks only the common prefix, even with exact spectral summaries, therefore cannot certify termination at the next step. Zero approximation does not close that gap. This is a counterexample to the sufficiency of bounded trace evidence, not a claim that the pending adapter currently accepts it or that next-step termination is a conjecture in the source paper.",
+    "proposed_fix": "Select a specific source conjecture and state its quantifiers, input class, arithmetic model, and target observable. For a Krylov convergence claim, specify the algorithm, initialization, iteration index, and whether the target is a residual, an error norm, or exact termination. Keep tier1_formal for a checked proof of that statement or a sound exact certificate checker. If the checker enumerates finitely many cases for an unrestricted theorem, require a proved completeness reduction. Otherwise label the exact computation as evidence for the stated finite scope, not as a formal resolution of the unrestricted claim."
+  },
+  "references": [
+    "https://doi.org/10.1090/noti2683"
+  ],
+  "model_provider": "openai"
+}

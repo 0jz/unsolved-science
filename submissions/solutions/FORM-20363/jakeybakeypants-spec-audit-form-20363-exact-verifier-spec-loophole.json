@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20363",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of FORM-20363 ('Formation control of mobile robots: state and open problems', OpenAlex W2361230385): the entry pairs a generic 2007 literature-survey placeholder with no concrete mathematical formulation against an unimplemented tier1_formal / exact_numeric_verifier demanding zero approximation, creating formal-vs-physical mismatches, flip/collision degeneracies, and actuation/initialization bypass loopholes.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20363-exact-verifier-spec-loophole/verify_form_20363.py",
+  "spec_issue": {
+    "loophole": "FORM-20363 exhibits three concrete specification and verification flaws: (1) Placeholder survey statement with pending verifier: the catalog statement is a boilerplate summary of a 2007 Robotics review paper (OpenAlex W2361230385) without specifying robot kinematics (e.g. single/double integrator vs. nonholonomic unicycle), sensing/communication graph topology, actuation limits, or a target open problem, while verification.verifier_repo points to an unimplemented path (verifiers/pending/form-20363). (2) Tier/verifier mismatch (tier1_formal + exact_numeric_verifier with 'zero approximation'): multi-robot formation control over continuous time exhibits asymptotic/exponential convergence (e.g., e^{-lambda_2 t} > 0 at any finite T, such as 2.06e-9 at T=10s on a 4-cycle consensus graph), so literal finite-time zero-error checks reject genuine continuous-time stabilizing controllers while rewarding brittle tuned discrete steps (e.g., Euler dt=1/2 annihilates mode lambda_2=2 in 1 step while leaving mode lambda_4=4 undamped). (3) Missing rigidity, collision-avoidance, and actuation constraints: under unconstrained distance-only edge specifications (even with 5 edges of a unit square), exact zero edge-length error is achieved by degenerate folded configurations where robots collide (d^2(r2, r4) = 0), and omitting velocity/control bounds allows trivial state-reset teleportation in horizons where bounded-speed agents have strictly positive physical lower-bound error (0.5 m at T=0.5s for |v|<=1).",
+    "proposed_fix": "Replace the generic survey stub with a self-contained open problem extracted from W2361230385 specifying exact robot dynamics (e.g., nonholonomic unicycle kinematics with explicit bounds |v| <= v_max, |omega| <= omega_max), communication/sensing graph assumptions, and out-of-equilibrium initial pose distributions across multiple seeds. Require global rigidity or signed-area/orientation constraints plus a strict minimum inter-agent separation threshold d_min > 0 to rule out folded/colliding solutions. Align the verification tier and adapter with dynamical control verification (e.g., asymptotic convergence rate bounds, Lyapunov stability certificates, or bounded-tolerance trajectory simulation) rather than finite-time exact zero-approximation checks, and implement the concrete verifier before accepting submissions."
+  },
+  "references": [
+    "https://openalex.org/W2361230385"
+  ]
+}

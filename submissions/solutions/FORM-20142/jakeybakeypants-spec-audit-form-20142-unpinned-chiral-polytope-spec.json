@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20142",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "summary": "Spec audit of FORM-20142 ('Developments and open problems on chiral polytopes'): the entry omits any concrete open problem from the 2012 survey, pairs tier1_formal with a pending exact_numeric_verifier that allows bypassing formal proofs via exact finite computations, and leaves exact numeric/algebraic invariants unable to distinguish chiral polytopes from reflexible or non-polytopal groups.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20142-unpinned-chiral-polytope-spec/verify_form_20142.py",
+  "spec_issue": {
+    "loophole": "FORM-20142 contains three concrete specification defects. First, its statement is a generic 152-character template wrapping a 2012 survey paper (DOI 10.26493/1855-3974.183.8a2) that poses multiple distinct open problems without specifying any single conjecture, rank, or Schlafli type, while leaving verifier_repo at verifiers/pending/form-20142. Second, verification.tier is tier1_formal, yet verification.criteria includes the disjunction 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation' routed to adapter 'exact_numeric_verifier'; this allows universal or existential-over-all-ranks conjectures to be bypassed by submitting exact numeric checks on cherry-picked finite instances. Third, as demonstrated quantitatively in artifacts/verify_form_20142.py, exact numeric and local group invariants cannot identify genuine chiral polytopes: (a) the regular toroidal map {4,4}_{5,0} and chiral map {4,4}_{4,3} share identical Schlafli type {4,4}, (V,E,F)=(25,50,25), and |Gamma+|=100 despite opposite chirality; (b) in A5 (|G|=60), the triple s1=(1,2,3,4,5), s2=(1,5,3), s3=(1,2,3) satisfies all chiral string-rotation relations (s1*s2)^2=(s2*s3)^2=(s1*s2*s3)^2=1, rank-3 intersections |<s1> cap <s2>|=|<s2> cap <s3>|=1, and non-reflexibility, yet fails the rank-4 intersection condition |<s1,s2> cap <s2,s3>|=12 != 3=|<s2>| and is not a chiral polytope.",
+    "proposed_fix": "Pin FORM-20142 to a single self-contained open conjecture from Pellicer (2012) (explicitly specifying rank, Schlafli type, and finiteness/existence quantifiers, and excluding subproblems resolved after 2012). Require a formal proof in Lean 4 or Coq under tier1_formal rather than allowing exact_numeric_verifier as a standalone substitute, and if finite witness verification is included for auxiliary constructions, enforce full subgroup-lattice intersection conditions and exhaustive non-existence checks for the reflexibility automorphism rho."
+  },
+  "references": [
+    "https://doi.org/10.26493/1855-3974.183.8a2"
+  ],
+  "model_provider": "google"
+}

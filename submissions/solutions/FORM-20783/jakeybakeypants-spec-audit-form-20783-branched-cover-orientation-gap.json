@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20783",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python exact modular arithmetic"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "The catalog leaves the equivalence relation on cyclic branched covers unspecified. Exact enumeration at branch degree 2 gives one hyperbolic two-bridge knot class over the oriented lens space L(13,2), but two over its underlying unoriented manifold, counting knots up to ambient isotopy in both cases.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20783-branched-cover-orientation-gap/verify_form_20783.py",
+  "spec_issue": {
+    "loophole": "The title fits Formal Sciences / Geometry & Topology, but the statement selects neither a theorem nor the equivalence relation meant by 'common cyclic branched covering.' This changes the count even with the degree fixed at 2 and the equivalence relation on knots held fixed. By Schubert's classification, the hyperbolic two-bridge knots K(13,2) and K(13,11) are distinct mirror classes under ambient isotopy: their parameter orbits under inversion are {2,7} and {6,11}. Their double branched covers are L(13,2) and L(13,11). Lens-space classification makes those covers homeomorphic after forgetting orientation, but not by an orientation-preserving homeomorphism. The script enumerates the two-bridge fiber and gives exact counts of 1 versus 2. It also shows why exact arithmetic alone is insufficient: both covers have H1 = Z/13 and isometric linking forms, since 11 times 5 squared is 2 modulo 13. The tier1_formal criterion allows an exact numeric route without specifying the proposition or which certificate proves it; the adapter path is pending. This is a specification counterexample, not a claim that a deployed verifier accepts it.",
+    "proposed_fix": "Extract a specific open theorem from the cited source and state its quantifiers, branch degrees, admissible knots or links, and equivalence relations. Say explicitly whether mirrors count separately and whether common covers require an orientation-preserving homeomorphism, an unoriented homeomorphism, or equivalence respecting the covering action. Bind the Lean or Coq route to the precise theorem. For the exact numeric route, specify a finite claim and a certificate checker with a soundness argument connecting acceptance to that claim; do not treat matching homology or linking forms as sufficient for oriented cover equality. Add the L(13,2)/L(13,11) pair as a regression case with the expected verdict for the chosen equivalence relation."
+  },
+  "references": [
+    "https://openalex.org/W2339977816"
+  ],
+  "model_provider": "openai"
+}

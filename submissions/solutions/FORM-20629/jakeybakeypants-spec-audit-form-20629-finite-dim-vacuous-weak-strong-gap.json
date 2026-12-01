@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20629",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "claude-sonnet-5-5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "model_provider": "anthropic",
+  "summary": "Spec audit of FORM-20629 (strong convergence of subgradients of convex functions along directions). The entry is a template with no concrete claim, and its exact_numeric_verifier cannot test the strong-vs-weak distinction, which exists only in infinite dimensions. The repro gives an explicit convex function on l2 whose directional subgradients converge only weakly, while every finite truncation passes an exact check.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20629-finite-dim-vacuous-weak-strong-gap/verify_form_20629.py",
+  "spec_issue": {
+    "loophole": "FORM-20629 has no formal statement. It only says 'Ready for anti-loophole formalization', yet it is assigned tier1_formal and exact_numeric_verifier, with criteria asking for a Lean 4/Coq proof or 'exact algebraic/numeric verification with zero approximation'. The source topic is convex analysis in Hilbert/Banach spaces, where subgradients along a direction can converge weakly but not strongly. That distinction vanishes in finite dimensions, so any finite exact-numeric check is vacuous. Reproduction: f(x)=sup_n(x_n-1/n^2) on l2 is convex and 1-Lipschitz with 0 in the subdifferential at 0. Along d_n=1/n, at t=1/k the unique active index is n=2k, so the subgradient is e_{2k}. These have norm 1 and are pairwise sqrt(2) apart, so they converge weakly to 0 but not strongly. Every finite truncation to R^M instead has the constant subgradient e_M for small t, so exact rational arithmetic reports zero error and 'strong convergence', with a limit that depends on M. A submission can therefore pass the stated numeric verifier by checking truncations, or by testing only coordinatewise or fixed-functional convergence, without establishing the infinite-dimensional claim. Weak and strong convergence are conflated, and the scalar observables are never specified: the space, the function class, the direction, the topology, and the sense of limit. The classification is also off: the problem is convex/variational analysis (Mathematics) filed under CS 'Algorithms & Theory of Computation'. The verifier_repo is pending and there is no schema for payloads.",
+    "proposed_fix": "Replace the template with a concrete theorem: fix the space (e.g. separable Hilbert space l2), the class of functions (proper lsc convex, or continuous convex), the direction, and the topology (norm convergence of x*_t in ∂f(x+td) as t↓0). Require a Lean 4 proof, or an explicit counterexample family that the verifier checks symbolically in infinite dimensions, not truncations. Change the tier/adapter to a formal-proof (Lean) verifier, since exact_numeric_verifier cannot verify universal infinite-dimensional statements. Reclassify the subfield to Mathematics > Convex/Variational Analysis or Optimization. Reject payloads that only test finite-dimensional truncations."
+  },
+  "references": [
+    "https://doi.org/10.1007/s10957-018-1323-4"
+  ]
+}

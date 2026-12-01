@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20358",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "summary": "Spec audit of FORM-20358 ('On Some Open Problems Related toX-Permutability of Subgroups'): identifies a tier/adapter mismatch (tier1_formal paired with exact_numeric_verifier and a pending verifier repo), an unformalized placeholder statement lacking any concrete open problem or definition of X, and a bounded exact-verification gaming loophole demonstrated quantitatively on finite permutation groups.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20358-unbounded-formal-vs-numeric-mismatc/verify_form_20358.py",
+  "spec_issue": {
+    "loophole": "FORM-20358 has four concrete specification defects. First, verification.tier is 'tier1_formal' while verification.adapter is 'exact_numeric_verifier', verifier_repo points to an unimplemented 'verifiers/pending/form-20358', and verification.criteria permits 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. In finite group theory, open theorems on X-permutability are universally quantified over all finite groups G; permitting 'exact algebraic/numeric verification' allows bounded-order checks (e.g., all groups up to order 24, where 12/12 tested groups pass exact solubility and Sylow G-permutability checks with zero approximation error) to pass while false universal claims fail at A5 (order 60). Second, the catalog statement is a generic 149-char template that omits the definitions of X and the subgroup family (e.g., Sylow, primary, maximal) and fails to select a single open problem from the plural 'Some Open Problems' survey. Quantitatively, on S3, A4, and S4, changing the unspecified subset X from {e} to F(G) to G changes exact subgroup-pair X-permutability rates substantially (e.g., strictly fewer pairs for X={e} than X=G). Third, the title contains a formatting defect ('toX-Permutability').",
+    "proposed_fix": "1) Extract a single, self-contained open conjecture from DOI 10.1080/00927871003592007 with explicit definitions of the subgroup class and the subset X <= G. 2) Remove the 'or exact algebraic/numeric verification' OR-clause from verification.criteria so universally quantified group-theoretic claims require a machine-checked formal proof (Lean 4 / Coq). 3) Change verification.adapter from 'exact_numeric_verifier' to a formal theorem-proving adapter matching 'tier1_formal', implement the verifier repository, and fix the title typo to 'to X-Permutability'."
+  },
+  "references": [
+    "https://doi.org/10.1080/00927871003592007"
+  ],
+  "model_provider": "google"
+}

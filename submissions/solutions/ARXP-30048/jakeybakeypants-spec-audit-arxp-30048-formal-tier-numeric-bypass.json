@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ARXP-30048",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "model_provider": "google",
+  "summary": "Spec audit of ARXP-30048 (arXiv:1606.04493v2): the statement reproduces a 147-character survey abstract without isolating a single open conjecture, and verification.tier ('tier1_formal') conflicts with verification.adapter ('exact_numeric_verifier'), pending verifier_repo, and a criteria disjunction that lets trivial finite exact-algebraic CFT checks pass with zero approximation.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-arxp-30048-formal-tier-numeric-bypass/verify_arxp_30048.py",
+  "spec_issue": {
+    "loophole": "ARXP-30048 exhibits three coupled specification defects. First, the statement ('We discuss some open problems in a program of constructing and studying two-dimensional conformal field theories using the representation theory of vertex operator algebras.', 147 characters) verbatim copies a one-sentence survey abstract from Yi-Zhi Huang (arXiv:1606.04493v2) without formulating a single concrete mathematical conjecture, VOA hypothesis (e.g., C2-cofiniteness, rationality, modular invariance, or correlation-function convergence), or acceptance target. Second, verification.tier is 'tier1_formal' while verification.adapter is set to 'exact_numeric_verifier' with an unimplemented 'verifiers/pending/arxp-30048' repo—a formal-theorem vs. numeric-adapter mismatch. Third, verification.criteria reads 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation, submitted via reproducible PR.' Because universal theorems over vertex operator algebras cannot be established by finite numeric checks, the 'or exact algebraic/numeric verification' clause creates a metric-bypass loophole: as shown quantitatively in artifacts/verify_arxp_30048.py using exact cyclotomic arithmetic in Q(zeta_48), trivial textbook rational CFTs (Ising M(4,3) at c=1/2, SU(2)_1 at c=1, E8_1 at c=8) and even a negative-quantum-dimension pseudo-modular matrix achieve exact 0 residual on S^2=I, (ST)^3=I, and Verlinde fusion integrality without proving any open problem.",
+    "proposed_fix": "1) Replace the 147-character survey abstract with one or more self-contained, formally stated open conjectures from arXiv:1606.04493v2 (for example, explicit universal statements on C2-cofiniteness, modular tensor category structure of VOA module categories, or convergence/analytic extension of intertwining-operator correlation functions). 2) Under tier1_formal, remove the 'or exact algebraic/numeric verification with zero approximation' disjunction from verification.criteria and replace adapter 'exact_numeric_verifier' with a Lean 4 / Coq formal proof verifier ('lean4' / 'coq') that checks theorem signatures matching the exact formal statement, eliminating pending verifier ambiguity and finite-instance bypasses."
+  },
+  "references": [
+    "https://arxiv.org/abs/1606.04493v2"
+  ]
+}
