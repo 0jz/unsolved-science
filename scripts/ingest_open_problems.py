@@ -491,18 +491,23 @@ def fetch_wikipedia_problems(
             continue
 
         current_section = ""
-        in_skip_section = False
+        skip_level: int | None = None
         added = 0
 
         for line in wikitext.splitlines():
-            sec_match = re.match(r"^(={2,4})\s*(.+?)\s*\1\s*$", line)
+            sec_match = re.match(r"^(={2,6})\s*(.+?)\s*\1\s*$", line)
             if sec_match:
+                level = len(sec_match.group(1))
                 sec_name = clean_wikitext(sec_match.group(2))
+                sec_low = sec_name.lower()
+                is_bad = sec_low in SKIP_SECTIONS or "solved" in sec_low or "resolved" in sec_low
+                if skip_level is not None and level > skip_level:
+                    continue
                 current_section = sec_name
-                in_skip_section = sec_name.lower() in SKIP_SECTIONS or "solved" in sec_name.lower()
+                skip_level = level if is_bad else None
                 continue
 
-            if in_skip_section:
+            if skip_level is not None:
                 continue
 
             # Accepter puces * et ** ainsi que définitions :

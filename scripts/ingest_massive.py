@@ -74,8 +74,87 @@ WIKI_PAGES = [
 SKIP_SECTIONS = {
     "see also", "references", "external links", "further reading", "notes",
     "bibliography", "problems solved recently", "problems solved in recent decades",
-    "recently solved", "solved problems", "partial solutions", "books", "history",
+    "problems solved since 1995", "recently solved", "solved problems",
+    "partial solutions", "books", "history",
 }
+
+SOLUTION_TITLE_RE = re.compile(
+    r"^(?:a\s+|an\s+|the\s+)?(?:proof|disproof|solution|resolution|counterexample|settlement|refutation)\s+(?:of|to|for)\b",
+    re.IGNORECASE,
+)
+SOLUTION_TITLE_ALLOW_RE = re.compile(r"expert\s+council|committee|working\s+group|\?", re.IGNORECASE)
+
+
+def is_solution_announcing_title(title: str) -> bool:
+    """True when a paper or bullet title announces a proof/disproof/solution rather than an open problem."""
+    return bool(SOLUTION_TITLE_RE.search(title.strip()) and not SOLUTION_TITLE_ALLOW_RE.search(title))
+
+
+def reconstruct_openalex_abstract(inv_index: dict[str, list[int]] | None, max_chars: int = 800) -> str:
+    """Reconstruct plain-text abstract from OpenAlex's abstract_inverted_index."""
+    if not isinstance(inv_index, dict) or not inv_index:
+        return ""
+    pos_words: list[tuple[int, str]] = []
+    for word, positions in inv_index.items():
+        if not isinstance(positions, list):
+            continue
+        for pos in positions:
+            if isinstance(pos, int) and pos >= 0:
+                pos_words.append((pos, str(word)))
+    if not pos_words:
+        return ""
+    pos_words.sort(key=lambda kv: kv[0])
+    text = re.sub(r"\s+", " ", " ".join(w for _, w in pos_words)).strip()
+    if len(text) > max_chars:
+        text = text[:max_chars].rsplit(" ", 1)[0] + "…"
+    return text
+
+
+def parse_wikipedia_wikitext(wikitext: str) -> list[tuple[str, str, str]]:
+    """Extract (section, title, statement) bullets from a Wikipedia 'List of unsolved problems' page.
+
+    Tracks heading nesting (`skip_level`) so sub-sections such as `=== 2020s ===` inside
+    `== Problems solved since 1995 ==` remain skipped until a heading of level <= skip_level.
+    """
+    out: list[tuple[str, str, str]] = []
+    current_section = ""
+    skip_level: int | None = None
+
+    for line in wikitext.splitlines():
+        m = re.match(r"^(={2,6})\s*(.+?)\s*\1\s*$", line)
+        if m:
+            level = len(m.group(1))
+            sec = clean_wikitext(m.group(2))
+            sec_low = sec.lower()
+            is_bad = sec_low in SKIP_SECTIONS or "solved" in sec_low or "resolved" in sec_low
+            if skip_level is not None and level > skip_level:
+                # Stay inside skipped parent section (e.g. === 2020s === under == Problems solved since 1995 ==).
+                continue
+            current_section = sec
+            skip_level = level if is_bad else None
+            continue
+        if skip_level is not None or not (line.startswith("*") or line.startswith(":*")):
+            continue
+        cleaned = clean_wikitext(line.lstrip(":* ").strip())
+        if len(cleaned) < 35 or len(cleaned) > 700:
+            continue
+        if cleaned.lower().startswith(("see ", "main article", "list of ", "category:")):
+            continue
+
+        if ":" in cleaned[:115]:
+            raw_t, rest = cleaned.split(":", 1)
+            title = raw_t.strip(" -–—")
+            stmt = rest.strip() if len(rest.strip()) >= 25 else cleaned
+        elif "?" in cleaned[:150]:
+            title = cleaned[: cleaned.index("?") + 1].strip()
+            stmt = cleaned
+        else:
+            title = (cleaned[:100].rsplit(" ", 1)[0] + "...") if len(cleaned) > 100 else cleaned
+            stmt = cleaned
+        if len(title) < 8 or is_solution_announcing_title(title):
+            continue
+        out.append((current_section, title, stmt))
+    return out
 
 
 def http_get(url: str, timeout: int = 30, accept: str = "application/json") -> bytes:
@@ -174,37 +253,8 @@ def fetch_wikipedia_all(
             print(f"  [Wiki] Error {page_title}: {exc}")
             continue
 
-        current_section = ""
-        in_skip = False
         added = 0
-        for line in wikitext.splitlines():
-            m = re.match(r"^(={2,4})\s*(.+?)\s*\1\s*$", line)
-            if m:
-                sec = clean_wikitext(m.group(2))
-                current_section = sec
-                in_skip = sec.lower() in SKIP_SECTIONS or "solved" in sec.lower()
-                continue
-            if in_skip or not (line.startswith("*") or line.startswith(":*")):
-                continue
-            cleaned = clean_wikitext(line.lstrip(":* ").strip())
-            if len(cleaned) < 35 or len(cleaned) > 700:
-                continue
-            if cleaned.lower().startswith(("see ", "main article", "list of ", "category:")):
-                continue
-
-            if ":" in cleaned[:115]:
-                raw_t, rest = cleaned.split(":", 1)
-                title = raw_t.strip(" -–—")
-                stmt = rest.strip() if len(rest.strip()) >= 25 else cleaned
-            elif "?" in cleaned[:150]:
-                title = cleaned[: cleaned.index("?") + 1].strip()
-                stmt = cleaned
-            else:
-                title = (cleaned[:100].rsplit(" ", 1)[0] + "...") if len(cleaned) > 100 else cleaned
-                stmt = cleaned
-            if len(title) < 8:
-                continue
-
+        for current_section, title, stmt in parse_wikipedia_wikitext(wikitext):
             sf = pick_best_subfield(f"{current_section} {title} {stmt}", field_sfs, sf_tokens)
             tier = sf["tier"]
             adapter, criteria = default_adapter_for_tier(tier)
@@ -223,6 +273,7 @@ def fetch_wikipedia_all(
                     "subfield": sf["subfield"],
                     "scinet_subfield_id": sf["id"],
                     "status": "open",
+                    "statement_status": "present",
                     "spec_audit": "community_audit_needed",
                     "source_type": "wikipedia_unsolved",
                     "statement": stmt,
@@ -287,7 +338,7 @@ def fetch_openalex_massive(
                     "sort": "cited_by_count:desc",
                     "per-page": "200",
                     "page": str(page_idx),
-                    "select": "id,doi,display_name,publication_year,cited_by_count,primary_topic,topics",
+                    "select": "id,doi,display_name,publication_year,cited_by_count,primary_topic,topics,abstract_inverted_index",
                 }
             )
             url = f"https://api.openalex.org/works?{params}"
@@ -306,7 +357,7 @@ def fetch_openalex_massive(
                 if not oa_id or oa_id in seen_oa:
                     continue
                 title = (w.get("display_name") or "").strip()
-                if len(title) < 18 or len(title) > 230:
+                if len(title) < 18 or len(title) > 230 or is_solution_announcing_title(title):
                     continue
 
                 matched_sf_id = None
@@ -339,6 +390,13 @@ def fetch_openalex_massive(
                 doi = w.get("doi") or oa_id
                 year = w.get("publication_year") or ""
                 cites = w.get("cited_by_count") or 0
+                abstract = reconstruct_openalex_abstract(w.get("abstract_inverted_index"))
+                has_stmt = len(abstract) >= 60
+                statement = (
+                    abstract
+                    if has_stmt
+                    else f"Abstract unavailable in OpenAlex ({year}, {cites:,} citations); read source paper to write a self-contained problem statement."
+                )
 
                 results.append(
                     {
@@ -350,14 +408,12 @@ def fetch_openalex_massive(
                         "scinet_subfield_id": sf["id"],
                         "openalex_topic_ids": [matched_tid],
                         "status": "open",
+                        "statement_status": "present" if has_stmt else "missing",
                         "spec_audit": "community_audit_needed",
                         "source_type": "openalex_literature",
                         "publication_year": year,
                         "cited_by_count": cites,
-                        "statement": (
-                            f"Peer-reviewed open frontier ({year}, {cites:,} citations) in "
-                            f"{sf['field']} › {sf['subfield']}. Ready for anti-loophole formalization, benchmarking, or verifiable breakthroughs."
-                        ),
+                        "statement": statement,
                         "verification": {
                             "tier": tier,
                             "adapter": adapter,
