@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20315",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python fractions.Fraction"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "Exact arithmetic does not guarantee verification of an all-state entropy inequality. Two polynomial relaxation laws agree exactly on nine flux states, but their convex mathematical entropy productions are -1/9 and +1/9 at the same interior state.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20315-exact-entropy-grid-aliasing/verify_form_20315.py",
+  "spec_issue": {
+    "loophole": "The title refers to several open problems in nonlinear extended thermodynamics, but the Applied Mathematics entry's statement does not select a theorem, define admissible states, or specify a quantifier. The tier1_formal criteria allow an exact_numeric_verifier result with zero approximation without distinguishing exact evaluation at finitely many states from a certificate over the full state domain. In the repro, two polynomial heat-flux relaxation laws share the same nonlinear balance-law flux and convex entropy pair. Their source terms and entropy productions agree exactly at nine rational states, yet at the interior state q=1/3 one dissipates mathematical entropy at rate -1/9 and the other increases it at rate +1/9. The construction extends to any finite set of flux samples by including their squared coordinates as polynomial roots and choosing an unsampled magnitude for the witness. This demonstrates a gap in the written criteria, not a bypass of the pending verifier or a claim that this example is the source paper's theorem.",
+    "proposed_fix": "Select a specific result from the cited paper and state its equations, constitutive class, admissible state and parameter domains, hypotheses, and quantified conclusion. For an entropy-admissibility target, fix the entropy sign convention and require a proof of the inequality over every admissible state. Keep tier1_formal only if the adapter checks a proof of the pinned theorem or a sound exact certificate covering the full domain. Treat finite exact evaluations as regression checks unless a checked reduction proves that they suffice."
+  },
+  "references": [
+    "https://doi.org/10.1007/s11587-010-0095-4"
+  ],
+  "model_provider": "openai"
+}

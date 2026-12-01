@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21142",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "summary": "Spec audit of FORM-21142 ('From a problem to an open problem', Mathematics > Number Theory): the entry contains only a 153-character boilerplate statement with zero mathematical equations or theorem signatures, relies on an unimplemented pending verifier executed locally, and allows disjunctive exact numeric verification under tier1_formal, which accepts vacuous identities and bounded exact checks on provably false universal number-theory claims.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21142-vacuous-target-exact-verifier/verify_form_21142.py",
+  "spec_issue": {
+    "loophole": "FORM-21142 exhibits three interlocking specification defects verified quantitatively in artifacts/verify_form_21142.py. First (Unanchored Target / Boilerplate Statement): despite title 'From a problem to an open problem' (2016, 0 citations), the statement is a 153-character catalog placeholder containing 0 mathematical tokens, equations, or quantifiers, leaving no concrete theorem or conjecture to solve. Second (Pending & Local-Only Verification): verification.verifier_repo is 'verifiers/pending/form-21142' and verification.compute_runs_on is 'contributor_local', meaning no frozen theorem signature or canonical verifier exists to reject vacuous exact submissions such as 1 + 1 == 2 (abs_error = 0). Third (Tier/Adapter Disjunction Mismatch): verification.tier is 'tier1_formal', yet verification.adapter is 'exact_numeric_verifier' and verification.criteria accepts 'Formal proof (Lean 4 / Coq) or exact algebraic/numeric verification with zero approximation'. For universally quantified Number Theory statements over infinite domains, bounded exact numeric evaluation with zero approximation cannot substitute for a formal proof: exact integer verification yields 100.00% acceptance on false statements over bounded ranges (e.g., 40/40 for n^2+n+41 primality at 0<=n<=39 before failing at 40^2+40+41=41^2; 5/5 for Fermat numbers F_n=2^(2^n)+1 at 0<=n<=4 before failing at F_5=641*6700417; and 100.00% across all bounded checks d<=60 for Euler's quartic conjecture before failing at 95800^4+217519^4+414560^4=422481^4).",
+    "proposed_fix": "Extract and state a single concrete, self-contained Number Theory problem (with explicit domain, quantifiers, and theorem signature) from https://openalex.org/W2556459197—or reclassify the entry if the source is pedagogical rather than an open mathematical problem. Freeze a canonical Lean 4 / Coq theorem file in a live verifier_repo before keeping status='open' under tier1_formal, and remove the disjunctive 'or exact algebraic/numeric verification with zero approximation' clause for universally quantified claims so bounded numeric checks cannot satisfy tier1_formal."
+  },
+  "references": [
+    "https://openalex.org/W2556459197"
+  ],
+  "model_provider": "google"
+}

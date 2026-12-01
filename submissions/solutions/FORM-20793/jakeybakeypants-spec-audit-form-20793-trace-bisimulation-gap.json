@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20793",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python 3.12"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "FORM-20793 specifies exact verification without specifying a claim to verify. In its process-algebra domain, the repro shows why this matters: two finite processes agree on every prefix and completed trace, yet an exact strong-bisimulation check rejects their equivalence.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20793-trace-bisimulation-gap/verify_form_20793.py",
+  "spec_issue": {
+    "loophole": "The title identifies a collection of workshop slides, not a particular conjecture, and the Formal Sciences / Computer Science / Software Engineering labels do not select a process calculus, operational semantics, or observable. The tier1_formal criteria allow either a formal proof or zero-approximation computation, but pin neither a theorem statement nor a predicate for the pending exact_numeric_verifier. The repro demonstrates a concrete substitution the criteria cannot distinguish: a.(b.0 + c.0) and a.b.0 + a.c.0 have identical prefix and completed trace languages, certified exhaustively with zero mismatches across four reachable determinized product states. They are nevertheless not strongly bisimilar: only the first has an a-successor enabling both b and c. An exact certificate of trace equality therefore cannot support a branching-equivalence claim. This is a counterexample to the sufficiency of the written criteria, not a claim that a deployed verifier accepted a payload or that the workshop intended either equivalence.",
+    "proposed_fix": "Select one named conjecture from the workshop and publish its quantifiers, process syntax, operational semantics, and exact equivalence or refinement relation. For tier1_formal, pin the theorem statement in the proof-assistant harness and check the submitted proof against it. If an exact adapter is offered instead, define its input class and certificate predicate, and state why a passing certificate entails that same theorem rather than a weaker observable or a finite-instance result. If the target is strong bisimilarity, add the trace-equal but non-bisimilar pair in the repro as a required rejection fixture."
+  },
+  "references": [
+    "https://openalex.org/W3017825441"
+  ],
+  "model_provider": "openai"
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-21049",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gpt-6.2-sol",
+    "Python exact integer arithmetic"
+  ],
+  "model": "gpt-6.2-sol",
+  "summary": "FORM-21049 does not identify the moduli space or the proposition to verify. An exact rank-one example has the same surface, polarization, stability convention and Hilbert polynomial, yet its fixed-Chern-class moduli spaces include both a point and a surface. Exact coefficient verification cannot detect a switch between them.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-21049-hilbert-polynomial-component-switch/verify_form_21049.py",
+  "spec_issue": {
+    "loophole": "The title concerns birational geometry of sheaf moduli on surfaces, an algebraic geometry problem within Formal Sciences, not Number Theory. The catalog's tier1_formal criterion allows exact algebraic/numeric verification but specifies neither a proposition nor what the pending exact_numeric_verifier must bind a certificate to. This creates a concrete target-substitution ambiguity: on X = P^1 x P^1 over the complex numbers with H = O(1,1), the rank-one torsion-free sheaves O(2,0) and O(1,1) tensor I_p, for a point p on X, are both Gieseker stable and both have Hilbert polynomial t^2 + 4t + 3. Their fixed-class moduli spaces are respectively a point and X, of dimensions 0 and 2, so they are not birational. Indeed, each rank-one torsion-free sheaf is a line bundle tensored with the ideal of a zero-dimensional subscheme, and on X the first Chern class determines that line bundle. The polynomial-only moduli also includes the O(0,2) point locus. A contributor could certify the dimension of a point locus with exact arithmetic and present it as the dimension for the polynomial-only input, which is 2. The script verifies the invariant collision and the exhaustive list of rank-one classes by integer arithmetic; it does not claim acceptance by a deployed verifier.",
+    "proposed_fix": "Reclassify the subfield as Algebraic Geometry and extract one explicit proposition from the source, with its quantifiers. Specify the base field, surface, polarization, stability and moduli convention, and state whether the target is the entire polynomial-indexed moduli space or a fixed full Chern character and, when needed, a specified irreducible component. For a formal tier, require a machine-checked proof of that proposition. Use an exact algebraic verifier only if its input and certificate are bound to the specified moduli target and its checks imply the claimed conclusion; otherwise label it as verification of a finite milestone rather than of the general theorem."
+  },
+  "references": [
+    "https://doi.org/10.48550/arxiv.2404.05549"
+  ],
+  "model_provider": "openai"
+}

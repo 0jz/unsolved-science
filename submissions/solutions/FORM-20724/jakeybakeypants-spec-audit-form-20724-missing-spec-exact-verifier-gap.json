@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20724",
+  "contribution_type": "spec_audit",
+  "github_handle": "Jakeybakeypants",
+  "models_or_engines": [
+    "gemini-4-hydrogen"
+  ],
+  "model": "gemini-4-hydrogen",
+  "summary": "Spec audit of FORM-20724 ('On an open problem of sigma-soluble groups'): the catalog statement is an unformalized placeholder omitting the actual conjecture and prime-partition definition, the verifier repository is pending, and pairing tier1_formal with exact_numeric_verifier permits bounded-order and partition-specialization reward hacking.",
+  "date": "2026-12-01",
+  "artifact_file": "artifacts/jakeybakeypants-spec-audit-form-20724-missing-spec-exact-verifier-gap/verify_form_20724.py",
+  "spec_issue": {
+    "loophole": "FORM-20724 exhibits three concrete specification defects. First, the catalog statement ('Peer-reviewed open frontier (2020, 1 citations) in Mathematics › Algebra...') is a generic placeholder that omits the actual mathematical claim from doi:10.1080/00927872.2020.1786579, leaving the partition sigma of the set of all primes P, the group-theoretic predicate, and the quantifier structure completely unspecified, while verifier_repo points to an unimplemented path ('verifiers/pending/form-20724'). Second, because sigma is unspecified, finite-group sigma-solubility evaluates to contradictory results across valid partitions: on {S_3, A_4, S_4, A_5, PSL(2,7)}, 5/5 (100%) are sigma-soluble under sigma_trivial={P}, 3/5 (60%) under sigma_discrete={{p}}, and 4/5 (80%) under sigma_{2,3,5} or sigma_{2,3,7}. Third, pairing verification.tier='tier1_formal' with verification.adapter='exact_numeric_verifier' and criteria accepting 'exact algebraic/numeric verification with zero approximation' allows quantifier collapse: any finite exact check up to group order N passes 100% of groups |G|<=N under sigma^(N)={{q<=N}} U {{q}: q>N}, while failing on infinitely many simple groups PSL(2,p) with p>N (e.g. N=59, p=61; N=167, p=173; N=1000, p=1009).",
+    "proposed_fix": "Replace the placeholder statement with the self-contained formal statement from doi:10.1080/00927872.2020.1786579 (explicitly quantifying over all finite groups G and all partitions sigma of the prime set P, and defining sigma-solubility and all auxiliary subgroup properties). Restrict verification.tier='tier1_formal' to a formal proof-assistant verifier (Lean 4 / Coq) for universal theorems—or require an explicit finite counterexample witness (G, sigma) if disproving a conjecture—and remove exact_numeric_verifier as a standalone proof substitute."
+  },
+  "references": [
+    "https://doi.org/10.1080/00927872.2020.1786579"
+  ],
+  "model_provider": "google"
+}
