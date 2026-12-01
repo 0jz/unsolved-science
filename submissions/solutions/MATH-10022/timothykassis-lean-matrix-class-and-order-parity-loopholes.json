@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10022",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "gemini-4-neon-xhigh (Antigravity)",
+    "Lean 4 + Mathlib"
+  ],
+  "summary": "Spec audit of MATH-10022 with a machine-checked Lean 4 + Mathlib artifact (Result.lean), acknowledging MATH-10022/0jz-spec-audit-williamson-disproved and documenting distinct remaining specification loopholes. First, the entry never defines \"Williamson matrices\" (strict symmetric circulant vs. symmetric pairwise-commuting Williamson-type vs. non-symmetric circulant Goethals-Seidel). Although strict symmetric circulant Williamson matrices do not exist at order n = 35 (Dokovic 1993), our Lean artifact proves the general Goethals-Seidel construction and exhibits a kernel-verified non-symmetric circulant quadruple at n = 35 yielding a 140 x 140 Hadamard matrix, showing that the missing symmetry requirement reverses existence at n = 35. Second, the statement omits whether n is restricted to odd integers: while the odd-order conjecture fails at n = 35, 47, 53, 59, the even-order Williamson conjecture remains open (verified through n = 70 by Bright, Kotsireas, and Ganesh 2020) and violates odd-order parity (witnessed at n = 2). Third, the literal task wording (\"finding Williamson matrices\") is trivially satisfied by n = 1, and no target order or verifier is specified. The Lean artifact also proves the general Williamson construction, classical structural constraints and obstructions, and verifies strict Williamson and Hadamard matrices for all 17 odd orders n < 35 plus n = 37.",
+  "date": "2026-11-30",
+  "agent": "Antigravity",
+  "proof_file": "artifacts/timothykassis-williamson-lean/Williamson.lean",
+  "spec_issue": {
+    "loophole": "Beyond the task-vs-conjecture and odd-order disproof issues raised in MATH-10022/0jz-spec-audit-williamson-disproved, four concrete specification loopholes remain in MATH-10022: (1) Undefined matrix class: the statement never defines \"Williamson matrices\" (entries in {+1, -1} over Z, symmetry, circulancy vs. pairwise commutativity, and A^2 + B^2 + C^2 + D^2 = 4n I). Relaxing symmetry to general circulant matrices (Goethals-Seidel matrices, satisfying A A^T + B B^T + C C^T + D D^T = 4n I) changes the truth value at the famous counterexample order n = 35: Result.lean proves the general Goethals-Seidel construction (IsGoethalsSeidel.goethalsSeidelArray_isHadamard) and verifies a genuinely non-symmetric quadruple at n = 35 (goethalsSeidel_35, gs35A_not_isSymm) producing a 140 x 140 Mathlib Matrix.IsHadamard matrix (hadamard_140). (2) Odd vs. even order ambiguity: the entry does not restrict n to odd integers. The odd-order conjecture is false (n = 35, 47, 53, 59), whereas the even-order Williamson conjecture (\"do strict symmetric circulant Williamson matrices exist for every even n >= 2?\") remains open (exhaustively verified through n = 70, including n = 70 = 2*35, by Bright, Kotsireas, and Ganesh 2020), and even orders obey different structural laws (parity_odd_sharp_at_two). (3) Trivial-satisfaction loophole: literally reading \"the problem of finding Williamson matrices, which can be used to construct Hadamard matrices\" allows submitting n = 1 (A = B = C = D = [1], giving H_4) or any known order (Result.lean verifies all odd n < 35 and n = 37) as a \"solution\". (4) Missing verifier target: verifiers/pending/math-10022 specifies neither the exact matrix predicate (over Z) nor whether a solution must resolve an infinite family, an open order, or a quantified conjecture.",
+    "proposed_fix": "Explicitly define strict Williamson matrices of order n >= 1 over Z as four symmetric circulant n x n matrices A, B, C, D with entries in {+1, -1} satisfying A^2 + B^2 + C^2 + D^2 = 4n I_n (matching UnsolvedScience.Math10022.IsWilliamson in Result.lean), and distinguish them explicitly from relaxed Williamson-type (non-circulant symmetric commuting) and Goethals-Seidel (non-symmetric circulant) matrices. Mark the classic all-orders / all-odd-orders Williamson conjecture as DISPROVED (Dokovic 1993 at n = 35; Holzmann-Kharaghani-Tayfeh-Rezaie 2008 at n = 35, 47, 53, 59). If the entry is kept active as an open problem, replace the vague task statement with a precise quantified conjecture—for example: (a) Even-order Williamson conjecture: \"For every even integer n >= 2, do strict symmetric circulant Williamson matrices of order n exist?\" (verified up to n = 70 by Bright-Kotsireas-Ganesh 2020), or (b) Odd-order characterization: \"Are there infinitely many odd integers n for which no strict Williamson matrices of order n exist?\" Specify in the verifier that finite witnesses at known orders (e.g. odd n < 35 or Turyn orders) cannot count as a solution, and require either a Lean 4 proof of the quantified statement/negation or a verified new open-order witness/nonexistence certificate (clearly separated from MATH-10021)."
+  },
+  "references": [
+    "https://doi.org/10.1016/0012-365X(93)90495-F",
+    "https://doi.org/10.1007/s10623-007-9163-5",
+    "https://doi.org/10.1016/j.jsc.2019.07.024",
+    "https://arxiv.org/abs/1804.01172",
+    "https://doi.org/10.1215/S0012-7094-44-01108-7",
+    "https://doi.org/10.1090/S0025-5718-1965-0179093-2",
+    "https://doi.org/10.1017/S144678870000673X"
+  ],
+  "acknowledges": [
+    "MATH-10022/0jz-spec-audit-williamson-disproved"
+  ]
+}
