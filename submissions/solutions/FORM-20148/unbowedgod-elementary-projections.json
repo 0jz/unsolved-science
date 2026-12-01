@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "FORM-20148",
+  "contribution_type": "reduction",
+  "github_handle": "unbowedgod",
+  "models_or_engines": [
+    "claude-opus-5-5",
+    "Lean 4.36.0"
+  ],
+  "summary": "Answers one question from Geelen's 2008 problem list up to the constant in the exponent: Lemma 7.2 says that for every k there is n such that every elementary projection of U_{n,2n} has a U_{k,2k}-minor, and the paper adds 'I do not have a nice proof of Lemma 7.2' and 'It would be nice to know how large n needs to be as a function of k.' With n(k) the least such n, Lean proves: every n >= C(2k-1,k)+k-1 with n >= k+1 works (short greedy proof); no n with 16 n^3 (k^4+1) <= C(2k,k) works (counting form of a random sparse paving construction); hence 2^(k/2) < n(k) <= C(2k-1,k)+k-1 < 4^k for k >= 72; and n(1)=2, n(2)=4. Matroids, minors, deletion and contraction are Mathlib's. Prior art: Geelen and Nelson (JCTB 2017, Theorem 5.3) state a result that gives n(k) <= k 16^k, so the existence of an exponential upper bound is not new; no lower bound was found in the recorded searches. The base of the exponent and all other problems of the paper stay open.",
+  "date": "2026-11-30",
+  "reduction": {
+    "target": "The question after Lemma 7.2 in Geelen, Some open problems on excluding a uniform matroid (2008): how large must n be as a function of k?",
+    "argument": "Upper bound: in an elementary projection M of U_{n,2n}, an independent set of size at most n-2 has at most one element that makes it dependent. Contract an independent set X of size n-1-k and grow S greedily so that X together with T stays independent for every T in S of size at most k; each step forbids at most C(2k-1,k-1) elements. Lower bound: (n-1)-sets with no two at exchange distance one give a sparse paving extension of U_{n,2n}; a U_{k,2k}-minor of the projection yields a cube (X,S) with no X union T in the family. Colour the sets with 2n^2 colours and keep those of colour 0 without a neighbour of colour 0; sets at exchange distance three or more are independent, each cube contains C(2k,k)/(k^4+1) of them, and there are at most 16^n cubes, so a union bound finishes."
+  },
+  "artifact_file": "artifacts/unbowedgod-elementary-projections/SOLUTION.md",
+  "proof_file": "artifacts/unbowedgod-elementary-projections/ElementaryProjections.lean",
+  "references": [
+    "https://doi.org/10.1016/j.aam.2008.05.002",
+    "https://www.math.uwaterloo.ca/~jfgeelen/Publications/uniform.pdf",
+    "https://doi.org/10.1016/j.jctb.2017.05.008",
+    "https://arxiv.org/abs/1602.05132",
+    "https://matroidunion.org/?p=1557"
+  ]
+}
