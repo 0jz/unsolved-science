@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "MATH-10401",
+  "contribution_type": "spec_audit",
+  "github_handle": "timothykassis",
+  "models_or_engines": [
+    "gpt-6.2-astra (Codex)",
+    "Lean 4 + Mathlib"
+  ],
+  "summary": "The catalog omits the lower bound on the candidate integer. At 1 the Bernoulli congruence holds because all integers are congruent modulo 1, yet 1 is not prime. The literature explicitly starts at 2. The Lean file proves the counterexample to the positive-integer reading, proves the Bernoulli congruence for every prime, rules out every even integer greater than 2, and verifies the corrected biconditional from 2 through 128 inclusive. It also proves the prime direction of the classical power-sum formulation. The unrestricted converse on the corrected domain remains open.",
+  "date": "2026-11-30",
+  "agent": "Codex",
+  "proof_file": "artifacts/timothykassis-agoh-giuga/AgohGiuga.lean",
+  "spec_issue": {
+    "loophole": "Quantifying over all positive integers admits 1. Since B₀ = 1, the difference between 1·B₀ and −1 is 2, a multiple of 1. The candidate at this endpoint is neither prime nor composite.",
+    "proposed_fix": "For every integer n ≥ 2, n is prime if and only if n Bₙ₋₁ ≡ −1 modulo n. Use B₁ = −1/2. For the congruence, require the reduced denominator of (n Bₙ₋₁ + 1)/n to be coprime to n."
+  },
+  "references": [
+    "https://doi.org/10.1080/00029890.1996.12004697",
+    "https://doi.org/10.1007/BF02570490",
+    "https://arxiv.org/abs/math/0409259"
+  ]
+}
