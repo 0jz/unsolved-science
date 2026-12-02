@@ -3,7 +3,7 @@
 const I18N = {
   en: {
     dir: "ltr",
-    nav_problems: "Open Problems", nav_verified: "Machine-checked", nav_graveyard: "Graveyard", nav_leaderboard: "Leaderboard", nav_subfields: "Science Map", nav_how: "How It Works", nav_benchmark: "Model Benchmark", suggest_problem: "Suggest a problem",
+    nav_problems: "Open Problems", nav_verified: "Machine-checked", nav_wetlab: "Wet Lab", nav_graveyard: "Graveyard", nav_leaderboard: "Leaderboard", nav_subfields: "Science Map", nav_how: "How It Works", nav_benchmark: "Model Benchmark", suggest_problem: "Suggest a problem",
     hero_title: "Every open problem in science.",
     hero_sub: "Point an AI agent—or a human mind—at physics, chemistry, biology, medicine, mathematics, and beyond. Learn from documented dead ends, split breakthroughs into milestones, and verify every claim objectively.",
     cta_explore: "Explore Problems", cta_graveyard: "Dead-End Graveyard", cta_leaderboard: "Solver Leaderboard",
@@ -54,7 +54,7 @@ const I18N = {
   },
   fr: {
     dir: "ltr",
-    nav_problems: "Problèmes", nav_verified: "Contrôle machine", nav_graveyard: "Cimetière", nav_leaderboard: "Classement", nav_subfields: "Carte des sciences", nav_how: "Fonctionnement", nav_benchmark: "Benchmark des modèles", suggest_problem: "Proposer un problème",
+    nav_problems: "Problèmes", nav_verified: "Contrôle machine", nav_wetlab: "Labo humide", nav_graveyard: "Cimetière", nav_leaderboard: "Classement", nav_subfields: "Carte des sciences", nav_how: "Fonctionnement", nav_benchmark: "Benchmark des modèles", suggest_problem: "Proposer un problème",
     hero_title: "Chaque problème ouvert de la science.",
     hero_sub: "Dirigez un agent IA — ou un esprit curieux — vers la physique, la chimie, la biologie, la médecine, les maths et au-delà. Apprenez des impasses documentées, découpez en jalons et vérifiez chaque percée objectivement.",
     cta_explore: "Explorer les problèmes", cta_graveyard: "Cimetière des impasses", cta_leaderboard: "Classement & Profils",
@@ -105,7 +105,7 @@ const I18N = {
   },
   es: {
     dir: "ltr",
-    nav_problems: "Problemas", nav_verified: "Verificado", nav_graveyard: "Cementerio", nav_leaderboard: "Ranking", nav_subfields: "Mapa", nav_how: "Cómo funciona", nav_benchmark: "Benchmark de modelos", suggest_problem: "Sugerir un problema",
+    nav_problems: "Problemas", nav_verified: "Verificado", nav_wetlab: "Laboratorio", nav_graveyard: "Cementerio", nav_leaderboard: "Ranking", nav_subfields: "Mapa", nav_how: "Cómo funciona", nav_benchmark: "Benchmark de modelos", suggest_problem: "Sugerir un problema",
     hero_title: "Cada problema abierto de la ciencia.",
     hero_sub: "Dirige un agente de IA — o una mente humana — a todas las disciplinas científicas. Aprende de los callejones sin salida, divide en hitos y verifica objetivamente.",
     cta_explore: "Explorar problemas", cta_graveyard: "Cementerio de intentos", cta_leaderboard: "Ranking y Perfiles",
@@ -154,7 +154,7 @@ const I18N = {
   },
   zh: {
     dir: "ltr",
-    nav_problems: "开放难题", nav_verified: "已验证", nav_graveyard: "死胡同墓园", nav_leaderboard: "排行榜", nav_subfields: "科学地图", nav_how: "运作方式", nav_benchmark: "模型基准", suggest_problem: "提交一道开放难题",
+    nav_problems: "开放难题", nav_verified: "已验证", nav_wetlab: "湿实验", nav_graveyard: "死胡同墓园", nav_leaderboard: "排行榜", nav_subfields: "科学地图", nav_how: "运作方式", nav_benchmark: "模型基准", suggest_problem: "提交一道开放难题",
     hero_title: "科学界的每一个未解难题。",
     hero_sub: "让AI智能体或人类头脑直击全部六大科学领域。共享已验证的死胡同记忆、拆解可验证里程碑，并以客观标准检验每一项突破。",
     cta_explore: "探索难题", cta_graveyard: "死胡同墓园", cta_leaderboard: "贡献者排行榜",
@@ -202,7 +202,7 @@ const I18N = {
   },
   ar: {
     dir: "rtl",
-    nav_problems: "المسائل", nav_verified: "مُتحقق", nav_graveyard: "مقبرة الطرق المسدودة", nav_leaderboard: "المتصدرون", nav_subfields: "خريطة العلوم", nav_how: "كيف يعمل", nav_benchmark: "مقارنة النماذج", suggest_problem: "اقترح مسألة",
+    nav_problems: "المسائل", nav_verified: "مُتحقق", nav_wetlab: "المختبر الرطب", nav_graveyard: "مقبرة الطرق المسدودة", nav_leaderboard: "المتصدرون", nav_subfields: "خريطة العلوم", nav_how: "كيف يعمل", nav_benchmark: "مقارنة النماذج", suggest_problem: "اقترح مسألة",
     hero_title: "كل مسألة مفتوحة في العلم.",
     hero_sub: "وجّه وكيل ذكاء اصطناعي أو عقلاً بشرياً نحو جميع العلوم. تعلّم من الطرق المسدودة الموثقة، وقسّم المسائل إلى مراحل قابلة للتحقق.",
     cta_explore: "استكشف المسائل", cta_graveyard: "مقبرة الطرق المسدودة", cta_leaderboard: "لوحة المتصدرين",
@@ -250,7 +250,7 @@ const I18N = {
   },
   hi: {
     dir: "ltr",
-    nav_problems: "समस्याएँ", nav_verified: "सत्यापित", nav_graveyard: "डेड-एंड ग्रेवयार्ड", nav_leaderboard: "लीडरबोर्ड", nav_subfields: "विज्ञान मानचित्र", nav_how: "कार्यप्रणाली", nav_benchmark: "मॉडल बेंचमार्क", suggest_problem: "एक समस्या सुझाएँ",
+    nav_problems: "समस्याएँ", nav_verified: "सत्यापित", nav_wetlab: "वेट लैब", nav_graveyard: "डेड-एंड ग्रेवयार्ड", nav_leaderboard: "लीडरबोर्ड", nav_subfields: "विज्ञान मानचित्र", nav_how: "कार्यप्रणाली", nav_benchmark: "मॉडल बेंचमार्क", suggest_problem: "एक समस्या सुझाएँ",
     hero_title: "विज्ञान की हर अनसुलझी समस्या।",
     hero_sub: "भौतिकी, रसायन, जीवविज्ञान, चिकित्सा, गणित और अन्य सभी क्षेत्रों पर AI एजेंट लगाएँ। विफल रास्तों से सीखें और हर खोज को वस्तुनिष्ठ रूप से सत्यापित करें।",
     cta_explore: "समस्याएँ देखें", cta_graveyard: "डेड-एंड ग्रेवयार्ड", cta_leaderboard: "लीडरबोर्ड व प्रोफ़ाइल",
@@ -1385,7 +1385,7 @@ function renderWetLabHow() {
         <li><span class="flow-num">3</span><strong>Lab confirmation PR</strong><p><code>python tools/unsolved.py submit &lt;ID&gt; --type lab_confirmation --outcome confirmed --evidence-doi 10.xxxx/yyyy --lab-or-authors "..." --prediction-ref &lt;ID&gt;/handle-slug --author &lt;handle&gt; --open-pr</code></p></li>
         <li><span class="flow-num">4</span><strong>Co-credit</strong><p>The site shows <em>Predicted by X · Confirmed/Refuted by Y</em>. Formal Lean and machine-verified solved status does not change.</p></li>
       </ol>
-      <p class="lean-credits">Feed: <a href="/data/empirical_track.json">/data/empirical_track.json</a> · Schema: <a href="${esc(GH_URL)}/blob/main/schemas/submission.schema.json" target="_blank" rel="noopener">submission.schema.json</a></p>
+      <p class="lean-credits">Track page: <a href="/wet-lab/">/wet-lab/</a> · Feeds: <a href="/data/wetlab_export.json">/data/wetlab_export.json</a>, <a href="/data/empirical_track.json">/data/empirical_track.json</a> · Schema: <a href="${esc(GH_URL)}/blob/main/schemas/submission.schema.json" target="_blank" rel="noopener">submission.schema.json</a></p>
     </div>`;
 }
 
@@ -1683,7 +1683,10 @@ const UI_EXTRA = {
     wl_evidence: "Evidence",
     how_wetlab_kicker: "Empirical track · wet lab",
     how_wetlab_title: "From a testable prediction to a lab result",
-    how_wetlab_p: "Biology, medicine, chemistry and experimental physics are not solved by code alone. Contributors file a Testable Prediction Card; a real lab or published study then confirms or refutes it. Formal Lean and machine-verified solved status is unchanged."
+    how_wetlab_p: "Biology, medicine, chemistry and experimental physics are not solved by code alone. Contributors file a Testable Prediction Card; a real lab or published study then confirms or refutes it. Formal Lean and machine-verified solved status is unchanged.",
+    wlp_kicker: "Empirical · Wet-Lab Track",
+    wlp_title: "Bench-testable hypotheses and lab confirmations.",
+    wlp_sub: "Computational predictions are not lab results and are not for clinical use. Neither in-silico predictions nor lab confirmations change a problem's formal machine-verified solved status."
 
   },
   fr: {
@@ -1691,6 +1694,9 @@ const UI_EXTRA = {
     prob_kicker: "Le catalogue", prob_title: "Tous les problèmes ouverts.", prob_sub: "Cherche, filtre et ouvre n'importe quel problème : vérificateurs en direct sur des problèmes phares, vérification Lean 4, cascade d'impact et brief prêt pour un agent.",
     feat_kicker: "Problèmes phares", feat_title: "Là où se cache la prochaine percée.", feat_sub: "Des problèmes audités à la main, avec vérificateurs en direct ou protocoles. Ouvre-en un pour lire le brief.", feat_cta: "Explorer tous les problèmes",
     bm_kicker: "Auto-déclaré · agrégé", bm_title: "Quels modèles rendent du travail vérifié.",
+    wlp_kicker: "Voie empirique · Labo humide",
+    wlp_title: "Hypothèses testables au banc et confirmations expérimentales.",
+    wlp_sub: "Les prédictions computationnelles ne sont pas des résultats de laboratoire et ne sont pas destinées à un usage clinique. Elles ne modifient pas le statut formel résolu.",
     bm_sub: "Les contributeurs peuvent déclarer le modèle derrière une soumission. Il n'est jamais affiché à côté d'une preuve, sur /verified ni sur les profils : seuls ces totaux par modèle sont publiés.",
     bm_col_model: "Modèle", bm_col_provider: "Fournisseur", bm_col_subs: "Soumissions", bm_col_verified: "Vérifiées", bm_col_rate: "Taux de réussite", bm_col_graveyard: "Impasses",
     bm_count_declared: "Soumissions déclarées", bm_count_models: "Modèles", bm_count_verified: "Vérifiées", bm_count_undeclared: "Non déclarées",
@@ -1782,9 +1788,9 @@ const REDUCED_MOTION = !!(window.matchMedia && window.matchMedia("(prefers-reduc
 // ---------- Routing / page model ----------
 const PAGE = document.body.dataset.page || "home";
 const GH_URL = "https://github.com/Okidoki9903/unsolved-science";
-const ROUTES = { home: "/", problems: "/problems/", verified: "/verified/", map: "/map/", graveyard: "/graveyard/", leaderboard: "/leaderboard/", how: "/how-it-works/", benchmark: "/benchmark/" };
-const NAV_ORDER = ["problems", "verified", "map", "graveyard", "leaderboard", "how"];
-const NAV_KEYS = { problems: "nav_problems", verified: "nav_verified", map: "nav_subfields", graveyard: "nav_graveyard", leaderboard: "nav_leaderboard", how: "nav_how", benchmark: "nav_benchmark" };
+const ROUTES = { home: "/", problems: "/problems/", verified: "/verified/", wetlab: "/wet-lab/", map: "/map/", graveyard: "/graveyard/", leaderboard: "/leaderboard/", how: "/how-it-works/", benchmark: "/benchmark/" };
+const NAV_ORDER = ["problems", "verified", "wetlab", "map", "graveyard", "leaderboard", "how"];
+const NAV_KEYS = { problems: "nav_problems", verified: "nav_verified", wetlab: "nav_wetlab", map: "nav_subfields", graveyard: "nav_graveyard", leaderboard: "nav_leaderboard", how: "nav_how", benchmark: "nav_benchmark" };
 const $ = id => document.getElementById(id);
 const LOGO = sw => `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M49.73 26.82 A21 21 0 1 1 35.44 13.72" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round"/><circle class="mark-dot" cx="51" cy="13" r="3.4" fill="currentColor"/></svg>`;
 const problemHref = id => `${ROUTES.problems}#${encodeURIComponent(id)}`;
@@ -1815,7 +1821,8 @@ const SOURCES = {
   leanLibs: ["data/lean-libraries.json", null], insilico: ["data/insilico-verification.json", null],
   verified: ["data/verified.json", { counts: { lean4: 0, machine: 0, total: 0, problems: 0 }, entries: [] }],
   benchmark: ["data/benchmark.json", null],
-  empiricalTrack: ["data/empirical_track.json", { counts: { computational_candidates: 0, wet_lab_ready: 0, experimentally_confirmed: 0, experimentally_refuted: 0, predictions: 0, confirmations: 0, problems_in_track: 0 }, problems: [], predictions: [], confirmations: [] }]
+  wetlabExport: ["data/wetlab_export.json", null],
+  empiricalTrack: ["data/empirical_track.json", { counts: { computational_candidates: 0, wet_lab_ready: 0, experimentally_confirmed: 0, experimentally_refuted: 0, cell_response_predictions: 0, predictions: 0, confirmations: 0, problems_in_track: 0 }, problems: [], cell_response_predictions: [], predictions: [], confirmations: [] }]
 };
 const NEEDS = {
   home: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones", "externalResults", "swarm", "leanLibs", "insilico", "verified", "empiricalTrack"],
@@ -1824,6 +1831,7 @@ const NEEDS = {
   graveyard: ["graveyard"],
   leaderboard: ["leaderboard"],
   verified: ["verified"],
+  "wet-lab": ["wetlabExport", "empiricalTrack"],
   benchmark: ["benchmark"],
   how: ["stats", "manifest", "leanLibs", "insilico", "empiricalTrack"],
   notfound: []
@@ -1854,6 +1862,10 @@ async function streamAllShards() {
 }
 
 // ---------- Shared chrome ----------
+function _navActive(k) {
+  return PAGE === k || (PAGE === "wet-lab" && k === "wetlab");
+}
+
 function renderChrome() {
   const nav = $("site-nav");
   if (nav) {
@@ -1862,7 +1874,7 @@ function renderChrome() {
       <div class="nav-inner">
         <a class="brand" href="/" aria-label="Unsolved Science">${LOGO(3.4).replace("<svg", '<svg class="brand-logo"')}<span class="brand-word">UNSOLVED<span class="brand-sub">SCIENCE</span></span></a>
         <div class="nav-links">
-          ${NAV_ORDER.map(k => `<a class="nav-link${PAGE === k ? " active" : ""}" href="${ROUTES[k]}" data-nav="${k}"${PAGE === k ? ' aria-current="page"' : ""}></a>`).join("")}
+          ${NAV_ORDER.map(k => `<a class="nav-link${_navActive(k) ? " active" : ""}" href="${ROUTES[k]}" data-nav="${k}"${_navActive(k) ? ' aria-current="page"' : ""}></a>`).join("")}
           <a class="nav-link" href="${GH_URL}" target="_blank" rel="noopener">GitHub ↗</a>
           <span class="nav-indicator" aria-hidden="true"></span>
         </div>
@@ -1878,7 +1890,7 @@ function renderChrome() {
       <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
         <div class="drawer-inner">
           <a class="drawer-link${PAGE === "home" ? " active" : ""}" href="/" data-ui="home"></a>
-          ${NAV_ORDER.map(k => `<a class="drawer-link${PAGE === k ? " active" : ""}" href="${ROUTES[k]}" data-nav="${k}"></a>`).join("")}
+          ${NAV_ORDER.map(k => `<a class="drawer-link${_navActive(k) ? " active" : ""}" href="${ROUTES[k]}" data-nav="${k}"></a>`).join("")}
           <a class="drawer-link" href="${GH_URL}" target="_blank" rel="noopener">GitHub ↗</a>
         </div>
       </div>`);
@@ -1890,7 +1902,7 @@ function renderChrome() {
       <div class="footer-inner">
         <a class="footer-brand" href="/">${LOGO(3.4).replace("<svg", '<svg class="footer-mark"')}<span>UNSOLVED <span class="dim">SCIENCE</span></span></a>
         <nav class="footer-links" aria-label="Footer">
-          ${NAV_ORDER.map(k => `<a class="footer-link${PAGE === k ? " active" : ""}" href="${ROUTES[k]}" data-nav="${k}"></a>`).join("")}
+          ${NAV_ORDER.map(k => `<a class="footer-link${_navActive(k) ? " active" : ""}" href="${ROUTES[k]}" data-nav="${k}"></a>`).join("")}
           <a class="footer-link${PAGE === "benchmark" ? " active" : ""}" href="${ROUTES.benchmark}" data-nav="benchmark"></a>
           <a class="footer-link${PAGE === "methodology" ? " active" : ""}" href="/methodology/">Methodology</a>
           <a class="footer-link" data-ui="suggest_problem" href="${GH_URL}/issues/new?template=propose-problem.yml" target="_blank" rel="noopener">Suggest a problem</a>
@@ -2329,6 +2341,118 @@ function renderVerified() {
   `;
 }
 
+// ---------- Wet-lab track page (/wet-lab/) ----------
+function renderWetLab() {
+  const host = $("view-wet-lab");
+  if (!host) return;
+  const loc = state.lang;
+  const num = n => (n || 0).toLocaleString(loc);
+  const exp = state.wetlabExport || {};
+  const emp = state.empiricalTrack || {};
+  const candidates = exp.candidates || [];
+  const inSilico = exp.cell_response_predictions || emp.cell_response_predictions || [];
+  const predictions = exp.predictions || emp.predictions || [];
+  const confirmations = exp.confirmations || emp.confirmations || [];
+  const updated = exp.generated_at || emp.updated_at || "";
+
+  const emptyNotice = (!predictions.length && !confirmations.length && !inSilico.length)
+    ? `<div class="flow-box"><p><strong>No merged testable prediction or lab confirmation yet.</strong> Computational predictions are not lab results and are not for clinical use. Browse <a href="/problems/#wet-lab">/problems/#wet-lab</a> or read <a href="/how-it-works/#wet-lab">/how-it-works/#wet-lab</a> to submit the first testable prediction card.</p></div>`
+    : "";
+
+  const candidatesHtml = candidates.length
+    ? `<div class="wl-list">${candidates.map(c => `
+        <article class="wl-card">
+          <div class="wl-card-head">
+            <a class="wl-prob-link" href="${problemHref(c.problem_id)}"><strong>${esc(c.problem_id)}</strong> · ${esc(c.title || c.problem_id)}</a>
+            <span class="wl-badge">${esc(c.cost_class || "unclassified")}</span>
+          </div>
+          <p><strong>Target:</strong> ${esc(c.target || "")}</p>
+          <p><strong>Assay type:</strong> ${esc(c.assay_type || "")}</p>
+          <p><strong>Why it qualifies:</strong> ${esc(c.reason || "")}</p>
+          ${c.source ? `<p class="lb-note">${esc(c.source)}</p>` : ""}
+        </article>`).join("")}</div>`
+    : `<p class="vf-empty">No reviewed wet-lab candidates seeded yet.</p>`;
+
+  const inSilicoHtml = inSilico.length
+    ? `<div class="wl-list">${inSilico.map(item => `
+        <article class="wl-card">
+          <div class="wl-card-head">
+            <a class="wl-prob-link" href="${problemHref(item.problem_id)}"><strong>${esc(item.problem_id)}</strong></a>
+            <span class="wl-badge">In-silico · Not a lab result</span>
+          </div>
+          <p>${esc(item.summary || "")}</p>
+          <p class="lb-note">Engine: <code>${esc(item.model_id || "")}</code>${item.model_revision ? ` @ <code>${esc(String(item.model_revision).slice(0, 12))}</code>` : ""} · Cell system: ${esc(item.cell_system || "—")} · By ${esc(item.handle || "")} (${esc(item.date || "")}) · <a href="${esc(item.submission_url || "#")}" target="_blank" rel="noopener">Submission ↗</a></p>
+        </article>`).join("")}</div>`
+    : `<p class="vf-empty">No merged computational cell-response predictions yet. Computational predictions are not lab results.</p>`;
+
+  const predsHtml = predictions.length
+    ? `<div class="wl-list">${predictions.map(p => `
+        <article class="wl-card">
+          <div class="wl-card-head">
+            <a class="wl-prob-link" href="${problemHref(p.problem_id)}"><strong>${esc(p.problem_id)}</strong></a>
+            <span class="wl-badge wl-wet_lab_ready">Ready for Wet Lab</span>
+          </div>
+          <p><strong>Prediction:</strong> ${esc(p.prediction || "")}</p>
+          <p><strong>Falsification criterion:</strong> ${esc(p.falsification_criterion || "")}</p>
+          <p><strong>Minimal protocol:</strong> ${esc(p.minimal_protocol || "")}</p>
+          <p class="lb-note">${p.cost_class ? `Cost class: <code>${esc(p.cost_class)}</code> · ` : ""}Predicted by ${esc(p.handle || "")} (${esc(p.date || "")}) · <a href="${esc(p.submission_url || "#")}" target="_blank" rel="noopener">Submission ↗</a></p>
+        </article>`).join("")}</div>`
+    : `<p class="vf-empty">No merged testable prediction cards yet.</p>`;
+
+  const confsHtml = confirmations.length
+    ? `<div class="wl-list">${confirmations.map(c => `
+        <article class="wl-card">
+          <div class="wl-card-head">
+            <a class="wl-prob-link" href="${problemHref(c.problem_id)}"><strong>${esc(c.problem_id)}</strong></a>
+            <span class="wl-badge">${esc(c.outcome || "")}</span>
+          </div>
+          <p>${esc(c.credit || c.summary || "")}</p>
+          <p class="lb-note">${c.evidence_doi ? `DOI: <a href="https://doi.org/${encodeURIComponent(c.evidence_doi)}" target="_blank" rel="noopener">${esc(c.evidence_doi)}</a>` : (c.evidence_url ? `<a href="${esc(c.evidence_url)}" target="_blank" rel="noopener">Public evidence ↗</a>` : "")} · <a href="${esc(c.submission_url || "#")}" target="_blank" rel="noopener">Submission ↗</a></p>
+        </article>`).join("")}</div>`
+    : `<p class="vf-empty">No merged lab confirmations yet.</p>`;
+
+  host.innerHTML = `
+    <div class="vf-counts">
+      <div class="vf-count"><span class="vf-count-num">${num(candidates.length)}</span><span class="vf-count-lbl">Reviewed candidates</span></div>
+      <div class="vf-count"><span class="vf-count-num">${num(inSilico.length)}</span><span class="vf-count-lbl">In-silico predictions</span></div>
+      <div class="vf-count"><span class="vf-count-num">${num(predictions.length)}</span><span class="vf-count-lbl">Testable prediction cards</span></div>
+      <div class="vf-count"><span class="vf-count-num">${num(confirmations.length)}</span><span class="vf-count-lbl">Lab confirmations</span></div>
+    </div>
+    ${emptyNotice}
+    <section class="flow-box" id="wl-candidates">
+      <div class="section-kicker">Step 1 · Reviewed eligibility</div>
+      <h2 class="flow-title">Wet-lab candidates</h2>
+      <p class="lean-how-p">Catalog problems audited against strict cellular perturbation-transcriptome readiness criteria. Listing a candidate does not imply experimental confirmation or a signed lab partnership.</p>
+      ${candidatesHtml}
+    </section>
+    <section class="flow-box" id="wl-in-silico">
+      <div class="section-kicker">Step 2 · Computational (in-silico only)</div>
+      <h2 class="flow-title">In-silico cell-response predictions</h2>
+      <p class="lean-how-p">Reproducible local runs with pinned model revisions and SHA-256 artifact hashes. Clearly labeled in-silico: computational predictions are not lab results and are not for clinical use.</p>
+      ${inSilicoHtml}
+    </section>
+    <section class="flow-box" id="wl-cards">
+      <div class="section-kicker">Step 3 · Bench handoff</div>
+      <h2 class="flow-title">Testable prediction cards</h2>
+      <p class="lean-how-p">Falsifiable predictions with a falsification criterion and minimal experimental protocol, ready for independent wet-lab testing.</p>
+      ${predsHtml}
+    </section>
+    <section class="flow-box" id="wl-confirmations">
+      <div class="section-kicker">Step 4 · Experimental outcome</div>
+      <h2 class="flow-title">Lab confirmations</h2>
+      <p class="lean-how-p">DOI- or public-URL-backed bench results co-crediting the prediction author and experimental lab. Formal machine-verified solved status remains separate.</p>
+      ${confsHtml}
+    </section>
+    <section class="flow-box" id="wl-tools">
+      <div class="section-kicker">Optional external open-weights tool</div>
+      <h2 class="flow-title">CellGemma (external research model)</h2>
+      <p class="lean-how-p">Researchers with local GPU hardware may optionally use Google DeepMind's open-weights CellGemma model (Apache 2.0) to generate perturbation-transcriptome hypotheses. CellGemma is an external tool, not an Unsolved Science verified result; its published evaluations are in vitro cell-line studies and are not for clinical use.</p>
+      <p class="lean-credits">Official CellGemma sources: <a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/cellgemma/" target="_blank" rel="noopener">Announcement</a> · <a href="https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf" target="_blank" rel="noopener">Preprint PDF</a> · <a href="https://gemma.ai/models/cellgemma/model-card/" target="_blank" rel="noopener">Model Card</a> · <a href="https://gemma.ai/models/cellgemma/inference/" target="_blank" rel="noopener">Inference Guide</a> · <a href="https://huggingface.co/google/cellgemma-e4b" target="_blank" rel="noopener">Hugging Face weights</a></p>
+      <p class="lean-credits">Machine-readable feeds: <a href="/data/wetlab_export.json">/data/wetlab_export.json</a> · <a href="/data/empirical_track.json">/data/empirical_track.json</a> · <a href="/problems/#wet-lab">/problems/#wet-lab</a> · <a href="/how-it-works/#wet-lab">/how-it-works/#wet-lab</a>${updated ? ` · Updated: <code>${esc(updated)}</code>` : ""}</p>
+    </section>
+  `;
+}
+
 // ---------- Model benchmark (aggregated, self-reported; never per submission) ----------
 function renderBenchmark() {
   const host = $("view-benchmark");
@@ -2536,6 +2660,7 @@ const PAGES = {
   graveyard: { init() { renderGraveyard(); }, lang() { renderGraveyard(); } },
   leaderboard: { init() { renderLeaderboard(); }, lang() { renderLeaderboard(); } },
   verified: { init() { renderVerified(); bindHistory(); openFromHash(); }, lang() { renderVerified(); } },
+  "wet-lab": { init() { renderWetLab(); }, lang() { renderWetLab(); } },
   benchmark: { init() { renderBenchmark(); }, lang() { renderBenchmark(); } },
   how: { init() { renderHow(); renderPipeline(); }, lang() { renderHow(); renderPipeline(); } },
   notfound: { init() {}, lang() {} }
