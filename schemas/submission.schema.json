@@ -247,6 +247,20 @@
         }
       }
     },
+    "impact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["what", "why_it_matters", "honest_size", "honest_size_reason", "if_scaled", "limits"],
+      "description": "Plain-language impact summary. Required for solution, milestone, reduction, and cell_response_prediction submissions dated on or after the cutover date.",
+      "properties": {
+        "what": {"type": "string", "minLength": 10, "maxLength": 280, "description": "Plain-language summary of what was found (no jargon, <= 280 chars)."},
+        "why_it_matters": {"type": "string", "minLength": 10, "maxLength": 400, "description": "Who or what this result helps (<= 400 chars)."},
+        "honest_size": {"enum": ["ant", "brick", "wall", "landmark"], "description": "Honest scale: ant (small new case/bound), brick (new reusable piece), wall (record or published question answered), landmark (widely known problem moved; requires T4+ expert confirmation before display)."},
+        "honest_size_reason": {"type": "string", "minLength": 8, "maxLength": 240, "description": "One-line justification for honest_size."},
+        "if_scaled": {"type": "string", "minLength": 10, "maxLength": 400, "description": "What repeating or extending this result could lead to, phrased as possibility rather than promise (<= 400 chars)."},
+        "limits": {"type": "string", "minLength": 10, "maxLength": 300, "description": "What this result does not show (<= 300 chars)."}
+      }
+    },
     "references": {"type": "array", "maxItems": 20, "items": {"type": "string", "pattern": "^https?://"}}
   },
   "allOf": [

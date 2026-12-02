@@ -1426,6 +1426,8 @@ function renderProblemModal(p) {
 
     ${externalSolvedBox(p)}
 
+    ${(verifiedEntries().filter(v => v.problem_id === p.id && v.impact).slice(0, 2).map(v => vfImpactBlock(v)).join(""))}
+
     <div class="plain-box">
       <div class="plain-box-lbl">${tr.plain_box_lbl}</div>
       <p class="plain-box-txt">${esc(plain)}</p>
@@ -1827,7 +1829,7 @@ const SOURCES = {
 };
 const NEEDS = {
   home: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones", "externalResults", "swarm", "leanLibs", "insilico", "verified", "empiricalTrack"],
-  problems: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones", "externalResults", "leanLibs", "insilico", "empiricalTrack"],
+  problems: ["stats", "manifest", "narratives", "impactContext", "flagship", "graveyard", "milestones", "externalResults", "leanLibs", "insilico", "verified", "empiricalTrack"],
   map: ["stats", "manifest", "narratives", "impactContext", "flagship", "subfields", "graveyard", "milestones", "externalResults", "leanLibs", "insilico"],
   graveyard: ["graveyard"],
   leaderboard: ["leaderboard"],
@@ -2233,6 +2235,27 @@ function vfNoveltyBadge(e) {
   return `<span class="vf-review-chip vf-nov-${esc(cls)}">${esc(lbl)}</span>${rung}`;
 }
 
+const HONEST_SIZE_META = {
+  ant: { label: "Ant · small case/bound", svg: '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="4" cy="8" r="2"/><circle cx="8" cy="8" r="2.2"/><circle cx="12.2" cy="8" r="2.4"/></svg>' },
+  brick: { label: "Brick · reusable piece", svg: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="5" width="12" height="6" rx="1"/></svg>' },
+  wall: { label: "Wall · record or question answered", svg: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1"/><path d="M2 8h12M8 3v5M5 8v5M11 8v5"/></svg>' },
+  landmark: { label: "Landmark · expert-confirmed", svg: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2l5 4v7H3V6l5-4zM6 13V9h4v4"/></svg>' }
+};
+function vfImpactBlock(e) {
+  const imp = e && e.impact;
+  if (!imp || !imp.what) return "";
+  const rawSize = imp.displayed_size || (imp.honest_size === "landmark" && (e.tier_rank || 1) < 4 ? "wall" : imp.honest_size) || "ant";
+  const meta = HONEST_SIZE_META[rawSize] || HONEST_SIZE_META.ant;
+  const pending = imp.landmark_pending_expert_confirmation ? " (landmark pending T4+ review)" : "";
+  const authorNote = imp.author ? ` · <em>${esc(imp.author)}</em>` : "";
+  return `<div class="vf-impact-box" style="margin:0.55rem 0;padding:0.6rem 0.75rem;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:8px;font-size:0.88rem">
+    <div style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.3rem;font-weight:600">${meta.svg}<span>${esc(meta.label)}${esc(pending)}</span><span style="font-weight:400;opacity:0.75">${authorNote}</span></div>
+    <p style="margin:0 0 0.3rem"><strong>Plain summary:</strong> ${esc(imp.what)}</p>
+    ${imp.if_scaled ? `<p style="margin:0 0 0.25rem;opacity:0.9"><strong>If scaled:</strong> ${esc(imp.if_scaled)}</p>` : ""}
+    ${imp.limits ? `<p style="margin:0;opacity:0.8"><strong>Limits:</strong> ${esc(imp.limits)}</p>` : ""}
+  </div>`;
+}
+
 function renderVfRow(e, u, compact) {
   const title = e.title || e.problem_id;
   if (compact) {
@@ -2247,6 +2270,7 @@ function renderVfRow(e, u, compact) {
     <div class="vf-id"><a href="${esc(e.problem_path)}">${esc(e.problem_id)}</a></div>
     <div>
       <h3 class="vf-title"><a href="${esc(e.problem_path)}">${esc(title)}</a></h3>
+      ${vfImpactBlock(e)}
       ${summary}
       <div class="vf-meta">
         ${vfNoveltyBadge(e)}

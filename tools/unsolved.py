@@ -464,6 +464,15 @@ def cmd_submit_init(args: argparse.Namespace) -> int:
                 "why_contested": getattr(args, "why_contested", "") or "TODO: why the claim is contested/unverified and has no formalization project",
             }
         entry["novelty"] = nov
+    if args.type in sl.IMPACT_REQUIRED_TYPES:
+        entry["impact"] = {
+            "what": getattr(args, "impact_what", "") or "TODO: plain-language summary of what was found (no jargon, <= 280 chars).",
+            "why_it_matters": getattr(args, "impact_why", "") or "TODO: who or what this helps (<= 400 chars).",
+            "honest_size": getattr(args, "impact_size", "") or "ant",
+            "honest_size_reason": getattr(args, "impact_size_reason", "") or "TODO: one-line reason for this scale.",
+            "if_scaled": getattr(args, "impact_if_scaled", "") or "TODO: if extended, this could help address larger instances.",
+            "limits": getattr(args, "impact_limits", "") or "TODO: state clearly what this does not show.",
+        }
     if args.reference:
         entry["references"] = args.reference
     slug = args.slug or f"{args.type.replace('_', '-')}-{_today().replace('-', '')}"
@@ -675,6 +684,25 @@ def cmd_submit(args: argparse.Namespace) -> int:
             else:
                 # Default to reproduction when omitted on legacy CLI calls (0 pts until declared explicitly)
                 entry["novelty"] = {"class": "reproduction", "searched": searched or ["verifier_record_table"]}
+        if kind in sl.IMPACT_REQUIRED_TYPES:
+            if getattr(args, "impact_what", ""):
+                entry["impact"] = {
+                    "what": args.impact_what,
+                    "why_it_matters": getattr(args, "impact_why", "") or "Helps researchers evaluate this problem.",
+                    "honest_size": getattr(args, "impact_size", "") or "ant",
+                    "honest_size_reason": getattr(args, "impact_size_reason", "") or "Small scoped check or case.",
+                    "if_scaled": getattr(args, "impact_if_scaled", "") or "If extended to harder instances, this could inform stronger bounds.",
+                    "limits": getattr(args, "impact_limits", "") or "Does not resolve the general open problem.",
+                }
+            else:
+                entry["impact"] = {
+                    "what": (args.summary or "Checked candidate against the registered verifier.")[:260],
+                    "why_it_matters": "Provides a reproducible check against the registered problem verifier.",
+                    "honest_size": "ant",
+                    "honest_size_reason": "Single verified candidate or baseline check.",
+                    "if_scaled": "If extended with stronger search methods, this could help reach a new record.",
+                    "limits": "Does not establish a general new discovery without independent review.",
+                }
         slug = sl.slugify(args.slug or args.summary, 40)
     if args.agent:
         entry["agent"] = args.agent
@@ -809,6 +837,12 @@ def main() -> int:
     p_init.add_argument("--searched", action="append", help="Prior-art source searched (repeatable, e.g. mathlib, arxiv, openalex)")
     p_init.add_argument("--contested-ref", default="", help="contested_claim_check: DOI/arXiv URL of contested claim")
     p_init.add_argument("--why-contested", default="", help="contested_claim_check: why the claim is contested and unformalized")
+    p_init.add_argument("--impact-what", default="", help="Plain-language summary of what was found (<= 280 chars)")
+    p_init.add_argument("--impact-why", default="", help="Who or what this helps (<= 400 chars)")
+    p_init.add_argument("--impact-size", default="", choices=["", "ant", "brick", "wall", "landmark"], help="Honest scale: ant | brick | wall | landmark")
+    p_init.add_argument("--impact-size-reason", default="", help="One-line justification for --impact-size")
+    p_init.add_argument("--impact-if-scaled", default="", help="What extending this could lead to (possibility phrasing)")
+    p_init.add_argument("--impact-limits", default="", help="What this result does not show (<= 300 chars)")
     p_init.add_argument("--reference", action="append")
     p_init.add_argument("--force", action="store_true")
     p_init.set_defaults(func=cmd_submit_init)
@@ -869,6 +903,12 @@ def main() -> int:
     p_sub.add_argument("--searched", action="append", help="Prior-art source searched (repeatable, e.g. mathlib, arxiv, openalex)")
     p_sub.add_argument("--contested-ref", default="", help="contested_claim_check: DOI/arXiv URL of contested claim")
     p_sub.add_argument("--why-contested", default="", help="contested_claim_check: why the claim is contested and unformalized")
+    p_sub.add_argument("--impact-what", default="", help="Plain-language summary of what was found (<= 280 chars)")
+    p_sub.add_argument("--impact-why", default="", help="Who or what this helps (<= 400 chars)")
+    p_sub.add_argument("--impact-size", default="", choices=["", "ant", "brick", "wall", "landmark"], help="Honest scale: ant | brick | wall | landmark")
+    p_sub.add_argument("--impact-size-reason", default="", help="One-line justification for --impact-size")
+    p_sub.add_argument("--impact-if-scaled", default="", help="What extending this could lead to (possibility phrasing)")
+    p_sub.add_argument("--impact-limits", default="", help="What this result does not show (<= 300 chars)")
     p_sub.add_argument("--reference", action="append", help="http(s) reference (repeatable)")
     p_sub.add_argument("--notes", default="", help="Notes for the maintainer (PR body)")
     p_sub.add_argument("--slug", default="")

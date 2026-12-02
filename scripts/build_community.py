@@ -422,6 +422,18 @@ def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
                 entry["novelty_reason"] = nov_ov["reason"]
             if nov_ov.get("source"):
                 entry["novelty_source"] = nov_ov["source"]
+        raw_imp = data.get("impact") if isinstance(data.get("impact"), dict) else (nov_ov.get("impact") if isinstance(nov_ov, dict) and isinstance(nov_ov.get("impact"), dict) else None)
+        if raw_imp:
+            imp_out = dict(raw_imp)
+            if "impact" not in data and "author" not in imp_out:
+                imp_out["author"] = "maintainers (drafted)"
+            # landmark requires T4+ expert confirmation before display
+            if imp_out.get("honest_size") == "landmark" and tier_info["rank"] < 4:
+                imp_out["displayed_size"] = "wall"
+                imp_out["landmark_pending_expert_confirmation"] = True
+            else:
+                imp_out["displayed_size"] = imp_out.get("honest_size") or "ant"
+            entry["impact"] = imp_out
         entries.append(entry)
 
     dois.attach_dois_to_entries(entries, dois.load_doi_registry(ROOT))

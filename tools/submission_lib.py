@@ -108,6 +108,20 @@ def evidence_level_for(
 
 NOVELTY_CUTOVER_DATE = "2026-12-02"
 NOVELTY_REQUIRED_TYPES = frozenset({"solution", "milestone", "reduction"})
+IMPACT_REQUIRED_TYPES = frozenset({"solution", "milestone", "reduction", "cell_response_prediction"})
+HONEST_SIZES = ("ant", "brick", "wall", "landmark")
+_IMPACT_OVERCLAIM_RE = re.compile(
+    r"\b(?:solved|breakthrough|cures?|first\s+ever|guaranteed\s+to|proves?\s+forever)\b",
+    re.I,
+)
+_POSSIBILITY_RE = re.compile(
+    r"\b(?:could|may|might|would|potential(?:ly)?|if\s+extended|if\s+repeated|if\s+scaled|can\s+help|opens?\s+a\s+path)\b",
+    re.I,
+)
+_PROMISE_RE = re.compile(
+    r"\b(?:will\s+cure|will\s+solve\s+all|guarantees?\s+that|definitely\s+will|proves?\s+clinical)\b",
+    re.I,
+)
 NOVELTY_CLASSES = (
     "record_improvement",
     "new_result",
@@ -334,6 +348,83 @@ def check_novelty_fields(
         errs.append(
             f"novelty.class='record_improvement' requires machine record_status='new_record' (got '{rec}')"
         )
+    return errs
+
+
+def check_impact_fields(
+    data: dict[str, Any],
+    report: dict[str, Any] | None = None,
+    tier_rank: int = 1,
+) -> list[str]:
+    """Validate plain-language impact block (required from cutover date for discovery/empirical types)."""
+    errs: list[str] = []
+    ctype = str(data.get("contribution_type") or "")
+    date_str = str(data.get("date") or "")
+    imp = data.get("impact") if isinstance(data.get("impact"), dict) else None
+
+    if ctype in IMPACT_REQUIRED_TYPES and date_str >= NOVELTY_CUTOVER_DATE and imp is None:
+        errs.append(
+            f"missing required 'impact' object for {ctype} dated >= {NOVELTY_CUTOVER_DATE} "
+            "(include what, why_it_matters, honest_size, honest_size_reason, if_scaled, limits)"
+        )
+        return errs
+    if imp is None:
+        return errs
+
+    limits_map = {
+        "what": 280,
+        "why_it_matters": 400,
+        "honest_size_reason": 240,
+        "if_scaled": 400,
+        "limits": 300,
+    }
+    for k, max_len in limits_map.items():
+        val = str(imp.get(k) or "").strip()
+        if not val:
+            errs.append(f"impact.{k} must be non-empty")
+        elif len(val) > max_len:
+            errs.append(f"impact.{k} exceeds {max_len} characters (got {len(val)})")
+
+    if imp.get("honest_size") not in HONEST_SIZES:
+        errs.append(f"impact.honest_size must be one of {list(HONEST_SIZES)}")
+
+    # Reuse OVERCLAIM_RE from scripts/compute_tiers.py + explicit forbidden words
+    scripts_dir = str(ROOT / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    import compute_tiers as ct  # noqa: E402
+
+    nov_cls = resolve_novelty_class(data, report=report)
+    allow_strong_claim = tier_rank >= 4 and nov_cls in ("new_result", "record_improvement")
+    check_text = " ".join(str(imp.get(k) or "") for k in ("what", "why_it_matters", "honest_size_reason", "if_scaled"))
+    if ct.OVERCLAIM_RE.search(check_text) and not allow_strong_claim:
+        errs.append("impact contains overstated claim phrasing (reused OVERCLAIM_RE) not supported by class/tier")
+    m_over = _IMPACT_OVERCLAIM_RE.search(check_text)
+    if m_over and not allow_strong_claim:
+        errs.append(
+            f"impact contains disallowed overclaim term {m_over.group(0)!r} "
+            "(avoid 'solved', 'breakthrough', 'cures', 'first ever' unless confirmed at T4+)"
+        )
+
+    # Possibility phrasing check on if_scaled
+    if_scaled = str(imp.get("if_scaled") or "").strip()
+    if if_scaled:
+        if _PROMISE_RE.search(if_scaled):
+            errs.append("impact.if_scaled must be phrased as a possibility, not a guaranteed promise")
+        elif not _POSSIBILITY_RE.search(if_scaled):
+            errs.append("impact.if_scaled should use cautious possibility phrasing (e.g. 'could', 'may', 'might', 'if extended')")
+
+    # Simple word-length readability heuristic on `what` (dependency-free)
+    what = str(imp.get("what") or "").strip()
+    words = re.findall(r"[A-Za-z]{2,}", what)
+    if words:
+        avg_len = sum(len(w) for w in words) / len(words)
+        long_ratio = sum(1 for w in words if len(w) >= 13) / len(words)
+        if avg_len > 9.0 or long_ratio >= 0.45:
+            errs.append(
+                f"impact.what is too jargon-heavy for plain-language display "
+                f"(avg word length {avg_len:.1f}, long-word ratio {long_ratio:.0%}; rewrite in plain words)"
+            )
     return errs
 
 
@@ -1129,5 +1220,7 @@ def check_submission(
     else:
         res.human_review.append(f"{ctype} contributions are reviewed by a maintainer (schema + catalog checked automatically)")
     for e in check_novelty_fields(data, report=res.verifier_report):
+        res.fail(e)
+    for e in check_impact_fields(data, report=res.verifier_report):
         res.fail(e)
     return res
