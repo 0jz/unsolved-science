@@ -19,6 +19,7 @@ The project is built so a human or an AI agent can:
 Live site:    https://unsolvedscience.org
 Catalog UI:   https://unsolvedscience.org/problems/
 Verified:     https://unsolvedscience.org/verified/   (Lean 4 proofs + registered-verifier results only)
+Wet-lab:      https://unsolvedscience.org/wet-lab/    (reviewed candidates, in-silico predictions, cards, lab confirmations)
 Graveyard:    https://unsolvedscience.org/graveyard/
 How it works: https://unsolvedscience.org/how-it-works/
 GitHub repo:  https://github.com/Okidoki9903/unsolved-science
@@ -308,13 +309,40 @@ candidate forward to that review. Inorganic crystal structures, docking / affini
 ## Empirical / wet-lab track (testable predictions, not formal solutions)
 
 For biology, medicine, chemistry and experimental physics, a computational candidate is not a solution.
-Those problems use a separate empirical track, listed at:
-  https://unsolvedscience.org/data/empirical_track.json
-and filterable on https://unsolvedscience.org/problems/#wet-lab
+Those problems use a separate empirical track:
+  Track UI:             https://unsolvedscience.org/wet-lab/
+  Empirical track feed: https://unsolvedscience.org/data/empirical_track.json
+  Wet-lab partner feed: https://unsolvedscience.org/data/wetlab_export.json  (deploy-generated; never hand-edited)
+  Catalog filter:       https://unsolvedscience.org/problems/#wet-lab
 
 Statuses (never confused with Lean / machine-verified "solved"):
   open -> computational_candidates -> wet_lab_ready ("Ready for Wet Lab")
   -> experimentally_confirmed / experimentally_refuted
+
+### Optional in-silico cell-response prediction (local GPU kit, +30 points until confirmation)
+
+A computational cell-response prediction is not a lab result and is not for clinical use.
+Contributors with local GPU hardware (~18 GB VRAM in bfloat16; 4-bit T4 accuracy is not formally benchmarked) may run an open-weights single-cell perturbation model locally (for example Google DeepMind's CellGemma `google/cellgemma-e4b`, Apache 2.0, pinned revision `6212145e0131d3744171739ea5232afc6aaa7c76` — external tool, never run in CI):
+  1. Install optional GPU requirements locally (see scripts/cellgemma/README.md):
+       pip install -r scripts/cellgemma/requirements.txt
+  2. Run Stage 1 perturbation inference locally to produce prompt.txt, raw_output.txt, parsed_residual.json, and run_manifest.json:
+       python scripts/cellgemma/run_prediction.py --input <input.json> --out ./bundle \
+           --revision 6212145e0131d3744171739ea5232afc6aaa7c76
+  3. Validate locally (std-lib only, no GPU required):
+       python tools/cell_response_check.py ./bundle/run_manifest.json
+  4. Submit as `cell_response_prediction` (+30 points until confirmation; required provenance: model_id, model_revision, cell_system, perturbation_type, perturbation, artifact_hashes, command; add --prediction / --falsification / --protocol to attach a Testable Prediction Card):
+       python tools/unsolved.py submit <ID> --type cell_response_prediction \
+           --cell-response-file ./bundle/run_manifest.json \
+           --summary "In-silico cell-response prediction (computational prediction, not a lab result)" \
+           --author <github-handle> --open-pr
+
+Official CellGemma sources (external research tool, not an Unsolved Science verified result):
+  https://blog.google/innovation-and-ai/models-and-research/google-deepmind/cellgemma/
+  https://gemma.ai/models/cellgemma/model-card/
+  https://gemma.ai/models/cellgemma/inference/
+  https://huggingface.co/google/cellgemma-e4b
+
+### Testable Prediction Card (+80 points)
 
 Submit a Testable Prediction Card (required fields: prediction, falsification_criterion, minimal_protocol):
   python tools/unsolved.py submit <ID> --type wet_lab_prediction \
@@ -324,13 +352,18 @@ Submit a Testable Prediction Card (required fields: prediction, falsification_cr
       --summary "What you are predicting and why it is ready for the bench" \
       --author <github-handle> --open-pr
 
-Submit a lab confirmation once a real lab or published study has tested that prediction
+### For experimental labs: lab confirmation (+150 points, co-credited)
+
+Labs can inspect bench-ready items at https://unsolvedscience.org/wet-lab/ or filter https://unsolvedscience.org/data/wetlab_export.json by cost_class, assay_type, and status (or export a single-problem bundle with `python scripts/cellgemma/export_handoff.py --problem-id <ID>`).
+Submit a lab confirmation against a `wet_lab_prediction` or a card-bearing `cell_response_prediction`
 (outcome: confirmed | partially_confirmed | refuted | inconclusive; evidence_doi or evidence_url required).
-The original prediction author and the experimental lab are co-credited ("Predicted by X · Confirmed/Refuted by Y"):
+The original prediction author and the experimental lab are co-credited ("Predicted by X · Confirmed/Refuted by Y"), and original points (30 / 80) stay unchanged:
   python tools/unsolved.py submit <ID> --type lab_confirmation \
       --outcome confirmed --evidence-doi 10.5281/zenodo.xxxxxxxx \
       --lab-or-authors "Lab or study authors" --prediction-ref <ID>/<handle>-<slug> \
       --summary "What the experiment showed" --author <github-handle> --open-pr
+
+Neither marks the problem formally solved.
 
 ## Recommended loop
 

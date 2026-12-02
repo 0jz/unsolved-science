@@ -1380,10 +1380,11 @@ function renderWetLabHow() {
       <h2 class="flow-title">${esc(u.how_wetlab_title)}</h2>
       <p class="lean-how-p">${esc(u.how_wetlab_p)}</p>
       <ol class="flow-steps">
-        <li><span class="flow-num">1</span><strong>File a Testable Prediction Card</strong><p><code>python tools/unsolved.py submit &lt;ID&gt; --type wet_lab_prediction --prediction "..." --falsification "..." --protocol "..." --author &lt;handle&gt; --open-pr</code></p></li>
-        <li><span class="flow-num">2</span><strong>Ready for Wet Lab</strong><p>Merged cards appear on the problem and under the <a href="/problems/#wet-lab">Ready for Wet Lab</a> filter. They are hypotheses for the bench, not formal solutions.</p></li>
-        <li><span class="flow-num">3</span><strong>Lab confirmation PR</strong><p><code>python tools/unsolved.py submit &lt;ID&gt; --type lab_confirmation --outcome confirmed --evidence-doi 10.xxxx/yyyy --lab-or-authors "..." --prediction-ref &lt;ID&gt;/handle-slug --author &lt;handle&gt; --open-pr</code></p></li>
-        <li><span class="flow-num">4</span><strong>Co-credit</strong><p>The site shows <em>Predicted by X · Confirmed/Refuted by Y</em>. Formal Lean and machine-verified solved status does not change.</p></li>
+        <li><span class="flow-num">1</span><strong>Optional in-silico cell-response prediction (+30 pts)</strong><p>Run an open-weights perturbation model locally (e.g. <code>scripts/cellgemma/</code>) and submit pinned provenance and SHA-256 hashes with <code>--type cell_response_prediction</code>. Computational prediction only — not a lab result, not for clinical use.</p></li>
+        <li><span class="flow-num">2</span><strong>File a Testable Prediction Card (+80 pts)</strong><p><code>python tools/unsolved.py submit &lt;ID&gt; --type wet_lab_prediction --prediction "..." --falsification "..." --protocol "..." --author &lt;handle&gt; --open-pr</code></p></li>
+        <li><span class="flow-num">3</span><strong>Ready for Wet Lab</strong><p>Merged cards appear on <a href="/wet-lab/">/wet-lab/</a>, on the problem, and under the <a href="/problems/#wet-lab">Ready for Wet Lab</a> filter. They are hypotheses for the bench, not formal solutions.</p></li>
+        <li><span class="flow-num">4</span><strong>Lab confirmation PR (+150 pts)</strong><p><code>python tools/unsolved.py submit &lt;ID&gt; --type lab_confirmation --outcome confirmed --evidence-doi 10.xxxx/yyyy --lab-or-authors "..." --prediction-ref &lt;ID&gt;/handle-slug --author &lt;handle&gt; --open-pr</code></p></li>
+        <li><span class="flow-num">5</span><strong>Co-credit</strong><p>The site shows <em>Predicted by X · Confirmed/Refuted by Y</em>. Neither computational predictions nor lab confirmations mark the problem formally solved.</p></li>
       </ol>
       <p class="lean-credits">Track page: <a href="/wet-lab/">/wet-lab/</a> · Feeds: <a href="/data/wetlab_export.json">/data/wetlab_export.json</a>, <a href="/data/empirical_track.json">/data/empirical_track.json</a> · Schema: <a href="${esc(GH_URL)}/blob/main/schemas/submission.schema.json" target="_blank" rel="noopener">submission.schema.json</a></p>
     </div>`;

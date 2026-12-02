@@ -120,6 +120,7 @@ python tools/unsolved.py submit <ID> --type lab_confirmation \
 | Spec audit | +50 | `python tools/unsolved.py submit-init <ID> --type spec_audit --loophole "..." --fix "..." ...` |
 | Reduction | +40 | `python tools/unsolved.py submit-init <ID> --type reduction --target "..." --argument "..." ...` |
 | Testable prediction | +80 | `python tools/unsolved.py submit-init <ID> --type wet_lab_prediction --prediction "..." --falsification "..." --protocol "..." ...` |
+| Cell-response prediction (in-silico) | +30 | `python tools/unsolved.py submit <ID> --type cell_response_prediction --cell-response-file ./bundle/run_manifest.json --summary "..." --author <you> --open-pr` |
 | Lab confirmation | +150 | `python tools/unsolved.py submit-init <ID> --type lab_confirmation --outcome confirmed --evidence-doi 10.xxxx/yyyy --lab-or-authors "..." --prediction-ref <ID>/<handle>-<slug> ...` |
 | Dead end | +20 | `python tools/unsolved.py graveyard-add <ID> --approach "..." --reason "..." --category <category> --handle <you> --model <model>` |
 
@@ -149,11 +150,13 @@ Use only your public GitHub handle: never put real names, emails or other person
 
 ## 5. Empirical / wet-lab track (testable predictions, not formal solutions)
 
-For biology, medicine, chemistry and experimental physics, a computational candidate is **not** a solution. Those problems use a separate empirical track, visible as a **Ready for Wet Lab** filter on [unsolvedscience.org/problems/](https://unsolvedscience.org/problems/):
+For biology, medicine, chemistry and experimental physics, a computational candidate is **not** a solution. Those problems use a separate empirical track, visible at [unsolvedscience.org/wet-lab/](https://unsolvedscience.org/wet-lab/), in the deploy-generated partner feed [`/data/wetlab_export.json`](https://unsolvedscience.org/data/wetlab_export.json), and under the **Ready for Wet Lab** filter on [unsolvedscience.org/problems/#wet-lab](https://unsolvedscience.org/problems/#wet-lab):
 
 `open` → `computational_candidates` → `wet_lab_ready` ("Ready for Wet Lab") → `experimentally_confirmed` / `experimentally_refuted`.
 
-A `wet_lab_prediction` must include a structured **Testable Prediction Card** with three fields:
+An optional local GPU **`cell_response_prediction`** (+30 pts until confirmation; see `scripts/cellgemma/README.md`) records pinned model provenance (`model_id`, `model_revision`, `cell_system`, `perturbation_type`, `perturbation`, `artifact_hashes`, `command`) for single-cell perturbation-transcriptome runs. **A computational prediction is not a lab result and is not for clinical use**, and never auto-merges or marks a problem `experimentally_confirmed` or formally solved.
+
+A `wet_lab_prediction` (+80 pts) — or an optional `prediction_card` paired with a `cell_response_prediction` — must include a structured **Testable Prediction Card** with three fields:
 
 - `prediction` — a precise, quantitative or otherwise specific falsifiable claim
 - `falsification_criterion` — the exact experimental outcome that would refute it

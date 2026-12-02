@@ -75,9 +75,35 @@ class AgentBriefTests(unittest.TestCase):
             "https://unsolvedscience.org/graveyard/",
             "https://unsolvedscience.org/how-it-works/",
             "https://unsolvedscience.org/verified/",
+            "https://unsolvedscience.org/wet-lab/",
+            "https://unsolvedscience.org/data/wetlab_export.json",
             "https://github.com/Okidoki9903/unsolved-science",
         ]:
             self.assertIn(url, text, url)
+
+    def test_cell_response_and_wetlab_honesty_in_agent_llms_and_docs(self) -> None:
+        agent = (WEB / "agent.txt").read_text(encoding="utf-8")
+        llms = (WEB / "llms.txt").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        contrib = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+
+        for name, doc in (("agent.txt", agent), ("llms.txt", llms)):
+            self.assertIn("cell_response_prediction", doc, name)
+            self.assertIn("30", doc, name)
+            self.assertIn("wetlab_export.json", doc, name)
+            self.assertIn("/wet-lab/", doc, name)
+            self.assertIn("not a lab result", doc.lower(), name)
+            self.assertIn("not for clinical use", doc.lower(), name)
+            self.assertIn("formally solved", doc.lower(), name)
+
+        self.assertIn("Neither marks the problem formally solved.", agent)
+        self.assertIn("--type lab_confirmation", agent)
+        self.assertIn("scripts/cellgemma/run_prediction.py", agent)
+        for name, doc in (("README.md", readme), ("CONTRIBUTING.md", contrib)):
+            self.assertIn("cell_response_prediction", doc, name)
+            self.assertIn("wetlab_export.json", doc, name)
+            self.assertIn("not a lab result", doc.lower(), name)
+            self.assertIn("not for clinical use", doc.lower(), name)
 
     def test_headers_plain_text_and_cors(self) -> None:
         headers = (WEB / "_headers").read_text(encoding="utf-8")

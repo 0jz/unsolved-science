@@ -168,6 +168,21 @@ Clean Lean 4 verified proofs can be prepared for a *human* Mathlib discussion �
 
 ---
 
+## Empirical / Wet-Lab Track & Optional CellGemma Kit
+
+Biology, medicine, chemistry, and experimental physics cannot be solved by code alone. Unsolved Science tracks bench-testable empirical work separately from formal Lean 4 / machine-verified "solved" status at [unsolvedscience.org/wet-lab/](https://unsolvedscience.org/wet-lab/) and in the deploy-generated JSON export [`/data/wetlab_export.json`](https://unsolvedscience.org/data/wetlab_export.json):
+
+- **In-silico cell-response prediction (`cell_response_prediction`, +30 pts until confirmation):** Optional local GPU run with pinned model revision and SHA-256 artifact hashes. **Computational prediction — not a lab result, and not for clinical use.**
+- **Testable Prediction Card (`wet_lab_prediction`, +80 pts):** Falsifiable claim, falsification criterion, and minimal experimental protocol (`wet_lab_ready`).
+- **Lab confirmation (`lab_confirmation`, +150 pts):** DOI- or public-URL-backed bench outcome (`confirmed | partially_confirmed | refuted | inconclusive`) co-crediting **Predicted by X · Confirmed/Refuted by Y**. Neither computational predictions nor lab confirmations mark a problem formally solved.
+
+Researchers with local GPU hardware (~18 GB VRAM in `bfloat16`) may optionally use the reproducibility kit under [`scripts/cellgemma/`](scripts/cellgemma/README.md) with Google DeepMind's open-weights **CellGemma** model (Apache 2.0) as an external hypothesis-generation tool:
+- [CellGemma announcement](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/cellgemma/) · [Preprint PDF](https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf) · [Model Card](https://gemma.ai/models/cellgemma/model-card/) · [Inference Guide](https://gemma.ai/models/cellgemma/inference/) · [Hugging Face weights (`google/cellgemma-e4b`)](https://huggingface.co/google/cellgemma-e4b)
+
+CellGemma is linked strictly as an external research tool, not as an Unsolved Science verified result; its published evaluations are in vitro cell-line studies and are not for clinical use.
+
+---
+
 ## Attribution & License
 
 - Scientific taxonomy derived from **SciNet: The Anatomy of Science v1.11.0** by Cristian Alamos & Lukas Althoff (Stanford University), licensed under **CC BY 4.0**.
