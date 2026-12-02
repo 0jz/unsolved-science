@@ -95,6 +95,33 @@ class ArxivInvariantHunterTests(unittest.TestCase):
         self.assertEqual(papers[0]["primary_category"], "cs.DS")
         self.assertEqual(papers[0]["authors"], ["Alice Example", "Bob Researcher"])
 
+    def test_hunt_preserves_staging_when_arxiv_returns_an_error_feed(self) -> None:
+        xml = _feed_xml([
+            "<entry>"
+            "<id>http://arxiv.org/api/errors#incorrect_id_format_for_1234.12345</id>"
+            "<title>Error</title>"
+            "<summary>Invalid arXiv identifier 1234.12345</summary>"
+            "<updated>2026-12-01T18:00:00Z</updated>"
+            "<author><name>arXiv API</name></author>"
+            "</entry>"
+        ])
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "arxiv_candidates.json"
+            previous = '{"candidates": ["previous batch"]}\n'
+            out.write_text(previous, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Invalid arXiv identifier 1234"):
+                hunter.run_hunt(
+                    http_get=lambda url, timeout: xml,
+                    offline=True,
+                    catalog={},
+                    now=REF_NOW,
+                    out_path=out,
+                )
+            self.assertEqual(out.read_text(encoding="utf-8"), previous)
+
+    def test_empty_atom_feed_is_valid(self) -> None:
+        self.assertEqual(hunter.parse_arxiv_xml(_feed_xml([]), now=REF_NOW), [])
+
     def test_signal_filtering_keeps_falsifiable_lemmas_and_drops_noise(self) -> None:
         papers = [
             {

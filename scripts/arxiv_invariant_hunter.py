@@ -199,6 +199,9 @@ def parse_arxiv_xml(
     seen_ids: set[str] = set()
     for entry in root.findall("atom:entry", ATOM_NS):
         raw_id = (entry.findtext("atom:id", default="", namespaces=ATOM_NS) or "").strip()
+        if raw_id.partition("#")[0] in ("http://arxiv.org/api/errors", "https://arxiv.org/api/errors"):
+            summary = entry.findtext("atom:summary", default="", namespaces=ATOM_NS).strip()
+            raise ValueError(f"arXiv API error: {summary or raw_id}")
         paper_id = normalize_arxiv_id(raw_id)
         if not paper_id or paper_id in seen_ids:
             continue
