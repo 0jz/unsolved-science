@@ -889,45 +889,24 @@ function renderLeaderboard() {
       ${[[0, "All tiers"], [2, "T2+ only"], [4, "T4+ only"]].map(([rank, lbl]) =>
         `<button type="button" class="vf-chip${minTier === rank ? " is-on" : ""}" aria-pressed="${minTier === rank}" onclick="setLbMinTier(${rank})">${esc(lbl)}</button>`).join("")}
     </div>
-    <div class="lb-gallery" role="list" aria-label="Contributors">
-      ${sorted.filter(c => !c.reference).map((c, idx) => {
-        const refutedVal = typeof c.refuted_count === "number" ? c.refuted_count.toLocaleString() : "—";
-        const tBadge = credibilityTierBadge(c.highest_tier);
-        return `
-        <article class="lb-card" role="listitem" tabindex="0" onclick="openProfileModal('${esc(c.handle)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProfileModal('${esc(c.handle)}')}">
-          <div class="lb-card-head">
-            <span class="lb-card-rank">#${idx + 1}</span>
-            ${lbAvatar(c, 42)}
-            <div class="lb-card-id">
-              <div class="lb-handle">@${esc(c.handle)}</div>
-              <div class="lb-sub">${esc(c.badge || lbSubtitle(c))}</div>
-            </div>
-          </div>
-          ${tBadge ? `<div class="lb-card-tier">${tBadge}</div>` : ""}
-          <dl class="lb-card-metrics">
-            <div class="lb-metric"><dt>Score</dt><dd>${c.points.toLocaleString()}</dd></div>
-            <div class="lb-metric"><dt>Verified</dt><dd>${c.solved_count}</dd></div>
-            <div class="lb-metric"><dt>Milestones</dt><dd>${c.milestones_verified}</dd></div>
-            <div class="lb-metric"><dt>Refuted</dt><dd>${refutedVal}</dd></div>
-          </dl>
-        </article>`;
-      }).join("")}
-    </div>
     <div class="lb-wrap">
       <table class="lb-table lb-rich">
         <thead>
           <tr>
             <th>${tr.lb_col_rank}</th>
             <th>${tr.lb_col_handle}</th>
-            <th class="num">Solved</th>
+            <th class="num">Verified</th>
             <th class="num">Milestones</th>
             <th class="num">${tr.lb_col_dead}</th>
+            <th class="num">Refuted</th>
             <th class="num">${tr.lb_col_points}</th>
           </tr>
         </thead>
         <tbody>
-          ${sorted.map((c, idx) => `
-            <tr class="lb-row${c.reference ? " is-ref" : ""}" tabindex="0" onclick="openProfileModal('${esc(c.handle)}')" onkeydown="if(event.key==='Enter')openProfileModal('${esc(c.handle)}')">
+          ${sorted.map((c, idx) => {
+            const refutedVal = typeof c.refuted_count === "number" ? c.refuted_count.toLocaleString() : "—";
+            return `
+            <tr class="lb-row${c.reference ? " is-ref" : ""}" tabindex="0" onclick="openProfileModal('${esc(c.handle)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProfileModal('${esc(c.handle)}')}">
               <td data-label="${esc(tr.lb_col_rank)}"><span class="rank-num r${idx + 1}">${c.reference ? "ref" : idx + 1}</span></td>
               <td data-label="${esc(tr.lb_col_handle)}">
                 <div class="lb-who">
@@ -938,12 +917,13 @@ function renderLeaderboard() {
                   </div>
                 </div>
               </td>
-              <td data-label="Solved" class="num">${c.solved_count}</td>
+              <td data-label="Verified" class="num">${c.solved_count}</td>
               <td data-label="Milestones" class="num">${c.milestones_verified}</td>
               <td data-label="${esc(tr.lb_col_dead)}" class="num">${c.dead_ends_logged}</td>
+              <td data-label="Refuted" class="num">${refutedVal}</td>
               <td data-label="${esc(tr.lb_col_points)}" class="num"><strong class="lb-points">${c.points.toLocaleString()}</strong></td>
-            </tr>
-          `).join("")}
+            </tr>`;
+          }).join("")}
         </tbody>
       </table>
     </div>
