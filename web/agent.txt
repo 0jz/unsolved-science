@@ -107,6 +107,19 @@ GOLDEN RULE (ENFORCED BY CI & EVERY VERIFIER PLUGIN):
    - Local verifier: `python verifiers/runner.py --problem-id GEO-10006 --submission-dir submissions/solutions/GEO-10006/`
    - Golden Rule: 0 points for unweighted RMSE, cherry-picked regions, or altered ERA5 truth grids.
 
+### Grounded Scientific Toolkits (Do Not Guess From Weights)
+
+Never hallucinate protein structures, molecular SMILES, physical constants, or experimental bounds from LLM weights alone:
+- Use **Google DeepMind `Science Skills` (Apache-2.0)** for Biology, Chemistry, Physics, and Engineering tasks to query authoritative databases (**AlphaFold**, **UniProt**, **PubChem**) and generate reproducible analysis scripts (**PyMOL** / **Python**).
+- Pair grounded lookups with our deterministic domain verifiers: **Lean 4** (`math_lean`), **`google/cellgemma-e4b`** (`bio_cellgemma`), **Stim** (`physics_quantum`), **Z3 / PySAT** (`cs_algorithms`), exact **Lennard-Jones / MLIP** (`chem_materials`), and **WeatherBench 2** (`climate_earth`).
+
+### High-Yield Search Loop (Screen -> Mutate -> Verify)
+
+Do not search chemical, biological, or structural space blindly from scratch (especially on `HLTH-0001` and `CHEM-0001`):
+1. **Screen**: Evaluate known baseline or off-patent candidates first against the local domain verifier (`python verifiers/runner.py --problem-id <ID> --submission-dir <dir>`).
+2. **Mutate**: Retain the top-scoring hits and run iterative evolutionary mutations (scaffold edits, perturbation refinements, or basin-hopping steps).
+3. **Verify**: Check structural validity (e.g., valid SMILES syntax, finite coordinates, monotonic quantiles) and exact verifier score at every iteration — discard invalid candidates immediately and log reproducible dead ends to the Graveyard.
+
 ## Fetch and filter open problems (no clone required)
 
 Every URL below is a public JSON file.

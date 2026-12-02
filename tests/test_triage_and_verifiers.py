@@ -185,6 +185,46 @@ class TestSixDomainVerifierPlugins(unittest.TestCase):
             self.assertEqual(r_flu.verdict, "PASS")
             self.assertLess(r_flu.metric_value or 99.0, 25.0)
 
+    def test_pilot2_bio_cellgemma_smiles_sanity_precheck(self) -> None:
+        from verifiers.bio_cellgemma import validate_smiles
+
+        # Valid small-molecule SMILES (aspirin, salt, two-digit ring closure)
+        for good_smi in ("CC(=O)Oc1ccccc1C(=O)O", "[Na+].[Cl-]", "C%10CCCCC%10"):
+            ok, code, _ = validate_smiles(good_smi)
+            self.assertTrue(ok, f"Expected valid SMILES for {good_smi}, got {code}")
+
+        # Malformed SMILES rejected offline with explicit reason codes
+        bad_cases = [
+            ("", "INVALID_SMILES_EMPTY"),
+            ("C1CCC", "INVALID_SMILES_RING_CLOSURE"),
+            ("CC(=O", "INVALID_SMILES_BRACKETS"),
+            ("C[Fe", "INVALID_SMILES_BRACKETS"),
+            ("C[Xx]C", "INVALID_SMILES_ATOM"),
+            ("CC?O", "INVALID_SMILES_CHAR"),
+        ]
+        for bad_smi, expected_code in bad_cases:
+            ok, code, _ = validate_smiles(bad_smi)
+            self.assertFalse(ok)
+            self.assertEqual(code, expected_code)
+
+        # End-to-end pre-check blocks malformed SMILES before DepMap scoring
+        plugin = resolve_plugin("BIO-0001")
+        with tempfile.TemporaryDirectory() as td:
+            bad_sub = pathlib.Path(td) / "bad_mol.json"
+            bad_sub.write_text(
+                json.dumps({
+                    "benchmark": "depmap",
+                    "smiles": "C1CCC",
+                    "observed": [0.1, 0.25, 0.4, 0.6, 0.85, 0.95],
+                    "predicted": [0.12, 0.22, 0.42, 0.58, 0.83, 0.96],
+                }),
+                encoding="utf-8",
+            )
+            r = plugin.verify("BIO-0001", bad_sub)
+            self.assertEqual(r.verdict, "FAIL")
+            self.assertEqual(r.metric_name, "smiles_sanity_check")
+            self.assertEqual(r.details.get("reason_code"), "INVALID_SMILES_RING_CLOSURE")
+
     def test_chem_materials_lennard_jones_exact(self) -> None:
         plugin = resolve_plugin("CHEM-0001")
         # Equilateral triangle at r = 2^(1/6) gives exact global minimum E = -3.000000

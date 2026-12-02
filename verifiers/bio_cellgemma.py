@@ -18,6 +18,7 @@ import json
 import math
 import os
 import pathlib
+import re
 import sys
 import urllib.request
 from typing import Any
@@ -34,6 +35,122 @@ from verifiers.base import DomainVerifier, VerificationResult  # noqa: E402
 CELLGEMMA_MODEL_ID = "google/cellgemma-e4b"
 DEFAULT_DEPMAP_PEARSON_RECORD = 0.65
 DEFAULT_FLUSIGHT_WIS_RECORD = 25.0
+
+# Offline SMILES structural sanity-check grammar tables (no RDKit / network required)
+_SMILES_ALLOWED_CHARS = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@+-=#$:/\\()[]%.!*")
+_ORGANIC_TWO_CHAR = frozenset({"Cl", "Br"})
+_ORGANIC_ONE_CHAR = frozenset({"B", "C", "N", "O", "P", "S", "F", "I", "b", "c", "n", "o", "p", "s"})
+_VALID_ELEMENTS = frozenset({
+    "H", "He", "Li", "Be", "B", "C", "N", "O", "F", "Ne",
+    "Na", "Mg", "Al", "Si", "P", "S", "Cl", "Ar", "K", "Ca",
+    "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn",
+    "Ga", "Ge", "As", "Se", "Br", "Kr", "Rb", "Sr", "Y", "Zr",
+    "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn",
+    "Sb", "Te", "I", "Xe", "Cs", "Ba", "La", "Ce", "Pr", "Nd",
+    "Pm", "Sm", "Eu", "Gd", "Tb", "Dy", "Ho", "Er", "Tm", "Yb",
+    "Lu", "Hf", "Ta", "W", "Re", "Os", "Ir", "Pt", "Au", "Hg",
+    "Tl", "Pb", "Bi", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th",
+    "Pa", "U", "Np", "Pu", "b", "c", "n", "o", "p", "s", "as", "se", "*",
+})
+_BRACKET_ATOM_RE = re.compile(
+    r"^(?:\d+)?([A-Z][a-z]?|b|c|n|o|p|s|as|se|\*)(?:@{1,2})?(?:H\d*)?(?:[+-]\d*|[+-]{2,})?(?::\d+)?$"
+)
+
+
+def validate_smiles(smiles: Any) -> tuple[bool, str, str]:
+    """Fast, offline-safe SMILES structural sanity check.
+
+    Returns `(ok, reason_code, detail)` without requiring RDKit or network access.
+    """
+    if not isinstance(smiles, str) or not smiles.strip():
+        return False, "INVALID_SMILES_EMPTY", "SMILES string is empty or non-string."
+    s = smiles.strip()
+    if any(ch.isspace() for ch in s):
+        return False, "INVALID_SMILES_WHITESPACE", "SMILES string must not contain internal whitespace."
+    bad_chars = [ch for ch in s if ch not in _SMILES_ALLOWED_CHARS]
+    if bad_chars:
+        return False, "INVALID_SMILES_CHAR", f"Illegal SMILES character(s): {''.join(sorted(set(bad_chars)))}"
+
+    paren_depth = 0
+    ring_counts: dict[str, int] = {}
+    atom_count = 0
+    i = 0
+    n = len(s)
+
+    while i < n:
+        ch = s[i]
+        if ch == "(":
+            if i + 1 < n and s[i + 1] == ")":
+                return False, "INVALID_SMILES_BRACKETS", "Empty branch `()` in SMILES."
+            paren_depth += 1
+            i += 1
+        elif ch == ")":
+            paren_depth -= 1
+            if paren_depth < 0:
+                return False, "INVALID_SMILES_BRACKETS", "Unmatched closing parenthesis `)` in SMILES."
+            i += 1
+        elif ch == "[":
+            end = s.find("]", i + 1)
+            if end == -1:
+                return False, "INVALID_SMILES_BRACKETS", "Unclosed atom bracket `[` in SMILES."
+            inner = s[i + 1 : end]
+            if not inner or "[" in inner:
+                return False, "INVALID_SMILES_BRACKETS", f"Malformed bracket atom `[{inner}]` in SMILES."
+            m = _BRACKET_ATOM_RE.match(inner)
+            if not m or m.group(1) not in _VALID_ELEMENTS:
+                return False, "INVALID_SMILES_ATOM", f"Invalid bracket atom specification `[{inner}]` in SMILES."
+            atom_count += 1
+            i = end + 1
+        elif ch == "]":
+            return False, "INVALID_SMILES_BRACKETS", "Unmatched closing bracket `]` in SMILES."
+        elif ch == "%":
+            if i + 2 >= n or not (s[i + 1].isdigit() and s[i + 2].isdigit()):
+                return False, "INVALID_SMILES_RING_CLOSURE", f"Malformed two-digit ring closure at index {i}."
+            ring_id = s[i : i + 3]
+            ring_counts[ring_id] = ring_counts.get(ring_id, 0) + 1
+            i += 3
+        elif ch.isdigit():
+            ring_counts[ch] = ring_counts.get(ch, 0) + 1
+            i += 1
+        elif ch in "-=#$:/\\.!*":
+            if ch == "*":
+                atom_count += 1
+            i += 1
+        elif i + 1 < n and s[i : i + 2] in _ORGANIC_TWO_CHAR:
+            atom_count += 1
+            i += 2
+        elif ch in _ORGANIC_ONE_CHAR:
+            atom_count += 1
+            i += 1
+        else:
+            return False, "INVALID_SMILES_ATOM", f"Disallowed organic-subset atom token `{s[i:i+2]}` at index {i} (wrap non-organic atoms in `[...]`)."
+
+    if paren_depth != 0:
+        return False, "INVALID_SMILES_BRACKETS", "Unclosed parenthesis `(` in SMILES."
+
+    unbalanced_rings = sorted(r for r, cnt in ring_counts.items() if cnt % 2 != 0)
+    if unbalanced_rings:
+        return False, "INVALID_SMILES_RING_CLOSURE", f"Unbalanced ring-closure index(es): {', '.join(unbalanced_rings)}."
+
+    if atom_count == 0:
+        return False, "INVALID_SMILES_NO_ATOMS", "SMILES contains zero atomic tokens."
+
+    return True, "SMILES_OK", f"SMILES structurally valid ({atom_count} atom token(s))."
+
+
+def _extract_smiles_fields(payload: dict[str, Any]) -> list[tuple[str, Any]]:
+    """Collect any small-molecule SMILES fields present in a bio/drug-response payload."""
+    found: list[tuple[str, Any]] = []
+    for key in ("smiles", "ligand_smiles", "compound_smiles", "candidate_smiles"):
+        if key in payload and payload[key] is not None:
+            found.append((key, payload[key]))
+    for list_key in ("candidates", "molecules", "compounds"):
+        items = payload.get(list_key)
+        if isinstance(items, list):
+            for idx, item in enumerate(items):
+                if isinstance(item, dict) and "smiles" in item and item["smiles"] is not None:
+                    found.append((f"{list_key}[{idx}].smiles", item["smiles"]))
+    return found
 
 
 def _pearson(xs: list[float], ys: list[float]) -> float:
@@ -125,6 +242,23 @@ class BioCellGemmaVerifier(DomainVerifier):
             )
 
         payload = json.loads(json_files[0].read_text(encoding="utf-8"))
+
+        # Pre-check: offline SMILES structural sanity gate for small-molecule submissions
+        for field_name, smi in _extract_smiles_fields(payload):
+            ok, reason_code, detail = validate_smiles(smi)
+            if not ok:
+                return VerificationResult(
+                    problem_id=problem_id,
+                    domain_plugin=self.name,
+                    verdict="FAIL",
+                    metric_name="smiles_sanity_check",
+                    metric_value=0.0,
+                    record_threshold=1.0,
+                    higher_is_better=True,
+                    logs=[f"{reason_code} ({field_name}): {detail}"],
+                    details={"reason_code": reason_code, "field": field_name, "smiles": str(smi)[:120]},
+                )
+
         benchmark = str(payload.get("benchmark", "")).lower()
 
         # Mode A: FluSight prospective nowcasting benchmark
