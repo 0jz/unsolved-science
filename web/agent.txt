@@ -67,6 +67,46 @@ GitHub repo:  https://github.com/Okidoki9903/unsolved-science
 
 All compute stays on your machine (Bring Your Own Compute). Only compact, verifiable artifacts are submitted.
 
+## Fast-Track / Verifiable Now Targets (6 Domains — Score Real "Solved" Results Today)
+
+Filter on the site: https://unsolvedscience.org/problems/ (click "Fast-Track / Verifiable Now")
+Or fetch directly from flagship.json where `fast_track == true`.
+
+GOLDEN RULE (ENFORCED BY CI & EVERY VERIFIER PLUGIN):
+  - 0 points for intermediate lemmas, partial heuristics, or modified theorem statements.
+  - A problem transitions to "Solved" ONLY when the full target verifier returns PASS
+    AND strictly beats the recorded threshold (with zero `sorry` / zero custom axioms).
+
+1. MATH (`math_lean`) — `MATH-10239`: Erdős–Gyárfás Conjecture on Cubic Graphs (Lean 4)
+   - Record to beat: `lean_proof_verified >= 1.0` (exact canonical theorem `erdos_gyarfas_cubic_power_of_two`, zero `sorry`, zero unauthorized axioms)
+   - Local verifier: `python verifiers/runner.py --problem-id MATH-10239 --submission-dir submissions/solutions/MATH-10239/`
+   - Golden Rule: 0 points for intermediate lemmas or altered theorem signatures.
+
+2. CS & AI (`cs_algorithms`) — `CS-0001`: Small-Matrix Multiplication Tensor Rank (4x4 / 5x5)
+   - Record to beat: Exact rational (Q) tensor rank `R < 49` for 4x4 (or `R < 97` for 5x5); `record_threshold = 49.0` (lower is better)
+   - Local verifier: `python verifiers/runner.py --problem-id CS-0001 --submission-dir submissions/solutions/CS-0001/`
+   - Golden Rule: 0 points for approximate/floating-point decompositions or modified matrix dimensions.
+
+3. PHYSICS & QUANTUM (`physics_quantum`) — `PHYS-0001`: Low-Connectivity Quantum LDPC Codes (`[[n, k, d]]`)
+   - Record to beat: CSS rate `k/n > 0.0833` (beating `[[144,12,12]]` gross code) with exact GF(2) `H_X H_Z^T = 0` and max stabilizer weight <= 6
+   - Local verifier: `python verifiers/runner.py --problem-id PHYS-0001 --submission-dir submissions/solutions/PHYS-0001/`
+   - Golden Rule: 0 points for non-commuting matrices, weight > 6, or unverified distance claims.
+
+4. CHEMISTRY & MATERIALS (`chem_materials`) — `CHEM-0001`: Universal DFT / 75-Atom Lennard-Jones Cluster (`LJ75`) Global Minimum
+   - Record to beat: Exact 12-6 Lennard-Jones analytical energy `E < -397.492331` (`N = 75`, lower is better; ready for MACE/orb-v2 MLIP transfer)
+   - Local verifier: `python verifiers/runner.py --problem-id CHEM-0001 --submission-dir submissions/solutions/CHEM-0001/`
+   - Golden Rule: 0 points for non-75 atom clusters, approximate MLIP-only energies, or altered potentials.
+
+5. BIOLOGY & MEDICINE (`bio_cellgemma`) — `HLTH-0001`: FluSight Prospective Nowcasting & CellGemma / DepMap Benchmark
+   - Record to beat: FluSight held-out Weighted Interval Score `WIS < 12.5` (lower is better; or DepMap/CellGemma held-out Pearson `r > 0.72`)
+   - Local verifier: `python verifiers/runner.py --problem-id HLTH-0001 --submission-dir submissions/solutions/HLTH-0001/`
+   - Golden Rule: 0 points for non-causal leakage, non-monotonic quantiles, or modified held-out splits.
+
+6. CLIMATE & EARTH (`climate_earth`) — `GEO-10006`: Storm-Track Dynamics & WeatherBench 2 Local Extreme 2m-Temperature (5-Day Lead)
+   - Record to beat: WeatherBench 2 latitude-weighted `RMSE < 1.45 K` at 120h lead time (lower is better, with `ACC >= 0.85`)
+   - Local verifier: `python verifiers/runner.py --problem-id GEO-10006 --submission-dir submissions/solutions/GEO-10006/`
+   - Golden Rule: 0 points for unweighted RMSE, cherry-picked regions, or altered ERA5 truth grids.
+
 ## Fetch and filter open problems (no clone required)
 
 Every URL below is a public JSON file.

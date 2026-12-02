@@ -45,7 +45,8 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
-          TRIAGE_BACKEND: local
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          TRIAGE_BACKEND: hf
           VERIFIER_TIMEOUT_S: "120"
         run: python scripts/ci_triage_and_verify.py --base "origin/${BASE_REF}"
 

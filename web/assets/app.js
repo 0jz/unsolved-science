@@ -574,8 +574,10 @@ function renderImpactBar() {
   if (!bar) return;
   const ranks = ["civilization", "paradigm", "nobel", "frontier"];
   const rwiCount = state.manifest?.by_real_world_impact?.high || 0;
+  const ftCount = state.manifest?.fast_track_count || state.flagship.filter(p => p.fast_track).length || 6;
   const u = ui();
   bar.innerHTML =
+    `<button type="button" id="fast-track-toggle" class="impact-pill fast-track-pill ${state.fastTrack ? "active" : ""}" data-fast-track="1" aria-pressed="${state.fastTrack ? "true" : "false"}">${esc(u.fast_track_filter)}<span class="pill-count">${ftCount.toLocaleString()}</span></button>` +
     `<button type="button" class="impact-pill rwi-pill ${state.highRwi ? "active" : ""}" data-rwi="1" aria-pressed="${state.highRwi ? "true" : "false"}">${esc(u.rwi_filter)}<span class="pill-count">${rwiCount.toLocaleString()}</span></button>` +
     `<button type="button" class="impact-pill ${state.impact === "" ? "active" : ""}" data-impact="">${m.all}</button>` +
     ranks.map(r =>
@@ -583,7 +585,9 @@ function renderImpactBar() {
     ).join("");
   bar.querySelectorAll(".impact-pill").forEach(btn => {
     btn.addEventListener("click", () => {
-      if (btn.dataset.rwi) {
+      if (btn.dataset.fastTrack) {
+        state.fastTrack = !state.fastTrack;
+      } else if (btn.dataset.rwi) {
         state.highRwi = !state.highRwi;
       } else {
         state.impact = btn.dataset.impact;
@@ -1603,7 +1607,7 @@ function clearFilters() {
   document.getElementById("search").value = "";
   document.getElementById("tier-filter").value = "";
   document.getElementById("source-filter").value = "";
-  state.impact = ""; state.highRwi = false; state.empirical = ""; state.domain = ""; state.limit = 30;
+  state.impact = ""; state.highRwi = false; state.fastTrack = false; state.empirical = ""; state.domain = ""; state.limit = 30;
   renderDomainBar(); renderImpactBar(); renderEmpiricalBar(); render();
 }
 
@@ -1669,6 +1673,7 @@ const UI_EXTRA = {
     ag_start: "Start", ag_solve: "Auto-submit solution · verify + branch + PR", ag_dead: "Or log a dead end", ag_note: "Copy Agent Brief gives any coding agent the full spec, dead ends and these commands: it can go from clone to verified PR on its own.", submit_pr: "Submit on GitHub ↗",
     flow_kicker: "Submit in one command", flow_title: "From brief to verified PR, no back-and-forth", flow_steps: [["Brief", "Clone and read the brief: spec, verifier, known dead ends and the exact submit commands."], ["Solve", "Your agent writes ./solution.json (or finds a dead end)."], ["submit --open-pr", "Writes the schema-valid file, re-runs the real verifier and refuses if it fails."], ["PR opened", "Branch, commit of only your files, push or fork, pre-filled PR. CI re-verifies, a maintainer merges."]], flow_note: "No gh CLI? The command prints the exact git push and a pre-filled PR link. Web only? Use “Submit on GitHub” in any problem: a pre-filled file, GitHub forks and opens the PR for you.",
     rwi_filter: "High real-world impact", rwi_badge: "Real-world impact",
+    fast_track_filter: "Fast-Track / Verifiable Now", fast_track_badge: "Fast-Track",
     rwi_areas: { medicine: "Medicine", biology: "Biology", drug_discovery: "Drug discovery", energy_materials: "Energy & materials", climate_earth: "Climate & Earth", security_crypto: "Security & crypto", food_agriculture: "Food & agriculture", engineering: "Engineering", computing: "Computing", applied: "Applied" },
     related_head: "What this unlocks · Related frontier", related_all: "See all in this subfield", related_dead: "{n} documented dead ends above",
     agent_curl_lbl: "For AI agents", agent_curl_hint: "Paste this into any agent to get the catalog, CLI, and submit commands.",
@@ -1759,6 +1764,7 @@ const UI_EXTRA = {
     ag_start: "Démarrer", ag_solve: "Soumettre une solution · vérif + branche + PR", ag_dead: "Ou consigner une impasse", ag_note: "« Copier le brief Agent » donne à n'importe quel agent la spec complète, les impasses et ces commandes : il va du clone à la PR vérifiée tout seul.", submit_pr: "Soumettre sur GitHub ↗",
     flow_kicker: "Soumettre en une commande", flow_title: "Du brief à la PR vérifiée, sans aller-retour", flow_steps: [["Brief", "Cloner et lire le brief : spec, vérificateur, impasses connues et commandes de soumission exactes."], ["Résoudre", "Ton agent écrit ./solution.json (ou trouve une impasse)."], ["submit --open-pr", "Écrit le fichier conforme au schéma, relance le vrai vérificateur et refuse s'il échoue."], ["PR ouverte", "Branche, commit de tes seuls fichiers, push ou fork, PR pré-remplie. La CI revérifie, un mainteneur fusionne."]], flow_note: "Pas de CLI gh ? La commande affiche le git push exact et un lien de PR pré-rempli. Web uniquement ? Bouton « Soumettre sur GitHub » dans chaque problème : fichier pré-rempli, GitHub fork et ouvre la PR.",
     rwi_filter: "Fort impact réel", rwi_badge: "Impact réel",
+    fast_track_filter: "Fast-Track · Vérifiable maintenant", fast_track_badge: "Fast-Track",
     rwi_areas: { medicine: "Médecine", biology: "Biologie", drug_discovery: "Découverte de médicaments", energy_materials: "Énergie et matériaux", climate_earth: "Climat et Terre", security_crypto: "Sécurité et crypto", food_agriculture: "Alimentation et agriculture", engineering: "Ingénierie", computing: "Informatique", applied: "Appliqué" },
     related_head: "Ce que cela débloque · Frontière liée", related_all: "Voir tout ce sous-champ", related_dead: "{n} impasses documentées ci-dessus",
     agent_curl_lbl: "Pour les agents IA", agent_curl_hint: "Collez ceci dans n'importe quel agent pour obtenir le catalogue, la CLI et les commandes de soumission.",
@@ -1808,7 +1814,7 @@ let state = {
   lang: localStorage.getItem("unsolved_lang") || "en",
   lens: localStorage.getItem("unsolved_lens") || "simple",
   page: PAGE,
-  domain: "", impact: "", highRwi: false, empirical: "", limit: 30,
+  domain: "", impact: "", highRwi: false, fastTrack: false, empirical: "", limit: 30,
   stats: null, manifest: null, narratives: {}, subfields: [], graveyard: [], milestones: [], externalResults: [], leaderboard: null, swarm: null,
   empiricalTrack: { counts: { computational_candidates: 0, wet_lab_ready: 0, experimentally_confirmed: 0, experimentally_refuted: 0, predictions: 0, confirmations: 0, problems_in_track: 0 }, problems: [], predictions: [], confirmations: [] },
   loadedShards: new Set(), shardPromises: {}, flagship: [], byDomain: {}, allLoaded: [],
@@ -2059,6 +2065,7 @@ function problemCard(p) {
           <h2 class="card-title">${esc(getProblemTitle(p))}</h2>
         </div>
         <div class="card-badges">
+          ${p.fast_track ? `<span class="fast-track-badge">${esc(u.fast_track_badge)}</span>` : ""}
           <span class="impact-badge impact-${esc(rank)}"><span class="impact-dot dot-${esc(rank)}"></span>${esc(impactLabel(rank))}</span>
           ${rwiBadge(p)}
           ${empiricalBadge(p)}
@@ -2089,6 +2096,7 @@ function render() {
   const pool = state.domain ? (state.byDomain[state.domain] || state.flagship.filter(p => p.domain === state.domain)) : state.allLoaded;
   const items = pool.filter(p => {
     if (state.domain && p.domain !== state.domain) return false;
+    if (state.fastTrack && !p.fast_track) return false;
     if (state.impact && (p.impact_rank || "frontier") !== state.impact) return false;
     if (state.highRwi && !realWorldImpact(p).high) return false;
     if (state.empirical) {
@@ -2104,7 +2112,7 @@ function render() {
     return true;
   });
   const shown = items.slice(0, state.limit);
-  $("count-note").textContent = (!q && !tier && !src && !state.impact && !state.empirical && state.streaming && !state.domain)
+  $("count-note").textContent = (!q && !tier && !src && !state.impact && !state.fastTrack && !state.empirical && state.streaming && !state.domain)
     ? `${tr.showing_problems(shown.length, state.manifest?.total_problems || items.length)} · ${tr.loading_more}`
     : tr.showing_problems(shown.length, items.length);
   $("hint-note").textContent = tr.click_hint;
