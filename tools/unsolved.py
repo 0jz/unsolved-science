@@ -452,6 +452,18 @@ def cmd_submit_init(args: argparse.Namespace) -> int:
         if args.prediction_url:
             conf["prediction_url"] = args.prediction_url
         entry["lab_confirmation"] = conf
+    if args.type in sl.NOVELTY_REQUIRED_TYPES:
+        nov_cls = getattr(args, "novelty_class", "") or "new_result"
+        searched = list(getattr(args, "searched", None) or ["arxiv", "openalex"])
+        nov: dict[str, Any] = {"class": nov_cls, "searched": searched}
+        if nov_cls in sl.NOVELTY_CLAIM_DELTA_REQUIRED:
+            nov["claim_delta"] = getattr(args, "claim_delta", "") or "TODO: one sentence stating what is new compared with prior work."
+        if nov_cls == "contested_claim_check":
+            nov["contested_claim"] = {
+                "ref": getattr(args, "contested_ref", "") or "TODO: DOI or arXiv URL of contested claim",
+                "why_contested": getattr(args, "why_contested", "") or "TODO: why the claim is contested/unverified and has no formalization project",
+            }
+        entry["novelty"] = nov
     if args.reference:
         entry["references"] = args.reference
     slug = args.slug or f"{args.type.replace('_', '-')}-{_today().replace('-', '')}"
@@ -647,6 +659,22 @@ def cmd_submit(args: argparse.Namespace) -> int:
             if args.prediction_url:
                 conf["prediction_url"] = args.prediction_url
             entry["lab_confirmation"] = conf
+        if kind in sl.NOVELTY_REQUIRED_TYPES:
+            nov_cls = getattr(args, "novelty_class", "") or ""
+            searched = list(getattr(args, "searched", None) or [])
+            if nov_cls:
+                nov: dict[str, Any] = {"class": nov_cls, "searched": searched or ["arxiv", "openalex"]}
+                if getattr(args, "claim_delta", ""):
+                    nov["claim_delta"] = args.claim_delta
+                if nov_cls == "contested_claim_check" and (getattr(args, "contested_ref", "") or getattr(args, "why_contested", "")):
+                    nov["contested_claim"] = {
+                        "ref": args.contested_ref,
+                        "why_contested": args.why_contested,
+                    }
+                entry["novelty"] = nov
+            else:
+                # Default to reproduction when omitted on legacy CLI calls (0 pts until declared explicitly)
+                entry["novelty"] = {"class": "reproduction", "searched": searched or ["verifier_record_table"]}
         slug = sl.slugify(args.slug or args.summary, 40)
     if args.agent:
         entry["agent"] = args.agent
@@ -775,6 +803,12 @@ def main() -> int:
     p_init.add_argument("--lab-or-authors", default="", help="lab_confirmation: experimental lab or study authors")
     p_init.add_argument("--prediction-ref", default="", help="lab_confirmation: id of the prediction (PROBLEM-ID/handle-slug)")
     p_init.add_argument("--prediction-url", default="", help="lab_confirmation: optional PR or commit URL for the prediction")
+    p_init.add_argument("--novelty-class", default="", choices=["", "new_result", "record_improvement", "contested_claim_check", "special_case", "known_reformalization", "reproduction"],
+                        help="Novelty class (required for solution/milestone/reduction from cutover date)")
+    p_init.add_argument("--claim-delta", default="", help="One sentence stating what is new vs prior work")
+    p_init.add_argument("--searched", action="append", help="Prior-art source searched (repeatable, e.g. mathlib, arxiv, openalex)")
+    p_init.add_argument("--contested-ref", default="", help="contested_claim_check: DOI/arXiv URL of contested claim")
+    p_init.add_argument("--why-contested", default="", help="contested_claim_check: why the claim is contested and unformalized")
     p_init.add_argument("--reference", action="append")
     p_init.add_argument("--force", action="store_true")
     p_init.set_defaults(func=cmd_submit_init)
@@ -829,6 +863,12 @@ def main() -> int:
     p_sub.add_argument("--lab-or-authors", default="", help="lab_confirmation: experimental lab or study authors")
     p_sub.add_argument("--prediction-ref", default="", help="lab_confirmation: id of the prediction (PROBLEM-ID/handle-slug)")
     p_sub.add_argument("--prediction-url", default="", help="lab_confirmation: optional PR or commit URL for the prediction")
+    p_sub.add_argument("--novelty-class", default="", choices=["", "new_result", "record_improvement", "contested_claim_check", "special_case", "known_reformalization", "reproduction"],
+                       help="Novelty class (required for solution/milestone/reduction from cutover date)")
+    p_sub.add_argument("--claim-delta", default="", help="One sentence stating what is new vs prior work")
+    p_sub.add_argument("--searched", action="append", help="Prior-art source searched (repeatable, e.g. mathlib, arxiv, openalex)")
+    p_sub.add_argument("--contested-ref", default="", help="contested_claim_check: DOI/arXiv URL of contested claim")
+    p_sub.add_argument("--why-contested", default="", help="contested_claim_check: why the claim is contested and unformalized")
     p_sub.add_argument("--reference", action="append", help="http(s) reference (repeatable)")
     p_sub.add_argument("--notes", default="", help="Notes for the maintainer (PR body)")
     p_sub.add_argument("--slug", default="")

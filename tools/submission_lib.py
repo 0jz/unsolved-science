@@ -106,9 +106,242 @@ def evidence_level_for(
     return "open"
 
 
+NOVELTY_CUTOVER_DATE = "2026-12-02"
+NOVELTY_REQUIRED_TYPES = frozenset({"solution", "milestone", "reduction"})
+NOVELTY_CLASSES = (
+    "record_improvement",
+    "new_result",
+    "contested_claim_check",
+    "special_case",
+    "reproduction",
+    "known_reformalization",
+    "assumed_core_step",
+    "unlabeled",
+)
+NOVELTY_CLAIM_DELTA_REQUIRED = frozenset({"new_result", "record_improvement", "contested_claim_check"})
+DEFAULT_NOVELTY_MULTIPLIERS: dict[str, float] = {
+    "record_improvement": 1.5,
+    "new_result": 1.0,
+    "contested_claim_check": 0.8,
+    "special_case": 0.1,
+    "reproduction": 0.0,
+    "known_reformalization": 0.0,
+    "assumed_core_step": 0.0,
+    "unlabeled": 1.0,
+}
+NOVELTY_LABELS: dict[str, str] = {
+    "record_improvement": "Beats the record",
+    "new_result": "New result",
+    "contested_claim_check": "Checks a disputed claim",
+    "special_case": "Small case",
+    "reproduction": "Reproduction",
+    "known_reformalization": "Known result, re-checked",
+    "assumed_core_step": "Assumes the hard step",
+    "unlabeled": "Unlabeled (pre-cutover)",
+}
+NOVELTY_OVERRIDES_PATH = SUBMISSIONS / "triage" / "novelty_overrides.json"
+_TEMPLATE_ONLY_SPEC_RE = re.compile(
+    r"(?:duplicate-of-a01|peer-reviewed open frontier|template statement|missing statement|statement_status\s*=\s*missing)",
+    re.I,
+)
+
+
+def load_novelty_multipliers(path: pathlib.Path | None = None) -> dict[str, float]:
+    """Load novelty multipliers from web/data/tiers.json (single config)."""
+    target = path or (WEB_DATA / "tiers.json")
+    out = dict(DEFAULT_NOVELTY_MULTIPLIERS)
+    if target.is_file():
+        try:
+            raw = json.loads(target.read_text(encoding="utf-8"))
+            nm = raw.get("novelty_multipliers") if isinstance(raw, dict) else None
+            if isinstance(nm, dict):
+                for cls, cfg in nm.items():
+                    if isinstance(cfg, dict) and isinstance(cfg.get("multiplier"), (int, float)):
+                        out[str(cls)] = float(cfg["multiplier"])
+                    elif isinstance(cfg, (int, float)):
+                        out[str(cls)] = float(cfg)
+        except (OSError, json.JSONDecodeError):
+            pass
+    return out
+
+
+def load_novelty_overrides(path: pathlib.Path | None = None) -> dict[str, dict[str, Any]]:
+    """Load reversible maintainer novelty overrides keyed by posix submission_path."""
+    target = path or NOVELTY_OVERRIDES_PATH
+    if not target.is_file():
+        return {}
+    try:
+        raw = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    rows = raw.get("overrides") if isinstance(raw, dict) else raw
+    if not isinstance(rows, list):
+        return {}
+    out: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        if isinstance(row, dict) and isinstance(row.get("submission_path"), str) and row["submission_path"].strip():
+            out[_posix(row["submission_path"])] = row
+    return out
+
+
+def is_template_only_spec_audit(data: dict[str, Any]) -> bool:
+    """True when a spec_audit is marked duplicate-of-A01 (template-only finding, 0 pts per #3640)."""
+    if data.get("contribution_type") != "spec_audit":
+        return False
+    triage = data.get("triage") if isinstance(data.get("triage"), dict) else {}
+    if str(triage.get("status") or "").strip().lower() == "duplicate-of-a01":
+        return True
+    if str(triage.get("label") or "").strip().lower() == "duplicate-of-a01":
+        return True
+    if str(data.get("duplicate_of") or "").strip().upper() == "A01":
+        return True
+    return False
+
+
+def _special_case_is_zero(
+    data: dict[str, Any] | None,
+    report: dict[str, Any] | None,
+    problem: dict[str, Any] | None,
+) -> bool:
+    """True when a special_case earns 0: already in literature, or toy_risk below known frontier."""
+    d = data or {}
+    triage = d.get("triage") if isinstance(d.get("triage"), dict) else {}
+    if triage.get("status") == "formalized_known_result":
+        return True
+    nov = d.get("novelty") if isinstance(d.get("novelty"), dict) else {}
+    for item in nov.get("prior_art") or []:
+        if isinstance(item, dict) and item.get("relation") == "same_result":
+            return True
+    if isinstance(problem, dict) and problem.get("toy_risk"):
+        rec = (report or {}).get("record_status")
+        if rec != "new_record":
+            return True
+    return False
+
+
+def resolve_novelty_class(
+    data: dict[str, Any],
+    report: dict[str, Any] | None = None,
+    override: dict[str, Any] | None = None,
+    problem: dict[str, Any] | None = None,
+) -> str:
+    """Determine the effective novelty class for a submission.
+
+    Machine verifier outcomes and reversible maintainer overrides take precedence
+    over self-declared novelty classes.
+    """
+    if isinstance(override, dict) and override.get("class") in NOVELTY_CLASSES:
+        return str(override["class"])
+
+    rec = (report or {}).get("record_status") if isinstance(report, dict) else None
+    claim_type = (report or {}).get("claim_type") if isinstance(report, dict) else None
+    if rec == "matches_best_known":
+        return "reproduction"
+    if rec == "new_record":
+        return "record_improvement"
+
+    triage = data.get("triage") if isinstance(data.get("triage"), dict) else {}
+    tstatus = str(triage.get("status") or "").strip()
+    if tstatus == "assumed_core_step":
+        return "assumed_core_step"
+    if tstatus == "formalized_known_result":
+        return "known_reformalization"
+    if tstatus == "dev_set_benchmark" or claim_type == "dev_set_benchmark":
+        return "reproduction"
+
+    nov = data.get("novelty") if isinstance(data.get("novelty"), dict) else None
+    declared = str(nov.get("class") or "").strip() if nov else ""
+    if declared in NOVELTY_CLASSES:
+        if declared == "record_improvement" and rec != "new_record":
+            # record_improvement is machine-checked only; cannot be self-declared
+            return "new_result"
+        if tstatus in ("supporting_lemmas", "partial_progress") and declared == "new_result":
+            return "special_case"
+        return declared
+
+    if tstatus in ("supporting_lemmas", "partial_progress"):
+        return "special_case"
+    return "unlabeled"
+
+
+def novelty_multiplier_for(
+    novelty_class: str,
+    data: dict[str, Any] | None = None,
+    report: dict[str, Any] | None = None,
+    problem: dict[str, Any] | None = None,
+    multipliers: dict[str, float] | None = None,
+    override: dict[str, Any] | None = None,
+) -> float:
+    """Return the effective novelty multiplier for a resolved novelty class."""
+    table = multipliers if multipliers is not None else load_novelty_multipliers()
+    cls = str(novelty_class or "unlabeled")
+    if cls == "record_improvement":
+        rec = (report or {}).get("record_status") if isinstance(report, dict) else None
+        is_override_approved = isinstance(override, dict) and override.get("class") == "record_improvement"
+        if rec != "new_record" and not is_override_approved:
+            return float(table.get("new_result", 1.0))
+        return float(table.get("record_improvement", 1.5))
+    if cls == "contested_claim_check":
+        nov = (data or {}).get("novelty") if isinstance((data or {}).get("novelty"), dict) else {}
+        cc = nov.get("contested_claim") if isinstance(nov.get("contested_claim"), dict) else {}
+        has_citation = bool(str(cc.get("ref") or "").strip() and str(cc.get("why_contested") or "").strip())
+        is_override_approved = isinstance(override, dict) and override.get("class") == "contested_claim_check"
+        if not has_citation and not is_override_approved:
+            return 0.0
+        return float(table.get("contested_claim_check", 0.8))
+    if cls == "special_case":
+        if _special_case_is_zero(data, report, problem):
+            return 0.0
+        return float(table.get("special_case", 0.1))
+    return float(table.get(cls, 1.0))
+
+
+def check_novelty_fields(
+    data: dict[str, Any],
+    report: dict[str, Any] | None = None,
+) -> list[str]:
+    """Validate novelty presence (for submissions >= cutover) and internal consistency."""
+    errs: list[str] = []
+    ctype = str(data.get("contribution_type") or "")
+    date_str = str(data.get("date") or "")
+    nov = data.get("novelty") if isinstance(data.get("novelty"), dict) else None
+
+    if ctype in NOVELTY_REQUIRED_TYPES and date_str >= NOVELTY_CUTOVER_DATE and nov is None:
+        errs.append(
+            f"missing required 'novelty' object for {ctype} dated >= {NOVELTY_CUTOVER_DATE} "
+            "(declare novelty.class, searched sources, and claim_delta; see docs/novelty.md)"
+        )
+        return errs
+
+    if nov is None:
+        return errs
+
+    cls = str(nov.get("class") or "").strip()
+    if cls in NOVELTY_CLAIM_DELTA_REQUIRED and not str(nov.get("claim_delta") or "").strip():
+        errs.append(f"novelty.claim_delta is required when novelty.class is '{cls}'")
+    if cls == "contested_claim_check":
+        cc = nov.get("contested_claim") if isinstance(nov.get("contested_claim"), dict) else None
+        if not cc or not str(cc.get("ref") or "").strip() or not str(cc.get("why_contested") or "").strip():
+            errs.append("novelty.contested_claim (ref and why_contested) is required for contested_claim_check")
+
+    rec = (report or {}).get("record_status") if isinstance(report, dict) else None
+    if rec == "matches_best_known" and cls in ("new_result", "record_improvement"):
+        errs.append(
+            "verifier reported record_status='matches_best_known': novelty.class must be 'reproduction' (0 points), "
+            f"not '{cls}'"
+        )
+    if cls == "record_improvement" and isinstance(report, dict) and rec is not None and rec != "new_record":
+        errs.append(
+            f"novelty.class='record_improvement' requires machine record_status='new_record' (got '{rec}')"
+        )
+    return errs
+
+
 def points_for(data: dict[str, Any]) -> int:
     """Points for one merged contribution. Independent replications of an existing claim
     ("replication_of") are credited as replications, not as a second claim."""
+    if is_template_only_spec_audit(data):
+        return 0
     if data.get("replication_of") and data.get("contribution_type") in ("milestone", "solution"):
         return POINTS["replication"]
     return POINTS[data["contribution_type"]]
@@ -895,4 +1128,6 @@ def check_submission(
         )
     else:
         res.human_review.append(f"{ctype} contributions are reviewed by a maintainer (schema + catalog checked automatically)")
+    for e in check_novelty_fields(data, report=res.verifier_report):
+        res.fail(e)
     return res
