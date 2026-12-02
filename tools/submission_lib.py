@@ -513,8 +513,21 @@ def load_schema(name: str) -> dict[str, Any]:
 _CATALOG: dict[str, dict[str, Any]] | None = None
 
 
+def load_toy_risk_map(path: pathlib.Path | None = None) -> dict[str, dict[str, Any]]:
+    """Load hand-checked toy_risk + do_not warnings from seed/toy_risk_problems.json."""
+    target = path or (ROOT / "seed" / "toy_risk_problems.json")
+    if not target.is_file():
+        return {}
+    try:
+        raw = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    probs = raw.get("problems") if isinstance(raw, dict) else None
+    return {str(k).upper(): dict(v) for k, v in probs.items() if isinstance(v, dict)} if isinstance(probs, dict) else {}
+
+
 def catalog() -> dict[str, dict[str, Any]]:
-    """All problems by id (flagship shard + every domain shard)."""
+    """All problems by id (flagship shard + every domain shard, enriched with toy_risk seed)."""
     global _CATALOG
     if _CATALOG is None:
         manifest = json.loads((WEB_DATA / "catalog_manifest.json").read_text(encoding="utf-8"))
@@ -525,6 +538,12 @@ def catalog() -> dict[str, dict[str, Any]]:
             if p.exists():
                 for item in json.loads(p.read_text(encoding="utf-8")):
                     out.setdefault(item["id"], item)
+        toy_map = load_toy_risk_map()
+        for pid, meta in toy_map.items():
+            if pid in out:
+                out[pid].setdefault("toy_risk", bool(meta.get("toy_risk")))
+                if meta.get("do_not") and not out[pid].get("do_not"):
+                    out[pid]["do_not"] = list(meta["do_not"])
         _CATALOG = out
     return _CATALOG
 

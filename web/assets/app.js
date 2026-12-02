@@ -1426,6 +1426,12 @@ function renderProblemModal(p) {
 
     ${externalSolvedBox(p)}
 
+    ${p.toy_risk ? `<div class="dead-box" style="margin-bottom:1rem"><div class="dead-box-lbl">Toy-risk warning · small cases earn 0 points</div>${(p.do_not || []).map(x => `<p style="margin:0.25rem 0">${esc(x)}</p>`).join("")}</div>` : ""}
+
+    ${p.frontier ? `<div class="plain-box" style="margin-bottom:1rem"><div class="plain-box-lbl">Frontier record · beat this</div><p class="plain-box-txt"><strong>Current record:</strong> ${esc(p.frontier.best_known)} (${esc(p.frontier.quantity)}; as of ${esc(p.frontier.as_of)})</p><p class="plain-box-txt"><strong>Beat this:</strong> ${esc(p.frontier.beat_this)}</p><p class="lb-note" style="margin:0.25rem 0 0">Source: ${esc(p.frontier.source)}${p.frontier.checker ? ` · Checker: <code>${esc(p.frontier.checker)}</code>` : ""}</p></div>` : ""}
+
+    ${Array.isArray(p.bounties) && p.bounties.length ? `<div class="plain-box" style="margin-bottom:1rem"><div class="plain-box-lbl">Third-party bounties (external)</div>${p.bounties.map(b => `<p class="plain-box-txt"><strong>${esc(b.funder)} · ${esc(b.amount)}:</strong> ${esc(b.condition)} · <a href="${esc(b.url)}" target="_blank" rel="noopener">View bounty ↗</a></p><p class="lb-note" style="margin:0 0 0.4rem">${esc(b.attribution)}</p>`).join("")}</div>` : ""}
+
     ${(verifiedEntries().filter(v => v.problem_id === p.id && v.impact).slice(0, 2).map(v => vfImpactBlock(v)).join(""))}
 
     <div class="plain-box">

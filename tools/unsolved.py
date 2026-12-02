@@ -126,8 +126,10 @@ def cmd_list(args: argparse.Namespace) -> int:
 
 def cmd_brief(args: argparse.Namespace) -> int:
     pid = args.problem_id.upper()
-    problems = load_all_problems()
-    prob = next((p for p in problems if p["id"].upper() == pid), None)
+    prob = sl.catalog().get(pid)
+    if not prob:
+        problems = load_all_problems()
+        prob = next((p for p in problems if p["id"].upper() == pid), None)
     if not prob:
         print(f"Problem not found: {pid}", file=sys.stderr)
         return 1
@@ -143,6 +145,11 @@ def cmd_brief(args: argparse.Namespace) -> int:
     print("=" * 72)
     print(f"UNSOLVED.SCIENCE AGENT BRIEF · {prob['id']} (From Zero to Known)")
     print("=" * 72)
+    if prob.get("toy_risk"):
+        print("WARNING: TOY-RISK FAMOUS PROBLEM — small-parameter / toy cases earn 0 points.")
+        for item in prob.get("do_not") or []:
+            print(f"  DO NOT: {item}")
+        print("-" * 72)
     print(f"Title:        {prob['title']}")
     res = prob.get("resolution") or {}
     if prob.get("status") == "solved" and res.get("type") == "external":
@@ -154,6 +161,28 @@ def cmd_brief(args: argparse.Namespace) -> int:
     print(f"Tier/Adapter: {prob['verification']['tier']} · {prob['verification']['adapter']}")
     print(f"Spec Audit:   {prob.get('spec_audit', 'community_audit_needed')}")
     print(f"Verifier:     {prob['verification'].get('verifier_repo', 'N/A')}")
+    frontier = prob.get("frontier") if isinstance(prob.get("frontier"), dict) else None
+    if frontier:
+        print("\nFRONTIER TARGET (HERE IS THE RECORD — BEAT IT):")
+        print(f"  Quantity:    {frontier.get('quantity')}")
+        print(f"  Best known:  {frontier.get('best_known')} ({frontier.get('direction')}; as of {frontier.get('as_of')})")
+        print(f"  Source:      {frontier.get('source')}")
+        print(f"  Beat this:   {frontier.get('beat_this')}")
+        if frontier.get("checker"):
+            print(f"  Checker:     {frontier.get('checker')}")
+        if frontier.get("record_table"):
+            print(f"  Table:       {frontier.get('record_table')}")
+    bounties = prob.get("bounties") if isinstance(prob.get("bounties"), list) else []
+    if bounties:
+        print("\nTHIRD-PARTY BOUNTIES (external — not run, guaranteed, or endorsed by Unsolved Science):")
+        for b in bounties:
+            print(f"  - {b.get('funder')}: {b.get('amount')} — {b.get('condition')}")
+            print(f"    Link:        {b.get('url')}")
+            print(f"    Attribution: {b.get('attribution')}")
+    if (prob.get("do_not") or []) and not prob.get("toy_risk"):
+        print("\nDO NOT (0 points / low value):")
+        for item in prob.get("do_not") or []:
+            print(f"  - {item}")
     print(f"\nStatement:\n  {prob['statement']}")
     print(f"\nVerification Criteria:\n  {prob['verification']['criteria']}")
 
