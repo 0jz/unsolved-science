@@ -265,6 +265,10 @@ class TestSixDomainVerifierPlugins(unittest.TestCase):
         errs = check_grader_readonly(["submissions/solutions/CS-0001/hack.json", "verifiers/cs_algorithms.py"])
         self.assertTrue(len(errs) == 1 and "GRADER_TAMPERING_BLOCKED" in errs[0])
 
+        # Maintainer triage overlay is exempted from contributor tampering block
+        ok_overlay = check_grader_readonly(["submissions/triage/novelty_overrides.json", ".github/workflows/verify-pr.yml"])
+        self.assertEqual(ok_overlay, [])
+
         # Clean pipeline run on Strassen 2x2
         out = run_pipeline(
             "CS-0001",

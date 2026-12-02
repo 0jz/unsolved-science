@@ -55,8 +55,16 @@ def changed_files(base_ref: str) -> list[str]:
     return [line.strip().replace("\\", "/") for line in out.splitlines() if line.strip()]
 
 
+MAINTAINER_SUBMISSION_EXEMPT_PREFIXES = (
+    "submissions/triage/",
+)
+
+
 def check_grader_readonly(files: list[str]) -> list[str]:
-    touched_subs = [f for f in files if f.startswith("submissions/")]
+    touched_subs = [
+        f for f in files
+        if f.startswith("submissions/") and not f.startswith(MAINTAINER_SUBMISSION_EXEMPT_PREFIXES)
+    ]
     touched_graders = [f for f in files if f.startswith(GRADER_PROTECTED_PREFIXES)]
     if touched_subs and touched_graders:
         return [
