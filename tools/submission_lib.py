@@ -241,6 +241,16 @@ def is_empirical_problem(prob: dict[str, Any] | None) -> bool:
     return ver.get("tier") == "tier3_hybrid_lab" or ver.get("adapter") == "protocol_peer_review"
 
 
+def has_complete_prediction_card(data: dict[str, Any] | None) -> bool:
+    """True iff `data` includes a complete Testable Prediction Card (all 3 non-empty fields)."""
+    if not isinstance(data, dict):
+        return False
+    card = data.get("prediction_card")
+    if not isinstance(card, dict):
+        return False
+    return all(isinstance(card.get(k), str) and card.get(k, "").strip() for k in ("prediction", "falsification_criterion", "minimal_protocol"))
+
+
 def confirmation_credit(prediction_handle: str, outcome: str, lab_or_authors: str) -> str:
     """Public co-credit line: Predicted by X · Confirmed/Refuted by Y."""
     label = OUTCOME_LABEL.get(outcome, str(outcome).replace("_", " ").title())
@@ -757,11 +767,9 @@ def check_submission(
                     pred = None
                 if isinstance(pred, dict):
                     pred_type = pred.get("contribution_type")
-                    pred_card = pred.get("prediction_card") if isinstance(pred.get("prediction_card"), dict) else None
-                    has_complete_card = bool(
-                        pred_card and all(pred_card.get(k) for k in ("prediction", "falsification_criterion", "minimal_protocol"))
-                    )
-                    if pred_type != "wet_lab_prediction" and not (pred_type == "cell_response_prediction" and has_complete_card):
+                    if pred_type != "wet_lab_prediction" and not (
+                        pred_type == "cell_response_prediction" and has_complete_prediction_card(pred)
+                    ):
                         res.fail(
                             "lab_confirmation.prediction_ref must point to a wet_lab_prediction "
                             "or a cell_response_prediction carrying a complete prediction_card "

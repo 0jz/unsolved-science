@@ -161,6 +161,35 @@ A `wet_lab_prediction` must include a structured **Testable Prediction Card** wi
 
 A `lab_confirmation` is how a real lab or published study reports the result. It must link `prediction_ref` to the prediction file (`PROBLEM-ID/handle-slug`), give an `outcome` (`confirmed`, `partially_confirmed`, `refuted`, or `inconclusive`), cite `evidence_doi` or `evidence_url`, and name `lab_or_authors`. The site shows the co-credit line: **Predicted by X · Confirmed/Refuted by Y**. Neither type changes Lean 4 or machine-verified "solved" status.
 
+### For experimental labs
+
+Independent wet labs do not need private instructions or a prior partnership agreement to pick up a testable prediction and report an experimental outcome:
+
+1. **Browse or filter bench-ready items:**
+   - Web view: [`https://unsolvedscience.org/wet-lab/`](https://unsolvedscience.org/wet-lab/)
+   - Deploy-generated machine-readable feed: [`https://unsolvedscience.org/data/wetlab_export.json`](https://unsolvedscience.org/data/wetlab_export.json) (filterable by `cost_class`, `assay_type`, and `empirical_status`; includes falsifiable claim, falsification criterion, minimal protocol, cell system, perturbation, linked in-silico artifact hashes/commands, and data license [`LICENSE-DATA`](./LICENSE-DATA)).
+   - Single-problem handoff bundle CLI (reads generated export or `submissions/`, never edits `web/data/`):
+     ```bash
+     python scripts/cellgemma/export_handoff.py --problem-id <PROBLEM-ID>
+     python scripts/cellgemma/export_handoff.py --cost-class benchtop_cell_line --status wet_lab_ready
+     ```
+2. **Check what can be confirmed:**
+   - A `lab_confirmation` may attach via `--prediction-ref PROBLEM-ID/handle-slug` to either a `wet_lab_prediction` or a `cell_response_prediction` that includes a complete `prediction_card` (`prediction`, `falsification_criterion`, `minimal_protocol`). Card-less computational predictions must first be paired with a testable prediction card before confirmation.
+3. **Submit your experimental outcome:**
+   ```bash
+   python tools/unsolved.py submit <PROBLEM-ID> --type lab_confirmation \
+       --outcome confirmed \
+       --evidence-doi 10.xxxx/yyyy \
+       --lab-or-authors "Your Lab or Study Authors" \
+       --prediction-ref <PROBLEM-ID>/<handle>-<slug> \
+       --summary "Concise summary of assay result and controls" \
+       --author <github-handle> --open-pr
+   ```
+   - Accepted `--outcome` values: `confirmed | partially_confirmed | refuted | inconclusive`.
+   - Evidence: provide `--evidence-doi` (DOI) or `--evidence-url` (public preprint, protocol repository, or dataset URL).
+   - **Upgrade semantics & scoring:** The `lab_confirmation` (+150 pts) *upgrades* the problem's empirical track status (`confirmed` → `experimentally_confirmed`, `refuted` → `experimentally_refuted`; `partially_confirmed` and `inconclusive` remain `wet_lab_ready`) without silently rewriting the original prediction's type or points (30 pts for `cell_response_prediction`, 80 pts for `wet_lab_prediction`).
+   - **Co-credit & honesty:** The site credits **Predicted by X · Confirmed/Refuted by Y**. Computational predictions are not lab results and are not for clinical use; formal Lean 4 and machine-verified "solved" status remains unchanged.
+
 ## 6. After Merge: Leaderboard, Certificates, Graveyard, Live Site
 
 On every push to `main`, `deploy.yml` re-verifies all submissions, runs `scripts/build_community.py`
