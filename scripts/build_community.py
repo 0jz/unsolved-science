@@ -410,6 +410,10 @@ def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
         nov_mult = sl.novelty_multiplier_for(
             nov_cls, data=data, report=report, problem=prob, multipliers=novelty_mults, override=nov_ov
         )
+        if nov_cls == "assumed_core_step":
+            if entry["evidence_level"] == "machine_checked_solution":
+                entry["evidence_level"] = "machine_checked_partial"
+            entry["display_rung"] = "checks a reduction only"
         entry["novelty_class"] = nov_cls
         entry["novelty_label"] = sl.NOVELTY_LABELS.get(nov_cls, nov_cls)
         entry["novelty_multiplier"] = nov_mult
@@ -437,6 +441,13 @@ def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
     ev_counts = {lvl: sum(1 for e in entries if e["evidence_level"] == lvl) for lvl in showcase_levels}
     tier_counts = {f"T{i}": sum(1 for e in entries if e.get("tier") == f"T{i}") for i in range(6)}
     novelty_counts = {cls: sum(1 for e in entries if e.get("novelty_class") == cls) for cls in sl.NOVELTY_CLASSES}
+    discovery_classes = {"new_result", "record_improvement", "contested_claim_check"}
+    rechecked_classes = {"known_reformalization", "reproduction", "assumed_core_step", "special_case"}
+    novelty_split = {
+        "new_or_record": sum(1 for e in entries if e.get("novelty_class") in discovery_classes),
+        "rechecked_or_known": sum(1 for e in entries if e.get("novelty_class") in rechecked_classes),
+        "unlabeled": sum(1 for e in entries if e.get("novelty_class") == "unlabeled"),
+    }
     return {
         "updated_at": max(dates) if dates else SEED_DATE,
         "note": (
@@ -447,6 +458,7 @@ def verified_showcase(valid: list[sl.Result] | None = None) -> dict[str, Any]:
         "evidence_counts": ev_counts,
         "tier_counts": tier_counts,
         "novelty_counts": novelty_counts,
+        "novelty_split": novelty_split,
         "counts": {
             "lean4": lean_n,
             "machine": machine_n,

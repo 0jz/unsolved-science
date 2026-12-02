@@ -1805,7 +1805,7 @@ let state = {
   empiricalTrack: { counts: { computational_candidates: 0, wet_lab_ready: 0, experimentally_confirmed: 0, experimentally_refuted: 0, predictions: 0, confirmations: 0, problems_in_track: 0 }, problems: [], predictions: [], confirmations: [] },
   loadedShards: new Set(), shardPromises: {}, flagship: [], byDomain: {}, allLoaded: [],
   streaming: false, activeProblem: null, activeProfile: null, ready: false,
-  gyQ: "", gyCat: "", vfKind: "all", vfDomain: "", verified: { counts: { lean4: 0, machine: 0, total: 0, problems: 0 }, entries: [] }
+  gyQ: "", gyCat: "", vfKind: "all", vfNovelty: "discovery", vfDomain: "", verified: { counts: { lean4: 0, machine: 0, total: 0, problems: 0 }, entries: [] }
 };
 if (!I18N[state.lang]) state.lang = "en";
 
@@ -2213,13 +2213,33 @@ function citeVerified(btn, text) {
     copyText(btn, text);
   }
 }
+const VF_NOVELTY_LABELS = {
+  new_result: "New result",
+  record_improvement: "Beats the record",
+  contested_claim_check: "Checks a disputed claim",
+  special_case: "Small case",
+  known_reformalization: "Known result, re-checked",
+  reproduction: "Reproduction",
+  assumed_core_step: "Assumes the hard step",
+  unlabeled: "Pending novelty audit"
+};
+const VF_DISCOVERY_CLASSES = new Set(["new_result", "record_improvement", "contested_claim_check"]);
+function vfNoveltyBadge(e) {
+  const cls = (e && e.novelty_class) || "unlabeled";
+  const lbl = VF_NOVELTY_LABELS[cls] || e.novelty_label || cls;
+  const rung = e && e.display_rung === "checks a reduction only"
+    ? ' <span class="vf-review-chip vf-review-disputed">Checks a reduction only</span>'
+    : "";
+  return `<span class="vf-review-chip vf-nov-${esc(cls)}">${esc(lbl)}</span>${rung}`;
+}
+
 function renderVfRow(e, u, compact) {
   const title = e.title || e.problem_id;
   if (compact) {
     return `<li class="vf-home-row">
       <div class="vf-id"><a href="${esc(e.problem_path)}">${esc(e.problem_id)}</a></div>
       <h3 class="vf-home-title"><a href="${esc(e.problem_path)}">${esc(title)}</a></h3>
-      <div class="vf-home-side">${vfBadge(e, u)}<a class="vf-handle" href="${esc(e.handle_url)}" target="_blank" rel="noopener">@${esc(e.handle)}</a></div>
+      <div class="vf-home-side">${vfNoveltyBadge(e)}${vfBadge(e, u)}<a class="vf-handle" href="${esc(e.handle_url)}" target="_blank" rel="noopener">@${esc(e.handle)}</a></div>
     </li>`;
   }
   const summary = e.summary ? `<p class="vf-summary">${esc(e.summary)}</p>` : "";
@@ -2229,6 +2249,7 @@ function renderVfRow(e, u, compact) {
       <h3 class="vf-title"><a href="${esc(e.problem_path)}">${esc(title)}</a></h3>
       ${summary}
       <div class="vf-meta">
+        ${vfNoveltyBadge(e)}
         ${credibilityTierBadge(e.tier || "T1", e.tier_label)}
         ${vfBadge(e, u)}
         ${vfEvidenceBadge(e, u)}
@@ -2271,12 +2292,20 @@ function renderVerifiedHome() {
   if (!host) return;
   const u = ui();
   const c = verifiedCounts();
-  const list = verifiedEntries().slice(0, 6);
+  const all = verifiedEntries();
+  const discovery = all.filter(e => VF_DISCOVERY_CLASSES.has(e.novelty_class));
+  const rechecked = all.filter(e => !VF_DISCOVERY_CLASSES.has(e.novelty_class));
+  const list = (discovery.length ? discovery : all).slice(0, 6);
+  const splitNote = `<p class="lb-note" style="margin:0 0 0.75rem"><strong>${discovery.length.toLocaleString()}</strong> new or record result${discovery.length === 1 ? "" : "s"} · <strong>${rechecked.length.toLocaleString()}</strong> re-checked, known, small-case, or pending novelty audit (of ${(c.total || all.length).toLocaleString()} machine-checked).</p>`;
   host.innerHTML = list.length
-    ? `<ol class="vf-home-list">${list.map(e => renderVfRow(e, u, true)).join("")}</ol>`
+    ? `${splitNote}<ol class="vf-home-list">${list.map(e => renderVfRow(e, u, true)).join("")}</ol>`
     : `<p class="vf-empty">${esc(u.vf_empty)}</p>`;
   const cta = $("vf-home-cta");
-  if (cta) cta.innerHTML = `${esc(u.vf_cta)} <span class="cta-count">${(c.total || 0).toLocaleString()}</span> <span aria-hidden="true">→</span>`;
+  if (cta) cta.innerHTML = `${esc(u.vf_cta)} <span class="cta-count">${discovery.length.toLocaleString()} new · ${(c.total || 0).toLocaleString()} total</span> <span aria-hidden="true">→</span>`;
+}
+function setVfNovelty(mode) {
+  state.vfNovelty = mode;
+  renderVerified();
 }
 function setVfFilter(kind) {
   state.vfKind = kind;
@@ -2300,14 +2329,19 @@ function renderVerified() {
   const u = ui();
   const c = verifiedCounts();
   const kind = state.vfKind || "all";
+  const novMode = state.vfNovelty || "discovery";
   const evFilter = state.vfEvidence || "all";
   const minTier = state.vfMinTier || 0;
   const domain = state.vfDomain || "";
   const all = verifiedEntries();
+  const newOrRecordCount = all.filter(e => VF_DISCOVERY_CLASSES.has(e.novelty_class)).length;
+  const recheckedCount = all.length - newOrRecordCount;
   const rows = all
     .filter(e => {
       const rank = typeof e.tier_rank === "number" ? e.tier_rank : credibilityTierRank(e.tier || "T1");
-      return (kind === "all" || e.kind === kind) &&
+      const novOk = novMode === "all" || VF_DISCOVERY_CLASSES.has(e.novelty_class);
+      return novOk &&
+        (kind === "all" || e.kind === kind) &&
         (evFilter === "all" || vfEvidenceLevel(e) === evFilter) &&
         rank >= minTier &&
         (!domain || e.domain === domain);
@@ -2323,12 +2357,16 @@ function renderVerified() {
   const presentEv = evLevels.filter(lvl => all.some(e => vfEvidenceLevel(e) === lvl));
   const loc = state.lang;
   host.innerHTML = `
-    <div class="vf-counts" aria-label="${esc(u.vf_showing(c.total, c.total))}">
+    <div class="vf-counts" aria-label="${esc(u.vf_showing(rows.length, all.length))}">
+      <div class="vf-count"><span class="vf-count-num">${newOrRecordCount.toLocaleString(loc)}</span><span class="vf-count-lbl">New or record</span></div>
+      <div class="vf-count"><span class="vf-count-num">${recheckedCount.toLocaleString(loc)}</span><span class="vf-count-lbl">Re-checked / known / other</span></div>
       <div class="vf-count"><span class="vf-count-num">${(c.lean4 || 0).toLocaleString(loc)}</span><span class="vf-count-lbl">${esc(u.vf_count_lean4)}</span></div>
       <div class="vf-count"><span class="vf-count-num">${(c.machine || 0).toLocaleString(loc)}</span><span class="vf-count-lbl">${esc(u.vf_count_machine)}</span></div>
       <div class="vf-count"><span class="vf-count-num">${(c.problems || 0).toLocaleString(loc)}</span><span class="vf-count-lbl">${esc(u.vf_count_problems)}</span></div>
     </div>
     <div class="vf-filters" role="toolbar" aria-label="${esc(u.vf_title)}">
+      ${[["discovery", `New or record (${newOrRecordCount})`], ["all", `All machine-checked (${all.length})`]].map(([m, label]) =>
+        `<button type="button" class="vf-chip${novMode === m ? " is-on" : ""}" aria-pressed="${novMode === m}" onclick="setVfNovelty('${m}')">${esc(label)}</button>`).join("")}
       ${[["all", u.vf_all], ["lean4", u.vf_filter_lean4], ["machine", u.vf_filter_machine]].map(([k, label]) =>
         `<button type="button" class="vf-chip${kind === k ? " is-on" : ""}" aria-pressed="${kind === k}" onclick="setVfFilter('${k}')">${esc(label)}</button>`).join("")}
       ${[[0, "All tiers"], [2, "T2+ only"], [4, "T4+ only"]].map(([rank, lbl]) =>
@@ -2338,7 +2376,7 @@ function renderVerified() {
       ${domains.map(d => `<button type="button" class="vf-chip${domain === d ? " is-on" : ""}" aria-pressed="${domain === d}" onclick="setVfDomain(${JSON.stringify(domain === d ? "" : d)})">${esc(t().domains[d] || d)}</button>`).join("")}
     </div>
     <p class="page-sub" style="margin:0 0 1rem">${esc(u.vf_showing(rows.length, all.length))}</p>
-    ${rows.length ? `<ol class="vf-list">${rows.map(e => renderVfRow(e, u, false)).join("")}</ol>` : `<p class="vf-empty">${esc(u.vf_empty)}</p>`}
+    ${rows.length ? `<ol class="vf-list">${rows.map(e => renderVfRow(e, u, false)).join("")}</ol>` : `<p class="vf-empty">No entries in "New or record" match this filter yet. Toggle "All machine-checked" to view re-checked, known, and small-case entries.</p>`}
   `;
 }
 
