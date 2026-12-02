@@ -18,7 +18,7 @@ import validate_problems as vp  # noqa: E402
 class CatalogStatementStatusTests(unittest.TestCase):
     def test_every_template_entry_is_marked_missing(self) -> None:
         cat = sl.catalog()
-        self.assertEqual(len(cat), 6680)
+        self.assertEqual(len(cat), 6681)
         missing = 0
         for pid, prob in cat.items():
             stmt = str(prob.get("statement") or "")

@@ -151,7 +151,7 @@ class ImpactClassificationTests(unittest.TestCase):
         manifest = json.loads((WEB / "data" / "catalog_manifest.json").read_text(encoding="utf-8"))
         stored = manifest["by_real_world_impact"]
         counts = ic.count_catalog(self.ctx)
-        self.assertEqual(counts["total"], 6680)
+        self.assertEqual(counts["total"], 6681)
         self.assertEqual(stored["high"], counts["high"])
         self.assertEqual(stored["other"], counts["other"])
         self.assertEqual(stored["by_area"], counts["by_area"])

@@ -574,7 +574,7 @@ function renderImpactBar() {
   if (!bar) return;
   const ranks = ["civilization", "paradigm", "nobel", "frontier"];
   const rwiCount = state.manifest?.by_real_world_impact?.high || 0;
-  const ftCount = state.manifest?.fast_track_count || state.flagship.filter(p => p.fast_track).length || 6;
+  const ftCount = state.manifest?.fast_track_count || state.flagship.filter(p => p.fast_track).length || 7;
   const u = ui();
   bar.innerHTML =
     `<button type="button" id="fast-track-toggle" class="impact-pill fast-track-pill ${state.fastTrack ? "active" : ""}" data-fast-track="1" aria-pressed="${state.fastTrack ? "true" : "false"}">${esc(u.fast_track_filter)}<span class="pill-count">${ftCount.toLocaleString()}</span></button>` +
