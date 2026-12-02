@@ -124,6 +124,155 @@ def cmd_list(args: argparse.Namespace) -> int:
     return 0
 
 
+IMPACT_RANK_ORDER = {"civilization": 0, "paradigm": 1, "nobel": 2, "frontier": 3}
+NON_ACTIONABLE_STATUSES = frozenset({"not_actionable", "resolved_elsewhere", "solved"})
+TEMPLATE_STATEMENT_PREFIX = "Peer-reviewed open frontier ("
+
+
+def _frontier_entries(domain: str = "") -> list[dict[str, Any]]:
+    import frontier_check as fc  # local tools module
+
+    cat = sl.catalog()
+    seed_targets = fc.load_seed_frontiers()
+    rows: list[dict[str, Any]] = []
+    for pid, prob in cat.items():
+        if domain and domain.lower() not in str(prob.get("domain") or "").lower():
+            continue
+        fr = prob.get("frontier") if isinstance(prob.get("frontier"), dict) else seed_targets.get(pid)
+        if not isinstance(fr, dict):
+            continue
+        item = dict(prob)
+        item["frontier"] = fr
+        rows.append(item)
+    rows.sort(
+        key=lambda p: (
+            0 if (p.get("bounties") or []) else 1,
+            IMPACT_RANK_ORDER.get(str(p.get("impact_rank") or "").lower(), 9),
+            p["id"],
+        )
+    )
+    return rows
+
+
+def cmd_frontier(args: argparse.Namespace) -> int:
+    rows = _frontier_entries(domain=getattr(args, "domain", "") or "")
+    limit = getattr(args, "limit", 25) or 25
+    shown = rows[:limit]
+    if getattr(args, "json", False):
+        print(
+            json.dumps(
+                [
+                    {
+                        "id": p["id"],
+                        "title": p["title"],
+                        "domain": p.get("domain"),
+                        "impact_rank": p.get("impact_rank"),
+                        "frontier": p["frontier"],
+                        "bounties": p.get("bounties") or [],
+                    }
+                    for p in shown
+                ],
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+        return 0
+    print(f"Frontier targets with machine-checkable records ({len(rows)} total, showing {len(shown)}):\n")
+    for p in shown:
+        fr = p["frontier"]
+        bounties = p.get("bounties") or []
+        b_str = f" | BOUNTY: {bounties[0].get('funder')} {bounties[0].get('amount')} (third-party, not endorsed)" if bounties else ""
+        print(f"  {p['id']:12s} [{p.get('impact_rank', 'frontier'):12s}] {p['title'][:78]}")
+        print(f"               Record: {fr.get('best_known')} ({fr.get('direction')}; {fr.get('as_of')}) — {fr.get('beat_this')}{b_str}")
+    print("\nRun `python tools/unsolved.py brief <ID>` for exact checker, dead ends, and prior-art commands.")
+    return 0
+
+
+def _is_actionable_recommendation(prob: dict[str, Any], external_solved_ids: set[str]) -> bool:
+    status = str(prob.get("status") or "open").strip().lower()
+    if status in NON_ACTIONABLE_STATUSES:
+        return False
+    if prob.get("toy_risk"):
+        return False
+    if str(prob.get("statement_status") or "").strip().lower() == "missing":
+        return False
+    stmt = str(prob.get("statement") or "").strip()
+    if not stmt or stmt.startswith(TEMPLATE_STATEMENT_PREFIX):
+        return False
+    if prob["id"].upper() in external_solved_ids:
+        return False
+    nov_hint = str(prob.get("novelty_target") or "").strip().lower()
+    if nov_hint in ("known_reformalization", "reproduction"):
+        return False
+    return True
+
+
+def cmd_next(args: argparse.Namespace) -> int:
+    import frontier_check as fc
+
+    cat = sl.catalog()
+    seed_targets = fc.load_seed_frontiers()
+    ext_path = WEB_DATA / "external_results.json"
+    external = json.loads(ext_path.read_text(encoding="utf-8")) if ext_path.exists() else []
+    external_solved_ids = {
+        str(x.get("problem_id") or "").upper()
+        for x in external
+        if str(x.get("status") or "").lower() in ("proved", "formalized", "solved")
+    }
+    domain = getattr(args, "domain", "") or ""
+    candidates: list[dict[str, Any]] = []
+    for pid, prob in cat.items():
+        if domain and domain.lower() not in str(prob.get("domain") or "").lower():
+            continue
+        if not _is_actionable_recommendation(prob, external_solved_ids):
+            continue
+        item = dict(prob)
+        if not isinstance(item.get("frontier"), dict) and pid in seed_targets:
+            item["frontier"] = seed_targets[pid]
+        candidates.append(item)
+
+    candidates.sort(
+        key=lambda p: (
+            0 if isinstance(p.get("frontier"), dict) else 1,
+            0 if (p.get("bounties") or []) else 1,
+            0 if p.get("spec_audit") == "verified_spec" else 1,
+            0 if p["id"].upper() in VERIFIER_MAP else 1,
+            IMPACT_RANK_ORDER.get(str(p.get("impact_rank") or "").lower(), 9),
+            p["id"],
+        )
+    )
+    limit = getattr(args, "limit", 15) or 15
+    shown = candidates[:limit]
+    if getattr(args, "json", False):
+        print(
+            json.dumps(
+                [
+                    {
+                        "id": p["id"],
+                        "title": p["title"],
+                        "domain": p.get("domain"),
+                        "impact_rank": p.get("impact_rank"),
+                        "has_frontier": isinstance(p.get("frontier"), dict),
+                        "has_verifier": p["id"].upper() in VERIFIER_MAP,
+                        "toy_risk": bool(p.get("toy_risk")),
+                        "status": p.get("status", "open"),
+                        "statement_status": p.get("statement_status", "present"),
+                    }
+                    for p in shown
+                ],
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+        return 0
+    print(f"Recommended actionable open problems ({len(candidates):,} eligible, showing {len(shown)}):\n")
+    for p in shown:
+        tag = "FRONTIER" if isinstance(p.get("frontier"), dict) else p["verification"]["tier"]
+        print(f"  {p['id']:12s} [{tag:16s}] {p['domain']} — {p['title'][:78]}")
+    print("\nExcluded automatically: not_actionable, resolved_elsewhere, missing/template statements, toy_risk, and known/reproduction targets.")
+    return 0
+
+
 def cmd_brief(args: argparse.Namespace) -> int:
     pid = args.problem_id.upper()
     prob = sl.catalog().get(pid)
@@ -211,6 +360,12 @@ def cmd_brief(args: argparse.Namespace) -> int:
     silico = insilico_scope.format_block(prob)
     if silico:
         print("\n" + silico)
+
+    print("\nPRIOR-ART CHECK (MANDATORY BEFORE STARTING):")
+    print(f"  Offline: python tools/prior_art.py --problem-id {prob['id']} --summary \"<your intended claim>\"")
+    print(f"  Online:  python tools/prior_art.py --problem-id {prob['id']} --summary \"<your intended claim>\" --online")
+    print("  Rule:    If your Lean file assumes the hard step as a hypothesis, it is a reduction, not a solution (0 pts).")
+    print("  Rule:    Known re-formalizations, reproductions, and toy cases of famous problems earn 0 points.")
 
     print("\nAnti-Loophole Rule:")
     print("  Check the problem specification for loopholes first. Never reward-hack a weak definition.")
@@ -817,6 +972,18 @@ def main() -> int:
     p_list.add_argument("--tier", default="")
     p_list.add_argument("--limit", type=int, default=15)
     p_list.set_defaults(func=cmd_list)
+
+    p_fr = sub.add_parser("frontier", help="List frontier problems with machine-checkable records (sorted by bounty/impact)")
+    p_fr.add_argument("--domain", default="")
+    p_fr.add_argument("--limit", type=int, default=25)
+    p_fr.add_argument("--json", action="store_true")
+    p_fr.set_defaults(func=cmd_frontier)
+
+    p_next = sub.add_parser("next", help="Recommend actionable open problems (excludes toy_risk, missing statements, and non-actionable cards)")
+    p_next.add_argument("--domain", default="")
+    p_next.add_argument("--limit", type=int, default=15)
+    p_next.add_argument("--json", action="store_true")
+    p_next.set_defaults(func=cmd_next)
 
     p_brief = sub.add_parser("brief", help="Print full Agent Brief with Known Dead Ends & Milestones")
     p_brief.add_argument("problem_id")
