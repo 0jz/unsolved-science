@@ -406,6 +406,18 @@ class ArxivInvariantHunterTests(unittest.TestCase):
         ):
             self.assertIn(token, wf)
 
+    def test_arxiv_query_url_and_compliant_user_agent(self) -> None:
+        url = hunter.build_arxiv_query_url()
+        self.assertTrue(url.startswith("https://export.arxiv.org/api/query?search_query="))
+        self.assertIn(
+            "cat:cs.DS+OR+cat:cs.LO+OR+cat:math.CO+OR+cat:quant-ph+OR+cat:q-bio.QM+OR+cat:cond-mat.mtrl-sci",
+            url,
+        )
+        self.assertIn("unsolvedscience-invariant-hunter/1.0", hunter.USER_AGENT)
+        self.assertIn("https://unsolvedscience.org", hunter.USER_AGENT)
+        self.assertIn("https://github.com/Okidoki9903/unsolved-science", hunter.USER_AGENT)
+        self.assertGreaterEqual(hunter.ARXIV_MIN_DELAY_SECONDS, 3.0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

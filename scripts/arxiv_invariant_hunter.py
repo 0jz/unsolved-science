@@ -22,6 +22,7 @@ import os
 import pathlib
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -43,7 +44,12 @@ from triage.decision_gate import (  # noqa: E402
 from verifiers.registry import PLUGINS  # noqa: E402
 
 ARXIV_API_URL = "https://export.arxiv.org/api/query"
-USER_AGENT = "UnsolvedScience-InvariantHunter/1.0 (+https://unsolvedscience.org)"
+ARXIV_FALLBACK_API_URL = "https://arxiv.org/api/query"
+ARXIV_MIN_DELAY_SECONDS = 3.0
+USER_AGENT = (
+    "unsolvedscience-invariant-hunter/1.0 "
+    "(https://unsolvedscience.org; https://github.com/Okidoki9903/unsolved-science)"
+)
 
 TARGET_CATEGORIES: tuple[str, ...] = (
     "cs.DS",
@@ -123,9 +129,29 @@ HttpPostJsonFn = Callable[[str, dict[str, Any], dict[str, str], int], Any]
 
 
 def _default_http_get(url: str, timeout: int = 25) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/atom+xml,text/xml"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode("utf-8", errors="replace")
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "application/atom+xml, application/xml;q=0.9, */*;q=0.8",
+    }
+    urls = [url]
+    if url.startswith(ARXIV_API_URL):
+        urls.append(ARXIV_FALLBACK_API_URL + url[len(ARXIV_API_URL):])
+
+    last_err: Exception | None = None
+    for idx, target_url in enumerate(urls):
+        if idx > 0:
+            time.sleep(ARXIV_MIN_DELAY_SECONDS)
+        req = urllib.request.Request(target_url, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read().decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as exc:
+            last_err = exc
+            if exc.code not in (403, 429, 500, 502, 503, 504):
+                raise
+    if last_err is not None:
+        raise last_err
+    raise RuntimeError("No URL attempted")
 
 
 def _default_http_post_json(url: str, payload: dict[str, Any], headers: dict[str, str], timeout: int = 35) -> Any:
@@ -154,17 +180,12 @@ def build_arxiv_query_url(
     max_results: int = 100,
     start: int = 0,
 ) -> str:
-    cat_expr = " OR ".join(f"cat:{c}" for c in categories)
-    params = urllib.parse.urlencode(
-        {
-            "search_query": f"({cat_expr})",
-            "start": start,
-            "max_results": max_results,
-            "sortBy": "submittedDate",
-            "sortOrder": "descending",
-        }
+    cat_expr = "+OR+".join(f"cat:{c}" for c in categories)
+    return (
+        f"{ARXIV_API_URL}?search_query={cat_expr}"
+        f"&start={int(start)}&max_results={int(max_results)}"
+        "&sortBy=submittedDate&sortOrder=descending"
     )
-    return f"{ARXIV_API_URL}?{params}"
 
 
 def _parse_iso_utc(ts: str) -> dt.datetime | None:
