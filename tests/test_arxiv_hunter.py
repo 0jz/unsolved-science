@@ -160,7 +160,7 @@ class ArxivInvariantHunterTests(unittest.TestCase):
             "arxiv_url": "https://arxiv.org/abs/2612.00401",
             "title": "New Lower Bound on Stabilizer Distance for Bivariate Bicycle Codes",
             "abstract": "We prove a worst-case distance bound for weight-6 quantum LDPC codes with cyclic shift polynomials.",
-            "authors": ["Q. Researcher"],
+            "authors": ["Q. Researcher", "A. Collaborator"],
             "primary_category": "quant-ph",
             "categories": ["quant-ph"],
             "published": "2026-12-01T14:00:00Z",
@@ -178,7 +178,7 @@ class ArxivInvariantHunterTests(unittest.TestCase):
                             + json.dumps(
                                 {
                                     "paper_id": "2612.00401",
-                                    "title": paper["title"],
+                                    "title": "A different paper title",
                                     "authors": ["Q. Researcher"],
                                     "domain": "Physical Sciences",
                                     "claim_or_lemma": "Theorem 2 asserts distance d >= 12 for every weight-6 bivariate bicycle code of length n >= 144.",
@@ -196,6 +196,8 @@ class ArxivInvariantHunterTests(unittest.TestCase):
         cand = hunter.extract_candidate_with_hf(paper, hf_token="test-token", http_post_json=fake_hf_post)
         self.assertEqual(cand["extraction_mode"], "hf_inference")
         self.assertEqual(cand["suggested_verifier_plugin"], "physics_quantum")
+        self.assertEqual(cand["title"], paper["title"])
+        self.assertEqual(cand["authors"], paper["authors"])
         self.assertEqual(hunter.validate_candidate(cand), [])
 
         # Error fallback -> clean deterministic offline extraction

@@ -447,7 +447,7 @@ def extract_candidate_with_hf(
         "identify ONE concrete bounded lemma, worst-case bound, schedulability test, conjecture, or algorithm claim "
         "that could hide a subtle edge-case flaw (like an omitted carry-in job or degenerate boundary case). "
         "Return ONLY a single valid JSON object (no markdown, no prose) with exact keys: "
-        '"paper_id", "title", "authors", "domain", "claim_or_lemma", "implicit_invariant", '
+        '"domain", "claim_or_lemma", "implicit_invariant", '
         '"suggested_verifier_plugin", "testable_edge_case_hint". '
         f'Allowed "domain": {list(VALID_DOMAINS)}. '
         f'Allowed "suggested_verifier_plugin": {sorted(VALID_PLUGINS)}.'
@@ -503,17 +503,10 @@ def extract_candidate_with_hf(
             if plugin not in VALID_PLUGINS:
                 plugin = default_plugin
 
-            authors_raw = parsed.get("authors")
-            authors = (
-                [str(a).strip() for a in authors_raw if str(a).strip()][:25]
-                if isinstance(authors_raw, list) and authors_raw
-                else list(paper["authors"])[:25]
-            )
-
             cand = {
                 "paper_id": paper["paper_id"],
-                "title": str(parsed.get("title") or paper["title"]).strip()[:400],
-                "authors": authors or list(paper["authors"])[:25],
+                "title": paper["title"][:400],
+                "authors": list(paper["authors"])[:25],
                 "domain": domain,
                 "claim_or_lemma": str(parsed.get("claim_or_lemma") or "").strip()[:1200],
                 "implicit_invariant": str(parsed.get("implicit_invariant") or "").strip()[:800],
